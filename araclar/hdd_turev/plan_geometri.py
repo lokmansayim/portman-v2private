@@ -923,7 +923,7 @@ def veranda_ara_kolonu(v: dict, H: float) -> tuple[int | None, str | None]:
 def verandayi_govdeye_al(ie: dict, g: dict, ad: str = "VERANDA") -> dict:
     """Paftanın makas planında ana çatı taşan verandayı da örtüyorsa (ana makaslar verandanın üstünde; saçağın ölçüsü gövde + veranda +
     2 × 25) veranda gövdenin açık mahalidir (D-129, D-131; disk arşivi 110 ve 120 m²). Bu okuma makas planından yapılır, kodla değil;
-    araç yalnız dönüşümü yapar (`ev.py --ana-cati-verandasi`). Ön cephenin ya da sol cephenin tamamını tutan veranda (sol: BK-94, 97 m²).
+    araç yalnız dönüşümü yapar (`ev.py --ana-cati-verandasi`). Ön cephenin ya da sol cephenin tamamını tutan veranda (sol: BK-96, 97 m²).
 
     - gövde verandanın derinliği kadar uzar (önde `dis_olcu_cm.y`, ızgara `y_pano`; solda `dis_olcu_cm.x`, `x_pano`); veranda `tur: veranda`
       mahal olur (gövdedeki veranda gibi);
@@ -989,7 +989,7 @@ SOLA_UZATMA_DESTEKSIZ = ("girintiler", "acik_sinirlar", "duvarli_sinirlar", "kub
 
 
 def _sola_uzat(ie: dict, D: float) -> None:
-    """BK-94: sol veranda gövdeye alınırken gövdenin x değerleri `D` kadar sağa kayar (yerinde değiştirir). Kayan: mahallerin `konum_cm`'i,
+    """BK-96: sol veranda gövdeye alınırken gövdenin x değerleri `D` kadar sağa kayar (yerinde değiştirir). Kayan: mahallerin `konum_cm`'i,
     `ek_akslar_cm.x`, `dizilim.dis_pano_dayanagi` (x dayanağının aksı ve aralığı, y dayanağının `duvar_cm`'i), `birlesimler` ve
     `kose_uzayan` noktaları, `ucu_bos_duvarlar`, `dikmeler`, açıklıkların paftadaki izi (`_pafta`, `_hat`). `dizilim.izgara_x: sagdan` yazılır
     (yalnız `hiza: izgara`). Desteklenmeyen konumlu anahtar ya da izgara hizası yoksa ValueError."""

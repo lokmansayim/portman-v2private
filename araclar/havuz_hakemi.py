@@ -473,7 +473,7 @@ def _izgara_aksi(kaynak_ie: dict, eksen: str, t: float):
     from motor import geometry as G
     ilk = t if eksen == ((kaynak_ie.get("yapi") or {}).get("kisa_kenar") or "x") else t / 2.0
     yapi = kaynak_ie.get("yapi") or {}
-    if eksen == "x" and (yapi.get("dizilim") or {}).get("izgara_x") == "sagdan":   # BK-94: x ızgarası sağ uçtaki akstan
+    if eksen == "x" and (yapi.get("dizilim") or {}).get("izgara_x") == "sagdan":   # BK-96: x ızgarası sağ uçtaki akstan
         ilk = float(yapi["dis_olcu_cm"]["x"]) - ilk
     adim = G.MOD / 2.0
     return lambda v: abs((v - ilk) / adim - round((v - ilk) / adim)) * adim <= YER_TOL_CM

@@ -30,7 +30,7 @@ KISA_KENAR = "x"     # İE-17: köşe 10 cm hangi yönde (`yapi.kisa_kenar`); "y
 _AKS = {"x": None, "y": None}   # İE-11: aks tabloları (cm; dizin = yarım pano adımı). None → tekdüze ızgara (formül)
 _AKS_ANA = {"x": None, "y": None}   # İE-11: ana akslar (tam pano aksları + ek akslar + uç); çizimde aks çizgileri ve ölçü zinciri
 _AKS_EK = {"x": [], "y": []}   # İE-11: ek aks değerleri (etiket için)
-IZGARA_X_SAGDAN = False   # BK-94: `dizilim.izgara_x: sagdan` → x ızgarası sağ dış duvardan sayılır (sol yan veranda gövdede; kesik parça solda)
+IZGARA_X_SAGDAN = False   # BK-96: `dizilim.izgara_x: sagdan` → x ızgarası sağ dış duvardan sayılır (sol yan veranda gövdede; kesik parça solda)
 
 PENCERE_OLCULERI = {"120x120": (120, 120), "120x180": (120, 180), "60x40": (60, 40)}   # BK-13'e kadarki katalog (DXF kaynak blokları ve çıkarıcı bunlar)
 # BK-13 (Lokman, kartlar 23 Ekim 06:23): her ölçü tek kuraldan (`pencere_kurali`); üstü 200 ("Üstü 200"), panodan geniş pencere 251'lik
@@ -257,7 +257,7 @@ def ilk_aks(yon: str) -> float:
 
 
 def izgara_basi(yon: str) -> float:
-    """Pano ızgarasının başlangıcı (cm): akslar başlangıç + 62,75k. Varsayılan ilk aks (`ilk_aks`). BK-94: `izgara_x: sagdan` olan evde x
+    """Pano ızgarasının başlangıcı (cm): akslar başlangıç + 62,75k. Varsayılan ilk aks (`ilk_aks`). BK-96: `izgara_x: sagdan` olan evde x
     ızgarası sağ uçtaki aksa hizalıdır; başlangıç, sağ uçtan tam pano adımlarıyla sol ilk aksın gerisine kadar geri gidilen yerdir."""
     if yon == "x" and IZGARA_X_SAGDAN and _AKS["x"] is not None:
         lo, hi = _AKS["x"][0], _AKS["x"][-1]
@@ -297,7 +297,7 @@ def aks_tablosu_kur(ek_akslar, nx2: int, ny2: int, zorunlu: bool = False) -> tup
     for yon, n2, f in (("x", nx2, X), ("y", ny2, Y)):
         taban = [f(k / 2) for k in range(n2 + 1)]          # tablo henüz yok: formül (kesim dahil)
         lo, hi = taban[0], taban[-1]
-        if yon == "x" and IZGARA_X_SAGDAN:               # BK-94: ızgara sağ uçtan 62,75 arayla; kesik parça solda (ilk aks ile ilk ızgara aksı)
+        if yon == "x" and IZGARA_X_SAGDAN:               # BK-96: ızgara sağ uçtan 62,75 arayla; kesik parça solda (ilk aks ile ilk ızgara aksı)
             taban = sorted([hi - MOD / 2 * k for k in range(n2) if hi - MOD / 2 * k > lo + 1e-6] + [lo])
             if len(taban) != n2 + 1:
                 raise IsEmriHatasi(f"izgara_x sagdan: x ızgarası {len(taban) - 1} yarım adım, grid {n2 / 2:g} pano")
@@ -310,7 +310,7 @@ def aks_tablosu_kur(ek_akslar, nx2: int, ny2: int, zorunlu: bool = False) -> tup
                 tab.append(v)
         yeni[yon] = sorted(tab)
         tam = [taban[k] for k in range(0, n2 + 1, 2)] + [taban[-1]]
-        if yon == "x" and IZGARA_X_SAGDAN:               # BK-94: tam akslar sağ uçtan sayılır
+        if yon == "x" and IZGARA_X_SAGDAN:               # BK-96: tam akslar sağ uçtan sayılır
             tam = [taban[0]] + [taban[k] for k in range(n2, -1, -2)]
         ekler[yon] = sorted({float(v) for v in (ek.get(yon) or [])
                              if not any(abs(float(v) - t) < 1e-6 for t in tam)})   # tam ızgara aksıyla çakışan ek aks o aksın adını taşır
@@ -663,13 +663,13 @@ def _kur(is_emri: dict) -> Plan:
         raise IsEmriHatasi(f"dizilim.baslangic bilinmiyor: {baslangic} (on-sol | arka-sol)")
     ayna_y = baslangic == "arka-sol"
     global IZGARA_X_SAGDAN
-    izgara_x = dizilim.get("izgara_x", "soldan")            # BK-94: sol yan veranda gövdede; gövdenin panoları sağ dış duvardan
+    izgara_x = dizilim.get("izgara_x", "soldan")            # BK-96: sol yan veranda gövdede; gövdenin panoları sağ dış duvardan
     if izgara_x not in ("soldan", "sagdan"):
         raise IsEmriHatasi(f"dizilim.izgara_x bilinmiyor: {izgara_x} (soldan | sagdan)")
     if izgara_x == "sagdan" and dizilim.get("hiza") != "izgara":
         raise IsEmriHatasi("dizilim.izgara_x: sagdan yalnız hiza: izgara ile yazılır")
     IZGARA_X_SAGDAN = izgara_x == "sagdan"
-    if IZGARA_X_SAGDAN:                                       # BK-94 (geometri hakemi): kesik parça solda; D-30 tamamlaması ve konum_pano
+    if IZGARA_X_SAGDAN:                                       # BK-96 (geometri hakemi): kesik parça solda; D-30 tamamlaması ve konum_pano
         if "x" in TAMAMLAMA:                                  # sağ uca göre kurulu, bu kipte kural yok (K21)
             raise IsEmriHatasi("dizilim.izgara_x: sagdan ile x'te D-30 tamamlaması yok (kesik parça solda; kural sorulmadı)")
         if X_SON is not None:
@@ -1413,7 +1413,7 @@ def _kur(is_emri: dict) -> Plan:
                     splits.append(Y(v / 2))
         if son_pano == "son_aks":                             # İE-17: kesilmiş son panonun başı (olcu_ayarla) derzdir; önündeki koşu yarım panoyla biter
             son, n_ = (X_SON, grid_nx) if d.yon == "x" else (Y_SON, grid_ny)
-            if d.yon == "x" and IZGARA_X_SAGDAN:              # BK-94: x'te kesik parça solda; sağ uç tam ızgarada
+            if d.yon == "x" and IZGARA_X_SAGDAN:              # BK-96: x'te kesik parça solda; sağ uç tam ızgarada
                 son = None
             if son is not None and abs(d.a1 - son) < 1e-6:
                 bas_ = ilk_aks(d.yon) + MOD * (n_ - 1)

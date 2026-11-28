@@ -1,4 +1,4 @@
-"""BK-94 · sol yan veranda ana çatının altında (`dizilim.izgara_x: sagdan`, `plan_geometri.verandayi_govdeye_al` sol cephe).
+"""BK-96 · sol yan veranda ana çatının altında (`dizilim.izgara_x: sagdan`, `plan_geometri.verandayi_govdeye_al` sol cephe).
 
 Disk arşivi 97 m² (HD-217): paftanın makas planında tek beşik çatı sol yan verandayı da örter (1414 × 760,25 saçaklı, 12 makas:
 gövdede 9, verandada 3). Veranda gövdenin açık mahali olunca gövde 350 cm sola uzar; x ızgarası soldan sayılırsa gövdenin aksları 62,75
@@ -23,8 +23,8 @@ from motor import prefabrik_liste as PL  # noqa: E402
 import plan_geometri as PG  # noqa: E402
 
 VERI = KOK / "testler/motor/veri"
-IE = json.loads((VERI / "BK94_HD217_97m2.json").read_text(encoding="utf-8"))
-GEO = json.loads((VERI / "BK94_HD217_geo.json").read_text(encoding="utf-8"))
+IE = json.loads((VERI / "BK96_HD217_97m2.json").read_text(encoding="utf-8"))
+GEO = json.loads((VERI / "BK96_HD217_geo.json").read_text(encoding="utf-8"))
 DERIN = 350.0
 
 
