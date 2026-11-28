@@ -799,9 +799,9 @@ def secenek_satirlari(gelen: dict, karar, katalog, metin: str, proje_koku: Path 
     rows = [giden_etkilesim(gelen, metin, 0, butonlar=butonlar, gorsel=gorsel, altbilgi="Butonla ya da yazarak seçin")]
     if len(adaylar) > len(butonlar):
         from beyin import secenek as SC
-        liste = {"dugme": "Tüm seçenekler", "bolumler": [{"baslik": "Puana göre", "satirlar": [
+        liste = {"dugme": "Tüm seçenekler", "bolumler": [{"baslik": "Planlar", "satirlar": [      # D-172: puan bayiye yazılmaz
             {"id": f"s:{st['id']}:{a['kod']}", "baslik": SC.kisa_ad(a), "aciklama": SC.aciklama(a)} for a in adaylar]}]}
-        rows.append(giden_etkilesim(gelen, f"{len(adaylar)} seçeneğin tamamı, puanlarıyla listede.", 0, liste=liste))
+        rows.append(giden_etkilesim(gelen, f"{len(adaylar)} planın tamamı listede.", 0, liste=liste))
     return rows
 
 

@@ -124,8 +124,10 @@ def test_uc_secenek_2p1(tmp_path, m2):
     beklenen = SIRA_2P1[m2]
     assert [b["baslik"] for b in k.butonlar] == [f"{i}. PA-{c[2:]}" for i, c in enumerate(beklenen, 1)]
     ilk = "PA-" + beklenen[0][2:]
-    assert f'örn. "{ilk} olsun"' in k.mesaj and "P9401" not in k.mesaj
-    assert ("Kurallardan geçen 3 seçenek var." in k.mesaj) == (len(beklenen) == 3)
+    assert f'örn. "{ilk}")' in k.mesaj and "P9401" not in k.mesaj
+    # D-172 (Lokman, kart 28 Kasım 2026 21:12:17 UTC "Altısı da olsun"): "Kurallardan geçen N seçenek", puan ve "katalog" yazılmaz
+    assert f" için {len(beklenen)} plan var." in k.mesaj
+    assert not any(x in k.mesaj for x in ("Kurallardan", "puan", "katalog", "hedef"))
 
 
 def test_3p1(tmp_path):

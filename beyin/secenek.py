@@ -27,7 +27,7 @@ def _f(x):
         return None
 
 
-def uygun_adaylar(katalog, ts: dict) -> list[dict]:
+def uygun_adaylar(katalog, ts: dict, tolerans: float = ALAN_TOLERANS) -> list[dict]:
     """Talep taslağına (oda_programi + alan_m2 | dis_olcu | pano) uyan görünür adaylar. Alan eşleşmesi katalog m²'ye göre (K-A1)."""
     oda = ts.get("oda_programi")
     alan = _f(ts.get("alan_m2"))
@@ -50,7 +50,7 @@ def uygun_adaylar(katalog, ts: dict) -> list[dict]:
             continue
         km2 = _f(a.get("katalog_m2"))
         if alan is not None:
-            if km2 is None or abs(km2 - alan) > ALAN_TOLERANS * alan:
+            if km2 is None or abs(km2 - alan) > tolerans * alan:
                 continue
         elif nx is not None:
             g = (a.get("ozet") or {}).get("grid") or {}
@@ -60,6 +60,21 @@ def uygun_adaylar(katalog, ts: dict) -> list[dict]:
             continue
         out.append(a)
     return out
+
+
+YAKIN_EN_COK = 0.50          # D-172: tam uyan plan yoksa en yakın planlar; m² farkı bundan büyükse sunulmaz (talep PortatifEv'e iletilir)
+
+
+def yakin_adaylar(katalog, ts: dict, n: int = EN_COK_GORSEL) -> list[dict]:
+    """D-172 (bayi deneyimi tur 2, S04 ve S14): m² yazılı, ±%10 içinde plan yok. Aynı oda programının (ve yapı türü, kat süzgecinin)
+    görünür adaylarından m²'ye en yakın n plan; fark %50'den büyükse alınmaz. Eskiden bot dış ölçüyü soruyordu ve cevap çıkmaza
+    gidiyordu ("hazır yerleşim şablonu yok")."""
+    alan = _f(ts.get("alan_m2"))
+    if alan is None or alan <= 0 or not ts.get("oda_programi"):
+        return []
+    genis = uygun_adaylar(katalog, {**ts, "pano": None}, tolerans=YAKIN_EN_COK)
+    genis.sort(key=lambda a: (abs((_f(a.get("katalog_m2")) or 0) - alan), str(a["kod"])))
+    return tek_plan(genis)[:n]
 
 
 def puanla(adaylar: list[dict], ts: dict) -> list[dict]:
@@ -168,12 +183,11 @@ def acik_alan_adi(a: dict) -> str:
 
 
 def aciklama(a: dict) -> str:
-    """Liste satırı açıklaması (≤72): oda programı, kapalı alan, veranda (sundurma, giriş), puan."""
+    """Liste satırı açıklaması (≤72): oda programı, kapalı alan, veranda (sundurma, giriş). D-172: puan bayiye yazılmaz."""
     p = [a.get("oda_programi") or ""]
     if a.get("kapali_m2") is not None:
         p.append(f"kapalı {a['kapali_m2']} m²")
     p.append(f"{acik_alan_adi(a)} {a['veranda_m2']} m²" if (_f(a.get("veranda_m2")) or 0) > 0 else "verandasız")
-    p.append(f"puan {a.get('puan')}")
     return " · ".join(x for x in p if x)[:72]
 
 
@@ -197,25 +211,40 @@ def cati_mesaji(siralanmis: list[dict], referans: dict, bas: str | None = None) 
     return govde[:1024]
 
 
-def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY) -> str:
-    """Seçenek mesajının gövdesi: ilk üç aday puan ve hesabıyla; üçten az geçerli aday varsa durum açıkça yazılır."""
+def _m2_yazi(x) -> str:
+    """Bayiye giden m²: bir ondalık, virgülle; tamsayı ondalıksız (60.6 → "60,6", 9.32 → "9,3", 88.0 → "88")."""
+    v = _f(x)
+    if v is None:
+        return str(x)
+    return f"{round(v, 1):g}".replace(".", ",")
+
+
+def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY, yakin: bool = False) -> str:
+    """Seçenek mesajının gövdesi: ilk üç plan alanıyla. D-172 (bayi deneyimi tur 2; Lokman, kart 28 Kasım 2026 21:12:17 UTC "Altısı da
+    olsun"): puan, hesap satırı, "katalog", "Kurallardan geçen" ve "doğrulanmış aday … (hedef 3)" bayiye yazılmaz; sıra ve puan
+    kayıtta aynı (`puanla`). `yakin`: talebin m²'sine ±%10 içinde plan yok, aynı oda programının en yakın planları sunuluyor."""
     n = len(siralanmis)
     satirlar = []
     for a in siralanmis[:EN_COK_GORSEL]:
-        m2 = a.get("katalog_m2"); m2s = f"{m2:g}" if isinstance(m2, float) else f"{m2}"      # 88.0 → "88"; prefabrik tamsayı/metin aynen
-        satirlar.append(f"{a['sira']}. {gosterim(a)} · {m2s} m² katalog"
-                        + (f", kapalı {a['kapali_m2']}" if a.get("kapali_m2") is not None else "")
-                        + (f", {acik_alan_adi(a)} {a['veranda_m2']}" if (_f(a.get("veranda_m2")) or 0) > 0 else "")
-                        + f" · puan {a['puan']} ({a['hesap']})")
-    bas = f"{ts.get('alan_m2'):g} m² civarı {ts.get('oda_programi')}" if _f(ts.get("alan_m2")) is not None else (ts.get("oda_programi") or "talebiniz")
+        ek = []
+        if a.get("kapali_m2") is not None:
+            ek.append(f"kapalı {_m2_yazi(a['kapali_m2'])} m²")
+        if (_f(a.get("veranda_m2")) or 0) > 0:
+            ek.append(f"{acik_alan_adi(a)} {_m2_yazi(a['veranda_m2'])} m²")
+        satirlar.append(f"{a['sira']}. {gosterim(a)} · {_m2_yazi(a.get('katalog_m2'))} m²" + (f" ({', '.join(ek)})" if ek else ""))
+    oda = ts.get("oda_programi") or ""
+    celik = " çelik" if ts.get("yapi_turu") == "celik" else ""
+    bas = (f"{ts.get('alan_m2'):g} m² civarı {oda}{celik}".strip() if _f(ts.get("alan_m2")) is not None
+           else (f"{oda}{celik}".strip() or "talebiniz"))
     onc = f" Öncelik: {ONCELIKLER.get(ts.get('oncelik'), 'belirtilmedi')}." if ts.get("oncelik") in ONCELIKLER else ""
-    if n < gerekli:
-        durum = (f"Bugün bu tanıma uyan doğrulanmış aday sayısı {n} (hedef {gerekli}); sayı tamamlanınca liste genişleyecek."
-                 if n else f"Bugün bu tanıma uyan doğrulanmış aday yok.")
+    if yakin:
+        k = min(n, EN_COK_GORSEL)          # tek plan: "En yakın 4+1 plan aşağıda."; birden çok: "En yakın 1+1 planlar aşağıda."
+        govde = f"{bas} için tam uyan plan yok. " + (f"En yakın {oda} plan aşağıda." if k == 1 else f"En yakın {oda} planlar aşağıda.")
+    elif not n:
+        govde = f"{bas} için bugün plan yok."
     else:
-        durum = f"Kurallardan geçen {n} seçenek var."
-    govde = f"{bas} için seçenekler.{onc} {durum}"
+        govde = f"{bas} için {n} plan var.{onc}" + (f" İlk {EN_COK_GORSEL} plan:" if n > EN_COK_GORSEL else "")
     if satirlar:
         ornek = gosterim(siralanmis[0])      # BK-09 M2: örnek listedeki ilk aday; İE-36: prefabrikte de (sabit "P9401" setin dışındaydı)
-        govde += "\n\n" + "\n".join(satirlar) + f"\n\nBirini seçin ya da yazın (örn. \"{ornek} olsun\"); ölçü değişikliği de yazabilirsiniz."
+        govde += "\n\n" + "\n".join(satirlar) + f"\n\nPlanın düğmesine basın ya da kodunu yazın (örn. \"{ornek}\")."
     return govde[:1024]
