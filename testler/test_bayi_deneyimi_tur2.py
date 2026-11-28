@@ -1,4 +1,4 @@
-"""WhatsApp bayi deneyimi tur 2 (28 Kasım 2026; canlı v2026.11.28, 15 muhtemel bayi talebi; PF WhatsApp_Bayi_Deneyimi/). D-172, BK-93.
+"""WhatsApp bayi deneyimi tur 2 (28 Kasım 2026; canlı v2026.11.28, 15 muhtemel bayi talebi; PF WhatsApp_Bayi_Deneyimi/). D-172, BK-94.
 
 Lokman, kart 28 Kasım 2026 21:12:17 UTC "Görseldeki altı yeni bayi metni olsun mu?" → "Altısı da olsun":
 1. m² yazılı, ±%10 içinde plan yok (S04 35 m² 1+1, S14 120 m² 4+1): dış ölçü sorulmaz; aynı oda programının en yakın planları, yoksa iletilir.
