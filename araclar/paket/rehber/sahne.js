@@ -1313,14 +1313,15 @@ D.rooms.forEach(r => {
 const ODA0 = 2, ODA1 = 1 + D.rooms.length;   // oda adımları 2–6
 const byStep = Array.from({ length: N + 1 }, () => []);
 parts.forEach(p => byStep[p.step].push(p));
-const timing = byStep.map((list, s) => {
+const zamanla = (list, s) => {
   const maxO = list.reduce((a, p) => Math.max(a, p.order), 0), oda = s >= ODA0 && s <= ODA1;
   const per = oda ? 0.34 : 0.14;
   if (list.some(p => p.anim && p.anim.serme)) return { stagger: 1.1, dur: 2.6, total: maxO * 1.1 + 2.6 };   // rulo serme: yavaş, sırayla
   if (list.some(p => p.anim && p.anim.ackapa)) return { stagger: 0.75, dur: 3.2, total: maxO * 0.75 + 3.2 };   // kanatlar ve kapılar: sırayla açılıp kapanır
   const stagger = maxO > 0 ? Math.min(per, (oda ? 4.6 : 2.6) / maxO) : 0;
   return { stagger, dur: 0.6, total: maxO * stagger + 0.6 };
-});
+};
+const timing = byStep.map(zamanla);
 /* OSB ve nem bariyeri (63 m²): her çatı yüzünde aşıkların üstünde tek levha (levhalar ayrı gösterilmedi) */
 if (OSB && AD.osb) {
   let oo = 0;
@@ -1362,13 +1363,20 @@ function ekCubuk(c, m) {
   const g = new THREE.Group(), m = mat(e.mat, e.adim);
   if (e.mesh) g.add(ekMesh(e.mesh, m));
   if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));   // karkaslı panonun kaplaması: iki yüzde 8 mm fibercement, dış duvar panosunun rengi (BK-89)
+  if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim)); c.castShadow = false; g.add(c); }   // karkaslı kubbenin penceresinin camı (BK-94)
   (e.cubuk || []).forEach(c => g.add(ekCubuk(c, m)));
   if (e.osb && OSB && AD.osb) {   // mahalin çatısında OSB ve nem bariyeri, kaplama yüzünün altında
     const o = ekMesh(e.mesh, mat('osb', AD.osb)); o.position.y = -(OSBK + 0.1) / 100;
     add(AD.osb, o, 90, { kod: null, ad: 'OSB 11 mm ve nem bariyeri', satir: [['Bu parça', e.satir[0][1]], ['Liste', M.osb_liste || '—']] });
     g.position.y = 0;
   }
-  add(e.adim, g, e.sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] });
+  // `sirali` ek parça adımın sıralı oynatmasına girer: sırası gelince düşer (BK-94, D-174; Lokman, 28.11.2026 10:44:41 UTC: "kubbenin 4
+  // panosunuda aynı panel duvarlarını koyduğun gibi sıra sıra koyacaksın"); 'sonda' ise adımın sıralı oynatılan son parçasından sonra (kubbe penceresi,
+  // kubbe çatısı); adımda sıralı oynatılan parça yoksa (ana çatının OSB'si böyledir) baştan, kendi aralarında sırayla.
+  // `sirali` yazmayan ek parça eskisi gibi adımın başında görünür.
+  const sira = e.sirali === 'sonda' ? byStep[e.adim].reduce((a, p) => Math.max(a, p.order), -1) + 1 : e.sira;
+  add(e.adim, g, sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] });
+  if (e.sirali) { byStep[e.adim].push(parts[parts.length - 1]); timing[e.adim] = zamanla(byStep[e.adim], e.adim); }
 });
 const DROP = D.adimlar.map(a => a.drop);   // parçanın düştüğü yükseklik (m); alçıpan gibi alttan gelenlerde eksi
 
