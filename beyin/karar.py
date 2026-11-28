@@ -733,6 +733,9 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         if adaylar:
             liste = ", ".join(Katalog.kisa(m) for m in adaylar)
             return _soru(k, "model_veya_olcu", f"{ts['alan_m2']:g} m² {ts['oda_programi']} için katalog önerilerim: {liste}. Birini seçin ya da dış ölçü verin (örn. 8x7,5 m).")
+        if k.d.get("son_is_emri"):
+            # açık plan varken yönlendirme konuşmayı eski plana döndürür (BK-29 `_plani_acik_tut`); yeni talep bugünkü soruyla bekler
+            return _soru(k, "dis_olcu", "Dış ölçüyü verir misiniz? (kısa kenar x uzun kenar, metre; örn. 7,5x9)")
         return _bitir(k, Karar(eylem="yonlendir", gerekce="m² için plan yok",
                                 mesaj=f"{ts['alan_m2']:g} m² {ts['oda_programi']} için hazır planımız yok. Talebinizi PortatifEv'e iletiyorum; size dönüş yapılacak."))
     else:

@@ -959,8 +959,14 @@ def test_hakem3_soru_cumlesi_her_niyette_secim_degil(tmp_path, niyet):
 def test_hakem3_baska_musterinin_talebi(tmp_path):
     """Bulgu 6, 7: başka müşterinin talebi (ad sözde geçiyor, ilk adı farklı) eski planın revizyonu olmaz ve eski müşterinin bilgisini
     taşımaz; bayiye önceki planın onayının kaydedilmediği yazılır."""
-    s = _ayse_seti(tmp_path)
+    # D-172 (BK-94): 60 m² 1+1 için plan yok, talep artık iletilir (taslak kapanır); müşteri değişimi planı olan 2+1 ile sınanır
+    s = _ayse_seti(tmp_path / "a")
     k = s.yaz("Mehmet Deneme için 60 m2 1+1 lazım", niyet="yeni_talep", alan_m2=60, oda_programi="1+1", musteri={"ad": "Mehmet Deneme"},
+              ozel_istekler=["mutfak dolapları beyaz olsun"])
+    assert k.eylem == "yonlendir" and k.mesaj.startswith("Talebiniz değişti; bu değişiklik r01 onayınızı geçersiz kıldı."), k.mesaj
+    assert "Ayşe" not in k.mesaj and not s.k.d.get("son_is_emri"), k.mesaj
+    s = _ayse_seti(tmp_path)
+    k = s.yaz("Mehmet Deneme için 60 m2 2+1 lazım", niyet="yeni_talep", alan_m2=60, oda_programi="2+1", musteri={"ad": "Mehmet Deneme"},
               ozel_istekler=["mutfak dolapları beyaz olsun"])
     ts = s.k.d["taslak"]
     assert k.mesaj.startswith("Talebiniz değişti; bu değişiklik r01 onayınızı geçersiz kıldı."), k.mesaj

@@ -334,7 +334,7 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-169 | Portman WhatsApp kullanma kılavuzu canlıya, Portman'ın /rehber/ yolundan (BK-92; Lokman 28.11 14:23:42, kart 14:25:25 "Önce yeni sürüm, sonra kılavuz") | yazıldı (28.11; `claude/project-thread-b0ab0v`) |
 | D | D-171 | Saçak sacının tırnağı aşağı kıvrık, omeganın dudağında; 62 ve 63 m² rehber izleri yeniden alındı (BK-93; Lokman kart 28.11 20:39:17 "Onaylıyorum, bu kesitle çizsin") | yazıldı (28.11; `claude/project-thread-ndoulj`) |
 | D | D-172 | WhatsApp bayi deneyimi tur 2, altı bayi metni (BK-94; Lokman kart 28.11 21:12:17 "Altısı da olsun") | yazıldı (28.11; `claude/project-thread-b0ab0v`) |
-| D | **D-173** | — | **sıradaki boş** |
+| D | **D-176** | — | **sıradaki boş** |
 | D | **D-161** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
