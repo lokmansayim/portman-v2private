@@ -326,6 +326,11 @@
    "olcu": "150x190",
    "tur": "pencere",
    "kaynak": "AP-07 montaj paftası (proje kartı: iki adet 150/190, salon ve yatak odası); ön onay çizimi Lokman, 14 Kasım 2026 08:55:19 UTC kartı \"Evet, böyle doğru\"; İE-38 ile aday PA-27'nin İş Emri'nde (D-87)"
+  },
+  {
+   "olcu": "120x80",
+   "tur": "pencere",
+   "kaynak": "Disk arşivi 97 m² (HD-217) montaj paftası, salonun arka penceresi (120/80); BK-94 testinin girdisinde (testler/motor/veri/BK94_HD217_97m2.json)"
   }
  ]
 }
