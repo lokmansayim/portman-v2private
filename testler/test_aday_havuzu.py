@@ -126,8 +126,13 @@ DHDD6 = (KOK / "KARARLAR" / f"{KARAR_HDD6}.md").read_text(encoding="utf-8")
 HDD6_EVLERI = {
     "PA53": ("HD-390", "testler/havuz/is_emirleri/HD390.json", "2+1", 69.0),     # Parti 2'nin 70 m²'si (brüt 69,01); veranda gövdede (niş), köşe kolonu sağ önde
 }
+KARAR_HDD7 = "D-171"
+DHDD7 = (KOK / "KARARLAR" / f"{KARAR_HDD7}.md").read_text(encoding="utf-8")
+HDD7_EVLERI = {
+    "PA54": ("HD-220", "testler/havuz/is_emirleri/HD220.json", "2+1", 52.0),     # Parti 2'nin 52 m²'si (brüt 51,96); banyo duvarının ucunda yarım pano (D-167)
+}
 HAVUZ_EVLERI = {**EVLER, **STANDART_HAL, **SILME_HAL, **UCLU_H_HAL, **TEK_PANO_HAL, **HDD_EVLERI, **HDD2_EVLERI, **HDD3_EVLERI, **HDD4_EVLERI,
-                **HDD5_EVLERI, **HDD6_EVLERI}
+                **HDD5_EVLERI, **HDD6_EVLERI, **HDD7_EVLERI}
 # D-92 › Havuz evlerine uygulama: 95 m²'nin (PA-10) tek özel pano anahtarlı kaydı 15 Kasım 21:56:57 kartıyla PA-38'e geçti (TEK_PANO_HAL);
 # PA-10 asıl hâline döndü (D-87, kör İş Emri). Ayrıntı test_havuz_tek_pano.py.
 D92 = (KOK / "KARARLAR" / "D-92.md").read_text(encoding="utf-8")
@@ -148,6 +153,8 @@ def _kayit_kaynagi(kod: str) -> tuple[str, str, str]:
         return HDD5_EVLERI[kod][1], KARAR_HDD5, DHDD5
     if kod in HDD6_EVLERI:
         return HDD6_EVLERI[kod][1], KARAR_HDD6, DHDD6
+    if kod in HDD7_EVLERI:
+        return HDD7_EVLERI[kod][1], KARAR_HDD7, DHDD7
     if kod in TEK_PANO_HAL:
         return TEK_PANO_HAL[kod][1], "D-92", D92
     if kod in UCLU_H_YENI:
@@ -188,7 +195,7 @@ KALANLAR = {
 }
 # D-87 › Veranda (Lokman, 14 Kasım 2026 07:34 UTC): veranda bir oda gibi sayılır; verandasız ev de havuza girer
 VERANDA_SOZU = "veranda ayrıca var mı yok mu belirtilmez verandayı da bir oda gibi kabul et"
-VERANDASIZ = {"PA23", "PA24", "PA34", "PA44", "KT09", "KT11"}                   # KT-11 (ÇP-22): antette sundurma, veranda yok; PA-34 77 m² hâli; PA-44 49 m² hâli
+VERANDASIZ = {"PA23", "PA24", "PA34", "PA44", "PA54", "KT09", "KT11"}           # KT-11 (ÇP-22): antette sundurma, veranda yok; PA-34 77 m² hâli; PA-44 49 m² hâli; PA-54 disk arşivi 52 m² (D-171)
 # AP-14: paftada oda adı yok; oda programı Lokman'ın karar kartından (14 Kasım 2026 07:50:30 UTC, "Evet, 2+1 olarak girsin")
 AP14_SOZU = '"Evet, 2+1 olarak girsin"'
 # AP-08: Lokman 14 Kasım 2026 08:16:22 UTC düzeltmesi (hol panoları, sırt sırta kapılar, ortada pencere), 08:29:26 kartı
@@ -373,7 +380,7 @@ def test_kabulsuz_yolda_havuz_gorunmez():
 
 # Bütün havuz kabul edilince seçenek seti: düğme ve görsel en çok 3, liste en çok 10 satır, satır başlığı ≤ 24, açıklama ≤ 72
 SETLER = {
-    (50, "2+1"): ["PA23", "PA44"],                                                    # bugünkü 49 m² ve tam panolu hâli (PA-44, 49,02 m²)
+    (50, "2+1"): ["PA23", "PA44", "PA54"],                                            # bugünkü 49 m² ve tam panolu hâli (PA-44, 49,02 m²); PA-54 disk arşivi 52 m² (D-171)
     (40, "1+1"): ["PA29", "PA39"],                                                    # D-91 kısalt (39,61 m²); PA-39: disk arşivinin 37 m²'si (D-111)
     (45, "1+1"): ["PA27", "PA40", "PA45", "PA28"],                                    # eski hâl ve en yakın standart (D-91); PA-40, PA-45: disk arşivinin 45 m²'leri (D-111, D-132)
     (60, "2+1"): ["PA01", "PA14", "PA18", "PA25", "PA31", "PA41", "PA36", "PA02", "PA09", "PA20"],  # PA-31 silinmiş hâl (59 m²); PA-36 geniş hâl (62 m²); PA-41 disk arşivi (59 m², D-111)

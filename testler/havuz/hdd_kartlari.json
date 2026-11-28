@@ -483,6 +483,42 @@
     "Dış ölçü 825,75 × 835,75 cm, veranda gövdede (niş): brüt 69,01 m², paftanın başlığı 70 m².",
     "Çatı: paftanın makas ve dere planında beşik (8 makas) + verandanın önünde cumba (1 baş makas); Motor cumbada 2 makas sayar (Lokman kartı 28 Kasım 2026 14:22:26 \"Onaylıyorum, Motor'daki gibi\", D-170)."
    ]
+  },
+  "HD-220": {
+   "dis_olcu_cm": [
+    888.5,
+    584.75
+   ],
+   "brut_oturum_m2": 51.96,
+   "baslik_m2": 52.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 3,
+   "veranda_adedi": 0,
+   "kart_sha256": "49593e3bdee38ba441cd8a38dc2607d19b2926b6b8a479acb68e5d1a4231a50d",
+   "kaynak": {
+    "dosya": "HD-220;1",
+    "plan_sirasi": 69,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     634.75
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "Dış ölçü 888,5 × 584,75 cm, verandasız: brüt 51,96 m², paftanın başlığı 52 m².",
+    "Banyo duvarının ucunda ucu boşta yarım pano (D-167); çatı beşik 8 makas (Lokman kartı 28 Kasım 2026 20:55:21, D-171)."
+   ]
   }
  }
 }
