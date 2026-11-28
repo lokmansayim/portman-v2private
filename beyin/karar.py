@@ -415,6 +415,14 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         if kod:
             k.not_dus("kural", f"mesajda yalnız model kodu: {kod}")
             t = t.model_copy(update={"niyet": "yeni_talep", "katalog_kodu": kod, "belirsizlikler": []})
+    # Bayi deneyimi tur 3 (S16): "PA-06 fiyatı ne" genel fiyat cümlesi alıyor, plan açılmıyordu. Yalnız bir model kodu ve fiyat sorusu
+    # taşıyan mesaj (açık set ya da açık plan yokken) o modelin seçimidir; cevabın sonuna fiyat cümlesi eklenir (S02 gibi, K18).
+    if (_set_acik(k) or not _acik_plan_var(k)) and (t.katalog_kodu is None or t.niyet != "yeni_talep"):
+        kod = _kodlu_fiyat_sorusu(metin, katalog)
+        if kod and (t.katalog_kodu is None or str(Katalog.kod_normalize(t.katalog_kodu) or "").upper() == kod):
+            k.not_dus("kural", f"mesajda model kodu ve fiyat sorusu: {kod}")
+            t = t.model_copy(update={"niyet": "yeni_talep", "katalog_kodu": kod, "belirsizlikler": []})
+            k.fiyat_notu = True
     # BK-29 tur 9 (v2026.11.15b canlı, adım 5): kodun yanında müşteri adı da yazılınca ("PA-04, müşteri Ayşe Kaya", "PA-04 olsun,
     # müşteri Ayşe Kaya") LLM mesajı "diğer" ya da "onay" okuyor, plan gelmiyordu ("Anlayamadım", "Onaylanacak açık bir plan
     # görünmüyor"). Mesaj yalnız bir model kodu, seçim sözcükleri ve "müşteri <ad>" parçasıysa o modelin seçimidir ve ad müşteri adıdır
@@ -512,6 +520,14 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         return _bitir(k, Karar(eylem="cevapla", gerekce="genel soru: müşteriye gönderme",
                                 mesaj="Evet, plan görselini ve PDF'i müşterinize gönderebilirsiniz. PDF'te \"TASLAK\" yazar."
                                       + ((" " + durum.split(". ")[0] + ".") if durum else "")))
+    if _acik_plan_var(k) and not k.d.get("cati_adimi") and not getattr(k, "cati_secimi", None) and not _set_acik(k) \
+            and _plan_yeniden_istegi(metin):
+        # Bayi deneyimi tur 3 (S19, S20): "pdf açılmıyor", "planı tekrar gönderir misin" "Anlayamadım" ya da plan durumu alıyordu, dosya
+        # gitmiyordu. Son planın görseli ve PDF'i yeniden gönderilir (kanal `worker.plan_yeniden_satirlari`); konuşma ve plan değişmez.
+        ie = k.d.get("son_is_emri") or {}
+        etiket = f"{ie.get('is_emri_no')} r{int(ie.get('revizyon') or 1):02d}"
+        return _bitir(k, Karar(eylem="cevapla", gerekce=PLAN_YENIDEN,
+                                mesaj=f"Planınızı ({etiket}) yeniden gönderiyorum: plan görseli ve PDF aşağıda."))
     if t.niyet == "soru":
         plan_cevabi = _plan_durumu_cevabi(k)                    # BK-29 tur 6 (pano 212, C7): açık ya da onaylı planı olan bayiye planı söylenir
         if plan_cevabi:
@@ -737,7 +753,7 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
             # açık plan varken yönlendirme konuşmayı eski plana döndürür (BK-29 `_plani_acik_tut`); yeni talep bugünkü soruyla bekler
             return _soru(k, "dis_olcu", "Dış ölçüyü verir misiniz? (kısa kenar x uzun kenar, metre; örn. 7,5x9)")
         return _bitir(k, Karar(eylem="yonlendir", gerekce="m² için plan yok",
-                                mesaj=f"{ts['alan_m2']:g} m² {ts['oda_programi']} için hazır planımız yok. Talebinizi PortatifEv'e iletiyorum; size dönüş yapılacak."))
+                                mesaj=f"{ts['alan_m2']:g} m² {SC.oda_adi(ts['oda_programi'])} için hazır planımız yok. Talebinizi PortatifEv'e iletiyorum; size dönüş yapılacak."))
     else:
         return _soru(k, "dis_olcu", "Dış ölçü (kısa x uzun, metre) ya da yaklaşık m² verir misiniz?")
 
@@ -757,6 +773,20 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         ie = json.loads((ROOT / "is_emri" / GRID_SABLON[anahtar]).read_text(encoding="utf-8"))
         ts.setdefault("belirsizlikler", []).append(f"Grid {nx:g}x{ny:g} pano → onaylı örnek şablonu kullanıldı ({GRID_SABLON[anahtar]}).")
         return _is_emri_uret(k, bayi, katalog, ie, f"GRID-{nx:g}x{ny:g}", ts, on_bilgi=f"Dış ölçü {fmt_m(W)} x {fmt_m(H)} ({nx:g}x{ny:g} pano). ")
+    # Bayi deneyimi tur 3 (S27): şablonu ve pano ızgarasında adayı olmayan dış ölçü ("9x12 3+1") çıkmaza gidiyordu ("hazır yerleşim
+    # şablonu yok"). Dış ölçünün m²'siyle seçenek, o da yoksa aynı oda programının en yakın planları sunulur (D-172 madde 1 gibi).
+    if ts.get("dis_olcu") and ts["dis_olcu"].get("en_m") and ts["dis_olcu"].get("boy_m") and not ts.get("olcu_formdan"):
+        alan = round(float(ts["dis_olcu"]["en_m"]) * float(ts["dis_olcu"]["boy_m"]), 1)
+        ts_m2 = {**ts, "alan_m2": alan, "pano": None,
+                 "olcu_yazisi": f"{float(ts['dis_olcu']['en_m']):g} x {float(ts['dis_olcu']['boy_m']):g} m".replace(".", ",")}
+        secenek = _secenekler(k, katalog, ts_m2, gerekce_on="dış ölçünün m²'siyle: ")
+        if secenek is None:
+            yakin = SC.yakin_adaylar(katalog, ts_m2)
+            if yakin:
+                secenek = _secenekler(k, katalog, ts_m2, uygun=SC.puanla(yakin, ts_m2), yakin=True,
+                                      gerekce_on="dış ölçünün m²'siyle tam uyan plan yok, en yakın: ")
+        if secenek is not None:
+            return secenek
     # yerleşim üretici henüz yok → dürüst yönlendirme, ölçü teyidiyle
     return _bitir(k, Karar(eylem="yonlendir", gerekce="serbest yerleşim üretici v0.1'de yok",
                             mesaj=f"Anladım: {ts['oda_programi']}, dış ölçü {fmt_m(W)} x {fmt_m(H)} ({nx:g}x{ny:g} pano). Bu ölçüde hazır yerleşim şablonu yok; " + YONLENDIRME))
@@ -6381,6 +6411,23 @@ def _yalniz_kod(metin: str | None, katalog: Katalog) -> str | None:
     return kodlar[0]
 
 
+_FIYAT_DOLGU = {"fiyat", "fiyati", "fiyatini", "fiyatlari", "ne", "nedir", "kadar", "kac", "kaca", "para", "lira", "tl", "olur", "acaba",
+                "bunun", "onun", "modelin", "modelinin", "planin", "planinin", "ogrenebilir", "miyim", "miyiz", "alabilir", "verir",
+                "verebilir", "misiniz", "musunuz", "mi", "hocam", "abi", "merhaba", "selam", "su", "sizin", "guncel", "yaklasik"}
+
+
+def _kodlu_fiyat_sorusu(metin: str | None, katalog: Katalog) -> str | None:
+    """Tur 3 (S16): mesaj yalnız bir model kodu, fiyat sorusu ve dolgu sözcükleri taşıyorsa ("PA-06 fiyatı ne", "PA-06 ne kadar?")
+    o kod; başka söz (istek, olumsuz söz, ikinci kod) varsa None."""
+    if not _fiyat_sorusu(metin):
+        return None
+    kodlar, kalan = _model_kodlari_ve_kalan(metin, katalog)
+    kodlar = list(dict.fromkeys(str(Katalog.kod_normalize(c) or "").upper() for c in kodlar))
+    if len(kodlar) != 1 or any(w not in _KOD_DOLGU | _FIYAT_DOLGU for w in CO.norm(kalan).split()):
+        return None
+    return kodlar[0]
+
+
 _MUSTERI_SOZU = {"musteri", "musterisi", "musterimiz", "musterim"}
 _AD_SOZU = {"adi", "ismi", "ad", "isim"}
 
@@ -8571,6 +8618,23 @@ def _ilk_mesaj_onu(d0: dict, karar: Karar, metin: str | None) -> Karar:
     if on:
         karar.mesaj = on + karar.mesaj
     return karar
+
+
+PLAN_YENIDEN = "plan yeniden gönderildi"
+_YENIDEN_GONDER = re.compile(r"\b(?:tekrar|yeniden|bir daha|birdaha)\b(?:\s+\w+){0,2}\s+(?:gonder|at|yolla|ilet)\w*"
+                             r"|\b(?:gonder|at|yolla|ilet)\w*\s+(?:\w+\s+){0,1}(?:tekrar|yeniden|bir daha)\b")
+_DOSYA_SORUNU = re.compile(r"\b(?:pdf|plan|plani|gorsel|gorseli|resim|resmi|dosya|dosyasi|dosyalar|cizim|cizimi)\w*\s+(?:\w+\s+){0,1}"
+                           r"(?:acilmiyor|acilmadi|acamadim|acamiyorum|gelmedi|gelmiyor|inmiyor|inmedi|indiremedim|goremiyorum|gorunmuyor|"
+                           r"gozukmuyor|yuklenmiyor|bozuk)\b")
+
+
+def _plan_yeniden_istegi(metin: str | None) -> bool:
+    """Tur 3 (S19, S20): bayi son planın dosyalarını yeniden istiyor ya da açamadığını söylüyor ("planı tekrar gönderir misin",
+    "pdf açılmıyor", "plan gelmedi"). Ölçü taşıyan mesaj (değişiklik isteğidir), uzun mesaj ve olumsuz istek ("tekrar göndermeyin") değildir."""
+    q = _sozcuk_norm(metin or "")
+    if re.search(r"\d+\s*x\s*\d+|\b\d+\s*(?:cm|m|mt|m2|metre)\b", q) or re.search(r"\b(?:gonder|yolla|at|ilet)me(?:yin|yiniz|sin|)\b", q) or len(q.split()) > 12:
+        return False
+    return bool(_YENIDEN_GONDER.search(q) or _DOSYA_SORUNU.search(q))
 
 
 def _musteriye_gonderme_sorusu(metin: str | None) -> bool:
