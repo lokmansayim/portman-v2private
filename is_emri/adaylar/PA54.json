@@ -7,7 +7,7 @@
    "ad": "Aday kaydı"
   },
   "musteri_adi": "ADAY PA54",
-  "metin": "HD-220 montaj paftasından (DWG HD-220;1, plan 69) İş Emri (İE-43, disk arşivi Parti 2; ad yok; paftanın başlığı 52 m², brüt 51,96). Havuz: D-171 (Lokman 28 Kasım 2026 20:43:37 kartı \"Onaylıyorum, böyle kalsın\": banyo duvarının ucunda yarım pano; 20:55:21 kartı \"Onaylıyorum, Motor'daki gibi\": beşik). Asıl uygulanmış proje: D-103."
+  "metin": "HD-220 montaj paftasından (DWG HD-220;1, plan 69) İş Emri (İE-43, disk arşivi Parti 2; ad yok; paftanın başlığı 52 m², brüt 51,96). Havuz: D-174 (Lokman 28 Kasım 2026 20:43:37 kartı \"Onaylıyorum, böyle kalsın\": banyo duvarının ucunda yarım pano; 20:55:21 kartı \"Onaylıyorum, Motor'daki gibi\": beşik). Asıl uygulanmış proje: D-103."
  },
  "yapi": {
   "sistem": "prefabrik",
@@ -306,7 +306,7 @@
   ]
  },
  "varsayimlar": [
-  "Çatı paftanın makas ve dere planından: beşik, 8 makas (paftada 2 baş + 6 orta), eğim %32,9 (paftada tepe 106 cm, yaklaşık %33), saçak 30 (paftada 25). Lokman kartı 28 Kasım 2026 20:55:21 \"Onaylıyorum, Motor'daki gibi\" (D-171).",
+  "Çatı paftanın makas ve dere planından: beşik, 8 makas (paftada 2 baş + 6 orta), eğim %32,9 (paftada tepe 106 cm, yaklaşık %33), saçak 30 (paftada 25). Lokman kartı 28 Kasım 2026 20:55:21 \"Onaylıyorum, Motor'daki gibi\" (D-174).",
   "Pano dizilimi paftadan: sol hattında y 72.75'dan 125,5; sag hattında y 72.75'dan 125,5; arka hattında x 318.75'dan 125,5; 198.25 hattında x 381.5'dan 125,5 (dizilim.dis_pano_dayanagi).",
   "Banyo duvarının ucunda ucu boşta iç duvar: yarım pano 62,75 cm, duvarın yüzünden (x 381,5, y 198,25 → 264; D-167). Lokman kartı 28 Kasım 2026 20:43:37 \"Onaylıyorum, böyle kalsın\".",
   "Okuyucunun üst duvardaki ek aksları (y 24,24 … 52,96; mutfak eşyasının çizgileri) yazılmadı; pano dizilimi ve liste aynı."

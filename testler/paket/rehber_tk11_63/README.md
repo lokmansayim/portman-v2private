@@ -12,4 +12,4 @@
 | Kıyas | `testler/paket/test_rehber_tk11_63.py::test_rehberin_butunu_onayli_ornek`: komut → sayfa → iz = `iz.json`. CI'da pytest parçalarında koşar (`.github/workflows/dogrulama.yml`; three.js ya da Playwright yoksa iş kırmızıdır) |
 | İzin kapsamadığı | Evin altındaki ön onay sayfası (M-13; kendi hedef örneği `testler/paket/rehber_kagit/`). Paketin öteki dosyaları (liste, çizim, montaj paftası, bilgi dosyası) |
 | Değişme yolu | Yalnız Lokman'ın onayı ve gerekçeli kararla (D-02); testi geçirmek için iz yeniden alınmaz |
-| Yeniden alınışlar | Yok |
+| Yeniden alınışlar | D-171 (28 Kasım 2026: saçak sacının tırnağı aşağı kıvrık, saçak omegasının dudağının içinde; Lokman 15:38 UTC elle çizdi, eskiz r07 kartı 16:05 "Doğru; uç alınla aynı hizada", 20:39 kartı "Onaylıyorum, bu kesitle çizsin"): 429 parçanın 8'i (saçak sacları) değişti, adımlar ve parça sayısı aynı. Kubbe saçağı bu yeniden alınışa girmedi |

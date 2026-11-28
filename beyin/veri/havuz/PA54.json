@@ -32,10 +32,10 @@
   }
  },
  "kaynak": {
-  "metin": "HD-220 montaj paftasından (DWG HD-220;1, plan 69) İş Emri (İE-43, disk arşivi Parti 2; ad yok; paftanın başlığı 52 m², brüt 51,96). Havuz: D-171 (Lokman 28 Kasım 2026 20:43:37 kartı \"Onaylıyorum, böyle kalsın\": banyo duvarının ucunda yarım pano; 20:55:21 kartı \"Onaylıyorum, Motor'daki gibi\": beşik). Asıl uygulanmış proje: D-103.",
+  "metin": "HD-220 montaj paftasından (DWG HD-220;1, plan 69) İş Emri (İE-43, disk arşivi Parti 2; ad yok; paftanın başlığı 52 m², brüt 51,96). Havuz: D-174 (Lokman 28 Kasım 2026 20:43:37 kartı \"Onaylıyorum, böyle kalsın\": banyo duvarının ucunda yarım pano; 20:55:21 kartı \"Onaylıyorum, Motor'daki gibi\": beşik). Asıl uygulanmış proje: D-103.",
   "dosya": "testler/havuz/is_emirleri/HD220.json",
   "ayna": null,
-  "karar": "D-171",
+  "karar": "D-174",
   "standart": true,
   "kart_kiyasi": {
    "kart": "HD-220",
