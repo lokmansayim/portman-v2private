@@ -70,7 +70,6 @@
    "sonuc": "geçti",
    "karar": "D-112",
    "uyarilar": [
-    "HD-02: Pencere SALON 120x80: pencere veri tabanında yok (kurallar/pencere/pencereler.json); ölçüsüyle kuruldu, kayda eklenmeli",
     "HD-06: ['makas yeri: iki saçak duvarının pano ekleri farklı; ortak ekler alındı', 'makas yeri: saçak duvarının pano ekleri düzensiz (7 makas, listede 9; aralıklar 125.5, 376.5, 125.5, 125.5, 125.5, 125.5); eşit aralıklı 9 makas']",
     "HD-09: veranda çatısı: listede 4 makas, 3D modelde bu parçanın makası yok"
    ]
