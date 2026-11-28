@@ -1,0 +1,80 @@
+{
+ "kod": "PA55",
+ "gosterim": "PA-55",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA55.json",
+ "gorsel": "adaylar/PA55.png",
+ "referans_model": "PA-55",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 97.0,
+ "kapali_m2": 72.0,
+ "veranda_m2": 24.86,
+ "ozet": {
+  "grid": {
+   "x_pano": 8.0,
+   "y_pano": 5.5
+  },
+  "dis_olcu_cm": [
+   1014.0,
+   710.25
+  ],
+  "brut_m2": 96.88,
+  "pano": 43,
+  "pencere": 8,
+  "kapi": 4,
+  "odalar": {
+   "SALON": 37.91,
+   "WC": 4.52,
+   "Y.ODASI": 13.76,
+   "Y.ODASI 2": 11.45,
+   "VERANDA": 24.86
+  }
+ },
+ "kaynak": {
+  "metin": "HD-217 montaj paftasından (DWG HD-217;5, plan 79) İş Emri (İE-43, disk arşivi Parti 2; ad yok; paftanın başlığı 97 m², brüt 96,88). Havuz: D-173 (Lokman 28 Kasım 2026 21:12:57 kartı \"Tam pano, paftadaki gibi\"; 21:17:35 kartı \"İkisi de girsin\": ana beşik + veranda beşiği, paftadaki tek çatı bakımdan sonra). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD217.json",
+  "ayna": null,
+  "karar": "D-173",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-217",
+   "kart_sha256": "58acb049fcafab68febb0732809f037e2e7efcef9f67c3f8cfd746cbe6a85849",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     1014.0,
+     710.25
+    ],
+    "acikla_olcu_cm": [
+     1364.0,
+     710.25
+    ],
+    "brut_m2": 96.88,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 4,
+     "120x180": 2,
+     "120x80": 1,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 3,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-02: Pencere SALON 120x80: pencere veri tabanında yok (kurallar/pencere/pencereler.json); ölçüsüyle kuruldu, kayda eklenmeli",
+    "HD-06: ['makas yeri: iki saçak duvarının pano ekleri farklı; ortak ekler alındı', 'makas yeri: saçak duvarının pano ekleri düzensiz (7 makas, listede 9; aralıklar 125.5, 376.5, 125.5, 125.5, 125.5, 125.5); eşit aralıklı 9 makas']",
+    "HD-09: veranda çatısı: listede 4 makas, 3D modelde bu parçanın makası yok"
+   ]
+  }
+ },
+ "not": ""
+}

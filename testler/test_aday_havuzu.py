@@ -131,8 +131,13 @@ DHDD7 = (KOK / "KARARLAR" / f"{KARAR_HDD7}.md").read_text(encoding="utf-8")
 HDD7_EVLERI = {
     "PA54": ("HD-220", "testler/havuz/is_emirleri/HD220.json", "2+1", 52.0),     # Parti 2'nin 52 m²'si (brüt 51,96); banyo duvarının ucunda yarım pano (D-167)
 }
+KARAR_HDD8 = "D-173"
+DHDD8 = (KOK / "KARARLAR" / f"{KARAR_HDD8}.md").read_text(encoding="utf-8")
+HDD8_EVLERI = {
+    "PA55": ("HD-217", "testler/havuz/is_emirleri/HD217.json", "2+1", 97.0),     # Parti 2'nin 97 m²'si (brüt 96,88); banyonun altında tam pano; sol taşan veranda
+}
 HAVUZ_EVLERI = {**EVLER, **STANDART_HAL, **SILME_HAL, **UCLU_H_HAL, **TEK_PANO_HAL, **HDD_EVLERI, **HDD2_EVLERI, **HDD3_EVLERI, **HDD4_EVLERI,
-                **HDD5_EVLERI, **HDD6_EVLERI, **HDD7_EVLERI}
+                **HDD5_EVLERI, **HDD6_EVLERI, **HDD7_EVLERI, **HDD8_EVLERI}
 # D-92 › Havuz evlerine uygulama: 95 m²'nin (PA-10) tek özel pano anahtarlı kaydı 15 Kasım 21:56:57 kartıyla PA-38'e geçti (TEK_PANO_HAL);
 # PA-10 asıl hâline döndü (D-87, kör İş Emri). Ayrıntı test_havuz_tek_pano.py.
 D92 = (KOK / "KARARLAR" / "D-92.md").read_text(encoding="utf-8")
@@ -155,6 +160,8 @@ def _kayit_kaynagi(kod: str) -> tuple[str, str, str]:
         return HDD6_EVLERI[kod][1], KARAR_HDD6, DHDD6
     if kod in HDD7_EVLERI:
         return HDD7_EVLERI[kod][1], KARAR_HDD7, DHDD7
+    if kod in HDD8_EVLERI:
+        return HDD8_EVLERI[kod][1], KARAR_HDD8, DHDD8
     if kod in TEK_PANO_HAL:
         return TEK_PANO_HAL[kod][1], "D-92", D92
     if kod in UCLU_H_YENI:
@@ -392,7 +399,7 @@ SETLER = {
     (75, "3+1"): ["PA46", "PA21", "PA52"],                                            # PA-46 disk arşivinin 75 m² başlıklı evi (74 m², D-132); PA-52 70 m² 3+1 (69 m², D-168)
     (80, "3+1"): ["PA21", "PA30", "PA42", "PA12", "PA46"],                            # PA-30: 85 m²'nin silinmiş hâli (83 m², D-92); PA-42 disk arşivi (84 m², D-111); PA-46 (74 m², D-132)
     (90, "3+1"): ["PA07", "PA11", "PA17", "PA37", "PA43", "PA10", "PA12", "PA38", "PA42", "PA30"],  # PA-37: 91 m² üçlü H'lı hâl (D-96); PA-38: 95 m² 48 panolu; PA-43, PA-42 disk arşivi (D-111)
-    (100, "2+1"): ["PA22"],
+    (100, "2+1"): ["PA22", "PA55"],                                                   # PA-55 disk arşivi 97 m² (D-173)
     (110, "3+1"): ["PA49", "PA50"],                                                   # disk arşivinin 110 ve 120 m²'si, ana çatı verandayı da örter (D-134)
     (120, "3+1"): ["PA50", "PA49"],                                                   # PA-50 120 m² başlıklı ev (119 m², D-134)
     (140, "3+1"): ["PA08", "PA33"],                                                   # PA-33: 140 m²'nin büyüyen hâli (142 m², D-92)

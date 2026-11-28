@@ -178,6 +178,7 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-169](D-169.md) | Portman WhatsApp kullanma kılavuzu canlıya: yalnız etkileşimli ekran (3 bölüm, 19 adım), mesajlar main'deki karar kodundan (`python -m araclar.kilavuz`), Portman'ın `/rehber/<anahtar>/` yolundan; önce yeni sürüm, sonra kılavuz. Hedef `testler/kilavuz/hedef.json` (BK-92) |
 | [D-170](D-170.md) | Disk arşivi Parti 2'nin 70 m² 2+1'i (HD-390) havuzda, PA-53: kat planı Motor'un aks düzeniyle (salonun veranda yanı duvarı "böyle kalsın"); çatı beşik + verandanın önünde cumba, saçak 30 | 28.11 (Lokman kart 14:10:31 "Onaylıyorum, böyle kalsın"; kart 14:22:26 "Onaylıyorum, Motor'daki gibi") |
 | [D-171](D-171.md) | Disk arşivi Parti 2'nin 52 m² 2+1'i (HD-220) havuzda, PA-54: kat planı Motor'un aks düzeniyle, banyo duvarının ucunda yarım pano (D-167); çatı beşik, 8 makas, saçak 30 | 28.11 (Lokman kart 20:43:37 "Onaylıyorum, böyle kalsın"; kart 20:55:21 "Onaylıyorum, Motor'daki gibi") |
+| [D-173](D-173.md) | Disk arşivi Parti 2'nin 97 m² 2+1'i (HD-217) havuzda, PA-55: kat planı Motor'un aks düzeniyle, banyonun altında tam pano (D-167); çatı ana beşik + veranda beşiği, paftadaki tek beşik Motor bakımından sonra ikinci çatı | 28.11 (Lokman kart 21:12:57 "Tam pano, paftadaki gibi"; kart 21:17:35 "İkisi de girsin") |
 | [D-142](D-142.md) | Huma Çelik 45 m² bayi teklifi (TK-09 r04) mihenk taşı ve hedef örnek: plan 43,69 brüt / 40,63 net, 29 pano, çapraz cumba; liste 105 satır, taban 219.729,25 TL, kâr %25, bayi birim 274.661,56 TL (KDV yok); mühür M-20 | 20.11 (Lokman 14:47:53 "bu seviyede mühürle bizim mihenk taşımız olsun") |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
@@ -338,6 +339,7 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-169 | Portman WhatsApp kullanma kılavuzu canlıya, Portman'ın /rehber/ yolundan (BK-92; Lokman 28.11 14:23:42, kart 14:25:25 "Önce yeni sürüm, sonra kılavuz") | yazıldı (28.11; `claude/project-thread-b0ab0v`) |
 | D | D-170 | disk arşivi 70 m² 2+1 (HD-390) havuzda, PA-53 (İE-43 PR-9) | yazıldı (28.11; `claude/project-thread-j395y0`) |
 | D | D-171 | disk arşivi 52 m² 2+1 (HD-220) havuzda, PA-54 (İE-43 PR-9) | yazıldı (28.11; `claude/project-thread-j395y0`) |
+| D | D-173 | disk arşivi 97 m² 2+1 (HD-217) havuzda, PA-55 (İE-43 PR-9) | yazıldı (28.11; `claude/project-thread-j395y0`) |
 | D | **D-161** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
