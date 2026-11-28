@@ -12,7 +12,7 @@ kaynaktan, kendi geometrileriyle gelir; rehber kendi geometrisini kurmaz (D-28 m
   kubbenin dört parçası karkaslı panodur (üretim karkası, iki yüzünde 8 mm fibercement); aralarında kart modelinin dört özel açılı köşe
   direği ve listedeki iki kubbe üstü H; üstteki 50 cm'lik panonun iki alt köşesi sahada açılı kesilir; kubbe panolarının üstünde saçak
   omegası, tavanında alttan alçıpan; pencere üretim karkasının boşluğunda (alt kenar 13 cm). Anahtarsız İş Emri eski yoldan gider.
-- **Karkaslı kubbede pencere ve çatı** (BK-94, D-174; Lokman, 28 Kasım 2026 10:42–16:13 UTC): kubbe penceresi öteki pencereler gibi
+- **Karkaslı kubbede pencere ve çatı** (BK-95, D-176; Lokman, 28 Kasım 2026 10:42–16:13 UTC): kubbe penceresi öteki pencereler gibi
   çerçeve ve camla, "Kapı ve pencereler" adımında; kubbenin çatısı ana çatı gibi katman katman ve kendi adımlarında (makas, aşık, OSB,
   saçak sacı, membran ve shingle; `_kubbe_catisi`); saçak omegası dudaklı; saçak payı 17 cm, çatının ucu saçak sacının alnıyla aynı hizada.
   Çatı üretim makaslarının üstünü izler (`_kubbe_cati_olcusu`; Lokman, 28 Kasım 2026 20:42–21:13 UTC, eskiz r10): makasın saçak hizasını
@@ -849,7 +849,7 @@ def _ust_baslik(fr: dict) -> tuple[float, float]:
 
 
 def _kubbe_cati_olcusu(kb: dict, FR: dict, sacak_payi: float) -> dict:
-    """Karkaslı kubbenin çatısının ölçüsü, üretim makaslarından (BK-94, D-174). Lokman, 28 Kasım 2026 (UTC), soru eskizi r08'e ve
+    """Karkaslı kubbenin çatısının ölçüsü, üretim makaslarından (BK-95, D-176). Lokman, 28 Kasım 2026 (UTC), soru eskizi r08'e ve
     eskiz r09'a: 20:42:12 "cumba makası sağa ve sola kaç cm çıkıyor çaprazlarda tam ölçü oturmayabilir"; 20:42:58 "aşığın kulağı
     dışarda olamaz tam makasa sıfır oturur"; 20:43:15 "doğru bu ama böyle bir boşluk olmaz"; 20:58:49 "saçak 17 cm olduğu kesin …";
     eskiz r10'a 21:13:46 "evet böyle olsun".
@@ -932,7 +932,7 @@ def _kubbe_makaslari(FR: dict, CO: dict, ls) -> list[dict]:
 
 
 def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
-    """Karkaslı kubbenin çatısı, katman katman ve kendi adımlarında (BK-94, D-174). Lokman, 28 Kasım 2026 (UTC): 10:43:23 "kubbeyide
+    """Karkaslı kubbenin çatısı, katman katman ve kendi adımlarında (BK-95, D-176). Lokman, 28 Kasım 2026 (UTC): 10:43:23 "kubbeyide
     aynı cumbalı çatı gibi yine makasların üzerine aşık ve osb + shingle gelecek"; 11:14:50 "… makasların üstüne aşık, sonra OSB, sonra
     shingle. Her biri kendi adımında gelecek. ana binada kullandığımız gibi saçak sacı var onuda unutma"; 14:09:43 "… ana makaslarda
     saçak 30 kubbede 17 cm … saçak sacı ana çatının saçak sacı ile birbir aynı sadece 17 cm 13 cm kısa"; kart 16:05:32 "Doğru; uç

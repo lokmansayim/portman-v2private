@@ -1,4 +1,4 @@
-"""63 m² tek evin (TK-11) montaj rehberinde oda sırası ve kubbe (BK-89, D-164; BK-94, D-174; 28 Kasım 2026).
+"""63 m² tek evin (TK-11) montaj rehberinde oda sırası ve kubbe (BK-89, D-164; BK-95, D-176; 28 Kasım 2026).
 
 Lokman, 28 Kasım 2026 (UTC), 27 Kasım'da onayladığı rehber için:
 - 05:16:18 "3. adımdaki salon diziliminde kubbe deki parçalar önce açılı pencere olan parça sonra karşıya gelen 133,78 lik parça sonra
@@ -16,7 +16,7 @@ Lokman, 28 Kasım 2026 (UTC), 27 Kasım'da onayladığı rehber için:
 - 06:11:13 kart "Soru 21": "13 cm" (kubbe penceresinin alt kenarı üretim dosyasındaki gibi)
 - 06:23:20 kart "Soru 22: r03 eskizi doğru mu? …": "Onaylıyorum" (yalnız eskiz; yeni rehber ayrıca onaya gider)
 
-BK-94, D-174 (Lokman, 28 Kasım 2026 UTC; #327'nin rehberini onaylamadı, düzeltmeleri):
+BK-95, D-176 (Lokman, 28 Kasım 2026 UTC; #327'nin rehberini onaylamadı, düzeltmeleri):
 - 10:42:51 "pencereleride kaplamışsın yav karkaslı panolar ile pencere boşluğu bırakılmış panolar arasında dışardan bakan bir göz olarak
   söylüyorum hiç bir fark yok"
 - 10:43:23 "kubbeyide aynı cumbalı çatı gibi yine makasların üzerine aşık ve osb + shingle gelecek"
@@ -36,7 +36,7 @@ BK-94, D-174 (Lokman, 28 Kasım 2026 UTC; #327'nin rehberini onaylamadı, düzel
   işçiliği ile spirel ile açılı kesiyor"
 - 20:59:35 "tamam kubbe saçak sacının alnı OSB yide içine almalı"
 - 21:13:46 eskiz r10'un "SONRA resmi doğru mu?" sorusuna: "evet böyle olsun"
-Bu işte değişen vakalar (gerekçe `docs/is_emirleri/BK-94.md`): kubbe pencereleri salonun diziliminden çıktı, "Kapı ve pencereler"
+Bu işte değişen vakalar (gerekçe `docs/is_emirleri/BK-95.md`): kubbe pencereleri salonun diziliminden çıktı, "Kapı ve pencereler"
 adımına girdi; kubbenin tek parça çatısı yerine aşık, OSB, saçak sacı, membran ve shingle; kubbe makasları saçak hizasında kesik
 (kesilmeyen çubuk çubuk olarak, kesilen çubuk ağ olarak gelir; toplamı üretim çizimindeki sayı); saçak omegası dudaklı; parça sayısı
 439 → 454.
@@ -638,7 +638,7 @@ def test_karkasli_kubbe_bilmedigi_evi_kurmaz():
 
 
 def test_kubbe_catisi_celisen_girdiyle_kurulmaz(kurulum, monkeypatch):
-    """Kubbenin çatısı eksik ya da çelişen girdide sessizce yanlış çizmez; rehber açık hatayla durur (K21; BK-94 inceleme bulguları).
+    """Kubbenin çatısı eksik ya da çelişen girdide sessizce yanlış çizmez; rehber açık hatayla durur (K21; BK-95 inceleme bulguları).
     - Saçak payı listedeki kubbe saçak sacı satırından okunur: satır yoksa ya da iki ölçü varsa okunamaz.
     - Kubbenin OSB'si "OSB ve nem bariyeri" adımında gelir: ana çatıda OSB yoksa o adım yoktur.
     - Aşık sırası yükleme listesinin saydığı kadardır (D-28 madde 1): iki sayı ayrılırsa rehber kurulmaz.
@@ -734,7 +734,7 @@ def test_kubbe_dizilimin_geldigi_yandan_baslar():
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber denetimi: {iz.hazir()}")
 def test_sahnede_kubbe(d, ek, tmp_path):
     """Sahnede (sayfanın izi): sayfa hatasız; 20 adım ve bitmiş bina, 454 parça: 27 Kasım'daki 429 + 4 direk + 2 H + 3 saçak omegası +
-    1 alçıpan (BK-89: 439), kubbenin tek parça çatısı (3 yüz) yerine 6 aşık + 3 OSB + 3 saçak sacı + 3 membran + 3 shingle (BK-94).
+    1 alçıpan (BK-89: 439), kubbenin tek parça çatısı (3 yüz) yerine 6 aşık + 3 OSB + 3 saçak sacı + 3 membran + 3 shingle (BK-95).
     Karkaslı panoda kaplama çizilir (çubuklar ve kaplamanın üçgenleri). Kubbe makasında kesilmeyen çubuklar ve kesilen çubukların ağı
     birlikte çizilir. Salonun adımında kubbe art arda, penceresiz; adım yazısı uyarıyla başlar; saçak omegası adımının listesinde
     kubbe satırı. Kubbenin çatısı ve pencereleri kendi adımlarında, o adımın öteki parçalarından sonra, birer birer (sıra numaraları

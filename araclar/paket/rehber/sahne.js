@@ -1363,14 +1363,14 @@ function ekCubuk(c, m) {
   const g = new THREE.Group(), m = mat(e.mat, e.adim);
   if (e.mesh) g.add(ekMesh(e.mesh, m));
   if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));   // karkaslı panonun kaplaması: iki yüzde 8 mm fibercement, dış duvar panosunun rengi (BK-89)
-  if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim)); c.castShadow = false; g.add(c); }   // karkaslı kubbenin penceresinin camı (BK-94)
+  if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim)); c.castShadow = false; g.add(c); }   // karkaslı kubbenin penceresinin camı (BK-95)
   (e.cubuk || []).forEach(c => g.add(ekCubuk(c, m)));
   if (e.osb && OSB && AD.osb) {   // mahalin çatısında OSB ve nem bariyeri, kaplama yüzünün altında
     const o = ekMesh(e.mesh, mat('osb', AD.osb)); o.position.y = -(OSBK + 0.1) / 100;
     add(AD.osb, o, 90, { kod: null, ad: 'OSB 11 mm ve nem bariyeri', satir: [['Bu parça', e.satir[0][1]], ['Liste', M.osb_liste || '—']] });
     g.position.y = 0;
   }
-  // `sirali` ek parça adımın sıralı oynatmasına girer: sırası gelince düşer (BK-94, D-174; Lokman, 28.11.2026 10:44:41 UTC: "kubbenin 4
+  // `sirali` ek parça adımın sıralı oynatmasına girer: sırası gelince düşer (BK-95, D-176; Lokman, 28.11.2026 10:44:41 UTC: "kubbenin 4
   // panosunuda aynı panel duvarlarını koyduğun gibi sıra sıra koyacaksın"); 'sonda' ise adımın sıralı oynatılan son parçasından sonra (kubbe penceresi,
   // kubbe çatısı); adımda sıralı oynatılan parça yoksa (ana çatının OSB'si böyledir) baştan, kendi aralarında sırayla.
   // `sirali` yazmayan ek parça eskisi gibi adımın başında görünür.

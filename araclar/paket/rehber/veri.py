@@ -123,7 +123,7 @@ def kubbe_dizilimi(lst: list[tuple], KE: dict[str, list[dict]], kose: tuple[floa
     geldiği yandaki açılı panodan başlar (odanın başlangıç köşesine yakın olan); o panonun sırası geldiği yerde bütün kubbe gelir:
     düz duvarın ucundaki direk, açılı pano, köşe direği, karşıdaki pano, köşe direği, öteki açılı pano, öteki uçtaki direk, kubbe üstü
     H, üstteki 50 cm'lik pano, öteki H. Pano 0'ın yanı: direk 3, direk 1, h0; pano 2'nin yanı: direk 4, direk 2, h2 (kart modelinin
-    adları; `ifc_uret`). Pencereler dizilime girmez: öteki pencerelerle, "Kapı ve pencereler" adımında (BK-94, D-174; Lokman, 28 Kasım
+    adları; `ifc_uret`). Pencereler dizilime girmez: öteki pencerelerle, "Kapı ve pencereler" adımında (BK-95, D-176; Lokman, 28 Kasım
     2026 14:09:43 UTC: "pencereler aynen diğer pencereler ile birlikte takılır")."""
     uz = lambda m: math.hypot(m[0] - kose[0], m[1] - kose[1])                  # noqa: E731
     sira = ["direk3", "pano0", "direk1", "pano1", "direk2", "pano2", "direk4", "h0", "bant", "h2"]
@@ -606,10 +606,10 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         raise Desteklenmiyor("karkaslı kubbe hiçbir odanın dizilimine girmedi (kubbenin odasında pano, direk ya da H yok)")
     for e in (e for es in KUBBE_EK.values() for e in es):                       # ek parçanın sırası `sira`; yardımcı anahtarlar veriye girmez
         e["sira"] = e.pop("order")
-        e["sirali"] = True                                                      # oynatmada adımın başında değil, dizilimdeki sırası gelince düşer (BK-94, D-174)
+        e["sirali"] = True                                                      # oynatmada adımın başında değil, dizilimdeki sırası gelince düşer (BK-95, D-176)
         del e["merkez"]
         KUBBE_OLCU.update(e.pop("kubbe_olcu", {}))
-    _kpen = [i for i, e in enumerate(EK) if "kubbe_pano" in e]                  # kubbe pencereleri panolarının dizilim sırasıyla (BK-94)
+    _kpen = [i for i, e in enumerate(EK) if "kubbe_pano" in e]                  # kubbe pencereleri panolarının dizilim sırasıyla (BK-95)
     for i, e in zip(_kpen, sorted((EK[i] for i in _kpen), key=lambda e: KUBBE_EK[f"pano{e['kubbe_pano']}"][0]["sira"])):
         EK[i] = e
     for i in _kpen:
@@ -1954,7 +1954,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                               "H türleri, aşık, kaplama, iniş ve tavan omegası yerleri)").replace("yavru makasların yeri, ", "").replace(
             "kalkan betopanının dizilimi, çatı kaplamasının levhaları.",
             "kalkan betopanının dizilimi; yavru makasın uçları derenin 10 cm üstünde biter (gösterim, 62 m² rehberindeki ara makas gibi).")
-    # Karkaslı kubbenin çatısı katman katman, kendi adımlarında (BK-94, D-174; `ek._kubbe_catisi`): adım yazıları ve satırları
+    # Karkaslı kubbenin çatısı katman katman, kendi adımlarında (BK-95, D-176; `ek._kubbe_catisi`): adım yazıları ve satırları
     _ka, _ks, _km = ([e.pop(k_) for e in EK if k_ in e] for k_ in ("kubbe_asik", "kubbe_sacak_saci", "kubbe_makas"))
     if any(m_["kesilen_cubuk"] for m_ in _km):                                 # Lokman, 28 Kasım 2026 20:58:49 UTC: makas düz uçlu çıkar, montajcı sahada açılı keser
         _mk = next(x for x in adim if x.get("ad", "").endswith("makasları"))
