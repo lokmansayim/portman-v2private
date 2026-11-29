@@ -1235,7 +1235,7 @@
     "testler/motor/test_d109_kose_verandasi.py::test_veranda_cumbasi_iki_vadi",
     "testler/motor/test_d109_kose_verandasi.py::test_veranda_cumbasi_liste_cizimden",
     "testler/motor/test_d109_kose_verandasi.py::test_veranda_cumbasi_liste_yanlis_tanim",
-    "testler/motor/test_d109_kose_verandasi.py::test_veranda_cumbasi_ifc_ve_kart_modeli_kurmaz",
+    "testler/motor/test_d109_kose_verandasi.py::test_veranda_cumbasi_kart_modeli_kurmaz",
     "testler/motor/test_d109_kose_verandasi.py::test_veranda_cumbasi_yanlis_tanim_hata",
     "testler/motor/test_d109_kose_verandasi.py::test_67m2_veranda_besigi_aynen",
     "testler/motor/test_d109_kose_verandasi.py::test_ara_kolon_565_motor_koyar",
