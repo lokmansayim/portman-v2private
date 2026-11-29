@@ -1,0 +1,323 @@
+{
+ "is_emri_no": "HDD-HD-220",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "HD-220",
+   "ad": "Arşiv HD-220"
+  },
+  "musteri_adi": "HD-220",
+  "metin": "İE-43: HD-220 montaj paftasından okundu (plan_geometri v1). Pafta düzeltilmedi; farklar varsayımlarda."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6.0
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 888.5,
+   "y": 584.75
+  },
+  "referans_model": "HD-220",
+  "grid": {
+   "x_pano": 7.0,
+   "y_pano": 4.5
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "kapi_yeri": "ortada",
+   "dis_pano_dayanagi": [
+    {
+     "y": 72.75,
+     "aralik_cm": [
+      10.0,
+      574.75
+     ],
+     "cephe": "sol"
+    },
+    {
+     "y": 72.75,
+     "aralik_cm": [
+      10.0,
+      574.75
+     ],
+     "cephe": "sag"
+    },
+    {
+     "x": 318.75,
+     "aralik_cm": [
+      318.75,
+      444.25
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 381.5,
+     "aralik_cm": [
+      381.5,
+      507.0
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 198.25
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "SALON+MUTFAK",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5.0,
+     10.0,
+     318.75,
+     198.25
+    ],
+    [
+     5.0,
+     198.25,
+     507.0,
+     574.75
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     318.75,
+     10.0,
+     507.0,
+     198.25
+    ]
+   ]
+  },
+  {
+   "ad": "Y.ODASI",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     507.0,
+     10.0,
+     883.5,
+     323.75
+    ]
+   ]
+  },
+  {
+   "ad": "Y.ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     507.0,
+     323.75,
+     883.5,
+     574.75
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON+MUTFAK",
+    "Y.ODASI"
+   ],
+   "_pafta": [
+    198.25,
+    323.75
+   ],
+   "_hat": [
+    "x",
+    507.0,
+    507.0
+   ],
+   "_kaynak": "blok",
+   "pano": 0,
+   "_aday": 1
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON+MUTFAK",
+    "Y.ODASI 2"
+   ],
+   "_pafta": [
+    323.75,
+    449.25
+   ],
+   "_hat": [
+    "x",
+    507.0,
+    507.0
+   ],
+   "_kaynak": "blok",
+   "pano": 0,
+   "_aday": 2
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON+MUTFAK",
+   "duvar": "on",
+   "_pafta": [
+    130.5,
+    256.0
+   ],
+   "_hat": [
+    "y",
+    579.75,
+    574.75
+   ],
+   "_kaynak": "blok",
+   "pano": 1,
+   "_aday": 4
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "Y.ODASI 2",
+   "duvar": "on",
+   "_pafta": [
+    632.5,
+    758.0
+   ],
+   "_hat": [
+    "y",
+    579.75,
+    574.75
+   ],
+   "_kaynak": "blok",
+   "_oda_ortasi": true
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON+MUTFAK",
+   "duvar": "sol",
+   "_pafta": [
+    198.25,
+    323.75
+   ],
+   "_hat": [
+    "x",
+    5.0,
+    5.0
+   ],
+   "_kaynak": "blok",
+   "pano": 1,
+   "_aday": 4
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "Y.ODASI",
+   "duvar": "sag",
+   "_pafta": [
+    72.75,
+    198.25
+   ],
+   "_hat": [
+    "x",
+    883.5,
+    883.5
+   ],
+   "_kaynak": "blok",
+   "pano": 0,
+   "_aday": 2
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "arka",
+   "_pafta": [
+    318.75,
+    444.25
+   ],
+   "_hat": [
+    "y",
+    5.0,
+    10.0
+   ],
+   "_kaynak": "blok",
+   "pano": 0,
+   "_aday": 2
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "__DIS__",
+    "SALON+MUTFAK"
+   ],
+   "_pafta": [
+    402.28,
+    486.42
+   ],
+   "_hat": [
+    "y",
+    579.75,
+    574.75
+   ],
+   "_kaynak": "yay",
+   "duvar": "on",
+   "pano": 3,
+   "_aday": 4
+  }
+ ],
+ "cati": {
+  "tip": "besik",
+  "egim_yuzde": 32.9,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y"
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan"
+  ]
+ },
+ "varsayimlar": [
+  "Çatı paftanın makas ve dere planından: beşik, 8 makas (paftada 2 baş + 6 orta), eğim %32,9 (paftada tepe 106 cm, yaklaşık %33), saçak 30 (paftada 25). Lokman kartı 28 Kasım 2026 20:55:21 \"Onaylıyorum, Motor'daki gibi\" (D-174).",
+  "Pano dizilimi paftadan: sol hattında y 72.75'dan 125,5; sag hattında y 72.75'dan 125,5; arka hattında x 318.75'dan 125,5; 198.25 hattında x 381.5'dan 125,5 (dizilim.dis_pano_dayanagi).",
+  "Banyo duvarının ucunda ucu boşta iç duvar: yarım pano 62,75 cm, duvarın yüzünden (x 381,5, y 198,25 → 264; D-167). Lokman kartı 28 Kasım 2026 20:43:37 \"Onaylıyorum, böyle kalsın\".",
+  "Okuyucunun üst duvardaki ek aksları (y 24,24 … 52,96; mutfak eşyasının çizgileri) yazılmadı; pano dizilimi ve liste aynı."
+ ],
+ "ucu_bos_duvarlar": [
+  {
+   "x": 381.5,
+   "y": [
+    198.25,
+    264
+   ]
+  }
+ ]
+}
