@@ -1,0 +1,79 @@
+{
+ "kod": "PA58",
+ "gosterim": "PA-58",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA58.json",
+ "gorsel": "adaylar/PA58.png",
+ "referans_model": "PA-58",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 60.0,
+ "kapali_m2": 48.7,
+ "veranda_m2": 11.13,
+ "ozet": {
+  "grid": {
+   "x_pano": 6,
+   "y_pano": 5.5
+  },
+  "dis_olcu_cm": [
+   763.0,
+   710.25
+  ],
+  "brut_m2": 59.81,
+  "pano": 43,
+  "pencere": 6,
+  "kapi": 4,
+  "odalar": {
+   "YATAK ODASI 1": 9.5,
+   "BANYO": 3.38,
+   "HOL": 1.5,
+   "YATAK ODASI 2": 8.3,
+   "MUTFAK": 7.73,
+   "SALON": 14.51,
+   "VERANDA": 11.13
+  }
+ },
+ "kaynak": {
+  "metin": "HD-055 montaj paftasından (DWG HD-055;26, plan 77) kart; İş Emri BK-40'ın onaylı hedef evi (İE-43, disk arşivi Parti 1; ad yok; paftanın başlığı 55 m² gövde, brüt 59,81). Havuz: D-184 (köşe verandası kartları 15 Kasım 2026 22:30:06, 16 Kasım 07:02:39, 08:05:51, 08:39:21; 3D cumba D-182). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD055.json",
+  "ayna": null,
+  "karar": "D-184",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-055",
+   "kart_sha256": "1c84fa88e8cfa16f5105ab67e4a02d10934e4d551969f5c451972cdab19c9ca9",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     763.0,
+     710.25
+    ],
+    "acikla_olcu_cm": [
+     763.0,
+     835.25
+    ],
+    "brut_m2": 59.81,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 3,
+     "120x180": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 3,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-06: ['makas yeri (ana çatı): saçak duvarının pano ekleri düzensiz (8 makas, listede 7; aralıklar 125.5, 125.5, 62.75, 125.5, 62.75, 125.5, 125.5); eşit aralıklı 7 makas']"
+   ]
+  }
+ },
+ "not": ""
+}

@@ -195,6 +195,8 @@ def kaydir(ie0: dict, cephe: str, d: float) -> tuple[dict, dict]:
     for c in cati.get("cumbalar") or []:
         if c.get("cephe") == cephe:
             raise KomutDurdu("cumba", "kayan duvarda cumba var")
+        if "bas_cm" not in c and c.get("veranda"):                         # köşe verandasının cumbası (D-109): yeri verandadan, veranda yukarıda kaydı
+            continue
         if c.get("cephe") in boyuna:
             b0, b1 = kg(c["bas_cm"]), kg(c["bit_cm"])
             if abs((b1 - b0) - (float(c["bit_cm"]) - float(c["bas_cm"]))) > TOL:

@@ -54,7 +54,7 @@ def test_ad_yok(kod):
 
 # Çerçeveli şablonda dış kapının "Çelik" yazısı olmayan pafta (İE-43 PR-8): okuyucu dış ve iç kapıyı ayırmaz, toplam yazar; kartın
 # `varsayim`'ında yazılı.
-YAZISIZ_CERCEVELI = {"HD-380"}
+YAZISIZ_CERCEVELI = {"HD-380", "HD-055"}                                        # HD-055: köşe verandalı 55 m² (D-184)
 
 
 def test_kapi_ayrimi_yalniz_yazisi_olan_sablonda():
