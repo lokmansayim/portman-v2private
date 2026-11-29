@@ -120,3 +120,19 @@ def test_hedef_ornek_birebir():
     k = json.loads(json.dumps(C.kur(json.loads(TANIM.read_text(encoding="utf-8")))))
     farklar = [a for a in hedef if hedef[a] != k.get(a)] + [a for a in k if a not in hedef]
     assert not farklar, f"hedeften farklı alanlar: {farklar}"
+
+
+def test_plan_gorunus_hedef_birebir():
+    """Hakem 29.11 11:03:13 "Onaylı çizim, sayılar birebir"; plan ve görünüşler onayı 11:06:30 "Onaylıyorum"."""
+    from motor.genel import cati_genel, girdi_genel, yapi
+    from motor.genel import kural as kurallar_oku
+
+    hedef = json.loads((KOK / "testler/genel/beklenen/CD4525_plan_gorunus_hedef.json").read_text(encoding="utf-8"))
+    t = json.loads((KOK / "modeller/cerceve/CD4525.json").read_text(encoding="utf-8"))
+    assert {k: t[k] for k in hedef["tanim"]} == hedef["tanim"]
+    kur = kurallar_oku.oku()
+    y, c = yapi.kur(t), cati_genel.cati_kur(t["cati"], kur)
+    g = girdi_genel.girdi(y, c, girdi_genel.metraj(y, c, kur), kur, "hedef")
+    ozet = {"dis_olcu_m": g["dis_olcu_m"], "kat_yuksekligi_m": g["kat_yuksekligi_m"], "oturum_m2": g["oturum_m2"],
+            "cati": {k: g["cati"][k] for k in hedef["ozet"]["cati"]}}
+    assert json.loads(json.dumps(ozet)) == hedef["ozet"]
