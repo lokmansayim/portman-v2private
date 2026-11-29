@@ -1,6 +1,6 @@
-"""WhatsApp bayi deneyimi tur 3 adayları (28 Kasım 2026 gecesi; yerel deneme, PF WhatsApp_Bayi_Deneyimi/2026-11-28_tur3_aday_bulgular.md).
+"""WhatsApp bayi deneyimi tur 3 (28 Kasım 2026 gecesi yerel deneme, PF WhatsApp_Bayi_Deneyimi/2026-11-28_tur3_aday_bulgular.md).
 
-Lokman'ın kartı (tur 3, dört değişiklik) cevap beklerken kodlandı; dal birleşmeden önce Lokman'ın sözü gerekir:
+D-178 (BK-94). Lokman, kart 29 Kasım 2026 08:33:27 UTC "Tur 3 için görseldeki dört değişiklik olsun mu?" → "Dördü de olsun":
 1. S16 · kodlu fiyat sorusu ("PA-06 fiyatı ne") planı açar, sonunda fiyat cümlesi (S02 gibi).
 2. S19, S20 · açık planda "pdf açılmıyor", "planı tekrar gönderir misin": son planın görseli ve PDF'i yeniden gönderilir.
 3. S27 · şablonu olmayan dış ölçü ("9x12 3+1"): dış ölçünün m²'siyle planlar, yoksa en yakın planlar.

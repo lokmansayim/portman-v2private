@@ -176,6 +176,7 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-169](D-169.md) | Portman WhatsApp kullanma kılavuzu canlıya: yalnız etkileşimli ekran (3 bölüm, 19 adım), mesajlar main'deki karar kodundan (`python -m araclar.kilavuz`), Portman'ın `/rehber/<anahtar>/` yolundan; önce yeni sürüm, sonra kılavuz. Hedef `testler/kilavuz/hedef.json` (BK-92) |
 | [D-171](D-171.md) | Saçak sacının 3 cm tırnağı saçak altının iç ucundan aşağı kıvrılır, saçak omegasının dudağına iner; omeganın üstünde saçak sacı yok. Kayıt `sacak_saci_yerlesimi.tirnak` ve CK-02 lokman; kilit testi `test_rehber_sacak_tirnagi.py`; 62 m² ve 63 m² rehber izleri yeniden alındı (her birinde 8 saçak sacı) (BK-93) | 28.11 (Lokman çizimi 15:38:25; kart 16:05:32 "Doğru; uç alınla aynı hizada"; kart 20:39:17 "Onaylıyorum, bu kesitle çizsin") |
 | [D-172](D-172.md) | WhatsApp bayi deneyimi tur 2: m² için tam uyan plan yoksa en yakın planlar ya da iletme (dış ölçü sorulmaz); selam; müşteriye gönderme sorusu; konteyner; tipsiz iki kat iletilir; seçenek mesajında puan ve iç terim yok (BK-94) | 28.11 (Lokman kart 21:12:17 "Altısı da olsun") |
+| [D-178](D-178.md) | WhatsApp bayi deneyimi tur 3: kodlu fiyat sorusu planı açar; planı yeniden gönder; şablonsuz dış ölçüde m² ile planlar; "1+0" yerine "tek oda" (BK-94) | 29.11 (Lokman kart 08:33:27 "Dördü de olsun") |
 | [D-142](D-142.md) | Huma Çelik 45 m² bayi teklifi (TK-09 r04) mihenk taşı ve hedef örnek: plan 43,69 brüt / 40,63 net, 29 pano, çapraz cumba; liste 105 satır, taban 219.729,25 TL, kâr %25, bayi birim 274.661,56 TL (KDV yok); mühür M-20 | 20.11 (Lokman 14:47:53 "bu seviyede mühürle bizim mihenk taşımız olsun") |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
@@ -334,7 +335,8 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-169 | Portman WhatsApp kullanma kılavuzu canlıya, Portman'ın /rehber/ yolundan (BK-92; Lokman 28.11 14:23:42, kart 14:25:25 "Önce yeni sürüm, sonra kılavuz") | yazıldı (28.11; `claude/project-thread-b0ab0v`) |
 | D | D-171 | Saçak sacının tırnağı aşağı kıvrık, omeganın dudağında; 62 ve 63 m² rehber izleri yeniden alındı (BK-93; Lokman kart 28.11 20:39:17 "Onaylıyorum, bu kesitle çizsin") | yazıldı (28.11; `claude/project-thread-ndoulj`) |
 | D | D-172 | WhatsApp bayi deneyimi tur 2, altı bayi metni (BK-94; Lokman kart 28.11 21:12:17 "Altısı da olsun") | yazıldı (28.11; `claude/project-thread-b0ab0v`) |
-| D | **D-176** | — | **sıradaki boş** |
+| D | D-178 | WhatsApp bayi deneyimi tur 3, dört değişiklik (BK-94; Lokman kart 29.11 08:33:27 "Dördü de olsun") | yazıldı (29.11; `claude/project-thread-b0ab0v`) |
+| D | **D-179** | — | **sıradaki boş** |
 | D | **D-161** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
