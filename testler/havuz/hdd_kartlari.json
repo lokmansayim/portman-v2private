@@ -592,6 +592,80 @@
     "Dış ölçü 980 × 600 cm, önde taşan veranda 133,5 × 117 cm (okuyucu verandayı yazmadı; planda ve makas planında var): brüt 60,36 m², paftanın başlığı 60 m².",
     "Pafta aks dışı (dışta 78'lik özel panolar): havuzdaki ev en yakın standart hâl, 951,25 × 584,75 cm (Lokman kartları 28 Kasım 2026 21:35:10, 21:39:54; çatı beşik 9 + veranda 2 makas, kart 29 Kasım 2026 08:32:35, D-175)."
    ]
+  },
+  "HD-012": {
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "brut_oturum_m2": 73.09,
+   "baslik_m2": 74.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": "Beşik+Cumba",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": 1,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 5,
+   "veranda_adedi": 1,
+   "kart_sha256": "7db4fb88f4c376fbc6eee908dc16b3ba95af76d8e6eb5e0eda26e9b989638828",
+   "kaynak": {
+    "dosya": "HD-012;23",
+    "plan_sirasi": 64,
+    "sablon": "cerceveli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "Dış ölçü gövdeyle 1014 × 647,5 cm; veranda gövdenin köşe boşluğundan öne 117 cm taşar (635,5 × 117 cm; M-18): brüt 73,09 m², paftanın başlığı 74 m². Disk arşivinde \"52 m²\" diye anılır.",
+    "Montaj paftasında kapı yayı yok: dış kapı 1 (\"Çelik\" yazısı), iç kapı paftadan okunmadı; toplam 5, iç kapı 4 BK-40 İş Emri'sinden (eskiz r04, Lokman kartı 15 Kasım 2026 22:30:06).",
+    "Plan ve çatı BK-40 İş Emri'si (`testler/motor/veri/BK40_52m2.json`): ön onay çizimi kartı 16 Kasım 2026 07:02:39 \"Doğru, ölçüler kalsın\"; çatı kartı 08:05:51 \"52/55 öneri doğru, 67 böyle\" (ana beşik + köşe verandasının cumbası), çatılı çizim 08:39:21 \"Doğru\"; cumba makasları D-182 (r02, kart 29 Kasım 2026 10:55:51)."
+   ]
+  },
+  "HD-055": {
+   "dis_olcu_cm": [
+    763.0,
+    710.25
+   ],
+   "brut_oturum_m2": 59.81,
+   "baslik_m2": 55.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": "Beşik+Cumba",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 4,
+   "veranda_adedi": 1,
+   "kart_sha256": "1c84fa88e8cfa16f5105ab67e4a02d10934e4d551969f5c451972cdab19c9ca9",
+   "kaynak": {
+    "dosya": "HD-055;26",
+    "plan_sirasi": 77,
+    "sablon": "cerceveli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "Dış ölçü gövdeyle 763 × 710,25 cm; veranda köşe nişinden öne 125 cm taşar (449,25 × 125 cm; M-18): brüt 59,81 m², paftanın başlığı 55 m² (gövde).",
+    "Çerçeveli şablon, ama planda dış kapının \"Çelik\" yazısı yok (yalnız teknik tabloda \"Çelik Standart\"): okuyucu dış ve iç kapıyı ayırmaz, toplam 4 (kapı yayı).",
+    "Plan ve çatı BK-40 İş Emri'si (`testler/motor/veri/BK40_55m2.json`): ön onay çizimi kartı 16 Kasım 2026 07:02:39 \"Doğru, ölçüler kalsın\"; çatı kartı 08:05:51 \"52/55 öneri doğru, 67 böyle\" (ana beşik + köşe verandasının cumbası), çatılı çizim 08:39:21 \"Doğru\"; cumba makasları D-182 (r02, kart 29 Kasım 2026 10:55:51)."
+   ]
   }
  }
 }

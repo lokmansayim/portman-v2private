@@ -187,6 +187,7 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-179](D-179.md) | Disk arşivi 67 m² 2+1'in (PA-51) ikinci çatı seçeneği PA-51-K: paftadaki dörtomuz verandayı da örter (`ana_cati_verandasi`); plan aynı, uç makası D-166 | 29.11 (Lokman kart 28.11 10:40:38 "İkisi de girsin") |
 | [D-180](D-180.md) | Disk arşivi 97 m² 2+1'in (PA-55) ikinci çatı seçeneği PA-55-B: paftadaki tek beşik sol yan verandayı da örter (`ana_cati_verandasi` sol cephede, D-177'nin `izgara_x: sagdan`'ı); 43/43 pano aynı, 12 makas, saçak 30 | 29.11 (Lokman kart 28.11 21:17:35 "İkisi de girsin") |
 | [D-182](D-182.md) | Köşe verandasının cumbası 3D'de (52 m², 55 m²): ana makaslar kesilmez, cumba makasları ana makaslara oturur; sayı listeden, yerler 62 m² rehberindeki gibi (-34, 91, 191; `kose_verandasi_cumba_makasi`) (BK-98) | 29.11 (Lokman kart 10:45:51 "Eskizdeki gibi"; 10:46:32, 10:50:12; kart 10:55:51 "Eskiz r02 gibi") |
+| [D-184](D-184.md) | Disk arşivi köşe verandalı 52 m² (HD-012, PA-57) ve 55 m² (HD-055, PA-58) havuzda: İş Emri BK-40'ın onaylı hedef evi, kart mühürdeki DWG'den, hakem geçti (D-182 main'de) | 29.11 (Lokman kartları 15.11 22:30:06, 16.11 07:02:39, 08:05:51, 08:39:21; 28.11 06:34:35 "tamam örenine uyalım") |
 | [D-142](D-142.md) | Huma Çelik 45 m² bayi teklifi (TK-09 r04) mihenk taşı ve hedef örnek: plan 43,69 brüt / 40,63 net, 29 pano, çapraz cumba; liste 105 satır, taban 219.729,25 TL, kâr %25, bayi birim 274.661,56 TL (KDV yok); mühür M-20 | 20.11 (Lokman 14:47:53 "bu seviyede mühürle bizim mihenk taşımız olsun") |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
@@ -357,7 +358,8 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-179 | disk arşivi 67 m² 2+1 (PA-51) ikinci çatı: dörtomuz, PA-51-K (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
 | D | D-180 | disk arşivi 97 m² 2+1 (PA-55) ikinci çatı: tek beşik, PA-55-B (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
 | D | D-182 | köşe verandasının cumbası 3D'de, makaslar 62 m² rehberindeki gibi (BK-98; Lokman kart 29.11 10:55:51 "Eskiz r02 gibi") | yazıldı (29.11; `claude/project-thread-7apghr`) |
-| D | **D-181** | — | **sıradaki boş** |
+| D | D-184 | disk arşivi köşe verandalı 52 m² (PA-57) ve 55 m² (PA-58) havuzda (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
+| D | **D-185** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
 | İE | İE-10, İE-11, İE-12 | prefabrik hattı (PR #12, PR #14, `ie-12-prefabrik-bayi-paftasi`) | `main`'e BK-12 ile (PR-1: motor ve bayi paftası; liste ve mühür kıyası sonraki PR'larda) |
