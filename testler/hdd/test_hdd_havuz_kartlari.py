@@ -23,7 +23,12 @@ def _ie(kod: str) -> dict:
 
 @pytest.mark.parametrize("kod", sorted(KARTLAR))
 def test_hakemden_gecer(kod):
-    assert HH.denetle(_ie(kod), HH.kartlar()[kod])[0] == []
+    denetle = HH.denetle_standart_kart if kod in STANDART_KART else HH.denetle
+    assert denetle(_ie(kod), HH.kartlar()[kod])[0] == []
+
+
+# Aks dışı pafta (İE-43 PR-9, D-175): İş Emri evin en yakın standart hâli; hakem kartla standart toleransla kıyaslar.
+STANDART_KART = {"HD-513"}
 
 
 @pytest.mark.parametrize("kod", sorted(KARTLAR))

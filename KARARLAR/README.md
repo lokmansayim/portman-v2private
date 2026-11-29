@@ -182,7 +182,10 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-178](D-178.md) | WhatsApp bayi deneyimi tur 3: kodlu fiyat sorusu planı açar; planı yeniden gönder; şablonsuz dış ölçüde m² ile planlar; "1+0" yerine "tek oda" (BK-94) | 29.11 (Lokman kart 08:33:27 "Dördü de olsun") |
 | [D-173](D-173.md) | Disk arşivi Parti 2'nin 97 m² 2+1'i (HD-217) havuzda, PA-55: kat planı Motor'un aks düzeniyle, banyonun altında tam pano (D-167); çatı ana beşik + veranda beşiği, paftadaki tek beşik Motor bakımından sonra ikinci çatı | 28.11 (Lokman kart 21:12:57 "Tam pano, paftadaki gibi"; kart 21:17:35 "İkisi de girsin") |
 | [D-174](D-174.md) | Disk arşivi Parti 2'nin 52 m² 2+1'i (HD-220) havuzda, PA-54: kat planı Motor'un aks düzeniyle, banyo duvarının ucunda yarım pano (D-167); çatı beşik, 8 makas, saçak 30 | 28.11 (Lokman kart 20:43:37 "Onaylıyorum, böyle kalsın"; kart 20:55:21 "Onaylıyorum, Motor'daki gibi") |
+| [D-175](D-175.md) | Disk arşivi Parti 1'in 58 m² 2+1'i (HD-513; pafta 980 × 600, dışta 78'lik özel panolar) en yakın standart hâliyle havuzda, PA-56: 951,25 × 584,75 cm, banyonun ucunda yarım pano (D-167), beşik + veranda beşiği 9 + 2 makas; hakem kartla standart toleransla (`--standart-kart`) | 28.11–29.11 (Lokman kart 21:35:10 "En yakın standart panoya çek"; kart 21:39:54 "Onaylıyorum, eskizdeki gibi"; kart 29.11 08:32:35 "Onaylıyorum, Motor'daki gibi") |
 | [D-176](D-176.md) | Mehmet Kapaklı Tek 63 m² evin montaj rehberinde kubbe: parçalar salonun adımında sıra sıra; 3 pencere "Kapı ve pencereler" adımında; çatı katman katman ve kendi adımlarında (makas, aşık, OSB, saçak sacı, membran ve shingle). Saçak 17 cm: düz duvardaki makas ortalı (285,0 cm; iki yanda 17,0), saçak hizasını geçen makas ucu sahada spiralle açılı kesilir; aşık makasın ucuyla sıfır; saçak sacı ana çatınınki, alın aşığı ve OSB'yi içine alır, kıvrım OSB'nin üstünde. Yalnız `rehber.kubbe: "karkasli_pano"` yazan evde; hedef örnek rehber onayından sonra (BK-95) | 28.11 (Lokman kart 16:05:32 "Doğru; uç alınla aynı hizada"; kart 16:13:12 "Onaylıyorum, 3 bölüm girsin"; eskiz r10'a 21:13:46 "evet böyle olsun") |
+| [D-179](D-179.md) | Disk arşivi 67 m² 2+1'in (PA-51) ikinci çatı seçeneği PA-51-K: paftadaki dörtomuz verandayı da örter (`ana_cati_verandasi`); plan aynı, uç makası D-166 | 29.11 (Lokman kart 28.11 10:40:38 "İkisi de girsin") |
+| [D-180](D-180.md) | Disk arşivi 97 m² 2+1'in (PA-55) ikinci çatı seçeneği PA-55-B: paftadaki tek beşik sol yan verandayı da örter (`ana_cati_verandasi` sol cephede, D-177'nin `izgara_x: sagdan`'ı); 43/43 pano aynı, 12 makas, saçak 30 | 29.11 (Lokman kart 28.11 21:17:35 "İkisi de girsin") |
 | [D-142](D-142.md) | Huma Çelik 45 m² bayi teklifi (TK-09 r04) mihenk taşı ve hedef örnek: plan 43,69 brüt / 40,63 net, 29 pano, çapraz cumba; liste 105 satır, taban 219.729,25 TL, kâr %25, bayi birim 274.661,56 TL (KDV yok); mühür M-20 | 20.11 (Lokman 14:47:53 "bu seviyede mühürle bizim mihenk taşımız olsun") |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
@@ -347,8 +350,12 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-178 | WhatsApp bayi deneyimi tur 3, dört değişiklik (BK-94; Lokman kart 29.11 08:33:27 "Dördü de olsun") | yazıldı (29.11; `claude/project-thread-b0ab0v`) |
 | D | D-173 | disk arşivi 97 m² 2+1 (HD-217) havuzda, PA-55 (İE-43 PR-9) | yazıldı (28.11; `claude/project-thread-j395y0`) |
 | D | D-174 | disk arşivi 52 m² 2+1 (HD-220) havuzda, PA-54 (İE-43 PR-9) | yazıldı (28.11; `claude/project-thread-j395y0`) |
+| D | D-175 | disk arşivi 58 m² 2+1 (HD-513) en yakın standart hâliyle havuzda, PA-56 (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
 | D | D-176 | 63 m² montaj rehberinde kubbe sıra sıra, pencereler son adımda, kubbe çatısı katman katman, makas ucu sahada kesik, alın OSB'yi içine alır (BK-95; Lokman kart 28.11 16:05:32, kart 16:13:12, eskiz r10'a 21:13:46 "evet böyle olsun") | yazıldı (28.11; `claude/project-thread-35cwjj`) |
-| D | **D-179** | — | **sıradaki boş** |
+| D | D-177 | sol yan veranda ana çatının altında (BK-96; PR #335, `main`'de) | yazıldı |
+| D | D-179 | disk arşivi 67 m² 2+1 (PA-51) ikinci çatı: dörtomuz, PA-51-K (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
+| D | D-180 | disk arşivi 97 m² 2+1 (PA-55) ikinci çatı: tek beşik, PA-55-B (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
+| D | **D-181** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
 | İE | İE-10, İE-11, İE-12 | prefabrik hattı (PR #12, PR #14, `ie-12-prefabrik-bayi-paftasi`) | `main`'e BK-12 ile (PR-1: motor ve bayi paftası; liste ve mühür kıyası sonraki PR'larda) |

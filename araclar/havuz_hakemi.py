@@ -339,6 +339,24 @@ def denetle_standart(ie: dict, kart: dict, kaynak_ie: dict) -> tuple[list[str], 
     return b, {**o, "dis_ozel_pano": len(ozel)}
 
 
+def denetle_standart_kart(ie: dict, kart: dict) -> tuple[list[str], dict]:
+    """(bulgular, ölçüm) kaynağı Motor'da kurulamayan standart hâl için (İE-43, D-175): aks dışı paftanın evi (dış duvarda 78'lik
+    özel panolar; 58 m² HD-513). Kaynak İş Emri yok, ev doğrudan proje kartıyla kıyaslanır: oda, pencere, kapı, açık mahal ve kat
+    kartla aynı (normal kip); dış ölçü kartınkinden x ve y'de en çok 62,75 cm farklı; dış duvarda özel pano yok; brüt kıyaslanmaz
+    (D-91'in ölçü ve özel pano kuralı). Lokman, 28 Kasım 2026 21:35:10 kartı "En yakın standart panoya çek"."""
+    bulgular, o = denetle(ie, kart)
+    b = [x for x in bulgular if not x.startswith(("dış ölçü:", "brüt oturum:"))]
+    ko = kart["dis_olcu_cm"]
+    fark = _yakin(o["dis_olcu_cm"], ko)
+    if fark > TOL_STANDART_CM:
+        b.append(f"dış ölçü: Motor {o['dis_olcu_cm'][0]:g} × {o['dis_olcu_cm'][1]:g} cm, pafta {ko[0]:g} × {ko[1]:g} cm; "
+                 f"fark {fark:.2f} cm > {TOL_STANDART_CM:g} (standart hâl, kart kıyası)")
+    ozel = dis_ozel_panolar(ie)
+    if ozel:
+        b.append("dış duvarda özel pano: " + ", ".join(f"{p['duvar']} {p['boy']:g}" for p in ozel))
+    return b, {**o, "dis_ozel_pano": len(ozel)}
+
+
 def _sayi(x):
     """Kıyas için sayı biçimi: 5 ile 5.0 aynı (kayan yazımı İş Emri'ni değiştirmez)."""
     if isinstance(x, bool) or not isinstance(x, (int, float, list, dict)):
@@ -850,6 +868,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("is_emri", help="prefabrik İş Emri ya da çelik Yapı Tanımı"); ap.add_argument("--kart", required=True, help="proje kodu (AP-14 ya da ÇP-18)")
     ap.add_argument("--standart-hal", metavar="KAYNAK", default=None,
                     help="prefabrik: dış duvardaki özel panoları standarda çekilmiş ev; KAYNAK kaynak evin İş Emri'si (D-91)")
+    ap.add_argument("--standart-kart", action="store_true",
+                    help="prefabrik: kaynağı Motor'da kurulamayan standart hâl (aks dışı pafta); ev doğrudan kartla, ölçü 62,75 toleransla")
     ap.add_argument("--silme-hali", metavar="KAYNAK", default=None,
                     help="prefabrik: tek özel pano kuralının dizilim sonunda bıraktığı kısa parçası silinmiş ev; KAYNAK kaynak evin İş Emri'si (BK-31)")
     ap.add_argument("--veranda-sozu", default=None,
@@ -905,8 +925,12 @@ def main(argv: list[str] | None = None) -> int:
                     if o.get("aksa_oturan") else "")
                  + (f"; tam ve yarım pano ({ty}): {a.tam_yarim_sozu}" if ty else ""))
     else:
-        bulgular, o = denetle_standart(ie, kart, oku(a.standart_hal)) if a.standart_hal else denetle(ie, kart)
-        gecti = "GEÇTİ: standart hâl, kaynak evin proje kartıyla aynı (D-91)" if a.standart_hal else "GEÇTİ: proje kartıyla aynı"
+        if a.standart_kart:
+            bulgular, o = denetle_standart_kart(ie, kart)
+            gecti = "GEÇTİ: standart hâl, paftanın proje kartıyla aynı (kart kıyası)"
+        else:
+            bulgular, o = denetle_standart(ie, kart, oku(a.standart_hal)) if a.standart_hal else denetle(ie, kart)
+            gecti = "GEÇTİ: standart hâl, kaynak evin proje kartıyla aynı (D-91)" if a.standart_hal else "GEÇTİ: proje kartıyla aynı"
     print(json.dumps(o, ensure_ascii=False))
     print(gecti if not bulgular else "KALDI:\n- " + "\n- ".join(bulgular))
     return 0 if not bulgular else 1
