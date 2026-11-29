@@ -87,7 +87,8 @@ def _ayni_yonde_iki_kenar(ie: dict) -> bool:
 def test_tarama_butun_is_emirleri():
     """Depodaki bütün prefabrik İş Emri'leri: aynı yönde ikinci açık kenarı olan veranda yalnız 76 m² ve 80 m² 3+1'de (kör ölçümün AP-25'i
     aynı İş Emri) ve disk arşivinin 110 ve 120 m²'sinde (PA-49, PA-50; D-134, İE-43 PR-8: ana çatının örttüğü ön verandanın iki yanı) ve 67 m²'nin
-    dörtomuz seçeneğinde (PA-51-K, D-179: ana çatı verandayı da örter).
+    dörtomuz seçeneğinde (PA-51-K, D-179: ana çatı verandayı da örter) ve 97 m²'nin tek beşik
+    seçeneğinde (PA-55-B, D-180).
     Öteki evlerin kenar listesi aynı kalır (yönde tek kenar bugünkü yol)."""
     bulunan = []
     for y in _prefabrik_girdiler() + [KOK / "testler" / "motor" / "veri" / "D127_veranda_76m2.json"]:
@@ -135,7 +136,7 @@ def test_kenar_kilidi():
     `python testler/motor/test_d130_veranda_yan_kirisi.py --kilit`, gerekçesi iş emrine. İE-43 PR-8 (D-134): havuza giren 110 ve 120 m²
     (PA-49, PA-50) eklendi, 126 İş Emri; var olan 124'ü aynen. İE-43 PR-9 (D-168): havuza giren 70 m² 3+1 (PA-52; veranda nişi, köşe
     kolonu) eklendi; var olanlar aynen. İE-43 PR-9 (D-170): 70 m² 2+1 (PA-53; köşe kolonu sağ önde) eklendi. D-179: 67 m²'nin dörtomuz
-    seçeneği (PA-51-K) eklendi; var olanlar aynen."""
+    seçeneği (PA-51-K) ve D-180: 97 m²'nin tek beşik seçeneği (PA-55-B) eklendi; var olanlar aynen."""
     assert _kenar_tablosu() == json.loads(KILIT.read_text(encoding="utf-8"))
 
 

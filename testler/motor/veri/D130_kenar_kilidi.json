@@ -1104,6 +1104,28 @@
    ]
   ]
  },
+ "is_emri/adaylar/PA55B.json": {
+  "VERANDA": [
+   [
+    350.0,
+    1
+   ],
+   [
+    350.0,
+    1
+   ],
+   [
+    340.0,
+    2,
+    "ara"
+   ],
+   [
+    340.25,
+    2,
+    "ara"
+   ]
+  ]
+ },
  "is_emri/adaylar/TEST01.json": {
   "VERANDA": [
    [

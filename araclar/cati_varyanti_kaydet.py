@@ -60,10 +60,15 @@ def cati_uygula(ie: dict, deger: dict) -> None:
         acv = deger["ana_cati_verandasi"]
         if "cati" not in deger or not isinstance(acv, dict) or set(acv) - {"ad", "ara_kolon_merkez_cm"} or "ad" not in acv:
             raise SystemExit(f"DUR: ana_cati_verandasi {{ad, ara_kolon_merkez_cm}} yazar ve cati ile birlikte gelir: {acv}")
-        X = ie["yapi"]["dis_olcu_cm"]["x"]
-        kolonlar = [[0.0, 0.0, 0.0, 0.0]] + [[c, 0.0, c, 0.0] for c in acv.get("ara_kolon_merkez_cm") or []] + [[X, 0.0, X, 0.0]]
+        X, Yb = ie["yapi"]["dis_olcu_cm"]["x"], ie["yapi"]["dis_olcu_cm"]["y"]
+        cephe = next((v.get("cephe") for v in ie.get("verandalar") or [] if v.get("ad") == acv["ad"]), "on")
+        orta = acv.get("ara_kolon_merkez_cm") or []
+        if cephe == "sol":                                   # BK-96 (D-177): pafta çerçevesinde y yukarıdan; merkez önden
+            kolonlar = [[0.0, Yb, 0.0, Yb]] + [[0.0, Yb - c, 0.0, Yb - c] for c in orta] + [[0.0, 0.0, 0.0, 0.0]]
+        else:
+            kolonlar = [[0.0, 0.0, 0.0, 0.0]] + [[c, 0.0, c, 0.0] for c in orta] + [[X, 0.0, X, 0.0]]
         try:
-            yeni = verandayi_govdeye_al(ie, {"verandalar": [{"cephe": "on", "kolonlar": kolonlar}]}, acv["ad"])
+            yeni = verandayi_govdeye_al(ie, {"H": Yb, "verandalar": [{"cephe": cephe, "kolonlar": kolonlar}]}, acv["ad"])
         except ValueError as h:
             raise SystemExit(f"DUR: {h}")
         for v in (yeni.get("verandalar") or []) + [m for m in yeni["mahaller"] if m.get("ad") == acv["ad"]]:
