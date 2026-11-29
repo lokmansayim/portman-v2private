@@ -1422,6 +1422,43 @@
      "karar": "D-147"
     }
    ]
+  },
+  {
+   "kod": "M-21",
+   "konu": "63 m² tek evin montaj rehberinde kubbe (TK-11)",
+   "kural": "63 m² tek evin (TK-11) montaj rehberinde kubbe, Lokman'ın 29 Kasım 2026'da onayladığı hâliyle: 38 parça (3 karkaslı pencere panosu, üstteki 50 cm'lik pano, 4 özel açılı köşe direği, 2 kubbe üstü H, 3 kubbe saçak omegası, kubbe tavan alçıpanı, 3 kubbe makası, 3 PVC pencere, 6 aşık, 3 OSB, 3 saçak sacı, 3 membran, 3 shingle); her parçanın adı, adımı, adımdaki sırası, yazısı ve ölçüsü. Kubbenin kuralları D-164 ve D-176'da: karkaslı pano dizilim sırasıyla, pencereler son adımda, çatı katman katman (makas, aşık, OSB, saçak sacı, membran ve shingle), saçak 17 cm, makas ucu sahada kesik, alın aşığı ve OSB'yi içine alır. Onaylanan rehberden (main 07be6e25) tek fark: 3 kubbe makası üretim makaslarından sonra sırayla gelir (D-181). Hedef örnek testler/paket/rehber_tk11_kubbe/hedef.json (rehber verisi: yazılar birebir, koordinatlar 0,011 cm içinde), test testler/paket/test_m21_tk11_kubbe.py; girdi araclar/paket/girdi/TK11_r02_rehber.json (rehber.kubbe: karkasli_pano) ve onaylı üretim dosyası (izi hedefte). Rehberin öteki yerleri (odalar, ana çatı, veranda, adım sayısı, bakış açısı), yükleme listesi ve teklif bu mühürde değil.",
+   "kararlar": [
+    "D-164",
+    "D-176",
+    "D-181"
+   ],
+   "pr": [
+    327,
+    336,
+    341
+   ],
+   "lokman": [
+    {
+     "tarih": "2026-11-29 09:47",
+     "soz": "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPNoyaHyjZuPByt4EewJKYLn"
+    }
+   ],
+   "kilitler": [
+    {
+     "yer": "testler/paket/rehber_tk11_kubbe/hedef.json",
+     "iz": "9877f743d484ffe0"
+    },
+    {
+     "yer": "testler/paket/test_m21_tk11_kubbe.py",
+     "iz": "8e2ab9fb01b48b31"
+    },
+    {
+     "yer": "araclar/paket/girdi/TK11_r02_rehber.json#rehber.kubbe",
+     "iz": "df1b815fbc22a3d8"
+    }
+   ],
+   "durum": "mühürlü"
   }
  ]
 }

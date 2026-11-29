@@ -210,6 +210,8 @@ function add(step, obj, order, info, anim) {
   parts.push({ obj, step, order, y: obj.position.y, anim });
 }
 const ROOM = Object.fromEntries(D.rooms.map(r => [r.id, r]));
+// Adımı olan odalar (BK-97, D-181): `step` yazmayan oda (duvarları önceki odalarla kurulan hol) adı, alanı ve tavanıyla kalır; adımı yoktur.
+const ODALAR = D.rooms.filter(r => r.step !== undefined);
 const roomName = id => ROOM[id] ? ROOM[id].ad : '';
 const kart = (kod, ad) => kod ? D.cards[kod].ad : ad;
 // Kartı modelde olan parçalar (aşık, omega, sac, dere, betopan, kaplama): verideki `kart_bag` (rol → kart kodu); 62 m²'de yok, kod boş kalır
@@ -1303,18 +1305,20 @@ D.doors.forEach((d, i) => {
 /* Oda zemin vurgusu */
 const roomPatch = {};
 const patchMat = new THREE.MeshBasicMaterial({ color: 0xf0a020, transparent: true, opacity: 0.26, depthWrite: false });
-D.rooms.forEach(r => {
+ODALAR.forEach(r => {
   const g = new THREE.Group();
   r.rects.forEach(([x0, y0, x1, y1]) => { const o = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) / 100, 0.004, (y1 - y0) / 100), patchMat); o.position.set(X((x0 + x1) / 2), 0.003, Z((y0 + y1) / 2)); g.add(o); });
   g.visible = false; scene.add(g); roomPatch[r.step] = g;
 });
 
 /* ---------- Adım verisi ---------- */
-const ODA0 = 2, ODA1 = 1 + D.rooms.length;   // oda adımları 2–6
+const ODA0 = 2, ODA1 = 1 + ODALAR.length;   // oda adımları 2–6
 const byStep = Array.from({ length: N + 1 }, () => []);
 parts.forEach(p => byStep[p.step].push(p));
 const zamanla = (list, s) => {
   const maxO = list.reduce((a, p) => Math.max(a, p.order), 0), oda = s >= ODA0 && s <= ODA1;
+  const ar = D.adimlar[s] && D.adimlar[s].aralik;   // adımın kendi aralığı (sn; BK-97, D-181): parçalar tek tek, her biri öncekinden `aralik` sonra
+  if (ar) return { stagger: ar, dur: 0.6, total: maxO * ar + 0.6 };
   const per = oda ? 0.34 : 0.14;
   if (list.some(p => p.anim && p.anim.serme)) return { stagger: 1.1, dur: 2.6, total: maxO * 1.1 + 2.6 };   // rulo serme: yavaş, sırayla
   if (list.some(p => p.anim && p.anim.ackapa)) return { stagger: 0.75, dur: 3.2, total: maxO * 0.75 + 3.2 };   // kanatlar ve kapılar: sırayla açılıp kapanır
@@ -1475,8 +1479,8 @@ function rowsHtml(rows) {
 }
 function renderUI() {
   const st = STEPS[cur];
-  const isRoom = !!st.room, roomIdx = isRoom ? D.rooms.findIndex(r => r.id === st.room) + 1 : 0;
-  $('eyebrow').textContent = cur === 0 ? `Genel bakış · ${N} adım` : isRoom ? `Adım ${cur} / ${N} · Oda ${roomIdx} / ${D.rooms.length}` : `Adım ${cur} / ${N}`;
+  const isRoom = !!st.room, roomIdx = isRoom ? ODALAR.findIndex(r => r.id === st.room) + 1 : 0;
+  $('eyebrow').textContent = cur === 0 ? `Genel bakış · ${N} adım` : isRoom ? `Adım ${cur} / ${N} · Oda ${roomIdx} / ${ODALAR.length}` : `Adım ${cur} / ${N}`;
   $('stepTitle').textContent = st.t;
   $('stepText').textContent = st.p;
   $('partsHead').textContent = st.head || 'Bu adımda';
