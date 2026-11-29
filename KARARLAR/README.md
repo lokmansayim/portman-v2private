@@ -188,6 +188,7 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-180](D-180.md) | Disk arşivi 97 m² 2+1'in (PA-55) ikinci çatı seçeneği PA-55-B: paftadaki tek beşik sol yan verandayı da örter (`ana_cati_verandasi` sol cephede, D-177'nin `izgara_x: sagdan`'ı); 43/43 pano aynı, 12 makas, saçak 30 | 29.11 (Lokman kart 28.11 21:17:35 "İkisi de girsin") |
 | [D-181](D-181.md) | Mehmet Kapaklı Tek 63 m² evin montaj rehberinde kubbe onaylı ve mühürlü (M-21; 38 parça, hedef örnek `testler/paket/rehber_tk11_kubbe/hedef.json`). Rehberin dört eksiği: hol adımı yok (19 adım); 17 makas sırayla; veranda, baş makas ve dere adımları binanın sağ arkasından; veranda adımında profiller tek tek. Verandanın saçak sacı, deresi ve inişleri bu kararda yok (hakem tablosundan sonra, ayrı kararla). Yalnız bu evin rehber girdisi (BK-97) | 29.11 (Lokman 09:47:59 "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle"; ayırma için 11:19:34 "önerine uy") |
 | [D-182](D-182.md) | Köşe verandasının cumbası 3D'de (52 m², 55 m²): ana makaslar kesilmez, cumba makasları ana makaslara oturur; sayı listeden, yerler 62 m² rehberindeki gibi (-34, 91, 191; `kose_verandasi_cumba_makasi`) (BK-98) | 29.11 (Lokman kart 10:45:51 "Eskizdeki gibi"; 10:46:32, 10:50:12; kart 10:55:51 "Eskiz r02 gibi") |
+| [D-183](D-183.md) | Hakem önce gelir: temel ilke "Bilmek ile anlamak ayrıldı" ve 7 madde (hakem bölümü, tanım yoksa sor, çıkmazda alanı daralt, onaylı proje ve parça kalıcı test, kural dilinde fark raporu, kalıcı varlıklar, gerileme yok ve bilinen açık); metin `AGENTS.md` › Hakem önce gelir | 29.11 (Lokman 11:28:03 "r06'yı tek ekle onaylıyorum. 4. bölümdeki metin kuralımdır.") |
 | [D-142](D-142.md) | Huma Çelik 45 m² bayi teklifi (TK-09 r04) mihenk taşı ve hedef örnek: plan 43,69 brüt / 40,63 net, 29 pano, çapraz cumba; liste 105 satır, taban 219.729,25 TL, kâr %25, bayi birim 274.661,56 TL (KDV yok); mühür M-20 | 20.11 (Lokman 14:47:53 "bu seviyede mühürle bizim mihenk taşımız olsun") |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
@@ -359,7 +360,7 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-180 | disk arşivi 97 m² 2+1 (PA-55) ikinci çatı: tek beşik, PA-55-B (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
 | D | D-181 | 63 m² montaj rehberinde kubbe onaylı ve mühürlü (M-21); rehberin dört eksiği: hol adımı, makas sırası, bakış açıları (BK-97; Lokman 29.11 09:47:59 "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle") | yazıldı (29.11; `claude/project-thread-35cwjj`) |
 | D | D-182 | köşe verandasının cumbası 3D'de, makaslar 62 m² rehberindeki gibi (BK-98; Lokman kart 29.11 10:55:51 "Eskiz r02 gibi") | yazıldı (29.11; `claude/project-thread-7apghr`) |
-| D | D-183 | (başka sohbet: "Hakem önce gelir" kuralı) | alındı (29.11) |
+| D | D-183 | hakem önce gelir (Lokman 29.11 11:28:03 onayı) | yazıldı (29.11; `claude/project-thread-muyba2`) |
 | D | **D-184** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
