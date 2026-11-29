@@ -7271,7 +7271,8 @@ def _celik_is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, aday: dict, ts
     if ozet and ozet[-1] not in ".!?":
         ozet += "."
     on_not = ts.pop("_on_not", "")                             # düşen pencere sorusu notu (prefabrikle aynı)
-    on_bilgi = f"{celik.kaynak_notu(aday)}" + (f" · {_m2(aday.get('katalog_m2'))} m², {aday.get('oda_programi')}" if isinstance(aday.get("katalog_m2"), (int, float)) else "") + ". "
+    on_bilgi = f"{celik.kaynak_notu(aday)}" + (f" · {_m2(aday.get('katalog_m2'))} m², {aday.get('oda_programi')}" if isinstance(aday.get("katalog_m2"), (int, float)) else "")
+    on_bilgi += (f" (müşteri: {_musteri_adi(ie)})" if _musteri_adi(ie) else "") + ". "    # BK-94 tur 4: prefabrikle aynı
     uyg = ("Uygulanan: " + "; ".join(CO.aciklama(d) for d in yeni) + ". ") if yeni else ""
     fark = [d["fark"] for d in yeni if d.get("fark")]
     if fark:                                                   # İE-23 PR-2a: kodun hesapladığı fark; ölçü değişti, plan taslak
@@ -7527,6 +7528,8 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
     # ("hazırlıyorum" demez); LLM'in talep özeti bayiye gitmez. Kodu bayinin gördüğü biçimde ("PA-06-K"), değişikliği kodun notuyla yazar.
     # PDF başlığı da aynı metin (`worker`, `ozet_baslik`). Çelik metniyle aynı kalıp ("… Ön onay planınız hazır; plan görseli ve PDF ektedir.").
     bas = _plan_basi(katalog, kaynak, ie["revizyon"], ts.get("ozet") or "")
+    if _musteri_adi(ie):                               # BK-94 tur 4: müşteri adı planın başında (baş yoksa ayrı cümle)
+        bas = f"{bas} (müşteri: {_musteri_adi(ie)})" if bas else f"Müşteri: {_musteri_adi(ie)}"
     degisiklik = f"Değişiklik: {', '.join(notlar)}" if notlar else ""
     ie["talep"]["metin"] = " · ".join(x for x in (bas or on_bilgi.strip().rstrip("."), degisiklik) if x)
     ie["talep"]["metin_koddan"] = True
@@ -7744,6 +7747,12 @@ def _plan_basi(katalog: Katalog, kaynak: str, rev: int, ozet: str) -> str:
         return "" if rev == 1 else f"Plan r{rev:02d}"
     ad = _gorunen_kod(katalog, kaynak)
     return f"{ad} seçildi" if rev == 1 else f"{ad} r{rev:02d}"
+
+
+def _musteri_adi(ie: dict) -> str:
+    """BK-94 tur 4 (S06, canlı 29 Kasım 2026): bayinin yazdığı müşteri adı plan mesajında ve PDF başlığında görünür (D-33):
+    "PA-16 seçildi (müşteri: Ahmet Yılmaz)". Ad yoksa boş (mesaj bugünkü gibi); ada karışan numara maskelenir (D-09)."""
+    return celik.numarasiz(" ".join(str((ie.get("talep") or {}).get("musteri_adi") or "").split()))
 
 
 def _gorunen_kod(katalog: Katalog, kod: str) -> str:

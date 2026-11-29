@@ -20,7 +20,8 @@ from test_bk29_tur7 import Sohbet, BAYI  # noqa: E402
 from test_bk29_revizyon_reddi import KABUL  # noqa: E402
 
 AD = {"ad": "Ayşe Kaya"}
-HAZIR = "PA-04 seçildi. Ön onay planınız hazır; plan görseli ve PDF ektedir."
+# BK-94 tur 4 (D-185): müşteri adı plan mesajında ("PA-04 seçildi (müşteri: Ayşe Kaya)"); ad yoksa metin aynı
+HAZIR = "PA-04 seçildi (müşteri: Ayşe Kaya). Ön onay planınız hazır; plan görseli ve PDF ektedir."
 
 
 @pytest.fixture
