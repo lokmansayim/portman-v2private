@@ -53,14 +53,15 @@ def test_m3_sifir_kesinti_yazilmaz_puan_ayni():
 def test_m2_celik_setinde_ornek_celik_kodu():
     sira = S.puanla([_aday("Ç8801", 88.0), _aday("Ç8801K", 88.0), _aday("Ç8801L", 88.0)], {"alan_m2": 88, "oda_programi": "2+1"})
     m = S.mesaj_metni(sira, {"alan_m2": 88, "oda_programi": "2+1"})
-    assert 'örn. "Ç8801 olsun"' in m and "P9401" not in m and "%0" not in m, m
+    assert 'örn. "Ç8801")' in m and "puan" not in m and "P9401" not in m and "%0" not in m, m
 
 
 def test_m2_prefabrik_ornek_ilk_aday():
     # İE-36 (D-80): eski beklenti 'örn. "P9401 olsun"' (sabit) idi; örnek artık listedeki ilk adayın gösterimi (gerekçe İE-36.md)
     sira = S.puanla([_aday("P8801", 88, "prefabrik"), _aday("P9401", 94, "prefabrik"), _aday("P7201", 72, "prefabrik")],
                     {"alan_m2": 88, "oda_programi": "2+1"})
-    assert 'örn. "P8801 olsun"' in S.mesaj_metni(sira, {"alan_m2": 88, "oda_programi": "2+1"})
+    # D-172 (Lokman, kart 28 Kasım 2026 21:12:17 UTC): örnek yalnız kod ('örn. "P8801"'), "olsun" ve puan yazılmaz
+    assert 'örn. "P8801")' in S.mesaj_metni(sira, {"alan_m2": 88, "oda_programi": "2+1"})
 
 
 def test_m3_kucuk_fark_yuvarlanip_sifir_yazilmaz():
