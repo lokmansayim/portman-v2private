@@ -211,6 +211,12 @@ def cati_mesaji(siralanmis: list[dict], referans: dict, bas: str | None = None) 
     return govde[:1024]
 
 
+def oda_adi(oda: str | None) -> str:
+    """Bayiye giden oda programı yazısı. Tur 3 (S28): "1+0" bayinin dilinde "tek oda"dır."""
+    oda = str(oda or "").strip()
+    return "tek oda" if oda in ("1+0", "0+1") else oda
+
+
 def _m2_yazi(x) -> str:
     """Bayiye giden m²: bir ondalık, virgülle; tamsayı ondalıksız (60.6 → "60,6", 9.32 → "9,3", 88.0 → "88")."""
     v = _f(x)
@@ -232,10 +238,13 @@ def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY, y
         if (_f(a.get("veranda_m2")) or 0) > 0:
             ek.append(f"{acik_alan_adi(a)} {_m2_yazi(a['veranda_m2'])} m²")
         satirlar.append(f"{a['sira']}. {gosterim(a)} · {_m2_yazi(a.get('katalog_m2'))} m²" + (f" ({', '.join(ek)})" if ek else ""))
-    oda = ts.get("oda_programi") or ""
+    oda = oda_adi(ts.get("oda_programi"))
     celik = " çelik" if ts.get("yapi_turu") == "celik" else ""
-    bas = (f"{ts.get('alan_m2'):g} m² civarı {oda}{celik}".strip() if _f(ts.get("alan_m2")) is not None
-           else (f"{oda}{celik}".strip() or "talebiniz"))
+    if ts.get("olcu_yazisi") and _f(ts.get("alan_m2")) is not None:     # tur 3 (S27): dış ölçüden gelen m² ölçüyle yazılır
+        bas = f"{ts['olcu_yazisi']} ({_m2_yazi(ts['alan_m2'])} m²) {oda}{celik}".strip()
+    else:
+        bas = (f"{ts.get('alan_m2'):g} m² civarı {oda}{celik}".strip() if _f(ts.get("alan_m2")) is not None
+               else (f"{oda}{celik}".strip() or "talebiniz"))
     onc = f" Öncelik: {ONCELIKLER.get(ts.get('oncelik'), 'belirtilmedi')}." if ts.get("oncelik") in ONCELIKLER else ""
     if yakin:
         k = min(n, EN_COK_GORSEL)          # tek plan: "En yakın 4+1 plan aşağıda."; birden çok: "En yakın 1+1 planlar aşağıda."
