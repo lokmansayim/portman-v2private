@@ -373,6 +373,225 @@
    "varsayim": [
     "Paftanın başlığı 120 m²; dış ölçü verandayla 888,5 × 1336,75 cm = 118,77 m² (ana çatı verandayı da örter; M-18; brut_oturum_m2 duvar ölçüsünden, HD-431 gibi)."
    ]
+  },
+  "HD-259": {
+   "dis_olcu_cm": [
+    710.25,
+    940.25
+   ],
+   "brut_oturum_m2": 66.78,
+   "baslik_m2": 67.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 4,
+   "veranda_adedi": 1,
+   "kart_sha256": "3f2d8e9833f1b93410677d2bf7d1fbefe70eb97f42d59195b1add2b2828ec4c5",
+   "kaynak": {
+    "dosya": "HD-259;8",
+    "plan_sirasi": 72,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "Dış ölçü verandayla 710,25 × 940,25 cm (taşan veranda çatının altında; M-18): brüt 66,78 m², paftanın başlığı 67 m².",
+    "Çatı: paftanın makas planında dörtomuz, ana çatı verandayı da örter. Havuzdaki bu kayıt beşik ana çatı ve veranda beşiğiyle (Lokman kartı 28 Kasım 2026 10:40:38 \"İkisi de girsin\", D-165); dörtomuz ikinci çatı seçeneği olarak Motor bakımından sonra eklenir."
+   ]
+  },
+  "HD-058": {
+   "dis_olcu_cm": [
+    825.75,
+    835.75
+   ],
+   "brut_oturum_m2": 69.01,
+   "baslik_m2": 70.0,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 5,
+   "veranda_adedi": 1,
+   "kart_sha256": "e9d55a2b1616b6f481608f46b13d210aa0cacc696c31fb012aab3199165d2aaf",
+   "kaynak": {
+    "dosya": "HD-058;17",
+    "uzanti": "pdf",
+    "plan_sirasi": null,
+    "sablon": "montaj_pdf",
+    "sacak_olcusu_cm": [
+     25,
+     25
+    ],
+    "okuyucu": "elle, montaj paftası PDF'i (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "DWG yok; kart ev 2'nin montaj paftası PDF'inin yazılarından elle (dış ölçü 825,75 × 835,75, başlık 70 m², oda yazıları, açıklık yazıları). 60/40 ev 1'in paftasında yazılı, ev 2'de aynı yerde simge.",
+    "Dış ölçü gövdenin içindeki veranda nişiyle (M-18): brüt 69,01 m², paftanın başlığı 70 m².",
+    "Kapı: 4 oda kapısı + verandadan 1 dış kapı (PDF'te kapı yazısı yok, kanat yaylarından)."
+   ]
+  },
+  "HD-390": {
+   "dis_olcu_cm": [
+    825.75,
+    835.75
+   ],
+   "brut_oturum_m2": 69.01,
+   "baslik_m2": 70.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/160": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 6,
+   "veranda_adedi": 1,
+   "kart_sha256": "7faac941cd338447922474dc2df05b4a3de18720711f801e73875db5a19a4df7",
+   "kaynak": {
+    "dosya": "HD-390;10",
+    "plan_sirasi": 63,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     885.75
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "Dış ölçü 825,75 × 835,75 cm, veranda gövdede (niş): brüt 69,01 m², paftanın başlığı 70 m².",
+    "Çatı: paftanın makas ve dere planında beşik (8 makas) + verandanın önünde cumba (1 baş makas); Motor cumbada 2 makas sayar (Lokman kartı 28 Kasım 2026 14:22:26 \"Onaylıyorum, Motor'daki gibi\", D-170)."
+   ]
+  },
+  "HD-220": {
+   "dis_olcu_cm": [
+    888.5,
+    584.75
+   ],
+   "brut_oturum_m2": 51.96,
+   "baslik_m2": 52.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 3,
+   "veranda_adedi": 0,
+   "kart_sha256": "49593e3bdee38ba441cd8a38dc2607d19b2926b6b8a479acb68e5d1a4231a50d",
+   "kaynak": {
+    "dosya": "HD-220;1",
+    "plan_sirasi": 69,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     634.75
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "Dış ölçü 888,5 × 584,75 cm, verandasız: brüt 51,96 m², paftanın başlığı 52 m².",
+    "Banyo duvarının ucunda ucu boşta yarım pano (D-167); çatı beşik 8 makas (Lokman kartı 28 Kasım 2026 20:55:21, D-174)."
+   ]
+  },
+  "HD-217": {
+   "dis_olcu_cm": [
+    1364.0,
+    710.25
+   ],
+   "brut_oturum_m2": 96.88,
+   "baslik_m2": 97.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 2,
+    "120/80": 1,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 4,
+   "veranda_adedi": 1,
+   "kart_sha256": "58acb049fcafab68febb0732809f037e2e7efcef9f67c3f8cfd746cbe6a85849",
+   "kaynak": {
+    "dosya": "HD-217;5",
+    "plan_sirasi": 79,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "Dış ölçü verandayla 1364 × 710,25 cm (gövde 1014 + sol taşan veranda 350; M-18): brüt 96,88 m², paftanın başlığı 97 m².",
+    "Çatı: paftanın makas planında tek beşik yan verandayı da örter (12 makas). Havuzdaki bu kayıt ana beşik + veranda beşiğiyle (Lokman kartı 28 Kasım 2026 21:17:35 \"İkisi de girsin\", D-173); tek çatı ikinci çatı seçeneği olarak Motor bakımından sonra eklenir."
+   ]
+  },
+  "HD-513": {
+   "dis_olcu_cm": [
+    980.0,
+    600.0
+   ],
+   "brut_oturum_m2": 60.36,
+   "baslik_m2": 60.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 4,
+    "180/200": 1,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 4,
+   "veranda_adedi": 1,
+   "kart_sha256": "89795ca2c17b11c1c33f04a7b1ad4dec23f839fb3626955444940e89aa0bca3e",
+   "kaynak": {
+    "dosya": "HD-513;11",
+    "plan_sirasi": 1,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     650.0
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-9)"
+   },
+   "varsayim": [
+    "Dış ölçü 980 × 600 cm, önde taşan veranda 133,5 × 117 cm (okuyucu verandayı yazmadı; planda ve makas planında var): brüt 60,36 m², paftanın başlığı 60 m².",
+    "Pafta aks dışı (dışta 78'lik özel panolar): havuzdaki ev en yakın standart hâl, 951,25 × 584,75 cm (Lokman kartları 28 Kasım 2026 21:35:10, 21:39:54; çatı beşik 9 + veranda 2 makas, kart 29 Kasım 2026 08:32:35, D-175)."
+   ]
   }
  }
 }

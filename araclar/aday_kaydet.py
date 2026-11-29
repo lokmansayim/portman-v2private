@@ -65,6 +65,9 @@ def main() -> int:
     ap.add_argument("--standart-hal", metavar="KAYNAK", default=None,
                     help="--kart ile: hakemin standart hâl kipi; KAYNAK kaynak evin İş Emri'si (D-91: dış duvardaki özel panolar standarda "
                          "çekilmiş; ölçü kaynaktan en çok 62,75 cm)")
+    ap.add_argument("--standart-kart", action="store_true",
+                    help="--kart ile: kaynağı Motor'da kurulamayan standart hâl (aks dışı pafta, İE-43); ev doğrudan kartla, dış ölçü en çok "
+                         "62,75 cm farklı, dışta özel pano yok")
     ap.add_argument("--silme-hali", metavar="KAYNAK", default=None,
                     help="--kart ile: hakemin silme hâli kipi; KAYNAK kaynak evin İş Emri'si (BK-31: tek özel pano kuralının dizilim sonunda "
                          "bıraktığı 30 cm'den kısa parça silinmiş)")
@@ -118,7 +121,9 @@ def main() -> int:
         if kart is None:
             print(f"DUR: {a.kart} için proje kartı yok (testler/havuz/proje_kartlari.json)"); return 2
         kaynak_yolu = a.standart_hal or a.silme_hali
-        if a.standart_hal:
+        if a.standart_kart:
+            bulgular, olc = HH.denetle_standart_kart(ie, kart)
+        elif a.standart_hal:
             kaynak_ie = json.loads(Path(a.standart_hal).read_text(encoding="utf-8"))
             bulgular, olc = HH.denetle_standart(ie, kart, kaynak_ie)
         elif a.silme_hali:                                                     # BK-31: kısa parça silinmiş ev
@@ -130,6 +135,7 @@ def main() -> int:
         if bulgular:
             print(f"DUR: proje kartı hakemi geçmedi ({a.kart}):\n- " + "\n- ".join(bulgular)); return 1
         kart_kiyasi = {"kart": a.kart.strip().upper(), "kart_sha256": kart["kart_sha256"], "sonuc": "geçti", "olcum": olc,
+                       **({"kip": "standart_kart"} if a.standart_kart else {}),
                        **({"kip": "standart_hal" if a.standart_hal else "silme_hali", "kaynak_is_emri": str(Path(kaynak_yolu)),
                            "kaynak_sha256": hashlib.sha256(Path(kaynak_yolu).read_bytes()).hexdigest()} if kaynak_yolu else {}),
                        **({"veranda_sozu": a.veranda_sozu} if a.veranda_sozu and olc.get("veranda_kisalan") else {}),
@@ -139,8 +145,8 @@ def main() -> int:
                        **({"aciklik_sozu": a.aciklik_sozu} if a.aciklik_sozu and olc.get("kayan_aciklik") else {}),
                        **({"aks_sozu": a.aks_sozu} if a.aks_sozu and olc.get("aksa_oturan") else {}),
                        **({"tam_yarim_sozu": a.tam_yarim_sozu} if a.tam_yarim_sozu and olc.get("tam_yarim") else {})}
-    elif a.standart_hal or a.silme_hali:
-        print("DUR: --standart-hal ve --silme-hali yalnız --kart ile (kaynak evin proje kartı)"); return 2
+    elif a.standart_hal or a.silme_hali or a.standart_kart:
+        print("DUR: --standart-hal, --standart-kart ve --silme-hali yalnız --kart ile (kaynak evin proje kartı)"); return 2
     kod = kod_normalize(a.kod)                                                 # PA-04 → PA04 (kayıt kodu); bayinin gördüğü `gosterim`
     gosterim = (a.gosterim or a.kod).strip().upper()
     ie["is_emri_no"] = f"PM-ADAY-{kod}"; ie["revizyon"] = 1

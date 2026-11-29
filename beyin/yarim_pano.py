@@ -448,6 +448,8 @@ def uygula(ie0: dict, cephe: str, adim: int) -> dict:
         raise KomutDurdu("muhur", f"{ev} planı Lokman'ın onayıyla mühürlü ({MUHURLU_EVLER[ev]})")
     if ie0["yapi"].get("sistem") != "prefabrik":
         raise KomutDurdu("sistem", "komut yalnız prefabrik evde")
+    if yan(cephe, ie0)[0] == "x" and ((ie0["yapi"].get("dizilim") or {}).get("izgara_x")) == "sagdan":
+        raise KomutDurdu("konum", "x ızgarası sağdan sayılan evde (BK-96) sağ ya da sol duvar komutu yok")   # kural sorulmadı (K21)
     silinen = ozel_artik(ie0, cephe)
     d = round(adim * YARIM - silinen, 4)              # kayan duvarın ucundaki özel parça silinir, sonra adım (Lokman, kart 14:57:40)
     eksen, _kenar_m, kenar_g = yan(cephe, ie0)

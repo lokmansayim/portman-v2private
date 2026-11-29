@@ -572,6 +572,16 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
             ekle_satir(r)
         kart_son_yeri(k, proje_koku)
         sonuc["secenek_seti"] = {"id": karar.secenek_seti["id"], "adaylar": [a["kod"] for a in karar.secenek_seti["adaylar"]]}
+    elif karar.gerekce == PLAN_YENIDEN_GEREKCE:
+        # bayi deneyimi tur 3 (S19, S20): son planın görseli ve PDF'i yeniden; dosya bulunmazsa bayiye ve Patron'a söylenir
+        ys = plan_yeniden_satirlari(gelen, k, metin, proje_koku, katman)
+        if ys:
+            for r in ys:
+                ekle_satir(r)
+        else:
+            ekle(PLAN_YENIDEN_YOK)
+            patrona(f"Portman: {kim} planın dosyalarını yeniden istedi; dosya bulunamadı "
+                    f"({(k.d.get('son_is_emri') or {}).get('is_emri_no')}). Panelden gönderebilirsiniz.")
     elif cizim and cizim["passed"] and not katman:
         ekle(ek_sozu(metin, gorsel_var=False))
         ad = cizim.get("pdf_ad") or Path(cizim["pdf"]).name
@@ -799,9 +809,9 @@ def secenek_satirlari(gelen: dict, karar, katalog, metin: str, proje_koku: Path 
     rows = [giden_etkilesim(gelen, metin, 0, butonlar=butonlar, gorsel=gorsel, altbilgi="Butonla ya da yazarak seçin")]
     if len(adaylar) > len(butonlar):
         from beyin import secenek as SC
-        liste = {"dugme": "Tüm seçenekler", "bolumler": [{"baslik": "Puana göre", "satirlar": [
+        liste = {"dugme": "Tüm seçenekler", "bolumler": [{"baslik": "Planlar", "satirlar": [      # D-172: puan bayiye yazılmaz
             {"id": f"s:{st['id']}:{a['kod']}", "baslik": SC.kisa_ad(a), "aciklama": SC.aciklama(a)} for a in adaylar]}]}
-        rows.append(giden_etkilesim(gelen, f"{len(adaylar)} seçeneğin tamamı, puanlarıyla listede.", 0, liste=liste))
+        rows.append(giden_etkilesim(gelen, f"{len(adaylar)} planın tamamı listede.", 0, liste=liste))
     return rows
 
 
@@ -1587,6 +1597,42 @@ def plan_hazir_sozsuz(metin: str) -> str:
     metninden "planınız hazır" cümlesi (ve aynı cümledeki ek sözü, r02'nin görünüş notu) çıkar; özet ve uyarılar kalır. Metin bundan başka
     bir şey söylemiyorsa boş döner; o zaman bayiye yalnız "doğrulamadan geçmedi" cümlesi gider."""
     return _PLAN_HAZIR.sub("", metin).strip()
+
+
+PLAN_YENIDEN_GEREKCE = "plan yeniden gönderildi"      # beyin.karar.PLAN_YENIDEN ile aynı (test denetler)
+PLAN_YENIDEN_YOK = "Planınızın dosyasını şu an bulamadım. Lokman Bey'e iletiyorum, en kısa sürede dönüş yapılacak."
+
+
+def plan_yeniden_satirlari(gelen: dict, k, metin: str, proje_koku: str | Path | None, katman: bool) -> list[dict]:
+    """Tur 3 (S19, S20): konuşmanın son planının (son_is_emri) dosyaları yeniden. Klasör `projects/<no>/rNN`; PDF Motor'un manifest'inden
+    (`manifest.json › pdf`, çelikte görünen ad `Portman_<no>_rNN.pdf`), görsel prefabrikte `plan_bayi.png`, çelikte bayi görseli. Plan
+    onay bekliyorsa (çatı adımı değil) [Onayla] [Revize et] düğmeleri de gelir. Dosya yoksa boş liste (çağıran bayiye söyler)."""
+    ie = k.d.get("son_is_emri") or {}
+    no, rev = ie.get("is_emri_no"), int(ie.get("revizyon") or 1)
+    if not no:
+        return []
+    hedef = (Path(proje_koku) if proje_koku else KANAL / "projects") / no / f"r{rev:02d}"
+    m = oku(hedef / "manifest.json", {}) or {}
+    pdf = hedef / str(m.get("pdf") or "")
+    if not m.get("pdf") or not pdf.is_file():
+        return []
+    celik = (ie.get("yapi") or {}).get("sistem") == "celik"
+    ad = f"Portman_{no}_r{rev:02d}.pdf" if celik else pdf.name
+    gorsel = None
+    for g in ((str(m.get("bayi_gorsel") or ""), str(m.get("plan_bayi") or "")) if celik else ("plan_bayi.png",)):
+        if g and (hedef / g).is_file():
+            gorsel = {"file": str(hedef / g), "filename": g, "sha256": _sha(hedef / g), "mime": "image/png"}
+            break
+    satirlar = []
+    dugme = katman and k.d.get("asama") == "onay_bekliyor" and not k.d.get("cati_adimi")
+    if katman and (gorsel or dugme):
+        satirlar.append(giden_etkilesim(gelen, metin, 0, butonlar=[(f"o:{no}:{rev}", "Onayla"), (f"r:{no}:{rev}", "Revize et")],
+                                        gorsel=gorsel, altbilgi=f"{no} r{rev:02d}", is_emri_no=no, revizyon=rev) if dugme else
+                        giden_gorsel(gelen, Path(gorsel["file"]), gorsel["filename"], metin, 0, gorsel["sha256"], no, rev))
+    else:
+        satirlar.append(giden_metin(gelen, metin.replace("plan görseli ve PDF aşağıda", "PDF aşağıda"), 0))
+    satirlar.append(giden_belge(gelen, pdf, ad, f"{no} r{rev:02d} · ÖN ONAYA SUNULAN TASLAK", 0, no, rev, _sha(pdf)))
+    return satirlar
 
 
 def ek_sozu(metin: str, gorsel_var: bool) -> str:

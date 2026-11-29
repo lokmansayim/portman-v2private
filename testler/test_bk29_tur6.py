@@ -56,9 +56,11 @@ def test_tek_kat_ve_celik_bugunku_gibi(s):
     assert k.eylem == "sor" and "çelik çift kat" in k.mesaj               # çelikte katalog önerisi bugünkü gibi
 
 
-def test_yapi_tipi_yazilmamis_iki_kat_bugunku_gibi(s):
+def test_yapi_tipi_yazilmamis_iki_kat_iletilir(s):
+    # D-172 (bayi deneyimi tur 2, S12; Lokman, kart 28 Kasım 2026 21:12:17 UTC "Altısı da olsun"): eskiden oda soruluyordu
+    # ("bugünkü gibi"); çelik adayların hepsi tek kat, yapı tipi yazılmamış iki katlı talep de ilk cevapta iletilir.
     k = s.yaz("iki katlı ev", kat_sayisi=2)
-    assert (k.eylem, k.soru_alani) == ("sor", "oda_programi")
+    assert k.eylem == "yonlendir" and k.mesaj.startswith("İki katlı ev planını henüz çizemiyorum.")
 
 
 # ── C7 (pano 212): plan durumu soruya cevapta ───────────────────────────────────────────────────────────────────────────────

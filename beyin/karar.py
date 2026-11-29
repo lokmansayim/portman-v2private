@@ -172,6 +172,7 @@ def karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, met
     k.fiyat_notu = False                            # bayi deneyimi tur 1 (S02): fiyat sorusuyla gelen talep; cevabın sonunda fiyat cümlesi
     d0 = json.loads(json.dumps(k.d))                # BK-29 (pano 200): geri çevrilen istek açık planı kapatmaz; konuşma buna döner
     karar = _karar_ver(talep, k, bayi, katalog, metin)
+    karar = _ilk_mesaj_onu(d0, karar, metin)
     secim, ca0 = k.cati_adimi_secimi, d0.get("cati_adimi") or {}
     if secim and ca0 and karar.eylem != "is_emri" and karar.gerekce != PLAN_ONAYI and not _cati_soruyla_bekler(k, karar, secim):
         # İE-42 (hakem tur 1, bulgu 6): çatı seçildi ama aynı mesajdaki istek plan çizdirmedi. Evin çatısı + bu mesajın her istek cümlesi
@@ -414,6 +415,14 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         if kod:
             k.not_dus("kural", f"mesajda yalnız model kodu: {kod}")
             t = t.model_copy(update={"niyet": "yeni_talep", "katalog_kodu": kod, "belirsizlikler": []})
+    # Bayi deneyimi tur 3 (S16): "PA-06 fiyatı ne" genel fiyat cümlesi alıyor, plan açılmıyordu. Yalnız bir model kodu ve fiyat sorusu
+    # taşıyan mesaj (açık set ya da açık plan yokken) o modelin seçimidir; cevabın sonuna fiyat cümlesi eklenir (S02 gibi, K18).
+    if (_set_acik(k) or not _acik_plan_var(k)) and (t.katalog_kodu is None or t.niyet != "yeni_talep"):
+        kod = _kodlu_fiyat_sorusu(metin, katalog)
+        if kod and (t.katalog_kodu is None or str(Katalog.kod_normalize(t.katalog_kodu) or "").upper() == kod):
+            k.not_dus("kural", f"mesajda model kodu ve fiyat sorusu: {kod}")
+            t = t.model_copy(update={"niyet": "yeni_talep", "katalog_kodu": kod, "belirsizlikler": []})
+            k.fiyat_notu = True
     # BK-29 tur 9 (v2026.11.15b canlı, adım 5): kodun yanında müşteri adı da yazılınca ("PA-04, müşteri Ayşe Kaya", "PA-04 olsun,
     # müşteri Ayşe Kaya") LLM mesajı "diğer" ya da "onay" okuyor, plan gelmiyordu ("Anlayamadım", "Onaylanacak açık bir plan
     # görünmüyor"). Mesaj yalnız bir model kodu, seçim sözcükleri ve "müşteri <ad>" parçasıysa o modelin seçimidir ve ad müşteri adıdır
@@ -505,6 +514,20 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         k.d["asama"] = "revizyon"
         return _bitir(k, Karar(eylem="sor", soru_alani="revizyon_ne", gerekce="plan reddedildi",
                                 mesaj="Anladım. " + _neyi_degistirelim(k, katalog)))
+    if k.d.get("son_is_emri") and _musteriye_gonderme_sorusu(metin):
+        # D-172 (bayi deneyimi tur 2, S09): "bu planı müşteriye gönderebilir miyim" cevapsız kalıyordu (plan durumu ve teklif cümlesi).
+        durum = _plan_durumu_cevabi(k)
+        return _bitir(k, Karar(eylem="cevapla", gerekce="genel soru: müşteriye gönderme",
+                                mesaj="Evet, plan görselini ve PDF'i müşterinize gönderebilirsiniz. PDF'te \"TASLAK\" yazar."
+                                      + ((" " + durum.split(". ")[0] + ".") if durum else "")))
+    if _acik_plan_var(k) and not k.d.get("cati_adimi") and not getattr(k, "cati_secimi", None) and not _set_acik(k) \
+            and _plan_yeniden_istegi(metin):
+        # Bayi deneyimi tur 3 (S19, S20): "pdf açılmıyor", "planı tekrar gönderir misin" "Anlayamadım" ya da plan durumu alıyordu, dosya
+        # gitmiyordu. Son planın görseli ve PDF'i yeniden gönderilir (kanal `worker.plan_yeniden_satirlari`); konuşma ve plan değişmez.
+        ie = k.d.get("son_is_emri") or {}
+        etiket = f"{ie.get('is_emri_no')} r{int(ie.get('revizyon') or 1):02d}"
+        return _bitir(k, Karar(eylem="cevapla", gerekce=PLAN_YENIDEN,
+                                mesaj=f"Planınızı ({etiket}) yeniden gönderiyorum: plan görseli ve PDF aşağıda."))
     if t.niyet == "soru":
         plan_cevabi = _plan_durumu_cevabi(k)                    # BK-29 tur 6 (pano 212, C7): açık ya da onaylı planı olan bayiye planı söylenir
         if plan_cevabi:
@@ -672,7 +695,7 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         return _is_emri_uret(k, bayi, katalog, json.loads(yol.read_text(encoding="utf-8")), kod, ts)
 
     # 2b) serbest talep — zorunlu: oda programı + (dış ölçü | pano | alan)
-    cok_kat = _cok_katli_prefabrik(k, katalog, ts)             # BK-29 tur 6 (pano 213, A12): iki kat prefabrikte soru sorulmaz, ilk cevapta söylenir
+    cok_kat = _cok_katli_prefabrik(k, katalog, ts, metin)             # BK-29 tur 6 (pano 213, A12): iki kat prefabrikte soru sorulmaz, ilk cevapta söylenir
     if cok_kat is not None:
         return cok_kat
     if not ts.get("oda_programi"):
@@ -714,11 +737,23 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         secenek = _secenekler(k, katalog, ts)
         if secenek is not None:
             return secenek
+        # D-172 (bayi deneyimi tur 2, S04 ve S14; Lokman, kart 28 Kasım 2026 21:12:17 UTC "Altısı da olsun"): ±%10 içinde plan yoksa dış
+        # ölçü sorulmaz (cevap çıkmaza gidiyordu: aynı soru ya da "hazır yerleşim şablonu yok"). Aynı oda programının en yakın planları
+        # sunulur (öncelik sorusu yok); o da yoksa talep PortatifEv'e iletilir.
+        yakin = SC.yakin_adaylar(katalog, ts)
+        if yakin:
+            secenek = _secenekler(k, katalog, ts, uygun=SC.puanla(yakin, ts), yakin=True, gerekce_on="tam uyan plan yok, en yakın: ")
+            if secenek is not None:
+                return secenek
         adaylar = katalog.yakin_modeller(float(ts["alan_m2"]), ts["oda_programi"], ts.get("yapi_turu"), kat=ts.get("kat_sayisi"))
         if adaylar:
             liste = ", ".join(Katalog.kisa(m) for m in adaylar)
             return _soru(k, "model_veya_olcu", f"{ts['alan_m2']:g} m² {ts['oda_programi']} için katalog önerilerim: {liste}. Birini seçin ya da dış ölçü verin (örn. 8x7,5 m).")
-        return _soru(k, "dis_olcu", "Dış ölçüyü verir misiniz? (kısa kenar x uzun kenar, metre; örn. 7,5x9)")
+        if k.d.get("son_is_emri"):
+            # açık plan varken yönlendirme konuşmayı eski plana döndürür (BK-29 `_plani_acik_tut`); yeni talep bugünkü soruyla bekler
+            return _soru(k, "dis_olcu", "Dış ölçüyü verir misiniz? (kısa kenar x uzun kenar, metre; örn. 7,5x9)")
+        return _bitir(k, Karar(eylem="yonlendir", gerekce="m² için plan yok",
+                                mesaj=f"{ts['alan_m2']:g} m² {SC.oda_adi(ts['oda_programi'])} için hazır planımız yok. Talebinizi PortatifEv'e iletiyorum; size dönüş yapılacak."))
     else:
         return _soru(k, "dis_olcu", "Dış ölçü (kısa x uzun, metre) ya da yaklaşık m² verir misiniz?")
 
@@ -738,24 +773,50 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         ie = json.loads((ROOT / "is_emri" / GRID_SABLON[anahtar]).read_text(encoding="utf-8"))
         ts.setdefault("belirsizlikler", []).append(f"Grid {nx:g}x{ny:g} pano → onaylı örnek şablonu kullanıldı ({GRID_SABLON[anahtar]}).")
         return _is_emri_uret(k, bayi, katalog, ie, f"GRID-{nx:g}x{ny:g}", ts, on_bilgi=f"Dış ölçü {fmt_m(W)} x {fmt_m(H)} ({nx:g}x{ny:g} pano). ")
+    # Bayi deneyimi tur 3 (S27): şablonu ve pano ızgarasında adayı olmayan dış ölçü ("9x12 3+1") çıkmaza gidiyordu ("hazır yerleşim
+    # şablonu yok"). Dış ölçünün m²'siyle seçenek, o da yoksa aynı oda programının en yakın planları sunulur (D-172 madde 1 gibi).
+    if ts.get("dis_olcu") and ts["dis_olcu"].get("en_m") and ts["dis_olcu"].get("boy_m") and not ts.get("olcu_formdan"):
+        alan = round(float(ts["dis_olcu"]["en_m"]) * float(ts["dis_olcu"]["boy_m"]), 1)
+        ts_m2 = {**ts, "alan_m2": alan, "pano": None,
+                 "olcu_yazisi": f"{float(ts['dis_olcu']['en_m']):g} x {float(ts['dis_olcu']['boy_m']):g} m".replace(".", ",")}
+        secenek = _secenekler(k, katalog, ts_m2, gerekce_on="dış ölçünün m²'siyle: ")
+        if secenek is None:
+            yakin = SC.yakin_adaylar(katalog, ts_m2)
+            if yakin:
+                secenek = _secenekler(k, katalog, ts_m2, uygun=SC.puanla(yakin, ts_m2), yakin=True,
+                                      gerekce_on="dış ölçünün m²'siyle tam uyan plan yok, en yakın: ")
+        if secenek is not None:
+            return secenek
     # yerleşim üretici henüz yok → dürüst yönlendirme, ölçü teyidiyle
     return _bitir(k, Karar(eylem="yonlendir", gerekce="serbest yerleşim üretici v0.1'de yok",
                             mesaj=f"Anladım: {ts['oda_programi']}, dış ölçü {fmt_m(W)} x {fmt_m(H)} ({nx:g}x{ny:g} pano). Bu ölçüde hazır yerleşim şablonu yok; " + YONLENDIRME))
 
 
 KAT_ADI = {2: "İki", 3: "Üç"}
+_KAT_SOZU = re.compile(r"\b(iki|2|uc|3)\s*kat(li|lı)?\b|\b(dubleks|tripleks)\b")
 
 
-def _cok_katli_prefabrik(k: Konusma, katalog: Katalog, ts: dict) -> Karar | None:
+def _sozdeki_kat(metin: str | None) -> int:
+    """D-172: bayinin sözündeki kat sayısı ("iki katlı", "2 katlı", "dubleks" → 2; "üç katlı", "tripleks" → 3); yoksa 1."""
+    m = _KAT_SOZU.search(_sozcuk_norm(metin or ""))
+    if not m:
+        return 1
+    return 3 if (m.group(1) in ("uc", "3") or m.group(3) == "tripleks") else 2
+
+
+def _cok_katli_prefabrik(k: Konusma, katalog: Katalog, ts: dict, metin: str | None = None) -> Karar | None:
     """BK-29 tur 6 (pano 213; kabul seti A12): iki katlı prefabrik planı çizilmiyor (şablon ve aday tek kat). Bot eskiden oda ve dış ölçü
     sorup sonra yönlendiriyordu; dış ölçü verilince tek katlı ızgara şablonuna da düşebiliyordu. Talep ilk cevapta PortatifEv'e iletilir.
     Katalogda bu kata uyan model varsa (alan ve oda programıyla) bugünkü öneri yolu kalır. Çelik bu kurala girmez (kat süzgeci ve
-    yönlendirme `2b` çelik dalında); yapı tipi yazılmamış talep de girmez."""
+    yönlendirme `2b` çelik dalında). D-172 (bayi deneyimi tur 2, S12): yapı tipi yazılmamış iki katlı talep de ilk cevapta iletilir
+    (çelik adayların hepsi tek kat); kat sayısı bayinin sözünden de okunur ("iki katlı", "dubleks"; K18)."""
     try:
         kat = int(ts.get("kat_sayisi") or 1)
     except (TypeError, ValueError):
         return None
-    if kat < 2 or ts.get("yapi_turu") != "prefabrik":         # yapı tipi yazılmadıysa bugünkü yol (yapı tipi sorusu: pano 209)
+    if kat < 2:
+        kat = _sozdeki_kat(metin)
+    if kat < 2 or ts.get("yapi_turu") == "celik":
         return None
     if ts.get("alan_m2") and ts.get("oda_programi") and \
             katalog.yakin_modeller(float(ts["alan_m2"]), ts["oda_programi"], ts.get("yapi_turu"), kat=kat):
@@ -6350,6 +6411,23 @@ def _yalniz_kod(metin: str | None, katalog: Katalog) -> str | None:
     return kodlar[0]
 
 
+_FIYAT_DOLGU = {"fiyat", "fiyati", "fiyatini", "fiyatlari", "ne", "nedir", "kadar", "kac", "kaca", "para", "lira", "tl", "olur", "acaba",
+                "bunun", "onun", "modelin", "modelinin", "planin", "planinin", "ogrenebilir", "miyim", "miyiz", "alabilir", "verir",
+                "verebilir", "misiniz", "musunuz", "mi", "hocam", "abi", "merhaba", "selam", "su", "sizin", "guncel", "yaklasik"}
+
+
+def _kodlu_fiyat_sorusu(metin: str | None, katalog: Katalog) -> str | None:
+    """Tur 3 (S16): mesaj yalnız bir model kodu, fiyat sorusu ve dolgu sözcükleri taşıyorsa ("PA-06 fiyatı ne", "PA-06 ne kadar?")
+    o kod; başka söz (istek, olumsuz söz, ikinci kod) varsa None."""
+    if not _fiyat_sorusu(metin):
+        return None
+    kodlar, kalan = _model_kodlari_ve_kalan(metin, katalog)
+    kodlar = list(dict.fromkeys(str(Katalog.kod_normalize(c) or "").upper() for c in kodlar))
+    if len(kodlar) != 1 or any(w not in _KOD_DOLGU | _FIYAT_DOLGU for w in CO.norm(kalan).split()):
+        return None
+    return kodlar[0]
+
+
 _MUSTERI_SOZU = {"musteri", "musterisi", "musterimiz", "musterim"}
 _AD_SOZU = {"adi", "ismi", "ad", "isim"}
 
@@ -7958,7 +8036,7 @@ def _seti_kapat(k: Konusma, kod: str) -> None:
 
 
 def _secenekler(k: Konusma, katalog: Katalog, ts: dict, uygun: list[dict] | None = None, tur: str = "alan", referans: dict | None = None,
-                ek_not: str = "", bas: str | None = None, gerekce_on: str = "") -> Karar | None:
+                ek_not: str = "", bas: str | None = None, gerekce_on: str = "", yakin: bool = False) -> Karar | None:
     """İE-04: aday kaydından uyan aday varsa seçenek seti. Önce (bir kez) öncelik sorulur; sonra set sunulur. Hiç aday yoksa None
     (çağıran bugünkü davranışa döner). Set kaydı konuşmadadır; kimlikler s:<set>:<kod>; eski set 'eskidi' olur.
     İE-08: `uygun` verilirse (çatı seti, tur 'cati_varyanti') sıra hazırdır, puanlanmaz; çelikte öncelik sorusu hiç sorulmaz (Lokman, 12.10.2026).
@@ -7968,7 +8046,8 @@ def _secenekler(k: Konusma, katalog: Katalog, ts: dict, uygun: list[dict] | None
     if not uygun:
         return None
     celik_mi = ts.get("yapi_turu") == "celik" or SC.celik_seti_mi(uygun)
-    if ts.get("oncelik") is None and len(uygun) >= 2 and not celik_mi and tur != "cati_varyanti":   # İE-37: çatı setinde öncelik yok
+    if ts.get("oncelik") is None and len(uygun) >= 2 and not celik_mi and tur != "cati_varyanti" and not yakin:   # İE-37: çatı setinde
+                                                                                                    # öncelik yok; D-172: en yakın planlarda da
         k.d["taslak"]["oncelik_soruldu"] = True
         return _soru(k, "oncelik", "Sıralamada ne öne çıksın: bütçe mi, yaşam alanı mı, kısa montaj mı? Fark etmezse \"fark etmez\" yazın.",
                      butonlar=[{"id": "q:oncelik:butce", "baslik": "Bütçe önce"}, {"id": "q:oncelik:yasam", "baslik": "Yaşam alanı önce"},
@@ -7983,7 +8062,7 @@ def _secenekler(k: Konusma, katalog: Katalog, ts: dict, uygun: list[dict] | None
         k.d["eski_setler"] = k.d["eski_setler"][-5:]
     k.d["secenek_seti"] = st
     test_var = any(a.get("durum") == "test" for a in st["adaylar"])
-    mesaj = SC.cati_mesaji(sirali, referans or sirali[0], bas) if tur == "cati_varyanti" else SC.mesaj_metni(sirali, ts)
+    mesaj = SC.cati_mesaji(sirali, referans or sirali[0], bas) if tur == "cati_varyanti" else SC.mesaj_metni(sirali, ts, yakin=yakin)
     if test_var:
         mesaj = "[TEST VERİSİ — gerçek seçenek değildir] " + mesaj
     if ek_not:
@@ -8513,6 +8592,57 @@ def _onay_sorusu(k: Konusma) -> Karar:
                                    "\"onaylıyorum\" yazın. Değişiklik için \"Revize et\" düğmesine basın."))
     karar.butonlar = [{"id": f"o:{no}:{rev}", "baslik": "Onayla"}, {"id": f"r:{no}:{rev}", "baslik": "Revize et"}]
     return karar
+
+
+_MUSTERIYE_GONDER = re.compile(r"\bmusteri\w*\b(?:\s+\w+){0,2}\s+(?:gonder|ilet|yolla|paylas|at)\w*")
+_SORU_EKI = re.compile(r"\b(?:mi|mu)(?:yim|yiz|sin|siniz|dir|yum|yuz)?\b|\bolur mu\b")
+
+
+_KONTEYNER = re.compile(r"\b(?:konteyn[ae]r|container)\w*")
+KONTEYNER_NOTU = "Konteyner ev planı çizmiyorum. Tek katlı prefabrik ya da çelik ev planı çizebilirim. "
+
+
+def _ilk_mesaj_onu(d0: dict, karar: Karar, metin: str | None) -> Karar:
+    """D-172 (bayi deneyimi tur 2; Lokman, kart 28 Kasım 2026 21:12:17 UTC "Altısı da olsun"). Açık plan ve açık set yokken gelen
+    talebin cevabına: selamla başlayan mesaja selam ("Selamün aleyküm …" → "Aleyküm selam.", öteki selam → "Merhaba."; S01);
+    konteyner isteğine Portman'ın çizdiği yapılar (S11). Yalnız selam olan mesajın cevabı bugünkü gibi (niyet selam)."""
+    if not karar.mesaj or d0.get("son_is_emri") or (d0.get("secenek_seti") or {}).get("durum") == "acik":
+        return karar
+    on = ""
+    b = _BASTAKI_SELAM.match(metin or "")
+    if b and karar.gerekce not in ("selam", "teşekkür") and not karar.mesaj.startswith("Merhaba"):
+        on = "Aleyküm selam. " if "aleyk" in _sozcuk_norm(b.group(0)) else "Merhaba. "
+    if _KONTEYNER.search(_sozcuk_norm(metin or "")) and karar.eylem in ("sor", "cevapla", "secenek") \
+            and not karar.mesaj.startswith("Konteyner"):
+        on += KONTEYNER_NOTU
+    if on:
+        karar.mesaj = on + karar.mesaj
+    return karar
+
+
+PLAN_YENIDEN = "plan yeniden gönderildi"
+_YENIDEN_GONDER = re.compile(r"\b(?:tekrar|yeniden|bir daha|birdaha)\b(?:\s+\w+){0,2}\s+(?:gonder|at|yolla|ilet)\w*"
+                             r"|\b(?:gonder|at|yolla|ilet)\w*\s+(?:\w+\s+){0,1}(?:tekrar|yeniden|bir daha)\b")
+_DOSYA_SORUNU = re.compile(r"\b(?:pdf|plan|plani|gorsel|gorseli|resim|resmi|dosya|dosyasi|dosyalar|cizim|cizimi)\w*\s+(?:\w+\s+){0,1}"
+                           r"(?:acilmiyor|acilmadi|acamadim|acamiyorum|gelmedi|gelmiyor|inmiyor|inmedi|indiremedim|goremiyorum|gorunmuyor|"
+                           r"gozukmuyor|yuklenmiyor|bozuk)\b")
+
+
+def _plan_yeniden_istegi(metin: str | None) -> bool:
+    """Tur 3 (S19, S20): bayi son planın dosyalarını yeniden istiyor ya da açamadığını söylüyor ("planı tekrar gönderir misin",
+    "pdf açılmıyor", "plan gelmedi"). Ölçü taşıyan mesaj (değişiklik isteğidir), uzun mesaj ve olumsuz istek ("tekrar göndermeyin") değildir."""
+    q = _sozcuk_norm(metin or "")
+    if re.search(r"\d+\s*x\s*\d+|\b\d+\s*(?:cm|m|mt|m2|metre)\b", q) or re.search(r"\b(?:gonder|yolla|at|ilet)me(?:yin|yiniz|sin|)\b", q) or len(q.split()) > 12:
+        return False
+    return bool(_YENIDEN_GONDER.search(q) or _DOSYA_SORUNU.search(q))
+
+
+def _musteriye_gonderme_sorusu(metin: str | None) -> bool:
+    """D-172 (S09): bayi planı müşterisine gönderip gönderemeyeceğini soruyor mu ("bu planı müşteriye gönderebilir miyim",
+    "müşteriye atayım mı", "müşteriyle paylaşabilir miyiz?"). Soru biçimi gerekir; "müşteriye gönderdim" bildirimdir."""
+    q = _sozcuk_norm(metin or "")
+    m = _MUSTERIYE_GONDER.search(q)
+    return bool(m) and (bool(_SORU_EKI.search(q[m.start():])) or (metin or "").rstrip().endswith("?"))
 
 
 def _plan_durumu_cevabi(k: Konusma) -> str:
