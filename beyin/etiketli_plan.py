@@ -85,6 +85,31 @@ def etiketler(plan) -> dict:
     return {"aks_x": aks_x, "aks_y": aks_y, "odalar": odalar, "acikliklar": acikliklar}
 
 
+def bayi_notu(et: dict, ie: dict | None = None) -> str:
+    """Etiketli görselin altyazısı (Sade Teknik Türkçe, D-70). Örnek komut bu planda gerçekten uygulanabilen ilk oda komutudur
+    (İş Emri verilmezse yalnız pencere örneği)."""
+    from beyin import etiket_komut as EK
+    ornek = []
+    yon_soz = {"sol": "sola", "sag": "sağa", "on": "öne", "arka": "arkaya"}
+    if ie is not None:
+        for o in et["odalar"]:
+            if o["ad"].upper() in ("VERANDA", "BALKON"):
+                continue
+            for d in EK.kayabilen_duvarlar(ie, o["ad"]):
+                cumle = f"{o['etiket']} {yon_soz[d]} büyüt"
+                km, _ = EK.oku(cumle, et)
+                if km and EK.uygula(ie, et, km)[1]:
+                    ornek.append(f'"{cumle}"')
+                    break
+            if ornek:
+                break
+    pen = next((a for a in et["acikliklar"] if a["tur"] == "pencere"), None)
+    if pen:
+        ornek.append(f'"{pen["etiket"]} 120x180 olsun"')
+    return ("Değişiklik için bu görseldeki adları yazın" + (". Örnek: " + ", ".join(ornek) if ornek else "") + ". "
+            "Oda yarım pano (62,75 cm) büyür ya da küçülür. Dış duvar bu yolla kaymaz.")
+
+
 def ciz(ie: dict, hedef: Path, baslik: str = "") -> tuple[Path, dict]:
     """İş Emri → etiketli plan PNG'si ve etiket haritası."""
     import matplotlib
@@ -96,6 +121,7 @@ def ciz(ie: dict, hedef: Path, baslik: str = "") -> tuple[Path, dict]:
 
     plan = G.kur(copy.deepcopy(ie))
     et = etiketler(plan)
+    et["bayi_notu"] = bayi_notu(et, ie)
     fig, ax = plt.subplots(figsize=(12, 12 * (plan.H + 260) / (plan.W + 260)), dpi=110)
     DK.ciz(ax, plan, None, baslik or f"Etiketli plan · {DK.tr(plan.W)} × {DK.tr(plan.H)} cm")
     mavi = "#1f5fbf"

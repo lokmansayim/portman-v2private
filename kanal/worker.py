@@ -586,6 +586,8 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         ad = cizim.get("pdf_ad") or Path(cizim["pdf"]).name
         ekle_satir(giden_belge(gelen, Path(cizim["pdf"]), ad, f"{no} r{rev:02d} · ÖN ONAYA SUNULAN TASLAK · {ozet_baslik}".strip(),
                                0, no, rev, cizim["pdf_sha256"]))
+        if (eg := ekler.get("etiketli")):            # BK-88 (D-163): düzeltme için etiketli plan
+            ekle_satir(giden_gorsel(gelen, Path(eg["file"]), eg["filename"], eg["altyazi"], 0, eg["sha256"], is_emri_no=no, revizyon=rev))
         ucb = ekler.get("ucb")
         if ucb and ucb.get("url"):                  # İE-21: rehberin "3D'yi aç" düğmesi (metin kanal/sablonlar.py)
             import sablonlar as S
@@ -1124,6 +1126,9 @@ def cizim_karari(gelen: dict, settings: dict, k, talep, etk, medya: bool, cikari
         return KR._bitir(k, KR.Karar(eylem="sor", soru_alani="cizim_okuma", gerekce="çizim okuması: düzeltme istendi",
                                      mesaj="Neyi düzelteyim? Yazmanız yeterli; örneğin \"salon 20 m²\", \"mutfak penceresi 120x120\" ya da "
                                            "\"veranda arkada değil, solda\".")), {}
+    if etk is not None and etk.get("tur") == "soru" and co and co.get("etiket_bekleyen") \
+            and str(etk.get("kimlik") or "").startswith("q:etiket_duvar:"):
+        return _etiket_komutu(gelen, settings, k, katalog, bayi, proje_koku, duvar=str(etk["kimlik"]).rsplit(":", 1)[1])
     if etk is not None or not co or not (gelen.get("text") or "").strip():
         return None
     son = k.d.get("son_is_emri") or {}
@@ -1131,11 +1136,24 @@ def cizim_karari(gelen: dict, settings: dict, k, talep, etk, medya: bool, cikari
     if co.get("durum") in ("teyit", "soru", "duzeltme"):
         if talep.niyet == "onay" and (co["durum"] == "teyit" or (co["durum"] == "duzeltme" and not co.get("sorular"))):
             return _cizim_plani(gelen, settings, k, katalog, bayi, proje_koku)     # [Düzelt]'den sonra "doğru": okuma yeniden denetlenir
+        if talep.niyet == "onay" and co.get("sorular"):
+            # BK-88 (WhatsApp çıkmazı, 27 Kasım): soru beklerken "onaylıyorum" plan değildir; bekleyen soru açıkça yinelenir (LLM yok)
+            k.not_dus("gelen", talep.ozet or "", {"niyet": talep.niyet, "guven": talep.guven})
+            return KR._bitir(k, KR.Karar(eylem="sor", soru_alani="cizim_okuma", gerekce="çizim okuması: soru beklerken onay",
+                                         mesaj=_bekleyen_sorular(co))), {}
         if talep.niyet in ("selam", "soru") or (talep.niyet == "yeni_talep" and talep.katalog_kodu):
             if talep.niyet == "yeni_talep":                    # başka bir talep: okuma kapanır, mesaj bugünkü yoldan
                 k.d.pop("cizim_okuma", None); k.d["son_soru_alani"] = None
             return None
         return _cizim_duzeltme(gelen, settings, k, talep, cikarim, katalog, bayi, proje_koku, ek_kaydet, revizyon=bool(co.get("revizyon")))
+    if co.get("durum") == "cizildi" and okumadan and k.d.get("asama") in ("onay_bekliyor", "revizyon"):
+        # BK-88 (D-163): etiketli plan komutu ("O3 sağa büyüt", "P1 120x180 olsun") LLM'siz, kodla; yoksa bugünkü yol
+        from beyin.konusma import MAX_REVIZYON
+        if int(k.d.get("revizyon") or 0) + 1 <= MAX_REVIZYON:
+            dv = _yazili_duvar(gelen.get("text") or "") if co.get("etiket_bekleyen") else None
+            r = _etiket_komutu(gelen, settings, k, katalog, bayi, proje_koku, duvar=dv)
+            if r is not None:
+                return r
     if co.get("durum") == "cizildi" and okumadan and k.d.get("asama") in ("onay_bekliyor", "revizyon") \
             and (talep.niyet == "revizyon" or (k.d.get("asama") == "revizyon" and talep.niyet in ("diger", "red", "yeni_talep")
                                                and not talep.katalog_kodu)):
@@ -1144,6 +1162,74 @@ def cizim_karari(gelen: dict, settings: dict, k, talep, etk, medya: bool, cikari
             return None                                         # hak doldu: bugünkü yol (karar) yönlendirir
         return _cizim_duzeltme(gelen, settings, k, talep, cikarim, katalog, bayi, proje_koku, ek_kaydet, revizyon=True)
     return None
+
+
+def _bekleyen_sorular(co: dict) -> str:
+    """BK-88: soru beklerken gelen cevap okumayı değiştirmedi; bekleyen sorular numaralı ve açıkça yinelenir (çıkmaz olmasın)."""
+    s = list(dict.fromkeys(co.get("sorular") or []))
+    if len(s) == 1:
+        return "Planı çizmem için bu sorunun cevabı lazım: " + s[0] + " Cevabı ölçüyle yazın."
+    return "Planı çizmem için bu soruların cevabı lazım:\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(s, 1)) + "\nCevapları ölçüyle yazın."
+
+
+def _yazili_duvar(metin: str) -> str | None:
+    """"Hangi duvar?" sorusuna yazılı cevap: yalnız bir duvar sözü ("sol", "sağdan", "ön duvar") → sol | sag | on | arka."""
+    from beyin import etiket_komut as EK
+    q = re.sub(r"[^\wçğıöşü ]+", " ", (metin or "").lower()).split()
+    q = [w for w in q if w not in ("duvar", "duvarı", "duvardan", "taraf", "tarafı", "taraftan", "olsun", "lütfen")]
+    if len(q) != 1:
+        return None
+    d = [a for a, r in EK._DUVAR.items() if r.search(q[0])]
+    return d[0] if len(d) == 1 else None
+
+
+def _etiket_komutu(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: Path | None, duvar: str | None = None) -> tuple | None:
+    """BK-88 (D-163; Lokman 28 Kasım 2026 05:59:11 "oda ismi versin büyüt veya küçült desin", kart 06:00:14 "Yarım pano, duvarı
+    sorsun"): çizimden çizilmiş planın etiketli görseline göre yazılan komut kodla okunur ve uygulanır; LLM'le düzeltme çağrısı yok.
+    Komut yoksa None (bugünkü yol). Yön yazılmamışsa ve iki iç duvar kayabiliyorsa "Hangi duvar?" düğmeyle sorulur."""
+    import copy as _copy
+    from beyin import etiket_komut as EK, etiketli_plan as EP, karar as KR, gorsel_okuma as GO
+    from beyin.sema import Karar
+    from motor import geometry as G
+    co = k.d["cizim_okuma"]
+    son = k.d.get("son_is_emri") or {}
+    bek = co.get("etiket_bekleyen") if duvar else None
+    try:
+        et = EP.etiketler(G.kur(_copy.deepcopy(son)))
+    except Exception:
+        return None
+    metin = bek["metin"] if bek else (gelen.get("text") or "")
+    komutlar, sorular = EK.oku(metin, et)
+    if not komutlar and not sorular:
+        return None
+    co.pop("etiket_bekleyen", None)
+    if k.d.get("son_soru_alani") == "etiket_duvar":
+        k.d["son_soru_alani"] = None
+    if bek:
+        for km in komutlar:
+            if km.cumle == bek["cumle"]:
+                km.notlar = [duvar]
+    k.not_dus("gelen", "etiketli plan komutu", {"niyet": "revizyon", "guven": "yuksek"})
+    no, rev = son.get("is_emri_no"), int(son.get("revizyon") or 1)
+    kayit = {"etiket_komutu": True}
+    if sorular and not komutlar:
+        return KR._bitir(k, Karar(eylem="cevapla", gerekce="etiket komutu: olumsuz ya da soru",
+                                  mesaj=f"Planınız ({no} r{rev:02d}) değişmedi. " + " ".join(sorular))), {"kayit": kayit}
+    sorulacak, islemler = [], []
+    yeni, anladim, olmayan = EK.uygula(son, et, komutlar, sorulacak=sorulacak, islemler=islemler)
+    if sorulacak and not anladim:
+        km, secenek = sorulacak[0]
+        co["etiket_bekleyen"] = {"metin": metin, "cumle": km.cumle}
+        soru = next(o for o in olmayan if "?" in o).split(" [")[0]
+        return KR._soru(k, "etiket_duvar", soru, [{"id": f"q:etiket_duvar:{d}", "baslik": EK.DUVAR_ADI[d]} for d in secenek]), \
+            {"kayit": kayit}
+    if not anladim:
+        return KR._bitir(k, Karar(eylem="cevapla", gerekce="etiket komutu uygulanamadı",
+                                  mesaj=f"Planınız ({no} r{rev:02d}) değişmedi. " + " ".join(olmayan))), {"kayit": kayit}
+    co["etiket_islemleri"] = list(co.get("etiket_islemleri") or []) + islemler
+    ts = {**(k.d.get("taslak") or {}), "varyantlar": [], "pencereler": []}
+    on = "Uygulanan: " + "; ".join(anladim) + "." + (" Uygulayamadığım: " + " ".join(olmayan) if olmayan else "")
+    return KR._is_emri_uret(k, bayi, katalog, _copy.deepcopy(yeni), GO.KAYNAK, ts, on_bilgi=on), {"kayit": {**kayit, "uygulanan": anladim}}
 
 
 def _cizim_sonucu(gelen: dict, settings: dict, k, okuma: dict, dosya: dict | None, bayi, proje_koku: Path | None, mesaj_id: str,
@@ -1232,6 +1318,7 @@ def _cizim_duzeltme(gelen: dict, settings: dict, k, talep, cikarim: dict | None,
     if not ds:
         msg = ("İstediğiniz değişikliği okumaya işleyemedim; neyi değiştirelim? Örneğin \"salon 20 m²\" ya da \"mutfak penceresi 120x120\"."
                if revizyon and co.get("durum") == "cizildi" else
+               _bekleyen_sorular(co) if co.get("sorular") else       # BK-88: soru bekliyorsa aynı genel cümle yerine soru yinelenir
                "Yazdığınızdan okumada değişecek bir şey çıkaramadım. Neyi düzelteyim? Örneğin \"salon 20 m²\" ya da \"veranda solda\".")
         k.d["son_soru_alani"] = "cizim_okuma"
         return KR._bitir(k, KR.Karar(eylem="sor", soru_alani="cizim_okuma", gerekce="çizim düzeltmesi: değişiklik yok", mesaj=msg)), {"kayit": kayit}
@@ -1349,7 +1436,15 @@ def _cizim_plani(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: Path
         if co.get("standart_musteri"):
             ts["musteri"] = dict(co["standart_musteri"])
     k.d["taslak"] = {"ozet": ozet, "oda_programi": program, "yapi_turu": "prefabrik"}
-    return KR._is_emri_uret(k, bayi, katalog, den["cevrim"]["is_emri"], GO.KAYNAK, ts, on_bilgi=on_not), ek
+    sablon = den["cevrim"]["is_emri"]
+    if revizyon and co.get("etiket_islemleri"):      # BK-88: etiket komutuyla yapılan değişiklik okumanın revizyonunda kaybolmaz
+        from beyin import etiket_komut as EK
+        sablon, dusen = EK.tekrar_uygula(sablon, co["etiket_islemleri"])
+        if dusen:
+            on_not = (on_not + " " if on_not else "") + "Önceki değişikliklerden bu planda uygulanamayan: " + ", ".join(dusen) + "."
+    elif not revizyon:
+        co.pop("etiket_islemleri", None)
+    return KR._is_emri_uret(k, bayi, katalog, sablon, GO.KAYNAK, ts, on_bilgi=on_not), ek
 
 
 def plan_uret(talep: dict, ayar: dict) -> dict:
@@ -1725,6 +1820,14 @@ def ekler_uret(ie: dict, hedef: Path, v: dict, settings: dict, m: dict | None = 
         ekler["gorsel"] = {"file": str(yol), "filename": yol.name, "sha256": _sha(yol), "mime": "image/png"}
     except Exception as e:
         ekler["gorsel_hata"] = f"{type(e).__name__}: {str(e)[:200]}"
+    if (ie.get("talep") or {}).get("kaynak") == "cizim-okuma":    # BK-88 (D-163): çizimden çizilen plana etiketli görsel (ayrı; M-02 aynen)
+        try:
+            from beyin import etiketli_plan as EP
+            yol, et = EP.ciz(ie, hedef / "etiketli_plan.png", f"{no} r{rev:02d} · düzeltme için adlar")
+            ekler["etiketli"] = {"file": str(yol), "filename": yol.name, "sha256": _sha(yol), "mime": "image/png",
+                                 "altyazi": et["bayi_notu"]}
+        except Exception as e:
+            ekler["etiketli_hata"] = maske_numaralar(f"{type(e).__name__}: {str(e)[:200]}")
     try:
         from motor import ifc_uret as IU
         ad = f"Portman_{no}_r{rev:02d}.ifc"

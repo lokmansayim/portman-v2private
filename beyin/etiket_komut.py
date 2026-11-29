@@ -37,9 +37,10 @@ _SORU = re.compile(r"\bm[ıiuü](?:s[ıi]n[ıi]z)?\?|\?$")
 
 
 class KomutDurdu(Exception):
-    def __init__(self, neden: str):
+    def __init__(self, neden: str, secenek: list[str] | None = None):
         super().__init__(neden)
         self.neden = neden
+        self.secenek = list(secenek or [])        # "Hangi duvar?" sorusunun düğmeleri (sol, sag, arka, on)
 
 
 @dataclass
@@ -51,6 +52,7 @@ class Komut:
     olcu: str | None = None
     cumle: str = ""
     notlar: list[str] = field(default_factory=list)
+    islem: dict | None = None          # uygulanınca: adla çözülmüş işlem (sonraki okuma revizyonunda yeniden uygulanır)
 
 
 def _cumleler(metin: str) -> list[str]:
@@ -194,6 +196,7 @@ def oda_aksa(ie: dict, et: dict, k: Komut, H: float | None = None) -> tuple[dict
             raise KomutDurdu(f"{k.aks['ad']} aksı {k.etiket}'in ({ad}) dışında; küçültmek için odanın içinden geçen bir aks yazın.")
         eski = lo if hedef - lo < hi - hedef else hi
     yeni, degisen = sinir_tasi(ie, ad, k.aks["eksen"], eski, hedef, f"{k.etiket}'i {k.aks['ad']} aksına taşıyınca")
+    k.islem = {"tur": "sinir", "ad": ad, "eksen": k.aks["eksen"], "eski": eski, "hedef": hedef}
     return yeni, f"{k.etiket} ({ad}) duvarı {k.aks['ad']} aksına taşındı", [a for a, _, _ in degisen]
 
 
@@ -241,17 +244,19 @@ def oda_yonsuz(ie: dict, et: dict, k: Komut) -> tuple[dict, str]:
     secilen = [d for d in k.notlar if d in kayan]
     if k.notlar and not secilen:
         raise KomutDurdu(f"{k.etiket} ({ad}) için {', '.join(DUVAR_ADI[d].lower() for d in k.notlar)} duvar dış duvar; dış duvar bu "
-                         "komutla kaymıyor. Hangi duvar?" + _secenek(kayan))
+                         "komutla kaymıyor. Hangi duvar?" + _secenek(kayan), secenek=list(kayan))
     if len(secilen) > 1 or (not secilen and len(kayan) != 1):
         if not kayan:
             raise KomutDurdu(f"{k.etiket} ({ad}) dört yandan dış duvara değiyor; iç duvarı yok.")
-        raise KomutDurdu(f"{k.etiket} ({ad}) hangi duvardan {'büyüsün' if k.yon == 'buyut' else 'küçülsün'}?" + _secenek(kayan))
+        raise KomutDurdu(f"{k.etiket} ({ad}) hangi duvardan {'büyüsün' if k.yon == 'buyut' else 'küçülsün'}?" + _secenek(kayan),
+                         secenek=list(kayan))
     d = (secilen or kayan)[0]
     eksen = "x" if d in ("sol", "sag") else "y"
     v = kayan[d]
     disa = -1 if d in ("sol", "arka") else 1
     hedef = v + disa * YARIM_PANO * (1 if k.yon == "buyut" else -1)
     ie2, degisen = sinir_tasi(ie, ad, eksen, v, hedef, f"{k.etiket}'i yarım pano {'büyütünce' if k.yon == 'buyut' else 'küçültünce'}")
+    k.islem = {"tur": "sinir", "ad": ad, "eksen": eksen, "eski": v, "hedef": hedef}
     return ie2, f"{k.etiket} ({ad}) {DUVAR_ADI[d].lower()} duvarı yarım pano {'büyüdü' if k.yon == 'buyut' else 'küçüldü'}", \
         [a for a, _, _ in degisen]
 
@@ -274,6 +279,7 @@ def pencere_olcu(ie0: dict, et: dict, k: Komut) -> tuple[dict, str]:
     eski = a["olcu"]
     a["olcu"] = k.olcu
     a.pop("bolmeler", None)
+    k.islem = {"tur": "pencere", "mahal": p["mahal"], "sira": sira, "eski": eski, "olcu": k.olcu}
     return ie, f"{k.etiket} ({p['mahal']} penceresi) {eski} → {k.olcu}", []
 
 
@@ -288,13 +294,41 @@ def _motor_nedeni(e: Exception) -> str:
     m = re.search(r"Açıklık için uygun pano yok.*?'arasi': \[([^\]]*)\]", t)
     if m:
         return " ile ".join(x.strip(" '") for x in m.group(1).split(",")) + " arasındaki kapıya yer kalmıyor"
+    m = re.search(r"Açıklık panodan geniş: \{'tur': '(\w+)', 'olcu': '?([\dx]+)'?, 'mahal': '([^']+)'", t)
+    if m:
+        return f"{m.group(3)} {'penceresine' if m.group(1) == 'pencere' else 'kapısına'} ({m.group(2)}) yer kalmıyor"
     if "Açıklık için uygun pano yok" in t:
         return "bir pencere ya da kapıya yer kalmıyor"
     return t[:120]
 
 
-def uygula(ie: dict, et: dict, komutlar: list[Komut], H: float | None = None) -> tuple[dict, list[str], list[str]]:
-    """Komutları sırayla uygular; her birinden sonra Motor kurar. Dönüş: (İş Emri, "Anladığım" satırları, uygulanamayanlar)."""
+def tekrar_uygula(ie0: dict, islemler: list[dict]) -> tuple[dict, list[str]]:
+    """Etiket komutlarının adla çözülmüş işlemleri, çizimin okumasından yeniden kurulan İş Emri'ne (okuma revizyonundan sonra komutla
+    yapılan değişiklik kaybolmasın). Uygulanamayan işlem düşer ve adıyla döner (bayiye yazılır)."""
+    ie, dusen = ie0, []
+    for i in islemler or []:
+        try:
+            if i["tur"] == "sinir":
+                yeni, _ = sinir_tasi(ie, i["ad"], i["eksen"], float(i["eski"]), float(i["hedef"]), i["ad"])
+                ad = f"{i['ad']} duvarı"
+            else:
+                yeni = copy.deepcopy(ie)
+                ps = [a for a in yeni["acikliklar"] if a["tur"] == "pencere" and a.get("mahal") == i["mahal"]]
+                if len(ps) <= int(i["sira"]) or ps[int(i["sira"])]["olcu"] != i["eski"]:
+                    raise KomutDurdu("pencere değişti")
+                ps[int(i["sira"])].update(olcu=i["olcu"]); ps[int(i["sira"])].pop("bolmeler", None)
+                ad = f"{i['mahal']} penceresi {i['olcu']}"
+            _motor_m2(yeni)
+            ie = yeni
+        except Exception:  # noqa: BLE001  (KomutDurdu, Motor hatası, oda yok)
+            dusen.append(f"{i.get('ad') or i.get('mahal')} ({'duvar' if i['tur'] == 'sinir' else 'pencere ' + str(i.get('olcu'))})")
+    return ie, dusen
+
+
+def uygula(ie: dict, et: dict, komutlar: list[Komut], H: float | None = None,
+           sorulacak: list | None = None, islemler: list | None = None) -> tuple[dict, list[str], list[str]]:
+    """Komutları sırayla uygular; her birinden sonra Motor kurar. Dönüş: (İş Emri, "Anladığım" satırları, uygulanamayanlar).
+    `sorulacak` verilirse "Hangi duvar?" gerektiren komutlar oraya (komut, seçenekler) olarak da yazılır."""
     from motor import geometry as G
     anladim, olmayan = [], []
     m2 = _motor_m2(ie)
@@ -313,7 +347,40 @@ def uygula(ie: dict, et: dict, komutlar: list[Komut], H: float | None = None) ->
             if adlar:
                 metin += ": " + ", ".join(f"{a} {_tr(m2[a])} → {_tr(m2_yeni[a])} m²" for a in adlar if a in m2 and a in m2_yeni)
             ie, m2 = yeni, m2_yeni
+            if islemler is not None and k.islem:
+                islemler.append(k.islem)
             anladim.append(metin)
         except KomutDurdu as d:
+            if d.secenek and k.tur == "oda_yonsuz":
+                # "Hangi duvar?": yalnız planın kurulabildiği duvarlar sorulur; tek duvar kalırsa o uygulanır (bayiye yazılır)
+                olan = []
+                for dv in d.secenek:
+                    try:
+                        y2, _, _ = oda_yonsuz(ie, et, Komut(k.tur, k.etiket, yon=k.yon, cumle=k.cumle, notlar=[dv]))
+                        _motor_m2(y2)
+                        olan.append(dv)
+                    except Exception:  # noqa: BLE001
+                        pass
+                if len(olan) == 1 and not k.notlar:
+                    k.notlar = olan
+                    try:
+                        yeni, metin, adlar = oda_yonsuz(ie, et, k)
+                        m2_yeni = _motor_m2(yeni)
+                        metin += " (kayabilen tek duvar)" + (": " + ", ".join(f"{a} {_tr(m2[a])} → {_tr(m2_yeni[a])} m²" for a in adlar)
+                                                             if adlar else "")
+                        ie, m2 = yeni, m2_yeni
+                        if islemler is not None and k.islem:
+                            islemler.append(k.islem)
+                        anladim.append(metin)
+                        continue
+                    except Exception:  # noqa: BLE001
+                        olan = []
+                if not olan:
+                    olmayan.append(f"{k.etiket} için {'büyüyebilen' if k.yon == 'buyut' else 'küçülebilen'} iç duvar yok; "
+                                   "plan hiçbir yönde kurulamıyor. Başka bir oda ya da aks yazın.")
+                    continue
+                d = KomutDurdu(d.neden.split(" [")[0] + _secenek(olan), secenek=olan)
             olmayan.append(d.neden)
+            if sorulacak is not None and d.secenek:
+                sorulacak.append((k, d.secenek))
     return ie, anladim, olmayan
