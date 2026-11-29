@@ -1293,6 +1293,14 @@ def _cizim_duzeltme(gelen: dict, settings: dict, k, talep, cikarim: dict | None,
                     revizyon: bool) -> tuple:
     from beyin import karar as KR, gorsel_okuma as GO
     co = k.d["cizim_okuma"]
+    if not revizyon and co.get("sorular") and GO.STANDART_SOZU.search(gelen.get("text") or "") \
+            and any("ölçü zinciri" in x for x in co["sorular"]):
+        # BK-88 (Lokman, kart 29 Kasım 2026 09:35:20 UTC "Pano ızgarasına uyan"): "standarda göre al" → ızgaraya uyan ölçü (LLM yok)
+        st = GO.standart_zincir(co["okuma"])
+        if st is not None:
+            k.not_dus("gelen", talep.ozet or "", {"niyet": talep.niyet, "guven": talep.guven})
+            return _cizim_sonucu(gelen, settings, k, st[0], co.get("dosya"), bayi, proje_koku, gelen["id"],
+                                 bas="Standart: " + " ".join(st[1]) + "\n\n", revizyon=False, kayit={"standart_zincir": True})
     dz = (cikarim or {}).get("gorsel_duzeltme")
     if dz is None:
         dz = gorsel_duzelt(co, gelen.get("text") or "", settings, revizyon=revizyon)

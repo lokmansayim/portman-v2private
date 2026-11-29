@@ -132,8 +132,19 @@ def test_soru_beklerken_onay_soruyu_yineler(depo, tmp_path, hizli_motor):
 def test_soru_beklerken_degismeyen_cevap_soruyu_yineler(depo, tmp_path, hizli_motor):
     bozuk = _soru_bekleyen(depo, tmp_path)
     s = ayar(tmp_path, bozuk, {"niyet": "duzeltme", "okuma": bozuk, "degisenler": []})
-    yaz(depo, "standarda göre al", talep("diger", "standart"))
+    yaz(depo, "hmm bakalım", talep("diger", "belirsiz"))
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "sor", r
     g = bayiye(depo)[0]["govde"]
     assert g.startswith("Planı çizmem için bu soruların cevabı lazım:") and "değişecek bir şey çıkaramadım" not in g
+
+
+def test_standarda_gore_al_izgaraya_uyan(depo, tmp_path, hizli_motor):
+    """Lokman, kart 29 Kasım 2026 09:35:20 UTC "Pano ızgarasına uyan": zincir 793, yazılı 773 → 773 (ızgaraya uyan); LLM yok."""
+    bozuk = _soru_bekleyen(depo, tmp_path)
+    s = ayar(tmp_path, bozuk)                     # düzeltme kaydı yok: LLM'e gidilirse iş düşer
+    yaz(depo, "standarda göre al", talep("diger", "standart"))
+    [r] = isle_hepsi(depo, s)
+    assert r["eylem"] == "sor" and r["gerekce"] == "çizim okundu: teyit", r
+    g = [x for x in bayiye(depo) if x["kind"] == "interactive"][0]["govde"]
+    assert g.startswith("Standart: Üstteki ölçüde pano ızgarasına uyan 773 cm'yi aldım (zincirin toplamı 793 cm).")

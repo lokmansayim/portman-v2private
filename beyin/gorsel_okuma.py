@@ -1290,6 +1290,47 @@ def _motor_denemesi(ie: dict) -> tuple[str | None, list[str]]:
 KENAR_YERI = {"ust": "üstte", "alt": "altta", "sol": "solda", "sag": "sağda"}
 
 
+def _izgara_sapmasi(L: float) -> float:
+    """Gövde ölçüsünün pano ızgarasına uzaklığı (cm): köşe 10 ya da 5 cm, arası yarım pano katı (62,75)."""
+    return min(min((L - 2 * b) % (MOD / 2), MOD / 2 - (L - 2 * b) % (MOD / 2)) for b in (T_DIS, T_DIS / 2))
+
+
+STANDART_SOZU = re.compile(r"\bstandar[td]", re.I)
+
+
+def standart_zincir(okuma: dict, esik_cm: float = 2.0) -> tuple[dict, list[str]] | None:
+    """BK-88 (Lokman, kart 29 Kasım 2026 09:35:20 UTC "Pano ızgarasına uyan"): ölçü zinciri sorusuna bayi "standarda göre al"
+    derse zincirin toplamı ile yazılı ölçüden pano ızgarasına uyan alınır. Toplam uyuyorsa zincir yazılı ölçüye göre bırakılır
+    (zincir okumadan düşer); zincir uyuyorsa yazılı ölçü zincirin toplamı olur. İkisi de uymuyor ya da ikisi de uyuyorsa None (soru kalır)."""
+    o = CizimOkumasi.model_validate(okuma)
+    W, H, _ = _govde_olcusu(o)
+    yeni = json.loads(json.dumps(okuma))
+    notlar, dus = [], []
+    for i, z in enumerate(o.zincirler):
+        top = sum(z.olculer_cm)
+        hedef = z.toplam_cm or ((W if z.kenar in ("ust", "alt") else H) if z.kapsam == "govde" else None)
+        if not hedef or abs(top - float(hedef)) <= ESIK["zincir_cm"] + 1e-9:
+            continue
+        a, b = _izgara_sapmasi(top), _izgara_sapmasi(float(hedef))
+        if b <= esik_cm < a:
+            dus.append(i)
+            notlar.append(f"{_kenar_adi(z.kenar)} ölçüde pano ızgarasına uyan {_tr(float(hedef), 1)} cm'yi aldım "
+                          f"(zincirin toplamı {_tr(top, 1)} cm).")
+        elif a <= esik_cm < b:
+            yz = yeni["zincirler"][i]
+            if z.toplam_cm:
+                yz["toplam_cm"] = top
+            if z.kapsam == "govde":
+                yeni["dis_olcu"]["yatay_cm" if z.kenar in ("ust", "alt") else "dusey_cm"] = top
+            notlar.append(f"{_kenar_adi(z.kenar)} ölçüde pano ızgarasına uyan {_tr(top, 1)} cm'yi aldım (yazılı {_tr(float(hedef), 1)} cm).")
+        else:
+            return None
+    if not notlar:
+        return None
+    yeni["zincirler"] = [z for i, z in enumerate(yeni["zincirler"]) if i not in dus]
+    return yeni, notlar
+
+
 def _kenar_adi(k: str) -> str:
     return {"ust": "Üstteki", "alt": "Alttaki", "sol": "Soldaki", "sag": "Sağdaki"}[k]
 
