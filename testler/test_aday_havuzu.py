@@ -602,7 +602,7 @@ def test_acik_alan_kendi_adiyla():
         assert ad == ACIK_ALAN.get(a["kod"], "veranda"), a["kod"]
         satir = S.aciklama({**a, "puan": 100})
         if (S._f(a.get("veranda_m2")) or 0) > 0:
-            assert f"· {ad} {a['veranda_m2']} m² ·" in satir, (a["kod"], satir)
+            assert satir.endswith(f"· {ad} {a['veranda_m2']} m²") and "puan" not in satir, (a["kod"], satir)    # D-172: puan yazılmaz
         else:
             assert "verandasız" in satir and "sundurma" not in satir and "giriş" not in satir, (a["kod"], satir)
 
@@ -613,8 +613,8 @@ def test_acik_alan_set_kaydinda(tmp_path):
     a = s.k.d["secenek_seti"]["adaylar"][0]
     assert a["kod"] == "PA27" and a["acik_alan"] == "sundurma"
     satir = next(x for x in k.mesaj.splitlines() if "PA-27" in x)             # D-111'den beri sette verandalı PA-40 da var
-    assert ", sundurma 1.76 ·" in satir and "veranda" not in satir, k.mesaj
-    assert "· sundurma 1.76 m² ·" in S.aciklama(a)
+    assert ", sundurma 1,8 m²)" in satir and "veranda" not in satir, k.mesaj       # D-172: "(kapalı …, sundurma 1,8 m²)"
+    assert S.aciklama(a).endswith("· sundurma 1.76 m²")
     s, k = _set(tmp_path / "71", 71, "2+1")
     assert all("acik_alan" not in a for a in s.k.d["secenek_seti"]["adaylar"])
     assert "veranda" in k.mesaj and "sundurma" not in k.mesaj
