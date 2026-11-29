@@ -1,0 +1,76 @@
+{
+ "kod": "PA57",
+ "gosterim": "PA-57",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA57.json",
+ "gorsel": "adaylar/PA57.png",
+ "referans_model": "PA-57",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 73.0,
+ "kapali_m2": 57.8,
+ "veranda_m2": 15.31,
+ "ozet": {
+  "grid": {
+   "x_pano": 8,
+   "y_pano": 5
+  },
+  "dis_olcu_cm": [
+   1014.0,
+   647.5
+  ],
+  "brut_m2": 73.09,
+  "pano": 44,
+  "pencere": 5,
+  "kapi": 5,
+  "odalar": {
+   "YATAK ODASI 1": 11.45,
+   "YATAK ODASI 2": 11.43,
+   "BANYO": 3.38,
+   "HOL": 3.71,
+   "SALON": 23.6,
+   "VERANDA": 15.31
+  }
+ },
+ "kaynak": {
+  "metin": "HD-012 montaj paftasından (DWG HD-012;23, plan 64) kart; İş Emri BK-40'ın onaylı hedef evi (İE-43, disk arşivi Parti 1; ad yok; paftanın başlığı 74 m², brüt 73,09; disk arşivinde 52 m²). Havuz: D-184 (köşe verandası kartları 15 Kasım 2026 22:30:06, 16 Kasım 07:02:39, 08:05:51, 08:39:21; 3D cumba D-182). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD012.json",
+  "ayna": null,
+  "karar": "D-184",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-012",
+   "kart_sha256": "7db4fb88f4c376fbc6eee908dc16b3ba95af76d8e6eb5e0eda26e9b989638828",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     1014.0,
+     647.5
+    ],
+    "acikla_olcu_cm": [
+     1014.0,
+     764.5
+    ],
+    "brut_m2": 73.09,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 2,
+     "120x180": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 4,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": []
+  }
+ },
+ "not": ""
+}
