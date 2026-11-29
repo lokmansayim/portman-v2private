@@ -367,9 +367,24 @@
    "YATAK ODASI 1",
    "BANYO",
    "YATAK ODASI 2",
-   "YAŞAMA ALANI",
+   "YAŞAMA ALANI"
+  ],
+  "adimsiz_oda": [
    "HOL"
   ],
-  "kubbe": "karkasli_pano"
+  "kubbe": "karkasli_pano",
+  "makas": "sirayla",
+  "adim": {
+   "veranda": {
+    "kamera": {"t": [0.2, 0.6, -0.2], "az": 2.15, "el": 0.62, "d": 14.5},
+    "aralik": 0.8
+   },
+   "kalkan": {
+    "kamera": {"t": [0, 1.8, 0], "az": 2.1, "el": 0.4, "d": 14}
+   },
+   "dere": {
+    "kamera": {"t": [0, 1.4, 0], "az": 2.1, "el": 0.6, "d": 15.5}
+   }
+  }
  }
 }

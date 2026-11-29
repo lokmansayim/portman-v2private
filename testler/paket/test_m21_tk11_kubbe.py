@@ -1,0 +1,147 @@
+"""BK-97 · D-181 · M-21 · 63 m² tek evin (TK-11) montaj rehberinde kubbe: kilit testi (hedef örnek `rehber_tk11_kubbe/hedef.json`).
+
+Lokman, 29 Kasım 2026 09:47:59 UTC, `main`'den (`07be6e25`) üretilen rehber için: "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi
+mühürle". Kubbe o rehberdeki hâliyle mühürlüdür (M-21, `KARARLAR/muhurlu.json`): 38 parçanın adı, adımı, sırası, yazısı ve ölçüsü.
+Kubbenin kuralları ve onların sözleri `KARARLAR/D-164.md` ve `KARARLAR/D-176.md`'de; parça parça testleri `test_rehber_tk11_kubbe.py`'de.
+
+- `test_hedef_onayli`: hedef örnek Lokman'ın sözüne, saatine ve kararına bağlı (D-28 madde 2).
+- `test_kubbe_hedefle_ayni`: evin rehber girdisinden (`araclar/paket/girdi/TK11_r02_rehber.json`) kurulan rehber verisinde kubbenin
+  parçaları hedeftekiyle aynı (D-28 madde 3): ad, adım, adımın içindeki sıra, sıralı oynatma, malzeme, yazı satırları birebir; çubuk,
+  kaplama, ağ ve cam koordinatları 0,011 cm içinde (veri 0,01 cm'ye yuvarlanır).
+- `test_kubbe_uretim_dosyasindan`: kubbenin karkası ve makasları onaylı üretim dosyasından (`araclar/uretim/veri/kubbe.json`); hedef o
+  dosyanın izini taşır.
+
+Rehberin öteki yerleri (odalar, ana çatı, veranda, adımların sayısı ve bakış açısı) bu mühürde değil: adım hedefte numarayla değil
+başlığıyla yazılır, sıra kubbenin kendi parçaları arasındaki sıradır. Kubbenin yükleme listesi ve teklifi de bu mühürde değil.
+
+Bilerek yapılan fark yalnız Lokman'ın onayıyla, mühür açılıp yeni kararla yeniden dondurulur (D-02): testi geçirmek için hedef
+değiştirilmez. Yeniden dondurma: `python testler/paket/test_m21_tk11_kubbe.py --dondur --karar D-NN` (karar dosyası depoda olmalı).
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK))
+
+HEDEF = Path(__file__).with_name("rehber_tk11_kubbe") / "hedef.json"
+DIREK = "Özel açılı köşe direği + kapaması"                       # kubbenin adında "kubbe" geçmeyen tek parçası
+PAY = 0.011                                                      # cm: rehber verisi 0,01 cm'ye yuvarlanır
+SAYILAR = ("cubuk", "kap", "mesh", "cam")                        # koordinat taşıyan alanlar
+
+
+def kubbe_parcalari(d: dict) -> list[dict]:
+    """Rehber verisinin ek parçalarından kubbeninkiler, verideki sırayla."""
+    return [e for e in d["ek"] if re.search("kubbe", e["ad"], re.I) or e["ad"] == DIREK]
+
+
+def kubbe_izi(d: dict) -> list[dict]:
+    """Kubbenin parçaları hedef örneğin biçiminde. Adım başlığıyla (oda adımında odanın adıyla), sıra kubbenin o adımdaki parçaları
+    arasındaki sırayla yazılır: rehberin öteki yerleri değişince (adım eklenir, odaya pano girer) kubbenin izi değişmez."""
+    ks = kubbe_parcalari(d)
+    oda = {r["id"]: r["ad"] for r in d["rooms"]}
+    baslik = lambda i: d["adimlar"][i].get("t") or oda[d["adimlar"][i]["oda"]]                 # noqa: E731
+    out = []
+    for e in ks:
+        ayni = sorted({x["sira"] for x in ks if x["adim"] == e["adim"]})
+        p = {"ad": e["ad"], "adim": baslik(e["adim"]), "sira": ayni.index(e["sira"]), "sirali": e.get("sirali", False), "mat": e["mat"],
+             "satir": e["satir"]}
+        p.update({k: e[k] for k in SAYILAR if k in e})
+        out.append(p)
+    return out
+
+
+def _yakin(a, b) -> bool:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_yakin(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_yakin(x, y) for x, y in zip(a, b))
+    if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+        return a == b
+    return abs(a - b) <= PAY
+
+
+def _kur(tmp: Path) -> dict:
+    from motor import geometry as G
+    from araclar.paket import uret
+    from araclar.paket.rehber import veri
+    h = json.loads(HEDEF.read_text(encoding="utf-8")) if HEDEF.exists() else {"girdi": {"is_emri": "araclar/paket/girdi/TK11_r02_rehber.json",
+                                                                                        "tavan": "ters", "kod": "TK-11"}}
+    g = h["girdi"]
+    ie = json.loads((KOK / g["is_emri"]).read_text(encoding="utf-8"))
+    satirlar = uret.listeler(copy.deepcopy(ie), [g["tavan"]])[g["tavan"]]["satirlar"]
+    uret.kart_modeli(copy.deepcopy(ie), tmp, g["kod"])
+    try:
+        return veri.kur(copy.deepcopy(ie), tmp / "kart", g["kod"], copy.deepcopy(satirlar), g["kod"])
+    finally:
+        G.lento_ayarla({})                                       # lento modül durumudur (BK-23): öteki testlere sızmaz
+
+
+def _yaz(h: dict) -> None:
+    """Hedef örneği yazar: başlık girintili, her parça tek satırda (fark parça parça okunur)."""
+    bas = json.dumps({k: v for k, v in h.items() if k != "parcalar"}, ensure_ascii=False, indent=1)
+    satirlar = ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in h["parcalar"])
+    HEDEF.write_text(bas[:-2] + ',\n "parcalar": [\n' + satirlar + "\n ]\n}\n", encoding="utf-8")
+    assert json.loads(HEDEF.read_text(encoding="utf-8")) == h
+
+
+@pytest.fixture(scope="module")
+def H():
+    return json.loads(HEDEF.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def d(tmp_path_factory):
+    return _kur(tmp_path_factory.mktemp("m21_kubbe"))
+
+
+def test_hedef_onayli(H):
+    assert H["sema"] == "portman.rehber_kubbe_hedef/1" and H["muhur"] == "M-21" and H["karar"] == "D-181"
+    assert (KOK / "KARARLAR" / "D-181.md").is_file()
+    assert H["onay"] == {"zaman": "2026-11-29T09:47:59Z", "soz": "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle",
+                         "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPNoyaHyjZuPByt4EewJKYLn"}
+    assert json.loads((KOK / H["girdi"]["is_emri"]).read_text(encoding="utf-8"))["rehber"]["kubbe"] == "karkasli_pano"
+    assert H["parca"] == len(H["parcalar"]) == 38
+
+
+def test_kubbe_hedefle_ayni(H, d):
+    """Parça parça kıyas: ilk farkta parçanın adı ve farkın alanı yazılır."""
+    iz = kubbe_izi(d)
+    assert [p["ad"] for p in iz] == [p["ad"] for p in H["parcalar"]]
+    for p, h in zip(iz, H["parcalar"]):
+        assert p.keys() == h.keys(), p["ad"]
+        for k in p:
+            assert _yakin(p[k], h[k]), f"{p['ad']} · {k}"
+
+
+def test_kubbe_uretim_dosyasindan(H):
+    u = KOK / H["girdi"]["uretim"]["yol"]
+    assert hashlib.sha256(u.read_bytes()).hexdigest() == H["girdi"]["uretim"]["sha256"]
+    from araclar.paket.rehber import ek
+    assert ek.URETIM == u
+
+
+if __name__ == "__main__":                                       # yeniden dondurma: yalnız Lokman'ın onayı ve kararla (D-02)
+    import argparse
+    import tempfile
+    ap = argparse.ArgumentParser(description="Kubbenin hedef örneğini yeniden dondurur (D-02: Lokman'ın onayı ve karar dosyası gerekir)")
+    ap.add_argument("--dondur", action="store_true", required=True)
+    ap.add_argument("--karar", required=True, help="KARARLAR/ altında var olan karar (D-NN)")
+    a = ap.parse_args()
+    if not (KOK / "KARARLAR" / f"{a.karar}.md").is_file():
+        sys.exit(f"KARARLAR/{a.karar}.md yok: hedef örnek yalnız var olan bir kararla dondurulur (D-02)")
+    eski = json.loads(HEDEF.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as t:
+        iz = kubbe_izi(_kur(Path(t)))
+    u = KOK / eski["girdi"]["uretim"]["yol"]
+    eski["girdi"]["uretim"]["sha256"] = hashlib.sha256(u.read_bytes()).hexdigest()
+    eski.update({"karar": a.karar, "parca": len(iz), "parcalar": iz})
+    _yaz(eski)
+    print(HEDEF, len(iz), "parça")
