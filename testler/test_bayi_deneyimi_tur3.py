@@ -109,6 +109,18 @@ def test_worker_satirlari_prefabrik_onay_bekliyor(tmp_path):
     assert r[0]["interactive"]["header"]["file"].endswith("plan_bayi.png") and r[1]["filename"] == "plan.pdf"
 
 
+def test_worker_kalici_akista_hazirlik_bos_projects_dolu(tmp_path, monkeypatch):
+    """Canlı deneme 29 Kasım 2026 13:13 ("pdf açılmıyor"): kalıcı akış her mesajı yeni bir hazırlık klasörüne yazar; önceki planın
+    dosyaları projects/'tedir. Yeniden gönderim orada bulmalı ("bulamadım" gitmemeli)."""
+    monkeypatch.setattr(W, "KANAL", tmp_path / "kanal")
+    d = _proje(tmp_path / "kanal" / "projects", "PM-Y")
+    hazirlik = tmp_path / "hazirlik"; hazirlik.mkdir()
+    k = SimpleNamespace(d={"son_is_emri": {"is_emri_no": "PM-Y", "revizyon": 1}, "asama": "onay_bekliyor"})
+    r = W.plan_yeniden_satirlari({"id": "g1", "sender": "905"}, k, "Planınızı (PM-Y r01) yeniden gönderiyorum.", hazirlik, True)
+    assert [x["kind"] for x in r] == ["interactive", "document"]
+    assert r[0]["interactive"]["header"]["file"] == str(d / "plan_bayi.png") and r[1]["file"] == str(d / "plan.pdf")
+
+
 def test_worker_satirlari_onayli_celik_dugmesiz(tmp_path):
     _proje(tmp_path, "PM-C", celik=True)
     k = SimpleNamespace(d={"son_is_emri": {"is_emri_no": "PM-C", "revizyon": 1, "yapi": {"sistem": "celik"}}, "asama": "onaylandi"})

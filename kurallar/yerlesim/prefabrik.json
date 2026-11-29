@@ -588,6 +588,48 @@
    "tarih": "2026-11-15",
    "kaynak": "Lokman, 15 Kasım 2026 (UTC), köşe profili sohbeti: 09:39:57 \"şimdi inceledim makas yönüne göre 6 metreden daha geniş açıklıklarda mühendis uygun yere yani tam köşeye 1 tane profil koymuş bunu kurallaştırabilir misin bir bakmak lazım\"; 09:47:33 \"eşik 7 metre olsun\"; kart 09:53:56 \"7 m kalır; 49 m2 kirişi eve özel\"; eskize 10:19:45 (93 m² cumba) \"gerek yok\", 10:20:13 (102 m² antre) \"gerek yok çünkü buraya makas gelmiyor makaslar 125,5 cm arayla koyuluyor\", 10:20:31 (91 m²) \"gerek yok mesafe kısa\", 10:20:49 (49 m²) \"aslında gerek yok ama mühendis koymuş olabilir\"; 10:22:20 \"şuan kirişi koyduğun köşeleri nasıl buldun bilmiyorum ama doğru bulmuşsun koyulması gerekenleri mesala 93 m2 cumba var onu yanlış koymuşsun zaten gerekte yok\"; kart 10:22:40 \"Motor kirişin köşesini bu kuralla mı seçsin?\" → \"Evet, bu kuralla\". Tavan kirişi sohbeti: kart 10:48:34 \"Tavan kirişi listeye ve çizime eskizdeki gibi girsin mi?\" → \"Eskizdeki gibi\".",
    "not": "Hedef örnek paftalardaki üç kiriş (`testler/motor/veri/D107_tavan_kirisi_beklenen.json`): 70 m² (PA-03, AP-09) salonda x 386,5, y 254,25–560 (305,75; iki ucu köşe); 65 m² (PA-20) y 386,5, x 321,75–627,5 (305,75; kalın duvarın ekseni); 81 m² (PA-16) x 318,75, y 198,25–446,25 (248; en kısa). Kiriş almayan: 102 m² antre ve 6×8 referans evinin salonu (bant 117,5 < 125,5), 93 m² cumba (ana çatıda 5,35 m), 91 m² (6,22 m), 49 m² (6,80 m). Paftalarda kirişin uçları birbirini tutmuyor (70 m²'de iç köşede 6 × 8 kutu profil, 81 m²'de köşe profili ve H); kural uçta yeni parça koymaz."
+  },
+  "kose_verandasi_cumba_makasi": {
+   "kural": "Köşe boşluğundan taşan verandanın cumbası (D-109; 52 m² ve 55 m² köşe verandası) 3B'de 62 m² montaj rehberindeki veranda cumbası gibi: ilk makas (kalkan) ön kirişte, ötekiler gövdenin o cephedeki dış yüzünden ölçülen yerlerde; ana makaslar kesilmez, ana çatının üstündeki cumba makasları ana makasların üst başlığına oturur. Makas sayısı listeden (D-47, `prefabrik_liste._capraz_cumba_catilari` `makas_adet`), değişmez: yerler sırayla, sayı kadar alınır. Yalnız 3B (`motor/ifc_uret._cikintili_cumba_tanimi`).",
+   "yerler_cm": {
+    "deger": [
+     -34,
+     91,
+     191
+    ],
+    "durum": "pafta",
+    "tarih": "2026-11-29",
+    "not": "62 m² montaj rehberinin (hedef örnek `testler/paket/rehber62/veri.json`) cumba makasları MKS10 (-34: ana çatının saçak ucu), MKS11 (91), MKS12 (191); gövdenin ön dış yüzü 0, eksi dışarı."
+   },
+   "hakem": {
+    "cati_bicimi": {
+     "kiyas": "ön onay çizimindeki çatı (`cati_prefabrik.cati` düzlemleri)",
+     "olcu": "düzlem sayısı ve adları aynı; her düzlemin köşesi 3D levhanın alt yüzünde, uzaklık en çok",
+     "esik_cm": 0.5
+    },
+    "makas_sayisi": {
+     "kiyas": "yükleme listesi (`prefabrik_liste._capraz_cumba_catilari`)",
+     "olcu": "her çatı parçasında adet tam eşit",
+     "esik_adet": 0
+    },
+    "makas_yeri": {
+     "kiyas": "onaylı eskiz r02 (hedef örnek `testler/motor/veri/D182_kose_verandasi_3d_beklenen.json`)",
+     "olcu": "her makasın yeri, fark en çok",
+     "esik_cm": 0.5
+    },
+    "havuz_kapisi": {
+     "kiyas": "havuz denetimi (`araclar/havuz_denetimi.denetle_prefabrik`)",
+     "olcu": "hata sınıfı bulgu sayısı (uyarı kabul, raporda yazılı)",
+     "esik_adet": 0
+    },
+    "kaynak": "Lokman, kart 29 Kasım 2026 11:02:41 UTC \"Önerdiğin gibi\" (soru: \"Köşe verandası 3D'sinin hakemi bu dört kıyas ve eşikler olsun mu?\"). Test `testler/motor/test_d182_kose_verandasi_3d.py`."
+   },
+   "cati_tipleri": [
+    "besik_cumba"
+   ],
+   "durum": "pafta",
+   "tarih": "2026-11-29",
+   "kaynak": "Lokman, 29 Kasım 2026 10:46:32 \"köşe verandası Montaj Rehberindeki 62 m² ile aynı\"; 10:50:12 \"62 m² nin montaj rehberine bakar mısın? ana makaslara cumba makasları dayanıyordu sanki cumba makasları senin çiziminde çok geriye gidiyor gibi ana makasları bu çatı şekli için kesmiyoruz\"; eskiz r02 kartı 10:55:51 \"Eskiz r02 gibi\". BK-98, D-182."
   }
  }
 }
