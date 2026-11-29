@@ -122,17 +122,17 @@ def kubbe_dizilimi(lst: list[tuple], KE: dict[str, list[dict]], kose: tuple[floa
     sonra sırayla sağdaki kubbe panosunu karşıdaki panoyu soldaki panoyu en son üstteki 50 cm lik parça geliyor …". Kubbe, dizilimin
     geldiği yandaki açılı panodan başlar (odanın başlangıç köşesine yakın olan); o panonun sırası geldiği yerde bütün kubbe gelir:
     düz duvarın ucundaki direk, açılı pano, köşe direği, karşıdaki pano, köşe direği, öteki açılı pano, öteki uçtaki direk, kubbe üstü
-    H, üstteki 50 cm'lik pano, öteki H, pencereler. Pano 0'ın yanı: direk 3, direk 1, h0; pano 2'nin yanı: direk 4, direk 2, h2
-    (kart modelinin adları; `ifc_uret`)."""
+    H, üstteki 50 cm'lik pano, öteki H. Pano 0'ın yanı: direk 3, direk 1, h0; pano 2'nin yanı: direk 4, direk 2, h2 (kart modelinin
+    adları; `ifc_uret`). Pencereler dizilime girmez: öteki pencerelerle, "Kapı ve pencereler" adımında (BK-95, D-176; Lokman, 28 Kasım
+    2026 14:09:43 UTC: "pencereler aynen diğer pencereler ile birlikte takılır")."""
     uz = lambda m: math.hypot(m[0] - kose[0], m[1] - kose[1])                  # noqa: E731
     sira = ["direk3", "pano0", "direk1", "pano1", "direk2", "pano2", "direk4", "h0", "bant", "h2"]
-    eksik = [k for k in sira + ["pencere"] if not KE.get(k)]
+    eksik = [k for k in sira if not KE.get(k)]
     if eksik:
         raise Desteklenmiyor(f"kubbenin parçası eksik: {', '.join(eksik)}")
     ilk0 = uz(KE["pano0"][0]["merkez"]) < uz(KE["pano2"][0]["merkez"])
     if not ilk0:
         sira = ["direk4", "pano2", "direk2", "pano1", "direk1", "pano0", "direk3", "h2", "bant", "h0"]
-    sira.append("pencere")
     d0 = round(uz(KE["pano0" if ilk0 else "pano2"][0]["merkez"]), 1)
     yer = sum(1 for t in lst if round(uz(t[0]), 1) <= d0)                       # ilk açılı panonun dizilimdeki yeri
     blok = [(e["merkez"], 1, e) for k in sira for e in sorted(KE[k], key=lambda e: uz(e["merkez"]))]
@@ -429,7 +429,13 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                             for mc in _T.get("mahal_catilari", [])}, _gir.BAS, Desteklenmiyor)
     EK, EK_ATLA = EKM.mahal(kart / f"{kart_kodu}_model.ifc", MAHAL_AD, ls, makassiz=bool(UM), dz=EKM.MAHAL_DZ if UM else 0.0, yuzsuz=bool(UM),
                             dx=MKAY)
-    _ek_k, _ = EKM.kubbe(HZ, kart / f"{kart_kodu}_model.ifc", ls, karkasli=KARKASLI_KUBBE)
+    _kss = sorted({s_["olcu"] for s_ in satirlar("Kubbe saçak sacı")})          # kubbenin saçak payı listedeki satırın ölçüsünden (`ek.kubbe_sacak_payi`)
+    if KARKASLI_KUBBE and len(_kss) != 1:
+        raise Desteklenmiyor(f"karkaslı kubbenin saçak payı yükleme listesindeki kubbe saçak sacı satırından okunur; listede {len(_kss)} ölçü var"
+                             + (f": {', '.join(_kss)}" if _kss else ""))
+    if KARKASLI_KUBBE and not OSB_VAR:                                         # kubbenin OSB'si ve membranı o adımda gelir (`ek._kubbe_catisi`)
+        raise Desteklenmiyor("karkaslı kubbenin OSB'si ve membranı \"OSB ve nem bariyeri\" adımında gelir; bu evin ana çatısında OSB yok, adım kurulmuyor")
+    _ek_k, _ = EKM.kubbe(HZ, kart / f"{kart_kodu}_model.ifc", ls, karkasli=KARKASLI_KUBBE, sacak_saci_olcusu=_kss[0] if _kss else None)
     EK += _ek_k
     if HZ.get("kubbeler"):                    # kubbenin duvarları kubbenin mahalinin (oda) adımında
         kb_ = HZ["kubbeler"][0]
@@ -600,8 +606,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         raise Desteklenmiyor("karkaslı kubbe hiçbir odanın dizilimine girmedi (kubbenin odasında pano, direk ya da H yok)")
     for e in (e for es in KUBBE_EK.values() for e in es):                       # ek parçanın sırası `sira`; yardımcı anahtarlar veriye girmez
         e["sira"] = e.pop("order")
+        e["sirali"] = True                                                      # oynatmada adımın başında değil, dizilimdeki sırası gelince düşer (BK-95, D-176)
         del e["merkez"]
         KUBBE_OLCU.update(e.pop("kubbe_olcu", {}))
+    _kpen = [i for i, e in enumerate(EK) if "kubbe_pano" in e]                  # kubbe pencereleri panolarının dizilim sırasıyla (BK-95)
+    for i, e in zip(_kpen, sorted((EK[i] for i in _kpen), key=lambda e: KUBBE_EK[f"pano{e['kubbe_pano']}"][0]["sira"])):
+        EK[i] = e
+    for i in _kpen:
+        del EK[i]["kubbe_pano"]
 
     # Çektirme U'su: yeri ve sayısı yükleme listesinin kaynağından (`LU.birlesim_uclari`; D-28 madde 1). İç duvarın bir duvara panonun
     # ortasında T ile girdiği yer, dış köşeye geldiği yer (100'lük köşede 60'lığa geçiş, D-104) ve kapısız serbest biten bölmenin ucu
@@ -1942,6 +1954,35 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                               "H türleri, aşık, kaplama, iniş ve tavan omegası yerleri)").replace("yavru makasların yeri, ", "").replace(
             "kalkan betopanının dizilimi, çatı kaplamasının levhaları.",
             "kalkan betopanının dizilimi; yavru makasın uçları derenin 10 cm üstünde biter (gösterim, 62 m² rehberindeki ara makas gibi).")
+    # Karkaslı kubbenin çatısı katman katman, kendi adımlarında (BK-95, D-176; `ek._kubbe_catisi`): adım yazıları ve satırları
+    _ka, _ks, _km = ([e.pop(k_) for e in EK if k_ in e] for k_ in ("kubbe_asik", "kubbe_sacak_saci", "kubbe_makas"))
+    if any(m_["kesilen_cubuk"] for m_ in _km):                                 # Lokman, 28 Kasım 2026 20:58:49 UTC: makas düz uçlu çıkar, montajcı sahada açılı keser
+        _mk = next(x for x in adim if x.get("ad", "").endswith("makasları"))
+        _mk["p"] = "DİKKAT: Kubbe makasının saçak hizasını geçen ucunu spiralle açılı kesin. " + _mk["p"]   # uyarı adımın başında (D-70 madde 13; salonun adımındaki saha kesimi gibi)
+    if _ka:
+        _AD = {x["ad"]: x for x in adim if "ad" in x}
+        _yuz = len({a["yuz"] for a in _ka})
+        # Sıra sayısı yükleme listesinin saydığıyla aynı olmalı (D-28 madde 1). Liste kubbe aşığını Motor'un yüzlerinden sayar
+        # (`prefabrik_liste.kubbe_asigi_cm`: saçaktan aralıkla, tepe hariç); rehberin yüzü çatının ucuna kadardır.
+        _ls = [math.floor((y_["egik_cm"] - 1e-6) / _ka[0]["aralik_cm"]) + 1 for c_ in LU._kubbe_catilari(plan, ie) for y_ in c_["yuzler"]]
+        _rs = [sum(1 for a in _ka if a["yuz"] == k_) for k_ in range(len(_ls))]
+        if _rs != _ls or len(_ka) != sum(_ls):
+            raise Desteklenmiyor(f"kubbede aşık sırası yüz yüz: rehber {_rs}, yükleme listesi {_ls}")
+        _AD["Aşıklar"]["p"] += (f" Kubbenin makaslarının üstüne de aşık vidalayın: {_yuz} yüzde {len(_ka)} sıra. Her yüzde ilk sıra saçakta, "
+                                f"sonraki sıra {fmtc(_ka[0]['aralik_cm'])} cm yukarıda.")
+        _AD["Aşıklar"]["rows"].append(R(None, "Aşık · kubbe", f"{len(_ka)} sıra", "model"))
+        # Sıra (eskiz r10; Lokman, 28 Kasım 2026 20:59:35 UTC "… alnı OSB yide içine almalı", 21:13:46 "evet böyle olsun"): aşık, OSB,
+        # saçak sacı, membran, shingle. Kubbenin membranı bu yüzden OSB adımında değil, kaplama adımında serilir.
+        _AD["OSB ve nem bariyeri"]["p"] += " Kubbenin aşıklarının üstüne de OSB vidalayın. Kubbenin membranı saçak sacından sonra serilir."
+        _AD["OSB ve nem bariyeri"]["rows"] += [x for x in (LR("Kubbe OSB 11 mm"),) if x]
+        _kp = next(x for x in adim if x.get("ad", "").endswith(" ve mahya"))
+        _kp["p"] += " Kubbede önce OSB'nin ve saçak sacının üstüne membran serin. Sonra kubbeyi shingle ile kaplayın."
+        _kp["rows"] += [x for x in (LR("Kubbe üstü membran"), LR("Kubbe antrasit shingle")) if x]
+    if _ks:
+        _sa = next(x for x in adim if x.get("ad") == "Saçak sacı")
+        _sa["p"] += (f" Kubbenin saçağına da saçak sacı takın: {len(_ks)} yüzde {len(_ks)} parça. Biçimi ana çatının saçak sacıyla aynıdır; "
+                     f"saçak altı {fmtc(_ks[0]['sacak_payi_cm'])} cm'dir. Kubbede alın aşığı ve OSB'yi içine alır. Kıvrım OSB'nin üstüne yatar.")
+        _sa["rows"] += [x for x in (LR("Kubbe saçak sacı (antrasit)"),) if x]
     return {
         "kod": kod, "dis": [W, DY], "h": H, "N": N, "S": S, "zemin": [-12, W + 12, min([0] + [v["rect"][1] for v in VR] + [r[1] for r in VR_Z]) - 12, max([DY] + [v["rect"][3] for v in VR] + [r[3] for r in VR_Z]) + 12],
         "renk": {"pvc": 0xF1F1EE} if pvc_beyaz else {}, "R": RF, "sacak": sacak, "kalkan": kalkan, "yuz": yuz, "asik": {"yuzler": asik}, "kaplama": dict(kaplama, **({"osb": {"kal": 1.1, "nem": 0.05}} if OSB_VAR else {})), "ek": EK,
