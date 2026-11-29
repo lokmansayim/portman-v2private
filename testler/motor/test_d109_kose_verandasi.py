@@ -319,14 +319,12 @@ def test_veranda_cumbasi_liste_yanlis_tanim(bozma):
             PL.model_motor(ie)
 
 
-def test_veranda_cumbasi_ifc_ve_kart_modeli_kurmaz():
-    """IFC ve kart modeli köşe verandasının cumbasını bu sürümde kurmaz: açık hata (yanlış çatı kurulmaz)."""
-    from motor import cati_capraz, ifc_uret
+def test_veranda_cumbasi_kart_modeli_kurmaz():
+    """Kart modeli (`cati_capraz.tanim`) köşe verandasının cumbasını bu sürümde kurmaz: açık hata (yanlış çatı kurulmaz). IFC D-182'den
+    (BK-98) beri kurar: `testler/motor/test_d182_kose_verandasi_3d.py`."""
+    from motor import cati_capraz
     ie = _ie("52m2")
-    with pytest.raises(CP.PrefabrikCatiHatasi, match="köşe verandasının cumbasını kart modeli ve IFC"):
-        with contextlib.redirect_stdout(io.StringIO()):
-            ifc_uret.hazirla(ie)
-    with pytest.raises(CP.PrefabrikCatiHatasi, match="köşe verandasının cumbasını"):
+    with pytest.raises(CP.PrefabrikCatiHatasi, match="köşe verandasının cumbasını kart modeli bu sürümde kurmaz"):
         cati_capraz.tanim(_kur(ie), ie)
 
 
