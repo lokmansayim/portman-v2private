@@ -111,3 +111,12 @@ def test_uc_boyut_ciktilar(tmp_path):
     assert min(zs) == 0 and max(zs) == pytest.approx(tepe, abs=0.1)
     doc = ezdxf.readfile(tmp_path / "CD4525_iskelet_3b.dxf")
     assert len(doc.modelspace().query("LINE")) == len(og)
+
+
+def test_hedef_ornek_birebir():
+    """Hakem (Lokman 29.11 11:03:13 kart "Onaylı çizim, sayılar birebir"): onaylı iskelet (11:03:30 "Onaylıyorum") ile 0 cm fark."""
+    hedef = json.loads((KOK / "testler/genel/beklenen/CD4525_iskelet_hedef.json").read_text(encoding="utf-8"))
+    hedef.pop("_hedef")
+    k = json.loads(json.dumps(C.kur(json.loads(TANIM.read_text(encoding="utf-8")))))
+    farklar = [a for a in hedef if hedef[a] != k.get(a)] + [a for a in k if a not in hedef]
+    assert not farklar, f"hedeften farklı alanlar: {farklar}"
