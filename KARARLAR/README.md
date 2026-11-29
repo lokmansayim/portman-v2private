@@ -186,6 +186,7 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-176](D-176.md) | Mehmet Kapaklı Tek 63 m² evin montaj rehberinde kubbe: parçalar salonun adımında sıra sıra; 3 pencere "Kapı ve pencereler" adımında; çatı katman katman ve kendi adımlarında (makas, aşık, OSB, saçak sacı, membran ve shingle). Saçak 17 cm: düz duvardaki makas ortalı (285,0 cm; iki yanda 17,0), saçak hizasını geçen makas ucu sahada spiralle açılı kesilir; aşık makasın ucuyla sıfır; saçak sacı ana çatınınki, alın aşığı ve OSB'yi içine alır, kıvrım OSB'nin üstünde. Yalnız `rehber.kubbe: "karkasli_pano"` yazan evde; hedef örnek rehber onayından sonra (BK-95) | 28.11 (Lokman kart 16:05:32 "Doğru; uç alınla aynı hizada"; kart 16:13:12 "Onaylıyorum, 3 bölüm girsin"; eskiz r10'a 21:13:46 "evet böyle olsun") |
 | [D-179](D-179.md) | Disk arşivi 67 m² 2+1'in (PA-51) ikinci çatı seçeneği PA-51-K: paftadaki dörtomuz verandayı da örter (`ana_cati_verandasi`); plan aynı, uç makası D-166 | 29.11 (Lokman kart 28.11 10:40:38 "İkisi de girsin") |
 | [D-180](D-180.md) | Disk arşivi 97 m² 2+1'in (PA-55) ikinci çatı seçeneği PA-55-B: paftadaki tek beşik sol yan verandayı da örter (`ana_cati_verandasi` sol cephede, D-177'nin `izgara_x: sagdan`'ı); 43/43 pano aynı, 12 makas, saçak 30 | 29.11 (Lokman kart 28.11 21:17:35 "İkisi de girsin") |
+| [D-183](D-183.md) | Hakem önce gelir: temel ilke "Bilmek ile anlamak ayrıldı" ve 7 madde (hakem bölümü, tanım yoksa sor, çıkmazda alanı daralt, onaylı proje ve parça kalıcı test, kural dilinde fark raporu, kalıcı varlıklar, gerileme yok ve bilinen açık); metin `AGENTS.md` › Hakem önce gelir | 29.11 (Lokman 11:28:03 "r06'yı tek ekle onaylıyorum. 4. bölümdeki metin kuralımdır.") |
 | [D-142](D-142.md) | Huma Çelik 45 m² bayi teklifi (TK-09 r04) mihenk taşı ve hedef örnek: plan 43,69 brüt / 40,63 net, 29 pano, çapraz cumba; liste 105 satır, taban 219.729,25 TL, kâr %25, bayi birim 274.661,56 TL (KDV yok); mühür M-20 | 20.11 (Lokman 14:47:53 "bu seviyede mühürle bizim mihenk taşımız olsun") |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
@@ -355,7 +356,8 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-177 | sol yan veranda ana çatının altında (BK-96; PR #335, `main`'de) | yazıldı |
 | D | D-179 | disk arşivi 67 m² 2+1 (PA-51) ikinci çatı: dörtomuz, PA-51-K (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
 | D | D-180 | disk arşivi 97 m² 2+1 (PA-55) ikinci çatı: tek beşik, PA-55-B (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
-| D | **D-181** | — | **sıradaki boş** |
+| D | D-183 | hakem önce gelir (Lokman 29.11 11:28:03 onayı) | yazıldı (29.11; `claude/project-thread-muyba2`) |
+| D | **D-184** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
 | İE | İE-10, İE-11, İE-12 | prefabrik hattı (PR #12, PR #14, `ie-12-prefabrik-bayi-paftasi`) | `main`'e BK-12 ile (PR-1: motor ve bayi paftası; liste ve mühür kıyası sonraki PR'larda) |
