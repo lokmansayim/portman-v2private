@@ -14,6 +14,11 @@ LLM, ağ ve sunucu yok.
 D-111 (İE-43 PR-4b): taban aday havuzundaki ev de olabilir (`beyin/veri/havuz/<kod>.json`; havuz kaydı da değişmez). CATI_JSON ya ana
 çatıdır (`{"tip": …}`, bugünkü yol) ya da yalnız verandanın çatısını değiştiren seçenektir: `{"veranda_catilari": {"<veranda adı>": {…}}}`
 (92 m²'nin iki veranda çatısı; ana çatı ve plan aynı). İkisi birlikte: `{"cati": {…}, "veranda_catilari": {…}}`. Değişiklik yoksa durur.
+
+D-179 (İE-43 PR-9): ana çatı ön cephedeki taşan verandayı da örtüyorsa (paftanın makas planı; 67 m² 2+1 dörtomuz) seçenek
+`{"cati": {…}, "ana_cati_verandasi": {"ad": "VERANDA", "ara_kolon_merkez_cm": [355]}}` yazar: veranda gövdenin açık mahali olur
+(`araclar/hdd_turev/plan_geometri.verandayi_govdeye_al`, okuyucunun dönüşümü; ara kolonlar paftadaki yerinde, merkez x, cm). Plan yine
+aynı kalmalı: pano sayısı aynı, brüt en çok 100 cm² farklı (verandanın eni gövdeninkinden 0,05 cm kısa okunmuş olabilir).
 """
 from __future__ import annotations
 import argparse, copy, json, re, sys, tempfile
@@ -47,8 +52,23 @@ def cati_uygula(ie: dict, deger: dict) -> None:
     if "tip" in deger:
         ie["cati"] = deger
         return
-    if set(deger) - {"cati", "veranda_catilari"}:
-        raise SystemExit(f"DUR: çatı seçeneği {{'tip': …}} ya da cati / veranda_catilari alır: {sorted(deger)}")
+    if set(deger) - {"cati", "veranda_catilari", "ana_cati_verandasi"}:
+        raise SystemExit(f"DUR: çatı seçeneği {{'tip': …}} ya da cati / veranda_catilari / ana_cati_verandasi alır: {sorted(deger)}")
+    if "ana_cati_verandasi" in deger:                                             # D-179: ana çatı taşan verandayı da örter
+        sys.path.insert(0, str(KOK / "araclar" / "hdd_turev"))
+        from plan_geometri import verandayi_govdeye_al
+        acv = deger["ana_cati_verandasi"]
+        if "cati" not in deger or not isinstance(acv, dict) or set(acv) - {"ad", "ara_kolon_merkez_cm"} or "ad" not in acv:
+            raise SystemExit(f"DUR: ana_cati_verandasi {{ad, ara_kolon_merkez_cm}} yazar ve cati ile birlikte gelir: {acv}")
+        X = ie["yapi"]["dis_olcu_cm"]["x"]
+        kolonlar = [[0.0, 0.0, 0.0, 0.0]] + [[c, 0.0, c, 0.0] for c in acv.get("ara_kolon_merkez_cm") or []] + [[X, 0.0, X, 0.0]]
+        try:
+            yeni = verandayi_govdeye_al(ie, {"verandalar": [{"cephe": "on", "kolonlar": kolonlar}]}, acv["ad"])
+        except ValueError as h:
+            raise SystemExit(f"DUR: {h}")
+        for v in (yeni.get("verandalar") or []) + [m for m in yeni["mahaller"] if m.get("ad") == acv["ad"]]:
+            v.pop("ara_kolon", None)
+        ie.clear(); ie.update(yeni)
     if "cati" in deger:
         ie["cati"] = deger["cati"]
     verandalar = {str(v.get("ad")): v for v in ie.get("verandalar") or []}
@@ -129,7 +149,7 @@ def main() -> int:
         ie.setdefault("yapi", {})["referans_model"] = gosterim
         png = ADAY_DIR / f"{kod}.png"
         oz = ciz(ie, png)
-        if (oz["brut_cm2"], oz["pano"]) != (ev_ozet["brut_cm2"], ev_ozet["pano"]):
+        if oz["pano"] != ev_ozet["pano"] or abs(oz["brut_cm2"] - ev_ozet["brut_cm2"]) > 100:   # D-179: 100 cm² okuma payı
             print(f"DUR: {gosterim} planı evinkinden farklı (brüt {oz['brut_cm2']} ↔ {ev_ozet['brut_cm2']} cm², pano {oz['pano']} ↔ "
                   f"{ev_ozet['pano']}); çatı seçeneği planı değiştirmez"); return 2
         (ADAY_DIR / f"{kod}.json").write_text(json.dumps(ie, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
