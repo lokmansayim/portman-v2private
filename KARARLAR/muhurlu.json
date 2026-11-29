@@ -560,7 +560,8 @@
    "kural": "Talepte çatı yoksa plan seçilince çatı sorulmaz: r01 evin kendi çatısıyla çizilir. Bayi planı onaylayınca \"Çatı seçin\" görseli gelir (onay o an kaydedilmez), elimizdeki modellerin kendi çatılarıyla (PA-06 ve Ç8801 üç çatı); evin çatısı r01'i onaylar, başka çatı aynı planı r02 çizer (D-94). Hedef örnek bu akış (testler/cati_secimi/hedef.json).",
    "kararlar": [
     "İE-25",
-    "D-94"
+    "D-94",
+    "D-172"
    ],
    "pr": [
     105,
@@ -594,7 +595,7 @@
    "kilitler": [
     {
      "yer": "testler/cati_secimi/hedef.json",
-     "iz": "84d04045a9db8b52"
+     "iz": "90cd8c902a679db5"
     },
     {
      "yer": "testler/cati_secimi/test_cati_seti_hedef.py",
@@ -613,6 +614,13 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP1hzFTwFZ63SwgUWmf14cpm",
      "kapanis": "2026-11-15T07:20Z",
      "karar": "D-94"
+    },
+    {
+     "tarih": "2026-11-29 08:32:08 UTC",
+     "soz": "Evet, yalnız yazı değişsin",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPDvSgWQvorCK6yrNffdaxDb",
+     "kapanis": "2026-11-29T08:33Z",
+     "karar": "D-172"
     }
    ]
   },
