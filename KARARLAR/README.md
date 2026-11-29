@@ -358,7 +358,7 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-180 | disk arşivi 97 m² 2+1 (PA-55) ikinci çatı: tek beşik, PA-55-B (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
 | D | D-181 | 63 m² montaj rehberinde kubbe onaylı ve mühürlü (M-21); rehberin dört eksiği: hol adımı, makas sırası, bakış açıları (BK-97; Lokman 29.11 09:47:59 "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle") | yazıldı (29.11; `claude/project-thread-35cwjj`) |
 | D | D-182 | (başka sohbet: köşe verandası cumbası 3D'de, BK-98; `claude/project-thread-7apghr`) | alındı (29.11) |
-| D | D-183 | (başka sohbet: "Hakem önce gelir" kuralı; metin 29.11'de Lokman'ın onayında) | alındı (29.11) |
+| D | D-183 | (başka sohbet: "Hakem önce gelir" kuralı) | alındı (29.11) |
 | D | **D-184** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
