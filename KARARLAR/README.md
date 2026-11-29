@@ -360,7 +360,8 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-181 | 63 m² montaj rehberinde kubbe onaylı ve mühürlü (M-21); rehberin dört eksiği: hol adımı, makas sırası, bakış açıları (BK-97; Lokman 29.11 09:47:59 "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle") | yazıldı (29.11; `claude/project-thread-35cwjj`) |
 | D | D-182 | köşe verandasının cumbası 3D'de, makaslar 62 m² rehberindeki gibi (BK-98; Lokman kart 29.11 10:55:51 "Eskiz r02 gibi") | yazıldı (29.11; `claude/project-thread-7apghr`) |
 | D | D-183 | (başka sohbet: "Hakem önce gelir" kuralı) | alındı (29.11) |
-| D | **D-184** | — | **sıradaki boş** |
+| D | D-185 | WhatsApp bayi deneyimi tur 4, müşteri adı plan mesajında ve PDF başlığında (BK-94; Lokman kart 29.11 11:58:36 "Müşteri adı plan mesajında", kart 13:09:48 "Parantez içinde, sonda") | yazıldı (29.11; `claude/project-thread-b0ab0v`) |
+| D | **D-186** | — | **sıradaki boş** (D-183, D-184 açık dallarda) |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
 | İE | İE-10, İE-11, İE-12 | prefabrik hattı (PR #12, PR #14, `ie-12-prefabrik-bayi-paftasi`) | `main`'e BK-12 ile (PR-1: motor ve bayi paftası; liste ve mühür kıyası sonraki PR'larda) |
