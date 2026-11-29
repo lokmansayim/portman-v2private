@@ -923,10 +923,13 @@ def veranda_ara_kolonu(v: dict, H: float) -> tuple[int | None, str | None]:
 def verandayi_govdeye_al(ie: dict, g: dict, ad: str = "VERANDA") -> dict:
     """Paftanın makas planında ana çatı taşan verandayı da örtüyorsa (ana makaslar verandanın üstünde; saçağın ölçüsü gövde + veranda +
     2 × 25) veranda gövdenin açık mahalidir (D-129, D-131; disk arşivi 110 ve 120 m²). Bu okuma makas planından yapılır, kodla değil;
-    araç yalnız dönüşümü yapar (`ev.py --ana-cati-verandasi`). Yalnız ön cephenin tamamını tutan veranda (v1).
+    araç yalnız dönüşümü yapar (`ev.py --ana-cati-verandasi`). Ön cephenin ya da sol cephenin tamamını tutan veranda (sol: BK-96, 97 m²).
 
-    - gövde verandanın derinliği kadar uzar (`dis_olcu_cm.y`, ızgara `y_pano`); veranda `tur: veranda` mahal olur (gövdedeki veranda gibi);
-    - ön cephedeki dış kapı verandaya açılır (`arasi` `__DIS__` → veranda);
+    - gövde verandanın derinliği kadar uzar (önde `dis_olcu_cm.y`, ızgara `y_pano`; solda `dis_olcu_cm.x`, `x_pano`); veranda `tur: veranda`
+      mahal olur (gövdedeki veranda gibi);
+    - solda gövdenin bütün x değerleri derinlik kadar sağa kayar (mahaller, ek akslar, dayanaklar, ucu boşta duvarlar, dikmeler) ve x ızgarası
+      sağ dış duvardan sayılır (`dizilim.izgara_x: sagdan`): gövdenin panoları ve aksları yerinde kalır, kesik parça verandada;
+    - o cephedeki dış kapı verandaya açılır (`arasi` `__DIS__` → veranda);
     - paftadaki ara kolonlar dikme olur, paftadaki yerinde (merkez 0,25 cm'ye, gerçek çerçevede sol-alt köşe; köşe kolonlarını Motor koyar,
       D-38); kenarın kirişi ara kolonlarda bölünür (D-129);
     - verandanın iki varsayım satırı (D-109 ara kolonu, ayrı çatı) tek satırla değişir.
@@ -941,29 +944,92 @@ def verandayi_govdeye_al(ie: dict, g: dict, ad: str = "VERANDA") -> dict:
         ie.pop("verandalar")
     y_ = ie["yapi"]
     X, Yb = y_["dis_olcu_cm"]["x"], y_["dis_olcu_cm"]["y"]
-    if v["cephe"] != "on" or abs(v["bas_cm"]) > 1 or abs(v["bit_cm"] - X) > 1:
-        raise ValueError(f"{ad}: yalnız ön cephenin tamamını tutan veranda gövdeye alınır ({v['cephe']}, {v['bas_cm']:g}–{v['bit_cm']:g})")
-    gv = next(q for q in g["verandalar"] if q["cephe"] == "on")
+    boy = {"on": X, "sol": Yb}.get(v["cephe"])
+    if boy is None or abs(v["bas_cm"]) > 1 or abs(v["bit_cm"] - boy) > 1:
+        raise ValueError(f"{ad}: yalnız ön ya da sol cephenin tamamını tutan veranda gövdeye alınır ({v['cephe']}, "
+                         f"{v['bas_cm']:g}–{v['bit_cm']:g})")
+    gv = next(q for q in g["verandalar"] if q["cephe"] == v["cephe"])
     kisa = y_["kisa_kenar"]
     ilk = {"x": 10.0 if kisa == "x" else 5.0, "y": 10.0 if kisa == "y" else 5.0}
-    Yn = Yb + v["derinlik_cm"]
-    y_["dis_olcu_cm"]["y"] = Yn
-    y_["grid"]["y_pano"] = math.ceil((Yn - 2 * ilk["y"]) / 62.75 - 1e-6) / 2
-    ie["mahaller"].append({"ad": ad, "tur": "veranda", "konum_cm": [[ilk["x"], Yb - ilk["y"], X - ilk["x"], Yn - ilk["y"]]]})
+    D = v["derinlik_cm"]
+    if v["cephe"] == "on":
+        Yn = Yb + D
+        y_["dis_olcu_cm"]["y"] = Yn
+        y_["grid"]["y_pano"] = math.ceil((Yn - 2 * ilk["y"]) / 62.75 - 1e-6) / 2
+        ie["mahaller"].append({"ad": ad, "tur": "veranda", "konum_cm": [[ilk["x"], Yb - ilk["y"], X - ilk["x"], Yn - ilk["y"]]]})
+        orta = sorted(round((q[0] + q[2]) / 2 * 4) / 4 for q in gv["kolonlar"])
+        yeni_dikme = [[c - 5.0, 0.0] for c in orta[1:-1]]
+        olcu = f"gövde {Yb:g} + {D:g} = {Yn:g} cm"
+    else:
+        _sola_uzat(ie, D)
+        Xn = X + D
+        y_["dis_olcu_cm"]["x"] = Xn
+        y_["grid"]["x_pano"] = math.ceil((Xn - 2 * ilk["x"]) / 62.75 - 1e-6) / 2
+        H = g["H"]
+        ie["mahaller"].append({"ad": ad, "tur": "veranda", "konum_cm": [[ilk["x"], ilk["y"], D + ilk["x"], Yb - ilk["y"]]]})
+        orta = sorted(round((H - (q[1] + q[3]) / 2) * 4) / 4 for q in gv["kolonlar"])
+        yeni_dikme = [[0.0, c - 5.0] for c in orta[1:-1]]
+        olcu = f"gövde {X:g} + {D:g} = {Xn:g} cm; x ızgarası sağ dış duvardan"
     for a in ie["acikliklar"]:
-        if a["tur"] == "dis_kapi" and a.get("duvar") == "on" and "__DIS__" in a.get("arasi", []):
+        if a["tur"] == "dis_kapi" and a.get("duvar") == v["cephe"] and "__DIS__" in a.get("arasi", []):
             a["arasi"] = [ad if m == "__DIS__" else m for m in a["arasi"]]
             a.pop("duvar")
-    orta = sorted(round((q[0] + q[2]) / 2 * 4) / 4 for q in gv["kolonlar"])
-    ara = orta[1:-1]
-    if ara:
-        ie["dikmeler"] = (ie.get("dikmeler") or []) + [[c - 5.0, 0.0] for c in ara]
+    ara = [round(c[0 if v["cephe"] == "on" else 1] + 5.0, 2) for c in yeni_dikme]
+    if yeni_dikme:
+        ie["dikmeler"] = (ie.get("dikmeler") or []) + yeni_dikme
     ie["varsayimlar"] = [s for s in ie.get("varsayimlar", []) if not s.startswith(f"{ad}: ")]
     ie["varsayimlar"].append(
-        f"{ad}: paftanın makas planında ana çatı verandayı da örtüyor; veranda gövdenin açık mahali (gövde {Yb:g} + {v['derinlik_cm']:g} = "
-        f"{Yn:g} cm). Paftada {len(orta)} kolon; ara kolonlar paftadaki yerinde ({', '.join(f'{c:g}' for c in ara) or 'yok'} cm), kiriş "
-        f"onlarda bölünür (D-129).")
+        f"{ad}: paftanın makas planında ana çatı verandayı da örtüyor; veranda gövdenin açık mahali ({olcu}). Paftada {len(orta)} kolon; "
+        f"ara kolonlar paftadaki yerinde ({', '.join(f'{c:g}' for c in ara) or 'yok'} cm), kiriş onlarda bölünür (D-129).")
     return ie
+
+
+# Sola uzatmada x değeri taşıyan İş Emri anahtarları (`_sola_uzat`); listede olmayan konumlu anahtar sessizce kaymaz (K21)
+SOLA_UZATMA_DESTEKSIZ = ("girintiler", "acik_sinirlar", "duvarli_sinirlar", "kubbeler", "cumbalar")
+
+
+def _sola_uzat(ie: dict, D: float) -> None:
+    """BK-96: sol veranda gövdeye alınırken gövdenin x değerleri `D` kadar sağa kayar (yerinde değiştirir). Kayan: mahallerin `konum_cm`'i,
+    `ek_akslar_cm.x`, `dizilim.dis_pano_dayanagi` (x dayanağının aksı ve aralığı, y dayanağının `duvar_cm`'i), `birlesimler` ve
+    `kose_uzayan` noktaları, `ucu_bos_duvarlar`, `dikmeler`, açıklıkların paftadaki izi (`_pafta`, `_hat`). `dizilim.izgara_x: sagdan` yazılır
+    (yalnız `hiza: izgara`). Desteklenmeyen konumlu anahtar ya da izgara hizası yoksa ValueError."""
+    y_ = ie["yapi"]
+    diz = y_.setdefault("dizilim", {})
+    if diz.get("hiza") != "izgara":
+        raise ValueError(f"sol veranda gövdeye yalnız dizilim.hiza: izgara ile alınır ({diz.get('hiza')})")
+    var = [k for k in SOLA_UZATMA_DESTEKSIZ if ie.get(k)]
+    if var:
+        raise ValueError(f"sol veranda gövdeye alınırken {', '.join(var)} kaydırılamıyor (v1)")
+    diz["izgara_x"] = "sagdan"
+    for m in ie["mahaller"]:
+        m["konum_cm"] = [[r[0] + D, r[1], r[2] + D, r[3]] for r in m["konum_cm"]]
+    ek = y_.get("ek_akslar_cm") or {}
+    for anahtar in ("x", "x_yardimci"):
+        if ek.get(anahtar):
+            ek[anahtar] = [v + D for v in ek[anahtar]]
+    for e in diz.get("dis_pano_dayanagi") or []:
+        if "x" in e:
+            e["x"] += D
+            e["aralik_cm"] = [v + D for v in e["aralik_cm"]]
+        elif "duvar_cm" in e:
+            e["duvar_cm"] += D
+    for k_ in diz.get("kose_uzayan") or []:
+        k_["x"] += D
+    for b in y_.get("birlesimler") or []:
+        b["nokta_cm"] = [b["nokta_cm"][0] + D, b["nokta_cm"][1]]
+    for u in ie.get("ucu_bos_duvarlar") or []:
+        if "x" in u and isinstance(u["x"], (int, float)):
+            u["x"] += D
+        else:
+            u["x"] = [v + D for v in u["x"]]
+    if ie.get("dikmeler"):
+        ie["dikmeler"] = [[c[0] + D, c[1]] for c in ie["dikmeler"]]
+    for a in ie.get("acikliklar") or []:
+        if "_hat" in a and "_pafta" in a:
+            if a["_hat"][0] == "y":
+                a["_pafta"] = [v + D for v in a["_pafta"]]
+            else:
+                a["_hat"] = [a["_hat"][0], a["_hat"][1] + D, a["_hat"][2] + D]
 
 
 def aciklik_sayilari(g) -> dict:
