@@ -1,0 +1,29 @@
+{
+ "_not": "plan_geometri.geometri çıktısının dönüşümün okuduğu parçası (HD-217 paftası, 3 kolon: iki köşe + orta)",
+ "H": 710.25,
+ "verandalar": [
+  {
+   "cephe": "sol",
+   "kolonlar": [
+    [
+     -350.0,
+     0.0,
+     -340.0,
+     10.0
+    ],
+    [
+     -350.0,
+     350.125,
+     -340.0,
+     360.125
+    ],
+    [
+     -350.0,
+     700.25,
+     -340.0,
+     710.25
+    ]
+   ]
+  }
+ ]
+}
