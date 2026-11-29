@@ -1,0 +1,76 @@
+{
+ "kod": "PA54",
+ "gosterim": "PA-54",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA54.json",
+ "gorsel": "adaylar/PA54.png",
+ "referans_model": "PA-54",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 52.0,
+ "kapali_m2": 52.0,
+ "veranda_m2": 0,
+ "ozet": {
+  "grid": {
+   "x_pano": 7.0,
+   "y_pano": 4.5
+  },
+  "dis_olcu_cm": [
+   888.5,
+   584.75
+  ],
+  "brut_m2": 51.96,
+  "pano": 38,
+  "pencere": 5,
+  "kapi": 3,
+  "odalar": {
+   "SALON+MUTFAK": 24.26,
+   "WC": 3.38,
+   "Y.ODASI": 11.45,
+   "Y.ODASI 2": 9.14
+  }
+ },
+ "kaynak": {
+  "metin": "HD-220 montaj paftasından (DWG HD-220;1, plan 69) İş Emri (İE-43, disk arşivi Parti 2; ad yok; paftanın başlığı 52 m², brüt 51,96). Havuz: D-174 (Lokman 28 Kasım 2026 20:43:37 kartı \"Onaylıyorum, böyle kalsın\": banyo duvarının ucunda yarım pano; 20:55:21 kartı \"Onaylıyorum, Motor'daki gibi\": beşik). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD220.json",
+  "ayna": null,
+  "karar": "D-174",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-220",
+   "kart_sha256": "49593e3bdee38ba441cd8a38dc2607d19b2926b6b8a479acb68e5d1a4231a50d",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     888.5,
+     584.75
+    ],
+    "acikla_olcu_cm": [
+     888.5,
+     584.75
+    ],
+    "brut_m2": 51.96,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 2,
+     "120x180": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 2,
+    "veranda": 0,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-06: ['makas yeri: iki saçak duvarının pano ekleri farklı; ortak ekler alındı', 'makas yeri: saçak duvarının pano ekleri düzensiz (7 makas, listede 8; aralıklar 125.5, 125.5, 251, 125.5, 125.5, 125.5); eşit aralıklı 8 makas']"
+   ]
+  }
+ },
+ "not": ""
+}
