@@ -1611,11 +1611,18 @@ def plan_yeniden_satirlari(gelen: dict, k, metin: str, proje_koku: str | Path | 
     no, rev = ie.get("is_emri_no"), int(ie.get("revizyon") or 1)
     if not no:
         return []
-    hedef = (Path(proje_koku) if proje_koku else KANAL / "projects") / no / f"r{rev:02d}"
-    m = oku(hedef / "manifest.json", {}) or {}
-    pdf = hedef / str(m.get("pdf") or "")
-    if not m.get("pdf") or not pdf.is_file():
+    # Kalıcı akış her mesajı yeni bir hazırlık klasörüne (proje_koku) yazar; önceki planın dosyaları projects/'e taşınmıştır. Canlı
+    # deneme 29 Kasım 2026 (tur 3, "pdf açılmıyor"): yalnız hazırlıkta aranınca "bulamadım" gitti. Önce hazırlık, sonra projects/.
+    hedef, m = None, {}
+    for kok in dict.fromkeys(x for x in (Path(proje_koku) if proje_koku else None, KANAL / "projects") if x is not None):
+        h = kok / no / f"r{rev:02d}"
+        mm = oku(h / "manifest.json", {}) or {}
+        if mm.get("pdf") and (h / str(mm["pdf"])).is_file():
+            hedef, m = h, mm
+            break
+    if hedef is None:
         return []
+    pdf = hedef / str(m["pdf"])
     celik = (ie.get("yapi") or {}).get("sistem") == "celik"
     ad = f"Portman_{no}_r{rev:02d}.pdf" if celik else pdf.name
     gorsel = None
