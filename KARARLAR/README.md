@@ -180,6 +180,7 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-171](D-171.md) | Saçak sacının 3 cm tırnağı saçak altının iç ucundan aşağı kıvrılır, saçak omegasının dudağına iner; omeganın üstünde saçak sacı yok. Kayıt `sacak_saci_yerlesimi.tirnak` ve CK-02 lokman; kilit testi `test_rehber_sacak_tirnagi.py`; 62 m² ve 63 m² rehber izleri yeniden alındı (her birinde 8 saçak sacı) (BK-93) | 28.11 (Lokman çizimi 15:38:25; kart 16:05:32 "Doğru; uç alınla aynı hizada"; kart 20:39:17 "Onaylıyorum, bu kesitle çizsin") |
 | [D-173](D-173.md) | Disk arşivi Parti 2'nin 97 m² 2+1'i (HD-217) havuzda, PA-55: kat planı Motor'un aks düzeniyle, banyonun altında tam pano (D-167); çatı ana beşik + veranda beşiği, paftadaki tek beşik Motor bakımından sonra ikinci çatı | 28.11 (Lokman kart 21:12:57 "Tam pano, paftadaki gibi"; kart 21:17:35 "İkisi de girsin") |
 | [D-174](D-174.md) | Disk arşivi Parti 2'nin 52 m² 2+1'i (HD-220) havuzda, PA-54: kat planı Motor'un aks düzeniyle, banyo duvarının ucunda yarım pano (D-167); çatı beşik, 8 makas, saçak 30 | 28.11 (Lokman kart 20:43:37 "Onaylıyorum, böyle kalsın"; kart 20:55:21 "Onaylıyorum, Motor'daki gibi") |
+| [D-175](D-175.md) | Disk arşivi Parti 1'in 58 m² 2+1'i (HD-513; pafta 980 × 600, dışta 78'lik özel panolar) en yakın standart hâliyle havuzda, PA-56: 951,25 × 584,75 cm, banyonun ucunda yarım pano (D-167), beşik + veranda beşiği 9 + 2 makas; hakem kartla standart toleransla (`--standart-kart`) | 28.11–29.11 (Lokman kart 21:35:10 "En yakın standart panoya çek"; kart 21:39:54 "Onaylıyorum, eskizdeki gibi"; kart 29.11 08:32:35 "Onaylıyorum, Motor'daki gibi") |
 | [D-142](D-142.md) | Huma Çelik 45 m² bayi teklifi (TK-09 r04) mihenk taşı ve hedef örnek: plan 43,69 brüt / 40,63 net, 29 pano, çapraz cumba; liste 105 satır, taban 219.729,25 TL, kâr %25, bayi birim 274.661,56 TL (KDV yok); mühür M-20 | 20.11 (Lokman 14:47:53 "bu seviyede mühürle bizim mihenk taşımız olsun") |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
@@ -342,7 +343,8 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-171 | Saçak sacının tırnağı aşağı kıvrık, omeganın dudağında; 62 ve 63 m² rehber izleri yeniden alındı (BK-93; Lokman kart 28.11 20:39:17 "Onaylıyorum, bu kesitle çizsin") | yazıldı (28.11; `claude/project-thread-ndoulj`) |
 | D | D-173 | disk arşivi 97 m² 2+1 (HD-217) havuzda, PA-55 (İE-43 PR-9) | yazıldı (28.11; `claude/project-thread-j395y0`) |
 | D | D-174 | disk arşivi 52 m² 2+1 (HD-220) havuzda, PA-54 (İE-43 PR-9) | yazıldı (28.11; `claude/project-thread-j395y0`) |
-| D | **D-175** | — | **sıradaki boş** |
+| D | D-175 | disk arşivi 58 m² 2+1 (HD-513) en yakın standart hâliyle havuzda, PA-56 (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
+| D | **D-176** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
 | İE | İE-10, İE-11, İE-12 | prefabrik hattı (PR #12, PR #14, `ie-12-prefabrik-bayi-paftasi`) | `main`'e BK-12 ile (PR-1: motor ve bayi paftası; liste ve mühür kıyası sonraki PR'larda) |
