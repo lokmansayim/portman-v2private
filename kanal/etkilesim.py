@@ -23,6 +23,8 @@ KISA_CEVAP = {  # q:<alan>:<deger> → kural katmanının okuyacağı metin
     # BK-29 PR-2 (pano 201, 210): prefabrik oda sorusu ("seçenek <n>"; yalnız numara oda adındaki numarayla karışır) ve pencere sorusu
     "pencere_mahal": {str(i): f"seçenek {i}" for i in range(1, 11)},
     "pencere_secim": {"0": "hiçbiri", **{str(i): str(i) for i in range(1, 11)}},
+    # BK-88 (D-163, kart 28 Kasım 2026 06:00:14 "Yarım pano, duvarı sorsun"): etiketli plan komutunda "Hangi duvar?"
+    "etiket_duvar": {"sol": "sol", "sag": "sağ", "on": "ön", "arka": "arka"},
 }
 
 
