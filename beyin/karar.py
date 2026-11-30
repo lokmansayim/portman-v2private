@@ -7000,6 +7000,13 @@ def _kaplama_cumlesini_talebe_yaz(k: Konusma, t: Talep, metin: str | None) -> Ta
     `YAZILAN_KAPLAMA_NOTU` söylenir (yazılan kaplama modelin kendi kaplamasıysa söylenmez)."""
     ts = k.d["taslak"]
     kap = ts.get("form_kaplama") or ""            # "": formda kaplama standart kaldı (D-106): her çatı kaplaması sözü sayılır
+    if getattr(k, "celik_formu", None) is None and not ts.get("form") and (metin or "").strip() and not _acik_plan_var(k):
+        # D-188 (BK-94 tur 5; Lokman, kart 30 Kasım 2026 20:41:10 UTC "Çelikteki üç cümle"): formsuz talepte bayinin yazdığı çatı
+        # kaplaması cümlesi saklanır; prefabrik plan çizilince (`_is_emri_uret`) modelin kendi kaplamasından başkaysa söz talebe yazılır ve
+        # bayiye D-106'nın üç cümlesi söylenir. Çelik yolu bu kaydı okumaz (formsuz çelik bugünkü gibi).
+        pf = _yalin_kaplama_cumleleri(metin)
+        if pf:
+            ts["yazilan_kaplama_pf"] = [*(ts.get("yazilan_kaplama_pf") or []), *(c for c in pf if c not in (ts.get("yazilan_kaplama_pf") or []))]
     if getattr(k, "celik_formu", None) is not None or ts.get("form") != "celik" or not (metin or "").strip() or _acik_plan_var(k):
         return t
     adlar = (ts.get("form_kaplama_yazi"),) if kap else ()
@@ -7022,6 +7029,25 @@ def _kaplama_cumlesini_talebe_yaz(k: Konusma, t: Talep, metin: str | None) -> Ta
         degisen["varyantlar"] = [v for v in t.varyantlar if v.tur != "cati_degistir"]
         k.not_dus("kural", "çelik formu: kaplama cümlesinden okunan çatı değişikliği düştü (çatı seçimi ya da şekli yok)")
     return t.model_copy(update=degisen) if degisen else t
+
+
+def _yalin_kaplama_cumleleri(metin: str) -> list[str]:
+    """D-188: bayinin cümlelerinden herhangi bir çatı kaplamasını anan, soru ve olumsuz biçimde olmayanlar (D-106'nın formda kaplama
+    seçilmemiş yolundaki süzgeçle aynı; K18, K21)."""
+    cumleler = [c.strip(" ,") for c in re.split(r"[\n.!?;]+", metin or "") if c.strip(" ,") and _baska_kaplama_sozu(c, "")]
+    soru = {c.strip(" ,") for c in re.findall(r"([^\n.!?;]+)\?", metin or "")}
+    return [c for c in cumleler if c not in soru
+            and not any(CO._SORU_T.fullmatch(w) or CO._OLUMSUZ_T.fullmatch(w) for w in CO.norm(c).split())]
+
+
+def _kaplama_anahtari(yazi: str) -> str:
+    """D-188: İş Emri'nin "Çatı Kaplaması" yazısı → kural kitabının anahtarı (yazı yoksa prefabriğin standardı trapez sac, D-74)."""
+    ws = "".join(_kap_sozcukleri(yazi or ""))
+    for anahtar, kok in (("osb_kiremit", ("kiremit", "kiremid")), ("osb_shingle", ("shingle", "shingl")), ("sandvic_panel", ("sandvic", "sandwic")),
+                         ("tek_kat_panel", ("tekkat",))):
+        if any(x in ws for x in kok):
+            return anahtar
+    return "osb_trapez" if "trapez" in ws and "osb" in ws else "trapez_sac"
 
 
 def _kaplama_sozleri(ts: dict, kap: str, hepsi: bool = False) -> tuple[list[str], list[str]]:
@@ -7497,6 +7523,16 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
     # İE-20 PR-6: prefabrik talep formundaki standart dışı seçimler (pano yüksekliği, iç duvar, çatı kaplaması …) İş Emri'ne
     if ts.get("form") == "prefabrik":
         notlar += form_ozellik.uygula(ie, ts.get("bina_ozellikleri"), k.d.get("son_is_emri"))
+    kap_notu = ""
+    yk = ts.pop("yazilan_kaplama_pf", None)            # D-188: formsuz talepte yazılan çatı kaplaması (taslak burada tüketilir)
+    if yk and not ts.get("form"):
+        kendi = _kaplama_anahtari(next((str(v) for a, v in (ie.get("ozellikler") or {}).items() if a == _KAPLAMA_SATIRI), ""))
+        baska = [c for c in yk if _baska_kaplama_sozu(c, kendi)]
+        if baska:
+            if not _kaplama_sozleri(ts, kendi, hepsi=True)[1]:     # LLM sözü hiçbir alana yazmadı: bayinin cümlesi özel isteğe
+                ts["ozel_istekler"] = [*(ts.get("ozel_istekler") or []), *(c for c in baska if c not in (ts.get("ozel_istekler") or []))]
+            k.not_dus("kural", "prefabrik: bayinin yazdığı çatı kaplaması çizime işlenmedi, talebe yazıldı (D-188)")
+            kap_notu = YAZILAN_KAPLAMA_NOTU
     ie["ozel_istekler"] = list(ts.get("ozel_istekler") or [])
     ie.setdefault("eksikler", [])
     son = k.d.get("son_is_emri") or {}
@@ -7533,7 +7569,7 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
     degisiklik = f"Değişiklik: {', '.join(notlar)}" if notlar else ""
     ie["talep"]["metin"] = " · ".join(x for x in (bas or on_bilgi.strip().rstrip("."), degisiklik) if x)
     ie["talep"]["metin_koddan"] = True
-    mesaj = f"{on_not}{on_bilgi}" + "".join(f"{x}. " for x in (bas, degisiklik) if x) + "Ön onay planınız hazır; plan görseli ve PDF ektedir."
+    mesaj = f"{on_not}{on_bilgi}" + "".join(f"{x}. " for x in (bas, degisiklik) if x) + kap_notu + "Ön onay planınız hazır; plan görseli ve PDF ektedir."
     cati_metni = getattr(k, "cati_metni", "")
     yalniz_cati = bool(son and _cati_disi_ozu(ie) == _cati_disi_ozu(son))
     if not cati_metni and k.d.get("cati_onayi_dustu") and yalniz_cati and kaynak != (son.get("talep") or {}).get("kaynak"):
