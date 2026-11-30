@@ -1,0 +1,26 @@
+{
+ "aciklama": "D-183 madde 7: yeni testin eski evde bulduğu fark gerileme sayılmaz; 'bilinen açık' olarak buraya yazılır, ayrı işle kapanır. Bu listeye yalnız Lokman'ın tabloda görüp kabul ettiği fark girer; oturum kendi başına ekleyemez. Her satır: kural, ev, yer ve Lokman'ın sözü (saatiyle).",
+ "aciklar": [
+  {
+   "kural": "K3 köşe",
+   "ev": "62 m² beşik + cumba",
+   "yer": "ön ile cumba sağ köşesi",
+   "soz": "Lokman, karar kartı 30 Kasım 2026 07:16:56 UTC: \"Dördü de bilinen açık\" (D-186)",
+   "kapanis": "ayrı iş (köşede 45° kesim)"
+  },
+  {
+   "kural": "K3 köşe",
+   "ev": "80 m² 2+1",
+   "yer": "ana çatı ön (cumbanın sağı) ile cumba sağ yanı köşesi",
+   "soz": "Lokman, karar kartı 30 Kasım 2026 07:16:56 UTC: \"Dördü de bilinen açık\" (D-186)",
+   "kapanis": "ayrı iş (köşede 45° kesim)"
+  },
+  {
+   "kural": "K3 köşe",
+   "ev": "85 m² 2+1",
+   "yer": "ana çatı ön (cumbanın sağı) ile cumba sağ yanı köşesi",
+   "soz": "Lokman, karar kartı 30 Kasım 2026 07:16:56 UTC: \"Dördü de bilinen açık\" (D-186)",
+   "kapanis": "ayrı iş (köşede 45° kesim)"
+  }
+ ]
+}
