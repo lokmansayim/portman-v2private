@@ -85,7 +85,7 @@ def icinde(pt, poly) -> bool:
 
 
 REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İş Emri › `rehber`: yalnız montaj rehberi okur (BK-89, D-164)
-                      "adimsiz_oda": None, "makas": ("sirayla",), "adim": None}      # BK-97, D-181
+                      "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",)}      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -100,6 +100,8 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
     - `makas: "sirayla"`: üretim çizimlerinden gelen makaslar (kubbe makasları dahil) öteki rehberlerdeki gibi sırayla düşer.
     - `adim`: adım anahtarı (`veranda`, `kalkan`, `dere` …) → `{"kamera": {"t", "az", "el", "d"}, "aralik": sn}`; adımın bakış açısı ve
       parçaların arasındaki süre (`rehber_adimlari`).
+    - `mahal_sacagi: "standart"` (BK-99, D-187): köşe kırmasının (veranda çatısı) saçağı ana çatınınki gibi: saçak sacı ve standart dere, komşu saçakla
+      köşede birleşir; kart modelinin kutu deresi ve inişi çizilmez.
 
     Bilinmeyen anahtar ya da değer, eksik ya da fazla oda, kubbesiz evde `kubbe` rehberi kurdurmaz (`Desteklenmiyor`; K21)."""
     r = ie.get("rehber")
@@ -125,8 +127,9 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    if "makas" in r and r["makas"] not in REHBER_ANAHTARLARI["makas"]:
-        raise Desteklenmiyor(f"`rehber.makas` {r['makas']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['makas'])}")
+    for k in ("makas", "mahal_sacagi"):
+        if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
+            raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
 
 
@@ -477,6 +480,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                             for mc in _T.get("mahal_catilari", [])}, _gir.BAS, Desteklenmiyor)
     EK, EK_ATLA = EKM.mahal(kart / f"{kart_kodu}_model.ifc", MAHAL_AD, ls, makassiz=bool(UM), dz=EKM.MAHAL_DZ if UM else 0.0, yuzsuz=bool(UM),
                             dx=MKAY)
+    MAHAL_SACAK = RH.get("mahal_sacagi") == "standart"       # köşe kırmasının saçağı ana çatınınki gibi (BK-99, D-187; `girinti._mahal_sacaklari`)
+    if MAHAL_SACAK:
+        if not (MAHAL_AD and UM and GIR and not CAP):
+            raise Desteklenmiyor("`rehber.mahal_sacagi` yalnız çatısı üretim makaslarıyla kurulan köşe kırmalı evde yazılır")
+        EK = [e for e in EK if e["adim"] != "dere"]          # kart modelinin kutu deresi ve inişi çizilmez; standart dere şablondan
     _kss = sorted({s_["olcu"] for s_ in satirlar("Kubbe saçak sacı")})          # kubbenin saçak payı listedeki satırın ölçüsünden (`ek.kubbe_sacak_payi`)
     if KARKASLI_KUBBE and len(_kss) != 1:
         raise Desteklenmiyor(f"karkaslı kubbenin saçak payı yükleme listesindeki kubbe saçak sacı satırından okunur; listede {len(_kss)} ölçü var"
@@ -902,7 +910,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             raise Desteklenmiyor("girintili gövdede gövdeden taşan veranda; rehber ikisini birlikte kurmuyor")
         GC = girinti.cati(HZ, kurallari_oku()["ortak"], IFC, ifc_parcalar(kart / f"{kart_kodu}_model.ifc", r"^ASIK_\d+$"), H, SC, TAN, COS,
                           SAYIM["yerlesim"]["baslangic"], ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, frozenset(EK_ATLA), mahal_yuz=bool(UM),
-                          mahal_kay=MKAY)
+                          mahal_kay=MKAY, mahal_sacak=MAHAL_SACAK)
         RF, makas, omega_duvar, tepe = GC["RF"], GC["makas"], GC["omega_duvar"], GC["tepe"]
         n_ma04 = sum(k["adet"] for k in SAYIM["kartlar"] if k["kod"] == "MA-04")      # cumba makasının kartı (MA-04) kart modelinden
         if n_ma04 != sum(m["aile"] == "cumba" for m in makas):
@@ -1871,10 +1879,13 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         ak["rows"] = [x for x in (LR("Aşık"), R("AS-01", "Aşık (kart modeli)", f"{sum(1 for n in IFC if n.startswith('ASIK'))} parça", "model"),
                                   I("Kesit", "87 × 30 mm, sac 1 mm"), R(None, "C kapama", f"{2 * len(kalkan)} kalkan kenarı", "model")) if x]
         sa = AD_["Saçak sacı"]
-        sa["p"] = sa["p"].replace("Saçaklar: ana çatının sol ve sağı", "Saçaklar: " + ", ".join(GC["hatlar"]))
+        sa["p"] = sa["p"].replace("Saçaklar: ana çatının sol ve sağı", "Saçaklar: " + ", ".join(GC["hatlar"] + GC.get("mahal_hatlari", [])))
         de = AD_["Dere ve inişler"]
         de["p"] = de["p"].replace("ana çatıda köşelerde ve ortada (motorun kart modeli), verandalarda kolonun hizasında",
                                   "her saçak hattının uçlarında (motorun kart modeli); boru saçağın altındaki duvarın ucunda")
+        if GC.get("mahal_hatlari"):               # BK-99, D-187: verandanın deresi standart dere, komşu dereyle köşede birleşir
+            de["p"] += (f" {', '.join(GC['mahal_hatlari']).capitalize()} deresi ana çatının deresiyle köşede birleşir; dere kesintisiz döner. "
+                        "Köşedeki iniş köşe kolonundan iner.")
         kp_ = AD_[f"{kap_ad} ve mahya"]
         kp_["p"] = kp_["p"].replace("Levhalar motorun modelinde yok; liste kuralının boyuyla dizildi.",
                                     "Levhalar kitabın çok düzlemli dizilimiyle (liste ve kart modeli aynı) her yüzde saçağın ucundan dizildi.")

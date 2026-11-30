@@ -374,6 +374,7 @@
   ],
   "kubbe": "karkasli_pano",
   "makas": "sirayla",
+  "mahal_sacagi": "standart",
   "adim": {
    "veranda": {
     "kamera": {"t": [0.2, 0.6, -0.2], "az": 2.15, "el": 0.62, "d": 14.5},
