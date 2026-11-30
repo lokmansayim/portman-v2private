@@ -1172,6 +1172,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                         bir.append(list(y_))
                 if bir:
                     k_["yarik"] = bir
+            if MAHAL_SACAK:                       # BK-99, D-187: veranda makasının saçak hizasını geçen ucu kesik çizilir (yarıklardan sonra:
+                EKM.sacak_hizasinda_kes(_ek_m, GC["mahal_sacak_duzlemleri"])     # yarık makasın bütün çubuklarından ölçülür)
     else:
         E0, E1 = -SC - 0.2, DY + SC + 0.2              # ana çatının kalkan kenarları (alın sacı yüzü)
         sacak = [{"ad": "sol saçak", "o": "v", "face": 0, "out": -1, "a0": E0, "a1": E1, "f0": E0, "f1": E1, "t0": -1.1, "t1": _r(DY + 1.1), "R": "AN"},
@@ -2034,6 +2036,12 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     if any(m_["kesilen_cubuk"] for m_ in _km):                                 # Lokman, 28 Kasım 2026 20:58:49 UTC: makas düz uçlu çıkar, montajcı sahada açılı keser
         _mk = next(x for x in adim if x.get("ad", "").endswith("makasları"))
         _mk["p"] = "DİKKAT: Kubbe makasının saçak hizasını geçen ucunu spiralle açılı kesin. " + _mk["p"]   # uyarı adımın başında (D-70 madde 13; salonun adımındaki saha kesimi gibi)
+    if [e.pop("sacak_kesimi") for e in EK if "sacak_kesimi" in e]:              # BK-99, D-187 (Lokman, 30 Kasım 2026 20:30:49 UTC): veranda makası da
+        _mk = next(x for x in adim if x.get("ad", "").endswith("makasları"))    # "kubbe makaslarındaki gibi" sahada kesilir; uyarı adımın başında
+        _kd = "DİKKAT: Kubbe makasının saçak hizasını geçen ucunu spiralle açılı kesin. "
+        _mk["p"] = (_kd + "Veranda makasının saçak hizasını geçen ucunu da açıyla düzeltin; sığmazsa kesin. " + _mk["p"][len(_kd):]
+                    if _mk["p"].startswith(_kd) else
+                    "DİKKAT: Veranda makasının saçak hizasını geçen ucunu açıyla düzeltin; sığmazsa spiralle kesin. " + _mk["p"])
     if _ka:
         _AD = {x["ad"]: x for x in adim if "ad" in x}
         _yuz = len({a["yuz"] for a in _ka})

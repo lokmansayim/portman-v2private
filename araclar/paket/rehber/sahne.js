@@ -524,12 +524,13 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
   const kalkanda = q => KAL.some(({ w, s0, s1 }) => { const v = w.worldToLocal(q.clone()); return Math.abs(v.z * 100 - 30.2) < 0.5 && v.x * 100 > s0 && v.x * 100 < s1; });
   SACAK.forEach(e => {
     const S = serit(e.o, e.face, e.out), n = Math.ceil((e.a1 - e.a0) / 250 - 1e-6);
-    const ht = TB + HEEL - 0.2 * e.R.tan + (AH - SAC / 2) / e.R.cos, dk = SAC / e.R.cos, CK = 2.2;
-    // `pay` (BK-99, D-187): çatısı üretim makaslarıyla saçağa kaymış köşe kırmasında sac o kadar dışarıda durur. Sac ana çatının sacıyla
-    // aynıdır (Lokman, 29.11.2026 09:53 UTC: "birebir ana çatı sacak sacı ile aynı 30 cm"): saçak altı uzamaz; tırnak dudağın içine girmez, `pay` kadar dışarıda kalır (Lokman'a tabloyla soruldu; D-187).
+    // `kay` (BK-99, D-187): çatısı üretim makaslarıyla saçağa kaymış köşe kırmasında da sac ana çatıdaki yerindedir (Lokman, 29.11.2026
+    // 09:53 UTC: "birebir ana çatı sacak sacı ile aynı 30 cm"; 30.11.2026 20:20 UTC, tırnağın dudağın içinde olduğu kesite: "bu doğru").
+    // Yüzün düzlemi `kay` kadar kayıktır; kıvrım yine son aşığın üstüne oturur, kotu o düzlemden alınır.
+    const KAY = e.kay || 0, ht = TB + HEEL + (KAY - 0.2) * e.R.tan + (AH - SAC / 2) / e.R.cos, dk = SAC / e.R.cos, CK = 2.2;
     // `gonye`: hattın komşu saçakla köşede buluşan ucu; sacın bütün kesiti (tırnak, saçak altı, alın, kıvrım) orada 45° kesilir (Lokman,
     // 30.11.2026 07:03 UTC: "sağdaki saçak sacı ile veranda sacak sacı 45 derece zaviyeli kesilecek ve 90 derece olarak birleşecek").
-    const PAY = e.pay || 0, AL = 30.2 + PAY, zMax = Math.max(S.zOf(e.a0), S.zOf(e.a1)) / 100;
+    const AL = 30.2, zMax = Math.max(S.zOf(e.a0), S.zOf(e.a1)) / 100;
     const GZ = (e.gonye || []).map(u => S.zOf(e[u]) / 100).map(zc => [zc, Math.abs(zc - zMax) < 1e-6 ? 1 : -1]);
     const ucK = [e.f0, e.f1].map(a => { const g = S.yeni(); g.updateMatrixWorld(); return kalkanda(new THREE.Vector3(0.2, 0, S.zOf(a) / 100).applyMatrix4(g.matrixWorld)); });
     for (let k = 0; k < n; k++) {
@@ -538,8 +539,8 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
       const t0 = Math.max(a0, e.t0), t1 = Math.min(a1, e.t1);         // saçak altı baş makasın betopanına dayanır, orada kesilir (Lokman, 26.10.2026)
       if (t1 > t0) {   // saçak altı + tırnak: Lokman çizimi (28.11.2026 18:38 İstanbul) ve kartı (16:05 UTC, "Doğru; uç alınla aynı hizada", eskiz r07)
         const [u0, u1] = [S.zOf(t0), S.zOf(t1)].sort((p, q) => p - q);
-        const sa = lb(SACAK_TIRNAK_X + PAY, AL, hs - SAC, hs, u0, u1, m);                             // saçak altı: tırnağın üst ucundan alına
-        const tr = lb(SACAK_TIRNAK_X + PAY, SACAK_TIRNAK_X + PAY + SAC, hs - SACAK_TIRNAK, hs - SAC, u0, u1, m);   // tırnak 3 cm aşağı kıvrık, omeganın dudağının içinde
+        const sa = lb(SACAK_TIRNAK_X, AL, hs - SAC, hs, u0, u1, m);                             // saçak altı: tırnağın üst ucundan alına
+        const tr = lb(SACAK_TIRNAK_X, SACAK_TIRNAK_X + SAC, hs - SACAK_TIRNAK, hs - SAC, u0, u1, m);   // tırnak 3 cm aşağı kıvrık, omeganın dudağının içinde
         g.add(sa); g.add(tr);
         GZ.forEach(([zc, yon]) => { gonyele(sa, zc, yon, AL / 100); gonyele(tr, zc, yon, AL / 100); });   // köşede sacın bütün kesiti 45° kesilir
       }
@@ -557,7 +558,7 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
           GZ.forEach(([zc, yon]) => { gonyele(al, zc, yon, AL / 100); gonyele(fl, zc, yon, AL / 100); });
         }
       }
-      add(AD.sacak, g, to++ * 0.5, { kod: KB('sacak'), ad: 'Saçak sacı', satir: [['Bu parça', `${e.ad} · L ${fmtc(a1 - a0)} cm`], ['Profil', 'tırnak 3 → saçak altı 30 → alın 13 → makasa doğru kıvrım 10; açınım ≈ 56 cm'], ['Tırnak', 'aşağı kıvrık, saçak omegasının dış kanadındaki dudağın içine iner; omeganın üstüne yatmaz; saçak altı tırnaktan alına ölçülür (Lokman çizimi, 28.11.2026)'], ['Kıvrım', 'son aşığın üstünde, trapez sacın altında kalır; alt yüzü aşığın üst kanadı hizasında; kalkan köşesinde C kapamanın üstüne biner (Lokman, 11.11.2026)'], ['Sıra', 'aşıklardan sonra, dereden önce (Lokman, 26.10.2026)'], ['Uçta', 'saçak altı baş makasın (betopanının) hizasında kesilir; alın ve kıvrım köşeye, alın sacına kadar devam eder (Lokman, 26.10.2026)'], ...(e.not ? [['Bu çatıda', e.not]] : []), ...(PAY ? [['Bu çatıda', `sac ana çatının sacıyla aynı; bu çatının makasları ${fmtc(PAY)} cm dışarıda durur, sac da o kadar dışarıda durur; tırnak dudağın içine girmez, ${fmtc(PAY)} cm dışarıda kalır`]] : []), ['Liste', M.sacak_liste], ...kartSat(KB('sacak'))] });
+      add(AD.sacak, g, to++ * 0.5, { kod: KB('sacak'), ad: 'Saçak sacı', satir: [['Bu parça', `${e.ad} · L ${fmtc(a1 - a0)} cm`], ['Profil', 'tırnak 3 → saçak altı 30 → alın 13 → makasa doğru kıvrım 10; açınım ≈ 56 cm'], ['Tırnak', 'aşağı kıvrık, saçak omegasının dış kanadındaki dudağın içine iner; omeganın üstüne yatmaz; saçak altı tırnaktan alına ölçülür (Lokman çizimi, 28.11.2026)'], ['Kıvrım', 'son aşığın üstünde, trapez sacın altında kalır; alt yüzü aşığın üst kanadı hizasında; kalkan köşesinde C kapamanın üstüne biner (Lokman, 11.11.2026)'], ['Sıra', 'aşıklardan sonra, dereden önce (Lokman, 26.10.2026)'], ['Uçta', 'saçak altı baş makasın (betopanının) hizasında kesilir; alın ve kıvrım köşeye, alın sacına kadar devam eder (Lokman, 26.10.2026)'], ...(e.not ? [['Bu çatıda', e.not]] : []), ['Liste', M.sacak_liste], ...kartSat(KB('sacak'))] });
     }
   });
 }
@@ -889,7 +890,7 @@ let acO = parts.filter(p => p.step === AD.alcipan).reduce((a, p) => Math.max(a, 
       cuts.forEach(([u0, u1, p]) => {
         const t0 = bas[k] === 'max' ? iv[1] - u1 : iv[0] + u0, len = u1 - u0;
         const g = Y.grup(), o = mesh(ucKes(omegaGeo(len, false), t0, len, Math.abs(t0 - iv[0]) < 1e-6, Math.abs(t0 + len - iv[1]) < 1e-6), mat('asik', AD.asik)); o.position.set(sr / 100, 0, t0 / 100); g.add(o);
-        add(AD.asik, g, ao++ * 0.18, { kod: KB('asik'), ad: 'Aşık (omega)', satir: [['Bu parça', `${Y.ad}, ${r + 1}. sıra · paftada L ${fmtc(p)} cm`], ['Kesit', '87 × 30 mm, üst 35, sac 1 mm'], ['Sıra yeri', `saçaktan eğim boyunca ${fmtc(sr)} cm`], ['Liste', M.asik_liste], ...kartSat(KB('asik'))] });
+        add(AD.asik, g, ao++ * 0.18, { kod: KB('asik'), ad: 'Aşık (omega)', satir: [['Bu parça', `${Y.ad}, ${r + 1}. sıra · paftada L ${fmtc(p)} cm`], ['Kesit', '87 × 30 mm, üst 35, sac 1 mm'], ['Sıra yeri', `saçaktan eğim boyunca ${fmtc(sr - (Y.hiza || 0))} cm`], ['Liste', M.asik_liste], ...kartSat(KB('asik'))] });
       });
     });
   });
