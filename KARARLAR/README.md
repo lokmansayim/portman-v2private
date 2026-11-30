@@ -363,7 +363,8 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-182 | köşe verandasının cumbası 3D'de, makaslar 62 m² rehberindeki gibi (BK-98; Lokman kart 29.11 10:55:51 "Eskiz r02 gibi") | yazıldı (29.11; `claude/project-thread-7apghr`) |
 | D | D-183 | hakem önce gelir (Lokman 29.11 11:28:03 onayı) | yazıldı (29.11; `claude/project-thread-muyba2`) |
 | D | D-184 | disk arşivi köşe verandalı 52 m² (PA-57) ve 55 m² (PA-58) havuzda (İE-43 PR-9) | yazıldı (29.11; `claude/project-thread-j395y0`) |
-| D | **D-185** | — | **sıradaki boş** |
+| D | D-185 | WhatsApp bayi deneyimi tur 4, müşteri adı plan mesajında ve PDF başlığında (BK-94; Lokman kart 29.11 11:58:36 "Müşteri adı plan mesajında", kart 13:09:48 "Parantez içinde, sonda") | yazıldı (29.11; `claude/project-thread-b0ab0v`) |
+| D | **D-186** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
 | İE | İE-10, İE-11, İE-12 | prefabrik hattı (PR #12, PR #14, `ie-12-prefabrik-bayi-paftasi`) | `main`'e BK-12 ile (PR-1: motor ve bayi paftası; liste ve mühür kıyası sonraki PR'larda) |
