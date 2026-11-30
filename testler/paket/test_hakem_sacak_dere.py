@@ -1,0 +1,50 @@
+"""Hakem: rehberli evlerin hepsinde saçak sacı, dere ve köşe birleşimi (İş 1, D-183 madde 4 ve 7).
+
+Ölçen kod `testler/paket/hakem_sacak_dere.py` (sözler ve eşikler orada). Ev listesi `testler/paket/hakem/rehberli_evler.json`.
+Kod düzeltmesi yok: bulunan fark ya Lokman'ın kabul ettiği bilinen açıktır (`hakem/bilinen_aciklar.json`) ya da test kırmızıdır.
+K5 (iniş sayısı) bilgi satırıdır; hakem değildir (Lokman 30 Kasım 07:03:41: "mühendis inişlerde hata yapmış olabilir").
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hakem_sacak_dere as H  # noqa: E402
+
+BILINEN = json.loads((KOK / "testler/paket/hakem/bilinen_aciklar.json").read_text(encoding="utf-8"))["aciklar"]
+
+
+def _anahtar(r: dict) -> tuple:
+    return (r["kural"], r["ev"], r["yer"])
+
+
+@pytest.mark.parametrize("ev", H.evler(), ids=lambda e: e.get("kod") or e["ad"])
+def test_hakem_sacak_dere(ev):
+    d, S = H.veri(ev)
+    farklar = [r for r in H.bulgular(ev, d, S) if not r.get("bilgi")]
+    bilinen = {_anahtar(b) for b in BILINEN}
+    yeni = [r for r in farklar if _anahtar(r) not in bilinen]
+    assert not yeni, "\n".join(f"{r['kural']} | {r['ev']} | {r['yer']} | beklenen: {r['beklenen']} | çıkan: {r['cikan']}" for r in yeni)
+
+
+def test_liste_rehber_sitesini_kapsar():
+    """Sitede yayında olan her rehber listede (girdi ve tavan aynı)."""
+    site = json.loads((KOK / "araclar/paket/site/rehberler.json").read_text(encoding="utf-8"))["rehberler"]
+    liste = H.evler()
+    girdiler = {(e.get("is_emri") or e.get("veri")) for e in liste}
+    for r in site:
+        if r.get("rehber"):
+            continue   # oyun: başka rehberin sayfası
+        assert (r.get("is_emri") or r.get("veri")) in girdiler, r["klasor"]
+
+
+def test_saçak_omegası_dudagi():
+    """Saçak sacının 3 cm kulağı omeganın 3 cm, 30° yukarı kıvrık dudağına girer (Lokman 30 Kasım 07:03:41, madde 3). Eşik boyda 0,5 cm."""
+    d = H.dudak()
+    assert abs(d["boy"] - 3) <= 0.5, d
