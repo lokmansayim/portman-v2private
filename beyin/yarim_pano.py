@@ -195,6 +195,8 @@ def kaydir(ie0: dict, cephe: str, d: float) -> tuple[dict, dict]:
     for c in cati.get("cumbalar") or []:
         if c.get("cephe") == cephe:
             raise KomutDurdu("cumba", "kayan duvarda cumba var")
+        if "bas_cm" not in c and c.get("veranda"):                         # köşe verandasının cumbası (D-109): yeri verandadan, veranda yukarıda kaydı
+            continue
         if c.get("cephe") in boyuna:
             b0, b1 = kg(c["bas_cm"]), kg(c["bit_cm"])
             if abs((b1 - b0) - (float(c["bit_cm"]) - float(c["bas_cm"]))) > TOL:
@@ -448,6 +450,8 @@ def uygula(ie0: dict, cephe: str, adim: int) -> dict:
         raise KomutDurdu("muhur", f"{ev} planı Lokman'ın onayıyla mühürlü ({MUHURLU_EVLER[ev]})")
     if ie0["yapi"].get("sistem") != "prefabrik":
         raise KomutDurdu("sistem", "komut yalnız prefabrik evde")
+    if yan(cephe, ie0)[0] == "x" and ((ie0["yapi"].get("dizilim") or {}).get("izgara_x")) == "sagdan":
+        raise KomutDurdu("konum", "x ızgarası sağdan sayılan evde (BK-96) sağ ya da sol duvar komutu yok")   # kural sorulmadı (K21)
     silinen = ozel_artik(ie0, cephe)
     d = round(adim * YARIM - silinen, 4)              # kayan duvarın ucundaki özel parça silinir, sonra adım (Lokman, kart 14:57:40)
     eksen, _kenar_m, kenar_g = yan(cephe, ie0)

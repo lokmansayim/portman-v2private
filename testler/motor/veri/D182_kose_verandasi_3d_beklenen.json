@@ -1,0 +1,134 @@
+{
+ "karar": "D-182",
+ "is_emri": "BK-98",
+ "onay": "Lokman, kart 29 Kasım 2026 10:45:51 UTC \"Eskizdeki gibi\" (çatı ön onay çizimindeki gibi); 10:46:32 \"köşe verandası Montaj Rehberindeki 62 m² ile aynı\", 10:50:12 \"... ana makaslara cumba makasları dayanıyordu ... ana makasları bu çatı şekli için kesmiyoruz\"; eskiz r02 (PF Kose_Verandasi_3D/2026-11-29_kose_verandasi_3d_eskiz_r02.png) kartı 29 Kasım 2026 10:55:51 UTC \"Eskiz r02 gibi\" (soru: \"Cumba makasları bu r02 eskizindeki yerlerde olsun mu?\")",
+ "evler": {
+  "BK40_52m2": {
+   "makaslar": [
+    {
+     "parca": "ana çatı",
+     "rol": "bas",
+     "konum_cm": 5.0
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 130.5
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 256.0
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 381.5
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 507.0
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 632.5
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 758.0
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 883.5
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "bas",
+     "konum_cm": 1009.0
+    },
+    {
+     "parca": "cumba",
+     "rol": "bas",
+     "konum_cm": -112.0
+    },
+    {
+     "parca": "cumba",
+     "rol": "orta",
+     "konum_cm": -34.0
+    },
+    {
+     "parca": "cumba",
+     "rol": "orta",
+     "konum_cm": 91.0
+    },
+    {
+     "parca": "cumba",
+     "rol": "orta",
+     "konum_cm": 191.0
+    }
+   ],
+   "uyari": null
+  },
+  "BK40_55m2": {
+   "makaslar": [
+    {
+     "parca": "ana çatı",
+     "rol": "bas",
+     "konum_cm": 5.0
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 130.5
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 256.0
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 381.5
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 507.0
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "orta",
+     "konum_cm": 632.5
+    },
+    {
+     "parca": "ana çatı",
+     "rol": "bas",
+     "konum_cm": 758.0
+    },
+    {
+     "parca": "cumba",
+     "rol": "bas",
+     "konum_cm": -120.0
+    },
+    {
+     "parca": "cumba",
+     "rol": "orta",
+     "konum_cm": -34.0
+    },
+    {
+     "parca": "cumba",
+     "rol": "orta",
+     "konum_cm": 91.0
+    }
+   ],
+   "uyari": [
+    "makas yeri (ana çatı): saçak duvarının pano ekleri düzensiz (8 makas, listede 7; aralıklar 125.5, 125.5, 62.75, 125.5, 62.75, 125.5, 125.5); eşit aralıklı 7 makas"
+   ]
+  }
+ }
+}

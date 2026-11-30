@@ -23,7 +23,12 @@ def _ie(kod: str) -> dict:
 
 @pytest.mark.parametrize("kod", sorted(KARTLAR))
 def test_hakemden_gecer(kod):
-    assert HH.denetle(_ie(kod), HH.kartlar()[kod])[0] == []
+    denetle = HH.denetle_standart_kart if kod in STANDART_KART else HH.denetle
+    assert denetle(_ie(kod), HH.kartlar()[kod])[0] == []
+
+
+# Aks dışı pafta (İE-43 PR-9, D-175): İş Emri evin en yakın standart hâli; hakem kartla standart toleransla kıyaslar.
+STANDART_KART = {"HD-513"}
 
 
 @pytest.mark.parametrize("kod", sorted(KARTLAR))
@@ -49,7 +54,7 @@ def test_ad_yok(kod):
 
 # Çerçeveli şablonda dış kapının "Çelik" yazısı olmayan pafta (İE-43 PR-8): okuyucu dış ve iç kapıyı ayırmaz, toplam yazar; kartın
 # `varsayim`'ında yazılı.
-YAZISIZ_CERCEVELI = {"HD-380"}
+YAZISIZ_CERCEVELI = {"HD-380", "HD-055"}                                        # HD-055: köşe verandalı 55 m² (D-184)
 
 
 def test_kapi_ayrimi_yalniz_yazisi_olan_sablonda():

@@ -1,0 +1,56 @@
+{
+ "taban": "PA51",
+ "cati_adi": "Beşik; verandada beşik çatı",
+ "cati_gorsel": "adaylar/PA51_cati.png",
+ "karar": "D-179",
+ "varyantlar": [
+  {
+   "kod": "PA51K",
+   "gosterim": "PA-51-K",
+   "durum": "gecerli",
+   "taban": "PA51",
+   "sablon": "adaylar/PA51K.json",
+   "gorsel": "adaylar/PA51K.png",
+   "cati_adi": "Dörtomuz; verandayı da örter",
+   "referans_model": "PA-51-K",
+   "yapi_turu": "prefabrik",
+   "kat": 1,
+   "oda_programi": "2+1",
+   "katalog_m2": 67.0,
+   "kapali_m2": 49.7,
+   "veranda_m2": 17.04,
+   "ozet": {
+    "grid": {
+     "x_pano": 5.5,
+     "y_pano": 5.5
+    },
+    "dis_olcu_cm": [
+     710.25,
+     700.25
+    ],
+    "brut_m2": 66.78,
+    "pano": 40,
+    "pencere": 5,
+    "kapi": 4,
+    "odalar": {
+     "Y.ODASI": 8.28,
+     "SALON + MUTFAK": 26.95,
+     "WC": 3.32,
+     "Y.ODASI 2": 7.58,
+     "VERANDA": 17.04
+    }
+   },
+   "uyarilar": [],
+   "kaynak": {
+    "metin": "Paftanın makas planı (HD-259;8): dörtomuz, verandayı da örter. Lokman kartı 28 Kasım 2026 10:40:38 \"İkisi de girsin\" (D-165); Motor bakımı D-166. Karar D-179.",
+    "karar": "D-179",
+    "ev": "PA-51",
+    "havuz_denetimi": {
+     "sonuc": "geçti",
+     "karar": "D-112",
+     "uyarilar": []
+    }
+   }
+  }
+ ]
+}

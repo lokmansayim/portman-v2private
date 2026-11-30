@@ -84,7 +84,9 @@ def icinde(pt, poly) -> bool:
     return c
 
 
-REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",)}      # İş Emri › `rehber`: yalnız montaj rehberi okur (BK-89, D-164)
+REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İş Emri › `rehber`: yalnız montaj rehberi okur (BK-89, D-164)
+                      "adimsiz_oda": None, "makas": ("sirayla",), "adim": None}      # BK-97, D-181
+ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
 def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
@@ -93,6 +95,11 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
 
     - `oda_sirasi`: oda adımlarının sırası, evin kapalı odalarının ana adlarıyla, her biri bir kez (yazılmazsa `oda_sirasi()`).
     - `kubbe: "karkasli_pano"`: kubbenin parçaları karkaslı pano, odanın diziliminde art arda (`ek._kubbe_karkasli`).
+    - `adimsiz_oda` (BK-97, D-181): kendi adımı olmayan odalar (duvarları önceki odalarla kurulan hol). `oda_sirasi` ile birlikte evin
+      odalarını birer kez yazar; bu odaya düşen pano, H ya da direk varsa rehber kurulmaz.
+    - `makas: "sirayla"`: üretim çizimlerinden gelen makaslar (kubbe makasları dahil) öteki rehberlerdeki gibi sırayla düşer.
+    - `adim`: adım anahtarı (`veranda`, `kalkan`, `dere` …) → `{"kamera": {"t", "az", "el", "d"}, "aralik": sn}`; adımın bakış açısı ve
+      parçaların arasındaki süre (`rehber_adimlari`).
 
     Bilinmeyen anahtar ya da değer, eksik ya da fazla oda, kubbesiz evde `kubbe` rehberi kurdurmaz (`Desteklenmiyor`; K21)."""
     r = ie.get("rehber")
@@ -103,16 +110,51 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
     yabanci = sorted(set(r) - set(REHBER_ANAHTARLARI))
     if yabanci:
         raise Desteklenmiyor(f"İş Emri'nde `rehber` altında bilinmeyen anahtar: {', '.join(yabanci)}")
+    az = r.get("adimsiz_oda", [])
+    if not isinstance(az, list) or not all(isinstance(a, str) for a in az) or ("adimsiz_oda" in r and not az):
+        raise Desteklenmiyor(f"`rehber.adimsiz_oda` oda adlarının listesi olmalı; yazılan: {az}")
+    if az and "oda_sirasi" not in r:
+        raise Desteklenmiyor("`rehber.adimsiz_oda` yalnız `rehber.oda_sirasi` ile birlikte yazılır")
     if "oda_sirasi" in r:
         o = r["oda_sirasi"]
-        if not isinstance(o, list) or not all(isinstance(a, str) for a in o) or sorted(o) != sorted(sira):
-            raise Desteklenmiyor(f"`rehber.oda_sirasi` evin odalarını birer kez yazmalı ({', '.join(sira)}); yazılan: {o}")
+        if not isinstance(o, list) or not o or not all(isinstance(a, str) for a in o) or sorted(o + az) != sorted(sira):
+            raise Desteklenmiyor(f"`rehber.oda_sirasi`{' ve `rehber.adimsiz_oda`' if az else ''} evin odalarını birer kez yazmalı "
+                                 f"({', '.join(sira)}); yazılan: {o}{' + ' + str(az) if az else ''}")
     if "kubbe" in r:
         if r["kubbe"] not in REHBER_ANAHTARLARI["kubbe"]:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
+    if "makas" in r and r["makas"] not in REHBER_ANAHTARLARI["makas"]:
+        raise Desteklenmiyor(f"`rehber.makas` {r['makas']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['makas'])}")
     return r
+
+
+def rehber_adimlari(r: dict, S: dict) -> dict:
+    """`rehber.adim` (BK-97, D-181): adım anahtarı → adımın bakış açısı (`kamera`: `t` hedef [x, yükseklik, z] m, `az`, `el` radyan, `d`
+    uzaklık) ve parçaların arasındaki süre (`aralik`, sn: her parça öncekinden bu kadar sonra düşer). Dönen: adım numarası → seçimler.
+    Bilinmeyen adım, alan ya da sayı olmayan değer rehberi kurdurmaz."""
+    a = r.get("adim")
+    if a is None:
+        return {}
+    if not isinstance(a, dict) or not a:
+        raise Desteklenmiyor("`rehber.adim` boş ya da sözlük değil")
+    sayi = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)                 # noqa: E731
+    out = {}
+    for k, v in a.items():
+        if k not in S:
+            raise Desteklenmiyor(f"`rehber.adim` altında bilinmeyen adım: {k}; bu evin adımları: {', '.join(S)}")
+        if not isinstance(v, dict) or not v or set(v) - {"kamera", "aralik"}:
+            raise Desteklenmiyor(f"`rehber.adim.{k}` yalnız `kamera` ve `aralik` yazar; yazılan: {v}")
+        if "kamera" in v:
+            c = v["kamera"]
+            if (not isinstance(c, dict) or set(c) != {"t", "az", "el", "d"} or not isinstance(c["t"], list) or len(c["t"]) != 3
+                    or not all(sayi(x) for x in c["t"]) or not all(sayi(c[x]) for x in ("az", "el", "d")) or c["d"] <= 0):
+                raise Desteklenmiyor(f"`rehber.adim.{k}.kamera` `t` [x, yükseklik, z], `az`, `el`, `d` yazar; yazılan: {c}")
+        if "aralik" in v and not (sayi(v["aralik"]) and ADIM_ARALIGI[0] <= v["aralik"] <= ADIM_ARALIGI[1]):
+            raise Desteklenmiyor(f"`rehber.adim.{k}.aralik` {ADIM_ARALIGI[0]}–{ADIM_ARALIGI[1]} sn olmalı; yazılan: {v['aralik']}")
+        out[S[k]] = v
+    return out
 
 
 def kubbe_dizilimi(lst: list[tuple], KE: dict[str, list[dict]], kose: tuple[float, float]) -> list[tuple]:
@@ -122,17 +164,17 @@ def kubbe_dizilimi(lst: list[tuple], KE: dict[str, list[dict]], kose: tuple[floa
     sonra sırayla sağdaki kubbe panosunu karşıdaki panoyu soldaki panoyu en son üstteki 50 cm lik parça geliyor …". Kubbe, dizilimin
     geldiği yandaki açılı panodan başlar (odanın başlangıç köşesine yakın olan); o panonun sırası geldiği yerde bütün kubbe gelir:
     düz duvarın ucundaki direk, açılı pano, köşe direği, karşıdaki pano, köşe direği, öteki açılı pano, öteki uçtaki direk, kubbe üstü
-    H, üstteki 50 cm'lik pano, öteki H, pencereler. Pano 0'ın yanı: direk 3, direk 1, h0; pano 2'nin yanı: direk 4, direk 2, h2
-    (kart modelinin adları; `ifc_uret`)."""
+    H, üstteki 50 cm'lik pano, öteki H. Pano 0'ın yanı: direk 3, direk 1, h0; pano 2'nin yanı: direk 4, direk 2, h2 (kart modelinin
+    adları; `ifc_uret`). Pencereler dizilime girmez: öteki pencerelerle, "Kapı ve pencereler" adımında (BK-95, D-176; Lokman, 28 Kasım
+    2026 14:09:43 UTC: "pencereler aynen diğer pencereler ile birlikte takılır")."""
     uz = lambda m: math.hypot(m[0] - kose[0], m[1] - kose[1])                  # noqa: E731
     sira = ["direk3", "pano0", "direk1", "pano1", "direk2", "pano2", "direk4", "h0", "bant", "h2"]
-    eksik = [k for k in sira + ["pencere"] if not KE.get(k)]
+    eksik = [k for k in sira if not KE.get(k)]
     if eksik:
         raise Desteklenmiyor(f"kubbenin parçası eksik: {', '.join(eksik)}")
     ilk0 = uz(KE["pano0"][0]["merkez"]) < uz(KE["pano2"][0]["merkez"])
     if not ilk0:
         sira = ["direk4", "pano2", "direk2", "pano1", "direk1", "pano0", "direk3", "h2", "bant", "h0"]
-    sira.append("pencere")
     d0 = round(uz(KE["pano0" if ilk0 else "pano2"][0]["merkez"]), 1)
     yer = sum(1 for t in lst if round(uz(t[0]), 1) <= d0)                       # ilk açılı panonun dizilimdeki yeri
     blok = [(e["merkez"], 1, e) for k in sira for e in sorted(KE[k], key=lambda e: uz(e["merkez"]))]
@@ -388,16 +430,19 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     odalar = [dict(o, acik=False) for o in HZ["odalar"]]
     SIRA, BIRLES = oda_sirasi(odalar, SAYIM["yerlesim"]["baslangic"])
     RH = rehber_anahtarlari(ie, SIRA, bool(HZ.get("kubbeler")))                 # evin rehbere özgü seçimleri (BK-89, D-164)
+    ADIMSIZ = list(RH.get("adimsiz_oda", []))  # kendi adımı olmayan odalar (BK-97, D-181): duvarları önceki odalarla kurulur
     if "oda_sirasi" in RH:
         SIRA = list(RH["oda_sirasi"])
     KARKASLI_KUBBE = RH.get("kubbe") == "karkasli_pano"
     POLY = {o["ad"]: o for o in odalar}
-    ODA = []                                   # (ana ad, kimlik, rehberdeki ad, adım)
+    ODA = []                                   # (ana ad, kimlik, rehberdeki ad, adım); adımsız odanın adımı None, sonda
     for i, ad in enumerate(SIRA):
         ODA.append((ad, oda_kimligi(ad), oda_adi(ad, [b for b, h in BIRLES.items() if h == ad]), 2 + i))
+    N_ODA = len(ODA)                           # oda adımlarının sayısı
+    for ad in ADIMSIZ:
+        ODA.append((ad, oda_kimligi(ad), oda_adi(ad, [b for b, h in BIRLES.items() if h == ad]), None))
     ADIM_ODA = {ad: s for ad, _, _, s in ODA}
     KIM = {ad: k for ad, k, _, _ in ODA}
-    N_ODA = len(ODA)
 
     def oda_bul(pt):
         for ad, o in POLY.items():
@@ -407,7 +452,10 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
 
     def oda_sec(probes):
         bul = [o for o in (oda_bul(q) for q in probes) if o]
-        return min(bul, key=lambda o: ADIM_ODA[o]) if bul else SIRA[-1]
+        adimli = [o for o in bul if ADIM_ODA[o] is not None]
+        if bul and not adimli:                 # parça yalnız adımsız odaya değiyor: o odanın kendi işi var, adımsız yazılamaz
+            raise Desteklenmiyor(f"`rehber.adimsiz_oda`: {bul[0]} odasına düşen pano, H ya da direk var; odanın kendi adımı olmalı")
+        return min(adimli, key=lambda o: ADIM_ODA[o]) if adimli else SIRA[-1]
 
     # ---------- adımlar ----------
     S = {"alt": 1}
@@ -429,12 +477,20 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                             for mc in _T.get("mahal_catilari", [])}, _gir.BAS, Desteklenmiyor)
     EK, EK_ATLA = EKM.mahal(kart / f"{kart_kodu}_model.ifc", MAHAL_AD, ls, makassiz=bool(UM), dz=EKM.MAHAL_DZ if UM else 0.0, yuzsuz=bool(UM),
                             dx=MKAY)
-    _ek_k, _ = EKM.kubbe(HZ, kart / f"{kart_kodu}_model.ifc", ls, karkasli=KARKASLI_KUBBE)
+    _kss = sorted({s_["olcu"] for s_ in satirlar("Kubbe saçak sacı")})          # kubbenin saçak payı listedeki satırın ölçüsünden (`ek.kubbe_sacak_payi`)
+    if KARKASLI_KUBBE and len(_kss) != 1:
+        raise Desteklenmiyor(f"karkaslı kubbenin saçak payı yükleme listesindeki kubbe saçak sacı satırından okunur; listede {len(_kss)} ölçü var"
+                             + (f": {', '.join(_kss)}" if _kss else ""))
+    if KARKASLI_KUBBE and not OSB_VAR:                                         # kubbenin OSB'si ve membranı o adımda gelir (`ek._kubbe_catisi`)
+        raise Desteklenmiyor("karkaslı kubbenin OSB'si ve membranı \"OSB ve nem bariyeri\" adımında gelir; bu evin ana çatısında OSB yok, adım kurulmuyor")
+    _ek_k, _ = EKM.kubbe(HZ, kart / f"{kart_kodu}_model.ifc", ls, karkasli=KARKASLI_KUBBE, sacak_saci_olcusu=_kss[0] if _kss else None)
     EK += _ek_k
     if HZ.get("kubbeler"):                    # kubbenin duvarları kubbenin mahalinin (oda) adımında
         kb_ = HZ["kubbeler"][0]
         kx, ky = (kb_["taban"][0] - 30, (kb_["taban"][1] + kb_["taban"][3]) / 2)
         kubbe_adim = ADIM_ODA[oda_bul((kx, ky)) or SIRA[-1]]
+        if kubbe_adim is None:
+            raise Desteklenmiyor("`rehber.adimsiz_oda`: kubbenin odası adımsız yazılamaz; kubbenin duvarları o odanın adımında kurulur")
     for e in EK:
         e["adim"] = kubbe_adim if e["adim"] == "kubbe_duvar" else S[e["adim"]]
 
@@ -600,8 +656,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         raise Desteklenmiyor("karkaslı kubbe hiçbir odanın dizilimine girmedi (kubbenin odasında pano, direk ya da H yok)")
     for e in (e for es in KUBBE_EK.values() for e in es):                       # ek parçanın sırası `sira`; yardımcı anahtarlar veriye girmez
         e["sira"] = e.pop("order")
+        e["sirali"] = True                                                      # oynatmada adımın başında değil, dizilimdeki sırası gelince düşer (BK-95, D-176)
         del e["merkez"]
         KUBBE_OLCU.update(e.pop("kubbe_olcu", {}))
+    _kpen = [i for i, e in enumerate(EK) if "kubbe_pano" in e]                  # kubbe pencereleri panolarının dizilim sırasıyla (BK-95)
+    for i, e in zip(_kpen, sorted((EK[i] for i in _kpen), key=lambda e: KUBBE_EK[f"pano{e['kubbe_pano']}"][0]["sira"])):
+        EK[i] = e
+    for i in _kpen:
+        del EK[i]["kubbe_pano"]
 
     # Çektirme U'su: yeri ve sayısı yükleme listesinin kaynağından (`LU.birlesim_uclari`; D-28 madde 1). İç duvarın bir duvara panonun
     # ortasında T ile girdiği yer, dış köşeye geldiği yer (100'lük köşede 60'lığa geçiş, D-104) ve kapısız serbest biten bölmenin ucu
@@ -1486,7 +1548,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         adlar = [ad] + [b for b, h in BIRLES.items() if h == ad]
         r = {"id": kim, "ad": tad, "m2": round(sum(POLY[a]["net_m2"] for a in adlar), 2),
              "rects": [[_r(t) for t in q] for a in adlar for q in dikdortgenler(POLY[a]["poligon"])], "step": st,
-             "metin": oda_metni(kim, i == 0, i == len(ODA) - 1)}
+             "metin": oda_metni(kim, i == 0, i == N_ODA - 1)}
+        if st is None:                          # adımsız oda (BK-97, D-181): adı, alanı ve tavanı kalır; adımı ve dizilim yazısı yok
+            del r["step"], r["metin"]
         if KUBBE_EK and st == kubbe_adim:                                       # karkaslı kubbe (BK-89, D-164): uyarı adımın başında (D-70 madde 13)
             n_pano, n_direk, n_h = (sum(len(v) for k, v in KUBBE_EK.items() if k.startswith(on)) for on in ("pano", "direk", "h"))
             pano_cm, kesim, ust = (fmtc(KUBBE_OLCU[k]) for k in ("pano", "kesim", "ust"))
@@ -1583,7 +1647,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
               " serilip sabitlenir. Kapı boşluklarında çerçeve kesilir. Panolar bu çerçeveye oturur.",
          "kamera": K([0, 0, 0.3], 0.45, 1.05, 15.5),
          "rows": [x for x in (LR("100'lük alt çerçeve"), LR("60'lık alt çerçeve"), I("Dış duvar hattı", "{alt_dis} m"), I("İç duvar hattı", "{alt_ic} m")) if x]},
-        *({"oda": r["id"]} for r in rooms),
+        *({"oda": r["id"]} for r in rooms if "step" in r),
     ]
     gv_olcu = f"{fmtc(GVK['vk'][2] - GVK['vk'][0])} × {fmtc(GVK['vk'][3] - GVK['vk'][1])} cm" if GVK else ""
     nis_metin = (f"Giriş nişi gövdenin içinde ({gv_olcu}), önü açık; iki yanı ve arkası gövde duvarı, dış kapı arkadaki duvarda. Açık kenarına "
@@ -1897,6 +1961,18 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     for x, dr in zip(adim, drop):
         x["drop"] = dr
     assert len(adim) == N + 1 == len(drop), (len(adim), N, len(drop))
+    for st_, sec_ in rehber_adimlari(RH, S).items():             # evin adım seçimleri (BK-97, D-181): bakış açısı ve parçaların arası
+        if "kamera" in sec_:
+            c_ = sec_["kamera"]
+            adim[st_]["kamera"] = K(list(c_["t"]), c_["az"], c_["el"], c_["d"])
+        if "aralik" in sec_:
+            adim[st_]["aralik"] = sec_["aralik"]
+    if RH.get("makas") == "sirayla":            # üretim makasları öteki rehberlerdeki gibi sırayla düşer (BK-97, D-181; Lokman, 29 Kasım 2026
+        mk_ = sorted((e for e in EK if e["adim"] == S["makas"]), key=lambda e: e["sira"])   # 09:49:27 UTC); sıra `ek.uretim_makaslari`'ndan:
+        if not mk_ or any("sirali" in e for e in mk_):                                     # ana çatı, cumba, kısa ve çapraz, kubbe
+            raise Desteklenmiyor("`rehber.makas: \"sirayla\"` yalnız makasları üretim çizimlerinden gelen evde yazılır")
+        for i_, e in enumerate(mk_):
+            e["sira"], e["sirali"] = i_, True
     genel = [
         {"grp": "Duvar panoları"}, {"pre": ["D-", "I-"], "adlar": []},
         {"grp": "Ekler, köşeler ve veranda"}, {"pre": ["H-", "B-", "V-"], "adlar": ["Çektirme"]},
@@ -1942,6 +2018,35 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                               "H türleri, aşık, kaplama, iniş ve tavan omegası yerleri)").replace("yavru makasların yeri, ", "").replace(
             "kalkan betopanının dizilimi, çatı kaplamasının levhaları.",
             "kalkan betopanının dizilimi; yavru makasın uçları derenin 10 cm üstünde biter (gösterim, 62 m² rehberindeki ara makas gibi).")
+    # Karkaslı kubbenin çatısı katman katman, kendi adımlarında (BK-95, D-176; `ek._kubbe_catisi`): adım yazıları ve satırları
+    _ka, _ks, _km = ([e.pop(k_) for e in EK if k_ in e] for k_ in ("kubbe_asik", "kubbe_sacak_saci", "kubbe_makas"))
+    if any(m_["kesilen_cubuk"] for m_ in _km):                                 # Lokman, 28 Kasım 2026 20:58:49 UTC: makas düz uçlu çıkar, montajcı sahada açılı keser
+        _mk = next(x for x in adim if x.get("ad", "").endswith("makasları"))
+        _mk["p"] = "DİKKAT: Kubbe makasının saçak hizasını geçen ucunu spiralle açılı kesin. " + _mk["p"]   # uyarı adımın başında (D-70 madde 13; salonun adımındaki saha kesimi gibi)
+    if _ka:
+        _AD = {x["ad"]: x for x in adim if "ad" in x}
+        _yuz = len({a["yuz"] for a in _ka})
+        # Sıra sayısı yükleme listesinin saydığıyla aynı olmalı (D-28 madde 1). Liste kubbe aşığını Motor'un yüzlerinden sayar
+        # (`prefabrik_liste.kubbe_asigi_cm`: saçaktan aralıkla, tepe hariç); rehberin yüzü çatının ucuna kadardır.
+        _ls = [math.floor((y_["egik_cm"] - 1e-6) / _ka[0]["aralik_cm"]) + 1 for c_ in LU._kubbe_catilari(plan, ie) for y_ in c_["yuzler"]]
+        _rs = [sum(1 for a in _ka if a["yuz"] == k_) for k_ in range(len(_ls))]
+        if _rs != _ls or len(_ka) != sum(_ls):
+            raise Desteklenmiyor(f"kubbede aşık sırası yüz yüz: rehber {_rs}, yükleme listesi {_ls}")
+        _AD["Aşıklar"]["p"] += (f" Kubbenin makaslarının üstüne de aşık vidalayın: {_yuz} yüzde {len(_ka)} sıra. Her yüzde ilk sıra saçakta, "
+                                f"sonraki sıra {fmtc(_ka[0]['aralik_cm'])} cm yukarıda.")
+        _AD["Aşıklar"]["rows"].append(R(None, "Aşık · kubbe", f"{len(_ka)} sıra", "model"))
+        # Sıra (eskiz r10; Lokman, 28 Kasım 2026 20:59:35 UTC "… alnı OSB yide içine almalı", 21:13:46 "evet böyle olsun"): aşık, OSB,
+        # saçak sacı, membran, shingle. Kubbenin membranı bu yüzden OSB adımında değil, kaplama adımında serilir.
+        _AD["OSB ve nem bariyeri"]["p"] += " Kubbenin aşıklarının üstüne de OSB vidalayın. Kubbenin membranı saçak sacından sonra serilir."
+        _AD["OSB ve nem bariyeri"]["rows"] += [x for x in (LR("Kubbe OSB 11 mm"),) if x]
+        _kp = next(x for x in adim if x.get("ad", "").endswith(" ve mahya"))
+        _kp["p"] += " Kubbede önce OSB'nin ve saçak sacının üstüne membran serin. Sonra kubbeyi shingle ile kaplayın."
+        _kp["rows"] += [x for x in (LR("Kubbe üstü membran"), LR("Kubbe antrasit shingle")) if x]
+    if _ks:
+        _sa = next(x for x in adim if x.get("ad") == "Saçak sacı")
+        _sa["p"] += (f" Kubbenin saçağına da saçak sacı takın: {len(_ks)} yüzde {len(_ks)} parça. Biçimi ana çatının saçak sacıyla aynıdır; "
+                     f"saçak altı {fmtc(_ks[0]['sacak_payi_cm'])} cm'dir. Kubbede alın aşığı ve OSB'yi içine alır. Kıvrım OSB'nin üstüne yatar.")
+        _sa["rows"] += [x for x in (LR("Kubbe saçak sacı (antrasit)"),) if x]
     return {
         "kod": kod, "dis": [W, DY], "h": H, "N": N, "S": S, "zemin": [-12, W + 12, min([0] + [v["rect"][1] for v in VR] + [r[1] for r in VR_Z]) - 12, max([DY] + [v["rect"][3] for v in VR] + [r[3] for r in VR_Z]) + 12],
         "renk": {"pvc": 0xF1F1EE} if pvc_beyaz else {}, "R": RF, "sacak": sacak, "kalkan": kalkan, "yuz": yuz, "asik": {"yuzler": asik}, "kaplama": dict(kaplama, **({"osb": {"kal": 1.1, "nem": 0.05}} if OSB_VAR else {})), "ek": EK,

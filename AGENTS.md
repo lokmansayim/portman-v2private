@@ -53,6 +53,24 @@ Bağlayıcıdır; her iş, her oturum ve her ajan için geçerlidir.
 
 Bugün bu dört maddeyi karşılamayan yerler `KARARLAR/D-28.md` › "Bugünkü açıklar" tablosundadır. Bir çıktı türü bu dört maddeyi karşılamadan onun için "çalışıyor" yazılmaz; açığı kapatan iş tablodaki satırı günceller.
 
+## Hakem önce gelir (D-183; Lokman, 29 Kasım 2026)
+
+Metin `KARARLAR/D-183.md`'deki onaylı metindir; aynen, kısaltılmadan.
+
+**HAKEM ÖNCE GELİR (Lokman, 29 Kasım 2026)**
+
+**Temel ilke: Bilmek ile anlamak ayrıldı.** Depoda on binlerce satır kod var. Lokman bu kodu satır satır okuyamaz, okuması da gerekmez. Doğruluğu kod değil, hakem gösterir: onaylı örnek, kural satırı ve test. Lokman çıktıya bakar ve onaylar. Hakem yalnız tanımlı hedefleri bilir. Hedefi olmayan yer "doğru" değil, "bilinmiyor" sayılır ve raporda öyle yazılır.
+
+Neden: Yapay zekâ, "doğru"nun makinece denetlenebilir tanımı olan işte ilerler. Portman'da üretim dosyası (bayt bayt eşitlik) ve yükleme listesi (gerçek listeyle satır satır) ilerledi. Serbest çizim (tanım yok) tıkandı. Bu kural D-28'i (tek kod, hedef örnek, CI kıyası) işin başına taşır.
+
+1. **Hakem bölümü.** Her iş emri belgesi iki satırla başlar: *Neyle* (hedef örneğin depodaki yeri; yoksa gerçek kaynak: gerçek yükleme listesi, mühendisin CSV'si, onaylı pafta) ve *Hangi ölçüyle* (ölçü ve eşik). Bu iki satır yazılmadan kod yazılmaz. Eşiği oturum önerir, Lokman onaylar. Onaylanan eşik her çıktı türü için bir kez kural dosyasına yazılır. Sonraki iş emirleri eşiği oradan okur.
+2. **Tanım yoksa.** Oturum bir tanım önerir ve kartla Lokman'a sorar. Cevap gelene kadar yalnız o işin kendisi için tarama ve eskiz yapılır. Yan konu açılmaz, kod yazılmaz.
+3. **Çıkmaz.** Aynı hakemde 2 tur ilerleme yoksa ya da Lokman aynı düzeltmeyi 2. kez söylerse iş çıkmazdadır. O zaman model, istem ya da tur sayısı artırılmaz; kod baştan yazılmaz. Alan daraltılır: onaylı plan, kapalı komut listesi, kimlik kartlı sabit parça. Daraltma Lokman'a tek satırla söylenir.
+4. **Onaylı proje kalıcı test olur.** Lokman'ın onayladığı her gerçek proje (plan, liste, teklif, rehber, üretim dosyası) aynı PR'da ya da hemen sonraki PR'da hedef örnek olur. Onaylanan parça da hedef olur: bir rehberde onaylanan veranda paneli, dere ya da saçak sacı bir kural satırı ve bir test alır. Test o parçayı taşıyan bütün evlerde koşar, yalnız ilk evde değil. Testler CI'da Ready PR'da ve `main`'e her birleşmede koşar. Hedef yalnız D-02 ile değişir. Toplu geriye dönük çalışma yapılmaz. Eski onaylı parçalar dokunuldukça hedef olur.
+5. **Fark raporu.** Fark ve hata tabloyla verilir: kural (adıyla) | girdi (ev, aks, pano) | beklenen | çıkan. Kod adı ve dosya yolu yalnız istenirse yazılır.
+6. **Kalıcı varlıklar.** Kalıcı olanlar kural dosyaları (`kurallar/`), hedef örnekler ve havuz, üretim dosyası sözlüğüdür; model ve kod değişebilir. Her kural kural dosyasında bir satırdır: Lokman'ın sözü ve saati, durumu, sayısal değeri, kodun yeri, testi. Sayı ve eşik dosyadan okunur. Satırı ve testi olmayan davranış kural sayılmaz. "Varsayım" satırı hakem değildir.
+7. **Gerileme yok: üstüne koyarak gidilir.** Kalıcılık hızdan önce gelir: iş yavaş gider, kurulan yer bozulmaz. Bir yerde düzeltilen şey başka bir işte bozulmaz. Yeni iş önce var olan bütün hedefleri geçer. Bir hedef bozulursa iş durur ve fark Lokman'a madde 5'teki tabloyla gösterilir. Yeni ev eski bir evin onaylı parçasını kullanacaksa o parçayı kendisi yeniden kurmaz. Onaylı parçanın kodunu kullanır. Onaylı parça yeni eve uymuyorsa oturum kendi çözmez; farkı tabloyla Lokman'a sorar. Yeni yazılan testin eski evde bulduğu fark gerileme sayılmaz. "Bilinen açık" olarak tabloya yazılır, ayrı işle kapanır ve o zamana kadar öteki işleri durdurmaz. Bilinen açık listesine yalnız Lokman'ın tabloda görüp kabul ettiği fark girer. Oturum kendi başına ekleyemez.
+
 ## Mühürlü konular (Lokman)
 
 Lokman'ın mühürlediği bir konu, Lokman yeni bir değişiklik verene kadar değiştirilmez ve yorumlanmaz. Eski sohbetlerdeki sözlere, başka bir konunun kararına ya da bir ajanın okumasına dayanılarak açılmaz. Bir iş mühürlü bir konuya dokunacaksa önce Lokman'a tek satırla sorulur ve onun cevabı beklenir.
@@ -84,6 +102,7 @@ Lokman'ın mühürlediği bir konu, Lokman yeni bir değişiklik verene kadar de
 | M-18 | Brüt ve net m²'nin tanımı | D-95 · PR #207, #210 · Lokman 2026-11-14 21:01, 21:07 | Brüt: çatının örttüğü her yer (dış duvarların dış yüzleri, niş, gövdedeki ve taşan veranda, dikmeler; listenin `bina_m2`'si, `prefabrik_liste.bina_brut_cm2`). Net: bütün mahaller; veranda, giriş nişi ve balkon dahil. Ön onay antedi (`dxf_out.alan_yazisi`) ve montaj rehberinin başlığı aynı yazıyı basar: "<brüt> m² brüt · <net> m² net". Hesap her zaman brüt m² ile. |
 | M-19 | Prefabrik standart yükseklik 2,50 m | D-118, D-14 · PR #260 · Lokman 2026-11-16 20:58 | Prefabrikte standart yükseklik 2,50 m: pano 2500 mm, lento 50 cm (üst kot 200). İş Emri, talep ya da form yazmazsa Motor, liste, talep formu ve teklif formu 2,50 alır; 2,80 ve 3,00 m yalnız yazılırsa (D-14). Uygulanmış projeler aynen (D-103); çelik kapsam dışı. Test `testler/motor/test_d118_standart_yukseklik.py`. |
 | M-20 | Mihenk taşı: Huma Çelik 45 m² bayi teklifi (TK-09 r04) | D-142, D-147 · Lokman 2026-11-20 12:23, 14:47; 2026-11-23 11:10 | Bayi tekliflerinin hedef örneği bugünkü hâliyle: İş Emri `is_emri/TK09_r04.json` (43,69 m² brüt · 40,63 m² net, 29 pano, çapraz cumba, veranda kirişi 37,5 cm içeride), 20 Kasım CRM'iyle liste 105 satır, taban 190.489,25 TL, kâr %25, bayi birim 238.111,56 TL, KDV yok (D-147: çatı şiltesi CRM paket fiyatı 680 TL; eski 219.729,25 / 274.661,56). Hedef `testler/mihenk/TK09_r04_beklenen.json`, test `testler/test_m20_tk09_mihenk.py`. Yeni teklif bu sırayı izler (skill `portman-bayi-teklif-uctan-uca`). |
+| M-21 | 63 m² tek evin montaj rehberinde kubbe (TK-11) | D-164, D-176, D-181 · PR #327, #336, #341 · Lokman 2026-11-29 09:47 | 63 m² tek evin montaj rehberinde kubbe onaylanan hâliyle: 38 parçanın adı, adımı, adımdaki sırası, yazısı ve ölçüsü (karkaslı pencere panoları, açılı köşe direkleri, kubbe üstü H, saçak omegası, tavan alçıpanı, makaslar, pencereler, aşık, OSB, saçak sacı, membran, shingle). Kurallar D-164 ve D-176'da; tek fark kubbe makasları sırayla gelir (D-181). Hedef örnek `testler/paket/rehber_tk11_kubbe/hedef.json`, test `testler/paket/test_m21_tk11_kubbe.py`. Rehberin öteki yerleri, yükleme listesi ve teklif mühürde değil. |
 
 ## Depo düzeni
 

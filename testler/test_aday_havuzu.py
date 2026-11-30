@@ -136,8 +136,19 @@ DHDD8 = (KOK / "KARARLAR" / f"{KARAR_HDD8}.md").read_text(encoding="utf-8")
 HDD8_EVLERI = {
     "PA55": ("HD-217", "testler/havuz/is_emirleri/HD217.json", "2+1", 97.0),     # Parti 2'nin 97 m²'si (brüt 96,88); banyonun altında tam pano; sol taşan veranda
 }
+KARAR_HDD9 = "D-175"
+DHDD9 = (KOK / "KARARLAR" / f"{KARAR_HDD9}.md").read_text(encoding="utf-8")
+HDD9_EVLERI = {                                                                    # kaynağı Motor'da kurulamayan standart hâl (kart kıyası)
+    "PA56": ("HD-513", "testler/havuz/is_emirleri/HD513.json", "2+1", 57.0),     # Parti 1'in 58 m²'si: pafta 980 × 600 aks dışı → 951,25 × 584,75
+}
+KARAR_HDD10 = "D-184"
+DHDD10 = (KOK / "KARARLAR" / f"{KARAR_HDD10}.md").read_text(encoding="utf-8")
+HDD10_EVLERI = {                                                                   # köşe verandalı evler: İş Emri BK-40'ın onaylı hedef evi (D-109)
+    "PA57": ("HD-012", "testler/havuz/is_emirleri/HD012.json", "2+1", 73.0),     # Parti 1'in 52 m²'si (brüt 73,09; paftanın başlığı 74)
+    "PA58": ("HD-055", "testler/havuz/is_emirleri/HD055.json", "2+1", 60.0),     # Parti 1'in 55 m²'si (brüt 59,81; başlık 55 gövde)
+}
 HAVUZ_EVLERI = {**EVLER, **STANDART_HAL, **SILME_HAL, **UCLU_H_HAL, **TEK_PANO_HAL, **HDD_EVLERI, **HDD2_EVLERI, **HDD3_EVLERI, **HDD4_EVLERI,
-                **HDD5_EVLERI, **HDD6_EVLERI, **HDD7_EVLERI, **HDD8_EVLERI}
+                **HDD5_EVLERI, **HDD6_EVLERI, **HDD7_EVLERI, **HDD8_EVLERI, **HDD9_EVLERI, **HDD10_EVLERI}
 # D-92 › Havuz evlerine uygulama: 95 m²'nin (PA-10) tek özel pano anahtarlı kaydı 15 Kasım 21:56:57 kartıyla PA-38'e geçti (TEK_PANO_HAL);
 # PA-10 asıl hâline döndü (D-87, kör İş Emri). Ayrıntı test_havuz_tek_pano.py.
 D92 = (KOK / "KARARLAR" / "D-92.md").read_text(encoding="utf-8")
@@ -162,6 +173,10 @@ def _kayit_kaynagi(kod: str) -> tuple[str, str, str]:
         return HDD7_EVLERI[kod][1], KARAR_HDD7, DHDD7
     if kod in HDD8_EVLERI:
         return HDD8_EVLERI[kod][1], KARAR_HDD8, DHDD8
+    if kod in HDD9_EVLERI:
+        return HDD9_EVLERI[kod][1], KARAR_HDD9, DHDD9
+    if kod in HDD10_EVLERI:
+        return HDD10_EVLERI[kod][1], KARAR_HDD10, DHDD10
     if kod in TEK_PANO_HAL:
         return TEK_PANO_HAL[kod][1], "D-92", D92
     if kod in UCLU_H_YENI:
@@ -253,6 +268,21 @@ def test_hakem_gecer(kod):
     bulgular, olc = HH.denetle(sab, HH.kartlar()[HAVUZ_EVLERI[kod][0]])
     assert bulgular == [], (kod, bulgular)
     assert olc == a["kaynak"]["kart_kiyasi"]["olcum"], kod
+
+
+@pytest.mark.parametrize("kod", sorted(HDD9_EVLERI))
+def test_standart_kart_kipi(kod):
+    """D-175: kaynağı Motor'da kurulamayan standart hâl (aks dışı pafta) doğrudan kartla: oda, açıklık, veranda, kat kartla aynı; dış
+    ölçü en çok 62,75 cm farklı; dışta özel pano yok. Normal kipte dış ölçü ve brüt farkı yüzünden kalır."""
+    a = PREFABRIK[kod]
+    sab = json.loads((SABLON_DIR / a["sablon"]).read_text(encoding="utf-8"))
+    kart = HH.kartlar()[HAVUZ_EVLERI[kod][0]]
+    bulgular, olc = HH.denetle_standart_kart(sab, kart)
+    assert bulgular == [] and olc["dis_ozel_pano"] == 0, (kod, bulgular)
+    assert a["kaynak"]["kart_kiyasi"]["kip"] == "standart_kart" and olc == a["kaynak"]["kart_kiyasi"]["olcum"], kod
+    assert sorted(b.split(":")[0] for b in HH.denetle(sab, kart)[0]) == ["brüt oturum", "dış ölçü"]
+    yakin = {**kart, "dis_olcu_cm": [1020.0, 600.0]}                                  # 68,75 cm > 62,75: kalır
+    assert [b.split(":")[0] for b in HH.denetle_standart_kart(sab, yakin)[0]] == ["dış ölçü"]
 
 
 @pytest.mark.parametrize("kod", sorted(HAVUZ_EVLERI))
@@ -390,12 +420,12 @@ SETLER = {
     (50, "2+1"): ["PA23", "PA44", "PA54"],                                            # bugünkü 49 m² ve tam panolu hâli (PA-44, 49,02 m²); PA-54 disk arşivi 52 m² (D-174)
     (40, "1+1"): ["PA29", "PA39"],                                                    # D-91 kısalt (39,61 m²); PA-39: disk arşivinin 37 m²'si (D-111)
     (45, "1+1"): ["PA27", "PA40", "PA45", "PA28"],                                    # eski hâl ve en yakın standart (D-91); PA-40, PA-45: disk arşivinin 45 m²'leri (D-111, D-132)
-    (60, "2+1"): ["PA01", "PA14", "PA18", "PA25", "PA31", "PA41", "PA36", "PA02", "PA09", "PA20"],  # PA-31 silinmiş hâl (59 m²); PA-36 geniş hâl (62 m²); PA-41 disk arşivi (59 m², D-111)
+    (60, "2+1"): ["PA01", "PA14", "PA18", "PA58", "PA25", "PA31", "PA41", "PA36", "PA56", "PA02", "PA09", "PA20"],  # PA-31 silinmiş hâl (59 m²); PA-36 geniş hâl (62 m²); PA-41 disk arşivi (59 m², D-111); PA-56 disk arşivi 58 m² standart hâli (57 m², D-175); PA-58 disk arşivi köşe verandalı 55 m² (brüt 60, D-184) dördüncü
     (65, "2+1"): ["PA02", "PA09", "PA20", "PA51", "PA36", "PA25", "PA32", "PA35", "PA53", "PA01"],  # PA-51 disk arşivinin 67 m²'si (D-165) dördüncü; PA-36 (62 m²) beşinci; PA-53 (70 m², D-170) dokuzuncu, PA-03 düştü; liste 10
-    (71, "2+1"): ["PA26", "PA03", "PA15", "PA32", "PA35", "PA53", "PA47", "PA51", "PA24", "PA02"],  # PA-35: 71 m²'nin üçlü H'lı hâli (69 m²); PA-53 disk arşivi (70 m², D-170) altıncı; PA-47 disk arşivi (74 m², D-132); PA-51 disk arşivi (67 m², D-165); PA-04, PA-34, PA-20, PA-09 10 sınırıyla düştü
-    (77, "2+1"): ["PA24", "PA04", "PA34", "PA16", "PA47", "PA48", "PA05", "PA26", "PA03", "PA15"],  # PA-34: 77 m²'nin büyüyen hâli (D-92); PA-47, PA-48 disk arşivi (D-132); PA-19 10 sınırıyla düştü
-    (80, "2+1"): ["PA16", "PA48", "PA04", "PA05", "PA34", "PA24", "PA19", "PA47", "PA06"],  # PA-48 disk arşivinin 80 m²'si, PA-47 74 m² (D-132)
-    (75, "2+1"): ["PA47", "PA24", "PA04", "PA34", "PA26", "PA03", "PA15", "PA16", "PA48", "PA32"],  # PA-47 disk arşivinin 76 m² başlıklı evi (74 m², D-132)
+    (71, "2+1"): ["PA26", "PA03", "PA15", "PA32", "PA35", "PA53", "PA57", "PA47", "PA51", "PA24", "PA02"],  # PA-35: 71 m²'nin üçlü H'lı hâli (69 m²); PA-53 disk arşivi (70 m², D-170) altıncı; PA-57 disk arşivi köşe verandalı 52 m² (brüt 73, D-184); PA-47 disk arşivi (74 m², D-132); PA-51 disk arşivi (67 m², D-165); PA-04, PA-34, PA-20, PA-09 10 sınırıyla düştü
+    (77, "2+1"): ["PA24", "PA04", "PA34", "PA16", "PA47", "PA48", "PA57", "PA05", "PA26", "PA03", "PA15"],  # PA-34: 77 m²'nin büyüyen hâli (D-92); PA-47, PA-48 disk arşivi (D-132); PA-57 köşe verandalı 52 m² (73 m², D-184); PA-19 10 sınırıyla düştü
+    (80, "2+1"): ["PA16", "PA48", "PA04", "PA05", "PA34", "PA24", "PA19", "PA47", "PA06", "PA57"],  # PA-48 disk arşivinin 80 m²'si, PA-47 74 m² (D-132); PA-57 73 m² (D-184)
+    (75, "2+1"): ["PA47", "PA24", "PA57", "PA04", "PA34", "PA26", "PA03", "PA15", "PA16", "PA48", "PA32"],  # PA-47 disk arşivinin 76 m² başlıklı evi (74 m², D-132); PA-57 köşe verandalı 52 m² (73 m², D-184)
     (75, "3+1"): ["PA46", "PA21", "PA52"],                                            # PA-46 disk arşivinin 75 m² başlıklı evi (74 m², D-132); PA-52 70 m² 3+1 (69 m², D-168)
     (80, "3+1"): ["PA21", "PA30", "PA42", "PA12", "PA46"],                            # PA-30: 85 m²'nin silinmiş hâli (83 m², D-92); PA-42 disk arşivi (84 m², D-111); PA-46 (74 m², D-132)
     (90, "3+1"): ["PA07", "PA11", "PA17", "PA37", "PA43", "PA10", "PA12", "PA38", "PA42", "PA30"],  # PA-37: 91 m² üçlü H'lı hâl (D-96); PA-38: 95 m² 48 panolu; PA-43, PA-42 disk arşivi (D-111)
@@ -602,7 +632,7 @@ def test_acik_alan_kendi_adiyla():
         assert ad == ACIK_ALAN.get(a["kod"], "veranda"), a["kod"]
         satir = S.aciklama({**a, "puan": 100})
         if (S._f(a.get("veranda_m2")) or 0) > 0:
-            assert f"· {ad} {a['veranda_m2']} m² ·" in satir, (a["kod"], satir)
+            assert satir.endswith(f"· {ad} {a['veranda_m2']} m²") and "puan" not in satir, (a["kod"], satir)    # D-172: puan yazılmaz
         else:
             assert "verandasız" in satir and "sundurma" not in satir and "giriş" not in satir, (a["kod"], satir)
 
@@ -613,8 +643,8 @@ def test_acik_alan_set_kaydinda(tmp_path):
     a = s.k.d["secenek_seti"]["adaylar"][0]
     assert a["kod"] == "PA27" and a["acik_alan"] == "sundurma"
     satir = next(x for x in k.mesaj.splitlines() if "PA-27" in x)             # D-111'den beri sette verandalı PA-40 da var
-    assert ", sundurma 1.76 ·" in satir and "veranda" not in satir, k.mesaj
-    assert "· sundurma 1.76 m² ·" in S.aciklama(a)
+    assert ", sundurma 1,8 m²)" in satir and "veranda" not in satir, k.mesaj       # D-172: "(kapalı …, sundurma 1,8 m²)"
+    assert S.aciklama(a).endswith("· sundurma 1.76 m²")
     s, k = _set(tmp_path / "71", 71, "2+1")
     assert all("acik_alan" not in a for a in s.k.d["secenek_seti"]["adaylar"])
     assert "veranda" in k.mesaj and "sundurma" not in k.mesaj

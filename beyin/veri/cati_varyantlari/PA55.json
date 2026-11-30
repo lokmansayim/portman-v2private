@@ -1,0 +1,58 @@
+{
+ "taban": "PA55",
+ "cati_adi": "Beşik; verandada beşik çatı",
+ "cati_gorsel": "adaylar/PA55_cati.png",
+ "karar": "D-180",
+ "varyantlar": [
+  {
+   "kod": "PA55B",
+   "gosterim": "PA-55-B",
+   "durum": "gecerli",
+   "taban": "PA55",
+   "sablon": "adaylar/PA55B.json",
+   "gorsel": "adaylar/PA55B.png",
+   "cati_adi": "Tek beşik; yan verandayı da örter",
+   "referans_model": "PA-55-B",
+   "yapi_turu": "prefabrik",
+   "kat": 1,
+   "oda_programi": "2+1",
+   "katalog_m2": 97.0,
+   "kapali_m2": 72.0,
+   "veranda_m2": 24.86,
+   "ozet": {
+    "grid": {
+     "x_pano": 8.0,
+     "y_pano": 5.5
+    },
+    "dis_olcu_cm": [
+     1014.0,
+     710.25
+    ],
+    "brut_m2": 96.88,
+    "pano": 43,
+    "pencere": 8,
+    "kapi": 4,
+    "odalar": {
+     "SALON": 37.91,
+     "WC": 4.52,
+     "Y.ODASI": 13.76,
+     "Y.ODASI 2": 11.45,
+     "VERANDA": 24.86
+    }
+   },
+   "uyarilar": [],
+   "kaynak": {
+    "metin": "Paftanın makas planı (HD-217;5): tek beşik, yan verandayı da örter. Lokman kartı 28 Kasım 2026 21:17:35 \"İkisi de girsin\" (D-173); Motor bakımı D-177. Karar D-180.",
+    "karar": "D-180",
+    "ev": "PA-55",
+    "havuz_denetimi": {
+     "sonuc": "geçti",
+     "karar": "D-112",
+     "uyarilar": [
+      "HD-06: ['makas yeri: boydan boya kesintisiz saçak duvarı yok; eşit aralıklı 12 makas']"
+     ]
+    }
+   }
+  }
+ ]
+}

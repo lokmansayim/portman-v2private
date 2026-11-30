@@ -78,8 +78,11 @@ def hazirla(ie: dict) -> dict:
     elif (ie.get("cati") or {}).get("tip") == "kirma":   # BK-46: kırma çatı çizimdekinin aynısı (`cati_prefabrik.cati`); eskiden beşik çiziliyordu
         girinti = {"cati_kirma": _kirma_girdisi(plan, ie)}
     elif (ie.get("cati") or {}).get("tip") == "besik_cumba":    # İE-15 K6: çıkıntısız çapraz cumba; çatı çizimdekinin aynısı (`cati_capraz`)
-        from . import cati_capraz
-        girinti = {"cati_serit": cati_capraz.tanim(plan, ie)}
+        from . import cati_capraz, cati_prefabrik
+        if cati_prefabrik.tek_veranda_cumbasi(ie["cati"]):    # BK-98 (D-182): köşe verandasının cumbası (D-109) 45 m²'nin veranda cumbasının yolundan
+            girinti = {"cati_serit": _cikintili_cumba_tanimi(plan, ie)}
+        else:
+            girinti = {"cati_serit": cati_capraz.tanim(plan, ie)}
     kat = Katalog()
     c = Cizici(plan, kat)
     c.ciz_plan(0.0, 0.0, "ANA", "", "")          # BOM kodlu INSERT'ler (yalnız ANA rolü)
@@ -405,6 +408,13 @@ def _kirma_girdisi(plan, ie: dict) -> dict:
     return {"tanim": t, "tip": "tek_uclu" if t["kalkanlar"] else "iki_uclu", "makaslar": makaslar, "uyari": uyari}
 
 
+def kose_verandasi_yerleri() -> list[float]:
+    """BK-98 (D-182): köşe verandasının cumbasında kalkan makasından sonraki makasların yeri, gövdenin o cephedeki dış yüzünden (cm, eksi
+    dışarı): `kurallar/yerlesim/prefabrik.json › kose_verandasi_cumba_makasi › yerler_cm` (62 m² montaj rehberindeki gibi)."""
+    k = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "yerlesim" / "prefabrik.json").read_text(encoding="utf-8"))
+    return [float(v) for v in k["kurallar"]["kose_verandasi_cumba_makasi"]["yerler_cm"]["deger"]]
+
+
 def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
     """BK-46: girintili gövdede beşik + çapraz cumbanın 3D tanımı (havuz denetimi HD-05, 16 Kasım 2026: çıkıntılı cumbada (82, 91 m²) ve iki
     cumbada (45, 46, 40 m²) 3D kurulmuyordu). `cati_capraz.tanim`'in anahtarlarıyla (`IfcUretici._cati_serit` okur); `cati_capraz.tanim`
@@ -416,7 +426,10 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
     arasında (geometri hakemi, 16 Kasım: 91 m²'de çıkıntı 220, makas ana çatının saçağından taşıyordu). Liste yazılmıyorsa makaslar
     listenin kuralıyla kurulur, uyarıyla. Taşan verandanın cumbasının (PC-38) makasları listedeki yerde (`makas_konum_cm`: dış kirişin
     ekseninden 125,5 arayla; BK-45, 45 m² paftası MK09–MK10) ve listedeki parça adıyla ("sundurma çatısı"); kirişlerin üstündekiler beşik
-    makası, ötekiler ana çatının üstünde. Listede yer yoksa o cumbada makas yok, uyarıyla (K16)."""
+    makası, ötekiler ana çatının üstünde. Listede yer yoksa o cumbada makas yok, uyarıyla (K16). BK-98 (D-182; Lokman, kart 29 Kasım 2026
+    10:45:51 "Eskizdeki gibi"): köşe boşluğundan taşan verandanın tek cumbası (D-109, 52 m² ve 55 m²) da bu yoldan; makas
+    sayısı listeden (`makas_adet`, D-47), yerleri 62 m² montaj rehberindeki gibi (Lokman, 29 Kasım 2026 10:46:32 ve 10:50:12; eskiz r02
+    kartı 10:55:51 "Eskiz r02 gibi"): ilki dış kirişte, ötekiler gövdenin dış yüzünden `kose_verandasi_yerleri()`; sığmazsa makas yok, uyarı (K16). Ana makaslar kesilmez."""
     from . import cati_prefabrik as CP
     from .cati_capraz import ana_makaslari
     from .cati_serit import _eksen
@@ -448,7 +461,11 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
         onek = "cumba " if j == 0 else "cumba 2 "
         yuzler = [d["ad"] for d in t["duzlemler"] if d["ad"].startswith(onek) and (j > 0 or not d["ad"].startswith("cumba 2 "))]
         liste_yeri = ((lp[j].get("makas_konum_cm") or {}).get("degerler") if j < len(lp) else None) if "veranda" in u else None
-        if "veranda" in u and not liste_yeri:                        # PC-38: taşan verandanın cumbası; yer yalnız listeden (D-28)
+        kose = "veranda" in u and CP.tek_veranda_cumbasi(c)          # BK-98 (D-182): köşe verandasının cumbası, listenin kuralıyla (D-47)
+        if kose and not (j < len(lp) and lp[j].get("makas_adet")):
+            uyarilar = uyarilar + [f"makas yeri: {u['veranda']} verandasının cumbasında listede makas sayısı yok; 3D'de makas yok"]
+            continue
+        if "veranda" in u and not liste_yeri and not kose:            # PC-38: taşan verandanın cumbası; yer yalnız listeden (D-28)
             uyarilar = uyarilar + [f"makas yeri: {u['veranda']} verandasının cumbasında makas yeri listede yok; 3D'de makas yok"]
             continue
         mh = [e for e in kenarlar if e["tur"] == "mahya" and set(e["duzlemler"]) <= set(yuzler)]
@@ -463,6 +480,17 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
         uzak = [h + i * MOD for i in range(int(math.floor((birlesim - h) / MOD - 1e-9)) + 1)]
         if liste_yeri:                                               # BK-46 eki (BK-45 listesi): verandanın cumbası dış kirişin ekseninden
             uzak = [round(abs(v - dis), 2) for v in liste_yeri]
+        if kose:                                                     # BK-98 (D-182): 62 m² rehberindeki yerler, sayı listeden (D-47)
+            n_ = lp[j]["makas_adet"]
+            gov = {"on": G.govde_kutusu(plan)[1], "arka": G.govde_kutusu(plan)[3], "sol": G.govde_kutusu(plan)[0],
+                   "sag": G.govde_kutusu(plan)[2]}[cephe]
+            yer = [h] + [round(abs(float(gov) + ic * v - dis), 2) for v in kose_verandasi_yerleri()]
+            if n_ > len(yer) or any(not (yer[i] < yer[i + 1] < birlesim) for i in range(n_ - 1)):
+                uyarilar = uyarilar + [f"makas yeri: {u['veranda']} verandasının cumbasında listede {n_} makas; 62 m² rehberinin yerleri "
+                                       f"({', '.join(f'{v:g}' for v in yer[:n_])} cm, dış kirişten) derelerin birleştiği yere "
+                                       f"({birlesim:g} cm) sığmıyor; 3D'de makas yok"]
+                continue
+            uzak = yer[:n_]
         cikinti = abs((cy1 - cy0) if eks == 1 else (cx1 - cx0))     # gövdenin çıkıntısı (verandada derinliği): altında yan duvar ya da kiriş
         ca = sorted((dis, dis + ic * birlesim))
         cb = [cx0, cx1] if eks == 1 else [cy0, cy1]

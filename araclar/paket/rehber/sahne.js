@@ -210,6 +210,8 @@ function add(step, obj, order, info, anim) {
   parts.push({ obj, step, order, y: obj.position.y, anim });
 }
 const ROOM = Object.fromEntries(D.rooms.map(r => [r.id, r]));
+// Adımı olan odalar (BK-97, D-181): `step` yazmayan oda (duvarları önceki odalarla kurulan hol) adı, alanı ve tavanıyla kalır; adımı yoktur.
+const ODALAR = D.rooms.filter(r => r.step !== undefined);
 const roomName = id => ROOM[id] ? ROOM[id].ad : '';
 const kart = (kod, ad) => kod ? D.cards[kod].ad : ad;
 // Kartı modelde olan parçalar (aşık, omega, sac, dere, betopan, kaplama): verideki `kart_bag` (rol → kart kodu); 62 m²'de yok, kod boş kalır
@@ -1303,24 +1305,27 @@ D.doors.forEach((d, i) => {
 /* Oda zemin vurgusu */
 const roomPatch = {};
 const patchMat = new THREE.MeshBasicMaterial({ color: 0xf0a020, transparent: true, opacity: 0.26, depthWrite: false });
-D.rooms.forEach(r => {
+ODALAR.forEach(r => {
   const g = new THREE.Group();
   r.rects.forEach(([x0, y0, x1, y1]) => { const o = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) / 100, 0.004, (y1 - y0) / 100), patchMat); o.position.set(X((x0 + x1) / 2), 0.003, Z((y0 + y1) / 2)); g.add(o); });
   g.visible = false; scene.add(g); roomPatch[r.step] = g;
 });
 
 /* ---------- Adım verisi ---------- */
-const ODA0 = 2, ODA1 = 1 + D.rooms.length;   // oda adımları 2–6
+const ODA0 = 2, ODA1 = 1 + ODALAR.length;   // oda adımları 2–6
 const byStep = Array.from({ length: N + 1 }, () => []);
 parts.forEach(p => byStep[p.step].push(p));
-const timing = byStep.map((list, s) => {
+const zamanla = (list, s) => {
   const maxO = list.reduce((a, p) => Math.max(a, p.order), 0), oda = s >= ODA0 && s <= ODA1;
+  const ar = D.adimlar[s] && D.adimlar[s].aralik;   // adımın kendi aralığı (sn; BK-97, D-181): parçalar tek tek, her biri öncekinden `aralik` sonra
+  if (ar) return { stagger: ar, dur: 0.6, total: maxO * ar + 0.6 };
   const per = oda ? 0.34 : 0.14;
   if (list.some(p => p.anim && p.anim.serme)) return { stagger: 1.1, dur: 2.6, total: maxO * 1.1 + 2.6 };   // rulo serme: yavaş, sırayla
   if (list.some(p => p.anim && p.anim.ackapa)) return { stagger: 0.75, dur: 3.2, total: maxO * 0.75 + 3.2 };   // kanatlar ve kapılar: sırayla açılıp kapanır
   const stagger = maxO > 0 ? Math.min(per, (oda ? 4.6 : 2.6) / maxO) : 0;
   return { stagger, dur: 0.6, total: maxO * stagger + 0.6 };
-});
+};
+const timing = byStep.map(zamanla);
 /* OSB ve nem bariyeri (63 m²): her çatı yüzünde aşıkların üstünde tek levha (levhalar ayrı gösterilmedi) */
 if (OSB && AD.osb) {
   let oo = 0;
@@ -1362,13 +1367,20 @@ function ekCubuk(c, m) {
   const g = new THREE.Group(), m = mat(e.mat, e.adim);
   if (e.mesh) g.add(ekMesh(e.mesh, m));
   if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));   // karkaslı panonun kaplaması: iki yüzde 8 mm fibercement, dış duvar panosunun rengi (BK-89)
+  if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim)); c.castShadow = false; g.add(c); }   // karkaslı kubbenin penceresinin camı (BK-95)
   (e.cubuk || []).forEach(c => g.add(ekCubuk(c, m)));
   if (e.osb && OSB && AD.osb) {   // mahalin çatısında OSB ve nem bariyeri, kaplama yüzünün altında
     const o = ekMesh(e.mesh, mat('osb', AD.osb)); o.position.y = -(OSBK + 0.1) / 100;
     add(AD.osb, o, 90, { kod: null, ad: 'OSB 11 mm ve nem bariyeri', satir: [['Bu parça', e.satir[0][1]], ['Liste', M.osb_liste || '—']] });
     g.position.y = 0;
   }
-  add(e.adim, g, e.sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] });
+  // `sirali` ek parça adımın sıralı oynatmasına girer: sırası gelince düşer (BK-95, D-176; Lokman, 28.11.2026 10:44:41 UTC: "kubbenin 4
+  // panosunuda aynı panel duvarlarını koyduğun gibi sıra sıra koyacaksın"); 'sonda' ise adımın sıralı oynatılan son parçasından sonra (kubbe penceresi,
+  // kubbe çatısı); adımda sıralı oynatılan parça yoksa (ana çatının OSB'si böyledir) baştan, kendi aralarında sırayla.
+  // `sirali` yazmayan ek parça eskisi gibi adımın başında görünür.
+  const sira = e.sirali === 'sonda' ? byStep[e.adim].reduce((a, p) => Math.max(a, p.order), -1) + 1 : e.sira;
+  add(e.adim, g, sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] });
+  if (e.sirali) { byStep[e.adim].push(parts[parts.length - 1]); timing[e.adim] = zamanla(byStep[e.adim], e.adim); }
 });
 const DROP = D.adimlar.map(a => a.drop);   // parçanın düştüğü yükseklik (m); alçıpan gibi alttan gelenlerde eksi
 
@@ -1467,8 +1479,8 @@ function rowsHtml(rows) {
 }
 function renderUI() {
   const st = STEPS[cur];
-  const isRoom = !!st.room, roomIdx = isRoom ? D.rooms.findIndex(r => r.id === st.room) + 1 : 0;
-  $('eyebrow').textContent = cur === 0 ? `Genel bakış · ${N} adım` : isRoom ? `Adım ${cur} / ${N} · Oda ${roomIdx} / ${D.rooms.length}` : `Adım ${cur} / ${N}`;
+  const isRoom = !!st.room, roomIdx = isRoom ? ODALAR.findIndex(r => r.id === st.room) + 1 : 0;
+  $('eyebrow').textContent = cur === 0 ? `Genel bakış · ${N} adım` : isRoom ? `Adım ${cur} / ${N} · Oda ${roomIdx} / ${ODALAR.length}` : `Adım ${cur} / ${N}`;
   $('stepTitle').textContent = st.t;
   $('stepText').textContent = st.p;
   $('partsHead').textContent = st.head || 'Bu adımda';

@@ -16,6 +16,7 @@ Sen Portman'ın geliştiricisisin; sahibi Lokman kod yazmaz. Bu komut yeni bir i
 3. **Kapsamı oku.** `docs/durum/`'daki en yeni ekler (açık iş dallarındakiler dahil), `KARARLAR/README.md`'nin "Açık kararlar" bölümü ve ilgili `.claude/rules/` dosyası. Bu iş bir açık karara dayanıyorsa önce o kararın Lokman tarafından verilmesi gerekir; belgede "Önce karar gerekir" diye yaz ve dur.
 4. **Belgeyi yaz:** `docs/is_emirleri/<KOD>.md`, `docs/is_emirleri/BK-01.md` biçiminde:
    - Başlık: `# <KOD> · <başlık>`; dal, temel commit, onay satırı ("Onay: Lokman, <tarih> (plan)").
+   - **Hakem** (D-183, `AGENTS.md` › Hakem önce gelir) — belgenin ilk bölümü, iki satır: *Neyle* (hedef örneğin depodaki yeri; yoksa gerçek kaynak: gerçek yükleme listesi, mühendisin CSV'si, onaylı pafta) ve *Hangi ölçüyle* (ölçü ve eşik; çıktı türünün onaylı eşiği varsa kural dosyasından okunur, yoksa öneri yazılır ve Lokman'a kartla sorulur). Bu iki satır yazılmadan kod yazılmaz; tanım yoksa belgede "Önce hakem tanımı gerekir" yaz ve dur.
    - **Amaç** — neyi, neden; neyin değişmeyeceği.
    - **Kullanıcı adımları** — Lokman'ın gözüyle ne değişecek, tablo (#, adım, beklenen). Durum sözcükleri: Çalışmıyor / Kısmen / Yerelde çalışıyor / Canlıda çalışıyor.
    - **Değişiklik** — dosya dosya, kısa.

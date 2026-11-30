@@ -140,7 +140,7 @@ def test_depodaki_evlerde_kural_bir_sey_degistirmez(oge, monkeypatch):
 _D108_67M2 = [{"duvar": "ic y 261", "once": [64.75, 120.5], "sonra": [125.5, 59.75]}]
 # D-166 (BK-90): aynı evin dörtomuz hâli de depoda (`testler/motor/veri/D166_dortomuz_67m2.json`), değişiklik aynı.
 KURALIN_EVLERI = {"is_emri/adaylar/PA51.json": _D108_67M2, "testler/havuz/is_emirleri/HD259.json": _D108_67M2,
-                  "testler/motor/veri/D166_dortomuz_67m2.json": _D108_67M2}
+                  "testler/motor/veri/D166_dortomuz_67m2.json": _D108_67M2, "is_emri/adaylar/PA51K.json": _D108_67M2}   # D-179: dörtomuz seçeneği
 
 
 def _varyant(ek: float, t: bool = False) -> dict:

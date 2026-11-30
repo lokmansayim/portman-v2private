@@ -1,5 +1,5 @@
 {
- "aciklama": "BK-92 (D-169) · Portman WhatsApp kılavuzunun hedef örneği: kılavuzdaki Portman mesajları ve düğmeleri (main'deki karar koduyla, araclar/kilavuz/senaryo.py). Talep numarası <NO>. Onay: Lokman, 28 Kasım 2026 14:23:42 UTC \"sadece portman whatsapp kulavuzunu canlıya alalım çünkü bazı eklemeler yapabiliriz klavuz ve videoya gerek yok\"; kart 14:25:25 UTC \"Önce yeni sürüm, sonra kılavuz\". Bir mesaj bilerek değişirse kılavuz yeniden bakılır ve bu dosya Lokman'ın onayıyla yeniden yazılır (D-02).",
+ "aciklama": "BK-92 (D-169) · Portman WhatsApp kılavuzunun hedef örneği: kılavuzdaki Portman mesajları ve düğmeleri (main'deki karar koduyla, araclar/kilavuz/senaryo.py). Talep numarası <NO>. Onay: Lokman, 28 Kasım 2026 14:23:42 UTC \"sadece portman whatsapp kulavuzunu canlıya alalım çünkü bazı eklemeler yapabiliriz klavuz ve videoya gerek yok\"; kart 14:25:25 UTC \"Önce yeni sürüm, sonra kılavuz\". Bir mesaj bilerek değişirse kılavuz yeniden bakılır ve bu dosya Lokman'ın onayıyla yeniden yazılır (D-02). D-172 (Lokman, kart 28 Kasım 2026 21:12:17 UTC \"Altısı da olsun\"): b1.set seçenek metni sadeleşti (puan, katalog yok); hedef bu kararla yeniden dondu.",
  "mesajlar": {
   "b1.cati": {
    "metin": "Çatı: Beşik, kalkan önde (PA-06). Plan r01 aynen kalır. Onayınız kaydedildi (<NO>, revizyon 1). Teklif aşamasına geçiliyor.",
@@ -22,7 +22,7 @@
    "pdf": "Portman_<NO>_r01.pdf"
   },
   "b1.set": {
-   "metin": "85 m² civarı 2+1 için seçenekler. Öncelik: yaşam alanı. Kurallardan geçen 3 seçenek var.\n\n1. PA-06 · 87 m² katalog, kapalı 72.6, veranda 14.44 · puan 100 (alan farkı %2 → −5; yaşam alanı önceliği → +10)\n2. PA-05 · 82 m² katalog, kapalı 74.8, veranda 7.12 · puan 93 (alan farkı %4 → −7)\n3. PA-04 · 78 m² katalog, kapalı 70.1, veranda 7.82 · puan 84 (alan farkı %8 → −16)\n\nBirini seçin ya da yazın (örn. \"PA-06 olsun\"); ölçü değişikliği de yazabilirsiniz.",
+   "metin": "85 m² civarı 2+1 için 3 plan var. Öncelik: yaşam alanı.\n\n1. PA-06 · 87 m² (kapalı 72,6 m², veranda 14,4 m²)\n2. PA-05 · 82 m² (kapalı 74,8 m², veranda 7,1 m²)\n3. PA-04 · 78 m² (kapalı 70,1 m², veranda 7,8 m²)\n\nPlanın düğmesine basın ya da kodunu yazın (örn. \"PA-06\").",
    "butonlar": [
     "1. PA-06",
     "2. PA-05",

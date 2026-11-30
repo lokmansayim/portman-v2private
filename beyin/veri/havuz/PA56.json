@@ -1,0 +1,81 @@
+{
+ "kod": "PA56",
+ "gosterim": "PA-56",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA56.json",
+ "gorsel": "adaylar/PA56.png",
+ "referans_model": "PA-56",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 57.0,
+ "kapali_m2": 55.6,
+ "veranda_m2": 1.67,
+ "ozet": {
+  "grid": {
+   "x_pano": 7.5,
+   "y_pano": 4.5
+  },
+  "dis_olcu_cm": [
+   951.25,
+   584.75
+  ],
+  "brut_m2": 57.29,
+  "pano": 38,
+  "pencere": 6,
+  "kapi": 4,
+  "odalar": {
+   "Y.ODASI": 11.45,
+   "Y.ODASI 2": 9.14,
+   "WC": 3.38,
+   "SALON+MUTFAK": 27.81,
+   "VERANDA": 1.67
+  }
+ },
+ "kaynak": {
+  "metin": "HD-513 montaj paftasından (DWG HD-513;11, plan 1) İş Emri (İE-43, disk arşivi Parti 1; ad yok; paftanın başlığı 60 m², pafta 980 × 600 aks dışı). Havuz: D-175 (Lokman kartları 28 Kasım 2026 21:35:10 \"En yakın standart panoya çek\", 21:39:54 \"Onaylıyorum, eskizdeki gibi\"; 29 Kasım 2026 08:32:35 \"Onaylıyorum, Motor'daki gibi\"): en yakın standart hâl 951,25 × 584,75 cm, banyonun ucunda yarım pano (D-167), beşik + veranda beşiği.",
+  "dosya": "testler/havuz/is_emirleri/HD513.json",
+  "ayna": null,
+  "karar": "D-175",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-513",
+   "kart_sha256": "89795ca2c17b11c1c33f04a7b1ad4dec23f839fb3626955444940e89aa0bca3e",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     951.25,
+     584.75
+    ],
+    "acikla_olcu_cm": [
+     951.25,
+     709.75
+    ],
+    "brut_m2": 57.29,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 4,
+     "180x200": 1,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 3,
+    "veranda": 1,
+    "kat": 1,
+    "dis_ozel_pano": 0
+   },
+   "kip": "standart_kart"
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-02: Veranda VERANDA: çatısı ana çatının saçak yanına dayanıyor, mahyası saçağın üstünde; iki çatının birleşimi (dere) çizimde yok, listede çapraz beşiğin deresi sayılır (5.1)",
+    "HD-06: ['makas yeri: saçak duvarının pano ekleri düzensiz (9 makas, listede 9; aralıklar 125.5, 125.5, 125.5, 125.5, 125.5, 125.5, 62.75, 125.5); eşit aralıklı 9 makas']",
+    "HD-09: veranda çatısı: listede 2 makas, 3D modelde bu parçanın makası yok"
+   ]
+  }
+ },
+ "not": ""
+}

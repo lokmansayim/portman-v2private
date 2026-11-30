@@ -1,11 +1,11 @@
 {
  "onay": {
-  "kim": "Lokman",
-  "tarih": "2026-11-15T22:29:00Z",
-  "dayanak": "Proje thread'i \"Bayi görselinde ölçü yuvarlamasını düzelt\" (BK-42), karar kartı cmsg_01UAFvcnfVuTR1wfFux5fQPPQ3hj24vM31jVzg5Tw2fms4, Lokman'ın seçimi \"Evet, 12 resim de düzelsin\". Soru: \"Seçenek kartındaki 12 kayıtlı ev resmi de düzeltilsin mi?\" Seçeneğin sonucu: \"Seçenek kartı da 951,25 gibi doğru ölçüyü yazar.\" Bu yeniden dondurmada yalnız alan setinin görsel izi değişti: bileşik görselin 2. evinde (PA-05) dış ölçü \"835,8\" yerine \"835,75\" (710 piksel); mesaj, düğmeler, r01, kapanış, çatı seti ve seçim aynı. Yeniden dondurma Lokman uyurken yapıldı (22:45:18 talimatı \"tüm önerilenleri seç ve devam et\"); önce/sonra resmi sabah raporunda.",
   "komut": "python -m testler.cati_secimi.ornek_prefabrik <klasör> [--ciz PA06C]",
-  "kod": "dal claude/project-thread-r8278d (BK-42, PR #240): motor/bayi_gorseli.py ölçü yazısı dxf_out.fmt'den; is_emri/adaylar/PA05.png yeniden çizildi",
-  "karar": "İE-37 ve İE-42, D-83, D-94; seçenek kartı resimleri D-110 (KARARLAR/D-110.md, BK-42); D-28 madde 2-3; yeniden dondurma yalnız Lokman'ın onayıyla ve gerekçeli kararla (D-02)"
+  "kim": "Lokman",
+  "tarih": "2026-11-29T08:40:31Z",
+  "dayanak": "Proje thread'i \"WhatsApp bayi deneyimi\" (cmsg_01UAFvcnfVuTR1wfFux5fQPPDqubA3nWUf9BTaBKnw65v5), karar kartı cmsg_01UAFvcnfVuTR1wfFux5fQPPKhobn8bae85Fac9K4Jaqgz: \"Prefabrik çatı hedefinde de yalnız seçenek mesajının yazısı değişsin mi?\" → \"Evet, yalnız yazı değişsin\". Değişen yalnız alan_seti.mesaj (D-172 madde 6); akış, düğmeler, adaylar ve görseller aynı.",
+  "kod": "dal claude/project-thread-b0ab0v (BK-94, D-172)",
+  "karar": "D-172 (KARARLAR/D-172.md), BK-94; hedefin kökü İE-37 ve İE-42, D-83, D-94; seçenek kartı resimleri D-110 (KARARLAR/D-110.md, BK-42); D-28 madde 2-3; yeniden dondurma yalnız Lokman'ın onayıyla ve gerekçeli kararla (D-02)"
  },
  "ozet": {
   "talep": "85 m² 2+1 prefabrik",
@@ -24,7 +24,7 @@
     "PA05",
     "PA04"
    ],
-   "mesaj": "85 m² civarı 2+1 için seçenekler. Kurallardan geçen 3 seçenek var.\n\n1. PA-06 · 87 m² katalog, kapalı 72.6, veranda 14.44 · puan 95 (alan farkı %2 → −5)\n2. PA-05 · 82 m² katalog, kapalı 74.8, veranda 7.12 · puan 93 (alan farkı %4 → −7)\n3. PA-04 · 78 m² katalog, kapalı 70.1, veranda 7.82 · puan 84 (alan farkı %8 → −16)\n\nBirini seçin ya da yazın (örn. \"PA-06 olsun\"); ölçü değişikliği de yazabilirsiniz.",
+   "mesaj": "85 m² civarı 2+1 için 3 plan var.\n\n1. PA-06 · 87 m² (kapalı 72,6 m², veranda 14,4 m²)\n2. PA-05 · 82 m² (kapalı 74,8 m², veranda 7,1 m²)\n3. PA-04 · 78 m² (kapalı 70,1 m², veranda 7,8 m²)\n\nPlanın düğmesine basın ya da kodunu yazın (örn. \"PA-06\").",
    "dugmeler": [
     [
      "s:{set}:PA06",
@@ -152,6 +152,14 @@
   }
  },
  "onceki_onaylar": [
+  {
+   "kim": "Lokman",
+   "tarih": "2026-11-15T22:29:00Z",
+   "dayanak": "Proje thread'i \"Bayi görselinde ölçü yuvarlamasını düzelt\" (BK-42), karar kartı cmsg_01UAFvcnfVuTR1wfFux5fQPPQ3hj24vM31jVzg5Tw2fms4, Lokman'ın seçimi \"Evet, 12 resim de düzelsin\". Soru: \"Seçenek kartındaki 12 kayıtlı ev resmi de düzeltilsin mi?\" Seçeneğin sonucu: \"Seçenek kartı da 951,25 gibi doğru ölçüyü yazar.\" Bu yeniden dondurmada yalnız alan setinin görsel izi değişti: bileşik görselin 2. evinde (PA-05) dış ölçü \"835,8\" yerine \"835,75\" (710 piksel); mesaj, düğmeler, r01, kapanış, çatı seti ve seçim aynı. Yeniden dondurma Lokman uyurken yapıldı (22:45:18 talimatı \"tüm önerilenleri seç ve devam et\"); önce/sonra resmi sabah raporunda.",
+   "komut": "python -m testler.cati_secimi.ornek_prefabrik <klasör> [--ciz PA06C]",
+   "kod": "dal claude/project-thread-r8278d (BK-42, PR #240): motor/bayi_gorseli.py ölçü yazısı dxf_out.fmt'den; is_emri/adaylar/PA05.png yeniden çizildi",
+   "karar": "İE-37 ve İE-42, D-83, D-94; seçenek kartı resimleri D-110 (KARARLAR/D-110.md, BK-42); D-28 madde 2-3; yeniden dondurma yalnız Lokman'ın onayıyla ve gerekçeli kararla (D-02)"
+  },
   {
    "kim": "Lokman",
    "tarih": "2026-11-15T07:18:33Z",

@@ -1,0 +1,541 @@
+{
+ "_hedef": {
+  "cikti": "kat planı ve dört görünüş (İE-47), python -m motor.genel.uret modeller/cerceve/CD4525.json <klasör>",
+  "girdi": "modeller/cerceve/CD4525.json",
+  "onay": "Lokman, 29 Kasım 2026 11:06:30 UTC, karar kartı: 'Kat planı ve dört görünüşü (son hâli, 4500 × 2500, saçak 30) onaylıyor musunuz?' → 'Onaylıyorum'. Çizim PF Celik_Cizim/45x25_dukkan/CD4525_r05_*.",
+  "hakem": "Lokman, 29 Kasım 2026 11:03:13 UTC, karar kartı: 'Onaylı çizim, sayılar birebir'. Duvar, açıklık ve çatı tanımı ile dış ölçü, yükseklik, oturum, çatı eğimi, yüzeyi, saçak ve mahya boyu birebir.",
+  "test": "testler/genel/test_celik_cerceve.py::test_plan_gorunus_hedef_birebir",
+  "degisiklik": "Yalnız Lokman'ın onayıyla ve gerekçeli kararla yeniden dondurulur (D-02)."
+ },
+ "tanim": {
+  "kat_yuksekligi": 400,
+  "yuz_kaplamalari": {
+   "dis": {
+    "kalinlik": 3.0,
+    "malzeme": [
+     "boardex"
+    ],
+    "not": "kaplamalı dış ölçü karkasın iki yanında 3 cm (sayfada 3,0 çizili); açıklama 1: Boardex, nem bariyeri yazmıyor"
+   },
+   "ic": {
+    "kalinlik": 2.35,
+    "malzeme": [
+     "osb",
+     "alcipan"
+    ],
+    "not": "OSB 11 mm + alçıpan 12,5 mm (açıklama 1 ve 2)"
+   }
+  },
+  "duvarlar": [
+   {
+    "ad": "W01",
+    "sinif": "dis",
+    "kutu": [
+     3,
+     3,
+     4497,
+     17
+    ],
+    "yukseklik": 400,
+    "not": "ön (güney), cam giydirme"
+   },
+   {
+    "ad": "W02",
+    "sinif": "dis",
+    "kutu": [
+     4483,
+     17,
+     4497,
+     2483
+    ],
+    "yukseklik": 400,
+    "not": "sağ (doğu)"
+   },
+   {
+    "ad": "W03",
+    "sinif": "dis",
+    "kutu": [
+     3,
+     2483,
+     4497,
+     2497
+    ],
+    "yukseklik": 400,
+    "not": "arka (kuzey), kapalı"
+   },
+   {
+    "ad": "W04",
+    "sinif": "dis",
+    "kutu": [
+     3,
+     17,
+     17,
+     2483
+    ],
+    "yukseklik": 400,
+    "not": "sol (batı)"
+   }
+  ],
+  "acikliklar": [
+   {
+    "ad": "C1",
+    "tur": "pencere",
+    "duvar": "W01",
+    "bas": 57,
+    "en": 780,
+    "yuk": 340,
+    "alt": 0,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "780/340"
+   },
+   {
+    "ad": "C2",
+    "tur": "pencere",
+    "duvar": "W01",
+    "bas": 957,
+    "en": 780,
+    "yuk": 340,
+    "alt": 0,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "780/340"
+   },
+   {
+    "ad": "C3",
+    "tur": "pencere",
+    "duvar": "W01",
+    "bas": 1857,
+    "en": 780,
+    "yuk": 340,
+    "alt": 0,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "780/340"
+   },
+   {
+    "ad": "C4",
+    "tur": "pencere",
+    "duvar": "W01",
+    "bas": 2757,
+    "en": 780,
+    "yuk": 340,
+    "alt": 0,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "780/340"
+   },
+   {
+    "ad": "C5",
+    "tur": "pencere",
+    "duvar": "W01",
+    "bas": 3657,
+    "en": 780,
+    "yuk": 340,
+    "alt": 0,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "780/340"
+   },
+   {
+    "ad": "S1",
+    "tur": "pencere",
+    "duvar": "W02",
+    "bas": 518,
+    "en": 180,
+    "yuk": 180,
+    "alt": 20,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "180/180"
+   },
+   {
+    "ad": "S2",
+    "tur": "pencere",
+    "duvar": "W02",
+    "bas": 1143,
+    "en": 180,
+    "yuk": 180,
+    "alt": 20,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "180/180"
+   },
+   {
+    "ad": "S3",
+    "tur": "pencere",
+    "duvar": "W02",
+    "bas": 1768,
+    "en": 180,
+    "yuk": 180,
+    "alt": 20,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "180/180"
+   },
+   {
+    "ad": "L1",
+    "tur": "pencere",
+    "duvar": "W04",
+    "bas": 518,
+    "en": 180,
+    "yuk": 180,
+    "alt": 20,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "180/180"
+   },
+   {
+    "ad": "L2",
+    "tur": "pencere",
+    "duvar": "W04",
+    "bas": 1143,
+    "en": 180,
+    "yuk": 180,
+    "alt": 20,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "180/180"
+   },
+   {
+    "ad": "L3",
+    "tur": "pencere",
+    "duvar": "W04",
+    "bas": 1768,
+    "en": 180,
+    "yuk": 180,
+    "alt": 20,
+    "mahal": "Dükkân alanı (5 bölüm)",
+    "etiket": "180/180"
+   }
+  ],
+  "cati": {
+   "tip": "besik",
+   "tip_adi": "5 yan yana beşik, her biri 9 m açıklık, mahya önden arkaya, %33",
+   "sacak": 30,
+   "topuk": 10,
+   "duvar_ustu": 400,
+   "panel_kalinligi": 8,
+   "duzlemler": [
+    {
+     "ad": "B1 batı",
+     "plan": [
+      [
+       -30,
+       -30
+      ],
+      [
+       450,
+       -30
+      ],
+      [
+       450,
+       2530
+      ],
+      [
+       -30,
+       2530
+      ]
+     ],
+     "yukari": [
+      1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 0.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B1 doğu",
+     "plan": [
+      [
+       450,
+       -30
+      ],
+      [
+       900,
+       -30
+      ],
+      [
+       900,
+       2530
+      ],
+      [
+       450,
+       2530
+      ]
+     ],
+     "yukari": [
+      -1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 900.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B2 batı",
+     "plan": [
+      [
+       900,
+       -30
+      ],
+      [
+       1350,
+       -30
+      ],
+      [
+       1350,
+       2530
+      ],
+      [
+       900,
+       2530
+      ]
+     ],
+     "yukari": [
+      1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 900.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B2 doğu",
+     "plan": [
+      [
+       1350,
+       -30
+      ],
+      [
+       1800,
+       -30
+      ],
+      [
+       1800,
+       2530
+      ],
+      [
+       1350,
+       2530
+      ]
+     ],
+     "yukari": [
+      -1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 1800.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B3 batı",
+     "plan": [
+      [
+       1800,
+       -30
+      ],
+      [
+       2250,
+       -30
+      ],
+      [
+       2250,
+       2530
+      ],
+      [
+       1800,
+       2530
+      ]
+     ],
+     "yukari": [
+      1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 1800.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B3 doğu",
+     "plan": [
+      [
+       2250,
+       -30
+      ],
+      [
+       2700,
+       -30
+      ],
+      [
+       2700,
+       2530
+      ],
+      [
+       2250,
+       2530
+      ]
+     ],
+     "yukari": [
+      -1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 2700.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B4 batı",
+     "plan": [
+      [
+       2700,
+       -30
+      ],
+      [
+       3150,
+       -30
+      ],
+      [
+       3150,
+       2530
+      ],
+      [
+       2700,
+       2530
+      ]
+     ],
+     "yukari": [
+      1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 2700.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B4 doğu",
+     "plan": [
+      [
+       3150,
+       -30
+      ],
+      [
+       3600,
+       -30
+      ],
+      [
+       3600,
+       2530
+      ],
+      [
+       3150,
+       2530
+      ]
+     ],
+     "yukari": [
+      -1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 3600.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B5 batı",
+     "plan": [
+      [
+       3600,
+       -30
+      ],
+      [
+       4050,
+       -30
+      ],
+      [
+       4050,
+       2530
+      ],
+      [
+       3600,
+       2530
+      ]
+     ],
+     "yukari": [
+      1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 3600.0
+     },
+     "ust_pay": 8.04
+    },
+    {
+     "ad": "B5 doğu",
+     "plan": [
+      [
+       4050,
+       -30
+      ],
+      [
+       4530,
+       -30
+      ],
+      [
+       4530,
+       2530
+      ],
+      [
+       4050,
+       2530
+      ]
+     ],
+     "yukari": [
+      -1,
+      0
+     ],
+     "egim": 0.33,
+     "sacak_kotu": 410,
+     "sacak": {
+      "x": 4500.0
+     },
+     "ust_pay": 8.04
+    }
+   ]
+  }
+ },
+ "ozet": {
+  "dis_olcu_m": [
+   45.0,
+   25.0
+  ],
+  "kat_yuksekligi_m": 4.0,
+  "oturum_m2": 1125.0,
+  "cati": {
+   "tip": "besik",
+   "egim": 0.33,
+   "yuzey_m2": 1229.28,
+   "sacak_kenarlari_m": [
+    25.6,
+    25.6
+   ],
+   "mahya_hatti_m": 128.0
+  }
+ }
+}
