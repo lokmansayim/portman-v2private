@@ -1,0 +1,17 @@
+{
+ "aciklama": "Rehberli evlerin tek listesi (İş 1, D-183 madde 4; Lokman 29 Kasım 2026 11:15:58 UTC \"rehberli evlerin tek listesi + üç kuralın testi ... bütün rehberli evlerde\"). Kaynak: rehber sitesindeki rehberler (`araclar/paket/site/rehberler.json`, girdisi ve tavanıyla aynı), taslak 63 m² ve rehberi kurulan öteki girdiler (`araclar/paket/modeller.json`, `testler/paket/test_tk05_rehber.py`). Yeni rehber açılınca buraya bir satır eklenir; hakem testleri (`testler/paket/test_hakem_sacak_dere.py`) listenin hepsinde koşar. `durum`: yayinda (Lokman'ın onayıyla sitede), taslak (onaylanmadı), onaysiz (rehberi kurulur, Lokman'a gitmedi).",
+ "evler": [
+  {"ad": "62 m² beşik + cumba", "durum": "yayinda", "veri": "testler/paket/rehber62/veri.json"},
+  {"ad": "90 m² 3+1", "durum": "yayinda", "kod": "TK-01", "is_emri": "testler/motor/veri/TK01_r08.json", "tavan": "asma"},
+  {"ad": "90 m² 3+1 100'lük iç duvar", "durum": "yayinda", "kod": "TK-02", "is_emri": "testler/motor/veri/TK02_r04.json", "tavan": "asma"},
+  {"ad": "80 m² 2+1", "durum": "yayinda", "kod": "TK-04", "is_emri": "testler/motor/veri/TK04_r08.json"},
+  {"ad": "88 m² 3+1", "durum": "yayinda", "kod": "TK-03", "is_emri": "testler/motor/veri/TK03.json"},
+  {"ad": "85 m² 2+1", "durum": "yayinda", "kod": "KP-85", "is_emri": "is_emri/P8501_r06.json"},
+  {"ad": "80 m² 2+1 sundurmalı", "durum": "yayinda", "kod": "PA-48", "is_emri": "testler/havuz/is_emirleri/HD420.json"},
+  {"ad": "63 m² (Kapaklı)", "durum": "taslak", "kod": "TK-11", "is_emri": "araclar/paket/girdi/TK11_r02_rehber.json", "tavan": "ters"},
+  {"ad": "TK-05 r07", "durum": "onaysiz", "kod": "TK-05", "is_emri": "testler/motor/veri/TK05_r07.json"},
+  {"ad": "AP-13", "durum": "onaysiz", "kod": "AP-13", "is_emri": "testler/kor/projeler/AP13/is_emri.json"},
+  {"ad": "AP-16", "durum": "onaysiz", "kod": "AP-16", "is_emri": "testler/kor/projeler/AP16/is_emri.json"},
+  {"ad": "AP-19 (60 m²)", "durum": "onaysiz", "kod": "AP-19", "is_emri": "testler/motor/veri/PK01.json"}
+ ]
+}
