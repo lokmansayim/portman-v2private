@@ -41,3 +41,31 @@ def test_yirmi_cm_asagida():
 def test_yanlis_deger_hata(da):
     with pytest.raises(PrefabrikCatiHatasi, match="duvar_alti_cm"):
         _panel(da)
+
+
+YERLER = [5, 130.5, 256, 346.5, 428.5]      # Lokman'ın notu (1 Aralık 2026 20:44:57) ve kartı 20:46:46 "Okuma A: kalksın"
+
+
+def _cumba(yerler):
+    from motor import ifc_uret
+    ie = copy.deepcopy(IE)
+    ie["cati"]["veranda_panelleri"][0]["duvar_alti_cm"] = 20
+    if yerler is not None:
+        ie["cati"]["cumbalar"][0]["makas_yerleri_cm"] = yerler
+    return ifc_uret.hazirla(ie)["cati_serit"]["parcalar"][1]
+
+
+def test_cumba_makas_yerleri():
+    """Cumbanın 4 tam makası yan duvarlarda (sonuncusu ana makasların bittiği hatta, x = 542), yavru makas ana çatının üstünde (x = 460)."""
+    assert [m["konum"] for m in _cumba(None)["makaslar"]] == [883.5, 758.0, 632.5, 507.0, 381.5]      # yazmayan İş Emri: D-47 aynen
+    c = _cumba(YERLER)
+    assert [m["konum"] for m in c["makaslar"]] == [883.5, 758.0, 632.5, 542.0, 460.0]
+    assert [bool(m.get("ana_ustunde")) for m in c["makaslar"]] == [False, False, False, False, True]
+    assert "makas_yerleri_cm" in c["makas_yeri"]
+
+
+@pytest.mark.parametrize("yerler", [[], [5, 130.5], [10, 130.5, 256, 346.5, 428.5], [5, 256, 130.5, 346.5, 428.5], [5, 130.5, 256, 346.5, 900],
+                                    [5, 130.5, 256, 346.5, "428"]])
+def test_cumba_makas_yerleri_hata(yerler):
+    with pytest.raises(PrefabrikCatiHatasi, match="makas_yerleri_cm"):
+        _cumba(yerler)

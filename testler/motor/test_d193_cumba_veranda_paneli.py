@@ -93,8 +93,11 @@ def test_panelsiz_cumbada_ayak_izi_denetimi_aynen():
         CP.cati(G.kur(ie), ie)
 
 
-def test_3d_model_yanlis_cati_kurmaz():
-    """3D model (kart modeli, montaj rehberi) bu birleşimi henüz kurmaz; paralel cumbalı yanlış çatı yerine hata verir."""
+def test_3d_model_paneli_kurar():
+    """BK-106 (D-198; Lokman 1 Aralık 2026 21:13:23 "evet doğru bu şekilde kur rehberi"): 3D model bu birleşimi çıkıntılı cumbanın yolundan
+    kurar (BK-102'de hata veriyordu: "3D modeli bu sürümde yok"); panel çizimdeki panelin aynısı, makas sayısı listedeki gibi 6 + 5."""
     from motor import ifc_uret
-    with pytest.raises(CP.PrefabrikCatiHatasi, match="3D modeli bu sürümde yok"):
-        ifc_uret.hazirla(copy.deepcopy(IE))
+    ie = copy.deepcopy(IE)
+    t = ifc_uret.hazirla(ie)["cati_serit"]
+    assert t["capraz"] and [len(p["makaslar"]) for p in t["parcalar"]] == [6, 5]
+    assert t["mahal_catilari"] == CP.cati(G.kur(ie), ie)["mahal_catilari"]
