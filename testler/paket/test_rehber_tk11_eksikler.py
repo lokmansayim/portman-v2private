@@ -36,6 +36,11 @@ Saçak hizası esas: verandada da tırnak dudağın içinde; veranda makasların
 Düzeltmelerin hepsi evin rehber girdisindeki (`araclar/paket/girdi/TK11_r02_rehber.json`) `rehber` anahtarına bağlı; anahtarsız İş Emri
 eski yoldan gider (`test_secimsiz_girdi_eski_yoldan`; 27 Kasım'ın hedef örneği `test_rehber_tk11_63.py`'de aynen). Kubbe M-21'de
 (`test_m21_tk11_kubbe.py`). Bütün rehberin hedef örneği Lokman'ın rehber onayından sonra, ayrı PR'da (D-28 madde 2).
+
+BK-100 (D-189, 1 Aralık 2026): girdiye bir seçim daha girdi, `cati_birlesimi` (kırma hattında düz mahya, kalkan duvarı boyunca Z
+damlalık, vadi hattında ters mahya; rehber 20 adım, 462 parça). Bu dosyanın vakaları BK-97 ve BK-99'un seçimleriyle (`REHBER`) kurar ve
+aynen durur: o seçimlerle rehber 30 Kasım'daki gibidir (19 adım, 454 parça). Girdinin bugünkü seçimleri `GIRDI_REHBER`'dedir. Birleşimli
+rehberin vakaları ve "öteki her şey aynı" kıyası `test_rehber_tk11_birlesim.py`'dedir.
 """
 from __future__ import annotations
 
@@ -63,6 +68,7 @@ KAMERA = {"veranda": {"t": [0.2, 0.6, -0.2], "az": 2.15, "el": 0.62, "d": 14.5},
 REHBER = {"oda_sirasi": ODALAR[:-1], "adimsiz_oda": ["HOL"], "kubbe": "karkasli_pano", "makas": "sirayla", "mahal_sacagi": "standart",
           "adim": {"veranda": {"kamera": KAMERA["veranda"], "aralik": 0.8}, "kalkan": {"kamera": KAMERA["kalkan"]},
                    "dere": {"kamera": KAMERA["dere"]}}}
+GIRDI_REHBER = {**REHBER, "cati_birlesimi": "standart"}                    # girdinin bugünkü seçimleri (BK-100)
 MAKASLAR = ["MK01", "MK02", "MK03", "MK04", "MK05", "MK14", "MK06",       # ana çatı: soldan sağa (iki uçta baş makas)
             "MK13", "MK07",                                               # sağ cumba
             "MK12", "MK11", "MK10", "MK08", "MK09",                       # verandanın kısa makasları, çapraz makas
@@ -72,7 +78,8 @@ MAKASLAR = ["MK01", "MK02", "MK03", "MK04", "MK05", "MK14", "MK06",       # ana 
 @pytest.fixture(scope="module")
 def kurulum(tmp_path_factory):
     """Evin yükleme listesi ve kart modeli, bir kez (kart modeli ~20 sn). `kur(rehber)` rehber verisini aynı kart klasöründen, İş
-    Emri'nin `rehber` anahtarı değiştirilerek kurar."""
+    Emri'nin `rehber` anahtarı değiştirilerek kurar; seçim verilmezse BK-97 ve BK-99'un seçimleriyle (`REHBER`; BK-100'ün
+    `cati_birlesimi` seçimi yok)."""
     from motor import geometry as G
     from araclar.paket import uret
     from araclar.paket.rehber import veri
@@ -81,10 +88,9 @@ def kurulum(tmp_path_factory):
     satirlar = uret.listeler(copy.deepcopy(ie), ["ters"])["ters"]["satirlar"]
     uret.kart_modeli(copy.deepcopy(ie), tmp, "TK-11")
 
-    def kur(rehber=None):
+    def kur(rehber=REHBER):
         ie_ = copy.deepcopy(ie)
-        if rehber is not None:
-            ie_["rehber"] = rehber
+        ie_["rehber"] = copy.deepcopy(rehber)
         try:
             return veri.kur(ie_, tmp / "kart", "TK-11", copy.deepcopy(satirlar), "TK-11")
         finally:
@@ -104,7 +110,8 @@ def onceki(kurulum):
 
 
 def test_girdinin_rehber_secimleri(kurulum):
-    assert kurulum["ie"]["rehber"] == REHBER
+    """Girdi BK-97 ve BK-99'un seçimlerini aynen taşır; BK-100'de yalnız `cati_birlesimi` eklendi."""
+    assert kurulum["ie"]["rehber"] == GIRDI_REHBER and {k: v for k, v in GIRDI_REHBER.items() if k != "cati_birlesimi"} == REHBER
 
 
 # ---------------------------------------------------------------- hol adımı (09:48:27)
