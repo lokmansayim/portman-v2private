@@ -153,7 +153,8 @@ def cati_izi(plan: G.Plan, ie: dict | None = None):
 
 
 MAKAS_KALINLIGI = 8.0      # cm · D-156: makas çerçevesi üstten 8 cm (çubuğun sırtı 80 mm, makas düzlemine dik; `araclar/uretim/makas.py` PROFIL)
-MAHAL_CATI_ALANLARI = {"mahal", "tip", "egim_yuzde", "yuksek_yan", "sacak_cm", "yuz_egimi_yuzde", "kisa_makas_yerleri_cm"}
+MAHAL_CATI_ALANLARI = {"mahal", "tip", "egim_yuzde", "yuksek_yan", "sacak_cm", "yuz_egimi_yuzde", "kisa_makas_yerleri_cm", "duvar_alti_cm"}
+DUVAR_ALTI_SINIRI_CM = 50.0   # BK-106 (D-198): panelin üstü duvarda duvar üstünün en çok bu kadar altında (teras panelinin sınırı, D-133)
 KIRIS_CM = 10.0      # mahal çatısının kirişi 10 × 10 (dikme gibi; `veranda.KIRIS_CM`)
 _YAN_YON = {"on": (0, -1), "arka": (0, 1), "sol": (-1, 0), "sag": (1, 0)}      # yanın dışarı yönü (gerçek çerçeve: ön y = 0)
 
@@ -227,6 +228,8 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
         if tip not in ("tek_yon", "kirma"):
             raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): tek_yon (tek eğimli panel çatı) ya da kirma (ana çatının köşe kırması) çizilir; "
                                       f"'{tip}' yok")
+        if "duvar_alti_cm" in g and tip != "tek_yon":
+            raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): duvar_alti_cm yalnız tek eğimli panelde (tek_yon) yazılır")
         if "yuz_egimi_yuzde" in g and tip != "kirma":
             raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): yuz_egimi_yuzde yalnız köşe kırmasında yazılır (tek_yon'da egim_yuzde)")
         yerler = g.get("kisa_makas_yerleri_cm")                           # D-156: kısa makasların yeri paftadan (yalnız yazılırsa)
@@ -300,7 +303,12 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
                         "yanlar": {y_: ("acik" if ac[y_] else "kapali") for y_ in yanlar},
                         **({"kisa_makas_yerleri": yerler} if yerler is not None else {})})
             continue
-        alt = H0 - derin * eg
+        da = g.get("duvar_alti_cm", 0.0)       # BK-106 (D-198; Lokman 1 Aralık 2026 20:50:00, kart 20:51:12 "20 cm"): panelin üstü duvarda
+        if "duvar_alti_cm" in g and (isinstance(da, bool) or not isinstance(da, (int, float)) or not 0 < da <= DUVAR_ALTI_SINIRI_CM):
+            raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): duvar_alti_cm 0'dan büyük, en çok {DUVAR_ALTI_SINIRI_CM:g} olur "
+                                      f"(panelin üstü duvar üstünün kaç cm altında; yazılmazsa duvar üstünde): {da!r}")
+        ust_d = H0 - float(da)                  # duvar üstünün o kadar altında; yazmayan İş Emri duvar üstünde (AP-09, M-07 aynen)
+        alt = ust_d - derin * eg
         dz = {"ad": f"{ad} çatısı", "plan": [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]], "yukari": [ux, uy], "egim": eg, "sacak_kotu": alt,
               "sacak": sacak, "ust_yapi": "cati_paneli"}
         ust = lambda r: min(kot(dz, x, y) for x in (r[0], r[2]) for y in (r[1], r[3]))   # çatının kirişin ya da dikmenin üstündeki en alçak kotu
@@ -313,7 +321,8 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
             if box(*d).distance(acik[ad].poly) < 0.5:
                 kolon.append((*d, H0 if kapali.intersection(box(*d)).area > 1e-6 else round(ust(d) - K, 4)))
         out.append({"ad": dz["ad"], "mahal": ad, "tip": "tek_yon", "kutu": (x0, y0, x1, y1), "yuksek_yan": yan, "duzlem": dz, "egim": eg,
-                    "sacak": s, "ust_kot": H0, "alt_kot": round(alt, 4), "kolonlar": kolon, "kirisler": kiris, "egik_kirisler": egik})
+                    "sacak": s, "ust_kot": ust_d, "alt_kot": round(alt, 4), "kolonlar": kolon, "kirisler": kiris, "egik_kirisler": egik,
+                    **({"duvar_alti": float(da)} if "duvar_alti_cm" in g else {})})
     return out
 
 
