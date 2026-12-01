@@ -56,7 +56,15 @@ async function acilis(b, cihaz, ayar) {
   const ad = `açılış/${cihaz}`;
   const s = await ac(b, ayar, '');
   const { p } = s;
-  await p.evaluate(() => Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))));
+  // Kapak görselleri `loading="lazy"`: telefonda ekranın çok altındaki kartın görseli kaydırılmadan yüklenmez (9 kartla, BK-104: bekleme
+  // bitmiyordu). Her görsel sırayla ekrana getirilir, yüklenmesi beklenir; kullanıcının kaydırmasıyla aynı yol.
+  await p.evaluate(async () => {
+    for (const i of document.images) {
+      i.scrollIntoView({ block: 'center' });
+      if (!i.complete) await new Promise(r => { i.onload = i.onerror = r; });
+    }
+    window.scrollTo(0, 0);
+  });
   const o = await p.evaluate(() => ({ kip: document.compatMode, baslik: document.title,
     kart: [...document.querySelectorAll('a.kart')].map(a => ({ href: a.getAttribute('href'), ad: a.querySelector('h2').textContent,
       img: a.querySelector('img').complete && a.querySelector('img').naturalWidth > 0 })) }));
