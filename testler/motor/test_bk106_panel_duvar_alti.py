@@ -33,7 +33,9 @@ def test_yirmi_cm_asagida():
     assert b["ust_kot"] == 230.0 and b["duvar_alti"] == 20.0
     assert b["alt_kot"] == pytest.approx(a["alt_kot"] - 20)
     assert b["duzlem"]["sacak_kotu"] == pytest.approx(a["duzlem"]["sacak_kotu"] - 20)
-    assert [k[4:] for k in b["kirisler"]] == [pytest.approx((k[4] - 20, k[5] - 20)) for k in a["kirisler"]]
+    # Lokman, kart 1 Aralık 2026 22:42:06 UTC "191,2 cm": panel 8 cm; kiriş ve kolon panelin altında (20 + 8 = 28 cm aşağıda)
+    assert b["panel_kalinligi"] == 8.0 and a.get("panel_kalinligi", 0) == 0
+    assert [k[4:] for k in b["kirisler"]] == [pytest.approx((k[4] - 28, k[5] - 28)) for k in a["kirisler"]]
     assert b["kutu"] == a["kutu"] and b["duzlem"]["plan"] == a["duzlem"]["plan"] and b["egim"] == a["egim"]
 
 
