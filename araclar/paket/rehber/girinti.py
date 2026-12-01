@@ -58,13 +58,18 @@ def _disbukey(P: list) -> bool:
 KALKAN_PAY = 0.3 + 0.8      # ana çatının kalkan betopanının dış yüzü, duvarın dış yüzünden (şablon: BAS_DIS + betopan 8 mm)
 
 
-def _mahal_yuzleri(T: dict, masik: dict, RF: dict, yuz: dict, hadve_ar: dict, asik: dict, Desteklenmiyor, _r, kucuk, kay: dict) -> None:
+def _mahal_yuzleri(T: dict, masik: dict, RF: dict, yuz: dict, hadve_ar: dict, asik: dict, Desteklenmiyor, _r, kucuk, kay: dict,
+                   hizada: bool = False) -> None:
     """Köşe kırmasının (mahalin tek eğimli çatısı; İE-17 PR-2, 63 m²) yüzü şablonun yüzü olarak: çatı `V<n>` (yalnız eğim ve eğik boy), yüz
     `M<n>`. Yüzün çokgeni çatı tanımındaki düzlemden (dere ve kırma hattında kırpılmış); saçakta 1,3 cm taşar, yüksek kenarı ana çatının
     kalkan betopanının dış yüzünde biter. Aşık sıraları kart modelinden (`masik`: sıra ve parça boyları), levhalar kırma köşesinden dizilir.
     Yüzün saçak kotu ana çatınınkiyle aynı olmalı (şablonun yüzü saçakta duvar üstü + 0,25 + topukta başlar). `kay`: mahal adı → x boyunca
     kayma (`ek.mahal_kaymalari`): yüz üretim makaslarıyla birlikte saçağa doğru kayar (aşık makasın üst başlığına oturur); yüksek kenarı
-    yine kalkan betopanının dış yüzünde biter, aşık sıralarının saçaktan uzaklığı değişmez."""
+    yine kalkan betopanının dış yüzünde biter, aşık sıralarının saçaktan uzaklığı değişmez.
+
+    `hizada` (BK-99, D-187; `_mahal_sacaklari`): saçak hizası esas. Yüzün düzlemi makaslarla birlikte kayık kalır (aşık üst başlığa
+    oturur), saçak kenarı ise Motor'un saçak çizgisinden 1,3 cm taşar (ana çatıdaki gibi) ve saçaktaki ilk aşık sırası o çizgiye göre
+    yerinde durur: sıra, kayık çizgiden `hiza` (kayma / cos) kadar yukarıdadır. `yuz[k]["hiza"]` bu paydır (aşık kartının yazısı için)."""
     for j, m in enumerate(T.get("mahal_catilari", []), 1):
         dz = next(d for d in T["duzlemler"] if d["ad"] == m["ad"])
         (ux, uy), xs = dz["yukari"], dz["sacak"].get("x")
@@ -78,9 +83,9 @@ def _mahal_yuzleri(T: dict, masik: dict, RF: dict, yuz: dict, hadve_ar: dict, as
         xs0, xs = xs, xs + kx
         P = [(p[0] + kx, p[1]) for p in dz["plan"]]
         x_yuk = min(p[0] for p in P) if ux < 0 else max(p[0] for p in P)
-        pay = []
+        pay, tasma = [], 1.3 - (abs(kx) if hizada else 0.0)             # saçakta taşma: `hizada` ise Motor'un saçak çizgisinden 1,3 cm
         for a, b in zip(P, P[1:] + P[:1]):
-            pay.append(1.3 if abs(a[0] - xs) < ESIK and abs(b[0] - xs) < ESIK else
+            pay.append(tasma if abs(a[0] - xs) < ESIK and abs(b[0] - xs) < ESIK else
                        abs(kx) - KALKAN_PAY if abs(a[0] - x_yuk) < ESIK and abs(b[0] - x_yuk) < ESIK else 0.0)
         Q = _ote(P, pay)
         k, rk, ad = f"M{j}", f"V{j}", kucuk(m["ad"])
@@ -106,12 +111,104 @@ def _mahal_yuzleri(T: dict, masik: dict, RF: dict, yuz: dict, hadve_ar: dict, as
             pf.append([round(b[4] - b[1], 2) for b in kts])
             uzun_sonda.append(pf[-1][-1] > pf[-1][0] + 0.01)
         sondan = any(uzun_sonda)                                        # ilk (tam) parça büyük y ucundan başlar
+        if hizada and kx:                                               # saçaktaki sıra Motor'un saçak çizgisine göre yerinde durur
+            hiza = round(abs(kx) / cos, 2)
+            ilk = min(range(len(sr)), key=sr.__getitem__)
+            sr[ilk] = round(sr[ilk] + hiza, 2)
+            yuz[k]["hiza"] = hiza
         asik[k] = {"sira": sr, "pafta": [list(reversed(q)) if sondan else q for q in pf], "bas": "max" if sondan else "min"}
+
+
+SAC_BOYU = 250.0   # saçak sacının parça boyu (cm); `sahne.js` saçak sacını bu boyla böler
+
+
+def _sac_parcalari(e: dict) -> list[float]:
+    """Saçak hattının sac parçalarının boyları: parçalar `a0`'dan başlar, `SAC_BOYU`'yla bölünür; sonuncusu kalandır (`sahne.js` gibi)."""
+    L = e["a1"] - e["a0"]
+    n = math.ceil(L / SAC_BOYU - 1e-6)
+    return [SAC_BOYU] * (n - 1) + [L - (n - 1) * SAC_BOYU]
+
+
+def _mahal_sacaklari(T: dict, HZ: dict, hatlar: list, sacak: list, dere_hat: list, inisler: list, SC: float, kay: dict, Desteklenmiyor, _r,
+                     kucuk) -> tuple[list[str], list[tuple[float, float, float]]]:
+    """Köşe kırmasının (mahalin çatısı) saçağı ana çatının saçağı gibi (BK-99, D-187; Lokman, 29 Kasım 2026 09:53:09 UTC: "dere koyduğun
+    her yere saçak sacı koyman gerekiyor … birebir ana çatı sacak sacı ile aynı 30 cm"; 09:56:21: "dere sürekli olmalı", "tam köşeyede iniş
+    koymalısın"; 09:57:51: "bizim dere standartımız belli"). Mahalin saçağı `sacak`'a ve `dere_hat`'a kendi hattıyla girer: saçak sacı ve
+    standart dere şablondan çizilir. Saçağın ucu ana çatının bir saçak hattıyla köşede buluşuyorsa iki hat köşeye kadar uzar; saçak
+    sacları ve dereler köşede gönyeli birleşir (`gonye`: uç 45° kesilir, iki parça 90° birleşir; Lokman, 30 Kasım 2026 07:03 UTC) ve o
+    hattın köşedeki inişi köşe kolonuna alınır (`sw`). Öteki uçta dere kapakla biter.
+
+    Saçak hizası esas (Lokman, 30 Kasım 2026 20:20:13 UTC, kesit eskizinde tırnağın dudağın içinde olduğu yere: "bu doğru"): çatı üretim
+    makaslarıyla saçağa doğru kayık olsa da (`kay`) sac ve dere ana çatıdaki yerindedir: alın Motor'un saçak çizgisinden 0,2 cm dışarıda,
+    tırnak omeganın dudağının içinde. Sacın kıvrımı kayık yüzün aşığına oturur (`kay`: `sahne.js` kıvrımın kotunu ondan alır). Makasların
+    saçak çizgisini geçen ucu rehberde o çizgide biter: dönen düşey düzlemler (a, b, c; a·x + b·y ≤ c kalan yan) mahalin kendi saçak
+    çizgisi ve köşede buluştuğu hatların saçak çizgileridir (`ek.sacak_hizasinda_kes`). Saçak sacı 250 cm'lik parçalarla çizilir
+    (`sahne.js`); komşu hattın köşeye uzaması yeni bir sac parçası doğuruyorsa ya da köşedeki sac parçası 45° kesime yetmeyecek kadar
+    kısaysa rehber açık hatayla durur: santimlik ayrı parça ve ters dönen kesim çizilmez. Dönen: (mahal saçaklarının adları, düzlemler)."""
+    kolonlar = [b["rect"] for b in HZ.get("baglantilar", []) if b["tur"] == "dikme"]
+    adlar, duzlemler = [], []
+    for j, m in enumerate(T.get("mahal_catilari", []), 1):
+        dz = next(d for d in T["duzlemler"] if d["ad"] == m["ad"])
+        ux, xs0 = dz["yukari"][0], dz["sacak"]["x"]                     # `_mahal_yuzleri` yalnız x boyunca eğimli mahali kurar
+        kx = float(kay.get(m["ad"], 0.0))
+        out = 1 if ux < 0 else -1
+        duzlemler.append((float(out), 0.0, out * xs0))
+        ys_ = sorted(p[1] for p in dz["plan"] if abs(p[0] - xs0) < ESIK)
+        if len(ys_) < 2:
+            raise Desteklenmiyor(f"{m['ad']}: çatı tanımında saçak kenarı yok")
+        ad = kucuk(m["ad"])
+        uc, gonye, gonyeli = {}, [], []
+        for k, y in (("a0", ys_[0]), ("a1", ys_[-1])):
+            h = next((h for h in hatlar if abs(h["ys"] - y) < 0.6 and min(abs(h[r] - xs0) for r in ("a0", "a1")) < 1.0), None)
+            if h is None:                                               # başka çatının kenarında biter: dere kapaklı
+                uc[k] = y
+                continue
+            hk = min(("a0", "a1"), key=lambda r: abs(h[r] - xs0))       # komşu hattın köşedeki ucu
+            kose_x, kose_y = xs0 + out * 0.2, h["ys"] - h["ic"] * 0.2   # iki alnın düzlemleri
+            duzlemler.append((0.0, float(-h["ic"]), -h["ic"] * h["ys"]))
+            uc[k] = kose_y
+            gonye.append(k)
+            ks = [e for e in sacak if e["ad"] == f"{h['ad']} saçağı"]
+            ds = [e for e in dere_hat if e["ad"] == h["ad"]]
+            if len(ks) != 1 or len(ds) != 1:                            # saçak sacı ve dere köşeye birlikte uzar
+                raise Desteklenmiyor(f"{m['ad']}: köşede buluşan {h['ad']} hattının saçağı ya da deresi bulunamadı")
+            e, dh = ks[0], ds[0]
+            n0, boy0 = len(_sac_parcalari(e)), e["a1"] - e["a0"]
+            for r in (hk, "f0" if hk == "a0" else "f1", "t0" if hk == "a0" else "t1"):   # alın, kıvrım, saçak altı ve tırnak köşeye uzar
+                e[r] = _r(kose_x)
+            if len(_sac_parcalari(e)) != n0:
+                raise Desteklenmiyor(f"{m['ad']}: {h['ad']} hattının saçak sacı köşeye {_r(e['a1'] - e['a0'] - boy0)} cm uzayınca ayrı bir "
+                                     f"sac parçası doğuyor (hat {_r(boy0)} cm, parça {SAC_BOYU:g} cm); bu kadar kısa parça çizilmez")
+            gonyeli.append((e, hk))
+            e["gonye"] = sorted(set(e.get("gonye", [])) | {hk})
+            dh[hk] = _r(kose_x)
+            dh["gonye"] = sorted(set(dh.get("gonye", [])) | {hk})
+            kol = next((r for r in kolonlar if abs((r[3] if h["ic"] < 0 else r[1]) - h["yd"]) < 0.6
+                        and abs((r[2] if out > 0 else r[0]) - (xs0 - out * SC)) < 0.6), None)
+            if kol is None:
+                raise Desteklenmiyor(f"{m['ad']}: saçakların buluştuğu köşede kolon yok; köşedeki iniş kolona alınamıyor")
+            w_uc = (min if hk == "a0" else max)(w[0 if hk == "a0" else 1] for w in h["duvar"])   # hattın altındaki duvarın köşedeki ucu
+            for eski in [i for i in inisler if i["hat"] == h["ad"] and abs(i["s"] - w_uc) < 17.5]:  # yalnız o uçtaki iniş kolona alınır
+                inisler.remove(eski)
+            inisler.append({"hat": h["ad"], "s": _r(kose_x), "yuz": _r(h["yd"]), "duvar": "veranda kolonu (köşede)", "sw": _r((kol[0] + kol[2]) / 2)})
+        if not gonye:                                                   # iniş köşe kolonundadır; köşesiz saçağın deresi inişsiz kalırdı
+            raise Desteklenmiyor(f"{m['ad']}: saçağı ana çatının hiçbir saçak hattıyla köşede buluşmuyor; deresine iniş verilemiyor")
+        sacak.append({"ad": f"{ad} saçağı", "o": "v", "face": _r(xs0 - out * SC), "out": out, "a0": _r(uc["a0"]), "a1": _r(uc["a1"]),
+                      "f0": _r(uc["a0"]), "f1": _r(uc["a1"]), "t0": _r(uc["a0"]), "t1": _r(uc["a1"]), "R": f"V{j}",
+                      **({"kay": _r(abs(kx))} if kx else {}), **({"gonye": gonye} if gonye else {})})
+        dere_hat.append({"ad": ad, "yon": "y", "a0": _r(uc["a0"]), "a1": _r(uc["a1"]), "kenar": _r(xs0 + out * 0.2), "out": out,
+                         **({"gonye": gonye} if gonye else {})})
+        for e, k in gonyeli + [(sacak[-1], k) for k in gonye]:          # gönye saçak altını saçak derinliği kadar keser: uç parça ondan uzun olmalı
+            boy = _sac_parcalari(e)[0 if k == "a0" else -1]
+            if boy < SC + 5:
+                raise Desteklenmiyor(f"{m['ad']}: {e['ad']} köşedeki sac parçası {_r(boy)} cm; 45° kesim için en az {_r(SC + 5)} cm gerekir")
+        adlar.append(ad)
+    return adlar, duzlemler
 
 
 def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, atla: frozenset = frozenset(), mahal_yuz: bool = False,
-         mahal_kay: dict | None = None) -> dict:
+         mahal_kay: dict | None = None, mahal_sacak: bool = False) -> dict:
     """Rehberin çatı verisi (şablonun anahtarları: `R`, `makas`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama şeridi ve mahya, `izo`, dere ve
     iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`: aşıkların yüz ve sıra bilgisi.
     `mahal_yuz`: köşe kırmasının (mahalin çatısı) yüzü de şablonun yüzü olur (`_mahal_yuzleri`): aşığı, OSB'si ve kaplaması şablondan."""
@@ -324,7 +421,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         asik[k] = {"sira": sr, "pafta": pf, "bas": "min" if artan else "max"}
 
     if mahal_yuz:
-        _mahal_yuzleri(T, masik, RF, yuz, hadve_ar, asik, Desteklenmiyor, _r, kucuk, mahal_kay or {})
+        _mahal_yuzleri(T, masik, RF, yuz, hadve_ar, asik, Desteklenmiyor, _r, kucuk, mahal_kay or {}, hizada=mahal_sacak)
 
     # ---------- mahya ----------
     mahya = []
@@ -367,10 +464,14 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": 0,
                         "kose": bool(abs(s - xc) > 0.5 or s < w0 + 17.5 or s > w1 - 17.5)})
 
+    mahal_hat, mahal_duz = (_mahal_sacaklari(T, HZ, hatlar, sacak, dere_hat, inisler, SC, mahal_kay or {}, Desteklenmiyor, _r, kucuk)
+                            if mahal_sacak else ([], []))
+
     # ---------- adım yazıları için ----------
     tepe = (ana["b"][1] - ana["b"][0]) / 2 * TAN + SC * TAN
     aralik = sorted({round(b["konum"] - a["konum"], 1) for a, b in zip(makas, makas[1:]) if a["R"] == b["R"]})
     return {"RF": RF, "makas": makas, "MAD": dict(MAD), "omega_duvar": omega_duvar, "sacak": sacak, "kalkan": kalkan, "yuz": yuz,
             "hadve_ar": hadve_ar, "asik": asik, "mahya": mahya, "izo": izo, "dere_hat": dere_hat, "inisler": inisler, "tepe": tepe,
             "aralik": aralik, "ucu": ucu, "hatlar": [h["ad"] for h in hatlar], "parcalar": T["parcalar"], "anahtar": anahtar,
+            "mahal_hatlari": mahal_hat, "mahal_sacak_duzlemleri": mahal_duz,
             "sacak_hatlari": [{"ad": h["ad"], "perp": _r(h["yd"] + h["ic"] * 5), "a0": _r(h["a0"]), "a1": _r(h["a1"])} for h in hatlar]}

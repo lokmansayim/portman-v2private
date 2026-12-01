@@ -337,6 +337,30 @@ def uretim_makaslari(UM: dict, makas: list[dict], mahal_makaslari: list[dict], z
     return ek
 
 
+def sacak_hizasinda_kes(ekler: list[dict], duzlemler: list[tuple[float, float, float]]) -> list[dict]:
+    """Veranda makaslarının saçak hizasını geçen ucu (BK-99, D-187). Lokman, 30 Kasım 2026 20:30:49 UTC, köşedeki çapraz makasın ucuna:
+    "montajcı burayı açıyla düzelterek aşık hizasına alır yani bu şekilde olmaz yada, sığmazsa kubbe makaslarındaki gibi spirel ile
+    keser". Makas son ana makasa dayandığı için (`uretim_makaslari`) saçak ucu saçak çizgisini geçer; rehberde o uç saçak hizasında
+    kesik çizilir (`_sahada_kes`, kubbe makasındaki yöntem). `duzlemler`: saçak çizgilerinin düşey düzlemleri
+    (`girinti._mahal_sacaklari`). Yalnız dayanaklı (kısa ve çapraz) makaslar kesilir. Çubukların ölçüsü ve sayısı değişmez; kesilen
+    çubuğun kalan parçası ağ olarak gelir. Üretim dosyası değişmez. Kesilen makasa `sacak_kesimi` kaydı ve "Saha kesimi" satırı girer.
+    Dönen: kesilen makaslar."""
+    out = []
+    for e in ekler:
+        if not e.get("dayanak"):
+            continue
+        n = len(e["cubuk"])
+        cubuk, M, pay = _sahada_kes(e["cubuk"], duzlemler)
+        if not M:
+            continue
+        e["cubuk"], e["mesh"] = cubuk, M
+        e["sacak_kesimi"] = {"cubuk": n, "kesilen_cubuk": n - len(cubuk), "kesim_cm": round(pay, 2)}
+        e["satir"].insert(3, ["Saha kesimi", f"makasın ucu saçak hizasını en çok {pay:.1f} cm geçer".replace(".", ",") + ". Montajcı ucu açıyla "
+                              "düzeltir, aşık hizasına alır; sığmazsa kubbe makasındaki gibi spiralle keser. Üretim dosyası değişmez."])
+        out.append(e)
+    return out
+
+
 def kalkan_yariklari(ekler: list[dict], bet0: float, bet1: float) -> list[dict]:
     """Soru 14 (B): veranda makaslarının kalkan betopanından geçtiği yerler. `bet0`–`bet1`: betopanın iç ve dış yüzü (ana makasın yüzünden
     dışarı, cm). Dönen: [{"x": ana makasın yüzü, "s": [y0, y1] (plan, cm), "z": makasın o yerdeki üst kotu, "uretim": ad}]. Yer çubukların

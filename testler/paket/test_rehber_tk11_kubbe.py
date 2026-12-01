@@ -48,7 +48,10 @@ değiştirdi (gerekçe `docs/is_emirleri/BK-97.md` › "Değişen test vakaları
   kapanır; holün adım yazısı yok.
 - 09:49:27 "9. adımda makasları koyarken … sırayla değil bir anda koyuyor önceki montaj rehberlerinde sırayla koyuyordu": 17 makas
   (kubbenin 3 makası dahil) `sirali`.
-Verandanın saçak sacı, deresi ve inişleri (09:53:09, 09:56:21, 09:57:51) bu işte yok; saçak sacı ve dere adımının parça sayısı aynı.
+
+BK-99, D-187 (Lokman, 29 Kasım 2026 09:53:09, 09:56:21, 09:57:51 UTC; 30 Kasım 2026 07:21:25 UTC "artık veranda deresini bitir ve
+rehberi yayımlayalım"): verandanın saçağına saçak sacı ve standart dere girdi (`rehber.mahal_sacagi`). Bu dosyada üç vaka değişti
+(gerekçe `docs/is_emirleri/BK-99.md` › "Değişen test vakaları"): saçak sacı adımında 11 → 13, dere adımında 9 → 7 parça; toplam yine 454.
 
 Girdi `araclar/paket/girdi/TK11_r02_rehber.json`: 27 Kasım'da onaylanan rehberin girdisi (`TK11_r02_cati.json`) ve `rehber` anahtarı.
 Anahtarı yalnız montaj rehberi okur; Motor, yükleme listesi ve teklif okumaz. Eski girdi eski rehberi aynen verir: onun hedef örneği
@@ -138,13 +141,13 @@ def _kutu(m):
 def test_girdi_onayli_girdi_ve_rehber_anahtari():
     """Yeni girdi, 27 Kasım'da onaylanan rehberin girdisi ve `rehber` anahtarıdır; başka fark yok. Anahtarı Motor ve liste okumaz:
     motorun planı ve yükleme listesi satır satır aynı (liste ve teklif mühürlü; dokunulmadı). BK-97: `rehber` altına üç seçim daha
-    girdi (`adimsiz_oda`, `makas`, `adim`; değerleri `test_rehber_tk11_eksikler.py`'de); oda sırası ve kubbe aynı."""
+    girdi (`adimsiz_oda`, `makas`, `adim`); BK-99: `mahal_sacagi` (değerleri `test_rehber_tk11_eksikler.py`'de); oda sırası ve kubbe aynı."""
     from motor import geometry as G
     from motor import ifc_uret
     from araclar.paket import uret
     yeni, onceki = (json.loads(y.read_text(encoding="utf-8")) for y in (IE, IE_ONCEKI))
     rehber = yeni.pop("rehber")
-    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "adim"}
+    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "adim"}
     assert (rehber["oda_sirasi"], rehber["adimsiz_oda"], rehber["kubbe"]) == (ODA_ADIMLARI, ADIMSIZ_ODA, "karkasli_pano")
     assert yeni == onceki
     yeni = json.loads(IE.read_text(encoding="utf-8"))
@@ -332,7 +335,7 @@ def test_kubbe_parcalari_sirayla_gelir(d, ek):
     parçaları `sirali`: şablon onları adımın sıralı oynatmasına katar (sırası gelince düşer; eskiden adımın başında görünürdü). Çatı
     parçaları ve pencereler `sirali: "sonda"`: kendi adımının parçalarından sonra, sırayla. BK-97 (Lokman, 29 Kasım 2026 09:49:27 UTC:
     "makasları koyarken … sırayla değil bir anda koyuyor"): makas adımının 17 makası da `sirali` (kubbenin 3 makası en sonda). Öteki ek
-    parçalar (kubbenin saçak omegası ve tavan alçıpanı, kart modelinin deresi) sıralı oynatmada değil."""
+    parçalar (kubbenin saçak omegası ve tavan alçıpanı) sıralı oynatmada değil; kart modelinin deresi BK-99'da çıktı."""
     salon = next(r for r in d["rooms"] if r["ad"] == "Yaşama alanı")["step"]
     dizi = [e for v in (ek[PANO], ek[UST], ek[DIREK], ek[H]) for e in v]
     assert len(dizi) == 10 and all(e["adim"] == salon and e["sirali"] is True for e in dizi)
@@ -342,7 +345,7 @@ def test_kubbe_parcalari_sirayla_gelir(d, ek):
     assert [e["sira"] for e in makas] == list(range(17)) and all(e["sirali"] is True for e in makas)
     assert [e["ad"] for e in makas[-3:]] == [f"Kubbe makası · K-MKS-{n}" for n in (14, 15, 16)]
     kalan = [e for e in d["ek"] if e not in dizi and e not in sonda and e not in makas]
-    assert all("sirali" not in e for e in kalan) and Counter(e["ad"] for e in kalan if "ubbe" in e["ad"]) == {ALCIPAN: 1, OMEGA: 3}
+    assert sorted(e["ad"] for e in kalan) == [ALCIPAN] + [OMEGA] * 3 and all("sirali" not in e for e in kalan)
     js = SAHNE.read_text(encoding="utf-8")
     assert "const sira = e.sirali === 'sonda' ? byStep[e.adim].reduce((a, p) => Math.max(a, p.order), -1) + 1 : e.sira;" in js
     assert "if (e.sirali) { byStep[e.adim].push(parts[parts.length - 1]); timing[e.adim] = zamanla(byStep[e.adim], e.adim); }" in js
@@ -756,7 +759,9 @@ def test_kubbe_dizilimin_geldigi_yandan_baslar():
 def test_sahnede_kubbe(d, ek, tmp_path):
     """Sahnede (sayfanın izi): sayfa hatasız; 19 adım (BK-97: holün adımı kalktı) ve bitmiş bina, 454 parça: 27 Kasım'daki 429 + 4 direk +
     2 H + 3 saçak omegası + 1 alçıpan (BK-89: 439), kubbenin tek parça çatısı (3 yüz) yerine 6 aşık + 3 OSB + 3 saçak sacı + 3 membran +
-    3 shingle (BK-95: 454). BK-97'de parça girmedi, çıkmadı; holden sonraki adımların numarası bir küçüldü.
+    3 shingle (BK-95: 454). BK-97'de parça girmedi, çıkmadı; holden sonraki adımların numarası bir küçüldü. BK-99'da sayı aynı kaldı:
+    verandanın saçağına 2 saçak sacı ve 1 standart dere girdi; kart modelinin kutu deresi ve 2 kısa inişi çıktı (saçak sacı adımı
+    11 → 13, dere adımı 9 → 7).
     Karkaslı panoda kaplama çizilir (çubuklar ve kaplamanın üçgenleri). Kubbe makasında kesilmeyen çubuklar ve kesilen çubukların ağı
     birlikte çizilir. Salonun adımında kubbe art arda, penceresiz; adım yazısı uyarıyla başlar; saçak omegası adımının listesinde
     kubbe satırı. Kubbenin çatısı ve pencereleri kendi adımlarında, o adımın öteki parçalarından sonra, birer birer (sıra numaraları
@@ -777,7 +782,7 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     assert "Saçak omegası · kubbe" in z["adimlar"][S["omega"]]["satirlar"] and "3 parça" in z["adimlar"][S["omega"]]["satirlar"]
     assert "if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));" in SAHNE.read_text(encoding="utf-8")
     assert Counter(p["s"] for p in z["parts"]) == {1: 17, 2: 30, 3: 13, 4: 21, 5: 44, 6: 3, 7: 33, 8: 17, 9: 31, 10: 47, 11: 33, 12: 7, 13: 60, 14: 11,
-                                                   15: 11, 16: 9, 17: 42, 18: 12, 19: 13}
+                                                   15: 13, 16: 7, 17: 42, 18: 12, 19: 13}
     # kubbenin çatısı ve pencereleri: adımın öteki parçalarından sonra, ardışık sırayla
     for adim, adlar in ((S["asik"], [ASIK] * 6), (S["sacak"], [SACAK] * 3), (S["kaplama"], [MEMBRAN] * 3 + [SHINGLE] * 3),
                         (S["dograma"], KUBBE_PENCERELERI)):
