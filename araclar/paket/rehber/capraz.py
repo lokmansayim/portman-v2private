@@ -336,12 +336,12 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
     # ---------- izolasyon: ana çatının her makas aralığına bir şerit, ön duvardan arka duvara (cumba ana çatının üstünde) ----------
     serme = f"çatı kapanmadan önce, aşıkların arasından; rulo ön duvardan arka duvara açılır, {'asma ' if ASMA else 'ters '}tavanın üstüne serilir"
     _gx, i0, _gx1, i1 = govde.bounds
-    i0, i1 = max(i0, b0), min(i1, b1)                                # çıkıntılı cumbada (BK-106) ana şeritler ana çatının duvarları arasında
+    i0, i1 = max(i0, d0), min(i1, d1)                                # çıkıntılı cumbada (BK-106) ana şeritler ana çatının duvarları arasında
     izo = {"ana": {"yon": "y", "bas": _r(i0 + 10), "L": _r(i1 - i0 - 20), "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "serme": serme}, "ek": []}
     # çıkıntılı cumba: çıkıntının tavanı ana çatının dışında; şeritler cumba makaslarının arasında, cumbanın yan duvarından yan duvarına
-    _ic_d = b1 if dis > b1 else b0                                   # ana çatının cumba tarafındaki duvarı
+    _ic_d = d1 if dis > d1 else d0                                   # ana çatının cumba tarafındaki duvarı
     _cm = sorted((m["konum"], m["ad"]) for m in makas if m["aile"] == "cumba" and (m["konum"] - _ic_d) * ic < 0)
-    if _cm:
+    if _cm and not geri:
         uclar = sorted(_cm + [(_ic_d, None)])
         for (u, ua), (v, va) in zip(uclar, uclar[1:]):
             y0_, y1_ = (u + 4.2 if ua else u + 1), (v - 4.2 if va else v - 1)
@@ -364,7 +364,7 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
         h = min(aday, key=lambda h: abs(uc_(h)[1] - h["ys"]) + (0 if h["r0"] - 10 <= uc_(h)[0] <= h["r1"] + 10 else 1e4))   # hakemi: köşedeki
         # iniş yakın olan öteki hatta düşüyordu)
         ax, rc = (1, yc) if h["dik"] else (0, xc)                       # iniş hattın koştuğu eksende rc'de; duvarlar hatta paralel
-        if h["dik"] and b0 - 1 <= dis <= b1 + 1:   # (çıkıntılı cumbanın yan saçağı kendi duvarının üstünde: aşağıdaki genel kural, BK-106)
+        if h["dik"] and geri:   # (çıkıntılı cumbanın yan saçağı kendi duvarının üstünde: aşağıdaki genel kural, BK-106)
             # cumbanın kısa yan saçağı (ana makaslar geri çekilince): boru evin köşesinde, ağzı borunun tam hizasında, kaz boynu
             # duvara dik (Lokman, 5 Kasım 2026 12:51: "ne olursa olsun kesinlikle düzgün insin … cumbanın solundaki kısa dere tam köşeye gelsin";
             # önce boru köşe direği kaplamasının yanında, köşeden 17 cm gerideydi, ağız derenin ucunda kaldığı için kaz boynu duvar boyunca kayıyordu)
