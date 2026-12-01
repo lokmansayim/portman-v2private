@@ -1,0 +1,17 @@
+{
+ "_aciklama": "Tek eğimli veranda çatı panelinin üretim çerçevesi (BK-106, D-198). Okuyan: araclar/uretim/panel.py. Test: testler/uretim/test_uretim_panel.py.",
+ "kurallar": [
+  {"kod": "UP-01", "baslik": "Panel makasla aynı malzemeden", "deger": {"profil": "C 80 × 54 × 0,8"}, "durum": "lokman",
+   "soz": "ama panelde aynı malzemeden çiziliyor", "saat": "2026-12-01T20:36:05Z", "kod_yeri": "araclar/uretim/makas.py › PROFIL"},
+  {"kod": "UP-02", "baslik": "Çubuklar eğim yönünde, eksenden eksene 60 cm", "deger": {"dikey_ara_mm": 600.0}, "durum": "lokman",
+   "soz": "yatay attığın profilleri dikey atki statik açıdan daha taşıcı olsun aralıklarıda c profillerin tam orta noktasından 60 cm olsun",
+   "saat": "2026-12-01T20:41:22Z", "kod_yeri": "araclar/uretim/panel.py › cati_paneli"},
+  {"kod": "UP-03", "baslik": "Yatay ara parça 120 cm'de bir, dikey çubukların arasında", "deger": {"yatay_ara_mm": 1200.0}, "durum": "lokman",
+   "soz": "yatayda da 120 cm de bir at Cleri aralara gelecek", "saat": "2026-12-01T20:42:50Z", "kod_yeri": "araclar/uretim/panel.py › cati_paneli"},
+  {"kod": "UP-04", "baslik": "Yatay sıra yüksek kenardan sayılır; artan aralık alçak kenarda ve son dikey aralıkta kalır", "deger": {"en_az_kalan_mm": 600.0},
+   "durum": "varsayim", "soz": null, "saat": null, "not": "Oturumun okuması; Lokman r03 eskizini gördü (20:44:03 'tamamdır'), ayrı söz yok."},
+  {"kod": "UP-05", "baslik": "Birleşim payları kubbe duvar panelinden", "deger": {"dikme_uc_mm": 5.0, "ara_parca_tasma_mm": 22.0}, "durum": "varsayim",
+   "soz": null, "saat": null, "not": "Kaynak araclar/uretim/veri/kubbe/KUBBE-DUVAR-1.csv düzeni; panel için ayrı onay yok."}
+ ],
+ "onay": {"soz": "paneli kabul ediyorum kurabilirsin", "saat": "2026-12-01T20:55:25Z", "hedef": "araclar/uretim/veri/panel_54m2/VP01.csv"}
+}

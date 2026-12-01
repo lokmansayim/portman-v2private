@@ -1,0 +1,5 @@
+{
+ "proje": "KERIMOGLU_54M2",
+ "kaynak": "Kerimoğlu 54 m² veranda paneli: plan 406,5 × 238,5 cm (veranda 376,5 × 208,5 + saçak 30), eğim %10 → eğim boyunca 2385 × √1,01 = 2396,9 mm.",
+ "paneller": [{"ad": "VP01", "duvar_boyunca_mm": 4065.0, "egim_boyunca_mm": 2396.9}]
+}
