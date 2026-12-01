@@ -185,7 +185,9 @@ def cati_cizgileri(plan: G.Plan, ie: dict, taraf: str) -> dict:
     elif any(v["cati"]["tip"] != "cumba" for v in plan.dis_verandalar):   # cumbalı veranda ana çatının parçası (14 Kasım 2026)
         raise CP.PrefabrikCatiHatasi("beşik dışı ana çatıyla taşan veranda görünüşte çizilmez (iki çatının birleşimi; İE-17 PR-2)")
     else:
-        ck = cati_genel.cati_kur(CP.cati(plan, ie))
+        tanim = CP.cati(plan, ie)
+        ck = cati_genel.cati_kur(tanim)
+        mc = tanim.get("mahal_catilari") or []                        # BK-102 (D-193): çapraz cumbalı çatıda gömme verandanın paneli
     u, d, _ = eksen(plan, taraf)
     bx, by = _BAKANA[taraf]
     donuk, yan = [], []
@@ -436,8 +438,12 @@ def mahal_cati_parcalari(plan: G.Plan, ie: dict, taraf: str) -> list[dict]:
     from shapely.geometry import MultiPoint, Polygon as P_, box
     from . import cati_serit, sunum
     if (ie.get("cati") or {}).get("tip", "besik") != "besik":
-        return []
-    mc = (sunum.cati_tanimi(plan, ie) or {}).get("mahal_catilari") or []
+        if not (ie.get("cati") or {}).get("veranda_panelleri"):
+            return []
+        from . import cati_prefabrik as CP                            # BK-102 (D-193): beşik + cumbada gömme verandanın paneli
+        mc = CP.cati(plan, ie).get("mahal_catilari") or []
+    else:
+        mc = (sunum.cati_tanimi(plan, ie) or {}).get("mahal_catilari") or []
     if not mc:
         return []
     golge = kapali_golge(plan, taraf)
