@@ -368,7 +368,8 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | D | D-186 | rehberli evlerde saçak sacı, dere ve köşe hakemi (İş 1; Lokman 30.11 07:03:41, kart 07:16:56 "Dördü de bilinen açık") | yazıldı (30.11; `claude/project-thread-pcwjj6`) |
 | D | D-187 | 63 m² montaj rehberinde verandanın saçak sacı, standart deresi, köşede 45° kesim ve köşe kolonunda iniş (İş 2, BK-99; Lokman 30.11 07:21:25 "artık veranda deresini bitir ve rehberi yayımlayalım") | yazıldı (30.11; `claude/project-thread-35cwjj`) |
 | D | D-188 | WhatsApp bayi deneyimi tur 5, prefabrik talepte yazılan çatı kaplaması için D-106'nın üç cümlesi (BK-94; Lokman kart 30.11 20:41:10 "Çelikteki üç cümle") | yazıldı (30.11; `claude/project-thread-b0ab0v`) |
-| D | **D-189** | — | **sıradaki boş** |
+| D | D-189 | 63 m² montaj rehberinde çatı birleşimleri: kırma hattına düz mahya, ana çatının kalkan duvarı boyunca Z damlalık (BK-100; Lokman 1.12 10:08:16 "düz mahya geliyor", 10:09:20 "kırmızı olan damlalık geliyor") | alındı (1.12; `claude/project-thread-35cwjj`); karar dosyası Lokman'ın eskize cevabından sonra yazılır |
+| D | **D-190** | — | **sıradaki boş** |
 | İE | İE-01–İE-08 | bu depo (`main`) | yazıldı |
 | İE | İE-09 | model atölyesi: kontrollü model üretimi ve banka hattı (Görev 6e; pano 30; P6001 güncellemesi kapsam dışı) | alındı (16.10; `claude/gorev-6e-model-atolyesi-rnhtcp`; PR-1 banka hattı 29.10, `claude/project-thread-rhjgzv`) |
 | İE | İE-10, İE-11, İE-12 | prefabrik hattı (PR #12, PR #14, `ie-12-prefabrik-bayi-paftasi`) | `main`'e BK-12 ile (PR-1: motor ve bayi paftası; liste ve mühür kıyası sonraki PR'larda) |
