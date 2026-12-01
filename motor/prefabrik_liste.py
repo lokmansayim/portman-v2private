@@ -715,6 +715,60 @@ def _veranda_catilari(plan, ie: dict) -> list[dict]:
     return out
 
 
+def _gorunen_boy(ck: dict, p_a, p_b, za, zb, kendi, pay=0.5) -> float:
+    """Kenarın başka çatının altında kalmayan plan boyu: kenar, öteki düzlemlerin planlarının sınırlarında bölünür; ortası o düzlemin
+    planında olan ve o düzlemin orada kenardan (kenarın o noktadaki kotu) yüksek olduğu parça o çatının altındadır."""
+    from shapely.geometry import LineString
+    from shapely.ops import unary_union
+    hat_ = LineString([tuple(p_a[:2]), tuple(p_b[:2])])
+    L0 = hat_.length
+    alt = []
+    for d in ck["duzlemler"]:
+        if d["ad"] in kendi:
+            continue
+        ic = d["cokgen"].buffer(-0.5)
+        kes = hat_.intersection(d["cokgen"])
+        for p_ in getattr(kes, "geoms", [kes]):
+            if p_.geom_type != "LineString" or p_.length < 1e-6:
+                continue
+            o = p_.interpolate(0.5, normalized=True)
+            z_o = za + (zb - za) * (hat_.project(o) / L0 if L0 else 0.0)
+            if ic.contains(o) and d["kot"]((o.x, o.y)) > z_o + pay:
+                alt.append(p_)
+    return hat_.difference(unary_union(alt)).length if alt else L0
+
+
+def _mahal_paneli_parcasi(ad: str, m: dict, ck: dict) -> dict:
+    """Açık mahalin kendi tek eğimli panel çatısının (`cati_serit.mahal_catilari`, tek_yon) liste parçası. Girintili gövdenin beşiği
+    (`_serit_catilari`, AP-09) ve çapraz cumbalı çatı (`_capraz_cumba_catilari`, BK-102 / D-193) aynı parçayı buradan alır (D-183 madde 7)."""
+    from .veranda import kot
+    x0, y0, x1, y1 = m["kutu"]
+    egim_x = m["yuksek_yan"] in ("sol", "sag")
+    boy = (y1 - y0) if egim_x else (x1 - x0)                # yüksek yan boyunca
+    derin = (x1 - x0) if egim_x else (y1 - y0)              # eğim boyunca, duvardan kirişin dış yüzüne
+    if (m["duzlem"].get("ust_yapi") or "cati_paneli") != "cati_paneli":
+        raise ListeYazilmaz(f"{ad}: açık mahalin kendi çatısının üst yapısı ({m['duzlem'].get('ust_yapi')}) listede yok")
+    D_ = m["duzlem"]
+    # panel çatı: kenarlar düzlemin planından; alçak kenar saçak, iki yan eğik kenar (bütünüyle başka çatının altındaysa sayılmaz, bir
+    # kısmı görünüyorsa bütün boyuyla; çatının saçak kenarlarıyla aynı kural), yüksek kenar duvar dibi
+    pl = D_["plan"]
+    yan_k, sac_k = [], []
+    for (ax, ay), (bx, by) in zip(pl, pl[1:] + pl[:1]):
+        za, zb = kot(D_, ax, ay), kot(D_, bx, by)
+        if _gorunen_boy(ck, (ax, ay), (bx, by), za, zb, (ad,)) <= 1.0:
+            continue                                        # bütünüyle başka çatının altında (saçak kenarıyla aynı kural)
+        L_ = math.hypot(bx - ax, by - ay)
+        if abs(za - zb) < 1e-6:
+            if abs(za - m["alt_kot"]) < 1e-6:
+                sac_k.append(round(L_ / 100, 3))
+        else:
+            yan_k.append(round(math.hypot(L_, za - zb) / 100, 3))
+    return {"ad": ad, "tip": "tek_yon", "aciklik_cm": derin, "boy_cm": boy, "egim_yuzde": round(float(m["egim"]) * 100, 4),
+            "sacak_cm": float(m["sacak"]), "kalkan": 0, "makas_yok": True, "mahal_paneli": True, "acik": True, "mahya_boy_cm": boy,
+            "sacak_hatlari_m": sac_k, "alin_kenarlari_m": yan_k, "makas_kosu_cm": boy,
+            "not": "Motor (İE-17 PR-2): açık mahalin kendi panel çatısı (hafif çelik çatı paneli; PK-07'nin veranda saçağı gibi)"}
+
+
 def _serit_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
     """İE-24: girintili gövdenin çatısı (`cati_serit`; çizimdeki çatının aynısı): en derin şerit ana çatı, ötekiler ona paralel cumba
     (Lokman, 30 Ekim 2026 13:49: "en uzun makasları ana makas kabul et ve diğer makasları cumba makası kabul et"; cumba makası taşan
@@ -758,24 +812,7 @@ def _serit_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
                    for a in ortulu_nokta((e["p"][0] + e["q"][0]) / 2, (e["p"][1] + e["q"][1]) / 2, sum(e["kot"]) / 2, pay))
 
     def gorunen(p_a, p_b, za, zb, kendi, pay=0.5) -> float:
-        """Kenarın başka çatının altında kalmayan plan boyu: kenar, öteki düzlemlerin planlarının sınırlarında bölünür; ortası o düzlemin
-        planında olan ve o düzlemin orada kenardan (kenarın o noktadaki kotu) yüksek olduğu parça o çatının altındadır."""
-        hat_ = LineString([tuple(p_a[:2]), tuple(p_b[:2])])
-        L0 = hat_.length
-        alt = []
-        for d in ck["duzlemler"]:
-            if d["ad"] in kendi:
-                continue
-            ic = d["cokgen"].buffer(-0.5)
-            kes = hat_.intersection(d["cokgen"])
-            for p_ in getattr(kes, "geoms", [kes]):
-                if p_.geom_type != "LineString" or p_.length < 1e-6:
-                    continue
-                o = p_.interpolate(0.5, normalized=True)
-                z_o = za + (zb - za) * (hat_.project(o) / L0 if L0 else 0.0)
-                if ic.contains(o) and d["kot"]((o.x, o.y)) > z_o + pay:
-                    alt.append(p_)
-        return hat_.difference(unary_union(alt)).length if alt else L0
+        return _gorunen_boy(ck, p_a, p_b, za, zb, kendi, pay)
 
     def gorunen_sacak(e) -> float:
         """Saçak kenarının (yatay) başka çatının altında kalmayan plan boyu."""
@@ -848,27 +885,7 @@ def _serit_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
                         **({"dere_ici_m": hat[ad]["vadi"]} if hat[ad]["vadi"] else {}), **({"kirma_m": hat[ad]["kirma"]} if hat[ad]["kirma"] else {}),
                         "makas_kosu_cm": boy, "not": "Motor (İE-17 PR-2): açık mahalin köşe kırması, ana çatının yüzü; kenarları çatının kenarlarından"})
             continue
-        if (m["duzlem"].get("ust_yapi") or "cati_paneli") != "cati_paneli":
-            raise ListeYazilmaz(f"{ad}: açık mahalin kendi çatısının üst yapısı ({m['duzlem'].get('ust_yapi')}) listede yok")
-        D_ = m["duzlem"]
-        # panel çatı: kenarlar düzlemin planından; alçak kenar saçak, iki yan eğik kenar (bütünüyle başka çatının altındaysa sayılmaz, bir
-        # kısmı görünüyorsa bütün boyuyla; çatının saçak kenarlarıyla aynı kural), yüksek kenar duvar dibi
-        pl = D_["plan"]
-        yan_k, sac_k = [], []
-        for (ax, ay), (bx, by) in zip(pl, pl[1:] + pl[:1]):
-            za, zb = kot(D_, ax, ay), kot(D_, bx, by)
-            if gorunen((ax, ay), (bx, by), za, zb, (ad,)) <= 1.0:
-                continue                                        # bütünüyle başka çatının altında (saçak kenarıyla aynı kural)
-            L_ = math.hypot(bx - ax, by - ay)
-            if abs(za - zb) < 1e-6:
-                if abs(za - m["alt_kot"]) < 1e-6:
-                    sac_k.append(round(L_ / 100, 3))
-            else:
-                yan_k.append(round(math.hypot(L_, za - zb) / 100, 3))
-        out.append({"ad": ad, "tip": "tek_yon", "aciklik_cm": derin, "boy_cm": boy, "egim_yuzde": round(float(m["egim"]) * 100, 4),
-                    "sacak_cm": float(m["sacak"]), "kalkan": 0, "makas_yok": True, "mahal_paneli": True, "acik": True, "mahya_boy_cm": boy,
-                    "sacak_hatlari_m": sac_k, "alin_kenarlari_m": yan_k, "makas_kosu_cm": boy,
-                    "not": "Motor (İE-17 PR-2): açık mahalin kendi panel çatısı (hafif çelik çatı paneli; PK-07'nin veranda saçağı gibi)"})
+        out.append(_mahal_paneli_parcasi(ad, m, ck))
     return out, t
 
 
@@ -982,6 +999,8 @@ def _capraz_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
             "not": "Motor (İE-17): ana çatıya dik çapraz cumba (taşan verandanın çapraz beşiği gibi); iki deresi ana çatının yüzüyle"}]
     if yavru_p is not None:
         out[1]["makas_yeri"] = (f"evin paftasındaki makas planı (D-116): kalkan duvarının ekseninden {sy(MOD_CM)} arayla {len(makas)} makas")
+    for m in t.get("mahal_catilari") or []:                                  # BK-102 (D-193): gömme verandanın tek eğimli paneli (AP-09'un parçası)
+        out.append(_mahal_paneli_parcasi(m["ad"], m, ck))
     return out, t
 
 

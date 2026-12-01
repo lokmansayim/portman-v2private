@@ -7,7 +7,8 @@ belirlenimci tgz ve `rehber_kur.sh`'yi yazar. Çıktı: <çıktı>/site/, <çık
 'sabit' rehber (rehberler.json) yeniden yazılmaz: klasörü `sabit_paket`'teki canlı paketten bayt bayt gelir (--onceki <rehber_kur.sh>),
 açılış kartı canlıdakiyle aynı olmalı. Yeni rehber eklenirken canlıdakiler değişmesin diye (Lokman, 15 Kasım 2026 22:19 UTC).
 'oyunlar' (İE-45, D-138): montaj oyunu bir rehberin main'deki sayfasından ve aynı koşunun GLB'sinden kurulur (`oyun.py`); rehber 'sabit'
-olsa da oyun main'in koduyla üretilir. Açılış sayfasında oyunun kartı rehber kartlarının önünde durur.
+olsa da oyun main'in koduyla üretilir. Açılış sayfasında oyunun kartı rehber kartlarının önünde durur. Oyun da 'sabit' olabilir (BK-104,
+D-196): klasörü canlı paketten bayt bayt gelir, GLB üretilmez; yeni rehber eklenirken canlıdaki oyunun ev modeli değişmesin diye.
 """
 from __future__ import annotations
 
@@ -146,11 +147,26 @@ def kart_html(r: dict, oz: dict) -> str:
 
 def sabit_dosyalar(k: dict, onceki: Path | None) -> dict[str, bytes]:
     """'sabit' rehberlerin klasörü kayıttaki önceki paketten bayt bayt gelir (`sabit_paket`; canlıdaki sürüm)."""
-    if not any(r.get('sabit') for r in k['rehberler']):
+    if not any(r.get('sabit') for r in k['rehberler'] + k.get('oyunlar', [])):
         return {}
     if onceki is None:
         raise ortak.SiteHatasi(f'sabit rehber var; --onceki <rehber_kur.sh> gerekir (paket {k["sabit_paket"]["sha256"]})')
     return ortak.onceki_paket(onceki, k['sabit_paket']['sha256'])
+
+
+def sabit_kopya(eski: dict[str, bytes], klasor: str, site: Path, kart: str, ne: str = 'rehber') -> int:
+    """'sabit' rehberin ya da oyunun klasörü önceki paketten bayt bayt yazılır; açılış kartı canlıdakiyle aynı olmalı. Yazılan dosya
+    sayısı döner."""
+    on = f'{klasor}/'
+    kopya = {p[len(on):]: b for p, b in eski.items() if p.startswith(on)}
+    if 'index.html' not in kopya:
+        raise ortak.SiteHatasi(f'{klasor}: önceki pakette bu {ne} yok')
+    for p, b in kopya.items():
+        (site / klasor / p).parent.mkdir(parents=True, exist_ok=True)
+        (site / klasor / p).write_bytes(b)
+    if kart not in eski['index.html'].decode('utf-8'):
+        raise ortak.SiteHatasi(f'{klasor}: açılış kartı canlıdakinden farklı; sabit {dict(rehber="rehberin", oyun="oyunun")[ne]} kartı değişmez')
+    return len(kopya)
 
 
 def kur(cikti: Path, npm: Path, esbuild: str, kapak: bool = True, onceki: Path | None = None) -> dict:
@@ -158,7 +174,8 @@ def kur(cikti: Path, npm: Path, esbuild: str, kapak: bool = True, onceki: Path |
     eski = sabit_dosyalar(k, onceki)
     oyunlar = k.get('oyunlar', [])
     oyun_rehberi = {o['rehber'] for o in oyunlar}
-    three = ortak.npm_klasoru(npm, 'three-0.160.0') if oyunlar else None
+    glb_rehberi = {o['rehber'] for o in oyunlar if not o.get('sabit')}       # sabit oyunun modeli canlı paketten gelir; GLB üretilmez
+    three = ortak.npm_klasoru(npm, 'three-0.160.0') if glb_rehberi else None
     oyun_kaynak, oyun_verisi = {}, {}
     cikti = Path(cikti).resolve()
     site, sayfalar = cikti / 'site', cikti / 'sayfalar'
@@ -169,27 +186,20 @@ def kur(cikti: Path, npm: Path, esbuild: str, kapak: bool = True, onceki: Path |
     ozet = {}
     for r in k['rehberler']:
         print(f'== {r["klasor"]} ({r["ad"]})', flush=True)
-        ham = ham_sayfa(r, cikti / 'gecici' / r['klasor'], three if r['klasor'] in oyun_rehberi else None)
+        ham = ham_sayfa(r, cikti / 'gecici' / r['klasor'], three if r['klasor'] in glb_rehberi else None)
         shutil.copyfile(ham, sayfalar / f'{r["klasor"]}.html')
         if r['klasor'] in oyun_rehberi:
-            oyun_kaynak[r['klasor']] = (ham.read_text(encoding='utf-8'), ham.with_name(f'{r["kod"]}_model.glb').read_bytes())
+            oyun_kaynak[r['klasor']] = (ham.read_text(encoding='utf-8'),
+                                        ham.with_name(f'{r["kod"]}_model.glb').read_bytes() if r['klasor'] in glb_rehberi else None)
         html, pafta, oz = temizle.sayfa(ham.read_text(encoding='utf-8'), r, esbuild)
         if oz['adim'] != r['adim']:
             raise ortak.SiteHatasi(f'{r["klasor"]}: {r["adim"]} adım beklenirdi, sayfada {oz["adim"]}')
         oz['ham_sha256'] = ortak.sha(ham.read_bytes())
         if r.get('sabit'):
-            on = f'{r["klasor"]}/'
-            kopya = {p[len(on):]: b for p, b in eski.items() if p.startswith(on)}
-            if 'index.html' not in kopya:
-                raise ortak.SiteHatasi(f'{r["klasor"]}: önceki pakette bu rehber yok')
-            for p, b in kopya.items():
-                (site / r['klasor'] / p).parent.mkdir(parents=True, exist_ok=True)
-                (site / r['klasor'] / p).write_bytes(b)
-            if kart_html(r, oz) not in eski['index.html'].decode('utf-8'):
-                raise ortak.SiteHatasi(f'{r["klasor"]}: açılış kartı canlıdakinden farklı; sabit rehberin kartı değişmez')
+            n = sabit_kopya(eski, r['klasor'], site, kart_html(r, oz))
             oz['sabit'] = k['sabit_paket']['surum']
             ozet[r['klasor']] = oz
-            print(f'   sabit: {len(kopya)} dosya önceki paketten ({k["sabit_paket"]["surum"]})', flush=True)
+            print(f'   sabit: {n} dosya önceki paketten ({k["sabit_paket"]["surum"]})', flush=True)
             continue
         oz['addon'] = temizle.klasor_yaz(html, pafta, site / r['klasor'], npm)
         if kapak:
@@ -203,6 +213,12 @@ def kur(cikti: Path, npm: Path, esbuild: str, kapak: bool = True, onceki: Path |
         ham, glb = oyun_kaynak[o['rehber']]
         v = oyun.veri(oyun.rehber_verisi(ham, r), r, o)
         (sayfalar / f'{o["klasor"]}.json').write_text(json.dumps(v, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        if o.get('sabit'):
+            n = sabit_kopya(eski, o['klasor'], site, oyun.kart_html(o, v), ne='oyun')
+            oyun_verisi[o['klasor']] = v
+            ozet[o['klasor']] = {'oyun': True, 'rehber': o['rehber'], 'adim': len(v['adimlar']), 'sabit': k['sabit_paket']['surum']}
+            print(f'   sabit: {n} dosya önceki paketten ({k["sabit_paket"]["surum"]})', flush=True)
+            continue
         addon = oyun.klasor_yaz(v, o, glb, r['kod'], site / o['klasor'], npm, esbuild)
         if kapak:
             kapak_al(site, o['klasor'], site / o['klasor'] / 'gorsel' / 'kapak.jpg', kip='oyun')

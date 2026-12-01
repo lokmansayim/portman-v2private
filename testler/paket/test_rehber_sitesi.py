@@ -1,10 +1,13 @@
 """İE-41 · rehber.portatifev.com sitesi main'deki koddan (`araclar/paket/site/`; Lokman, 14 Kasım 2026 20:37 UTC kartı "Siteyi main'den kur").
 
 Paketleyici sahneyi değiştirmez, yalnız iç notları çıkarır. CI'da koşan sınamalar (esbuild ve yazı tipi paketleri gerekmez):
-- kayıt: yedi rehber (85 m² 17 Kasım 2026'da, 80 m² sundurmalı 21 Kasım 2026'da; altısı canlı paketten sabit), klasörler eşsiz ve yayındaki üç yol korunur, adda kod yok, girdiler depoda;
-- 62 m² ve kampanyalı ev (TK-04 r08, main'in komutuyla): veride iç not yok (`ortak.YASAK`), sayılar ve geometri aynı (metin dışındaki her
-  değer main'in sayfasındakiyle aynı), başlıkta kod yok, ön onay paftasının üst satırı örtülü;
+- kayıt: sekiz rehber (85 m² 17 Kasım 2026'da, 80 m² sundurmalı 21 Kasım 2026'da, 63 m² 1 Aralık 2026'da; yedisi canlı paketten sabit),
+  klasörler eşsiz ve yayındaki üç yol korunur, adda kod yok, girdiler depoda;
+- 62 m², kampanyalı ev (TK-04 r08) ve 63 m² ev (TK-11; BK-104, D-196), main'in komutuyla: veride iç not yok (`ortak.YASAK`), sayılar ve
+  geometri aynı (metin dışındaki her değer main'in sayfasındakiyle aynı), başlıkta kod yok, ön onay paftasının üst satırı örtülü;
+- 63 m² evin kartlarında veriden gelen "Kaynak" satırı ve betikteki `…_kaynak` alanı iç nottur, sitede çıkar; kartın öteki satırları aynen;
 - açılış sayfası; `vps/rehber_yayin.sh` ve belirlenimci paket;
+- sabit rehber ve sabit oyun (BK-104): klasör önceki paketten bayt bayt, açılış kartı canlıdakiyle aynı;
 - montaj oyunu (İE-45, D-138): oyunun verisi kampanyalı evin main'deki sayfasından, hedef örnek `testler/paket/oyun/veri_80m2-21.json`
   ile aynı; sayfa CSP'li, iç notsuz; GLB'nin kök adından evin kodu çıkar (GLB'nin kendisi CI'da üretilmez: tarayıcıda WebGL gerekir).
 Betik katı (esbuild) ve tam site `REHBER_SITE_ESBUILD` ve `REHBER_SITE_NPM` verilirse koşar; tarayıcı denemesi `araclar/paket/site/dene.js`.
@@ -48,7 +51,7 @@ def _yapraklar(x, yol=()):
 
 def test_kayit():
     kl = [r["klasor"] for r in KAYIT["rehberler"]]
-    assert len(kl) == len(set(kl)) == 7 and {"62m2", "80m2", "80m2-21"} <= set(kl)     # yayındaki yollar korunur
+    assert len(kl) == len(set(kl)) == 8 and {"62m2", "80m2", "80m2-21"} <= set(kl)     # yayındaki yollar korunur
     for r in KAYIT["rehberler"]:
         assert re.fullmatch(r"[a-z0-9-]+", r["klasor"]) and not re.search(r"\b(TK|AP|PK|PA|HD)-?\d", r["ad"]), r
         assert (KOK / (r.get("veri") or r["is_emri"])).exists(), r
@@ -62,10 +65,10 @@ def test_kayit():
 @pytest.fixture(scope="module")
 def sayfalar(tmp_path_factory):
     g = tmp_path_factory.mktemp("site")
-    return {k: uret.ham_sayfa(R[k], g / k).read_text(encoding="utf-8") for k in ("62m2", "80m2-21")}
+    return {k: uret.ham_sayfa(R[k], g / k).read_text(encoding="utf-8") for k in ("62m2", "80m2-21", "63m2")}
 
 
-@pytest.mark.parametrize("kl", ["62m2", "80m2-21"])
+@pytest.mark.parametrize("kl", ["62m2", "80m2-21", "63m2"])
 def test_veri_temiz_sahne_ayni(sayfalar, kl):
     from PIL import Image
     r = R[kl]
@@ -84,6 +87,36 @@ def test_veri_temiz_sahne_ayni(sayfalar, kl):
         im = Image.open(io.BytesIO(pafta)).convert("L")
         assert im.size == temizle.PAFTA_BOYU and im.crop(temizle.PAFTA_ORTU).getextrema() == (255, 255)   # üst satır örtülü
         assert "gorsel/onay_pafta.jpg" in html
+
+
+def test_63m2_kaynak_satirlari(sayfalar):
+    """63 m² evin (BK-104) kubbe ve çatı parçalarının kartında veriden gelen ["Kaynak", "…"] satırı iç nottur (üretim çizimi, okuma notu):
+    sitede satır bütünüyle çıkar, kartın öteki satırları aynen kalır. Kural öteki rehberlerin betikteki "Kaynak" satırı kuralıyla aynıdır."""
+    ham = sayfalar["63m2"]
+    html, _, oz = temizle.sayfa(ham, R["63m2"], esbuild=None)
+    a, b = _veri(ham), _veri(html)
+    n = 0
+    for x, y in zip(a["ek"], b["ek"], strict=True):
+        sa, sb = x.get("satir") or [], y.get("satir") or []
+        n += sum(1 for s in sa if s[0] == "Kaynak")
+        assert [s[0] for s in sb] == [s[0] for s in sa if s[0] != "Kaynak"], x.get("ad")
+    assert n == 28 and '"Kaynak"' not in json.dumps(b, ensure_ascii=False)
+    assert oz["chip"] == "63,77 m² brüt · 60,76 m² net" and "<h1>63 m² 2+1 · Montaj Rehberi</h1>" in html
+    assert temizle.kaynak_satiri(["Kaynak", "x"]) and not temizle.kaynak_satiri(["Liste", "x"]) and not temizle.kaynak_satiri("Kaynak")
+
+
+def test_betikte_kaynak_alani():
+    """Betikteki sabit nesnede `…_kaynak: "…"` alanı iç nottur (Z damlalığın mastiği; BK-100'de iki rehberin ortak nesnesine taşındı).
+    Alan ve onu okuyan "Kaynak" satırı çıkar; nesnenin öteki alanları ve kartın öteki satırları aynen kalır. esbuild gerekmez."""
+    js = ('const Z_DAMLA={gorev:"duvardan süzülen suyu sacın üstüne akıtır",mastik_bu:"duvarla Z damlalık arasına sıkılır",'
+          'mastik_kaynak:"Lokman, 20.11.2026 12:53:18: araya mastik sıkılıyor"};'
+          'add({kod:null,ad:"Silikonize mastik",satir:[["Bu parça",Z_DAMLA.mastik_bu],["Liste",LS.mastik],["Kaynak",Z_DAMLA.mastik_kaynak]]});')
+    assert ortak.bulgular(js)
+    for desen, yeni, _ad in temizle.JS_DEGISIM:
+        js = re.sub(desen, yeni, js, flags=re.S)
+    assert js == ('const Z_DAMLA={gorev:"duvardan süzülen suyu sacın üstüne akıtır",mastik_bu:"duvarla Z damlalık arasına sıkılır"};'
+                  'add({kod:null,ad:"Silikonize mastik",satir:[["Bu parça",Z_DAMLA.mastik_bu],["Liste",LS.mastik]]});')
+    assert not ortak.bulgular(js)
 
 
 def test_kampanyali_basliginda_brut_ve_net(sayfalar):
@@ -193,6 +226,32 @@ def test_sabit_rehber_kaydi():
     with pytest.raises(ortak.SiteHatasi, match="--onceki"):
         uret.sabit_dosyalar({"rehberler": [{"sabit": True}], "sabit_paket": {"sha256": "0" * 64}}, None)
     assert uret.sabit_dosyalar({"rehberler": [{"klasor": "a"}]}, None) == {}
+    with pytest.raises(ortak.SiteHatasi, match="--onceki"):                  # sabit oyun da önceki paketi ister (BK-104)
+        uret.sabit_dosyalar({"rehberler": [{"klasor": "a"}], "oyunlar": [{"sabit": True}], "sabit_paket": {"sha256": "0" * 64}}, None)
+
+
+def test_sabit_kopya(tmp_path):
+    """Sabit rehberin ve sabit oyunun (BK-104, D-196) klasörü önceki paketten bayt bayt yazılır; başka klasörün dosyası karışmaz. Önceki
+    pakette klasör yoksa ya da açılış kartı canlıdakinden farklıysa paket üretilmez."""
+    eski = {"index.html": "<a>kart oyun</a><a>kart a</a>".encode(), "oyun/index.html": b"<p>oyun</p>", "oyun/ev.glb": bytes(range(200)),
+            "oyun/js/addons/x.js": b"x", "a/index.html": b"<p>a</p>", "oyunlar/index.html": b"<p>baska</p>", "SHA256SUMS": b"-"}
+    assert uret.sabit_kopya(eski, "oyun", tmp_path, "<a>kart oyun</a>", ne="oyun") == 3
+    assert sorted(str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_file()) == ["oyun/ev.glb", "oyun/index.html", "oyun/js/addons/x.js"]
+    assert (tmp_path / "oyun" / "ev.glb").read_bytes() == bytes(range(200))
+    assert uret.sabit_kopya(eski, "a", tmp_path, "<a>kart a</a>") == 1 and (tmp_path / "a" / "index.html").read_bytes() == b"<p>a</p>"
+    with pytest.raises(ortak.SiteHatasi, match="önceki pakette bu oyun yok"):
+        uret.sabit_kopya(eski, "oyun2", tmp_path, "<a>kart oyun</a>", ne="oyun")
+    with pytest.raises(ortak.SiteHatasi, match="sabit oyunun kartı değişmez"):
+        uret.sabit_kopya(eski, "oyun", tmp_path, "<a>yeni kart</a>", ne="oyun")
+    with pytest.raises(ortak.SiteHatasi, match="sabit rehberin kartı değişmez"):
+        uret.sabit_kopya(eski, "a", tmp_path, "<a>yeni kart</a>")
+
+
+def test_kayitta_oyun_sabit():
+    """BK-104 (D-196): 63 m² rehber eklenirken canlıdaki oyun aynen kalır; kayıtta oyun sabittir ve nedeni yazar."""
+    o = KAYIT["oyunlar"][0]
+    assert o.get("sabit") is True and "Lokman'ın sözüyle" in o["aciklama"] and R[o["rehber"]].get("sabit") is True
+    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == ["63m2"]
 
 
 def test_onceki_paket(tmp_path):
