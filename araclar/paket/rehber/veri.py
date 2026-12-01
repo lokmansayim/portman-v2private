@@ -1926,23 +1926,22 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                    "damla_liste": "listede satırı yok" + (f"; bu kenar listede {ls('Özel mahya')} satırında" if _ozel else ""),
                                    "damla_kesim": "ana çatının saçağı alçaldığı yerde 125 mm'lik kol sahada açıyla kesilir",
                                    "mastik_liste": ls("Silikonize mastik")})
-            _vy = [yuz[k_]["ad"] for k_ in BR["vadi"][0]["yuz"]] if BR["vadi"] else []
-            if BR["vadi"]:
-                if len(BR["vadi"]) != 1:
-                    raise Desteklenmiyor(f"çatı birleşimi: {len(BR['vadi'])} vadi hattı; rehberin adım yazısı tek vadi için")
-                tm = {"ad": "Ters mahya", "t": "Ters mahya",
-                      "p": (f"Vadi hattı, {_vy[0]} ile {_vy[1]}nün birleştiği iç köşedir. Kaplamadan önce vadi hattına ters mahya döşeyin. "
-                            f"Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; iki yüzde 20 cm "
-                            "kapatır. Ters mahyayla birlikte metal tahtayı takın. Metal tahta bu modelde çizili değildir."),
-                      "kamera": K([_r((BR["duvar"][0]["x"] if BR["duvar"] else W) + 75), 2.9, _r((yuz[BR["vadi"][0]["yuz"][1]]["dere"][0][1]
-                                                                                              + yuz[BR["vadi"][0]["yuz"][1]]["dere"][1][1]) / 2)],
-                                  2.08, 0.76, 6.2, True),
-                      "rows": [x for x in (LR("Ters mahya (dere içi)"),
-                                           LR("Ters mahya kenar kutusu", ad=f"{_mt_ad[:1].upper() + _mt_ad[1:]} {_mt[0]['olcu']}" if _mt else None)) if x]}
-                adim.insert(next(i_ for i_, x in enumerate(adim) if x.get("ad") == "Dere ve inişler") + 1, tm)
-                metin["tersmahya"] = {"ad": "Ters mahya (dere içi)",
-                                      "gorev": "iki yüzün birleştiği iç köşede (vadi) suyu saçağa indirir; kaplama bunun üstünde açıyla kesilir",
-                                      "liste": f"{ls('Ters mahya (dere içi)')}; {ls('Ters mahya kenar kutusu', ad=_mt_ad)}"}
+            if len(BR["vadi"]) != 1:              # adım sırası (`sira`, `drop`) "Ters mahya" adımını sayar: vadi tek değilse adımlar kayardı
+                raise Desteklenmiyor(f"çatı birleşimi: {len(BR['vadi'])} vadi hattı; rehberin \"Ters mahya\" adımı tek vadi için")
+            _vy = [yuz[k_]["ad"] for k_ in BR["vadi"][0]["yuz"]]
+            tm = {"ad": "Ters mahya", "t": "Ters mahya",
+                  "p": (f"Vadi hattı, {_vy[0]} ile {_vy[1]}nün birleştiği iç köşedir. Kaplamadan önce vadi hattına ters mahya döşeyin. "
+                        f"Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; iki yüzde 20 cm "
+                        "kapatır. Ters mahyayla birlikte metal tahtayı takın. Metal tahta bu modelde çizili değildir."),
+                  "kamera": K([_r((BR["duvar"][0]["x"] if BR["duvar"] else W) + 75), 2.9, _r((yuz[BR["vadi"][0]["yuz"][1]]["dere"][0][1]
+                                                                                          + yuz[BR["vadi"][0]["yuz"][1]]["dere"][1][1]) / 2)],
+                              2.08, 0.76, 6.2, True),
+                  "rows": [x for x in (LR("Ters mahya (dere içi)"),
+                                       LR("Ters mahya kenar kutusu", ad=f"{_mt_ad[:1].upper() + _mt_ad[1:]} {_mt[0]['olcu']}" if _mt else None)) if x]}
+            adim.insert(next(i_ for i_, x in enumerate(adim) if x.get("ad") == "Dere ve inişler") + 1, tm)
+            metin["tersmahya"] = {"ad": "Ters mahya (dere içi)",
+                                  "gorev": "iki yüzün birleştiği iç köşede (vadi) suyu saçağa indirir; kaplama bunun üstünde açıyla kesilir",
+                                  "liste": f"{ls('Ters mahya (dere içi)')}; {ls('Ters mahya kenar kutusu', ad=_mt_ad)}"}
             if BR["kirma"]:
                 kp_["p"] += (f" Kırma hattına düz mahya takın: {'; '.join(k_['ad'] for k_ in BR['kirma'])}. Düz mahyanın her kanadının ucunda kulak vardır: "
                              f"{fmtc(_kl['asagi_cm'])} cm aşağı, {fmtc(_kl['disa_cm'])} cm dışarı.")

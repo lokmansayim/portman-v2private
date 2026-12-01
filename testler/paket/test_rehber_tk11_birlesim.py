@@ -162,6 +162,15 @@ def test_secim_yalniz_kose_kirmali_evde(kurulum):
         kurulum["kur"]({k: v for k, v in kurulum["ie"]["rehber"].items() if k != "mahal_sacagi"})
 
 
+def test_secim_tek_vadili_evde(kurulum, monkeypatch):
+    """Adım sırası "Ters mahya" adımını sayar. Vadi hattı tek değilse rehber kurulmaz: adım numaraları kaymaz (inceleme bulgusu)."""
+    from araclar.paket.rehber import girinti, veri
+    asil = girinti._birlesimler
+    monkeypatch.setattr(girinti, "_birlesimler", lambda *a, **k: {**asil(*a, **k), "vadi": []})
+    with pytest.raises(veri.Desteklenmiyor, match="çatı birleşimi: 0 vadi hattı"):
+        kurulum["kur"]()
+
+
 # ---------------------------------------------------------------- K1 yer (veri): hatlar çatı tanımından
 
 def _uzak(p, a, b) -> float:
@@ -282,6 +291,7 @@ def test_k1_parcalar_yerinde(d, sahne):
     assert abs(dm[1]["kutu"][2] - ve["a"][0]) <= es and dm[2]["kutu"][3] <= ve["a"][1]
     assert dm[1]["kutu"][3] - dm[1]["kutu"][2] == pytest.approx(DP["parca"], abs=0.1)
     assert dm[1]["kutu"][3] - dm[2]["kutu"][2] == pytest.approx(DP["bindirme"], abs=0.1)
+    assert all(y["kutu"][3] - y["kutu"][2] > DP["bindirme"] for y in dm)                 # bindirmenin içinde kalan artık parça yok
     # mastik damlalığın boyunu geçmez (tam kesitli kısım boyunca)
     ms = [y for y in yer if y["ad"] == MASTIK]
     assert dm[0]["kutu"][2] <= ms[0]["kutu"][2] and ms[0]["kutu"][3] <= dm[0]["kutu"][3] + 0.01

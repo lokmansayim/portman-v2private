@@ -1172,7 +1172,7 @@ if (D.birlesim) {
     const pay0 = egik ? 0.2 : 0, b0 = bas + yon * pay0;                                 // eğik parça vadi köşesinde yatay parçaya değmez
     const vTam = tam(son) >= 0 ? son : ikiye(tam, b0, son), vKes = kisa(son) >= 0 ? son : ikiye(kisa, b0, son);
     const Lt = Math.abs(vKes - b0), Lf = Math.abs(vTam - b0), adim = DP.parca - DP.bindirme, parcalar = [];
-    for (let a = 0; a < Lt - 0.5; a += adim) parcalar.push([a, Math.min(Lt, a + DP.parca)]);
+    for (let a = 0; a < Lt - 0.5; a += adim) { parcalar.push([a, Math.min(Lt, a + DP.parca)]); if (a + DP.parca >= Lt) break; }   // son parça uca vardıysa yeni parça yok
     // kesit → şekil: yatayda sahnenin X–Y düzlemi (Z boyunca uzar); eğikte yüz çerçevesinde t–n düzlemi (s boyunca uzar)
     const sekil = pts => thick(pts.map(([d, h]) => egik ? [-out * Y.d[1] * d, h] : [xw + out * d - D.dis[0] / 2, h]), T_);
     const uzat = (sh, a, b) => {   // b0'dan a…b (cm) arası; dönen: mesh ve uzatma ekseninde 0'ın a mı b mi olduğu
