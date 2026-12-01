@@ -38,6 +38,7 @@ JS_DEGISIM = [   # esbuild çıktısında (çift tırnak, boşluksuz): (desen, y
     (r',\s*\[\s*"Kaynak"\s*,\s*' + S + r'\s*\]', '', 'Kaynak satırı (sabit)'),
     (r',\s*\[\s*"Kaynak"\s*,\s*[A-Za-z_$][\w$.]*(?:\s*\|\|\s*[A-Za-z_$][\w$.]*)?\s*\]', '', 'Kaynak satırı (veriden)'),
     (r',\s*\.\.\.\w+\?\[\[\s*"Kaynak"\s*,\s*\w+(?:\.\w+)*\?' + S + r':' + S + r'\]\]:\[\]', '', 'Kaynak satırı (koşullu)'),
+    (r',\s*[A-Za-z_$][\w$]*_kaynak\s*:\s*' + S, '', 'Kaynak alanı (sabit nesnede)'),
     (r'\((?:Lokman|Lokman’ın|Lokman\'ın)[^;()`"]*;\s*', '(', 'Lokman; … parantez başı'),
     (r' cm varsayım\)', ' cm, yaklaşık)', 'U dudağı varsayım'),
     (r'\s?\([^()`"]*Lokman[^()`"]*\)', '', 'Lokman geçen parantezler'),
@@ -54,6 +55,12 @@ def not_metni(r: dict) -> str:
         r.get('not_ek'),
         'Evin altında ön onay paftası gerçek ölçekte serilidir.' if r['pafta'] else None,
         'Ölçüler bilgi içindir; uygulamada paftadaki ölçüler esastır.') if x)
+
+
+def kaynak_satiri(x) -> bool:
+    """Kartın veriden gelen ["Kaynak", "…"] satırı (63 m² evin kubbe ve çatı parçaları). Betikteki "Kaynak" satırları gibi iç nottur
+    (`JS_DEGISIM`); satır bütünüyle çıkar, kartın öteki satırları aynen kalır."""
+    return isinstance(x, list) and len(x) == 2 and x[0] == 'Kaynak' and isinstance(x[1], str)
 
 
 class Temizleyici:
@@ -95,7 +102,7 @@ class Temizleyici:
         if isinstance(x, dict):
             return {k: self.veri(v) for k, v in x.items() if k not in ATILAN_ANAHTAR}
         if isinstance(x, list):
-            return [self.veri(v) for v in x]
+            return [self.veri(v) for v in x if not kaynak_satiri(v)]
         return self.deger(x)
 
 
