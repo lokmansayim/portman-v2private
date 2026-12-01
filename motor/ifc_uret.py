@@ -64,6 +64,9 @@ def hazirla(ie: dict) -> dict:
     girinti = {}
     from . import cati_serit
     cati_serit.ic_makas_denetle(plan, ie)             # D-154: düz beşikte `cati.cumba_ic_makasi` sessizce yok sayılmaz
+    if (ie.get("cati") or {}).get("tip") == "besik_cumba" and cati_serit.mahal_catilari_var(ie):   # BK-102 (D-193): çizim ve liste var; 3D ayrı iş
+        from .cati_prefabrik import PrefabrikCatiHatasi
+        raise PrefabrikCatiHatasi("beşik + cumba çatıda veranda panelinin (cati.mahal_catilari) 3D modeli bu sürümde yok (yanlış çatı kurulmaz)")
     if plan.girintili:                                # İE-24: çatı ve makaslar çizimdeki çatıdan (ana çatı + cumba), döşeme gövdenin dış çizgisinden
         from . import cati_capraz, cati_prefabrik
         cumbali = (ie.get("cati") or {}).get("tip") == "besik_cumba"

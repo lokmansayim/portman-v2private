@@ -1,0 +1,284 @@
+{
+ "is_emri_no": "PM-TK14-54M2",
+ "revizyon": 4,
+ "talep": {
+  "bayi": {
+   "kod": "TK14",
+   "ad": "Kerimoğlu Prefabrik"
+  },
+  "metin": "Bayi teklifi (Lokman, 1 Aralık 2026): Kerimoğlu Prefabrik el çizimi 9 × 6 m; 2 oda, salon, banyo tuvalet, ayakkabılık, gövdenin içinde veranda. Lokman 13:16 UTC kart \"Seçenek 2: veranda büyük\"; 13:17 giriş kapısı sağa; 13:18 salon ön pencereleri yarım pano, pencere, tam pano, pencere, yarım pano; 13:22 beşik çatıda makaslar kısa kenara."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 888.5,
+   "y": 600
+  },
+  "referans_model": "CIZIM",
+  "grid": {
+   "x_pano": 7,
+   "y_pano": 5
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": true,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "dik_duvar_pencere": "tam_orta",
+   "dis_pano_dayanagi": [
+    {
+     "x": 758.0,
+     "aralik_cm": [
+      695.25,
+      883.5
+     ],
+     "duvar_cm": 386.5
+    },
+    {
+     "x": 67.75,
+     "aralik_cm": [
+      5.0,
+      507.0
+     ],
+     "cephe": "on"
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": []
+  },
+  "kose_kaynagi": "pafta"
+ },
+ "mahaller": [
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5.0,
+     261.0,
+     507.0,
+     590.0
+    ],
+    [
+     507.0,
+     261.0,
+     695.25,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "ODA 1",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     5.0,
+     10.0,
+     318.75,
+     261.0
+    ]
+   ]
+  },
+  {
+   "ad": "ODA 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     318.75,
+     10.0,
+     695.25,
+     261.0
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO TUVALET",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     695.25,
+     10.0,
+     883.5,
+     261.0
+    ]
+   ]
+  },
+  {
+   "ad": "AYAKKABILIK",
+   "tur": "antre_hol",
+   "konum_cm": [
+    [
+     695.25,
+     261.0,
+     883.5,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     507.0,
+     386.5,
+     883.5,
+     590.0
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "sol"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "ODA 1",
+   "duvar": "sol"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "ODA 1",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "ODA 2",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "BANYO TUVALET",
+   "duvar": "sag"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "AYAKKABILIK"
+   ],
+   "duvar": "on",
+   "mentese": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "AYAKKABILIK",
+    "SALON"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "AYAKKABILIK",
+    "BANYO TUVALET"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "ODA 1"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "ODA 2"
+   ]
+  }
+ ],
+ "cati": {
+  "tip": "besik_cumba",
+  "egim_yuzde": 33,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_ekseni": "x",
+  "mahal_catilari": [
+   {
+    "mahal": "VERANDA",
+    "tip": "tek_yon",
+    "egim_yuzde": 10,
+    "yuksek_yan": "arka",
+    "sacak_cm": 30
+   }
+  ],
+  "cumbalar": [
+   {
+    "cephe": "sag",
+    "bas_cm": 208.5,
+    "bit_cm": 600.0,
+    "cikinti_cm": 376.5
+   }
+  ]
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ]
+ },
+ "ozellikler": {
+  "Çatı Şekli": "Beşik"
+ },
+ "alici_ait": {
+  "kalemler": [],
+  "kaynak": "bayi çizimi"
+ },
+ "varsayimlar": [
+  "Ölçüler bayi çiziminden okundu ve bayi teyit etti: gövde 888,5 × 600 cm, 7 × 5 pano.",
+  "Oda sınırlarını pano ızgarasına oturttum (en çok 7 cm kayma; en çok değişen Veranda 8,5 → 8,1 m²).",
+  "Ölçüsü yazmayan pencereler: 120x120 (Salon 3, Oda 1 2, Oda 2), 60x40 (Banyo Tuvalet).",
+  "Duvar yüksekliği yazmıyordu, 2,50 m aldım."
+ ],
+ "eksikler": [],
+ "dikmeler": []
+}

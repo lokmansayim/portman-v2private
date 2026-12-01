@@ -22,6 +22,9 @@ Tipler:
   (İE-15 K6, D-53 madde 7; TK-04 r06): ana makaslar cumbanın baş makasının arkasına geri çekilir; ana çatının ayak izi o cepheden
   `ana_geri_cm` + saçak geride, cumba o şeridi örter (çıkıntılı cumbanın düzlemleri gibi; gövde girintisiz, girinti denetimi yapılmaz).
   Çıkıntısız cumbada `yavru_makaslari_cm` (BK-49, D-116): cumbanın makas planı evin paftasından (`pafta_yavrulari`); çatı aynı.
+  Gömme verandanın paneli (BK-102, D-193; Lokman 1 Aralık 2026, Kerimoğlu 54 m²): `mahal_catilari` [{mahal, tip tek_yon, …}] tek gövde
+  cumbasıyla yazılır; panel beşikteki panelin aynısı (`cati_serit.mahal_catilari`), ana çatı ve cumba verandayı örtmez (ayak izi gövdeden
+  verandanın kutusu çıkarılarak denetlenir). Köşe kırması, iki cumba, veranda cumbası ve `ana_makas` ile birlikte yok (hata).
 - `kirma`: dört düzlem, kalkan yok; mahya uzun kenar boyunca (AP-01). Uçtaki iki kırma yüzünün eğimi paftada ana yüzlerden farklıysa
   `kirma_egimleri` {sol, sag} (mahya x boyunca) ya da {on, arka} (mahya y boyunca), yüzde: kırma çizgileri 45° olmaz, mahya o yana kayar
   (AP-01: ana %33, sol %32,5, sağ %36,2). Verilmezse eşit eğim (`genel.cati_kirma`, kırmalar 45°).
@@ -41,7 +44,7 @@ TIP_ADI = {"besik_cumba": "beşik + cumba", "kirma": "kırma"}
 UST_PAY_CM = 14.0                  # ifc_uret: sac düzlemin 10 cm üstünde, 4 cm (pano Motor'unun beşik IFC'siyle aynı)
 CEPHE_YAN = {"on": "G", "arka": "K", "sol": "B", "sag": "D"}
 ALANLAR = {"tip", "egim_yuzde", "sacak_cm", "topuk_cm", "makas_ekseni", "makas_yonu"}   # her tipte; tanınmayan alan yok sayılmaz
-TIP_ALANI = {"besik_cumba": {"cumbalar"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem"}}
+TIP_ALANI = {"besik_cumba": {"cumbalar", "mahal_catilari"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem"}}
 YONTEMLER = ("kenar",)            # BK-64 (D-139): `cati.yontem: kenar` → yüzler gövdenin saçak kenarlarından (düz iskelet, `cati_iskelet`)
 KALKAN_UCLARI = {"x": ("sol", "sag"), "y": ("on", "arka")}       # İE-29: tek uçlu kırmada kalkanlı uç (mahya yönüne göre)
 CUMBA_ALANLARI = {"cephe", "bas_cm", "bit_cm", "cikinti_cm", "egim_yuzde", "ana_makas", "yavru_makaslari_cm"}
@@ -354,6 +357,15 @@ def cati(plan: G.Plan, ie: dict) -> dict:
     H0 = float((ie.get("yapi") or {}).get("duvar_yuksekligi_cm", 250))
     kutu = tuple(float(v) for v in G.govde_kutusu(plan))
     mahya = "y" if c.get("makas_ekseni", "x") == "x" else "x"
+    mc = []
+    if c.get("mahal_catilari") is not None:                    # BK-102 (D-193): gömme verandanın tek eğimli paneli; ana çatı ve cumba onu örtmez
+        from .cati_serit import mahal_catilari as _mahal_catilari
+        mc = _mahal_catilari(plan, ie)
+        if not mc:
+            raise PrefabrikCatiHatasi("cati.mahal_catilari boş yazılmaz (yok sayılmaz)")
+        if len(c.get("cumbalar") or []) != 1 or tek_veranda_cumbasi(c) or ana_geri_cm(c, plan) is not None:
+            raise PrefabrikCatiHatasi("mahal çatısı (veranda paneli) tek gövde cumbasıyla çizilir; veranda cumbası, iki cumba ve "
+                                      "`ana_makas` ile birlikte bu sürümde yok")
     if "yontem" in c and c["yontem"] not in YONTEMLER:
         raise PrefabrikCatiHatasi(f"çatı yöntemi '{c['yontem']}' yok ({', '.join(YONTEMLER)})")
     if tip == "kirma" and c.get("yontem") == "kenar":           # BK-64 (D-139, PC-50): girintili gövdede kırma, düz iskeletle
@@ -418,12 +430,12 @@ def cati(plan: G.Plan, ie: dict) -> dict:
         u = _iki_cumba(ana, rs, mahya, c, H0, k)
     else:
         ana, cumba = _cumba(c, kutu, plan)
-        if (ana != list(kutu) and ana_geri_cm(c, plan) is None) or plan.girintili:                   # çıkıntılı cumba: gövde = ana çatı + cumba (girinti cumbanın yanında)
+        if mc or (ana != list(kutu) and ana_geri_cm(c, plan) is None) or plan.girintili:                   # çıkıntılı cumba: gövde = ana çatı + cumba (girinti cumbanın yanında)
             from shapely.geometry import box
             from .cati_serit import cati_izi
-            fark = cati_izi(plan).symmetric_difference(box(*ana).union(box(*cumba))).area
+            fark = cati_izi(plan, ie if mc else None).symmetric_difference(box(*ana).union(box(*cumba))).area
             if fark > 1.0:
-                ne = ("beşik + cumba (ana makaslar cumba makasının arkasından)" if ana_geri_cm(c, plan) is not None else
+                ne = ("beşik + cumba (verandası panelli)" if mc else "beşik + cumba (ana makaslar cumba makasının arkasından)" if ana_geri_cm(c, plan) is not None else
                       "çıkıntılı cumba" if ana != list(kutu) else "beşik + cumba (girintili gövde)")
                 raise PrefabrikCatiHatasi(f"{ne}: gövdenin dış "
                                           f"çizgisi ana çatı ile cumbanın birleşimi değil ({fark:.0f} cm² fark; çıkıntı ve cumbanın yeri gövdenin "
@@ -445,4 +457,4 @@ def cati(plan: G.Plan, ie: dict) -> dict:
         duz = ana_karkasi(duz)
     return {"tip": u["tip"], "tip_adi": TIP_ADI[tip], "tip_kaynak": "İE-17 prefabrik çatı (motor/cati_prefabrik.py; İE-14 çatı üreticisi)",
             "sacak": k["sacak_cm"], "topuk": k["topuk_cm"], "duvar_ustu": H0, "ust_pay": UST_PAY_CM, "duzlemler": duz,
-            "kalkanlar": u["kalkanlar"]}
+            "kalkanlar": u["kalkanlar"], **({"mahal_catilari": mc} if mc else {})}
