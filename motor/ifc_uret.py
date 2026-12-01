@@ -64,7 +64,9 @@ def hazirla(ie: dict) -> dict:
     girinti = {}
     from . import cati_serit
     cati_serit.ic_makas_denetle(plan, ie)             # D-154: düz beşikte `cati.cumba_ic_makasi` sessizce yok sayılmaz
+    _CIKINTILI_YOLU[0] = False
     vp = (ie.get("cati") or {}).get("veranda_panelleri") is not None   # BK-106 (D-198): panelli beşik + cumba çıkıntılı cumbanın yolundan
+    _my = any(isinstance(u, dict) and "makas_yerleri_cm" in u for u in ((ie.get("cati") or {}).get("cumbalar") or []))
     if plan.girintili:                                # İE-24: çatı ve makaslar çizimdeki çatıdan (ana çatı + cumba), döşeme gövdenin dış çizgisinden
         from . import cati_capraz, cati_prefabrik
         cumbali = (ie.get("cati") or {}).get("tip") == "besik_cumba"
@@ -84,6 +86,10 @@ def hazirla(ie: dict) -> dict:
             girinti = {"cati_serit": _cikintili_cumba_tanimi(plan, ie)}
         else:
             girinti = {"cati_serit": cati_capraz.tanim(plan, ie)}
+    if _my and not _CIKINTILI_YOLU[0]:              # K21 (geometri hakemi, BK-106): yazılan makas yeri sessizce yok sayılmaz
+        from .cati_prefabrik import PrefabrikCatiHatasi
+        raise PrefabrikCatiHatasi("cumbanın makas_yerleri_cm'si bu çatıda okunmuyor (yalnız çıkıntılı cumbada ya da veranda panelli "
+                                  "beşik + cumbada); yok sayılmaz")
     kat = Katalog()
     c = Cizici(plan, kat)
     c.ciz_plan(0.0, 0.0, "ANA", "", "")          # BOM kodlu INSERT'ler (yalnız ANA rolü)
@@ -416,6 +422,9 @@ def kose_verandasi_yerleri() -> list[float]:
     return [float(v) for v in k["kurallar"]["kose_verandasi_cumba_makasi"]["yerler_cm"]["deger"]]
 
 
+_CIKINTILI_YOLU = [False]      # `hazirla` bu koşuda çıkıntılı cumbanın yolundan geçti mi (makas_yerleri_cm yalnız orada okunur)
+
+
 def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
     """BK-46: girintili gövdede beşik + çapraz cumbanın 3D tanımı (havuz denetimi HD-05, 16 Kasım 2026: çıkıntılı cumbada (82, 91 m²) ve iki
     cumbada (45, 46, 40 m²) 3D kurulmuyordu). `cati_capraz.tanim`'in anahtarlarıyla (`IfcUretici._cati_serit` okur); `cati_capraz.tanim`
@@ -431,6 +440,7 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
     10:45:51 "Eskizdeki gibi"): köşe boşluğundan taşan verandanın tek cumbası (D-109, 52 m² ve 55 m²) da bu yoldan; makas
     sayısı listeden (`makas_adet`, D-47), yerleri 62 m² montaj rehberindeki gibi (Lokman, 29 Kasım 2026 10:46:32 ve 10:50:12; eskiz r02
     kartı 10:55:51 "Eskiz r02 gibi"): ilki dış kirişte, ötekiler gövdenin dış yüzünden `kose_verandasi_yerleri()`; sığmazsa makas yok, uyarı (K16). Ana makaslar kesilmez."""
+    _CIKINTILI_YOLU[0] = True
     from . import cati_prefabrik as CP
     from .cati_capraz import ana_makaslari
     from .cati_serit import _eksen
@@ -1177,7 +1187,9 @@ class IfcUretici:
             d = m["duzlem"]
             sl = self._urun("IfcSlab", f"MAHAL_CATI_{j + 1}", predefined="ROOF", kapsa=False)
             self._yerlestir(sl)
-            self._temsil(sl, self._egik_levha(d["plan"], p0(d), d["yukari"], d["egim"], d["sacak_kotu"], 10.0), "sac")
+            pk = m.get("panel_kalinligi", 0)        # BK-106 (D-198): `duvar_alti_cm` yazan evde düzlem panelin üstü; panel 8 cm, altında kiriş
+            self._temsil(sl, self._egik_levha(d["plan"], p0(d), d["yukari"], d["egim"], d["sacak_kotu"] - pk,
+                                              pk / math.hypot(1.0, d["egim"]) if pk else 10.0), "sac")
             self._pset(sl, "PortatifEv_Kapsam", {"BOMKalem": "Çatı paneli (sandviç) — açık mahalin kendi çatısı", "Duzlem": d["ad"], "Mahal": m["mahal"]})
             parcalar.append(sl)
         api("aggregate.assign_object", self.f, relating_object=roof, products=parcalar)
@@ -1491,7 +1503,7 @@ class IfcUretici:
             for m in (m for m in mc if m["tip"] != "kirma"):     # köşe kırmasında makas kirişe oturur: profil duvar üstünün 10 altından (BK-14)
                 kx0, ky0, kx1, ky1 = m["kutu"]
                 if kx0 - 0.5 <= x0 and x1 <= kx1 + 0.5 and ky0 - 0.5 <= y0 and y1 <= ky1 + 0.5:
-                    return min(kot(m["duzlem"], x, y) for x in (x0, x1) for y in (y0, y1))
+                    return min(kot(m["duzlem"], x, y) for x in (x0, x1) for y in (y0, y1)) - m.get("panel_kalinligi", 0)
             return H0
 
         teras = [v for v in (self.G.get("dis_verandalar") or []) if (v["cati"] or {}).get("tip") == "teras_paneli"]   # D-52: kiriş panelin altında,
@@ -1518,7 +1530,7 @@ class IfcUretici:
                 kotlar = [z for x, y in ayak for z in kiris_kotu(m, x, y)]
                 self._yerlestir(e)               # altı çatının 10 altında; kalınlık yüzün normali boyunca (düşeyde 10)
                 self._temsil(e, self._egik_levha(ayak, (d["sacak"].get("x", 0.0), d["sacak"].get("y", 0.0)), d["yukari"], d["egim"],
-                                                  d["sacak_kotu"] - 10, 10 / math.hypot(1.0, d["egim"])), "profil")
+                                                  d["sacak_kotu"] - 10 - m.get("panel_kalinligi", 0), 10 / math.hypot(1.0, d["egim"])), "profil")
                 self._pset(e, "PortatifEv_Kapsam", {"BOMKalem": b["kalem"], "BOMKod": b["kod"], "Blok": b.get("blok", ""),
                                                     "Kot_cm": f"{min(kotlar):.0f}–{max(kotlar):.0f}", "KesimBoyuTanimli": False,
                                                     "Not": "Kot varsayım (profil kotu kaynakta tanımlı değil); çatının eğimiyle"})

@@ -154,8 +154,8 @@ def cati_izi(plan: G.Plan, ie: dict | None = None):
 
 MAKAS_KALINLIGI = 8.0      # cm · D-156: makas çerçevesi üstten 8 cm (çubuğun sırtı 80 mm, makas düzlemine dik; `araclar/uretim/makas.py` PROFIL)
 MAHAL_CATI_ALANLARI = {"mahal", "tip", "egim_yuzde", "yuksek_yan", "sacak_cm", "yuz_egimi_yuzde", "kisa_makas_yerleri_cm", "duvar_alti_cm"}
-DUVAR_ALTI_SINIRI_CM = 50.0
-PANEL_KALINLIGI_CM = 8.0      # tek eğimli panelin kalınlığı (8 cm C; D-52, UP-01)   # BK-106 (D-198): panelin üstü duvarda duvar üstünün en çok bu kadar altında (teras panelinin sınırı, D-133)
+DUVAR_ALTI_SINIRI_CM = 50.0      # BK-106 (D-198): panelin üstü duvarda duvar üstünün en çok bu kadar altında (teras panelinin sınırı, D-133)
+PANEL_KALINLIGI_CM = 8.0      # tek eğimli panelin kalınlığı (8 cm C; D-52, UP-01)
 KIRIS_CM = 10.0      # mahal çatısının kirişi 10 × 10 (dikme gibi; `veranda.KIRIS_CM`)
 _YAN_YON = {"on": (0, -1), "arka": (0, 1), "sol": (-1, 0), "sag": (1, 0)}      # yanın dışarı yönü (gerçek çerçeve: ön y = 0)
 

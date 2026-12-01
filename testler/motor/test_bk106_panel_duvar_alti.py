@@ -71,3 +71,35 @@ def test_cumba_makas_yerleri():
 def test_cumba_makas_yerleri_hata(yerler):
     with pytest.raises(PrefabrikCatiHatasi, match="makas_yerleri_cm"):
         _cumba(yerler)
+
+
+def test_makas_yeri_okunmayan_catida_hata():
+    """Geometri hakemi (BK-106): `makas_yerleri_cm` yalnız çıkıntılı cumbanın yolunda okunur; başka çatıda sessizce yok sayılmaz (K21)."""
+    from motor import ifc_uret
+    ie = json.loads((Path(__file__).parents[2] / "is_emri" / "adaylar" / "PA04.json").read_text(encoding="utf-8"))
+    ifc_uret.hazirla(copy.deepcopy(ie))
+    ie["cati"]["cumbalar"][0]["makas_yerleri_cm"] = [5, 130.5]
+    with pytest.raises(PrefabrikCatiHatasi, match="makas_yerleri_cm'si bu çatıda okunmuyor"):
+        ifc_uret.hazirla(ie)
+
+
+def test_3d_panel_kirisin_ustunde(tmp_path):
+    """Geometri hakemi (BK-106): 3D'de panel çizimdeki panel: üstü duvarda 230, kalınlık 8 cm (düşeyde), altı kirişin üstünde (boşluk yok)."""
+    import ifcopenshell
+    import ifcopenshell.geom as geom
+    import numpy as np
+    from motor import ifc_uret
+    ie = copy.deepcopy(IE)
+    ie["cati"]["veranda_panelleri"][0]["duvar_alti_cm"] = 20
+    yol = tmp_path / "m.ifc"
+    ifc_uret.uret(ie, yol)
+    f = ifcopenshell.open(str(yol))
+    s = geom.settings()
+    s.set(s.USE_WORLD_COORDS, True)
+    z = lambda e: np.array(geom.create_shape(s, e).geometry.verts).reshape(-1, 3)[:, 2] * 100
+    panel = z(next(e for e in f.by_type("IfcSlab") if e.Name.startswith("MAHAL_CATI")))
+    assert panel.max() == pytest.approx(230.0, abs=0.6)
+    profiller = [z(e) for e in f.by_type("IfcBeam") if e.Name.startswith("VERANDA_PROFIL")]
+    assert profiller and max(p.max() for p in profiller) <= 230.0 - 8.0 + 0.6       # hiçbir kiriş panelin içine girmez
+    dikme = [z(e) for e in f.by_type("IfcColumn") if e.Name.startswith("DIKME")]
+    assert min(d.max() for d in dikme) == pytest.approx(191.15, abs=0.1)             # Lokman'ın kartı: kolon 191,2 cm
