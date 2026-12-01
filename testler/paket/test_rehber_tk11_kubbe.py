@@ -141,13 +141,14 @@ def _kutu(m):
 def test_girdi_onayli_girdi_ve_rehber_anahtari():
     """Yeni girdi, 27 Kasım'da onaylanan rehberin girdisi ve `rehber` anahtarıdır; başka fark yok. Anahtarı Motor ve liste okumaz:
     motorun planı ve yükleme listesi satır satır aynı (liste ve teklif mühürlü; dokunulmadı). BK-97: `rehber` altına üç seçim daha
-    girdi (`adimsiz_oda`, `makas`, `adim`); BK-99: `mahal_sacagi` (değerleri `test_rehber_tk11_eksikler.py`'de); oda sırası ve kubbe aynı."""
+    girdi (`adimsiz_oda`, `makas`, `adim`); BK-99: `mahal_sacagi`; BK-100: `cati_birlesimi` (değerleri `test_rehber_tk11_eksikler.py`'de);
+    oda sırası ve kubbe aynı."""
     from motor import geometry as G
     from motor import ifc_uret
     from araclar.paket import uret
     yeni, onceki = (json.loads(y.read_text(encoding="utf-8")) for y in (IE, IE_ONCEKI))
     rehber = yeni.pop("rehber")
-    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "adim"}
+    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim"}
     assert (rehber["oda_sirasi"], rehber["adimsiz_oda"], rehber["kubbe"]) == (ODA_ADIMLARI, ADIMSIZ_ODA, "karkasli_pano")
     assert yeni == onceki
     yeni = json.loads(IE.read_text(encoding="utf-8"))
@@ -761,14 +762,16 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     2 H + 3 saçak omegası + 1 alçıpan (BK-89: 439), kubbenin tek parça çatısı (3 yüz) yerine 6 aşık + 3 OSB + 3 saçak sacı + 3 membran +
     3 shingle (BK-95: 454). BK-97'de parça girmedi, çıkmadı; holden sonraki adımların numarası bir küçüldü. BK-99'da sayı aynı kaldı:
     verandanın saçağına 2 saçak sacı ve 1 standart dere girdi; kart modelinin kutu deresi ve 2 kısa inişi çıktı (saçak sacı adımı
-    11 → 13, dere adımı 9 → 7).
+    11 → 13, dere adımı 9 → 7). BK-100 (D-189): 20 adım, 462 parça. "Dere ve inişler"den sonra "Ters mahya" adımı girdi (17. adım,
+    2 şerit); kaplama adımına (17 → 18) kırma hattının düz mahyası, 3 Z damlalık ve 2 mastik girdi (42 → 48); alın sacı ve doğrama
+    adımlarının numarası bir büyüdü. Kubbenin membranı ve shingle'ı kaplama adımında yine en sonda, ardışık sırada.
     Karkaslı panoda kaplama çizilir (çubuklar ve kaplamanın üçgenleri). Kubbe makasında kesilmeyen çubuklar ve kesilen çubukların ağı
     birlikte çizilir. Salonun adımında kubbe art arda, penceresiz; adım yazısı uyarıyla başlar; saçak omegası adımının listesinde
     kubbe satırı. Kubbenin çatısı ve pencereleri kendi adımlarında, o adımın öteki parçalarından sonra, birer birer (sıra numaraları
     ardışık): aşık; OSB; saçak sacı; kaplama adımında önce membran, sonra shingle (eskiz r10)."""
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 454, 20)
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (20, 462, 21)
     S = d["S"]
     salon = next(r for r in d["rooms"] if r["ad"] == "Yaşama alanı")["step"]
     ad = lambda p: p["ad"]                                                      # noqa: E731
@@ -782,7 +785,7 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     assert "Saçak omegası · kubbe" in z["adimlar"][S["omega"]]["satirlar"] and "3 parça" in z["adimlar"][S["omega"]]["satirlar"]
     assert "if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));" in SAHNE.read_text(encoding="utf-8")
     assert Counter(p["s"] for p in z["parts"]) == {1: 17, 2: 30, 3: 13, 4: 21, 5: 44, 6: 3, 7: 33, 8: 17, 9: 31, 10: 47, 11: 33, 12: 7, 13: 60, 14: 11,
-                                                   15: 13, 16: 7, 17: 42, 18: 12, 19: 13}
+                                                   15: 13, 16: 7, 17: 2, 18: 48, 19: 12, 20: 13}
     # kubbenin çatısı ve pencereleri: adımın öteki parçalarından sonra, ardışık sırayla
     for adim, adlar in ((S["asik"], [ASIK] * 6), (S["sacak"], [SACAK] * 3), (S["kaplama"], [MEMBRAN] * 3 + [SHINGLE] * 3),
                         (S["dograma"], KUBBE_PENCERELERI)):
