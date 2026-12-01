@@ -691,7 +691,7 @@
      "esik_adet": 0
     },
     "durum": "oneri",
-    "not": "Eşikler oturumun önerisidir (D-183 madde 1). Lokman'a önce/sonra resmiyle birlikte soruldu; onay gelince söz ve saat buraya yazılır."
+    "not": "Eşikler oturumun önerisidir (D-183 madde 1). Lokman'a 1 Aralık 2026 13:09 UTC'de önce/sonra resmiyle birlikte soruldu. Cevabı, 13:44:57 UTC: \"tebrik ederim artık canlıya alalım\". Bu söz açık onay değildir (çalışma kuralı 11); durum öneri kalır. Açık onay rehberin `main`'den onayıyla birlikte alınır; o zaman söz ve saat buraya yazılır."
    },
    "cizen": "araclar/paket/rehber/girinti.py › _birlesimler; araclar/paket/rehber/sahne.js › Çatı birleşimleri",
    "test": "testler/paket/test_rehber_tk11_birlesim.py",

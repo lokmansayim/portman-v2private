@@ -2,7 +2,7 @@
  "aciklama": "63 m² tek evin (TK-11) montaj rehberinde çatı birleşimi parçalarının yeri (BK-100, D-189): her parçanın adımı, kartının \"Bu parça\" satırı ve kutusu (plan cm: x0, x1, y0, y1; yükseklik cm: h0, h1). `araclar/paket/rehber/cakisma_birlesim.js` çıktısının `yerler` bölümü; kıyas `testler/paket/test_rehber_tk11_birlesim.py` (eşik `kurallar/yerlesim/prefabrik.json › kose_kirmasi_birlesimi.hakem.yer.esik_cm`).",
  "girdi": "araclar/paket/girdi/TK11_r02_rehber.json",
  "durum": "oneri",
- "kaynak": "Lokman'a 1 Aralık 2026'da önce/sonra resmiyle gösterilen yerler. Onay sözü ve saati gelince buraya yazılır; o zamana kadar hedef örnek değildir (D-28 madde 2).",
+ "kaynak": "Lokman'a 1 Aralık 2026 13:09 UTC'de önce/sonra resmiyle gösterilen yerler. Cevabı, 13:44:57 UTC: \"tebrik ederim artık canlıya alalım\" (açık onay sözü değil; çalışma kuralı 11). Açık onay rehberin `main`'den onayıyla birlikte alınır; o zamana kadar hedef örnek değildir (D-28 madde 2).",
  "yerler": [
   {
    "ad": "Ters mahya (dere içi)",
