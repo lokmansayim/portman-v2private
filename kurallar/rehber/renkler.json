@@ -1,0 +1,27 @@
+{
+  "ad": "Montaj rehberi · parça türü renk tablosu",
+  "karar": "D-197",
+  "is_emri": "BK-105",
+  "kaynak": "Lokman, 1 Aralık 2026 15:35:55 UTC: \"tamam dene bugün bana 63 m² de gösterdiğin damlalığın kırmızı rengi çok güzel canlıydı\"; 15:36:22 UTC: \"kırmızı damlalık rengi gibi canlı renkler kullansak\"; 20:14:28 UTC, kart \"Rehberin renkleri resimdeki gibi mi olsun?\": \"Onaylıyorum, resimdeki gibi\". Resim: proje dosyaları Montaj_Rehberi_Renk/2026-12-01_63m2_renk_denemesi_ONCE_SONRA_TASLAK.png",
+  "durum": "lokman",
+  "kod": "araclar/paket/rehber/sayfa.py › renk_tablosu; araclar/paket/rehber/sahne.js › BASE, mat, tick",
+  "test": "testler/paket/test_rehber_renk.py",
+  "kural": "Bütün montaj rehberleri bu tabloyu kullanır: aynı parça türü her rehberde aynı renktedir. Adımda takılan parçalar tablodaki renkte (canlı), önceki adımların parçaları soluk görünür. Genel bakışta bütün parçalar canlıdır. Tabloda olmayan tür (pano, alçıpan, trapez sac, saçak ve alın sacı, dere, PVC, cam, kapı) gerçek rengindedir. Z damlalığın kırmızısı değişmez; başka hiçbir tür kırmızı değildir.",
+  "soluk": {"deger": 0.72, "aciklama": "Önceki adımların rengi bu oranda beyaza karışır (0: aynı renk, 1: beyaz)."},
+  "metal_parlakligi_en_cok": 0.15,
+  "renkler": [
+    {"anahtar": "frame",   "terim": "alt çerçeve, omega, baş makas Z'si", "renk": "#1565c0", "ad": "mavi"},
+    {"anahtar": "steel",   "terim": "H, U profili",                        "renk": "#7b3fc4", "ad": "mor"},
+    {"anahtar": "post",    "terim": "köşe direği",                         "renk": "#4a2a9a", "ad": "koyu mor"},
+    {"anahtar": "box",     "terim": "kolon, kiriş",                        "renk": "#0d47a1", "ad": "lacivert"},
+    {"anahtar": "dubel",   "terim": "dübel",                               "renk": "#263238", "ad": "koyu gri"},
+    {"anahtar": "truss",   "terim": "makas",                               "renk": "#f57c00", "ad": "turuncu"},
+    {"anahtar": "betopan", "terim": "baş makas betopanı",                  "renk": "#8d6e63", "ad": "kahverengi"},
+    {"anahtar": "tomega",  "terim": "tavan omegası",                       "renk": "#00acc1", "ad": "camgöbeği"},
+    {"anahtar": "asik",    "terim": "aşık",                                "renk": "#2e9e3a", "ad": "yeşil"},
+    {"anahtar": "izocam",  "terim": "cam yünü",                            "renk": "#ffc400", "ad": "sarı"},
+    {"anahtar": "osb",     "terim": "OSB",                                 "renk": "#c98a3a", "ad": "ahşap"},
+    {"anahtar": "nem",     "terim": "nem bariyeri",                        "renk": "#29b6f6", "ad": "açık mavi"},
+    {"anahtar": "damla",   "terim": "damlalık",                            "renk": "#c8261e", "ad": "kırmızı", "not": "Lokman, 20 Kasım 2026 23:15: \"evet kırmızı olarak görünsün\"; 1 Aralık 2026 15:35:55. Değişmez."}
+  ]
+}
