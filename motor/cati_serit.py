@@ -201,11 +201,7 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
         return []
     if not isinstance(lst, list):
         raise PrefabrikCatiHatasi("cati.mahal_catilari bir liste olur")
-    ana_tip = (ie.get("cati") or {}).get("tip", "besik")
-    if ana_tip == "besik_cumba":                                # BK-102 (D-193): çapraz cumbalı çatıda gömme verandanın tek eğimli paneli
-        if any(isinstance(g, dict) and g.get("tip") != "tek_yon" for g in lst):
-            raise PrefabrikCatiHatasi("beşik + cumba çatıda mahal çatısı yalnız tek_yon (tek eğimli panel) olur; köşe kırması yok (yok sayılmaz)")
-    elif ana_tip != "besik":
+    if (ie.get("cati") or {}).get("tip", "besik") != "besik":
         raise PrefabrikCatiHatasi("cati.mahal_catilari yalnız beşik ana çatıyla çizilir (kırma ve beşik + cumbada yok; yok sayılmaz)")
     from .veranda import kot
     H0 = float((ie.get("yapi") or {}).get("duvar_yuksekligi_cm", 250))

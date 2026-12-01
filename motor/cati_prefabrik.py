@@ -22,8 +22,8 @@ Tipler:
   (İE-15 K6, D-53 madde 7; TK-04 r06): ana makaslar cumbanın baş makasının arkasına geri çekilir; ana çatının ayak izi o cepheden
   `ana_geri_cm` + saçak geride, cumba o şeridi örter (çıkıntılı cumbanın düzlemleri gibi; gövde girintisiz, girinti denetimi yapılmaz).
   Çıkıntısız cumbada `yavru_makaslari_cm` (BK-49, D-116): cumbanın makas planı evin paftasından (`pafta_yavrulari`); çatı aynı.
-  Gömme verandanın paneli (BK-102, D-193; Lokman 1 Aralık 2026, Kerimoğlu 54 m²): `mahal_catilari` [{mahal, tip tek_yon, …}] tek gövde
-  cumbasıyla yazılır; panel beşikteki panelin aynısı (`cati_serit.mahal_catilari`), ana çatı ve cumba verandayı örtmez (ayak izi gövdeden
+  Gömme verandanın paneli (BK-102, D-193; Lokman 1 Aralık 2026, Kerimoğlu 54 m²): `veranda_panelleri` [{mahal, tip tek_yon, …}] tek gövde
+  cumbasıyla yazılır (`veranda_panelleri`); panel beşikteki panelin aynısı, ana çatı ve cumba verandayı örtmez (ayak izi gövdeden
   verandanın kutusu çıkarılarak denetlenir). Köşe kırması, iki cumba, veranda cumbası ve `ana_makas` ile birlikte yok (hata).
 - `kirma`: dört düzlem, kalkan yok; mahya uzun kenar boyunca (AP-01). Uçtaki iki kırma yüzünün eğimi paftada ana yüzlerden farklıysa
   `kirma_egimleri` {sol, sag} (mahya x boyunca) ya da {on, arka} (mahya y boyunca), yüzde: kırma çizgileri 45° olmaz, mahya o yana kayar
@@ -44,7 +44,7 @@ TIP_ADI = {"besik_cumba": "beşik + cumba", "kirma": "kırma"}
 UST_PAY_CM = 14.0                  # ifc_uret: sac düzlemin 10 cm üstünde, 4 cm (pano Motor'unun beşik IFC'siyle aynı)
 CEPHE_YAN = {"on": "G", "arka": "K", "sol": "B", "sag": "D"}
 ALANLAR = {"tip", "egim_yuzde", "sacak_cm", "topuk_cm", "makas_ekseni", "makas_yonu"}   # her tipte; tanınmayan alan yok sayılmaz
-TIP_ALANI = {"besik_cumba": {"cumbalar", "mahal_catilari"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem"}}
+TIP_ALANI = {"besik_cumba": {"cumbalar", "veranda_panelleri"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem"}}
 YONTEMLER = ("kenar",)            # BK-64 (D-139): `cati.yontem: kenar` → yüzler gövdenin saçak kenarlarından (düz iskelet, `cati_iskelet`)
 KALKAN_UCLARI = {"x": ("sol", "sag"), "y": ("on", "arka")}       # İE-29: tek uçlu kırmada kalkanlı uç (mahya yönüne göre)
 CUMBA_ALANLARI = {"cephe", "bas_cm", "bit_cm", "cikinti_cm", "egim_yuzde", "ana_makas", "yavru_makaslari_cm"}
@@ -338,6 +338,31 @@ def ana_karkasi(duz: list[dict]) -> list[dict]:
     return out
 
 
+def veranda_panelleri(plan: G.Plan, ie: dict) -> tuple[list[dict], dict | None]:
+    """BK-102 (D-193; Lokman, 1 Aralık 2026 13:48:11: "62 m² nin çatı şekli olacak seçenek 1 deki panel olacak hiç bozmayacaksın paneli"):
+    beşik + tek gövde cumbasında `cati.veranda_panelleri` [{mahal, tip tek_yon, egim_yuzde, yuksek_yan, sacak_cm}] → (paneller, gölge İş
+    Emri). Panel beşik ana çatıdaki açık mahal panelinin aynısıdır: tanımı o kodla kurulur (`cati_serit.mahal_catilari`, AP-09), beşik
+    tipli gölge İş Emri'yle; ayak izi de aynı gölgeyle (`cati_serit.cati_izi`: verandanın kutusu izden çıkar). `cati.mahal_catilari` beşik
+    dışı çatıda eskisi gibi tanınmayan alandır (İE-17 PR-2, M-07). Anahtar yoksa ([], None). Yalnız tek_yon; köşe kırması, iki cumba, veranda
+    cumbası ve `ana_makas` ile birlikte yok (hata)."""
+    c = ie.get("cati") or {}
+    lst = c.get("veranda_panelleri")
+    if lst is None:
+        return [], None
+    if c.get("tip") != "besik_cumba":
+        raise PrefabrikCatiHatasi("cati.veranda_panelleri yalnız beşik + cumba çatıda yazılır (beşikte cati.mahal_catilari; yok sayılmaz)")
+    if not isinstance(lst, list) or not lst:
+        raise PrefabrikCatiHatasi("cati.veranda_panelleri boş yazılmaz; dolu bir liste olur (yok sayılmaz)")
+    if any(not isinstance(g, dict) or g.get("tip") != "tek_yon" for g in lst):
+        raise PrefabrikCatiHatasi("beşik + cumba çatıda veranda paneli yalnız tek_yon (tek eğimli panel) olur; köşe kırması yok (yok sayılmaz)")
+    if len(c.get("cumbalar") or []) != 1 or tek_veranda_cumbasi(c) or ana_geri_cm(c, plan) is not None:
+        raise PrefabrikCatiHatasi("veranda paneli tek gövde cumbasıyla çizilir; veranda cumbası, iki cumba ve `ana_makas` ile birlikte "
+                                  "bu sürümde yok")
+    from .cati_serit import mahal_catilari
+    golge = {**ie, "cati": {k: v for k, v in c.items() if k in ALANLAR and k != "tip"} | {"tip": "besik", "mahal_catilari": lst}}
+    return mahal_catilari(plan, golge), golge
+
+
 def cati(plan: G.Plan, ie: dict) -> dict:
     """Beşik dışı ana çatı → genel motorun `cati` biçimi. Dönen sözlük `sunum.cati_tanimi`'nin beşik çatısının anahtarlarında,
     ek olarak `tip_adi`, `ust_pay` ve `kalkanlar` (`cati_genel.cati_kur` ve `cephe_gorunus` okur)."""
@@ -357,15 +382,9 @@ def cati(plan: G.Plan, ie: dict) -> dict:
     H0 = float((ie.get("yapi") or {}).get("duvar_yuksekligi_cm", 250))
     kutu = tuple(float(v) for v in G.govde_kutusu(plan))
     mahya = "y" if c.get("makas_ekseni", "x") == "x" else "x"
-    mc = []
-    if c.get("mahal_catilari") is not None:                    # BK-102 (D-193): gömme verandanın tek eğimli paneli; ana çatı ve cumba onu örtmez
-        from .cati_serit import mahal_catilari as _mahal_catilari
-        mc = _mahal_catilari(plan, ie)
-        if not mc:
-            raise PrefabrikCatiHatasi("cati.mahal_catilari boş yazılmaz (yok sayılmaz)")
-        if len(c.get("cumbalar") or []) != 1 or tek_veranda_cumbasi(c) or ana_geri_cm(c, plan) is not None:
-            raise PrefabrikCatiHatasi("mahal çatısı (veranda paneli) tek gövde cumbasıyla çizilir; veranda cumbası, iki cumba ve "
-                                      "`ana_makas` ile birlikte bu sürümde yok")
+    mc, golge = [], None
+    if c.get("veranda_panelleri") is not None:                 # BK-102 (D-193): gömme verandanın tek eğimli paneli; ana çatı ve cumba onu örtmez
+        mc, golge = veranda_panelleri(plan, ie)
     if "yontem" in c and c["yontem"] not in YONTEMLER:
         raise PrefabrikCatiHatasi(f"çatı yöntemi '{c['yontem']}' yok ({', '.join(YONTEMLER)})")
     if tip == "kirma" and c.get("yontem") == "kenar":           # BK-64 (D-139, PC-50): girintili gövdede kırma, düz iskeletle
@@ -433,7 +452,7 @@ def cati(plan: G.Plan, ie: dict) -> dict:
         if mc or (ana != list(kutu) and ana_geri_cm(c, plan) is None) or plan.girintili:                   # çıkıntılı cumba: gövde = ana çatı + cumba (girinti cumbanın yanında)
             from shapely.geometry import box
             from .cati_serit import cati_izi
-            fark = cati_izi(plan, ie if mc else None).symmetric_difference(box(*ana).union(box(*cumba))).area
+            fark = cati_izi(plan, golge).symmetric_difference(box(*ana).union(box(*cumba))).area
             if fark > 1.0:
                 ne = ("beşik + cumba (verandası panelli)" if mc else "beşik + cumba (ana makaslar cumba makasının arkasından)" if ana_geri_cm(c, plan) is not None else
                       "çıkıntılı cumba" if ana != list(kutu) else "beşik + cumba (girintili gövde)")

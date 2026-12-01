@@ -438,7 +438,7 @@ def mahal_cati_parcalari(plan: G.Plan, ie: dict, taraf: str) -> list[dict]:
     from shapely.geometry import MultiPoint, Polygon as P_, box
     from . import cati_serit, sunum
     if (ie.get("cati") or {}).get("tip", "besik") != "besik":
-        if not cati_serit.mahal_catilari_var(ie):
+        if not (ie.get("cati") or {}).get("veranda_panelleri"):
             return []
         from . import cati_prefabrik as CP                            # BK-102 (D-193): beşik + cumbada gömme verandanın paneli
         mc = CP.cati(plan, ie).get("mahal_catilari") or []

@@ -56,7 +56,8 @@ def test_hedef_ornek():
 def test_panel_secenek_1_ile_ayni():
     """Panel bozulmaz: beşik ana çatılı Seçenek 1'in (aynı plan, `cati_serit`) paneliyle aynı tanım."""
     s1 = copy.deepcopy(IE)
-    s1["cati"] = {k: v for k, v in IE["cati"].items() if k != "cumbalar"} | {"tip": "besik", "makas_ekseni": "y"}
+    s1["cati"] = {k: v for k, v in IE["cati"].items() if k not in ("cumbalar", "veranda_panelleri")} | {
+        "tip": "besik", "makas_ekseni": "y", "mahal_catilari": IE["cati"]["veranda_panelleri"]}
     s1["yapi"].pop("kose_kaynagi")
     p1 = CS.tanim(G.kur(s1), s1)["mahal_catilari"]
     ie = copy.deepcopy(IE)
@@ -70,9 +71,11 @@ def test_liste_paneli_bir_adet():
 
 
 @pytest.mark.parametrize("degisiklik, soz", [
-    (lambda c: c["mahal_catilari"][0].update(tip="kirma"), "yalnız tek_yon"),
-    (lambda c: c["mahal_catilari"][0].pop("egim_yuzde"), "eğim paftadan"),
-    (lambda c: c.update(mahal_catilari=[]), "boş yazılmaz"),
+    (lambda c: c["veranda_panelleri"][0].update(tip="kirma"), "yalnız tek_yon"),
+    (lambda c: c["veranda_panelleri"][0].pop("egim_yuzde"), "eğim paftadan"),
+    (lambda c: c.update(veranda_panelleri=[]), "boş yazılmaz"),
+    (lambda c: c.update(mahal_catilari=c.pop("veranda_panelleri")), "tanınmayan alan: mahal_catilari"),
+    (lambda c: c["cumbalar"][0].update(ana_makas="cumba_makasindan", cikinti_cm=0), "tek gövde cumbasıyla"),
     (lambda c: c["cumbalar"][0].update(cikinti_cm=300.0), "birleşimi değil"),
 ])
 def test_yanlis_girdi_cizilmez(degisiklik, soz):
@@ -85,7 +88,7 @@ def test_yanlis_girdi_cizilmez(degisiklik, soz):
 def test_panelsiz_cumbada_ayak_izi_denetimi_aynen():
     """Panel yazılmazsa gömme veranda gövdenin içindedir; ana çatı ile cumba gövdeyi örtmez, çatı çizilmez (eskisi gibi)."""
     ie = copy.deepcopy(IE)
-    del ie["cati"]["mahal_catilari"]
+    del ie["cati"]["veranda_panelleri"]
     with pytest.raises(CP.PrefabrikCatiHatasi, match="birleşimi değil"):
         CP.cati(G.kur(ie), ie)
 

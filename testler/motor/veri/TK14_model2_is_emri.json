@@ -235,21 +235,21 @@
   "sacak_cm": 30,
   "topuk_cm": 10,
   "makas_ekseni": "x",
-  "mahal_catilari": [
-   {
-    "mahal": "VERANDA",
-    "tip": "tek_yon",
-    "egim_yuzde": 10,
-    "yuksek_yan": "arka",
-    "sacak_cm": 30
-   }
-  ],
   "cumbalar": [
    {
     "cephe": "sag",
     "bas_cm": 208.5,
     "bit_cm": 600.0,
     "cikinti_cm": 376.5
+   }
+  ],
+  "veranda_panelleri": [
+   {
+    "mahal": "VERANDA",
+    "tip": "tek_yon",
+    "egim_yuzde": 10,
+    "yuksek_yan": "arka",
+    "sacak_cm": 30
    }
   ]
  },
