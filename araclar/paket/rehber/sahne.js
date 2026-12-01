@@ -117,6 +117,7 @@ const BASE = {
   osb:      { color: 0xc9a46b, roughness: 0.95 },
   nem:      { color: 0x5b7fa6, roughness: 0.7 },   // sundurmanın Z damlalığı kırmızı (Lokman, 20.11.2026 23:15: "evet kırmızı olarak görünsün")
 };
+Object.entries(D.palet || {}).forEach(([k, c]) => { if (BASE[k]) BASE[k] = { ...BASE[k], color: c, metalness: Math.min(BASE[k].metalness || 0, D.palet_metal ?? 0.15) }; });   // parça türü renk tablosu (kurallar/rehber/renkler.json; BK-105, D-197): bütün rehberlerde aynı
 Object.entries(D.renk || {}).forEach(([k, c]) => { BASE[k] = { ...BASE[k], color: c }; });   // eve ait renk (ör. beyaz PVC)
 const HL = new THREE.Color(0xf0a020);
 const matCache = new Map();
@@ -126,6 +127,7 @@ function mat(key, step) {
   if (!matCache.has(id)) {
     const m = new THREE.MeshStandardMaterial(BASE[key]); m.name = key;
     m.emissive = HL.clone(); m.emissiveIntensity = 0;
+    m.userData.canli = m.color.clone(); m.userData.soluk = m.color.clone().lerp(new THREE.Color(0xffffff), D.soluk || 0);   // önceki adımların soluk rengi (BK-105)
     matCache.set(id, m); stepMats[step].push(m);
   }
   return matCache.get(id);
@@ -1767,7 +1769,7 @@ function tick() {
     if (all) animating = false;
   }
   const glow = animating ? 1 : Math.max(0, 1 - (t - stepEnd) / 0.9);
-  for (let s = 1; s <= N; s++) { const v = s === cur ? 0.08 + 0.34 * glow : 0; for (const m of stepMats[s]) m.emissiveIntensity = v; }
+  for (let s = 1; s <= N; s++) { const v = s === cur ? (D.soluk ? 0 : 0.08) + 0.34 * glow : 0; const sol = D.soluk && cur > 0 && s < cur; for (const m of stepMats[s]) { m.emissiveIntensity = v; if (D.soluk) m.color.copy(sol ? m.userData.soluk : m.userData.canli); } }
   if (playing && !animating && t > stepEnd + 1.3) {
     if (cur < N) goTo(cur + 1); else { playing = false; if (controls) controls.autoRotate = true; updatePlay(); }
   }

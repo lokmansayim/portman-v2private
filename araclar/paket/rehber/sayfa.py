@@ -18,10 +18,22 @@ from pathlib import Path
 D = Path(__file__).resolve().parent
 
 
+RENK = D.parents[2] / "kurallar" / "rehber" / "renkler.json"
+
+
+def renk_tablosu() -> dict:
+    """Parça türü renk tablosu (BK-105, D-197): bütün rehberler aynı tabloyu kullanır. Dönen alanlar sayfanın verisine eklenir:
+    `palet` {malzeme anahtarı: renk}, `soluk` (önceki adımların beyaza karışma oranı), `palet_metal` (canlı renkte metal parlaklığı)."""
+    t = json.loads(RENK.read_text(encoding="utf-8"))
+    return {"palet": {r["anahtar"]: int(r["renk"][1:], 16) for r in t["renkler"]}, "soluk": t["soluk"]["deger"],
+            "palet_metal": t["metal_parlakligi_en_cok"]}
+
+
 def metin(d: dict, gorseller: list | None = None, kagit: dict | None = None) -> str:
     """`gorseller`: galerinin [[src, başlık], …]'ı (`galeri.uret`; boşsa "Render görselleri" düğmesi görünmez). `kagit`: evin altına serilen
     ön onay sayfası (`kagit.kur`; yoksa temel plak görünür, İE-15 K6)."""
     k = d["kabuk"]
+    d = {**d, **renk_tablosu()}
     s = (D / "kabuk.html").read_text(encoding="utf-8").replace("__SCRIPT__", (D / "sahne.js").read_text(encoding="utf-8"))
     s = s.replace("__DATA__", json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     gal = json.dumps(gorseller or [], ensure_ascii=False).replace("</", "<\\/")
