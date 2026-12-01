@@ -142,7 +142,7 @@ def bul(plan: G.Plan, ie: dict) -> dict:
     acik_icinde = {m.ad: m.poly.buffer(0.5) for m in acik_m}
     serit = _acik_kenar_kirisleri(plan, kap, [m.poly for m in acik_m], K["kesit"]) if K["acik_mahal"] else None
     acik_engel = unary_union([duvar, serit]) if serit is not None else None
-    kendi_catisi = {m_.get("mahal"): m_.get("tip", "tek_yon") for m_ in c.get("mahal_catilari") or [] if isinstance(m_, dict)}
+    kendi_catisi = {m_.get("mahal"): m_.get("tip", "tek_yon") for m_ in c.get("mahal_catilari") or c.get("veranda_panelleri") or [] if isinstance(m_, dict)}   # BK-102: beşik + cumbanın paneli
     cizgi = (lambda a, b, t: LineString([(a, t), (b, t)])) if e == "x" else (lambda a, b, t: LineString([(t, a), (t, b)]))
     eks = (lambda q: q[0]) if e == "x" else (lambda q: q[1])   # makas yönündeki koordinat
 

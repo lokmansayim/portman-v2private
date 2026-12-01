@@ -109,6 +109,18 @@ def dosya_adi(T: dict, sec: dict) -> str:
     return f"{kod}_teklif_{kucuk(sec['ozellikler'].get('Tavan') or sec['ad'].split()[0])}.pdf"
 
 
+def cati_sekli_yazisi(form: dict, ie: dict) -> str | None:
+    """04'teki "Çatı Şekli" satırının kural yazısı (`form.json › cati_sekli`; Lokman, 1 Aralık 2026 14:19:48: "Çatı şekli Çapraz Cumba +
+    Veranda Panelli yaz bu senin kuralın olsun"). Koşul çatının İş Emri'ndeki tanımıyla kıyaslanır: `tip` aynı; `veranda_panelleri` true
+    ise İş Emri'nde dolu. Koşulu tutan ilk satırın yazısı; hiçbiri tutmazsa None (satır eskisi gibi kalır)."""
+    c = ie.get("cati") or {}
+    for s in (form.get("cati_sekli") or {}).get("satirlar") or []:
+        k = s["kosul"]
+        if c.get("tip", "besik") == k.get("tip") and bool(c.get("veranda_panelleri")) == bool(k.get("veranda_panelleri")):
+            return s["yazi"]
+    return None
+
+
 def teknik_ve_kapsam(form: dict, ie: dict, ozellikler: dict | None = None) -> tuple[list[list[str]], list[str]]:
     """(04'ün satırları, 05'in maddeleri). Formun satırı İş Emri'nin özelliğiyle aynı adı taşıyorsa değer İş Emri'nden (formun
     `deger_yazisi` karşılığıyla); formda olmayan özellik, adının ilk sözcüğünü taşıyan son satırın arkasına, yoksa sona eklenir. Alıcıya
@@ -124,6 +136,11 @@ def teknik_ve_kapsam(form: dict, ie: dict, ozellikler: dict | None = None) -> tu
         ilk = kucuk(k).split()[0]
         yer = max((i for i, a in enumerate(adlar) if a.split()[0] == ilk), default=len(satir) - 1)
         satir.insert(yer + 1, [str(k), v])
+    sekil = cati_sekli_yazisi(form, ie)                         # BK-102: çatı şekli çatının tanımından (kural satırı form.json › cati_sekli)
+    if sekil:
+        adlar = [kucuk(a) for a, _ in satir]
+        if kucuk("Çatı Şekli") in adlar:
+            satir[adlar.index(kucuk("Çatı Şekli"))][1] = sekil
     kapsam = list(form["kapsam_disi"])
     for k in (ie.get("alici_ait") or {}).get("kalemler") or []:
         cik = [r for r in satir if kucuk(r[0]).startswith(kucuk(k))]

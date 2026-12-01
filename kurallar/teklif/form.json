@@ -23,6 +23,14 @@
   ["Dereler, Saçaklar", "Renkli Metal"],
   ["Tavan", "Alçıpan Dizme (Asma)"]
  ],
+ "cati_sekli": {
+  "aciklama": "04'teki 'Çatı Şekli' satırının yazısı çatının İş Emri'ndeki tanımından (araclar/teklif_pdf.py › cati_sekli_yazisi). Koşulu tutan ilk satırın yazısı basılır ve İş Emri'nin 'ozellikler'indeki yazının yerine geçer; hiçbiri tutmazsa satır eskisi gibi (formun yazısı ya da İş Emri'nin özelliği).",
+  "satirlar": [
+   {"kosul": {"tip": "besik_cumba", "veranda_panelleri": true}, "yazi": "Çapraz Cumba + Veranda Panelli", "durum": "lokman",
+    "lokman": {"tarih": "2026-12-01", "saat": "14:19", "soz": "Çatı şekli Çapraz Cumba + Veranda Panelli yaz bu senin kuralın olsun"},
+    "test": "testler/test_teklif_cati_sekli.py::test_capraz_cumba_veranda_panelli"}
+  ]
+ },
  "deger_yazisi": {
   "Tavan": {"Asma": "Alçıpan Dizme (Asma)", "Ters": "Ters Tavan"}
  },
