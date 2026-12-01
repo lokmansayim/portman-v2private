@@ -630,6 +630,74 @@
    "durum": "pafta",
    "tarih": "2026-11-29",
    "kaynak": "Lokman, 29 Kasım 2026 10:46:32 \"köşe verandası Montaj Rehberindeki 62 m² ile aynı\"; 10:50:12 \"62 m² nin montaj rehberine bakar mısın? ana makaslara cumba makasları dayanıyordu sanki cumba makasları senin çiziminde çok geriye gidiyor gibi ana makasları bu çatı şekli için kesmiyoruz\"; eskiz r02 kartı 10:55:51 \"Eskiz r02 gibi\". BK-98, D-182."
+  },
+  "kose_kirmasi_birlesimi": {
+   "kural": "Köşe kırmasının (mahalin tek eğimli çatısı; 63 m² tek evde veranda çatısı) ana çatı ve cumbayla birleştiği üç yer, montaj rehberinde: (1) kırma hattına (veranda çatısı yüzü × ana çatı yüzü, dış köşe) kulaklı düz mahya; (2) ana çatının kalkan duvarı boyunca, duvarın dibinde biten yüzün (veranda çatısı, cumba) sacının üstüne Z damlalık ve duvarla arasına mastik (kesit ve mastik `damlalik_yerlesimi`'ndeki onaylı parça); (3) vadi hattına (veranda çatısı yüzü × cumba yüzü, iç köşe) standart ters mahya ve metal tahta. Yerler çatı tanımından (`motor/cati_serit.tanim`: kırma ve dere hatları, `alt` yazan kalkanlar; `motor/genel/cati_genel.cati_kur` kenarları). Yalnız İş Emri `rehber.cati_birlesimi: \"standart\"` yazarsa çizilir; yazmayan evin rehberi aynen kalır. Yükleme listesi ve teklif bu kuralı okumaz.",
+   "kirma_mahyasi_kulak": {
+    "deger": {
+     "asagi_cm": 3,
+     "disa_cm": 3
+    },
+    "durum": "lokman",
+    "tarih": "2026-12-01",
+    "kaynak": "Lokman, 1 Aralık 2026 11:43:28 UTC (14:43 İstanbul; eskizde Kesit 1'de düz mahyanın kanat ucuna işaretli yorum): \"düz mahyada kulak var 3 cm aşağıya 3 cm dışlara doğru\"; 11:43:37: \"daha önceden girilmemiş olabilir\".",
+    "okuma": "Oturumun okuması (Lokman'ın sözü değil): kanadın ucundan 3 cm aşağı, sonra 3 cm dışarı (basamak); kulağın dışarı dönen kısmı sacın hadvelerinin üstüne oturur. Öteki okuma (tek büküm, 3 cm aşağı ve 3 cm dışarı çapraz) önce/sonra resminde birlikte gösterildi (çalışma kuralı 15).",
+    "not": "Kanat eni söylenmedi: `kenar_gosterim.kesit_cm.mahya.kanat` (26 cm, varsayım) okunur; kulağın dışarı dönen 3 cm'si bu enin içindedir. Parça kartında \"kanat ölçüsü gösterim\" yazar."
+   },
+   "duvar_damlaligi": {
+    "deger": {
+     "bindirme_cm": 20,
+     "ust_bosluk_cm": 1.2,
+     "en_kisa_kol_cm": 2
+    },
+    "durum": "varsayim",
+    "tarih": "2026-12-01",
+    "not": "Yalnız 3B gösterim. `bindirme_cm`: parçalar yayımlanan rehberdeki (teras paneli) gibi 20 cm biner. `ust_bosluk_cm`: damlalığın üst ucu ana çatının baş makas Z'sinin gövdesinin bu kadar altında biter (çakışma olmasın). Ana çatının saçağı alçaldıkça 125 mm'lik kol kısalır (sahada açıyla kesilir); kol `en_kisa_kol_cm`'den kısa kalacaksa parça orada biter. Alt kol sacın içine girmez: hadveler duvara dikse (veranda çatısı) kol hadve tepelerine oturur; hadveler duvara paralelse (cumba) kol sacın düz yüzündedir, 10 mm'lik ucu ilk hadvenin yanağına dayanır. Lokman'a önce/sonra resmiyle söylendi; sözü gelince durum değişir."
+   },
+   "duvar_damlaligi_parca_boyu": {
+    "okunan": "kurallar/liste/prefabrik.json › kurallar.teras_damlaligi.parca_boyu_m"
+   },
+   "duvar_damlaligi_yeri": {
+    "durum": "lokman",
+    "tarih": "2026-12-01",
+    "kaynak": "Lokman, 1 Aralık 2026 10:09:20 UTC: \"ana çatı ile cumaba ve veranda çatısını olduğu yere daha önce seninle çizdiğimiz hatta montaj rehberinde yayımladığımız kırmızı olan damlalık geliyor\"; 11:43:05 UTC (eskizde Kesit 2'de Z damlalığın 125 mm'lik koluna işaretli yorum): \"bu doğru\". Kesitin onayı: 20 Kasım 2026 23:16 \"damlalığı onaylıyorum\", 23:24 mastik \"bu şekilde onaylıyorum\" (D-133, D-143; `docs/durum/2026-11-21_0730_REHBER-80m2-sundurma.md`).",
+    "not": "Liste bu kenara bugün \"Özel mahya (geniş)\" yazar (`kurallar/liste/kurallar.json › duvar_dibi`; Lokman, 8 Ekim 2026 00:45 \"özel mahya\"), damlalık satırı yok. İki söz çelişir; listede hangisinin kalacağı Lokman'a ayrıca sorulur. Rehber son söze göre Z damlalık çizer, kartın \"Liste\" satırı listedeki satırı olduğu gibi yazar."
+   },
+   "vadi": {
+    "durum": "lokman",
+    "tarih": "2026-12-01",
+    "kaynak": "Lokman, 1 Aralık 2026 11:43:57 UTC: \"3 numaraya sadece ters mahya koyuyoruz ve metal tahta\"; 11:44:18 UTC (eskizde mavi vadi hattına işaretli yorum): \"burada bizim standartımız olan ters mahya koyuyoruz\".",
+    "not": "Ters mahya 62 m² rehberindeki onaylı kodla çizilir (`sahne.js › Ters mahya`: iki yüzde 20 cm). Metal tahta listede \"Ters mahya kenar kutusu\" satırıdır (`kurallar/liste/kurallar.json › ters_mahya_kenar_kutusu`; Lokman, 27 Ekim 2026 10:33 \"asıl adı metal tahta\"). Yeri ve montajı kural dosyalarında yok: 3B'de çizilmez, adım yazısında ve liste satırında geçer; Lokman'a söylendi. Vadi hattında iki yüzün ters mahyası ve kaplaması hattan geçen düşey düzlemde kesilir (`sahne.js › vadiKirp`): iki yüzün parçaları birbirine girmez; bu yüzden vadiye değen 4 trapez sacın ucu anahtarsız rehbere göre en çok 2,6 cm kısadır. Ters mahya kalkan duvarının dış yüzünde biter."
+   },
+   "hakem": {
+    "yer": {
+     "kiyas": "çatı tanımı (`motor/cati_serit.tanim`: kırma ve dere hatları, `alt` yazan kalkanların duvar kenarı)",
+     "olcu": "düz mahyanın ve ters mahyanın boyu hattın boyuyla; Z damlalığın başı vadi köşesinde, ucu 125 mm'lik kolun `en_kisa_kol_cm` kaldığı yerde; fark en çok",
+     "esik_cm": 2
+    },
+    "kesit": {
+     "kiyas": "Lokman'ın ölçüleri: Z damlalık 10 / 40 / 125 / 25 mm (D-133); düz mahyanın kulağı 3 cm aşağı, 3 cm dışarı",
+     "olcu": "çizilen kesitin kolları, fark en çok",
+     "esik_cm": 0.1
+    },
+    "cakisma": {
+     "kiyas": "rehberin öteki parçaları",
+     "olcu": "düz mahyanın, Z damlalığın, mastiğin ve ters mahyanın başka bir parçanın içine giren nokta sayısı",
+     "esik_adet": 0
+    },
+    "gerileme": {
+     "kiyas": "kubbe hedefi (M-21), saçak ve dere hakemi (D-186), anahtarsız girdinin izi (D-160), teras panelli evin rehberi",
+     "olcu": "değişen parça sayısı (anahtarlı rehberde yeni 8 parça ve vadi hattında ucu kesilen 4 trapez sac dışında)",
+     "esik_adet": 0
+    },
+    "durum": "oneri",
+    "not": "Eşikler oturumun önerisidir (D-183 madde 1). Lokman'a önce/sonra resmiyle birlikte soruldu; onay gelince söz ve saat buraya yazılır."
+   },
+   "cizen": "araclar/paket/rehber/girinti.py › _birlesimler; araclar/paket/rehber/sahne.js › Çatı birleşimleri",
+   "test": "testler/paket/test_rehber_tk11_birlesim.py",
+   "durum": "lokman",
+   "tarih": "2026-12-01",
+   "kaynak": "Lokman, 1 Aralık 2026 10:08:16 UTC: \"ana çatının ve verandanın birleştiği yere düz mahya geliyor açılı olduğu için\"; 10:09:20 UTC: \"ana çatı ile cumaba ve veranda çatısını olduğu yere daha önce seninle çizdiğimiz hatta montaj rehberinde yayımladığımız kırmızı olan damlalık geliyor\". BK-100, D-189."
   }
  }
 }

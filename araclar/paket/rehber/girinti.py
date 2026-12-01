@@ -206,12 +206,123 @@ def _mahal_sacaklari(T: dict, HZ: dict, hatlar: list, sacak: list, dere_hat: lis
     return adlar, duzlemler
 
 
+def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Desteklenmiyor, _r) -> dict:
+    """BK-100, D-189 (Lokman, 1 Aralık 2026 10:08:16, 10:09:20 ve 11:43–11:44 UTC): köşe kırmasının (mahalin çatısı) ana çatı ve cumbayla
+    birleştiği üç yerin parçaları. Yerler çatı tanımından: `ck` çatının kırpılmamış kenarları (`cati_genel.cati_kur`: `kirma`, `vadi`),
+    kalkan duvarı `T["kalkanlar"]`'ın `alt` yazan parçaları (duvarın dibinde başka bir yüz biter). Rehber kendi hattını kurmaz (D-28).
+
+    - `kirma` (mahalin yüzü × ana çatının yüzü): kulaklı düz mahya. Hattın rehberdeki yeri iki yüzün çokgenindeki kenar; görünen boy iki
+      kenarın ortak kısmı (`p` üst uç, `q` saçak ucu; plan). Uçlar komşu kenarlarda biter: üstte ana çatının kalkan saçağı (`ust`),
+      altta iki saçak (`alt`); şablon mahyayı bu hatlarda düşey keser.
+    - `duvar` (ana çatının kalkan duvarı): Z damlalık. `x` kalkan betopanının dış yüzü, `a` yüzün duvardaki kenarı (y), `ust` kalkanın
+      çatısı (damlalık onun baş makas Z'sinin altında biter), `out` duvardan dışarı yön.
+    - `vadi` (mahalin yüzü × cumbanın yüzü): iki yüze `dere` yazılır; şablon ters mahyayı çapraz cumbadaki (62 m²) koduyla çizer.
+      `vadi_komsu` öteki yüzün anahtarı, `vadi_duvar` hattın bittiği kalkan duvarı ([x, dışarı yön]): şablon ters mahyayı ve kaplamayı
+      vadi hattından geçen düşey düzlemde keser, iki yüzün katmanları birbirine girmez (`sahne.js › vadiKirp`)."""
+    MK = {m["ad"]: f"M{j}" for j, m in enumerate(T.get("mahal_catilari", []), 1)}
+
+    def yk(ad: str) -> str:
+        k = YK.get(ad, MK.get(ad))
+        if k not in yuz:
+            raise Desteklenmiyor(f"çatı birleşimi: {ad} düzleminin rehberde yüzü yok")
+        return k
+
+    def kenar(k: str, p, q, tol: float = 2.5) -> tuple[int, list, list]:
+        """Yüzün çokgeninde p → q hattına paralel ve hattan en çok `tol` cm uzaktaki kenar: (sıra, baş, son), uçlar p → q yönünde."""
+        L = math.hypot(q[0] - p[0], q[1] - p[1])
+        ux, uy = (q[0] - p[0]) / L, (q[1] - p[1]) / L
+        P, en = yuz[k]["poly"], None
+        for i, (a, b) in enumerate(zip(P, P[1:] + P[:1])):
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            el = math.hypot(ex, ey)
+            if el < 1 or abs(ex * uy - ey * ux) / el > 0.02:
+                continue
+            uzak = abs((a[0] - p[0]) * uy - (a[1] - p[1]) * ux)
+            ta, tb = (a[0] - p[0]) * ux + (a[1] - p[1]) * uy, (b[0] - p[0]) * ux + (b[1] - p[1]) * uy
+            if uzak > tol or min(ta, tb) > L - 1 or max(ta, tb) < 1:
+                continue
+            if en is None or uzak < en[0]:
+                en = (uzak, i, list(a if ta <= tb else b), list(b if ta <= tb else a))
+        if en is None:
+            raise Desteklenmiyor(f"çatı birleşimi: {yuz[k]['ad']} çokgeninde {p} – {q} hattı yok")
+        return en[1], en[2], en[3]
+
+    def komsu(k: str, i: int, uc) -> list:
+        """Çokgenin `i`. kenarının `uc` ucundaki komşu kenar (iki nokta)."""
+        P = yuz[k]["poly"]
+        n = len(P)
+        j = i - 1 if math.hypot(P[i][0] - uc[0], P[i][1] - uc[1]) < 0.01 else i + 1
+        return [list(P[j % n]), list(P[(j + 1) % n])]
+
+    def kot(k: str, pt) -> float:
+        Y = yuz[k]
+        return ((pt[0] - Y["E"][0]) * Y["d"][0] + (pt[1] - Y["E"][1]) * Y["d"][1])
+
+    MAHAL = set(MK)
+    kirma, vadi = [], []
+    for e in ck["kenarlar"]:
+        if e["tur"] not in ("kirma", "vadi") or len(e["duzlemler"]) != 2 or len(MAHAL & set(e["duzlemler"])) != 1:
+            continue
+        m_ad = next(d for d in e["duzlemler"] if d in MAHAL)
+        km, ko = yk(m_ad), yk(next(d for d in e["duzlemler"] if d not in MAHAL))
+        p, q = (e["p"], e["q"]) if kot(km, e["p"]) > kot(km, e["q"]) else (e["q"], e["p"])       # p üst uç
+        im, m0, m1 = kenar(km, p, q)
+        io, o0, o1 = kenar(ko, p, q)
+        if e["tur"] == "vadi":
+            for k, (a, b), oteki in ((km, (m0, m1), ko), (ko, (o0, o1), km)):
+                if "dere" in yuz[k]:
+                    raise Desteklenmiyor(f"çatı birleşimi: {yuz[k]['ad']} iki vadi hattına değiyor; şablon yüz başına bir ters mahya çizer")
+                yuz[k]["dere"], yuz[k]["dere_yan"], yuz[k]["vadi_komsu"] = [a, b], yuz[oteki]["ad"], oteki
+                yuz[k]["dere_yazi"] = f"{yuz[k]['ad']} · {yuz[oteki]['ad']} ile birleştiği vadi hattı · {{L}} cm"
+            vadi.append({"yuz": [ko, km]})
+            continue
+        # kırma: hattın rehberdeki yeri mahalin yüzünün kenarı (yüz üretim makaslarıyla kayık; iki düzlem orada kesişir)
+        L = math.hypot(m1[0] - m0[0], m1[1] - m0[1])
+        ux, uy = (m1[0] - m0[0]) / L, (m1[1] - m0[1]) / L
+        t = sorted((pt[0] - m0[0]) * ux + (pt[1] - m0[1]) * uy for pt in (o0, o1))
+        t0, t1 = max(0.0, t[0]), min(L, t[1])
+        if t1 - t0 < 10:
+            raise Desteklenmiyor(f"çatı birleşimi: {yuz[km]['ad']} ile {yuz[ko]['ad']} kırma hattında ortak kenar {t1 - t0:.1f} cm")
+        kirma.append({"ad": f"{yuz[ko]['ad']} ile {yuz[km]['ad']} arasındaki kırma hattı", "yuz": [ko, km],
+                      "p": [_r(m0[0] + ux * t0), _r(m0[1] + uy * t0)], "q": [_r(m0[0] + ux * t1), _r(m0[1] + uy * t1)],
+                      "ust": [komsu(ko, io, o0)], "alt": [komsu(ko, io, o1), komsu(km, im, m1)]})
+    duvar = []
+    for kl in T.get("kalkanlar", []):
+        if not kl.get("alt"):
+            continue
+        if kl.get("eksen") != "x":
+            raise Desteklenmiyor(f"çatı birleşimi: {kl['ad']} y boyunca değil; rehber kalkan duvarı damlalığını yalnız x = sabit duvarda kurar")
+        out = 1 if kl["ic"] == "bati" else -1
+        ust = {anahtar[q_["ad"]] for q_ in T["parcalar"] for u in kl["ust"] if u.startswith(q_["ad"] + " ")}
+        if len(ust) != 1:
+            raise Desteklenmiyor(f"çatı birleşimi: {kl['ad']} tek bir çatının kalkanı değil ({sorted(ust)})")
+        for ad in kl["alt"]:
+            k = yk(ad)
+            P = yuz[k]["poly"]
+            ke = [(a, b) for a, b in zip(P, P[1:] + P[:1]) if abs(a[0] - kl["konum"]) < KALKAN_PAY + 0.5 and abs(b[0] - kl["konum"]) < KALKAN_PAY + 0.5
+                  and abs(a[1] - b[1]) > 1]
+            if len(ke) != 1:
+                raise Desteklenmiyor(f"çatı birleşimi: {yuz[k]['ad']} çokgeninde {kl['ad']} duvarındaki kenar bulunamadı")
+            y0, y1 = sorted((ke[0][0][1], ke[0][1][1]))
+            y0, y1 = max(y0, kl["aralik"][0] - 1), min(y1, kl["aralik"][1] + 1)
+            duvar.append({"ad": kl["ad"].split(" (")[0], "yuz": k, "x": _r(kl["konum"] + out * KALKAN_PAY), "out": out, "a": [_r(y0), _r(y1)],
+                          "ust": next(iter(ust))})
+    duvar.sort(key=lambda d_: d_["a"][0])
+    for d_ in duvar:                                # vadi hattı kalkan duvarında biter: ters mahya duvarın dış yüzünde kesilir
+        if "vadi_komsu" in yuz[d_["yuz"]]:
+            yuz[d_["yuz"]]["vadi_duvar"] = [d_["x"], d_["out"]]
+    if not (kirma or duvar or vadi):
+        raise Desteklenmiyor("`rehber.cati_birlesimi`: çatı tanımında kırma hattı, vadi hattı ya da dibinde yüz biten kalkan duvarı yok")
+    return {"kirma": kirma, "duvar": duvar, "vadi": vadi}
+
+
 def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, atla: frozenset = frozenset(), mahal_yuz: bool = False,
-         mahal_kay: dict | None = None, mahal_sacak: bool = False) -> dict:
+         mahal_kay: dict | None = None, mahal_sacak: bool = False, birlesim: bool = False) -> dict:
     """Rehberin çatı verisi (şablonun anahtarları: `R`, `makas`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama şeridi ve mahya, `izo`, dere ve
     iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`: aşıkların yüz ve sıra bilgisi.
-    `mahal_yuz`: köşe kırmasının (mahalin çatısı) yüzü de şablonun yüzü olur (`_mahal_yuzleri`): aşığı, OSB'si ve kaplaması şablondan."""
+    `mahal_yuz`: köşe kırmasının (mahalin çatısı) yüzü de şablonun yüzü olur (`_mahal_yuzleri`): aşığı, OSB'si ve kaplaması şablondan.
+    `birlesim` (BK-100, D-189): köşe kırmasının ana çatı ve cumbayla birleştiği yerlerin parçaları (`_birlesimler`)."""
     from motor.genel import cati_genel
     from motor.genel.girdi_genel import _dizilim
     from motor.yerlesim.serit import _nokta, _ortulu
@@ -224,7 +335,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         if abs(q["mahya"][0][1] - q["mahya"][1][1]) > ESIK:
             raise Desteklenmiyor("girintili gövdede mahya y yönünde; rehber şimdilik mahyası x yönündeki ana çatı + cumba çatısını kurar")
     govde = Polygon(HZ["govde"])
-    ck = cati_genel.cati_kur(T, kitap)
+    ck = ck0 = cati_genel.cati_kur(T, kitap)
     # İE-17 PR-2 köşe kırması (AP-24, 63 m²): mahalin kendi çatısı ana çatının yüzlerinden ayrı kurulur (`mahal`); ana çatının o çatıyla
     # kesiştiği kenar (dere, kırma) ana çatı için kesik kenardır
     MAHAL = {m["ad"] for m in T.get("mahal_catilari", [])}
@@ -464,6 +575,9 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": 0,
                         "kose": bool(abs(s - xc) > 0.5 or s < w0 + 17.5 or s > w1 - 17.5)})
 
+    if birlesim and not mahal_yuz:
+        raise Desteklenmiyor("`rehber.cati_birlesimi` yalnız köşe kırmasının yüzü şablondan kurulan evde yazılır")
+    bir = _birlesimler(T, ck0, yuz, YK, anahtar, Desteklenmiyor, _r) if birlesim else None
     mahal_hat, mahal_duz = (_mahal_sacaklari(T, HZ, hatlar, sacak, dere_hat, inisler, SC, mahal_kay or {}, Desteklenmiyor, _r, kucuk)
                             if mahal_sacak else ([], []))
 
@@ -473,5 +587,5 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
     return {"RF": RF, "makas": makas, "MAD": dict(MAD), "omega_duvar": omega_duvar, "sacak": sacak, "kalkan": kalkan, "yuz": yuz,
             "hadve_ar": hadve_ar, "asik": asik, "mahya": mahya, "izo": izo, "dere_hat": dere_hat, "inisler": inisler, "tepe": tepe,
             "aralik": aralik, "ucu": ucu, "hatlar": [h["ad"] for h in hatlar], "parcalar": T["parcalar"], "anahtar": anahtar,
-            "mahal_hatlari": mahal_hat, "mahal_sacak_duzlemleri": mahal_duz,
+            "mahal_hatlari": mahal_hat, "mahal_sacak_duzlemleri": mahal_duz, **({"birlesim": bir} if bir else {}),
             "sacak_hatlari": [{"ad": h["ad"], "perp": _r(h["yd"] + h["ic"] * 5), "a0": _r(h["a0"]), "a1": _r(h["a1"])} for h in hatlar]}

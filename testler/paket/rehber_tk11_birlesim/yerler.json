@@ -1,0 +1,112 @@
+{
+ "aciklama": "63 m² tek evin (TK-11) montaj rehberinde çatı birleşimi parçalarının yeri (BK-100, D-189): her parçanın adımı, kartının \"Bu parça\" satırı ve kutusu (plan cm: x0, x1, y0, y1; yükseklik cm: h0, h1). `araclar/paket/rehber/cakisma_birlesim.js` çıktısının `yerler` bölümü; kıyas `testler/paket/test_rehber_tk11_birlesim.py` (eşik `kurallar/yerlesim/prefabrik.json › kose_kirmasi_birlesimi.hakem.yer.esik_cm`).",
+ "girdi": "araclar/paket/girdi/TK11_r02_rehber.json",
+ "durum": "oneri",
+ "kaynak": "Lokman'a 1 Aralık 2026'da önce/sonra resmiyle gösterilen yerler. Onay sözü ve saati gelince buraya yazılır; o zamana kadar hedef örnek değildir (D-28 madde 2).",
+ "yerler": [
+  {
+   "ad": "Ters mahya (dere içi)",
+   "adim": 17,
+   "bu": "sağ cumba arka yüzü · veranda çatısı yüzü ile birleştiği vadi hattı · 185 cm",
+   "kutu": [
+    638.62,
+    793.2,
+    304.11,
+    421.27,
+    264.83,
+    303.44
+   ]
+  },
+  {
+   "ad": "Ters mahya (dere içi)",
+   "adim": 17,
+   "bu": "veranda çatısı yüzü · sağ cumba arka yüzü ile birleştiği vadi hattı · 185 cm",
+   "kutu": [
+    639.46,
+    795.16,
+    327.81,
+    447.16,
+    264.43,
+    295.66
+   ]
+  },
+  {
+   "ad": "Düz mahya (kırma hattı)",
+   "adim": 18,
+   "bu": "ana çatı arka yüzü ile veranda çatısı yüzü arasındaki kırma hattı · 150 cm",
+   "kutu": [
+    668,
+    794.3,
+    760.06,
+    867.05,
+    267.4,
+    295.95
+   ]
+  },
+  {
+   "ad": "Z damlalık",
+   "adim": 18,
+   "bu": "sağ cumba arka yüzü · 1. parça · 111 cm, ana çatı sağ kalkanının duvarı boyunca",
+   "kutu": [
+    638.68,
+    645.17,
+    223.05,
+    326.72,
+    296.71,
+    340.7
+   ]
+  },
+  {
+   "ad": "Silikonize mastik",
+   "adim": 18,
+   "bu": "duvarla Z damlalık arasına sıkılır (sağ cumba arka yüzü)",
+   "kutu": [
+    638.62,
+    640.42,
+    240.14,
+    326.72,
+    308.81,
+    338.04
+   ]
+  },
+  {
+   "ad": "Z damlalık",
+   "adim": 18,
+   "bu": "veranda çatısı yüzü · 1. parça · 280 cm, ana çatı sağ kalkanının duvarı boyunca",
+   "kutu": [
+    638.68,
+    645.17,
+    326.83,
+    606.83,
+    297.55,
+    312.65
+   ]
+  },
+  {
+   "ad": "Z damlalık",
+   "adim": 18,
+   "bu": "veranda çatısı yüzü · 2. parça · 125 cm, ana çatı sağ kalkanının duvarı boyunca; öncekinin üstüne 20 cm biner",
+   "kutu": [
+    638.81,
+    645.3,
+    586.83,
+    711.61,
+    297.68,
+    312.78
+   ]
+  },
+  {
+   "ad": "Silikonize mastik",
+   "adim": 18,
+   "bu": "duvarla Z damlalık arasına sıkılır (veranda çatısı yüzü)",
+   "kutu": [
+    638.62,
+    640.42,
+    326.83,
+    679.67,
+    308.95,
+    309.85
+   ]
+  }
+ ]
+}
