@@ -90,3 +90,21 @@ def test_sundurma_cakismasiz(pa48, tmp_path):
     assert s["hatalar"] == []
     assert s["parcalar"].get("Z damlalık") == 3 and s["parcalar"].get("Silikonize mastik") == 1 and s["parcalar"].get("Yan kiriş") == 2
     assert s["cakisma"] == [], s["cakisma"][:3]
+
+
+@pytest.mark.skipif(__import__("araclar.paket.rehber.iz", fromlist=["iz"]).hazir() is not None, reason="rehber denetimi: node/three yok")
+def test_onayli_damlalik_ayni(pa48, tmp_path):
+    """Onaylı parça hedef olur (D-183 madde 4). Lokman, 20 Kasım 2026 23:16 "damlalığı onaylıyorum", 23:24 mastik "bu şekilde onaylıyorum"
+    (`docs/durum/2026-11-21_0730_REHBER-80m2-sundurma.md`). BK-100'de damlalığın kesiti ortak işleve çıktı (`sahne.js › zDamlaKesit`;
+    63 m² rehberde kalkan duvarının damlalığı aynı işlevle çizilir): bu evde üç Z damlalığın ve mastiğin izi (ağın köşeleri, 0,1 mm
+    yuvarlamayla) `main`'deki (`1d89e4c5`) izle aynı; sayfanın bütünü 511 parça."""
+    from araclar.paket.rehber import iz, sayfa
+    d, _ = pa48
+    z = iz.al(sayfa.yaz(d, tmp_path / "pa48.html"), tmp_path / "iz.json")
+    assert z["hatalar"] == [] and (z["N"], z["parca"]) == (20, 511)
+    onayli = sorted((p for p in z["parts"] if p["ad"] in ("Z damlalık", "Silikonize mastik")), key=lambda p: p["o"])
+    assert [(p["ad"], p["s"], p["geo"], p["n"]) for p in onayli] == [
+        ("Z damlalık", 19, "7a56fae9", 108), ("Z damlalık", 19, "1f12ddfd", 108), ("Z damlalık", 19, "1e6268d1", 108),
+        ("Silikonize mastik", 19, "832c10d2", 36)]
+    kart = [dict(p["satir"]) for p in onayli]
+    assert all(k["Kesit"] == "10 / 40 / 125 / 25 mm; açılar 130°, 90°, 135° (Lokman, 20.11.2026)" for k in kart[:3])
