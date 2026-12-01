@@ -129,6 +129,9 @@ def cevir_cikti(GC: dict, PI: float, parcalar: list) -> dict:
             m["r"], m["s0"], m["O"] = PI / 2, m["O"][0], [0, 0]
     izo = GC["izo"]
     izo["ana"]["yon"], izo["ana"]["serme"] = y[izo["ana"]["yon"]], soz(izo["ana"]["serme"])
+    for i, e in enumerate(izo["ek"]):
+        izo["ek"][i] = ({"yon": "y", "y": e["x"], "x0": e["y0"], "x1": e["y1"]} if e["yon"] == "x" else {"yon": "x", "x": e["y"], "y0": e["x0"], "y1": e["x1"]}) | {
+            "L": e["L"], "ad": e["ad"], "bu": e["bu"], "serme": soz(e["serme"])}
     for i in GC["inisler"]:
         i["hat"], i["duvar"] = soz(i["hat"]), soz(i["duvar"])
         if "dis" in i:

@@ -154,7 +154,8 @@ def cati_izi(plan: G.Plan, ie: dict | None = None):
 
 MAKAS_KALINLIGI = 8.0      # cm · D-156: makas çerçevesi üstten 8 cm (çubuğun sırtı 80 mm, makas düzlemine dik; `araclar/uretim/makas.py` PROFIL)
 MAHAL_CATI_ALANLARI = {"mahal", "tip", "egim_yuzde", "yuksek_yan", "sacak_cm", "yuz_egimi_yuzde", "kisa_makas_yerleri_cm", "duvar_alti_cm"}
-DUVAR_ALTI_SINIRI_CM = 50.0   # BK-106 (D-198): panelin üstü duvarda duvar üstünün en çok bu kadar altında (teras panelinin sınırı, D-133)
+DUVAR_ALTI_SINIRI_CM = 50.0
+PANEL_KALINLIGI_CM = 8.0      # tek eğimli panelin kalınlığı (8 cm C; D-52, UP-01)   # BK-106 (D-198): panelin üstü duvarda duvar üstünün en çok bu kadar altında (teras panelinin sınırı, D-133)
 KIRIS_CM = 10.0      # mahal çatısının kirişi 10 × 10 (dikme gibi; `veranda.KIRIS_CM`)
 _YAN_YON = {"on": (0, -1), "arka": (0, 1), "sol": (-1, 0), "sag": (1, 0)}      # yanın dışarı yönü (gerçek çerçeve: ön y = 0)
 
@@ -308,28 +309,30 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
             raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): duvar_alti_cm 0'dan büyük, en çok {DUVAR_ALTI_SINIRI_CM:g} olur "
                                       f"(panelin üstü duvar üstünün kaç cm altında; yazılmazsa duvar üstünde): {da!r}")
         ust_d = H0 - float(da)                  # duvar üstünün o kadar altında; yazmayan İş Emri duvar üstünde (AP-09, M-07 aynen)
+        pk = PANEL_KALINLIGI_CM if "duvar_alti_cm" in g else 0.0   # aşağı alınan panelde kiriş ve dikme panelin altında (panel 8 cm C, D-52);
+        # yazmayan İş Emri'nde kiriş çatı düzleminin hemen altında (AP-09, M-07 aynen)
         alt = ust_d - derin * eg
         dz = {"ad": f"{ad} çatısı", "plan": [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]], "yukari": [ux, uy], "egim": eg, "sacak_kotu": alt,
               "sacak": sacak, "ust_yapi": "cati_paneli"}
         ust = lambda r: min(kot(dz, x, y) for x in (r[0], r[2]) for y in (r[1], r[3]))   # çatının kirişin ya da dikmenin üstündeki en alçak kotu
         kiris = [(x0, y0, x1, y0 + K) if uy > 0 else (x0, y1 - K, x1, y1) if uy < 0 else (x0, y0, x0 + K, y1) if ux > 0 else (x1 - K, y0, x1, y1)]
-        kiris = [(*k, round(ust(k) - K, 4), round(ust(k), 4)) for k in kiris]  # alçak kenarda, mahalin boyunca; saçak varsa çatı kirişin üstünde
+        kiris = [(*k, round(ust(k) - pk - K, 4), round(ust(k) - pk, 4)) for k in kiris]  # alçak kenarda, mahalin boyunca; saçak varsa çatı kirişin üstünde
         egik = [r for y_, r in (("sol", (x0, y0, x0 + K, y1)), ("sag", (x1 - K, y0, x1, y1)), ("on", (x0, y0, x1, y0 + K)),
                                 ("arka", (x0, y1 - K, x1, y1))) if ac[y_] and (ux != 0) == (y_ in ("on", "arka"))]   # eğim boyunca açık yan
         kolon = []                                                         # dikme: gövdenin duvar ucundaki profil (AP-09 paftası A) duvar üstüne,
         for d in plan.dikmeler:                                            # serbest dikme kirişin altına
             if box(*d).distance(acik[ad].poly) < 0.5:
-                kolon.append((*d, H0 if kapali.intersection(box(*d)).area > 1e-6 else round(ust(d) - K, 4)))
+                kolon.append((*d, H0 if kapali.intersection(box(*d)).area > 1e-6 else round(ust(d) - pk - K, 4)))
         out.append({"ad": dz["ad"], "mahal": ad, "tip": "tek_yon", "kutu": (x0, y0, x1, y1), "yuksek_yan": yan, "duzlem": dz, "egim": eg,
                     "sacak": s, "ust_kot": ust_d, "alt_kot": round(alt, 4), "kolonlar": kolon, "kirisler": kiris, "egik_kirisler": egik,
-                    **({"duvar_alti": float(da)} if "duvar_alti_cm" in g else {})})
+                    **({"duvar_alti": float(da), "panel_kalinligi": pk} if "duvar_alti_cm" in g else {})})
     return out
 
 
 def kiris_kotu(m: dict, x: float, y: float) -> tuple[float, float]:
     """Mahal çatısının eğik kirişinin (x, y)'deki altı ve üstü: üstü çatının kotu, altı 10 aşağısı."""
     from .veranda import kot
-    z = kot(m["duzlem"], x, y)
+    z = kot(m["duzlem"], x, y) - m.get("panel_kalinligi", 0.0)
     return z - KIRIS_CM, z
 
 
