@@ -9,7 +9,8 @@ Hakem:
   piksel en çok 100. Parçaların yeri, adımı, yazısı ve kamerası `test_rehber_tk11_onayli.py`'de, renkler `test_rehber_renk.py`'de
   aynen (K1, K2).
 
-Tarayıcı testleri Node, Playwright ve three.js 0.160.0 (`THREE_DIR`) ister; yoksa atlanır, CI'da koşar.
+Tarayıcı testleri Node, Playwright ve three.js 0.160.0 (`THREE_DIR`) ister; yoksa atlanır, CI'da koşar. Ölçüm gerçek çizim ister
+(WebGL; yazılım ekran kartı): tarayıcı çizimi açamazsa test atlanmaz, düşer (`derinlik.js` nedenleri yazar).
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ import json
 import re
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 import pytest
@@ -91,8 +93,11 @@ def olcum(tmp_path_factory):
     en, boy = H["telefon_ekrani"]
     r = subprocess.run(["node", str(KOK / "araclar/paket/rehber/derinlik.js"), str(html), str(k / "derinlik.json"), str(k / "g"),
                         str(en), str(boy), str(H["piksel_orani"])], capture_output=True, text=True, timeout=600)
-    assert r.returncode == 0, r.stderr[-2000:]
-    return k / "g", json.loads((k / "derinlik.json").read_text(encoding="utf-8"))
+    assert r.returncode == 0, r.stderr[-4000:]
+    o = json.loads((k / "derinlik.json").read_text(encoding="utf-8"))
+    if o["tarayici"]["sira"]:                                # ilk başlatma ayarı çizimi açamadı; hangisinin açtığı koşu kaydında görünsün
+        warnings.warn(f"derinlik ölçümü: çizim '{o['tarayici']['ad']}' ayarıyla açıldı; öncekiler: {o['onceki_denemeler']}")
+    return k / "g", o
 
 
 def test_63m2_telefonda_yakin_duzlem(olcum):
@@ -101,6 +106,7 @@ def test_63m2_telefonda_yakin_duzlem(olcum):
     _, o = olcum
     s = _sahne_sayilari()
     assert o["hatalar"] == [] and o["N"] == 20 and len(o["bakislar"]) == 21
+    assert o["tarayici"]["derinlik_biti"] == H["derinlik_biti"], o["tarayici"]   # hesabın dayandığı derinlik, ölçen tarayıcıda da aynı
     assert o["kontrol"] == {"en_yakin": s["en_yakin"], "en_uzak": s["en_uzak"]}
     for b in o["bakislar"]:
         assert abs(b["yakin"] - _yakin(b["uzaklik"])) < 1e-3 and b["uzak"] == s["uzak"], b
