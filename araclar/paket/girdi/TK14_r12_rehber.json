@@ -301,5 +301,8 @@
   "Duvar yüksekliği yazmıyordu, 2,50 m aldım."
  ],
  "eksikler": [],
- "dikmeler": []
+ "dikmeler": [],
+ "rehber": {
+  "kose_inisi": "kose_diregi"
+ }
 }

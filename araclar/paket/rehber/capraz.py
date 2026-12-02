@@ -38,19 +38,19 @@ def _ote(P: list, pay: list[float]) -> list:
 
 
 def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
-         Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float) -> dict:
+         Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False) -> dict:
     """Mahyası y yönünde olan ana çatı (cumba sağ ya da sol cephede; BK-106, D-198) x ↔ y aynasında kurulur, sonuç geri aynalanır (`eksen.py`)."""
     ana = next(q for q in HZ["cati_serit"]["parcalar"] if q["rol"] == "ana")
     if abs(ana["mahya"][0][0] - ana["mahya"][1][0]) < ESIK and abs(ana["mahya"][0][1] - ana["mahya"][1][1]) > ESIK:
         from . import eksen
         HZ2, plan2, IFC2, bas2 = eksen.cevir_girdi(HZ, plan, IFC, baslangic)
-        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W)
+        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W, kose_inisi)
         return eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"])
-    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY)
+    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY, kose_inisi)
 
 
 def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
-          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float) -> dict:
+          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False) -> dict:
     """Rehberin çatı verisi (`girinti.cati` ile aynı anahtarlar: `RF`, `makas`, `omega_duvar`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama
     mahyası, `izo`, dere ve iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`:
     aşıkların yüz ve sıra bilgisi, inişlerin düzlemi (kart modelinin parça seti)."""
@@ -413,6 +413,26 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             # cumba ile verandanın köşesinde tek iniş, köşenin iç tarafında; cumbanın kısa yan saçağının deresi buraya akar, Lokman 12:51)
         else:
             inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının ucundaki duvar köşesi", "dis": ax, "kose": True})
+
+    if kose_inisi:
+        # `rehber.kose_inisi: "kose_diregi"`: duvarın ucundaki iniş köşe direğinin üstünde iner: boru evin köşesinde, ağzı borunun
+        # hizasında (cumbanın kısa yan saçağındaki gibi). Lokman, 2 Aralık 2026 16:53:53 UTC, köşedeki inişe: "dereyi köşe direğine koy"
+        hat_ = {h["ad"]: h for h in hatlar}
+        for i_ in inisler:
+            if not i_.get("kose") or "boru" in i_ or "sw" in i_:
+                continue
+            h = hat_[i_["hat"]]
+            c_ = h["yd"] + h["ic"] * 0.5
+            kes_ = govde.intersection(LineString([(c_, -1e4), (c_, 1e4)] if h["dik"] else [(-1e4, c_), (1e4, c_)]))
+            ax_ = 1 if h["dik"] else 0
+            uclar_ = [v for g_ in getattr(kes_, "geoms", [kes_]) if not g_.is_empty for v in ((g_.bounds[ax_], 1), (g_.bounds[ax_ + 2], -1))]
+            kt = next(k for n, k in sorted(IFC.items()) if n.startswith("INIS"))
+            yar = min(kt[3] - kt[0], kt[4] - kt[1]) / 2
+            kose_, yon = min(uclar_, key=lambda u: abs(u[0] - i_["s"]))
+            if abs(kose_ - i_["s"]) > 30:
+                continue                                    # köşede değil (pencereden kaçan iniş): yerinde kalır
+            s = _r(min(max(kose_ + yon * yar, h["a0"] + yar + 0.5), h["a1"] - yar - 0.5))
+            i_.update({"s": s, "boru": s, "agiz": s, "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
 
     tepe = (b1 - b0) / 2 * TAN + SC * TAN
     aralik = sorted({round(q - p_, 1) for p_, q in zip([m["konum"] for m in ana["makaslar"]], [m["konum"] for m in ana["makaslar"]][1:])})

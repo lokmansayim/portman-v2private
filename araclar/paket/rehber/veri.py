@@ -86,7 +86,7 @@ def icinde(pt, poly) -> bool:
 
 REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İş Emri › `rehber`: yalnız montaj rehberi okur (BK-89, D-164)
                       "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",),      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
-                      "cati_birlesimi": ("standart",)}                                                              # BK-100, D-189
+                      "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",)}                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -105,6 +105,9 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
       köşede birleşir; kart modelinin kutu deresi ve inişi çizilmez.
     - `cati_birlesimi: "standart"` (BK-100, D-189): köşe kırmasının ana çatı ve cumbayla birleştiği üç yerin parçaları çizilir: kırma hattında
       kulaklı düz mahya, ana çatının kalkan duvarı boyunca Z damlalık, vadi hattında ters mahya (`girinti._birlesimler`).
+
+    - `kose_inisi: "kose_diregi"` (BK-108): çapraz cumbalı evde duvarın ucundaki iniş borusu köşe direğinin üstünde, evin köşesinde iner
+      (`capraz._cati`; Lokman, 2 Aralık 2026 16:53:53 UTC: "dereyi köşe direğine koy").
 
     Bilinmeyen anahtar ya da değer, eksik ya da fazla oda, kubbesiz evde `kubbe` rehberi kurdurmaz (`Desteklenmiyor`; K21)."""
     r = ie.get("rehber")
@@ -130,7 +133,7 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    for k in ("makas", "mahal_sacagi", "cati_birlesimi"):
+    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi"):
         if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
             raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
@@ -1009,7 +1012,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         if VR:
             raise Desteklenmiyor("çapraz cumbada gövdeden taşan veranda; rehber ikisini birlikte kurmuyor")
         GC = capraz.cati(HZ, plan, kurallari_oku()["ortak"], IFC, ifc_parcalar(kart / f"{kart_kodu}_model.ifc", r"^(ASIK|INIS)_\d+$"), SC, TAN, COS,
-                         SAYIM["yerlesim"]["baslangic"], ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY)
+                         SAYIM["yerlesim"]["baslangic"], ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY,
+                         kose_inisi=RH.get("kose_inisi") == "kose_diregi")
         RF, makas, omega_duvar, tepe = GC["RF"], GC["makas"], GC["omega_duvar"], GC["tepe"]
         n_ma05 = sum(k["adet"] for k in SAYIM["kartlar"] if k["kod"] == "MA-05")      # yavru makasın kartı (MA-05) kart modelinden
         if n_ma05 != sum(m["aile"] in ("cumba", "ara") for m in makas):
