@@ -305,6 +305,8 @@
  "rehber": {
   "kose_inisi": "kose_diregi",
   "panel_ustu_inis": "ic_kose",
-  "panel_deresi": "standart"
+  "panel_deresi": "standart",
+  "panel_damlaligi": "sacaga_kadar",
+  "panel_kaplamasi": "sandvic"
  }
 }

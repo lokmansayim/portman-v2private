@@ -87,7 +87,7 @@ def icinde(pt, poly) -> bool:
 REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İş Emri › `rehber`: yalnız montaj rehberi okur (BK-89, D-164)
                       "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",),      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
                       "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
-                      "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",)}                              # BK-100, D-189; `kose_inisi` BK-108
+                      "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar",), "panel_kaplamasi": ("sandvic",)}                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -115,6 +115,12 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
     - `panel_deresi: "standart"` (BK-108): verandanın panelinin ön kenarına standart dere asılır, inişi veranda kolonunda (Lokman,
       2 Aralık 2026 17:00:51 UTC, panelin ön kenarına: "sundurmaya dere koy"). Yükleme listesi bu dereyi saymaz.
 
+    - `panel_damlaligi: "sacaga_kadar"` (BK-108): panelin Z damlalığında 125 mm kol sacın üstüne biner, duvardaki kol saçağa kadar çıkar
+      (Lokman, 2 Aralık 2026 17:04:35 ve 17:08:23 UTC). Öteki evlerde onaylı kesit (20 Kasım 2026) aynen kalır.
+
+    - `panel_kaplamasi: "sandvic"` (BK-108): verandanın panelinin üstü trapez sac yerine ana çatının sandviç paneliyle kapanır (Lokman,
+      2 Aralık 2026 17:09:03 UTC: "trapez sacıda sandviç panel yap"). Yükleme listesi bu paneli saymaz.
+
     Bilinmeyen anahtar ya da değer, eksik ya da fazla oda, kubbesiz evde `kubbe` rehberi kurdurmaz (`Desteklenmiyor`; K21)."""
     r = ie.get("rehber")
     if r is None:
@@ -139,7 +145,7 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi"):
+    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi"):
         if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
             raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
@@ -1546,9 +1552,15 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     if GIR or CAP:                                # kart modelinin inişleri, saçağın altındaki duvarın ucunda (`girinti.py`, `capraz.py`)
         inisler = GC["inisler"]
         _gs = next((q for q in sundurma if q.get("gomme")), None)
-        if RH.get("panel_ustu_inis") or RH.get("panel_deresi"):
+        if any(RH.get(k_) for k_ in ("panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi")):
             if not _gs:
-                raise Desteklenmiyor("`rehber.panel_ustu_inis` ve `rehber.panel_deresi` yalnız gömme verandası panelli evde yazılır")
+                raise Desteklenmiyor("`rehber.panel_…` anahtarları yalnız gömme verandası panelli evde yazılır")
+        if RH.get("panel_damlaligi") == "sacaga_kadar":
+            _gs["damla_bicim"] = "sacaga_kadar"
+        if RH.get("panel_kaplamasi") == "sandvic":
+            if not SP:
+                raise Desteklenmiyor("`rehber.panel_kaplamasi: \"sandvic\"` yalnız ana çatısı sandviç panel olan evde yazılır")
+            _gs["kaplama"] = "sandvic"
         if RH.get("panel_ustu_inis") == "ic_kose":
             _hat = {h["ad"]: h for h in dere_hat}
             _lo, _hi = sorted((_gs["yw"], _gs["yo"]))
@@ -1946,11 +1958,13 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
            [{"ad": "Veranda paneli", "t": "Veranda paneli, sac ve damlalık",
             "p": f"Veranda panelini ana çatıdan sonra takın. Paneli (8 cm C profil) duvara, ön kirişe ve yan kirişe oturtun. Panelin üstü duvarda "
                  f"{fmtc(su['ust'])} cm'dir; bu, duvar üstünün {fmtc(H - su['ust'])} cm altıdır. Panel öne %{fmt(su['egim'] * 100)} iner; saçak ucunda üstü "
-                 f"{fmtc(su['alt_uc'])} cm'dir. Panelin üstüne {len(su['sac'])} trapez sac serin (L {fmtc(su['sac_L'])} cm). Z damlalığı duvara vidalayın. "
-                 "Damlalığın alt kolunu sacın üstüne bindirin. Duvarla damlalığın arasına silikonize mastik sıkın. Ön uca özel büküm saçak sacı takın. "
+                 f"{fmtc(su['alt_uc'])} cm'dir. Panelin üstüne {len(su['sac'])} {'sandviç panel' if su.get('kaplama') == 'sandvic' else 'trapez sac'} serin (L {fmtc(su['sac_L'])} cm). Z damlalığı duvara vidalayın. "
+                 + ("Damlalığın 125 mm kolunu panelin üstüne bindirin. Duvardaki kolu saçağa kadar çıkarın. " if su.get("damla_bicim") else "Damlalığın alt kolunu sacın üstüne bindirin. ")
+                 + ("Panelin ön kenarına dereyi asın; inişi veranda kolonundan indirin. " if RH.get("panel_deresi") else "") +
+                 "Duvarla damlalığın arasına silikonize mastik sıkın. Ön uca özel büküm saçak sacı takın. "
                  "İki yana sundurma kapama takın.",
             "kamera": K([(su["x0"] + su["x1"]) / 2, 2.0, (su["yw"] + su["yo"]) / 2], 0.45, 0.42, 11, True),
-            "rows": [x for x in (LR("Çatı paneli (hafif çelik)"), I("Trapez sac", su["liste"]["sac"]), I("Z damlalık", su["liste"]["damla"]),
+            "rows": [x for x in (LR("Çatı paneli (hafif çelik)"), I("Sandviç panel (veranda)" if su.get("kaplama") == "sandvic" else "Trapez sac", su["liste"]["sac"]), I("Z damlalık", su["liste"]["damla"]),
                                   LR("Özel büküm saçak sacı"), LR("Sundurma kapama"),
                                   I("Silikonize mastik", "duvarla damlalık arasına (listedeki mastikten)")) if x]}] if su else []),
         {"ad": "Kapı ve pencereler", "t": "Kapı ve pencereler",
