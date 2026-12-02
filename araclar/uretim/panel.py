@@ -1,0 +1,81 @@
+"""Tek eğimli veranda çatı panelinin üretim çerçevesi (BK-106, D-198; Lokman 1 Aralık 2026).
+
+Kurallar `kurallar/uretim/cati_paneli.json`'dan okunur (UP-01 … UP-05): makasla aynı profil; çubuklar eğim yönünde (duvardan saçağa),
+eksenden eksene 60 cm; aralarında yüksek kenardan 120 cm'de bir yatay ara parça. Makine işlemlerini `islem.uret()` verir.
+
+Eksen: çerçeve düzleminde mm. x duvar boyunca, y eğim boyunca; y = 0 alçak kenar (saçak), y = E yüksek kenar (duvar).
+Çubuk üretim düzleminde 54 mm enlidir (kanat); panelin kalınlığı 80 mm'dir (sırt).
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from . import makas
+
+KURAL_YOLU = Path(__file__).resolve().parents[2] / "kurallar" / "uretim" / "cati_paneli.json"
+
+
+def kurallar() -> dict:
+    d = json.loads(KURAL_YOLU.read_text(encoding="utf-8"))
+    return {k["kod"]: k["deger"] for k in d["kurallar"]}
+
+
+def cati_paneli(W: float, E: float) -> tuple[list[dict], dict]:
+    """W: duvar boyunca boy, E: eğim boyunca boy (mm, eğik ölçü). Döner: (çubuklar, bilgi)."""
+    K = kurallar()
+    ara, yat = K["UP-02"]["dikey_ara_mm"], K["UP-03"]["yatay_ara_mm"]
+    kalan, uc, tasma = K["UP-04"]["en_az_kalan_mm"], K["UP-05"]["dikme_uc_mm"], K["UP-05"]["ara_parca_tasma_mm"]
+    Y = makas.YARIM
+    xs = [Y]
+    while xs[-1] + ara < W - Y - 1:
+        xs.append(xs[-1] + ara)
+    xs.append(W - Y)
+    ys, y = [], E - yat
+    while y > kalan:
+        ys.append(y)
+        y -= yat
+    cub = [{"ad": "PU", "yon": "LABEL_NRM", "x1": 0.0, "y1": Y, "x2": W, "y2": Y}]
+    for i, x in enumerate(xs):
+        cub.append({"ad": "ST", "yon": "LABEL_NRM" if i == len(xs) - 1 else "LABEL_INV", "x1": x, "y1": uc, "x2": x, "y2": E - uc})
+    cub.append({"ad": "PD", "yon": "LABEL_INV", "x1": 0.0, "y1": E - Y, "x2": W, "y2": E - Y})
+    for y in ys:
+        for a, b in zip(xs, xs[1:]):
+            cub.append({"ad": "NG", "yon": "LABEL_INV", "x1": a - tasma, "y1": y, "x2": b + tasma, "y2": y})
+    return cub, {"tur": "çatı paneli", "dikey": len(xs), "dikey_eksen_mm": [round(x, 2) for x in xs],
+                 "yatay_sira_mm": [round(v, 2) for v in ys], "ara_parca": len(ys) * (len(xs) - 1)}
+
+
+def girdiden(girdi: dict) -> list[dict]:
+    """Girdi: {"proje", "paneller": [{ad, duvar_boyunca_mm, egim_boyunca_mm}]}. Çıktı MRD çerçeveleri."""
+    sonuc = []
+    for p in girdi["paneller"]:
+        cub, bilgi = cati_paneli(p["duvar_boyunca_mm"], p["egim_boyunca_mm"])
+        v = makas.mrd_cercevesi(p["ad"], cub, girdi.get("proje", "TASLAK"))
+        v["bilgi"] = bilgi
+        sonuc.append(v)
+    return sonuc
+
+
+def main(argv=None) -> int:
+    import argparse
+
+    from . import mrd
+
+    ap = argparse.ArgumentParser(prog="python -m araclar.uretim.panel", description="Panel girdisinden MRD CSV çerçeveleri yazar.")
+    ap.add_argument("girdi")
+    ap.add_argument("klasor")
+    a = ap.parse_args(argv)
+    hedef = Path(a.klasor)
+    hedef.mkdir(parents=True, exist_ok=True)
+    for v in girdiden(json.loads(Path(a.girdi).read_text(encoding="utf-8"))):
+        (hedef / f"{v['cerceve']}.csv").write_bytes(mrd.yaz(v))
+        o = mrd.ozet(v)
+        print(f"{v['cerceve']}: {o['cubuk']} çubuk, {o['toplam_boy_m']} m, dış {o['dis_olcu_mm']} mm, dikey {v['bilgi']['dikey']}, "
+              f"ara parça {v['bilgi']['ara_parca']}")
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

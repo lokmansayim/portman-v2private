@@ -38,6 +38,18 @@ def _ote(P: list, pay: list[float]) -> list:
 
 def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float) -> dict:
+    """Mahyası y yönünde olan ana çatı (cumba sağ ya da sol cephede; BK-106, D-198) x ↔ y aynasında kurulur, sonuç geri aynalanır (`eksen.py`)."""
+    ana = next(q for q in HZ["cati_serit"]["parcalar"] if q["rol"] == "ana")
+    if abs(ana["mahya"][0][0] - ana["mahya"][1][0]) < ESIK and abs(ana["mahya"][0][1] - ana["mahya"][1][1]) > ESIK:
+        from . import eksen
+        HZ2, plan2, IFC2, bas2 = eksen.cevir_girdi(HZ, plan, IFC, baslangic)
+        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W)
+        return eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"])
+    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY)
+
+
+def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
+          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float) -> dict:
     """Rehberin çatı verisi (`girinti.cati` ile aynı anahtarlar: `RF`, `makas`, `omega_duvar`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama
     mahyası, `izo`, dere ve iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`:
     aşıkların yüz ve sıra bilgisi, inişlerin düzlemi (kart modelinin parça seti)."""
@@ -91,8 +103,10 @@ def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: flo
     for m in cu["makaslar"]:
         ad = f"MKS{len(makas) + 1:02d}"
         MAD[cu["ad"]].append(ad)
-        if not m.get("ana_ustunde"):                               # cumbanın baş makası: dış uçtaki kalkan duvarının üstünde
-            makas.append({"ad": ad, "aile": "cumba", "rol": "bas", "konum": _r(dis + ic * BAS), "bas": _r(c0 - SC), "son": _r(c1 + SC), "R": "CU",
+        if not m.get("ana_ustunde"):                               # cumbanın baş makası: dış uçtaki kalkan duvarının üstünde; çıkıntılı
+            bas_ = m["rol"] == "bas"                                 # cumbada (BK-106) ötekiler yan duvarlara oturan orta makas, kendi yerinde
+            makas.append({"ad": ad, "aile": "cumba", "rol": "bas" if bas_ else "orta", "konum": _r(dis + ic * BAS) if bas_ else _r(m["konum"]),
+                          "bas": _r(c0 - SC), "son": _r(c1 + SC), "R": "CU",
                           "yon": "x", "wl": [_r(c0 + 2.7), _r(c1 - 2.7)], "NB": nb(c1 - c0 + 2 * SC), "T0": 38.9, "cati": cati_cu, "kod": "MA-05",
                           "kaynak": kaynak_cu})
             continue
@@ -127,7 +141,7 @@ def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: flo
         dz = adli[e["duzlemler"][0]]
         anam = dz["ad"].startswith("ana ")
         dik = abs(e["p"][1] - e["q"][1]) > ESIK                        # kenar y boyunca: ana makaslar geri çekilince cumbanın iki yanı
-        if dik and (anam or not geri or abs(e["p"][0] - e["q"][0]) > ESIK):
+        if dik and (anam or abs(e["p"][0] - e["q"][0]) > ESIK):         # BK-106: çıkıntılı cumbanın yan saçakları da (yan duvarların üstünde)
             raise Desteklenmiyor(f"{dz['ad']}: saçak kenarı x yönünde değil")
         ax = 1 if dik else 0                                            # hattın koştuğu eksen
         ic_ = 1 if dz["yukari"][1 - ax] > 0 else -1                     # içeri yön (dik eksende): ön yüzde, cumbanın solunda +1
@@ -322,7 +336,21 @@ def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: flo
     # ---------- izolasyon: ana çatının her makas aralığına bir şerit, ön duvardan arka duvara (cumba ana çatının üstünde) ----------
     serme = f"çatı kapanmadan önce, aşıkların arasından; rulo ön duvardan arka duvara açılır, {'asma ' if ASMA else 'ters '}tavanın üstüne serilir"
     _gx, i0, _gx1, i1 = govde.bounds
+    i0, i1 = max(i0, d0), min(i1, d1)                                # çıkıntılı cumbada (BK-106) ana şeritler ana çatının duvarları arasında
     izo = {"ana": {"yon": "y", "bas": _r(i0 + 10), "L": _r(i1 - i0 - 20), "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "serme": serme}, "ek": []}
+    # çıkıntılı cumba: çıkıntının tavanı ana çatının dışında; şeritler cumba makaslarının arasında, cumbanın yan duvarından yan duvarına
+    _ic_d = d1 if dis > d1 else d0                                   # ana çatının cumba tarafındaki duvarı
+    _cm = sorted((m["konum"], m["ad"]) for m in makas if m["aile"] == "cumba" and (m["konum"] - _ic_d) * ic < 0)
+    if _cm and not geri:
+        uclar = sorted(_cm + [(_ic_d, None)])
+        for (u, ua), (v, va) in zip(uclar, uclar[1:]):
+            y0_, y1_ = (u + 4.2 if ua else u + 1), (v - 4.2 if va else v - 1)
+            if y1_ - y0_ < 1:
+                continue
+            arasi = f"{ua}–{va} arası" if ua and va else f"{ua or va} ile ana çatının duvarı arası"
+            izo["ek"].append({"yon": "x", "x": _r(c0 + 10), "y0": _r(y0_), "y1": _r(y1_), "L": _r(c1 - c0 - 20),
+                              "ad": "Çatı izolasyonu · 10 cm rulo cam yünü (cumba)", "bu": f"cumba · {arasi} · {{w}} × {{L}} cm",
+                              "serme": serme.replace("ön duvardan arka duvara", "sol duvardan sağ duvara")})
 
     # ---------- inişler (kart modelinden): saçağın altındaki duvarın ucunda ya da veranda kolonunda iner ----------
     kolonlar = [b["rect"] for b in HZ.get("baglantilar", []) if b["tur"] == "dikme"]
@@ -336,7 +364,8 @@ def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: flo
         h = min(aday, key=lambda h: abs(uc_(h)[1] - h["ys"]) + (0 if h["r0"] - 10 <= uc_(h)[0] <= h["r1"] + 10 else 1e4))   # hakemi: köşedeki
         # iniş yakın olan öteki hatta düşüyordu)
         ax, rc = (1, yc) if h["dik"] else (0, xc)                       # iniş hattın koştuğu eksende rc'de; duvarlar hatta paralel
-        if h["dik"]:          # cumbanın kısa yan saçağı (ana makaslar geri çekilince): boru evin köşesinde, ağzı borunun tam hizasında, kaz boynu
+        if h["dik"] and geri:   # (çıkıntılı cumbanın yan saçağı kendi duvarının üstünde: aşağıdaki genel kural, BK-106)
+            # cumbanın kısa yan saçağı (ana makaslar geri çekilince): boru evin köşesinde, ağzı borunun tam hizasında, kaz boynu
             # duvara dik (Lokman, 5 Kasım 2026 12:51: "ne olursa olsun kesinlikle düzgün insin … cumbanın solundaki kısa dere tam köşeye gelsin";
             # önce boru köşe direği kaplamasının yanında, köşeden 17 cm gerideydi, ağız derenin ucunda kaldığı için kaz boynu duvar boyunca kayıyordu)
             kes_ = govde.intersection(LineString([(h["yd"] + h["ic"] * 0.5, -1e4), (h["yd"] + h["ic"] * 0.5, 1e4)]))
@@ -376,6 +405,5 @@ def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: flo
     return {"RF": RF, "makas": makas, "MAD": dict(MAD), "omega_duvar": omega_duvar, "sacak": sacak, "kalkan": kalkan, "yuz": yuz,
             "hadve_ar": hadve_ar, "asik": asik, "mahya": mahya, "izo": izo, "dere_hat": dere_hat, "inisler": inisler, "tepe": tepe,
             "aralik": aralik, "ucu": [], "hatlar": [h["ad"] for h in hatlar], "parcalar": T["parcalar"], "anahtar": {ana["ad"]: "AN", cu["ad"]: "CU"},
-            "sacak_hatlari": [{"ad": h["ad"], "perp": _r(h["yd"] + h["ic"] * 5), "a0": _r(h["a0"] - 0.4), "a1": _r(h["a1"] + 0.4)} for h in hatlar
-                              if not h["dik"]],
+            "sacak_hatlari": [{"ad": h["ad"], "perp": _r(h["yd"] + h["ic"] * 5), "a0": _r(h["a0"] - 0.4), "a1": _r(h["a1"] + 0.4), "dik": h["dik"]} for h in hatlar],
             "birlesim": birlesim, "cumba": cu, "ana": ana, "tepe_cu": (c1 - c0) / 2 * TAN + SC * TAN, "tepe_nokta": tepe_}

@@ -474,7 +474,7 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
   });
   // mastik: duvarla damlalığın 125'lik kolu arasında, üst kolun altında
   const zk = zKesit(0), mh = zk[1][1] - 1.9;
-  add(st, profilX([[yy(DD + 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh + 0.9], [yy(DD + 0.02), mh + 0.9]], su.x0, su.x1, mat('dubel', st)), o++ * 0.6 + 7,
+  add(st, profilX([[yy(DD + 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh + 0.9], [yy(DD + 0.02), mh + 0.9]], su.x0, su.damla_x1 || su.x1, mat('dubel', st)), o++ * 0.6 + 7,
     { kod: null, ad: 'Silikonize mastik', satir: [['Bu parça', Z_DAMLA.mastik_bu], ['Liste', `${LS.mastik} (listedeki mastikten; ayrı satır yok)`], ['Kaynak', Z_DAMLA.mastik_kaynak]] });
   // özel büküm saçak sacı: dış uçta panelin alnını örter (gösterim: alın + üstte sacın altına 3 cm tırnak); bindirmede üstteki parça dışarıda
   su.sacak.forEach(([a, b], i) => {
@@ -485,7 +485,8 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
   });
   // sundurma kapama: iki yanda panelin yan yüzünü örter
   [su.x0 - 0.2, su.x1 + 0.1].forEach((x, i) => {
-    add(st, profilX([[yy(DD), ust(DD) + 1], [yy(D_ + 0.2), ust(D_ + 0.2) + 1], [yy(D_ + 0.2), ust(D_) - su.kal - 1], [yy(DD), ust(DD) - su.kal - 1]], x, x + 0.1, mat('trim', st)), o++ * 0.6 + 9,
+    const ka = (su.duvar_yani || [])[i] ? 0 : 1;   // duvara dayanan yanda (BK-106) kapamanın alt dudağı yok: altında ön kiriş var
+    add(st, profilX([[yy(DD), ust(DD) + 1], [yy(D_ + 0.2), ust(D_ + 0.2) + 1], [yy(D_ + 0.2), ust(D_) - su.kal - ka], [yy(DD), ust(DD) - su.kal - ka]], x, x + 0.1, mat('trim', st)), o++ * 0.6 + 9,
       { kod: null, ad: 'Sundurma kapama', satir: [['Bu parça', `${i ? 'sağ' : 'sol'} yan · ${fmtc(D_)} cm`], ['Biçim', 'panelin yan yüzünü örter; ölçü gösterim'], ['Liste', LS.kapama]] });
   });
 });
@@ -1362,10 +1363,14 @@ D.dere.inisler.forEach((p, i) => {
   const A = V(gx, ust - 5, zo), B = V(gx, ust - 14, zo), C = V(wx, ust - 14 - dus, zw), Dd = V(wx, 16, zw);
   // sundurmanın üstündeki saçakta boru dereden düz iner, sacın üstünde kapalı dirsekle biter (Lokman, 20.11.2026 19:45: "dere iniş borularını
   // bu panel sundurma modelinde sundurmanın üstünde bitir")
-  const SU = (D.sundurma || []).find(q => Math.abs(p.yuz - q.yw) < 1 && sw >= q.x0 - 20 && sw <= q.x1 + 20);
+  // gömme verandanın paneli (BK-106): panelin üstünden geçen dik saçağın (ana çatının yan saçağı) inişi de sacın üstünde biter
+  const SU = (D.sundurma || []).find(q => h.yon === 'x' ? Math.abs(p.yuz - q.yw) < 1 && sw >= q.x0 - 20 && sw <= q.x1 + 20
+    : q.gomme && p.yuz >= q.x0 - 1 && p.yuz <= q.x1 + 1 && so >= Math.min(q.yw, q.yo) && so <= Math.max(q.yw, q.yo));
   if (SU) {
-    const d = gx - yuzU, ust_ = SU.ust - SU.egim * d + SU_SL + RIBH + 0.1, E = V(gx, ust_ + 7, zo);
-    boru(A, B); dirsek(B); boru(B, E); dirsek(E); boru(E, V(gx + 10, ust_ + 3, zo));
+    const d = h.yon === 'x' ? gx - yuzU : Math.abs(SU.yw - so), ust_ = SU.ust - SU.egim * d + SU_SL + RIBH + 0.1, E = V(gx, ust_ + 7, zo);
+    boru(A, B); dirsek(B); boru(B, E); dirsek(E);
+    if (h.yon === 'x') boru(E, V(gx + 10, ust_ + 3, zo));
+    else { const sg = Math.sign(SU.yo - SU.yw); boru(E, V(gx, ust_ - SU.egim * 10 + 4.5, S.zOf(so + 10 * sg))); }   // ağız panelin eğimi yönünde
     add(AD.dere, w, 4 + i * 0.5, { kod: KB('inis'), ad: MI.ad, satir: [['Bu parça', `${h.ad} hattı · dereden düz iner, sundurmanın sacının üstünde biter`], ['Bitiş', `kapalı dirsekle sacın üstüne boşalır (${fmtc(ust_)} cm)`], ['Kaynak', 'Lokman, 20.11.2026: iniş sundurmanın üstünde biter'], ['Kesit', MI.kesit], ['Liste', MI.liste], ...kartSat(KB('inis'))] });
     return;
   }
