@@ -1,7 +1,8 @@
 """İE-41 · rehber.portatifev.com sitesi main'deki koddan (`araclar/paket/site/`; Lokman, 14 Kasım 2026 20:37 UTC kartı "Siteyi main'den kur").
 
 Paketleyici sahneyi değiştirmez, yalnız iç notları çıkarır. CI'da koşan sınamalar (esbuild ve yazı tipi paketleri gerekmez):
-- kayıt: sekiz rehber (85 m² 17 Kasım 2026'da, 80 m² sundurmalı 21 Kasım 2026'da, 63 m² 1 Aralık 2026'da; yedisi canlı paketten sabit),
+- kayıt: dokuz rehber (85 m² 17 Kasım 2026'da, 80 m² sundurmalı 21 Kasım 2026'da, 63 m² 1 Aralık 2026'da, Kerimoğlu 53 m² 2 Aralık
+  2026'da (BK-108, D-199); yedisi canlı paketten sabit),
   klasörler eşsiz ve yayındaki üç yol korunur, adda kod yok, girdiler depoda;
 - 62 m², kampanyalı ev (TK-04 r08) ve 63 m² ev (TK-11; BK-104, D-196), main'in komutuyla: veride iç not yok (`ortak.YASAK`), sayılar ve
   geometri aynı (metin dışındaki her değer main'in sayfasındakiyle aynı), başlıkta kod yok, ön onay paftasının üst satırı örtülü;
@@ -51,7 +52,7 @@ def _yapraklar(x, yol=()):
 
 def test_kayit():
     kl = [r["klasor"] for r in KAYIT["rehberler"]]
-    assert len(kl) == len(set(kl)) == 8 and {"62m2", "80m2", "80m2-21"} <= set(kl)     # yayındaki yollar korunur
+    assert len(kl) == len(set(kl)) == 9 and {"62m2", "80m2", "80m2-21"} <= set(kl)     # yayındaki yollar korunur
     for r in KAYIT["rehberler"]:
         assert re.fullmatch(r"[a-z0-9-]+", r["klasor"]) and not re.search(r"\b(TK|AP|PK|PA|HD)-?\d", r["ad"]), r
         assert (KOK / (r.get("veri") or r["is_emri"])).exists(), r
@@ -65,10 +66,10 @@ def test_kayit():
 @pytest.fixture(scope="module")
 def sayfalar(tmp_path_factory):
     g = tmp_path_factory.mktemp("site")
-    return {k: uret.ham_sayfa(R[k], g / k).read_text(encoding="utf-8") for k in ("62m2", "80m2-21", "63m2")}
+    return {k: uret.ham_sayfa(R[k], g / k).read_text(encoding="utf-8") for k in ("62m2", "80m2-21", "63m2", "53m2")}
 
 
-@pytest.mark.parametrize("kl", ["62m2", "80m2-21", "63m2"])
+@pytest.mark.parametrize("kl", ["62m2", "80m2-21", "63m2", "53m2"])
 def test_veri_temiz_sahne_ayni(sayfalar, kl):
     from PIL import Image
     r = R[kl]
@@ -251,7 +252,7 @@ def test_kayitta_oyun_sabit():
     """BK-104 (D-196): 63 m² rehber eklenirken canlıdaki oyun aynen kalır; kayıtta oyun sabittir ve nedeni yazar."""
     o = KAYIT["oyunlar"][0]
     assert o.get("sabit") is True and "Lokman'ın sözüyle" in o["aciklama"] and R[o["rehber"]].get("sabit") is True
-    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == ["63m2"]
+    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == ["63m2", "53m2"]
 
 
 def test_onceki_paket(tmp_path):
