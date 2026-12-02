@@ -491,9 +491,34 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
   const dk = zKesit(0)[1][0];                                        // 125'lik kolun duvardan uzaklığı
   su.damla.forEach(([a, b], i) => {
     const zSh = thick(zKesit(i % 2).map(([d, h]) => [-Z(yy(d)) * 100, h]), T_);
-    const m_ = mesh(new THREE.ExtrudeGeometry(zSh, { depth: (b - a) / 100, bevelEnabled: false }), mat('damla', st));
+    const zG = new THREE.ExtrudeGeometry(zSh, { depth: (b - a) / 100, bevelEnabled: false });
+    if (su.yan_damla && uzun) {                                      // iç köşede yan duvar damlalığıyla 45° gönye (Lokman, 2.12.2026 17:17:17 UTC)
+      const P = zG.attributes.position, dz = (b - a) / 100;
+      for (let q = 0; q < P.count; q++) {
+        const d = out * (P.getX(q) * 100 + D.dis[1] / 2 - su.yw), z = P.getZ(q);
+        if (su.duvar_yani[0] && i === 0 && z < 1e-6) P.setZ(q, (d - 0.5) / 100);
+        if (su.duvar_yani[1] && i === su.damla.length - 1 && z > dz - 1e-6) P.setZ(q, dz - (d - 0.5) / 100);
+      }
+      zG.computeVertexNormals();
+    }
+    const m_ = mesh(zG, mat('damla', st));
     m_.rotation.y = Math.PI / 2; m_.position.x = X(su.x0 + a);
     add(st, m_, o++ * 0.6 + 6, { kod: null, ad: 'Z damlalık', satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, duvar boyunca${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Kesit', zYazi.kesit], ['Montaj', zYazi.montaj], ['Görev', Z_DAMLA.gorev], ['Liste', LS.damla]] });
+  });
+  // Yan duvar damlalığı (BK-108; Lokman, 2 Aralık 2026 17:16:28 UTC: "verandanın solunada aynı aynı şekilde damlalık"): panelin duvara dayanan
+  // yanında aynı kesit, panelin eğiminde; iç köşede arka damlalıkla 45° gönyeli birleşir (17:17:17 UTC), evin köşesine kadar. Kesit yan duvardan (x) ve hadve tepesinden.
+  if (su.yan_damla && uzun && out < 0) su.duvar_yani.forEach((var_, i) => {
+    if (!var_) return;
+    const sx = i ? -1 : 1, xw = i ? su.x1 + 0.5 : su.x0 - 0.5, K = zUzun(0), kol = K[1][1] - K[2][1];   // yan duvarın yüzü; duvardaki kolun boyu
+    const d0 = 0.37 + 2.5 * Z_C45, bas = 0, son = Math.abs(su.yw - (su.duvar_ucu !== undefined ? su.duvar_ucu : su.yo)) - 0.3;
+    const kes = [[d0 - 2.5 * Z_C45, kol + 2.5 * Z_C45], [d0, kol], [d0, 0], [d0 + 12.5, 0], [d0 + 12.5 + Z_C50, -Z_S50]].map(([d, h]) => [sx * d, h]);
+    const L = (son - bas) * Math.hypot(1, su.egim), yG = new THREE.ExtrudeGeometry(thick(kes, T_), { depth: L / 100, bevelEnabled: false });
+    for (let q = 0, P = yG.attributes.position; q < P.count; q++)    // iç köşede arka damlalıkla 45° gönye: yan duvardan d uzaktaki nokta arka duvardan d'de başlar
+      if (P.getZ(q) < 1e-6) P.setZ(q, Math.abs(P.getX(q)) * Math.hypot(1, su.egim));
+    yG.computeVertexNormals();
+    const m_ = mesh(yG, mat('damla', st));
+    m_.rotation.x = Math.atan(su.egim); m_.position.set(X(xw), (hadve(bas) + T_ / 2 + 0.02) / 100, Z(yy(bas)));
+    add(st, m_, o++ * 0.6 + 6.5, { kod: null, ad: 'Z damlalık', satir: [['Bu parça', `${i ? 'sağ' : 'sol'} yan duvar boyunca · ${fmtc(L)} cm, panelin eğiminde`], ['Kesit', zYazi.kesit], ['Montaj', 'üst kol yan duvara yaslanır, damlalık vidayla sıkıştırılır; 125 mm kol panelin üstüne biner'], ['Görev', Z_DAMLA.gorev], ['Liste', LS.damla]] });
   });
   // mastik: duvarla damlalığın 125'lik kolu arasında, üst kolun altında
   const zk = zKesit(0), mh = zk[1][1] - 1.9;

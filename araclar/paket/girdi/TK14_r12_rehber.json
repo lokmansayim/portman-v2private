@@ -307,6 +307,8 @@
   "panel_ustu_inis": "ic_kose",
   "panel_deresi": "standart",
   "panel_damlaligi": "sacaga_kadar",
-  "panel_kaplamasi": "sandvic"
+  "panel_kaplamasi": "sandvic",
+  "panel_yan_damlaligi": "duvar_yani",
+  "panel_sacagi": "bina_hizasi"
  }
 }
