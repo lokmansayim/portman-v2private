@@ -29,6 +29,7 @@ BAS = 3.7                   # baş makasın konumu: duvarın dış yüzünden (�
 ARA_PAY = 10.0              # ara makasın ucu: cumbanın üst başlığı ana makasın üst başlığından bu kadar yüksekte (62 m²: ≈ 10 cm)
 ARA_YUZ = 4.0               # ara makasın alt başlığı ana yüzün alçak kenarında (62 m²: konumdan 4 cm saçağa doğru)
 ESIK = 1e-6
+INIS_PERVAZ_PAYI = 3.0      # iniş borusu boşluğun kenarından bu kadar açıkta: dış pervaz boşluğu 3 cm aşar (`sahne.js` › pencere pervazı)
 
 
 def _ote(P: list, pay: list[float]) -> list:
@@ -378,13 +379,26 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             inisler.append({"hat": h["ad"], "s": _r(s), "boru": _r(s), "agiz": _r(s), "yuz": _r(h["yd"]), "dis": ax, "kose": True,
                             "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
             continue
-        duvar = sorted((d.a0 - d.h, d.a1 + d.h) for d in plan.duvarlar if d.tur == "dis" and d.yon == ("y" if h["dik"] else "x")
-                       and abs((d.c - h["ic"] * d.h) - h["yd"]) < 0.6)
+        alti = [d for d in plan.duvarlar if d.tur == "dis" and d.yon == ("y" if h["dik"] else "x")
+                and abs((d.c - h["ic"] * d.h) - h["yd"]) < 0.6]
+        duvar = sorted((d.a0 - d.h, d.a1 + d.h) for d in alti)
+        bosluk = sorted(p_.bosluk(ac) for d in alti for p_ in d.panolar for ac in p_.aciklar)   # saçağın altındaki pencere ve kapılar
         kol = [((r[1] + r[3]) / 2 if h["dik"] else (r[0] + r[2]) / 2, r) for r in kolonlar
                if abs((r[1 - ax] if h["ic"] > 0 else r[3 - ax]) - h["yd"]) < 0.6]
         icinde = next(((w0, w1) for w0, w1 in duvar if w0 <= rc <= w1), None)
         if icinde:
             s = min(max(rc, icinde[0] + 17), icinde[1] - 17)
+            # İniş pencerenin ya da kapının önünden inmez; boşluğun yanına, pervazın dışına kayar (panonun ekindeki H'nın üstü). Dereden
+            # çıkmaz. (Lokman, 2 Aralık 2026 08:04:19: "dere pencere hizasından inmez derenin az gerisinden H 'i üzerinden de inebilir")
+            yar = (kt[3 + ax] - kt[ax]) / 2 + INIS_PERVAZ_PAYI
+            on = next(((b0, b1) for b0, b1 in bosluk if b0 - yar < s < b1 + yar), None)
+            if on:
+                yer = [v for v in (on[0] - yar, on[1] + yar)
+                       if icinde[0] + 17 <= v <= icinde[1] - 17 and h["a0"] + yar <= v <= h["a1"] - yar
+                       and not any(b0 - yar + 0.01 < v < b1 + yar - 0.01 for b0, b1 in bosluk)]
+                if not yer:
+                    raise Desteklenmiyor(f"kart modelinin inişi {n}: {h['ad']} saçağının altında pencerenin dışında yer yok")
+                s = min(yer, key=lambda v: abs(v - s))
             inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": ax,
                             "kose": bool(abs(s - rc) > 0.5 or s < icinde[0] + 17.5 or s > icinde[1] - 17.5)})
             continue

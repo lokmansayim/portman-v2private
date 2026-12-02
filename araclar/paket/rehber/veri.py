@@ -526,6 +526,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             A = HZ["acikliklar"][a["aciklik"]]
             if A["tur"] == "pencere":
                 op = {"kind": "win", "size": A["olcu"].replace("x", "/"), "a0": A["a0"], "a1": A["a1"], "s": A["z0"], "top": A["z1"]}
+                if ac_.bolmeler:                                 # açıklığın kendi bölmeleri (İE-29): rehber de ön onay çizimindeki gibi çizer
+                    op["bolmeler"] = [dict(b_) for b_ in ac_.bolmeler]   # (Lokman, 2 Aralık 2026 08:04:57: "planda 3 kanat çizmiştik ama rehberde 2 kanat")
             elif A["alt_tur"] == "dis_kapi":
                 op = {"kind": "door_ext", "a0": A["a0"], "a1": A["a1"], "s": 0, "top": A["z1"],
                       "mentese": "sol" if G.mentese_ucu(ac_) == 0 else "sag"}

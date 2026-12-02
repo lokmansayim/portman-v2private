@@ -1272,7 +1272,10 @@ function basOmegaUcu(G, end) {   // kalkanın bu ucuna dik gelen baş makas omeg
   const sg = D.omega_duvar.find(o => o.tur === 'bas' && (o.o === 'h') === boyY && [o.a0, o.a1].some(a => Math.abs(a - (boyY ? P[0] : P[1])) < 0.6));
   if (!sg) return null;
   const uI = 5 + HS - OM100, uD = 5 + HS;   // omega bloğundaki gibi: iç ve dış kanadın iç yüzü; iç ayak 3 cm, dış U BAS_U
-  return { s: [uI - 3, uD + 2 * SAC + BAS_U].map(x => (sg.perp + sg.out * x) / G.p).sort((a, b) => a - b), alt: H - BAS_KANAT - SAC };
+  const s = [uI - 3, uD + 2 * SAC + BAS_U].map(x => (sg.perp + sg.out * x) / G.p).sort((a, b) => a - b);
+  // omega kalkanın bu ucunda değilse (çıkıntılı cumbanın öteki ucundaki baş makas omegası) kapak çizilmez: saçak altı oraya kadar uzamaz
+  if (Math.min(...s.map(v => Math.abs(v - G.uc[end]))) > 60) return null;
+  return { s, alt: H - BAS_KANAT - SAC };
 }
 function alinUzun(G, end, K, ot) {   // alın: kalkanın ucunda düz biter; dere biçiminde kesilmez, derenin ucu açık kalır
   const dir = Math.sign(G.sm - G.uc[end]), sA = G.uc[end] - dir * 0.2, m = mat('trim', AD.alin);
@@ -1454,6 +1457,27 @@ D.doors.forEach((d, i) => {
     box(a0 + f, a1 - f, c - dpt, c + dpt, top - f, top, fm);
     if (op.kind === 'win') {
       box(a0 + f, a1 - f, c - dpt, c + dpt, sill, sill + f, fm);
+      if (op.bolmeler) {   // açıklığın kendi bölmeleri (İş Emri; ön onay çizimindeki gibi, dışarıdan bakınca soldan sağa): kanat, sabit, sürgülü, vasistas
+        const i0 = sill + f, i1 = top - f, hk = [], ters = p.o === 'h' ? out > 0 : out < 0, kay_ = 3, BL = ters ? [...op.bolmeler].reverse() : op.bolmeler;
+        const olc = (a1 - a0) / BL.reduce((t, q) => t + q.en_cm, 0); let u = a0;
+        BL.forEach((q, j) => {
+          const e0 = u, e1 = u + q.en_cm * olc; u = e1;
+          const b0 = j === 0 ? a0 + f : e0 + kay_, b1 = j === BL.length - 1 ? a1 - f : e1 - kay_;
+          if (j) box(e0 - kay_, e0 + kay_, c - dpt + 0.5, c + dpt - 0.5, i0, i1, fm);   // bölmeler arasında kayıt
+          if (q.tur === 'kanat') {   // menteşe yazılan yanda (dışarıdan bakınca), içe döner
+            const solda = (q.mentese === 'sag') === ters, v = mentese(solda ? b0 : b1, c + ic * 3.85, 0);
+            kanatKur(v, b0, b1, c + ic * 0.6, i0, i1, 4); hk.push(don(v, solda ? 1 : -1, 1.2));
+          } else if (q.tur === 'vasistas') {
+            const v = mentese((b0 + b1) / 2, c + ic * 3.25, i0); kanatKur(v, b0, b1, c + ic * 0.6, i0, i1, 4); hk.push(devir(v, 0.3));
+          } else if (q.tur === 'surgulu') {
+            const v = mentese(0, 0, 0); kanatKur(v, b0, b1, c + ic * 4.2, i0, i1, 3.5); hk.push(kay(v, ((q.yon === 'sag') === ters ? -1 : 1) * (b1 - b0) * 0.8));
+          } else box(b0, b1, c - 0.3, c + 0.3, i0, i1, gm, false);
+        });
+        const kod = W.kod || null, say = t => BL.filter(q => q.tur === t).length;
+        const bolme = [['kanat', 'açılır kanat'], ['sabit', 'sabit cam'], ['surgulu', 'sürgülü kanat'], ['vasistas', 'vasistas']].filter(([t]) => say(t)).map(([t, a_]) => `${say(t)} ${a_}`).join(', ');
+        add(AD.dograma, g, wo++, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Bölme', `${BL.length} bölme: ${bolme}`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
+        return;
+      }
       const wide = a1 - a0 > 100, am = (a0 + a1) / 2, i0 = sill + f, i1 = top - f, hk = [];
       if (wide) box(am - 3, am + 3, c - dpt + 0.5, c + dpt - 0.5, i0, i1, fm);
       const panes = wide ? [[a0 + f, am - 3], [am + 3, a1 - f]] : [[a0 + f, a1 - f]];
