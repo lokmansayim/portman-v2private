@@ -13,6 +13,9 @@ Lokman'ın sözleri (UTC):
 - K1 eşleşme: ana çatıda ve verandada saçak sacı olan her kenarda dere, dere olan her kenarda saçak sacı. Kubbede sac var, dere yok.
 - K2 boy: saçak sacı ile dere aynı boy; iki uçta fark en çok 1 cm. Ucu dik bir dereye dayanıyorsa uç K3'e gider.
 - K3 köşe: dik birleşen iki dere 45° kesilir, biri ötekinin içine girmez (veride `gonye`).
+- K1 panel: verandanın panelinin deresinde (`adim: sundurma`) derenin sacı panelin ön kenarındaki özel büküm saçak sacıdır; boyu
+  dereyle K2'deki gibi kıyaslanır (Lokman, karar kartı 2 Aralık 2026 20:14:19 UTC, soru "Veranda deresinin üstündeki sac için hakem
+  hangi kuralı uygulasın?": "Panelin saçak sacı yeter").
 - K5 iniş: listeyle kıyas hakem değil (söz 2); rehberdeki sayı bilgi olarak yazılır.
 """
 from __future__ import annotations
@@ -103,6 +106,20 @@ def bulgular(ev: dict, d: dict, satirlar: list[dict] | None) -> list[dict]:
     # K1 ve K2: her dere hattı
     eslesen = set()
     for h in hatlar:
+        if h.get("adim") == "sundurma":                 # K1 panel: derenin sacı panelin özel büküm saçak sacı
+            su = next((q for q in d.get("sundurma", []) if q["out"] == h["out"] and abs(h["kenar"] - q["yo"]) < SACAK_PAYI
+                       and q.get("sacak")), None)
+            if su is None:
+                out.append(dict(kural="K1 saçak sacı ↔ dere", ev=ad, yer=f"{h['ad']} deresi",
+                                beklenen="derenin üstünde panelin saçak sacı", cikan="saçak sacı yok"))
+                continue
+            f0, f1 = su["x0"] + min(a for a, _ in su["sacak"]), su["x0"] + max(b for _, b in su["sacak"])
+            for uc, a_d, a_s in (("başta", h["a0"], f0), ("sonda", h["a1"], f1)):
+                if abs(a_d - a_s) > ESIK:
+                    out.append(dict(kural="K2 boy", ev=ad, yer=f"{h['ad']} ({uc})",
+                                    beklenen=f"dere ucu sac ucuyla aynı (en çok {_f(ESIK)} cm)",
+                                    cikan=f"dere {_f(a_d)}, sac {_f(a_s)}: fark {_f(abs(a_d - a_s))} cm"))
+            continue
         aday = esle(h)
         if not aday:
             out.append(dict(kural="K1 saçak sacı ↔ dere", ev=ad, yer=f"{h['ad']} deresi",

@@ -1,7 +1,7 @@
 """Kerimoğlu 54 m² evin (TK-14) montaj rehberinin bütünü onaylı hedef örnektir (BK-108, D-199; D-28 madde 2 ve 3, D-183 madde 4).
 
 Lokman, 2 Aralık 2026 05:03:53 UTC: "seni takdir ettim gittikçe daha iyi iş çıkartıyorsun hemen yayımlayalım"; kart 05:07:36 UTC
-"Onaylıyorum, adı 53 m2 2+1". Rehber 21 adım ve bitmiş bina, 384 parçadır.
+"Onaylıyorum, adı 53 m2 2+1". Rehber 21 adım ve bitmiş bina, 383 parçadır (2 Aralık 2026 20:07:51 UTC onayından beri).
 
 Hakem:
 - Neyle: onaylanan sayfanın izi `rehber_tk14_54/iz.json` (kayıt aynı klasörde `README.md`).
@@ -29,7 +29,7 @@ HEDEF = Path(__file__).with_name("rehber_tk14_54")
 def test_kayit():
     """Hedef örneğin kaydı (D-28 madde 2): girdi, komut, onayın sözü ve saati, onaylanan dosyanın özeti; sayfa hatası yok."""
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
-    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (21, 384, 384, 22, [])
+    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (21, 383, 383, 22, [])
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
     for s in ("2 Aralık 2026 05:03:53 UTC", "hemen yayımlayalım", "Onaylıyorum, adı 53 m2 2+1", "araclar/paket/girdi/TK14_r12_rehber.json",
               "03e59180", "0bc89b11898b3be8a461f04b4c9d150711a256a5d4e0b60b48f4589c5c7df5ca", "D-199"):
@@ -48,12 +48,34 @@ def test_duzeltmeler_hedefte():
         assert s in oku, s
     bu = [dict(map(tuple, (r[:2] for r in p["satir"]))) for p in a["parts"]]
     inis = [s["Bu parça"] for p, s in zip(a["parts"], bu) if p["ad"].startswith("İniş borusu")]
-    assert len(inis) == 8 and sum("evin köşesi" in t for t in inis) == 3 and sum("ucundaki duvar köşesi" in t for t in inis) == 0
+    assert len(inis) == 6 and sum("evin köşesi" in t for t in inis) == 3 and sum("ucundaki duvar köşesi" in t for t in inis) == 0
     pen = [s for p, s in zip(a["parts"], bu) if p["ad"] == "PVC pencere 180/180"]
     assert len(pen) == 1 and pen[0]["Bölme"] == "3 bölme: 1 açılır kanat, 2 sabit cam"
     ie = json.loads(IE.read_text(encoding="utf-8"))
-    assert ie["rehber"] == {"kose_inisi": "kose_diregi"}
+    assert ie["rehber"]["kose_inisi"] == "kose_diregi"
     assert [b["tur"] for b in next(x for x in ie["acikliklar"] if x.get("olcu") == "180x180")["bolmeler"]] == ["sabit", "kanat", "sabit"]
+
+
+def test_veranda_paneli_duzeltmeleri_hedefte():
+    """Lokman'ın 2 Aralık 2026 17:00:39–17:18:46 UTC sözleri (onay 20:07:51 UTC "onaylıyorum"): panelin üstüne yalnız iç köşede iniş, panelin
+    ön kenarında dere ve kolonda iniş, damlalık saçağa kadar ve sol yanda da (iç köşede 45°), üstü sandviç panel, panel bina hizasında."""
+    a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
+    oku = (HEDEF / "README.md").read_text(encoding="utf-8")
+    for s in ("20:07:51 UTC", "dere inişi sadece burada olsun", "sundurmaya dere koy", "saçağa kadar dayanması lazım", "trapez sacıda sandviç panel yap",
+              "verandanın solunada aynı aynı şekilde damlalık", "45 derecelik açı ile birleştir", "binanın genişliğinde olsun", "bina seviyesinde bitir",
+              "68615e1680ed53ea52b24fa7bab582c2bb7357dbfc4c103b6ed33bb24653a053"):
+        assert s in oku, s
+    ie = json.loads(IE.read_text(encoding="utf-8"))
+    assert ie["rehber"] == {"kose_inisi": "kose_diregi", "panel_ustu_inis": "ic_kose", "panel_deresi": "standart", "panel_damlaligi": "sacaga_kadar",
+                            "panel_kaplamasi": "sandvic", "panel_yan_damlaligi": "duvar_yani", "panel_sacagi": "bina_hizasi"}
+    bu = [dict(map(tuple, (r[:2] for r in p["satir"]))) for p in a["parts"]]
+    P = lambda ad: [s["Bu parça"] for p, s in zip(a["parts"], bu) if p["ad"] == ad]   # noqa: E731
+    inis = [s["Bu parça"] for p, s in zip(a["parts"], bu) if p["ad"].startswith("İniş borusu")]
+    assert sum("sundurmanın sacının üstünde biter" in t for t in inis) == 1 and sum("veranda kolonu" in t for t in inis) == 1
+    assert P("Sandviç panel (veranda)") == ["1. levha · 100 cm · L 214,56 cm", "2. levha · 100 cm · L 214,56 cm", "3. levha · 100 cm · L 214,56 cm",
+                                            "4. levha · 76 cm (enine kesilir) · L 214,56 cm"]
+    assert P("Z damlalık")[-1] == "sol yan duvar boyunca · 209,24 cm, panelin eğiminde"
+    assert P("Sundurma paneli (8 cm C)")[0].startswith("veranda · 376 × 208,5 cm")
 
 
 def test_onayli_parcalar_hedefte():
@@ -62,7 +84,7 @@ def test_onayli_parcalar_hedefte():
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
     ad = Counter(p["ad"] for p in a["parts"])
     assert (ad["Sundurma paneli (8 cm C)"], ad["Trapez sac (sundurma)"], ad["Z damlalık"], ad["Silikonize mastik"],
-            ad["Özel büküm saçak sacı (sundurma)"], ad["Sundurma kapama"]) == (1, 5, 2, 1, 2, 2)
+            ad["Özel büküm saçak sacı (sundurma)"], ad["Sundurma kapama"]) == (1, 0, 3, 1, 2, 2)
     assert {p["s"] for p in a["parts"] if "sundurma" in p["ad"].lower() or p["ad"] in ("Z damlalık", "Silikonize mastik")} == {20}
     assert (ad["Makas (baş)"], ad["Makas (orta)"], ad["Yavru makas (çapraz cumba)"]) == (2, 4, 5)
     assert "<span>Veranda paneli</span>" in a["liste"]

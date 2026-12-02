@@ -485,12 +485,13 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
     const uc = d0 + 12.5 + 1 * Z_C50, hb = hadve(uc) + T_ / 2 + 0.02 + 1 * Z_S50 + e;
     return [[d0 - 2.5 * Z_C45, tepe + e], [d0, tepe + e - 2.5 * Z_C45], [d0, hb], [d0 + 12.5, hb], [uc, hb - 1 * Z_S50]];
   };
-  const uzun = su.damla_bicim === 'sacaga_kadar', zKesit = k => uzun ? zUzun(k) : zDamlaKesit(DD, T_, hadve, dudak, k);
+  const zKesit = k => zDamlaKesit(DD, T_, hadve, dudak, k);
+  const uzun = su.damla_bicim === 'sacaga_kadar', zSec = k => uzun ? zUzun(k) : zKesit(k);
   const zYazi = uzun ? { kesit: `10 / 125 / ${fmt((zUzun(0)[1][1] - zUzun(0)[2][1]) * 10, 0)} / 25 mm: 125 mm kol sacın üstünde, duvardaki kol saçağa kadar (Lokman, 2.12.2026)`,
     montaj: 'üst kol saçağın altında duvara yaslanır, damlalık vidayla sıkıştırılır; 125 mm kol sacın üstüne biner' } : Z_DAMLA;
-  const dk = zKesit(0)[1][0];                                        // 125'lik kolun duvardan uzaklığı
+  const dk = zSec(0)[1][0];                                        // 125'lik kolun duvardan uzaklığı
   su.damla.forEach(([a, b], i) => {
-    const zSh = thick(zKesit(i % 2).map(([d, h]) => [-Z(yy(d)) * 100, h]), T_);
+    const zSh = thick(zSec(i % 2).map(([d, h]) => [-Z(yy(d)) * 100, h]), T_);
     const zG = new THREE.ExtrudeGeometry(zSh, { depth: (b - a) / 100, bevelEnabled: false });
     if (su.yan_damla && uzun) {                                      // iç köşede yan duvar damlalığıyla 45° gönye (Lokman, 2.12.2026 17:17:17 UTC)
       const P = zG.attributes.position, dz = (b - a) / 100;
@@ -521,7 +522,7 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
     add(st, m_, o++ * 0.6 + 6.5, { kod: null, ad: 'Z damlalık', satir: [['Bu parça', `${i ? 'sağ' : 'sol'} yan duvar boyunca · ${fmtc(L)} cm, panelin eğiminde`], ['Kesit', zYazi.kesit], ['Montaj', 'üst kol yan duvara yaslanır, damlalık vidayla sıkıştırılır; 125 mm kol panelin üstüne biner'], ['Görev', Z_DAMLA.gorev], ['Liste', LS.damla]] });
   });
   // mastik: duvarla damlalığın 125'lik kolu arasında, üst kolun altında
-  const zk = zKesit(0), mh = zk[1][1] - 1.9;
+  const zk = zSec(0), mh = zk[1][1] - 1.9;
   add(st, profilX([[yy(DD + 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh + 0.9], [yy(DD + 0.02), mh + 0.9]], su.x0, su.damla_x1 || su.x1, mat('dubel', st)), o++ * 0.6 + 7,
     { kod: null, ad: 'Silikonize mastik', satir: [['Bu parça', Z_DAMLA.mastik_bu], ['Liste', `${LS.mastik} (listedeki mastikten; ayrı satır yok)`], ['Kaynak', Z_DAMLA.mastik_kaynak]] });
   // özel büküm saçak sacı: dış uçta panelin alnını örter (gösterim: alın + üstte sacın altına 3 cm tırnak); bindirmede üstteki parça dışarıda
