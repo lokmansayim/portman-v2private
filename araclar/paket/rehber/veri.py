@@ -86,7 +86,8 @@ def icinde(pt, poly) -> bool:
 
 REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İş Emri › `rehber`: yalnız montaj rehberi okur (BK-89, D-164)
                       "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",),      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
-                      "cati_birlesimi": ("standart",)}                                                              # BK-100, D-189
+                      "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
+                      "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar",), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",)}                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -105,6 +106,28 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
       köşede birleşir; kart modelinin kutu deresi ve inişi çizilmez.
     - `cati_birlesimi: "standart"` (BK-100, D-189): köşe kırmasının ana çatı ve cumbayla birleştiği üç yerin parçaları çizilir: kırma hattında
       kulaklı düz mahya, ana çatının kalkan duvarı boyunca Z damlalık, vadi hattında ters mahya (`girinti._birlesimler`).
+
+    - `kose_inisi: "kose_diregi"` (BK-108): çapraz cumbalı evde duvarın ucundaki iniş borusu köşe direğinin üstünde, evin köşesinde iner
+      (`capraz._cati`; Lokman, 2 Aralık 2026 16:53:53 UTC: "dereyi köşe direğine koy").
+
+    - `panel_ustu_inis: "ic_kose"` (BK-108): gömme verandanın panelinin üstüne inen inişlerden yalnız iç köşedeki kalır (Lokman,
+      2 Aralık 2026 17:00:39 UTC, iç köşeye: "dere inişi sadece burada olsun").
+    - `panel_deresi: "standart"` (BK-108): verandanın panelinin ön kenarına standart dere asılır, inişi veranda kolonunda (Lokman,
+      2 Aralık 2026 17:00:51 UTC, panelin ön kenarına: "sundurmaya dere koy"). Yükleme listesi bu dereyi saymaz.
+
+    - `panel_damlaligi: "sacaga_kadar"` (BK-108): panelin Z damlalığında 125 mm kol sacın üstüne biner, duvardaki kol saçağa kadar çıkar
+      (Lokman, 2 Aralık 2026 17:04:35 ve 17:08:23 UTC). Öteki evlerde onaylı kesit (20 Kasım 2026) aynen kalır.
+
+    - `panel_kaplamasi: "sandvic"` (BK-108): verandanın panelinin üstü trapez sac yerine ana çatının sandviç paneliyle kapanır (Lokman,
+      2 Aralık 2026 17:09:03 UTC: "trapez sacıda sandviç panel yap"). Yükleme listesi bu paneli saymaz.
+
+    - `panel_yan_damlaligi: "duvar_yani"` (BK-108): panelin duvara dayanan yanına aynı kesitte damlalık, panelin eğiminde (Lokman,
+      2 Aralık 2026 17:16:28 UTC: "verandanın solunada aynı aynı şekilde damlalık").
+      İç köşede arka damlalıkla 45° gönyeli birleşir (17:17:17 UTC: "damlalığı tam köşede 45 derecelik açı ile birleştir").
+
+    - `panel_sacagi: "bina_hizasi"` (BK-108): gömme verandanın paneli saçak kadar taşmaz; açık yanda ve önde bina hizasında biter (Lokman,
+      2 Aralık 2026 17:18:15 UTC: "veranda panelini içe çek yani binanın genişliğinde olsun saçak kadar dışarı çıkmasın"; 17:18:46 UTC:
+      "ön taraftanda veranda panelini bina seviyesinde bitir yani alın sacı kadar dışarı çıkmasın"). Yalnız rehberde; çizim ve liste aynı.
 
     Bilinmeyen anahtar ya da değer, eksik ya da fazla oda, kubbesiz evde `kubbe` rehberi kurdurmaz (`Desteklenmiyor`; K21)."""
     r = ie.get("rehber")
@@ -130,7 +153,7 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    for k in ("makas", "mahal_sacagi", "cati_birlesimi"):
+    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi"):
         if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
             raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
@@ -526,6 +549,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             A = HZ["acikliklar"][a["aciklik"]]
             if A["tur"] == "pencere":
                 op = {"kind": "win", "size": A["olcu"].replace("x", "/"), "a0": A["a0"], "a1": A["a1"], "s": A["z0"], "top": A["z1"]}
+                if ac_.bolmeler:                                 # açıklığın kendi bölmeleri (İE-29): rehber de ön onay çizimindeki gibi çizer
+                    op["bolmeler"] = [dict(b_) for b_ in ac_.bolmeler]   # (Lokman, 2 Aralık 2026 08:04:57: "planda 3 kanat çizmiştik ama rehberde 2 kanat")
             elif A["alt_tur"] == "dis_kapi":
                 op = {"kind": "door_ext", "a0": A["a0"], "a1": A["a1"], "s": 0, "top": A["z1"],
                       "mentese": "sol" if G.mentese_ucu(ac_) == 0 else "sag"}
@@ -800,6 +825,12 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         x0, x1 = x0 + (0.5 if duvar_yani[0] else 0), x1 - (0.5 if duvar_yani[1] else 0)   # kanadının dışında
         on = m["yuksek_yan"] == "arka"                                # yüksek yan arkada: panel öne iner
         yw, yo = (y1, y0) if on else (y0, y1)
+        alt_kot = m["alt_kot"]
+        if RH.get("panel_sacagi") == "bina_hizasi":                   # BK-108: panel saçak kadar taşmaz, yanda ve önde bina hizasında biter
+            kx0, ky0, kx1, ky1 = m["kutu"]                            # (Lokman, 2 Aralık 2026 17:18:15 ve 17:18:46 UTC); yalnız rehberde
+            x0, x1 = (x0 if duvar_yani[0] else max(x0, kx0)), (x1 if duvar_yani[1] else min(x1, kx1))
+            yo = max(yo, ky0) if on else min(yo, ky1)
+            alt_kot = m["ust_kot"] - m["egim"] * abs(yw - yo)
         D_ = abs(yw - yo)
         yan = []
         for i, b in enumerate(sorted(egik, key=lambda b: b["rect"][0])):
@@ -824,7 +855,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         sacak_, sacak_ls = dizi("Özel büküm saçak sacı", 250, x1 - x0)
         kr = m["kirisler"][0]
         return {"ad": ad, "x0": _r(x0), "x1": _r(x1), "yw": _r(yw), "yo": _r(yo), "out": -1 if on else 1, "ust": _r(m["ust_kot"]),
-                "alt_uc": _r(m["alt_kot"]), "egim": m["egim"], "kal": KAL,
+                "alt_uc": _r(alt_kot), "egim": m["egim"], "kal": KAL,
                 "sac": [[_r(x0 + i * 100.0), _r(min(x1, x0 + (i + 1) * 100.0))] for i in range(n_sac)], "sac_L": _r((D_ + 5) * math.sqrt(1 + m["egim"] ** 2)),
                 "damla": damla, "sacak": sacak_,
                 "liste": {"panel": ls(f"Çatı paneli (hafif çelik) · {m['ad']}"), "sac": ls(sac[0]["kalem"]) if sac else "listede satırı yok",
@@ -1007,7 +1038,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         if VR:
             raise Desteklenmiyor("çapraz cumbada gövdeden taşan veranda; rehber ikisini birlikte kurmuyor")
         GC = capraz.cati(HZ, plan, kurallari_oku()["ortak"], IFC, ifc_parcalar(kart / f"{kart_kodu}_model.ifc", r"^(ASIK|INIS)_\d+$"), SC, TAN, COS,
-                         SAYIM["yerlesim"]["baslangic"], ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY)
+                         SAYIM["yerlesim"]["baslangic"], ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY,
+                         kose_inisi=RH.get("kose_inisi") == "kose_diregi")
         RF, makas, omega_duvar, tepe = GC["RF"], GC["makas"], GC["omega_duvar"], GC["tepe"]
         n_ma05 = sum(k["adet"] for k in SAYIM["kartlar"] if k["kod"] == "MA-05")      # yavru makasın kartı (MA-05) kart modelinden
         if n_ma05 != sum(m["aile"] in ("cumba", "ara") for m in makas):
@@ -1533,6 +1565,52 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         h["a0"], h["a1"], h["pafta"] = _r(h["a0"]), _r(h["a1"]), _r(h["a1"] - h["a0"])
     if GIR or CAP:                                # kart modelinin inişleri, saçağın altındaki duvarın ucunda (`girinti.py`, `capraz.py`)
         inisler = GC["inisler"]
+        _gs = next((q for q in sundurma if q.get("gomme")), None)
+        if any(RH.get(k_) for k_ in ("panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi")):
+            if not _gs:
+                raise Desteklenmiyor("`rehber.panel_…` anahtarları yalnız gömme verandası panelli evde yazılır")
+        if RH.get("panel_damlaligi") == "sacaga_kadar":
+            _gs["damla_bicim"] = "sacaga_kadar"
+        if RH.get("panel_yan_damlaligi") == "duvar_yani":
+            if RH.get("panel_damlaligi") != "sacaga_kadar":
+                raise Desteklenmiyor("`rehber.panel_yan_damlaligi` yalnız `rehber.panel_damlaligi: \"sacaga_kadar\"` ile yazılır")
+            _gs["yan_damla"] = True
+            _gs["duvar_ucu"] = 0.0 if _gs["out"] < 0 else _r(DY)      # yan duvar evin ön (arka) yüzünde biter; panel saçak kadar taşar
+        if RH.get("panel_kaplamasi") == "sandvic":
+            if not SP:
+                raise Desteklenmiyor("`rehber.panel_kaplamasi: \"sandvic\"` yalnız ana çatısı sandviç panel olan evde yazılır")
+            _gs["kaplama"] = "sandvic"
+        if RH.get("panel_ustu_inis") == "ic_kose":
+            _hat = {h["ad"]: h for h in dere_hat}
+            _lo, _hi = sorted((_gs["yw"], _gs["yo"]))
+
+            def _ustunde(i):                      # `sahne.js` › iniş çizimindeki `SU` sınamasıyla aynı
+                h = _hat[i["hat"]]
+                sw = i.get("boru", i.get("sw", i["s"]))
+                if h["yon"] == "x":
+                    return abs(i["yuz"] - _gs["yw"]) < 1 and _gs["x0"] - 20 <= sw <= _gs["x1"] + 20
+                return _gs["x0"] - 1 <= i["yuz"] <= _gs["x1"] + 1 and _lo <= i.get("agiz", sw) <= _hi
+            _ust = [i for i in inisler if _ustunde(i)]
+            _kose = (_gs["x0"] if _gs["duvar_yani"][0] else _gs["x1"], _gs["yw"])
+            _yer = lambda i: (i["s"], i["yuz"]) if _hat[i["hat"]]["yon"] == "x" else (i["yuz"], i["s"])   # noqa: E731
+            _uz = lambda i: (_hat[i["hat"]]["yon"] != "x", math.dist(_yer(i), _kose))                   # noqa: E731
+            if not _ust:
+                raise Desteklenmiyor("`rehber.panel_ustu_inis`: panelin üstüne inen iniş yok")
+            _kal = min(_ust, key=_uz)
+            if _uz(_kal)[1] > 60:
+                raise Desteklenmiyor("`rehber.panel_ustu_inis`: iç köşede iniş yok")
+            inisler = [i for i in inisler if i is _kal or not any(i is q for q in _ust)]
+        if RH.get("panel_deresi") == "standart":
+            _kl = [k_ for v_ in verandalar for k_ in v_["kolon"]]
+            if len(_kl) != 1:
+                raise Desteklenmiyor(f"`rehber.panel_deresi`: inişi tek veranda kolonuna kurulur; bu evde {len(_kl)} kolon var")
+            _r4 = _kl[0]["rect"]
+            _o = _gs["out"]
+            _had = f"{_gs['ad']} paneli"
+            dere_hat.append({"ad": _had, "yon": "x", "a0": _r(_gs["x0"]), "a1": _r(_gs["x1"]), "pafta": _r(_gs["x1"] - _gs["x0"]),
+                             "kenar": _r(_gs["yo"] + _o * 0.3), "out": _o, "alt": _r(_gs["alt_uc"] - 0.5 - 11.4), "adim": "sundurma"})
+            inisler.append({"hat": _had, "s": _r((_r4[0] + _r4[2]) / 2), "yuz": _r(_r4[1] if _o < 0 else _r4[3]), "duvar": "veranda kolonu",
+                            "sw": _r((_r4[0] + _r4[2]) / 2)})
     else:
         inisler = []
         for n, k in sorted(IFC.items()):
@@ -1899,11 +1977,13 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
            [{"ad": "Veranda paneli", "t": "Veranda paneli, sac ve damlalık",
             "p": f"Veranda panelini ana çatıdan sonra takın. Paneli (8 cm C profil) duvara, ön kirişe ve yan kirişe oturtun. Panelin üstü duvarda "
                  f"{fmtc(su['ust'])} cm'dir; bu, duvar üstünün {fmtc(H - su['ust'])} cm altıdır. Panel öne %{fmt(su['egim'] * 100)} iner; saçak ucunda üstü "
-                 f"{fmtc(su['alt_uc'])} cm'dir. Panelin üstüne {len(su['sac'])} trapez sac serin (L {fmtc(su['sac_L'])} cm). Z damlalığı duvara vidalayın. "
-                 "Damlalığın alt kolunu sacın üstüne bindirin. Duvarla damlalığın arasına silikonize mastik sıkın. Ön uca özel büküm saçak sacı takın. "
+                 f"{fmtc(su['alt_uc'])} cm'dir. Panelin üstüne {len(su['sac'])} {'sandviç panel' if su.get('kaplama') == 'sandvic' else 'trapez sac'} serin (L {fmtc(su['sac_L'])} cm). Z damlalığı duvara vidalayın. "
+                 + ("Damlalığın 125 mm kolunu panelin üstüne bindirin. Duvardaki kolu saçağa kadar çıkarın. " if su.get("damla_bicim") else "Damlalığın alt kolunu sacın üstüne bindirin. ")
+                 + ("Panelin ön kenarına dereyi asın; inişi veranda kolonundan indirin. " if RH.get("panel_deresi") else "") +
+                 "Duvarla damlalığın arasına silikonize mastik sıkın. Ön uca özel büküm saçak sacı takın. "
                  "İki yana sundurma kapama takın.",
             "kamera": K([(su["x0"] + su["x1"]) / 2, 2.0, (su["yw"] + su["yo"]) / 2], 0.45, 0.42, 11, True),
-            "rows": [x for x in (LR("Çatı paneli (hafif çelik)"), I("Trapez sac", su["liste"]["sac"]), I("Z damlalık", su["liste"]["damla"]),
+            "rows": [x for x in (LR("Çatı paneli (hafif çelik)"), I("Sandviç panel (veranda)" if su.get("kaplama") == "sandvic" else "Trapez sac", su["liste"]["sac"]), I("Z damlalık", su["liste"]["damla"]),
                                   LR("Özel büküm saçak sacı"), LR("Sundurma kapama"),
                                   I("Silikonize mastik", "duvarla damlalık arasına (listedeki mastikten)")) if x]}] if su else []),
         {"ad": "Kapı ve pencereler", "t": "Kapı ve pencereler",

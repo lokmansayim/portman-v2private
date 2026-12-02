@@ -66,6 +66,7 @@ def cevir_tanim(T: dict) -> dict:
 class _Duvar:
     def __init__(self, d):
         self.tur, self.yon, self.a0, self.a1, self.h, self.c = d.tur, ("y" if d.yon == "x" else "x"), d.a0, d.a1, d.h, d.c
+        self.panolar = d.panolar                      # boşluklar duvar boyunca (a); ayna yalnız yönü değiştirir
 
 
 class _Plan:

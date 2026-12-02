@@ -29,6 +29,7 @@ BAS = 3.7                   # baş makasın konumu: duvarın dış yüzünden (�
 ARA_PAY = 10.0              # ara makasın ucu: cumbanın üst başlığı ana makasın üst başlığından bu kadar yüksekte (62 m²: ≈ 10 cm)
 ARA_YUZ = 4.0               # ara makasın alt başlığı ana yüzün alçak kenarında (62 m²: konumdan 4 cm saçağa doğru)
 ESIK = 1e-6
+INIS_PERVAZ_PAYI = 3.0      # iniş borusu boşluğun kenarından bu kadar açıkta: dış pervaz boşluğu 3 cm aşar (`sahne.js` › pencere pervazı)
 
 
 def _ote(P: list, pay: list[float]) -> list:
@@ -37,19 +38,19 @@ def _ote(P: list, pay: list[float]) -> list:
 
 
 def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
-         Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float) -> dict:
+         Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False) -> dict:
     """Mahyası y yönünde olan ana çatı (cumba sağ ya da sol cephede; BK-106, D-198) x ↔ y aynasında kurulur, sonuç geri aynalanır (`eksen.py`)."""
     ana = next(q for q in HZ["cati_serit"]["parcalar"] if q["rol"] == "ana")
     if abs(ana["mahya"][0][0] - ana["mahya"][1][0]) < ESIK and abs(ana["mahya"][0][1] - ana["mahya"][1][1]) > ESIK:
         from . import eksen
         HZ2, plan2, IFC2, bas2 = eksen.cevir_girdi(HZ, plan, IFC, baslangic)
-        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W)
+        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W, kose_inisi)
         return eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"])
-    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY)
+    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY, kose_inisi)
 
 
 def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
-          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float) -> dict:
+          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False) -> dict:
     """Rehberin çatı verisi (`girinti.cati` ile aynı anahtarlar: `RF`, `makas`, `omega_duvar`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama
     mahyası, `izo`, dere ve iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`:
     aşıkların yüz ve sıra bilgisi, inişlerin düzlemi (kart modelinin parça seti)."""
@@ -378,15 +379,29 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             inisler.append({"hat": h["ad"], "s": _r(s), "boru": _r(s), "agiz": _r(s), "yuz": _r(h["yd"]), "dis": ax, "kose": True,
                             "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
             continue
-        duvar = sorted((d.a0 - d.h, d.a1 + d.h) for d in plan.duvarlar if d.tur == "dis" and d.yon == ("y" if h["dik"] else "x")
-                       and abs((d.c - h["ic"] * d.h) - h["yd"]) < 0.6)
+        alti = [d for d in plan.duvarlar if d.tur == "dis" and d.yon == ("y" if h["dik"] else "x")
+                and abs((d.c - h["ic"] * d.h) - h["yd"]) < 0.6]
+        duvar = sorted((d.a0 - d.h, d.a1 + d.h) for d in alti)
+        bosluk = sorted(p_.bosluk(ac) for d in alti for p_ in d.panolar for ac in p_.aciklar)   # saçağın altındaki pencere ve kapılar
         kol = [((r[1] + r[3]) / 2 if h["dik"] else (r[0] + r[2]) / 2, r) for r in kolonlar
                if abs((r[1 - ax] if h["ic"] > 0 else r[3 - ax]) - h["yd"]) < 0.6]
         icinde = next(((w0, w1) for w0, w1 in duvar if w0 <= rc <= w1), None)
         if icinde:
             s = min(max(rc, icinde[0] + 17), icinde[1] - 17)
+            # İniş pencerenin ya da kapının önünden inmez; boşluğun yanına, pervazın dışına kayar (panonun ekindeki H'nın üstü). Dereden
+            # çıkmaz. (Lokman, 2 Aralık 2026 08:04:19: "dere pencere hizasından inmez derenin az gerisinden H 'i üzerinden de inebilir")
+            yar = (kt[3 + ax] - kt[ax]) / 2 + INIS_PERVAZ_PAYI
+            kose_mu = bool(abs(s - rc) > 0.5 or s < icinde[0] + 17.5 or s > icinde[1] - 17.5)   # boşluktan kaçış köşe sayılmaz
+            on = next(((b0, b1) for b0, b1 in bosluk if b0 - yar < s < b1 + yar), None)
+            if on:
+                yer = [v for v in (on[0] - yar, on[1] + yar)
+                       if icinde[0] + 17 <= v <= icinde[1] - 17 and h["a0"] + yar <= v <= h["a1"] - yar
+                       and not any(b0 - yar + 0.01 < v < b1 + yar - 0.01 for b0, b1 in bosluk)]
+                if not yer:
+                    raise Desteklenmiyor(f"kart modelinin inişi {n}: {h['ad']} saçağının altında pencerenin dışında yer yok")
+                s = min(yer, key=lambda v: abs(v - s))
             inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": ax,
-                            "kose": bool(abs(s - rc) > 0.5 or s < icinde[0] + 17.5 or s > icinde[1] - 17.5)})
+                            "kose": kose_mu})
             continue
         uclar = [(abs(rc - w0), w0 + 17, "duvar") for w0, _w1 in duvar] + [(abs(rc - w1), w1 - 17, "duvar") for _w0, w1 in duvar] + \
                 [(abs(rc - kx), kx, "kolon") for kx, _r_ in kol]
@@ -399,6 +414,26 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             # cumba ile verandanın köşesinde tek iniş, köşenin iç tarafında; cumbanın kısa yan saçağının deresi buraya akar, Lokman 12:51)
         else:
             inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının ucundaki duvar köşesi", "dis": ax, "kose": True})
+
+    if kose_inisi:
+        # `rehber.kose_inisi: "kose_diregi"`: duvarın ucundaki iniş köşe direğinin üstünde iner: boru evin köşesinde, ağzı borunun
+        # hizasında (cumbanın kısa yan saçağındaki gibi). Lokman, 2 Aralık 2026 16:53:53 UTC, köşedeki inişe: "dereyi köşe direğine koy"
+        hat_ = {h["ad"]: h for h in hatlar}
+        for i_ in inisler:
+            if not i_.get("kose") or "boru" in i_ or "sw" in i_:
+                continue
+            h = hat_[i_["hat"]]
+            c_ = h["yd"] + h["ic"] * 0.5
+            kes_ = govde.intersection(LineString([(c_, -1e4), (c_, 1e4)] if h["dik"] else [(-1e4, c_), (1e4, c_)]))
+            ax_ = 1 if h["dik"] else 0
+            uclar_ = [v for g_ in getattr(kes_, "geoms", [kes_]) if not g_.is_empty for v in ((g_.bounds[ax_], 1), (g_.bounds[ax_ + 2], -1))]
+            kt = next(k for n, k in sorted(IFC.items()) if n.startswith("INIS"))
+            yar = min(kt[3] - kt[0], kt[4] - kt[1]) / 2
+            kose_, yon = min(uclar_, key=lambda u: abs(u[0] - i_["s"]))
+            if abs(kose_ - i_["s"]) > 30:
+                continue                                    # köşede değil (pencereden kaçan iniş): yerinde kalır
+            s = _r(min(max(kose_ + yon * yar, h["a0"] + yar + 0.5), h["a1"] - yar - 0.5))
+            i_.update({"s": s, "boru": s, "agiz": s, "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
 
     tepe = (b1 - b0) / 2 * TAN + SC * TAN
     aralik = sorted({round(q - p_, 1) for p_, q in zip([m["konum"] for m in ana["makaslar"]], [m["konum"] for m in ana["makaslar"]][1:])})
