@@ -1,0 +1,26 @@
+{
+  "ad": "Montaj rehberi · görüntü ayarı: kameranın yakın düzlemi",
+  "is_emri": "BK-107",
+  "durum": "oneri",
+  "kaynak": "Oturumun önerisi (1 Aralık 2026). Lokman'a 20:40 UTC'de önce/sonra resmiyle soruldu (mesaj cmsg_01UAFvcnfVuTR1wfFux5fQPPTQsJxy9mqseskoXdd2xtJq); açık cevap yok. Lokman'ın sözü değildir; eşikler Lokman onaylayınca 'lokman' olur.",
+  "kod": "araclar/paket/rehber/sahne.js › YAKIN, yakinDuzlem",
+  "test": "testler/paket/test_rehber_derinlik.py",
+  "kural": "Kameranın yakın düzlemi kameranın hedefe uzaklığıyla büyür: yakın = en az 'en_az_m', uzaklık × 'oran'. Parçaların yeri, adımı, yazısı, kamerası ve rengi değişmez. Amaç: uzaktan bakışta (telefon) trapez sacın altındaki katman sacın içinden görünmesin.",
+  "yakin_duzlem": {
+    "en_az_m": 0.05,
+    "oran": 0.02,
+    "aciklama": "En yakın bakışta (2,5 m) değer 0,05 m'dir: eskisiyle aynı. 43,2 m'de (telefonun açılış uzaklığı, 63 m² ev) 0,86 m olur."
+  },
+  "hakem": {
+    "derinlik_biti": 24,
+    "derinlik_ayrimi_en_cok_mm": 0.5,
+    "yuzey_payi_m": 10,
+    "dayanak": "Trapez sacın altı, altındaki katmanın üstünden 1,4 mm yukarıdadır (sahne.js › TR0). Eski ayarda 43,2 m'de ayrım 2,22 mm idi. Ayrım hedeften 'yuzey_payi_m' kadar uzaktaki yüzeyde hesaplanır (evin en uzak köşesi).",
+    "telefon_ekrani": [390, 844],
+    "piksel_orani": 2,
+    "leke_pikseli_en_cok": 100,
+    "leke": "63 m² evin rehberi, telefon ekranı, 'Bitmiş bina' görüntüsü, her adımın kamerasından (21 bakış): nem bariyerinin canlı renginde piksel (renk açısı tablodaki renkten en çok 8°, doygunluk 0,55'ten, parlaklık 0,45'ten büyük).",
+    "olcum": "1 Aralık 2026, 680 × 1.118 piksellik görüntü (760.240 piksel). Eski ayar: 10 bakışta 1.053 ile 6.413 arası piksel. Yeni ayar: bakışların en çoğu 67 piksel (17. adımın kamerası; eski ayarda da 65: çatı kenarında görünen ince çizgi, leke değil), öteki bakışlarda en çok 16."
+  },
+  "bilinmiyor": "Gerçek telefondaki görüntü (deneme başsız tarayıcıda, yazılım ekran kartıyla). 16 bit derinlikli cihazlar. Montaj oyununun kamerası. Öteki evlerin rehberinde tarayıcı ölçümü (hesap her evde aynıdır; görüntü yalnız 63 m² evde ölçüldü)."
+}
