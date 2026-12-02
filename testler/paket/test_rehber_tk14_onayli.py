@@ -38,6 +38,24 @@ def test_kayit():
     assert ie["cati"]["veranda_panelleri"][0]["duvar_alti_cm"] == 20 and ie["cati"]["cumbalar"][0]["makas_yerleri_cm"] == [5, 130.5, 256, 346.5, 428.5]
 
 
+def test_duzeltmeler_hedefte():
+    """Lokman'ın 2 Aralık 2026 düzeltmeleri (08:04:19, 08:04:57, 16:53:53 UTC; onay 16:59:21 UTC "onaylıyorum") hedefte: iniş pencerenin
+    önünden inmez (pervazın 3 cm dışında); duvarın ucundaki iniş evin köşesinde, köşe direğinin üstünde; 180/180 pencere İş Emri'ndeki üç bölmesiyle."""
+    a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
+    oku = (HEDEF / "README.md").read_text(encoding="utf-8")
+    for s in ("16:59:21 UTC", "dereyi köşe direğine koy", "dere pencere hizasından inmez", "planda 3 kanat çizmiştik",
+              "a72ecf5a46ca59bb50f81da3dcb8f7691e88c718b82e28b91f904fd044900290"):
+        assert s in oku, s
+    bu = [dict(map(tuple, (r[:2] for r in p["satir"]))) for p in a["parts"]]
+    inis = [s["Bu parça"] for p, s in zip(a["parts"], bu) if p["ad"].startswith("İniş borusu")]
+    assert len(inis) == 8 and sum("evin köşesi" in t for t in inis) == 3 and sum("ucundaki duvar köşesi" in t for t in inis) == 0
+    pen = [s for p, s in zip(a["parts"], bu) if p["ad"] == "PVC pencere 180/180"]
+    assert len(pen) == 1 and pen[0]["Bölme"] == "3 bölme: 1 açılır kanat, 2 sabit cam"
+    ie = json.loads(IE.read_text(encoding="utf-8"))
+    assert ie["rehber"] == {"kose_inisi": "kose_diregi"}
+    assert [b["tur"] for b in next(x for x in ie["acikliklar"] if x.get("olcu") == "180x180")["bolmeler"]] == ["sabit", "kanat", "sabit"]
+
+
 def test_onayli_parcalar_hedefte():
     """Onaylanan sayfada veranda paneli sundurma panelinin (D-133) onaylı parçalarıyla, son çatı adımında (20. adım); makaslar 6 ana
     (2 baş + 4 orta) ve 5 cumba (4 tam + 1 yavru: listede hepsi "yavru makas")."""

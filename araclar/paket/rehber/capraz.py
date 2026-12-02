@@ -391,6 +391,7 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             # İniş pencerenin ya da kapının önünden inmez; boşluğun yanına, pervazın dışına kayar (panonun ekindeki H'nın üstü). Dereden
             # çıkmaz. (Lokman, 2 Aralık 2026 08:04:19: "dere pencere hizasından inmez derenin az gerisinden H 'i üzerinden de inebilir")
             yar = (kt[3 + ax] - kt[ax]) / 2 + INIS_PERVAZ_PAYI
+            kose_mu = bool(abs(s - rc) > 0.5 or s < icinde[0] + 17.5 or s > icinde[1] - 17.5)   # boşluktan kaçış köşe sayılmaz
             on = next(((b0, b1) for b0, b1 in bosluk if b0 - yar < s < b1 + yar), None)
             if on:
                 yer = [v for v in (on[0] - yar, on[1] + yar)
@@ -400,7 +401,7 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
                     raise Desteklenmiyor(f"kart modelinin inişi {n}: {h['ad']} saçağının altında pencerenin dışında yer yok")
                 s = min(yer, key=lambda v: abs(v - s))
             inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": ax,
-                            "kose": bool(abs(s - rc) > 0.5 or s < icinde[0] + 17.5 or s > icinde[1] - 17.5)})
+                            "kose": kose_mu})
             continue
         uclar = [(abs(rc - w0), w0 + 17, "duvar") for w0, _w1 in duvar] + [(abs(rc - w1), w1 - 17, "duvar") for _w0, w1 in duvar] + \
                 [(abs(rc - kx), kx, "kolon") for kx, _r_ in kol]
