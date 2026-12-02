@@ -303,6 +303,8 @@
  "eksikler": [],
  "dikmeler": [],
  "rehber": {
-  "kose_inisi": "kose_diregi"
+  "kose_inisi": "kose_diregi",
+  "panel_ustu_inis": "ic_kose",
+  "panel_deresi": "standart"
  }
 }

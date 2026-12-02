@@ -86,7 +86,8 @@ def icinde(pt, poly) -> bool:
 
 REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İş Emri › `rehber`: yalnız montaj rehberi okur (BK-89, D-164)
                       "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",),      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
-                      "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",)}                              # BK-100, D-189; `kose_inisi` BK-108
+                      "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
+                      "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",)}                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -108,6 +109,11 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
 
     - `kose_inisi: "kose_diregi"` (BK-108): çapraz cumbalı evde duvarın ucundaki iniş borusu köşe direğinin üstünde, evin köşesinde iner
       (`capraz._cati`; Lokman, 2 Aralık 2026 16:53:53 UTC: "dereyi köşe direğine koy").
+
+    - `panel_ustu_inis: "ic_kose"` (BK-108): gömme verandanın panelinin üstüne inen inişlerden yalnız iç köşedeki kalır (Lokman,
+      2 Aralık 2026 17:00:39 UTC, iç köşeye: "dere inişi sadece burada olsun").
+    - `panel_deresi: "standart"` (BK-108): verandanın panelinin ön kenarına standart dere asılır, inişi veranda kolonunda (Lokman,
+      2 Aralık 2026 17:00:51 UTC, panelin ön kenarına: "sundurmaya dere koy"). Yükleme listesi bu dereyi saymaz.
 
     Bilinmeyen anahtar ya da değer, eksik ya da fazla oda, kubbesiz evde `kubbe` rehberi kurdurmaz (`Desteklenmiyor`; K21)."""
     r = ie.get("rehber")
@@ -133,7 +139,7 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi"):
+    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi"):
         if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
             raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
@@ -1539,6 +1545,41 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         h["a0"], h["a1"], h["pafta"] = _r(h["a0"]), _r(h["a1"]), _r(h["a1"] - h["a0"])
     if GIR or CAP:                                # kart modelinin inişleri, saçağın altındaki duvarın ucunda (`girinti.py`, `capraz.py`)
         inisler = GC["inisler"]
+        _gs = next((q for q in sundurma if q.get("gomme")), None)
+        if RH.get("panel_ustu_inis") or RH.get("panel_deresi"):
+            if not _gs:
+                raise Desteklenmiyor("`rehber.panel_ustu_inis` ve `rehber.panel_deresi` yalnız gömme verandası panelli evde yazılır")
+        if RH.get("panel_ustu_inis") == "ic_kose":
+            _hat = {h["ad"]: h for h in dere_hat}
+            _lo, _hi = sorted((_gs["yw"], _gs["yo"]))
+
+            def _ustunde(i):                      # `sahne.js` › iniş çizimindeki `SU` sınamasıyla aynı
+                h = _hat[i["hat"]]
+                sw = i.get("boru", i.get("sw", i["s"]))
+                if h["yon"] == "x":
+                    return abs(i["yuz"] - _gs["yw"]) < 1 and _gs["x0"] - 20 <= sw <= _gs["x1"] + 20
+                return _gs["x0"] - 1 <= i["yuz"] <= _gs["x1"] + 1 and _lo <= i.get("agiz", sw) <= _hi
+            _ust = [i for i in inisler if _ustunde(i)]
+            _kose = (_gs["x0"] if _gs["duvar_yani"][0] else _gs["x1"], _gs["yw"])
+            _yer = lambda i: (i["s"], i["yuz"]) if _hat[i["hat"]]["yon"] == "x" else (i["yuz"], i["s"])   # noqa: E731
+            _uz = lambda i: (_hat[i["hat"]]["yon"] != "x", math.dist(_yer(i), _kose))                   # noqa: E731
+            if not _ust:
+                raise Desteklenmiyor("`rehber.panel_ustu_inis`: panelin üstüne inen iniş yok")
+            _kal = min(_ust, key=_uz)
+            if _uz(_kal)[1] > 60:
+                raise Desteklenmiyor("`rehber.panel_ustu_inis`: iç köşede iniş yok")
+            inisler = [i for i in inisler if i is _kal or not any(i is q for q in _ust)]
+        if RH.get("panel_deresi") == "standart":
+            _kl = [k_ for v_ in verandalar for k_ in v_["kolon"]]
+            if len(_kl) != 1:
+                raise Desteklenmiyor(f"`rehber.panel_deresi`: inişi tek veranda kolonuna kurulur; bu evde {len(_kl)} kolon var")
+            _r4 = _kl[0]["rect"]
+            _o = _gs["out"]
+            _had = f"{_gs['ad']} paneli"
+            dere_hat.append({"ad": _had, "yon": "x", "a0": _r(_gs["x0"]), "a1": _r(_gs["x1"]), "pafta": _r(_gs["x1"] - _gs["x0"]),
+                             "kenar": _r(_gs["yo"] + _o * 0.3), "out": _o, "alt": _r(_gs["alt_uc"] - 0.5 - 11.4), "adim": "sundurma"})
+            inisler.append({"hat": _had, "s": _r((_r4[0] + _r4[2]) / 2), "yuz": _r(_r4[1] if _o < 0 else _r4[3]), "duvar": "veranda kolonu",
+                            "sw": _r((_r4[0] + _r4[2]) / 2)})
     else:
         inisler = []
         for n, k in sorted(IFC.items()):
