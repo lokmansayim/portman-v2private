@@ -51,6 +51,14 @@ catch (e) { vp.innerHTML = '<div class="nogl">Bu cihazda 3D görünüm açılama
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xd8dfe4, 34, 85);
 const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 200);
+/* Derinlik ayrımı (BK-107; kurallar/rehber/goruntu.json): yakın düzlem kameranın hedefe uzaklığıyla büyür. Sabit 0,05 m'de telefonda (kamera
+   43 m) 24 bit derinlik 2,2 mm ayırıyordu; trapez sacın 1,4 mm altındaki katman (63 m² evde nem bariyeri) sacın içinden görünüyordu. En
+   yakın bakışta (2,5 m) değer eskisiyle aynıdır. Parçaların yeri ve kameranın yeri değişmez. */
+const YAKIN = { en_az: 0.05, oran: 0.02 };
+function yakinDuzlem() {
+  const n = Math.max(YAKIN.en_az, camera.position.distanceTo(controls.target) * YAKIN.oran);
+  if (Math.abs(n - camera.near) > 1e-4) { camera.near = n; camera.updateProjectionMatrix(); }
+}
 let controls = null;
 if (renderer) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1784,7 +1792,7 @@ function tick() {
     if (k >= 1) tween = null;
   }
   if (selHelper) selHelper.update();
-  if (controls) controls.update();
+  if (controls) { controls.update(); yakinDuzlem(); }
   if (renderer) renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
