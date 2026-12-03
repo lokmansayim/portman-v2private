@@ -44,6 +44,13 @@
       "kaynak": "Lokman, 2 Aralık 2026 UTC. 17:26:26: \"trapez mahya bu şekilde olamaz internetten araştırma yap daha önce sana web sitesini vermiştim yani zaten çatının son kapama yeri bu şekilde açık kalamaz ki\"; 20:06:17 (iki ürün fotoğrafıyla): \"Trapez mahyaları iyice detaylı incele\"; 21:17:15: \"trapez sac mahyasınıda sana yüklediğim resimlere bakarak kesit çizer misin?\"; 21:21:16 (kesit eskizine): \"helal sana doğru yapmışsın\".",
       "kural": "Trapez sac mahyası tek parçadır. İki kanat tepede yuvarlak bükülür; keskin kırım yoktur. Hadveler bir kanattan ötekine tepeden kesintisiz geçer. Büküm yerinde hadvenin tepesinde ve yanaklarında pres kıvrımları vardır. Mahyanın hadvesi trapez sacın hadvesinin üstüne oturur. Kanat ve boy değişmez (350 + 350 mm, boy sacın kapattığı kadar; D-74, M-16).",
       "okuma": "Fotoğrafta olmayan, eskizde kırmızı yazılanlar: büküm boyu her kanatta 50 mm (toplam 100 mm), pres kıvrımı 5 adet. Hadve ölçüsü ve sayısı trapez sacınkidir."
+    },
+    "kaplama_sacak": {
+      "deger": {"dereye_tasma_cm": 4.0, "en_az_cm": 3.0, "en_cok_cm": 5.0},
+      "durum": "lokman",
+      "kaynak": "Lokman, 3 Aralık 2026 06:24:13 UTC (önce ve sonra resminde sacın saçakta bittiği yere iğneli yorum; mesaj cmsg_01UAFvcnfVuTR1wfFux5fQPP7BZFoe52Mes39A3qw5UWD1): \"saçın saçakta bittiği noktada sac 3-5 cm derenin içine girmeli\".",
+      "kural": "Deresi olan saçakta trapez sacın ucu saçak sacının alnını geçer ve derenin içine girer. Montajda 3-5 cm (`en_az_cm`, `en_cok_cm`); çizimde alından yatayda `dereye_tasma_cm`. Komşu kenarlar (kalkan, kırma hattı, vadi) kendi doğrultularında uzar. Aşık, OSB, nem bariyeri ve saçak sacının yeri değişmez; levhanın listedeki boyu değişmez.",
+      "not": "Çizimdeki 4 cm aralığın ortasıdır; oturumun seçimidir, Lokman'a sonuç resminde söylendi."
     }
   }
 }

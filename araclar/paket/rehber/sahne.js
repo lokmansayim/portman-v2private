@@ -752,6 +752,27 @@ Object.values(YUZ).forEach(Y => {
   Y.PA = Y.poly_asik ? ccw(Y.poly_asik.map(Y.yerel)) : Y.P;   // aşığın yüzü: Motor'un karkası (D-135; cumbanın altında da sürer)
   Y.grup = () => { const g = new THREE.Group(); g.quaternion.copy(Y.q); g.position.set(X(Y.E[0]), (TB + HEEL) / 100, Z(Y.E[1])); return g; };
 });
+// Saçakta trapez sac derenin içine girer (BK-109; Lokman, 3.12.2026 06:24:13 UTC: "saçın saçakta bittiği noktada sac 3-5 cm derenin içine
+// girmeli"): deresi olan saçakta sacın ucu saçak sacının alnını `kaplama_sacak.dereye_tasma_cm` geçer. Y.PK kaplamanın çokgenidir: dere
+// hattına oturan saçak kenarı dışarı alınır; komşu kenarlar (kalkan, kırma hattı, vadi) kendi doğrultularında uzar. Öteki katmanlar (aşık,
+// OSB, nem bariyeri, saçak sacı) Y.P'de kalır. Panelin kendi kotundaki deresi (`alt`) çatı yüzünün deresi değildir.
+const SACAK_TAS = SACP && SACP.kaplama_sacak && D.kaplama.trapez ? SACP.kaplama_sacak.dereye_tasma_cm : 0;
+if (SACAK_TAS) Object.values(YUZ).forEach(Y => {
+  const P = Y.poly, n = P.length, Q = P.map(p => p.slice()); let uzadi = false;
+  ((D.dere || {}).hatlar || []).forEach(h => {
+    const e = h.yon === 'x' ? 1 : 0, b = 1 - e, l = Math.min(h.a0, h.a1), u = Math.max(h.a0, h.a1), hedef = h.kenar + h.out * SACAK_TAS;
+    if (h.alt !== undefined || Y.d[e] * h.out > -0.5) return;   // derenin dışı yüzün eğim yönünün tersindedir
+    const uzat = (K, V) => { const de = V[e] - K[e], k = Math.abs(de) < 1e-6 ? null : (hedef - K[e]) / de, N = V.slice();
+      if (k === null) N[e] = hedef; else { N[0] = K[0] + (V[0] - K[0]) * k; N[1] = K[1] + (V[1] - K[1]) * k; } return N; };
+    for (let j = 0; j < n; j++) {
+      const A = P[j], B = P[(j + 1) % n];
+      if (Math.abs(A[e] - B[e]) > 0.05 || Math.abs(A[e] - h.kenar) > 3 || (hedef - A[e]) * h.out <= 0) continue;
+      if (Math.min(Math.max(A[b], B[b]), u) - Math.max(Math.min(A[b], B[b]), l) < 1) continue;
+      Q[j] = uzat(P[(j + n - 1) % n], A); Q[(j + 1) % n] = uzat(P[(j + 2) % n], B); uzadi = true;
+    }
+  });
+  if (uzadi) Y.PK = ccw(Q.map(Y.yerel));
+});
 /* Kalkanlar: baş makas betopanı (makas uçlarına artanı), baş makas Z'si (sonra C kapama ve alın sacı) */
 // Kalkan çerçevesi: yerel x = s (makas boyunca), z = o (kalkan yüzünden dışa); oT makasın dış yüzü = baş makas omegasının dış kanadı
 // (Lokman çizimi 25.10.2026: betopan makasa dayanır, alt ucu omeganın dış kanalına oturur), oTip alın sacının yüzü.
@@ -1208,11 +1229,12 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
     // (levha gibi kırpılır; düz kanatları son levhayla aynı yerde olurdu): hadve baştaki kenar hadvesi gibi son levhanın üstüne oturur, alın
     // sacı onu aynı biçimde kavrar (M-17: değer, girmez).
     const uH = S.uc_hadve === undefined ? null : tAt(S.uc_hadve);
+    const PK = Y.PK || Y.P, S0 = -1.35 - (Y.PK ? SACAK_TAS / Y.R.cos : 0);   // saçakta derenin içine giren uç (Y.PK)
     const seritler = dizi(S.bas, S.son, S.yon, S.faz);
     if (uH !== null) seritler.push(S.yon > 0 ? [S.uc_hadve - RIB_KENAR, S.son, true] : [S.son, S.uc_hadve + RIB_KENAR, true]);
     seritler.forEach(([v0, v1, cikan]) => {
       const [t0, t1] = [tAt(v0), tAt(v1)].sort((a, b) => a - b);
-      const Q = vadiKirp(Y, Y.icbukey ? kirp(Y.P, dikd(-1.35, Y.R.SL + 2, t0, t1)) : kirp(dikd(-1.35, Y.R.SL + 2, t0, t1), Y.P), TU1 + RIBH); if (!Q) return;   // içbükey yüz şeritle kırpılır (İE-24); vadi hattında düşey kesim (BK-100)
+      const Q = vadiKirp(Y, Y.icbukey ? kirp(PK, dikd(S0, Y.R.SL + 2, t0, t1)) : kirp(dikd(S0, Y.R.SL + 2, t0, t1), PK), TU1 + RIBH); if (!Q) return;   // içbükey yüz şeritle kırpılır (İE-24); vadi hattında düşey kesim (BK-100)
       let PL = mahyaAlti(Y, [Q], () => 0, t0, t1);   // sac mahyanın büküm yerinde biter
       const vadide = !!VK && Q.some(p => dogru(VK.dF, p[0], p[1]) < VK.dK);
       if (vadide) PL = PL.map(P => yariKirp(P, [VK.dF[0], VK.dF[1], VK.dF[2] - VK.dS])).filter(Boolean).flatMap(VK.bol);
@@ -1243,8 +1265,8 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
         });
         if (YAL) { hadveKoy(RIB_SAC, m); hadveKoy(RIB_IC, mat('kopuk', AD.kaplama)); } else hadveKoy(RIB, m);   // sandviç: sac kabuk + sarı dolgu
       });
-      const en = Math.abs(v1 - v0), kes = kirp(dikd(-1.35, Y.R.SL + 2, t0, t1), [[-1e4, -1e4], [1e4, -1e4], [1e4, 1e4], [-1e4, 1e4]]);
-      const acili = Math.abs(Math.abs(alan(Q)) - Math.abs(alan(kes))) > 450, oran = Math.abs(alan(Q)) / (KW * (Y.R.SL + 3.35));
+      const en = Math.abs(v1 - v0), kes = kirp(dikd(S0, Y.R.SL + 2, t0, t1), [[-1e4, -1e4], [1e4, -1e4], [1e4, 1e4], [-1e4, 1e4]]);
+      const acili = Math.abs(Math.abs(alan(Q)) - Math.abs(alan(kes))) > 450, oran = Math.abs(alan(Q)) / (KW * (Y.R.SL + 2 - S0));
       const durum = !acili && en > KW - 0.5 ? 'tam levha' : [en < KW - 0.5 ? `enine kesilmiş (${fmtc(en)} cm)` : '', acili ? 'dere ya da mahya hattında açıyla kesilir' : ''].filter(Boolean).join(', ');
       if (cikan) { add(AD.kaplama, g, so++ * 0.22, { kod: KB('kaplama'), ad: KM.cikan, satir: [['Bu parça', `${Y.ad} · son levhadan kesilen parçanın hadvesi; kalkan kenarında`],
         ['Montaj', KM.cikan_montaj], ['Liste', KM.liste], ...kartSat(KB('kaplama'))] }); return; }

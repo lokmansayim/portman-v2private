@@ -1563,6 +1563,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         raise Desteklenmiyor("listede çatı kaplaması (tek kat panel, sandviç panel ya da trapez sac) satırı yok")
     MAH = "Trapez sac mahyası" if TR_ else "Metal kiremit mahyası"       # trapez sacta mahya sacın kapattığı kadar kapatır (D-50, M-11)
     mahya_soz = (f"trapez sac mahyasıyla ({ls(MAH)}; sacın kapattığı kadar kapatır, bindirme yok)" if TR_ else "metal kiremit mahyasıyla")
+    # Saçakta sac derenin içine girer (BK-109; Lokman, 3 Aralık 2026 06:24:13 UTC: "saçın saçakta bittiği noktada sac 3-5 cm derenin içine
+    # girmeli"). Aralık kural dosyasından (`kurallar/rehber/sac_parcalari.json` › kaplama_sacak); çizimdeki ölçü `sahne.js › SACAK_TAS`.
+    _sck = json.loads((KOK / "kurallar" / "rehber" / "sac_parcalari.json").read_text(encoding="utf-8"))["parcalar"]["kaplama_sacak"]["deger"]
+    SACAK_SOZ = (f"Saçakta sacın ucunu derenin içine {fmt(_sck['en_az_cm'])}-{fmt(_sck['en_cok_cm'])} cm uzatın (Lokman, 3.12.2026). "
+                 if TR_ and dere_hat else "")
     if GIR or CAP:                                # girintili gövdede, çapraz cumbada panel boyu çatı parçası başına (liste: "· ana çatı", "· cumba")
         boy = {kucuk(s["kalem"].split(" · ")[1]): s["olcu"] for s in KAPS if " · " in s["kalem"]}
     # kaplamanın kesiti kart modelinin kuralından (`cati_kaplamasi.profil`; D-40): türü kart modelinin kaplama parçalarından, liste satırıyla aynı
@@ -1636,7 +1641,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     kaplama = {
         "profil": {"hadve": KPR["hadve"], "tepe": KPR["tepe"], "taban": KPR["taban"], "kenar": KPR["kenar"], "kapatir": kap_cm,
                    **({"yalitim": KPR["yalitim"]} if KPR["yalitim"] else {})},
-        "hadve": hadve, "mahya": mahya, "mahya_kanat": mahya_kanat, "mahya_hadveli": bool(TR_),
+        "hadve": hadve, "mahya": mahya, "mahya_kanat": mahya_kanat, "mahya_hadveli": bool(TR_), "trapez": bool(TR_),
         "metin": {"ad": f"{kap_ad} {{ad}}", "kesim": f"{kap_ad} · kesim parçası", "say_onek": kap_ad,
                   **({"cikan": f"{kap_ad} · son levhadan çıkan parça",
                       "cikan_montaj": "son levhanın üstüne, kalkan kenarına konur; hadvesi alın sacının altında kalır. Alın sacı üstüne kapatılır "
@@ -2064,7 +2069,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         {"ad": f"{kap_ad} ve mahya", "t": f"{kap_ad} ve mahya",
          "p": f"{kap_ad} ({renk or 'çatı rengi'}) " + ("nem bariyerinin üstüne serilip aşıklara vidalanır. " if OSB_VAR else "doğrudan aşıkların üstüne serilip vidalanır (OSB ve nem bariyeri yok). ") + f"Levhalar kalkan kenarından başlayarak dizilir, her levha "
               f"{fmt(kap_cm)} cm kapatır; boy eğim boyunca: " + ", ".join(f"{y} {b}" for y, b in boy.items()) + f". Mahya {mahya_soz}, altı mahya bandıyla kapatılır. "
-              "Levhalar motorun modelinde yok; liste kuralının boyuyla dizildi.",
+              + SACAK_SOZ + "Levhalar motorun modelinde yok; liste kuralının boyuyla dizildi.",
          "kamera": K([0, 2.8, 0.3], 0.62, 0.5, 19),
          "rows": [x for x in ([LR(s["kalem"], s["olcu"]) for s in KAPS] + [I("Modelde", f"{{kaplama_n}} levha · {fmt(kap_cm)} cm kapatır"), LR(MAH), LR("Mahya bandı")]) if x]},
         {"ad": "Alın sacları", "t": "Alın sacları",
