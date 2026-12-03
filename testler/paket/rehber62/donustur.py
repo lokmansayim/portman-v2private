@@ -161,7 +161,7 @@ def veri() -> dict:
             p["dis"] = 0
             # BK-109 (Lokman, 2 Aralık 2026 17:29:22 UTC: "köşeye yakın dereleri her zaman köşe direği hizasında indir bu kuraldır bir daha
             # bozulmasın"): köşeye yakın iniş evin köşesinde, ağzı borunun hizasında (boru 6 cm; yarısı 3)
-            kose = 3 if p["s"] <= 30 else W - 3 if p["s"] >= W - 30 else None
+            kose = 3 if p["s"] <= SS.kose_yakin() else W - 3 if p["s"] >= W - SS.kose_yakin() else None
             if kose is not None:
                 p.update(boru=kose, agiz=kose, direk=True, duvar=f"evin köşesi ({p['duvar']}ın ucu)")
     d["pencere"] = {

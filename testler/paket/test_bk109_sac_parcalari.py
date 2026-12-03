@@ -11,7 +11,7 @@ Tablonun her satırı dört kümeden birindedir (`test_tablo_her_satirin_yeri_be
 - `OLCULEN`: bu dosya ölçer. Bu satırların ölçülmeyen sayıları `OLCULMEYEN_DEGER`'dedir, nedeniyle.
 - `BASKA_HAKEM`: hakemi başka bir testtir (kubbe: M-21 hedef örneği; onaydan sonra D-02 ile yeniden dondurulur).
 - `HAKEM_DEGIL`: durumu varsayım olan satır (D-183 madde 6).
-- `OLCULMEYEN`: testi henüz yok; test yazılana kadar o satır hakem sayılmaz.
+- `OLCULMEYEN`: testi henüz yok; test yazılana kadar o satır hakem sayılmaz. Bugün boştur; yeni satır testiyle birlikte girer.
 `makas_kulagi`'nın kol boyu ve sacı, `kubbe_kose_diregi`'nin lama ölçüleri ve `kubbe_kose_kapamasi`'nın binişi varsayımdır: test yalnız
 çizimin tabloyu okuduğunu denetler.
 """
@@ -44,9 +44,10 @@ H_KANAT_CIFT = 0.2    # cm: H kanadının çift kat yanı (sac uçta 180° döne
 MAKAS_SIRT = 8.0      # cm: makasın duvar boyunca kalınlığı (üretim çiziminde C kesit, sırt 80 mm; `makas_kulagi.okuma`)
 YARIM_HADVE = 10.0    # cm: trapez sacın hadve aralığının yarısı (27/200: hadveler 20 cm arayla)
 ALIN_PAYI = 0.2       # cm: çapraz cumba yolunda çatı yüzü alın çizgisinden bu kadar taşar; çıkan parçanın hadvesi alın çizgisine göre konur
+BORU_DUVAR_PAYI = 8.0  # cm: duvardan inen borunun ekseni duvar yüzünden en çok bu kadar açıkta (çizimde 4 cm)
 
 OLCULEN = {"h_direk", "makas_kulagi", "duvar_omegasi_100", "omega_uclari", "cektirme_usu", "alt_cerceve", "pencere_kasasi", "kaplama_sacak",
-           "kaplama_dizilimi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi"}
+           "kaplama_dizilimi", "kose_inisi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi"}
 OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "h_direk": {"govde_100_mm": "sac malzeme dosyasının ölçüsü; rehber gövdeyi duvar kalınlığınca çizer", "govde_60_mm": "aynı",
                 "kanat_mm": "sac malzeme dosyasının ölçüsü; rehber `yanak_cm` çizer (satırın notu)"},
@@ -54,13 +55,14 @@ OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "trapez_mahya": {"pres_kivrimi_adet": "pres kıvrımı gövdeleri sayıyla bire bir değil; ölçüsü yazılmadı", "pres_kivrimi_cikinti_cm": "aynı"},
     "kubbe_kose_diregi": {"u_sac_cm": "U'nun sacı kapamanın altında kalır; kanat ve ezme `cektirme_usu`'ndan ölçülür"},
     "kubbe_kose_kapamasi": {"sac_cm": "rehber kapamayı H kanadının kalınlığında çizer; satırdaki sayı okunmaz"},
+    "kose_inisi": {"yakin_cm": "eşik oturumun okuması; test köşe direği ile eşik arasının boş olduğunu sınar, eşiğin kendisini sınamaz (13 evde uçtan 30 ile 33 cm arasında iniş yok)"},
 }
 M21 = "testler/paket/test_m21_tk11_kubbe.py"
 BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi": M21, "kirma_mahyasi": "testler/paket/test_rehber_tk11_birlesim.py"}
 HAKEM_DEGIL = {"kaplama_vadi"}
-OLCULMEYEN = {"kose_inisi"}
+OLCULMEYEN: set[str] = set()
 
-AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya"
+AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu"
 H_ADI = re.compile(r"^H |^3'lü H|^Özel H")
 DERE_ADI = ("Metal dere", "Galvaniz eksiz oluk (dere)")   # ikincisi 62 m² evin paftasındaki ad
 
@@ -576,6 +578,67 @@ def test_kaplama_dizilimi(olcum, i):
     assert not farklar, _rapor(farklar)
 
 
+def _inis_uclari(olc: dict, yakin: float) -> list[tuple[dict, list[tuple[float, float]]]]:
+    """Duvar boyunca inen her iniş borusu için: (parça, [(borunun duvar yüzünün ucuna uzaklığı, duvar kalınlığı)]). Borunun yeri sahneden
+    (düşey uzun gövde); sundurmanın üstünde biten inişte düşey boru yoktur, ölçülmez. Duvar yüzü veriden: dış panoların ve köşe direklerinin
+    aynı banttaki koşusu; borunun baktığı yanda başka bir duvarın örttüğü yerde yüz biter (iç köşe). Uzaklık eksiyse boru yüzün ucundan
+    dışarıdadır. Yüzden `BORU_DUVAR_PAYI`'dan açıkta duran ya da uçtan `yakin`'dan fazla dışarıda kalan boru o duvarın değildir (veranda
+    kolonundan inen boru); listesi boş kalır."""
+    veri, out = olc["veri"], []
+    gx, gy = veri["dis"]
+    dis = [p["rect"] for p in veri["panels"] if p["duvar"] == "dis"]
+    dolu = dis + [p["rect"] for p in veri["posts"] if not p.get("ic")]
+    for p in olc["parcalar"]:
+        dik = [g for g in p["govde"] if g[7] - g[4] > 100] if p["ad"].startswith("İniş borusu") else []
+        if not dik:
+            continue
+        g = max(dik, key=lambda g: g[7] - g[4])
+        c, uclar, gorulen = ((g[3] + g[6]) / 2 + gx / 2, gy / 2 - (g[5] + g[8]) / 2), [], set()
+        for r0 in dis:
+            e = 0 if r0[2] - r0[0] > r0[3] - r0[1] else 1
+            b = 1 - e
+            b0, b1 = r0[b], r0[2 + b]
+            uzak = max(b0 - c[b], c[b] - b1)
+            if (e, round(b0, 1), round(b1, 1)) in gorulen or not 0 < uzak <= BORU_DUVAR_PAYI:
+                continue
+            gorulen.add((e, round(b0, 1), round(b1, 1)))
+            bantta = lambda r: min(r[2 + b], b1) - max(r[b], b0) >= min(b1 - b0, r[2 + b] - r[b]) - 0.05   # noqa: E731
+            tasmaz = lambda r: r[b] >= b0 - 0.05 if c[b] < b0 else r[2 + b] <= b1 + 0.05                  # noqa: E731  borunun yanına taşmayan
+            orter = lambda r: r[b] < b0 - 0.5 <= r[2 + b] if c[b] < b0 else r[b] <= b1 + 0.5 < r[2 + b]   # noqa: E731  borunun baktığı yüzü örten
+            kosu: list[list[float]] = []
+            for a0, a1 in sorted((r[e], r[2 + e]) for r in dolu if bantta(r) and tasmaz(r)):
+                if kosu and a0 <= kosu[-1][1] + 3:
+                    kosu[-1][1] = max(kosu[-1][1], a1)
+                else:
+                    kosu.append([a0, a1])
+            ortu = sorted((r[e], r[2 + e]) for r in dolu if orter(r))
+            for lo, hi in kosu:
+                x = lo
+                for o0, o1 in ortu + [(hi, hi)]:
+                    if o1 <= x or o0 > hi:
+                        continue
+                    if o0 > x and min(c[e] - x, o0 - c[e]) >= -yakin:
+                        uclar.append((min(c[e] - x, o0 - c[e]), b1 - b0))
+                    x = max(x, o1)
+        out.append((p, uclar))
+    return out
+
+
+@sahne
+@her_evde
+def test_kose_inisi(olcum, i):
+    """`kose_inisi` (Lokman, 2.12.2026 17:29:22 UTC: "köşeye yakın dereleri her zaman köşe direği hizasında indir bu kuraldır bir daha
+    bozulmasın"): duvar boyunca inen boru ya köşe direğinin hizasındadır (ekseni duvar yüzünün ucundan en çok duvar kalınlığı kadar) ya da
+    köşeye yakın değildir (uçtan `yakin_cm`'den uzak); arası boş kalır. Eski çizim boruyu uçtan 17 cm içeride indiriyordu."""
+    ki, ev, farklar = P["kose_inisi"]["deger"], EV_ADI[i], []
+    for p, uclar in _inis_uclari(olcum(i), ki["yakin_cm"]):
+        if uclar and not any(abs(du) <= t + EPS or du > ki["yakin_cm"] for du, t in uclar):
+            du, t = min(uclar, key=lambda u: (u[0] < 0, abs(u[0])))   # borunun önünde durduğu duvar (uzaklık artı) önce
+            farklar.append(("kose_inisi", ev, f"{p['ad']} (adım {p['adim']})", f"boru köşe direğinin hizasında (duvarın ucundan en çok {_f(t)} cm) ya da uçtan {_f(ki['yakin_cm'])} cm'den uzak",
+                            f"duvarın ucundan {_f(du)} cm"))
+    assert not farklar, _rapor(farklar)
+
+
 @sahne
 def test_her_aile_olculdu(olcum):
     """Parça adı değişirse ölçüm boş kalır ve testler boşuna yeşil olur: her aile en az şu kadar evde ölçülmüş olmalı."""
@@ -592,6 +655,8 @@ def test_her_aile_olculdu(olcum):
     assert len(EVLER) >= 13
     ev_sayisi["dereye giren trapez sac"], en_az["dereye giren trapez sac"] = sum(1 for i in range(len(EVLER)) if _dere_girisleri(olcum(i))), 10
     ev_sayisi["mahyada karşılaşan hadve"], en_az["mahyada karşılaşan hadve"] = sum(1 for i in range(len(EVLER)) if sum(1 for _a, _b, d in _karsilasanlar(_hadveler(olcum(i))) if d <= EPS) >= 20), 10
+    ev_sayisi["köşe direği hizasında inen boru"], en_az["köşe direği hizasında inen boru"] = sum(
+        1 for i in range(len(EVLER)) if any(abs(du) <= t + EPS for _p, uclar in _inis_uclari(olcum(i), P["kose_inisi"]["deger"]["yakin_cm"]) for du, t in uclar)), 12
     ev_sayisi["son levhadan çıkan parça"], en_az["son levhadan çıkan parça"] = sum(1 for i in range(len(EVLER)) if any(h["cikan"] for h in _hadveler(olcum(i)))), 10
     eksik = {a: (ev_sayisi[a], n) for a, n in en_az.items() if ev_sayisi[a] < n}
     assert not eksik, f"aile: (ölçülen ev, beklenen en az) {eksik}"

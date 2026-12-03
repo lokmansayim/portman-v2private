@@ -21,6 +21,8 @@ from collections import defaultdict
 
 from shapely.geometry import LineString, Point, Polygon
 
+from . import sac_sozleri as SS
+
 BAS = 3.7                   # baş makasın konumu: duvarın dış yüzünden (şablon: dış yüzü omeganın dış kanadıyla aynı hizada)
 IC_UC = 0.3 + 0.8 + 4.0     # cumbanın iç ucundaki makasın (D-154) konumu, ana çatının kalkan duvarının dış yüzünden: betopanın duvardan
                             # payı + betopan 8 mm + makasın yarı sırtı (C 80). Motor'un ekseni duvar yüzü + 5; fark 1 mm, çakışma olmasın diye
@@ -580,7 +582,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         # Köşeye yakın iniş köşe direğinin hizasında iner (BK-109; Lokman, 2 Aralık 2026 17:29:22 UTC: "köşeye yakın dereleri her zaman
         # köşe direği hizasında indir bu kuraldır bir daha bozulmasın"): boru evin köşesinde, ağzı borunun hizasında (53 m² evin onaylı yeri)
         yar = min(kt[3] - kt[0], kt[4] - kt[1]) / 2
-        kose_ = w0 + yar if s - w0 <= 30 else w1 - yar if w1 - s <= 30 else None
+        kose_ = w0 + yar if s - w0 <= SS.kose_yakin() else w1 - yar if w1 - s <= SS.kose_yakin() else None
         if kose_ is not None:
             inisler[-1].update({"s": _r(kose_), "boru": _r(kose_), "agiz": _r(kose_), "direk": True,
                                 "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})

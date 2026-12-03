@@ -123,10 +123,12 @@
       "kod": "araclar/paket/rehber/veri.py › _mahyada_hizala, serit.faz, serit.uc_hadve; araclar/paket/rehber/sahne.js › dizi, Kaplama (çıkan parça); yazı araclar/paket/rehber/sac_sozleri.py › dizilim, CIKAN_MONTAJ; 62 m² testler/paket/rehber62/donustur.py"
     },
     "kose_inisi": {
+      "deger": {"yakin_cm": 30.0},
       "durum": "lokman",
       "kaynak": "Lokman, 2 Aralık 2026 17:29:22 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPNWyXqjFw6YuSXtgYvq7Nc9): \"köşeye yakın dereleri her zaman köşe direği hizasında indir bu kuraldır bir daha bozulmasın\".",
       "kural": "Derenin köşeye yakın inişi köşe direğinin hizasında iner: ağız derenin köşe ucundadır, kaz boynu duvara dik döner, boru köşe direğinin hizasında kelepçeyle iner. Her rehberde ve her çatı yolunda aynıdır; eve özel anahtar yoktur.",
-      "kod": "araclar/paket/rehber/veri.py › iniş yerleri; yazı araclar/paket/rehber/sac_sozleri.py › INIS_YENI, AGIZ_DIREK"
+      "okuma": "Oturumun okuması (Lokman'ın sayısı değil): \"köşeye yakın\" iniş, duvarın ucundan 30 cm'ye kadar olan iniştir (saçak payı kadar). Bu iniş köşe direğinin hizasına alınır; daha uzaktaki iniş yerinde kalır. Sundurmanın üstünde biten ve veranda kolonundan inen boru bu satırın dışındadır.",
+      "kod": "araclar/paket/rehber/veri.py, araclar/paket/rehber/girinti.py, araclar/paket/rehber/capraz.py › iniş yerleri (eşik sac_sozleri.py › kose_yakin); 62 m² testler/paket/rehber62/donustur.py; yazı araclar/paket/rehber/sac_sozleri.py › INIS_YENI, AGIZ_DIREK"
     },
     "pencere_kasasi": {
       "deger": {"h_yanagi_cm": 2.5, "pano_cm": 125.5, "pencere_cm": 120.0},

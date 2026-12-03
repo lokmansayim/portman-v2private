@@ -1748,7 +1748,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             # Köşeye yakın iniş köşe direğinin hizasında iner (BK-109; Lokman, 2 Aralık 2026 17:29:22 UTC: "köşeye yakın dereleri her zaman
             # köşe direği hizasında indir bu kuraldır bir daha bozulmasın"): boru evin köşesinde, ağzı borunun hizasında (`girinti.py` ile aynı)
             yar = min(k[3] - k[0], k[4] - k[1]) / 2
-            kose_ = yar if yc <= 30 else DY - yar if yc >= DY - 30 else None
+            kose_ = yar if yc <= SS.kose_yakin() else DY - yar if yc >= DY - SS.kose_yakin() else None
             if kose_ is not None:
                 inisler[-1].update({"s": _r(kose_), "boru": _r(kose_), "agiz": _r(kose_), "direk": True,
                                     "duvar": f"evin köşesi ({'sol' if sol else 'sağ'} duvarın ucu)"})

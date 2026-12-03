@@ -25,6 +25,8 @@ from collections import defaultdict
 
 from shapely.geometry import LineString, Polygon, box
 
+from . import sac_sozleri as SS
+
 BAS = 3.7                   # baş makasın konumu: duvarın dış yüzünden (şablon: dış yüzü omeganın dış kanadıyla aynı hizada)
 ARA_PAY = 10.0              # ara makasın ucu: cumbanın üst başlığı ana makasın üst başlığından bu kadar yüksekte (62 m²: ≈ 10 cm)
 ARA_YUZ = 4.0               # ara makasın alt başlığı ana yüzün alçak kenarında (62 m²: konumdan 4 cm saçağa doğru)
@@ -435,7 +437,7 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             kt = next(k for n, k in sorted(IFC.items()) if n.startswith("INIS"))
             yar = min(kt[3] - kt[0], kt[4] - kt[1]) / 2
             kose_, yon = min(uclar_, key=lambda u: abs(u[0] - i_["s"]))
-            if abs(kose_ - i_["s"]) > 30:
+            if abs(kose_ - i_["s"]) > SS.kose_yakin():
                 if not i_.get("_uc"):
                     continue                                # köşede değil (pencereden kaçan iniş): yerinde kalır
                 # Dere duvarın dışında kalır (gömme verandanın üstündeki saçak): iniş duvarın ucuna gider. O uç gövdenin köşesi değildir ama

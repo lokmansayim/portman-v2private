@@ -22,6 +22,11 @@ def parcalar() -> dict:
     return json.loads(KURAL.read_text(encoding="utf-8"))["parcalar"]
 
 
+def kose_yakin() -> float:
+    """Köşeye yakın inişin eşiği (cm): duvarın ucundan en çok bu kadar içerideki iniş köşe direğinin hizasına alınır (`kose_inisi.yakin_cm`)."""
+    return parcalar()["kose_inisi"]["deger"]["yakin_cm"]
+
+
 def _in(ad: str) -> str:
     """Kaplama adının tamlayan hâli: trapez sacın, sandviç panelin."""
     k = ad.replace("I", "ı").replace("İ", "i").lower()
