@@ -68,12 +68,35 @@
       "okuma": "Kulağın çizimi sac malzeme dosyasında yok. İki kolun arası makasın kalınlığıdır (üretim çiziminde C kesit, sırt 80 mm; `sahne.js` › MAKAS_KAL). Kol boyu 12 cm (3 Aralık'a kadar çizilen çubuğun boyu), sac 2 mm ve kolun eni (duvar kalınlığı) oturumun okumasıdır, hakem değildir (D-183 madde 6); Lokman'a resimle soruldu.",
       "kod": "araclar/paket/rehber/sahne.js › D.hs (kulaklı türler: `h.tur` içinde kulakli)"
     },
+    "cektirme_usu": {
+      "deger": {"kanat_mm": 25, "ezme_mm": 8},
+      "durum": "lokman; ölçü sac malzeme dosyasından",
+      "kaynak": "Lokman, 3 Aralık 2026 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Ezme: Lokman, 3 Aralık 2026 08:42:38 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPJgVQfYcF976UfwWQYWiZjU): \"… H'da içi doğru küçük bir kıvrım var abkantta ezme diyorlar yaklaştırıp bakarsan görürsün kulaklar daha sağlam olsun diye …\". Kesit sac malzeme dosyasından (100'lük Çektirme U'su: taban 98, kanat 25 mm; 60'lık: taban 58, kanat 25 mm; iki kanadın ucunda içe 8 mm ezme).",
+      "kural": "Çektirme U'sunun kanadı 25 mm'dir (3 Aralık 2026'ya kadar rehber 30 mm çizerdi). İki kanadın ucu içe ve geri kıvrılır, kanadın iç yüzüne yatar (ezme): 8 mm. Özel açılı köşe direğinin iki U'su da bu ölçüyle çizilir (`kubbe_kose_diregi`).",
+      "okuma": "Rehber U'yu iç duvar panosunun ucunu saran biçimde çizer (taban pano kalınlığı + 2 mm); dosyada taban 98 mm'dir. U'nun panoya ve H'ya göre yeri bu satırın konusu değildir.",
+      "kod": "araclar/paket/rehber/sahne.js › D.ceku (CEKU_KANAT, CEKU_EZME); araclar/paket/rehber/ek.py › kose_diregi_govdesi"
+    },
+    "alt_cerceve": {
+      "deger": {"ezme_mm": 8},
+      "durum": "lokman; ölçü sac malzeme dosyasından",
+      "kaynak": "Lokman, 3 Aralık 2026 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Ezme: Lokman, 3 Aralık 2026 08:42:38 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPJgVQfYcF976UfwWQYWiZjU): \"… H'da içi doğru küçük bir kıvrım var abkantta ezme diyorlar yaklaştırıp bakarsan görürsün kulaklar daha sağlam olsun diye …\". Kesit sac malzeme dosyasından (100'lük Alt Çerçeve: 105 / 25 mm; 60'lık: 65 / 25 mm; iki kanadın ucunda içe 8 mm ezme).",
+      "kural": "Alt çerçevenin iki kanadının ucu içe ve geri kıvrılır, kanadın iç yüzüne yatar (ezme): 8 mm. 100'lük ve 60'lık alt çerçevede aynıdır.",
+      "kod": "araclar/paket/rehber/sahne.js › Alt çerçeve (ALT_EZME)"
+    },
+    "omega_uclari": {
+      "deger": {"sacak_dudagi_ezme_mm": 4, "bas_makas_yanagi_ezme_mm": 8},
+      "durum": "lokman; ölçü sac malzeme dosyasından",
+      "kaynak": "Lokman, 3 Aralık 2026 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Ezme: Lokman, 3 Aralık 2026 08:41:07 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPYGgNFjRABvAtTi6MR7umvz): \"gerçek çizimlerdeki gibi kulak kısmı daha sağlam olsun diye yarım santim bükülüyor yapabilir misin?\". Kesitler sac malzeme dosyasından (60'lık Duvar Omegası, 100'lük ve 60'lık Saçak Omegası, 100'lük ve 60'lık Baş Makas Omegası).",
+      "kural": "Duvar üstü omegalarının serbest uçlarında ezme vardır. Ayak ucunda ezme üsttedir ve boyu bütün omegalarda `duvar_omegasi_100.ezme_mm`'dir: 60'lık duvar omegası ve iç duvar üstündeki 100'lük duvar omegası (iki ayak), saçak omegası (içteki ayak), baş makas omegası (içteki ayak). Saçak omegasının dudağının ucunda içte 4 mm ezme vardır. Baş makas omegasının U yanağının ucunda içte 8 mm ezme vardır.",
+      "okuma": "Omegaların üst, kanat, ayak, dudak ve U ölçüleri bu satırla değişmedi (Lokman'ın 25 ve 29 Ekim 2026 çizimleri). Kubbe saçak omegası mühürlüdür (M-21); ona ezme eklenmedi, Lokman'a sorulacak.",
+      "kod": "araclar/paket/rehber/sahne.js › Duvar üstü omegaları (OM_EZME, DUDAK_EZME, YANAK_EZME)"
+    },
     "kubbe_kose_diregi": {
-      "deger": {"u_kanat_cm": 2.5, "u_sac_cm": 0.1, "u_ezme_cm": 0.8, "lama_adet": 2, "lama_en_cm": 4.0, "lama_sac_cm": 0.3, "lama_uctan_cm": 20.0},
+      "deger": {"u_sac_cm": 0.1, "lama_adet": 2, "lama_en_cm": 4.0, "lama_sac_cm": 0.3, "lama_uctan_cm": 20.0},
       "durum": "lokman; lama yeri ve ölçüsü varsayım",
       "kaynak": "Lokman, 3 Aralık 2026 08:40:20 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPMTxeGXayPwFqDF7qtRmTFi): \"kapama doğru ama açılı köyenin içi boş şöyle düşün 2 tane çektirme U'sunu açılı bir çekilde arkaya küçük 2 lama koyarak birbirine kaynatıyoruz\".",
       "kural": "Özel açılı köşe direğinin içi boştur. Direk iki çektirme U'sudur: her U bir panonun ucunu sarar. İki U açılı durur; arkada 2 küçük lama iki U'yu birbirine kaynakla bağlar. İç kapama ve dış kapama direği iki yandan kapatır (`kubbe_kose_kapamasi`).",
-      "okuma": "Çektirme U'sunun kesiti sac malzeme dosyasından (100'lük Çektirme U'su: taban 98, kanat 25 mm, iki uçta içe ezme). Lamanın çizimi hiçbir kaynakta yok: iki U'nun açık yandaki köşelerini birleştirir, biri alttan öteki üstten 20 cm içeride, eni 4 cm, sac 3 mm. Bunlar oturumun okumasıdır, hakem değildir (D-183 madde 6); Lokman'a resimle soruldu.",
+      "okuma": "Çektirme U'sunun kanadı ve ezmesi `cektirme_usu` satırından (sac malzeme dosyası › 100'lük Çektirme U'su: taban 98, kanat 25 mm, iki uçta içe ezme). Lamanın çizimi hiçbir kaynakta yok: iki U'nun açık yandaki köşelerini birleştirir, biri alttan öteki üstten 20 cm içeride, eni 4 cm, sac 3 mm. Bunlar oturumun okumasıdır, hakem değildir (D-183 madde 6); Lokman'a resimle soruldu.",
       "kod": "araclar/paket/rehber/ek.py › kose_diregi_govdesi, kose_kapamalari, kubbe; yazı araclar/paket/rehber/sac_sozleri.py › kose_diregi_yapisi"
     },
     "kubbe_kose_kapamasi": {

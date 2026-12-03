@@ -844,7 +844,8 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
     OZ = ifc_ozellik(ifc_yolu, r"^(CATI_KUBBE_\d+_\d+|PENCERE_.*" + (r"|KUBBE_\d+_KOSE_DIREGI_\d+" if karkasli else "") + r")$")
     pen = {n for n in OZ if n.startswith("PENCERE_") and _kubbede(ifc_yolu, n, kb)}
     kd = sorted(n for n in OZ if "_KOSE_DIREGI_" in n)
-    KK, KD = SS.parcalar()["kubbe_kose_kapamasi"]["deger"], SS.parcalar()["kubbe_kose_diregi"]["deger"]
+    KK, CU = SS.parcalar()["kubbe_kose_kapamasi"]["deger"], SS.parcalar()["cektirme_usu"]["deger"]
+    KD = {**SS.parcalar()["kubbe_kose_diregi"]["deger"], "u_kanat_cm": CU["kanat_mm"] / 10, "u_ezme_cm": CU["ezme_mm"] / 10}   # U'nun kanadı ve ezmesi çektirme U'sunun
     kb_ic = (kb["taban"][0] - 100, (kb["taban"][1] + kb["taban"][3]) / 2)       # binanın içinde bir nokta: kubbe duvarının 1 m içerisi
     U = ifc_ucgen(ifc_yolu, pen | {n for n in OZ if n.startswith("CATI_KUBBE")} | set(kd))
     for n in kd:                                                                # özel açılı köşe direği + kapaması: panoların arasında (1, 2) ve düz duvarın ucunda (3, 4)
