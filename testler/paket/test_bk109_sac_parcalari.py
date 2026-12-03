@@ -45,9 +45,10 @@ MAKAS_SIRT = 8.0      # cm: makasın duvar boyunca kalınlığı (üretim çizim
 YARIM_HADVE = 10.0    # cm: trapez sacın hadve aralığının yarısı (27/200: hadveler 20 cm arayla)
 ALIN_PAYI = 0.2       # cm: çapraz cumba yolunda çatı yüzü alın çizgisinden bu kadar taşar; çıkan parçanın hadvesi alın çizgisine göre konur
 BORU_DUVAR_PAYI = 8.0  # cm: duvardan inen borunun ekseni duvar yüzünden en çok bu kadar açıkta (çizimde 4 cm)
+ALT_KANAT = 2.7       # cm: alt çerçevenin kanadı (kartta "kanat 27 mm"); kapı kasası alt çerçevenin çevresinde kesilir
 
 OLCULEN = {"h_direk", "makas_kulagi", "duvar_omegasi_100", "omega_uclari", "cektirme_usu", "alt_cerceve", "pencere_kasasi", "kaplama_sacak",
-           "kaplama_dizilimi", "kose_inisi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi"}
+           "kaplama_dizilimi", "kose_inisi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi", "kapi_kasasi"}
 OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "h_direk": {"govde_100_mm": "sac malzeme dosyasının ölçüsü; rehber gövdeyi duvar kalınlığınca çizer", "govde_60_mm": "aynı",
                 "kanat_mm": "sac malzeme dosyasının ölçüsü; rehber `yanak_cm` çizer (satırın notu)"},
@@ -55,6 +56,8 @@ OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "trapez_mahya": {"pres_kivrimi_adet": "pres kıvrımı gövdeleri sayıyla bire bir değil; ölçüsü yazılmadı", "pres_kivrimi_cikinti_cm": "aynı"},
     "kubbe_kose_diregi": {"u_sac_cm": "U'nun sacı kapamanın altında kalır; kanat ve ezme `cektirme_usu`'ndan ölçülür"},
     "kubbe_kose_kapamasi": {"sac_cm": "rehber kapamayı H kanadının kalınlığında çizer; satırdaki sayı okunmaz"},
+    "kapi_kasasi": {"donus_mm": "sac malzeme dosyasının ölçüsü; rehber panoyu anma kalınlığında çizer, dönüş kasanın eninden çıkar (satırın `okuma`sı, madde 5)",
+                    "pano_boslugu_100_mm": "aynı", "pano_boslugu_60_mm": "aynı"},
     "kose_inisi": {"yakin_cm": "eşik oturumun okuması; test köşe direği ile eşik arasının boş olduğunu sınar, eşiğin kendisini sınamaz (13 evde uçtan 30 ile 33 cm arasında iniş yok)"},
 }
 M21 = "testler/paket/test_m21_tk11_kubbe.py"
@@ -62,9 +65,10 @@ BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi"
 HAKEM_DEGIL = {"kaplama_vadi"}
 OLCULMEYEN: set[str] = set()
 
-AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu"
+AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu|karkaslı \+ kasalı pano$|^Amerikan kapı"
 H_ADI = re.compile(r"^H |^3'lü H|^Özel H")
 DERE_ADI = ("Metal dere", "Galvaniz eksiz oluk (dere)")   # ikincisi 62 m² evin paftasındaki ad
+KASALI_PANO = re.compile(r"karkaslı \+ kasalı pano$")
 
 
 # ---------------------------------------------------------------------------------------------------------------- tablo (sahnesiz)
@@ -683,6 +687,102 @@ def test_kose_inisi(olcum, i):
     assert not farklar, _rapor(farklar)
 
 
+def _kapi_bosluklari(veri: dict) -> list[dict]:
+    """İç kapı boşlukları: pano, duvar ekseni, boşluğun iki ucu ve üstü, duvar kalınlığı, kanadın açıldığı taraf (+1 | -1; kanat yoksa 0)."""
+    out = []
+    for pn in veri["panels"]:
+        for op in pn["ops"] if pn.get("ops") and len(pn["ops"]) > 1 else ([pn["op"]] if pn.get("op") else []):
+            if op.get("kind") != "door":
+                continue
+            yatay = pn["o"] == "h"
+            cc = (pn["rect"][1] + pn["rect"][3]) / 2 if yatay else (pn["rect"][0] + pn["rect"][2]) / 2
+            kanat = [d for d in veri["doors"] if abs(d["hinge"][1 if yatay else 0] - cc) < 0.6 and min(abs(d["hinge"][0 if yatay else 1] - op["a0"]), abs(d["hinge"][0 if yatay else 1] - op["a1"])) < 0.6]
+            yn = (1 if kanat[0]["open"][1 if yatay else 0] > 0 else -1) if len(kanat) == 1 else 0
+            out.append({"pano": pn["id"], "yatay": yatay, "cc": cc, "a0": op["a0"], "a1": op["a1"], "ust": op["top"], "t": pn["t"], "yn": yn, "kanat": kanat[0] if len(kanat) == 1 else None})
+    return out
+
+
+def _duvar_kutusu(veri: dict, b: dict, k: list) -> tuple[float, float, float, float, float, float]:
+    """Dünya kutusu → kapı boşluğunun duvarına göre (boyunca a0, a1; eksenden kademe tarafına w0, w1; yükseklik h0, h1)."""
+    x0, y0, x1, y1 = _plan(veri, k)
+    (a0, a1), (c0, c1) = ((x0, x1), (y0, y1)) if b["yatay"] else ((y0, y1), (x0, x1))
+    w = sorted(((c0 - b["cc"]) * (b["yn"] or 1), (c1 - b["cc"]) * (b["yn"] or 1)))
+    return a0, a1, w[0], w[1], k[1], k[4]
+
+
+@sahne
+@her_evde
+def test_kapi_kasasi(olcum, i):
+    """`kapi_kasasi` (Lokman, 3.12.2026 20:44:03 UTC, eskize: "evet tam öyle"): iç kapının kasası sac malzeme dosyasındaki kesitle çizilir ve pano ucunu sarar.
+    Her kapı boşluğunun iki dikmesinde kesitin parçaları sahneden ölçülür: kademe, bini, alın (duvara göre 67 ya da 110 mm), iki kol, iki dudak, 100'lükte iki ezme.
+    Kademe kapının açıldığı taraftadır; kanat kademenin içindedir ve bine dayanır. Kasa alt çerçeveye, H'ya ve çektirme U'suna girmez."""
+    kk, ev, farklar, olc = P["kapi_kasasi"]["deger"], EV_ADI[i], [], olcum(i)
+    veri = olc["veri"]
+    t, kd, bn, dd = kk["sac_mm"] / 10, kk["kademe_mm"] / 10, kk["bini_mm"] / 10, kk["dudak_mm"] / 10
+    kisa, uzun, ezme, kanat_t = kk["kol_kisa_mm"] / 10, kk["kol_uzun_mm"] / 10, kk["ezme_100_mm"] / 10, kk["kanat_kalinligi_mm"] / 10
+    panolar = [p for p in olc["parcalar"] if KASALI_PANO.search(p["ad"])]
+    kanatlar = [p for p in olc["parcalar"] if p["ad"].startswith("Amerikan kapı")]
+    komsular = [(p["ad"], g[3:9]) for p in olc["parcalar"] if H_ADI.search(p["ad"]) or p["ad"].endswith("alt çerçeve") or p["ad"].startswith("Çektirme U'su") for g in p["govde"]]
+    for b in _kapi_bosluklari(veri):
+        yer = f"pano {b['pano']} (kapı boşluğu {_f(b['a0'])}–{_f(b['a1'])})"
+        if not b["yn"]:
+            farklar.append(("kapi_kasasi", ev, yer, "boşluğun bir ucunda tek kanat menteşesi", "kanat bulunamadı"))
+            continue
+        alin = (kk["alin_60_mm"] if b["t"] <= 6 else kk["alin_100_mm"]) / 10
+        yari, orta = (kd - t + alin) / 2, (b["a0"] + b["a1"]) / 2
+        pano = [p for p in panolar if (lambda q: q[0] - EPS <= orta <= q[1] + EPS and q[2] < 0 < q[3])(_duvar_kutusu(veri, b, p["kutu"]))]
+        if len(pano) != 1:
+            farklar.append(("kapi_kasasi", ev, yer, "boşluğu taşıyan tek kasalı pano", f"{len(pano)} pano"))
+            continue
+        sac = [_duvar_kutusu(veri, b, g[3:9]) for g in pano[0]["govde"] if _yakin(g[0], t)]
+        govde = [g[3:9] for g in pano[0]["govde"] if _yakin(g[0], t)]
+        en = (min(q[2] for q in sac), max(q[3] for q in sac)) if sac else (0, 0)
+        if not (_yakin(en[0], -yari) and _yakin(en[1], yari)):
+            farklar.append(("kapi_kasasi", ev, yer, f"kasanın iki yüzü eksenden {_f(yari)} cm (en {_f(2 * yari)} cm)", f"{_f(en[0])} ve {_f(en[1])} cm"))
+        u_arka = t - kisa   # kolların arka ucu: pano ucunun arkasında
+        # alt: 0 → gövde yerden başlar · "kol" → yerden ya da (komşu alt çerçeve değiyorsa) kanadın üstünden · None → kendi alt çerçevesinin kanadının üstünden
+        beklenen = [("kademe", 0, t, yari - kd, yari, 0, b["ust"]), ("bini", 0, bn, yari - kd, yari - kd + t, 0, b["ust"]), (f"alın {_f(alin * 10)} mm", bn - t, bn, -yari, yari - kd + t, 0, b["ust"]),
+                    ("kısa kol", u_arka, t, yari - t, yari, "kol", b["ust"] - u_arka), ("uzun kol", bn - uzun, bn, -yari, -yari + t, "kol", b["ust"] - u_arka),
+                    ("dudak (kademe tarafı)", u_arka, u_arka + dd, b["t"] / 2, b["t"] / 2 + t, None, b["ust"] - u_arka), ("dudak (öteki taraf)", u_arka, u_arka + dd, -b["t"] / 2 - t, -b["t"] / 2, None, b["ust"] - u_arka)]
+        ezmeler = [("ezme (kademe tarafı)", u_arka + dd - ezme, u_arka + dd, b["t"] / 2 + t, b["t"] / 2 + 2 * t, None, b["ust"] - u_arka),
+                   ("ezme (öteki taraf)", u_arka + dd - ezme, u_arka + dd, -b["t"] / 2 - 2 * t, -b["t"] / 2 - t, None, b["ust"] - u_arka)]
+        for uc, yon, dikme in ((b["a0"], 1, "soldaki dikme"), (b["a1"], -1, "sağdaki dikme")):
+            dik = [(*sorted((yon * (q[0] - uc), yon * (q[1] - uc))), q[2], q[3], q[4], q[5]) for q in sac if q[5] - q[4] > 50 and abs((q[0] + q[1]) / 2 - uc) < 8]
+            for ad, u0, u1, w0, w1, h0, h1 in beklenen + (ezmeler if b["t"] > 6 else []):
+                alt_tamam = lambda z: _yakin(z, ALT_KANAT) if h0 is None else _yakin(z, 0) or (h0 == "kol" and _yakin(z, ALT_KANAT))  # noqa: E731
+                n = sum(1 for q in dik if all(_yakin(x, y) for x, y in zip(q[:4], (u0, u1, w0, w1))) and alt_tamam(q[4]) and _yakin(q[5], h1))
+                if n != 1:
+                    farklar.append(("kapi_kasasi", ev, f"{yer}, {dikme}", f"{ad}: pano ucundan {_f(u0)}…{_f(u1)} cm, eksenden {_f(w0)}…{_f(w1)} cm, üst {_f(h1)} cm; 1 gövde", f"{n} gövde"))
+            if b["t"] <= 6:
+                n = sum(1 for q in dik if _yakin(q[1] - q[0], ezme) and _yakin(abs(q[2] + q[3]) / 2, b["t"] / 2 + 1.5 * t))
+                if n:
+                    farklar.append(("kapi_kasasi", ev, f"{yer}, {dikme}", "60'lık kasada ezme yok", f"{n} gövde"))
+        ust = [q for q in sac if _yakin(q[4], b["ust"] - bn) and _yakin(q[5], b["ust"] - bn + t) and _yakin(q[3] - q[2], alin) and _yakin(q[0], b["a0"] + bn) and _yakin(q[1], b["a1"] - bn)]
+        if len(ust) != 1:
+            farklar.append(("kapi_kasasi", ev, f"{yer}, üst parça", f"alın {_f(alin * 10)} mm, kapı boşluğunun üstünden {_f(bn)} cm aşağıda; 1 gövde", f"{len(ust)} gövde"))
+        # kanat: kademenin içinde, bine dayanır
+        mentese = b["kanat"]["hinge"]
+        kn = []
+        for p in kanatlar:
+            g = max(p["govde"], key=lambda g: g[0] * g[1] * g[2])
+            q = _duvar_kutusu(veri, b, g[3:9])
+            if q[0] >= b["a0"] - EPS and q[1] <= b["a1"] + EPS and abs((q[2] + q[3]) / 2) < yari + kanat_t:
+                kn.append((g, q))
+        if len(kn) != 1:
+            farklar.append(("kapi_kasasi", ev, yer, "boşlukta tek kapı kanadı", f"{len(kn)} kanat (menteşe {mentese})"))
+        else:
+            g, q = kn[0]
+            if not (_yakin(g[0], kanat_t) and _yakin(q[2], yari - kd + t) and q[3] <= yari + EPS and q[0] >= b["a0"] + t - EPS and q[1] <= b["a1"] - t + EPS):
+                farklar.append(("kapi_kasasi", ev, f"{yer}, kanat", f"kalınlık {_f(kanat_t)} cm; iç yüzü binde (eksenden {_f(yari - kd + t)} cm), dış yüzü kasanın içinde (en çok {_f(yari)} cm); iki kademenin arasında",
+                                f"kalınlık {_f(g[0])} cm; eksenden {_f(q[2])}…{_f(q[3])} cm; boyunca {_f(q[0])}…{_f(q[1])}"))
+        # kasa komşu sac parçalara girmez
+        for k in govde:
+            for ad, o in komsular:
+                if all(min(k[j + 3], o[j + 3]) - max(k[j], o[j]) > EPS for j in range(3)):
+                    farklar.append(("kapi_kasasi", ev, yer, f"kasa {ad} parçasına girmez", f"kasa kutusu {[round(x, 2) for x in k]} ↔ {[round(x, 2) for x in o]}"))
+    assert not farklar, _rapor(farklar)
+
+
 @sahne
 def test_her_aile_olculdu(olcum):
     """Parça adı değişirse ölçüm boş kalır ve testler boşuna yeşil olur: her aile en az şu kadar evde ölçülmüş olmalı."""
@@ -691,10 +791,11 @@ def test_her_aile_olculdu(olcum):
             "saçak omegası": lambda ad: ad == "100’lük saçak omegası", "baş makas omegası": lambda ad: ad == "Baş makas omegası",
             "alt çerçeve": lambda ad: ad.endswith("alt çerçeve"), "çektirme U'su": lambda ad: ad.startswith("Çektirme U'su"),
             "120'lik pencere": lambda ad: ad.startswith("PVC pencere 120/"), "ters mahya": lambda ad: ad.startswith("Ters mahya"),
-            "metal tahta": lambda ad: ad == "Metal tahta", "trapez sac mahyası": lambda ad: ad == "Trapez sac mahyası"}
+            "metal tahta": lambda ad: ad == "Metal tahta", "trapez sac mahyası": lambda ad: ad == "Trapez sac mahyası",
+            "kasalı kapı panosu": KASALI_PANO.search, "100'lük kasalı kapı panosu": lambda ad: ad == "100'lük karkaslı + kasalı pano", "iç kapı kanadı": lambda ad: ad.startswith("Amerikan kapı")}
     en_az = {"H": 13, "kulaklı H": 13, "100'lük duvar omegası": 12, "iç duvar üstü omegası": 12, "100'lük iç duvar üstü omegası": 2, "saçak omegası": 13,
              "baş makas omegası": 13, "alt çerçeve": 13, "çektirme U'su": 9, "120'lik pencere": 13,
-             "ters mahya": 7, "metal tahta": 7, "trapez sac mahyası": 10}
+             "ters mahya": 7, "metal tahta": 7, "trapez sac mahyası": 10, "kasalı kapı panosu": 13, "100'lük kasalı kapı panosu": 2, "iç kapı kanadı": 13}
     ev_sayisi = {a: sum(1 for i in range(len(EVLER)) if any(f(p["ad"]) for p in olcum(i)["parcalar"])) for a, f in aile.items()}
     assert len(EVLER) >= 13
     ev_sayisi["dereye giren trapez sac"], en_az["dereye giren trapez sac"] = sum(1 for i in range(len(EVLER)) if _dere_girisleri(olcum(i))), 10

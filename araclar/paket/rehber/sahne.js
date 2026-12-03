@@ -44,6 +44,24 @@ const OM_AYAK = D.sac.duvar_omegasi_100.ayak_mm / 10, OM_EZME = D.sac.duvar_omeg
 // Uç ezmeleri (BK-109; kural tablosu `cektirme_usu`, `alt_cerceve`, `omega_uclari`): sacın serbest ucu geri kıvrılır ve sacın üstüne yatar
 const CEKU_KANAT = D.sac.cektirme_usu.kanat_mm / 10, CEKU_EZME = D.sac.cektirme_usu.ezme_mm / 10, ALT_EZME = D.sac.alt_cerceve.ezme_mm / 10;
 const DUDAK_EZME = D.sac.omega_uclari.sacak_dudagi_ezme_mm / 10, YANAK_EZME = D.sac.omega_uclari.bas_makas_yanagi_ezme_mm / 10;
+// İç kapı kasası (kural tablosu `kapi_kasasi`; sac malzeme dosyası: 100'lük ve 60'lık Kapı Kasası). Kasanın eni = kademe − sac + alın; iki yüzü duvar ekseninden eşit uzakta.
+const KK = D.sac.kapi_kasasi, KK_T = KK.sac_mm / 10;
+const kkAlin = T => (T <= 6 ? KK.alin_60_mm : T <= 10 ? KK.alin_100_mm : T * 10 + 2 * KK.donus_mm - KK.kademe_mm + KK.sac_mm) / 10;
+const kkYari = T => (KK.kademe_mm / 10 - KK_T + kkAlin(T)) / 2;   // kasanın dış yüzü duvar ekseninden (cm)
+const dikCikar = (R, F) => {   // plan dikdörtgeni R − F ([a0, a1, d0, d1]); kesişmiyorsa R'nin kendisi
+  const [a0, a1, d0, d1] = R, [f0, f1, g0, g1] = F, e = 1e-6;
+  if (f1 <= a0 + e || f0 >= a1 - e || g1 <= d0 + e || g0 >= d1 - e) return [R];
+  const b0 = Math.max(a0, f0), b1 = Math.min(a1, f1), out = [];
+  if (f0 > a0 + e) out.push([a0, f0, d0, d1]);
+  if (f1 < a1 - e) out.push([f1, a1, d0, d1]);
+  if (g0 > d0 + e) out.push([b0, b1, d0, g0]);
+  if (g1 < d1 - e) out.push([b0, b1, g1, d1]);
+  return out;
+};
+const kapiKanadi = (p, o) => {   // bu kapı boşluğunun kanadı: menteşesi boşluğun bir ucunda, duvar ekseninde
+  const cc = p.o === 'h' ? (p.rect[1] + p.rect[3]) / 2 : (p.rect[0] + p.rect[2]) / 2;
+  return D.doors.find(d => { const [da, dc] = p.o === 'h' ? d.hinge : [d.hinge[1], d.hinge[0]]; return Math.abs(dc - cc) < 0.6 && (Math.abs(da - o.a0) < 0.6 || Math.abs(da - o.a1) < 0.6); });
+};
 const HS = 0.2, OM100 = 10.5, BAS_KANAT = 3, BAS_U = 1, BAS_DUDAK = 2, BET_T = 0.8;
 const BAS_DIS = HS + SAC;   // makasın dış yüzü = omeganın dış kanadının dış yüzü (duvar dış yüzünün 3 mm dışında)
 
@@ -387,6 +405,31 @@ D.panels.forEach(p => {
       if (h1 > h) kat(a0, a1, d0, d1, h, h1, mm);
     });
   };
+  // İç kapı kasası (`kapi_kasasi`; Lokman, 3.12.2026 20:44:03 UTC, eskize: "evet tam öyle"). Kasa pano ucunu sarar: pano ucu iki dudağın arasına girer,
+  // kademenin arkasına dayanır; kademe kapının açıldığı taraftadır. İki dikme boydan boya, üst parça aralarında aynı kesitle.
+  // u: pano ucundan kapı boşluğuna doğru (cm) · w: duvar ekseninden kademe tarafına doğru (cm)
+  const kasaCiz = (o, m) => {
+    const d = kapiKanadi(p, o), cc = (c0 + c1) / 2, yn = d ? Math.sign(p.o === 'h' ? d.open[1] : d.open[0]) || 1 : 1;
+    const t = KK_T, T = p.t, yari = kkYari(T), kd = KK.kademe_mm / 10, bn = KK.bini_mm / 10, dd = KK.dudak_mm / 10, uR = t - KK.kol_kisa_mm / 10, ez = T > 6 ? KK.ezme_100_mm / 10 : 0;
+    // Kasa alt çerçevelerin çevresinde kesilir (kanat boyuna kadar): dönüş kanadın çevresinde, dudak kanadın üstünden; komşu duvarın alt çerçevesi de aynı.
+    const altK = 2.7, ALT_IZ = D.alt.map(s => { const g = s.t / 2 + 0.3; return s.o === p.o ? [s.a0 + 0.3, s.a1 - 0.3, s.perp - g, s.perp + g] : [s.perp - g, s.perp + g, s.a0 + 0.3, s.a1 - 0.3]; });
+    // [u0, u1, w0, w1, tür] · tür 1: kapı boşluğunun içi (kademe, bini, alın) · 0: pano ucunun arkası (kollar, dönüş, dudak, ezme)
+    const K = [[0, t, yari - kd, yari, 1], [0, bn, yari - kd, yari - kd + t, 1], [bn - t, bn, -yari, yari - kd + t, 1],
+      [uR, t, yari - t, yari, 0], [uR, bn, -yari, -yari + t, 0],
+      [uR, uR + t, T / 2, yari, 0], [uR, uR + t, -yari, -T / 2, 0],
+      [uR, uR + dd, T / 2, T / 2 + t, 0], [uR, uR + dd, -T / 2 - t, -T / 2, 0],
+      ...(ez ? [[uR + dd - ez, uR + dd, T / 2 + t, T / 2 + 2 * t, 0], [uR + dd - ez, uR + dd, -T / 2 - 2 * t, -T / 2 - t, 0]] : [])];
+    const w = (w0, w1) => [cc + yn * w0, cc + yn * w1].sort((a, b) => a - b), ust = o.top - uR;
+    K.forEach(([u0, u1, w0, w1, tur]) => {
+      [[o.a0, 1], [o.a1, -1]].forEach(([e, yon]) => {   // iki dikme
+        const a = [e + yon * u0, e + yon * u1].sort((x, y) => x - y), R = [a[0], a[1], ...w(w0, w1)], hU = tur === 1 ? o.top : ust;
+        const altta = ALT_IZ.reduce((L, F) => L.flatMap(q => dikCikar(q, F)), [R]);
+        if (altta.length === 1 && altta[0] === R) kat(...R, 0, hU, m);
+        else { altta.forEach(q => kat(...q, 0, altK, m)); kat(...R, altK, hU, m); }
+      });
+      kat(o.a0 + u1, o.a1 - u1, ...w(w0, w1), o.top - u1, o.top - u0, m);   // üst parça: iki dikmenin arasında
+    });
+  };
   if (!op) piece(along[0], along[1], 0, H, pm);
   else if (p.ops && p.ops.length > 1) {   // D-46: birden çok açıklıklı karkaslı pano; açıklıkların arası tam boy, altı ve üstü dolu
     const fm = mat('steel', s), t = p.t + 1.2, f = 2.2;
@@ -397,9 +440,11 @@ D.panels.forEach(p => {
       if (o.a0 > u) piece(u, o.a0, 0, H, pm);
       if (o.s > 0) piece(o.a0, o.a1, 0, o.s, pm);
       piece(o.a0, o.a1, o.top, H, pm);
-      const m = o.kind === 'door' ? mat('kasa', s) : fm;
-      fr(o.a0, o.a1, o.top - f, o.top, m); if (o.s > 0) fr(o.a0, o.a1, o.s, o.s + f, m);
-      fr(o.a0, o.a0 + f, o.s, o.top, m); fr(o.a1 - f, o.a1, o.s, o.top, m);
+      if (o.kind === 'door') kasaCiz(o, mat('kasa', s));
+      else {
+        fr(o.a0, o.a1, o.top - f, o.top, fm); if (o.s > 0) fr(o.a0, o.a1, o.s, o.s + f, fm);
+        fr(o.a0, o.a0 + f, o.s, o.top, fm); fr(o.a1 - f, o.a1, o.s, o.top, fm);
+      }
       u = o.a1;
     });
     if (along[1] > u) piece(u, along[1], 0, H, pm);
@@ -414,14 +459,19 @@ D.panels.forEach(p => {
     const t = p.t + 1.2, f = 2.2;
     const across = p.o === 'h' ? [(y0 + y1) / 2 - t / 2, (y0 + y1) / 2 + t / 2] : [(x0 + x1) / 2 - t / 2, (x0 + x1) / 2 + t / 2];
     const fr = (b0, b1, h0, h1) => g.add(p.o === 'h' ? bp(b0, b1, across[0], across[1], h0, h1, fm) : bp(across[0], across[1], b0, b1, h0, h1, fm));
-    fr(a0, a1, top - f, top);
-    if (sill > 0) fr(a0, a1, sill, sill + f);
-    fr(a0, a0 + f, sill, top); fr(a1 - f, a1, sill, top);
+    if (op.kind === 'door') kasaCiz(op, fm);
+    else {
+      fr(a0, a1, top - f, top);
+      if (sill > 0) fr(a0, a1, sill, sill + f);
+      fr(a0, a0 + f, sill, top); fr(a1 - f, a1, sill, top);
+    }
   }
+  const kasaSat = (p.ops && p.ops.length > 1 ? p.ops : op ? [op] : []).some(o => o.kind === 'door')
+    ? [['Kapı kasası', `${p.t <= 6 ? "60'lık" : "100'lük"} kapı kasası: alın ${fmtc(kkAlin(p.t) * 10)} mm, kademe ${KK.kademe_mm} mm, bini ${KK.bini_mm} mm. Kasa pano ucunu sarar; kanat kademeye girer.`]] : [];
   const yapi = p.karkas ? [['Yapı', 'karkaslı kaplama duvar panosu: tek parça çelik karkas, iki yüzü betopan; içinde derz ve H yok, pencerenin üst ve alt panosu ve özel pencere karkası yok'], ['Kaynak', 'İş Emri, montaj paftasındaki yerinden (D-46)']]
     : dvr ? [['Yapı', 'çelik karkas (alt ve üst başlık, dikmeler, pencere üstünde kafes başlık), iki yüzü betopan'], ['Kaynak', M.dvr_kaynak]]
     : op && op.kind === 'win' && PW[op.size].karkas ? [['Yapı', PW[op.size].tip === 'b180' ? '' : `alt pano ${op.s} cm + üst pano ${H - op.top} cm, özel pencere karkası (100'lük çektirme U'su + H)`]] : [];
-  add(s, g, p.order, { kod: p.card, ad: kart(p.card, p.ad), satir: [['Bu parça', `boy ${fmtc(p.boy)} cm · ${p.tur === 'STD' ? 'standart' : 'özel boy'}`], ['Oda', roomName(p.room)], ['Duvar', `${p.duvar === 'dis' ? 'dış' : 'iç'} · ${fmtc(p.t)} cm`], ...(p.ops && p.ops.length > 1 ? p.ops.map(o => ['Açıklık', openTxt(o)]) : op ? [['Açıklık', openTxt(op)]] : []), ...yapi, ...(disYuz >= 0 && D.fuga ? [['Cephe', D.fuga.metin]] : []), ...kartSat(p.card)] });
+  add(s, g, p.order, { kod: p.card, ad: kart(p.card, p.ad), satir: [['Bu parça', `boy ${fmtc(p.boy)} cm · ${p.tur === 'STD' ? 'standart' : 'özel boy'}`], ['Oda', roomName(p.room)], ['Duvar', `${p.duvar === 'dis' ? 'dış' : 'iç'} · ${fmtc(p.t)} cm`], ...(p.ops && p.ops.length > 1 ? p.ops.map(o => ['Açıklık', openTxt(o)]) : op ? [['Açıklık', openTxt(op)]] : []), ...kasaSat, ...yapi, ...(disYuz >= 0 && D.fuga ? [['Cephe', D.fuga.metin]] : []), ...kartSat(p.card)] });
 });
 D.hs.forEach(h => {
   const s = h.step, g = new THREE.Group(), dis = h.t > 8;
@@ -1688,10 +1738,14 @@ D.dere.inisler.forEach((p, i) => {
 /* İç kapılar (kanat yeri ve açılışı paftadan) */
 D.doors.forEach((d, i) => {
   const g = new THREE.Group();
-  g.position.set(X(d.hinge[0]), 0, Z(d.hinge[1]));
-  const leaf = mesh(new THREE.BoxGeometry(0.80, 1.96, 0.04), mat('door', AD.dograma));
-  leaf.position.set(0.41, 0.98, 0); g.add(leaf);
-  const kn = mesh(new THREE.BoxGeometry(0.025, 0.12, 0.08), mat('steel', AD.dograma)); kn.position.set(0.72, 1.02, 0); g.add(kn);
+  // Kanat kasanın kademesine girer ve bine dayanır (`kapi_kasasi`). Menteşe ekseni kanadın dış yüzündedir; kanat eksenden içeri doğru durur.
+  const kp = D.panels.find(p => (p.ops && p.ops.length > 1 ? p.ops : p.op ? [p.op] : []).some(o => o.kind === 'door' && kapiKanadi(p, o) === d));
+  const kal = kp ? KK.kanat_kalinligi_mm / 10 : 4, kay = kp ? kkYari(kp.t) - KK.kademe_mm / 10 + KK_T + kal : 0;   // cm
+  const zy = kp ? -(d.open[0] * d.closed[1] - d.open[1] * d.closed[0]) * kal / 200 : 0;
+  g.position.set(X(d.hinge[0] + d.open[0] * kay), 0, Z(d.hinge[1] + d.open[1] * kay));
+  const leaf = mesh(new THREE.BoxGeometry(0.80, 1.96, kal / 100), mat('door', AD.dograma));
+  leaf.position.set(0.41, 0.98, zy); g.add(leaf);
+  const kn = mesh(new THREE.BoxGeometry(0.025, 0.12, 0.08), mat('steel', AD.dograma)); kn.position.set(0.72, 1.02, zy); g.add(kn);
   const a0 = Math.atan2(d.closed[1], d.closed[0]);
   let da = Math.atan2(d.open[1], d.open[0]) - a0; da = Math.atan2(Math.sin(da), Math.cos(da));
   g.rotation.y = a0;
