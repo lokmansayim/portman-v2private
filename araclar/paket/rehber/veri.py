@@ -311,8 +311,10 @@ def _mahyada_hizala(yuz: dict, kap_cm: float) -> tuple[list[str], list[str]]:
     izler: yüzün kendi ucu çizgideyse oradan başlar, değilse `serit.faz` çizgilerin geçtiği noktadır ve ilk levha enine kesilir.
     Yönü ve çizgileri zaten aynı olan yüze dokunulmaz.
 
-    Mahya paylaşmayan ve önden arkaya dizilen yüz (dizilim ekseni y; ör. veranda çatısının tek yüzü) ön uçtan başlar, arkaya doğru dizilir
-    (aynı söz: "özellikle ön cepheden başlaman gerekiyor arkaya doğru dizmelisin"; ön = planın küçük y ucu).
+    Önden arkaya dizilen yüz (dizilim ekseni y) ön uçtan başlar, arkaya doğru dizilir (aynı söz: "özellikle ön cepheden başlaman
+    gerekiyor arkaya doğru dizmelisin"; ön = planın küçük y ucu): mahya paylaşmayan yüz (veranda çatısının tek yüzü) kendi ön ucundan,
+    mahyalı grup (arka verandanın beşiği) mahyanın ön ucundan. Kesilen son levha arkadaki kalkanda kalır.
+    Kural trapez sac içindir (Lokman'ın sözü "trapez çatı sac kaplamaları"); çağıran yalnız trapez sacta çağırır.
     Dönen: (mahyada hizalanan yüzlerin adları, önden başlatılan yüzlerin adları); rehberin yazısı için."""
     ek = lambda Y: 0 if Y["eksen"] == "x" else 1                                # noqa: E731  dizilim ekseninin poly'deki sırası
     uc = lambda Y: (min(q[ek(Y)] for q in Y["poly"]), max(q[ek(Y)] for q in Y["poly"]))   # noqa: E731
@@ -339,16 +341,24 @@ def _mahyada_hizala(yuz: dict, kap_cm: float) -> tuple[list[str], list[str]]:
         return k
     for _b, _l, _h, a, b in mahya:
         grup[kok(b)] = kok(a)
-    degisen = []
+    degisen, onden = [], []
     for g in dict.fromkeys(kok(k) for k in ks):
         ms = [m for m in mahya if kok(m[3]) == g]
         if not ms:
             continue
         _boy, lo, hi, a, b = max(ms, key=lambda m: (round(m[0], 1), -m[1]))
         kalkanda = lambda v, j: all(abs(uc(yuz[k])[j] - v) < 1.5 for k in (a, b))   # noqa: E731  mahyanın ucu iki yüzün de ucunda
-        yon0 = 1 if kalkanda(lo, 0) or not kalkanda(hi, 1) else -1
+        ony = yuz[a]["eksen"] == "y"                                            # önden arkaya dizilen grup her zaman ön uçtan başlar
+        yon0 = 1 if ony or kalkanda(lo, 0) or not kalkanda(hi, 1) else -1
         sa, sb = yuz[a]["serit"], yuz[b]["serit"]
-        ref = a if sa["yon"] == sb["yon"] or sa["yon"] == yon0 else b           # ikisi aynı yöndeyse dizilim zaten ortak: yön aynen
+        ref = a if (sa["yon"] == sb["yon"] and not ony) or sa["yon"] == yon0 else b   # ikisi aynı yöndeyse dizilim zaten ortak: yön aynen
+        if ony and yuz[ref]["serit"]["yon"] != 1:
+            # grubun yüzleri arkadan başlıyor (ör. arka verandanın beşiği dış kalkandan): dizilim mahyanın ön ucundan başlar, arkaya gider;
+            # kesilen son levha arkadaki kalkanda, alın sacının altında kalır
+            ref = min((a, b), key=lambda k: abs(uc(yuz[k])[0] - lo))
+            S, (u0, u1) = yuz[ref]["serit"], uc(yuz[ref])
+            yuz[ref]["serit"] = {"ad": S["ad"], "bas": _r(u0), "son": _r(u1), "yon": 1, **({} if abs(u0 - lo) <= 0.5 else {"faz": _r(lo)})}
+            onden.append(yuz[ref]["ad"])
         R = yuz[ref]["serit"]
         faz, yon = R.get("faz", R["bas"]), R["yon"]
         for k in ks:
@@ -362,28 +372,13 @@ def _mahyada_hizala(yuz: dict, kap_cm: float) -> tuple[list[str], list[str]]:
             cizgi = faz + round((bas - faz) / kap_cm) * kap_cm                  # yüzün ucuna en yakın levha çizgisi
             yuz[k]["serit"] = ({"ad": S["ad"], "bas": _r(cizgi), "son": _r(son), "yon": yon} if abs(bas - cizgi) <= 0.5 else
                                {"ad": S["ad"], "bas": _r(bas), "son": _r(son), "yon": yon, "faz": _r(faz)})
-            degisen.append(yuz[k]["ad"])
-    onden = []
+            (onden if ony and S["yon"] != yon else degisen).append(yuz[k]["ad"])
     for k in ks:
         S = yuz[k]["serit"]
         if yuz[k]["eksen"] == "y" and S["yon"] < 0 and not any(k in m[3:] for m in mahya):
             yuz[k]["serit"] = {"ad": S["ad"], "bas": S["son"], "son": S["bas"], "yon": 1}
             onden.append(yuz[k]["ad"])
     return degisen, onden
-
-
-def _tahta_metni(tm: dict, mt: dict, liste: str, osb: bool, fmtc) -> dict:
-    """Ters mahyanın kesit yazısı ve metal tahtanın kart yazıları (BK-109, D-200). Sayılar `kurallar/rehber/sac_parcalari.json`'dan."""
-    t, m = tm["deger"], mt["deger"]
-    return {"kesit": (f"tek parça, iki kanat; her kanat {fmtc(t['kanat_cm'] * 10)} mm. Her kanadın dış kenarında kıvrım: {fmtc(t['kivrim_yukari_cm'] * 10)} mm yukarı, "
-                      f"{fmtc(t['kivrim_ice_cm'] * 10)} mm içe (sac açılım dosyası; Lokman, 2.12.2026)"),
-            "tahta_ad": "Metal tahta",
-            "tahta_kesit": f"U kesit {fmtc(m['kanat_cm'] * 10)} / {fmtc(m['govde_cm'] * 10)} / {fmtc(m['kanat_cm'] * 10)} mm; ağzı aşağı bakar",
-            "tahta_yer": "ters mahyanın kenar kıvrımının üstünde, dışa kayık (Lokman, 2.12.2026)",
-            "tahta_montaj": (f"{'nem bariyerinin üstünden ' if osb else ''}aşıklara vidalanır. Trapez sacın ucu metal tahtanın üstüne oturur, tahtadan vadiye "
-                             f"{fmtc(m['trapez_tasma_cm'])} cm taşar. Trapez sacın vidası metal tahtaya atılır"),
-            "tahta_gorev": "ince ters mahyanın kenarını güçlendirir; ters mahyanın içine vida atılmaz",
-            "tahta_liste": liste}
 
 
 def ifc_kutulari(ifc_yolu: Path, desen: str) -> dict[str, tuple]:
@@ -443,6 +438,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     from motor.prefabrik_liste import _pr, kurallari_oku
 
     from . import capraz, girinti
+    from . import sac_sozleri as SS         # BK-109: sac parçalarının yazıları tek yerde
 
     kart = Path(kart)
     SAYIM = json.loads((kart / f"{kart_kodu}_kart_sayim.json").read_text(encoding="utf-8"))
@@ -1127,7 +1123,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             raise Desteklenmiyor("çapraz cumbada gövdeden taşan veranda; rehber ikisini birlikte kurmuyor")
         GC = capraz.cati(HZ, plan, kurallari_oku()["ortak"], IFC, ifc_parcalar(kart / f"{kart_kodu}_model.ifc", r"^(ASIK|INIS)_\d+$"), SC, TAN, COS,
                          SAYIM["yerlesim"]["baslangic"], ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY,
-                         kose_inisi=RH.get("kose_inisi") == "kose_diregi")
+                         kose_inisi=True)             # BK-109: köşeye yakın iniş her evde köşe direğinin hizasında (Lokman, 2 Aralık 2026
+        #                                               17:29:22 UTC: "bu kuraldır bir daha bozulmasın"); `rehber.kose_inisi` anahtarı artık şart değil
         RF, makas, omega_duvar, tepe = GC["RF"], GC["makas"], GC["omega_duvar"], GC["tepe"]
         n_ma05 = sum(k["adet"] for k in SAYIM["kartlar"] if k["kod"] == "MA-05")      # yavru makasın kartı (MA-05) kart modelinden
         if n_ma05 != sum(m["aile"] in ("cumba", "ara") for m in makas):
@@ -1387,9 +1384,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                    "duvar": {"A": 0, "B": -W}, "altUc": {"A": True, "B": True}}]
         yuz = {
             "ML": {"ad": "ana çatı sol yüz", "E": [-SC, 0], "d": [1, 0], "R": "AN", "poly": [[-SC - 1.3, E0], [W / 2, E0], [W / 2, E1], [-SC - 1.3, E1]],
-                   "eksen": "y", "hadve": "HA"},
+                   "eksen": "y", "hadve": "HA", "_alin": [E0, E1]},
             "MR": {"ad": "ana çatı sağ yüz", "E": [W + SC, 0], "d": [-1, 0], "R": "AN", "poly": [[W / 2, E0], [W + SC + 1.3, E0], [W + SC + 1.3, E1], [W / 2, E1]],
-                   "eksen": "y", "hadve": "HA"},
+                   "eksen": "y", "hadve": "HA", "_alin": [E0, E1]},
         }
         dere_hat = [{"ad": "sol", "yon": "y", "a0": E0, "a1": E1, "kenar": -SC - 0.2, "out": -1}, {"ad": "sağ", "yon": "y", "a0": E0, "a1": E1, "kenar": W + SC + 0.2, "out": 1}]
         hadve_ar = {"HA": (E0, E1)}
@@ -1426,7 +1423,10 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                 hk = f"H{v['R']}{yan}"
                 hadve_ar[hk] = (lo, hi)
                 yuz[f"{v['R']}{yan}"] = {"ad": f"{vad} çatısı {'sol' if yan == 'L' else 'sağ'} yüz", "E": [E_, 0], "d": [d_, 0], "R": v["R"],
-                                         "poly": [[x0_, lo], [x1_, lo], [x1_, hi], [x0_, hi]], "eksen": "y", "hadve": hk}
+                                         "poly": [[x0_, lo], [x1_, lo], [x1_, hi], [x0_, hi]], "eksen": "y", "hadve": hk,
+                                         "_alin": [y_dis]}                      # verandanın dış kalkanı (alın sacı)
+                if dev:                           # ana yüz veranda yüzüyle sürer: o uçta kalkan boyunca alın sacı yok, çıkan parça da yok
+                    yuz[f"M{yan}"]["_alin"] = [x for x in yuz[f"M{yan}"]["_alin"] if abs(x - y_ic_dev) > 0.01]
             # ana kalkanın bu verandanın yanındaki ucu: veranda çatısı ana yüzün devamıysa alın ve Z veranda mahyasından başlar
             KA = kalkan[0] if on else kalkan[1]
             for sol, uc in ((True, "A"), (False, "B")):
@@ -1565,9 +1565,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     mahya_soz = (f"trapez sac mahyasıyla ({ls(MAH)}; sacın kapattığı kadar kapatır, bindirme yok)" if TR_ else "metal kiremit mahyasıyla")
     # Saçakta sac derenin içine girer (BK-109; Lokman, 3 Aralık 2026 06:24:13 UTC: "saçın saçakta bittiği noktada sac 3-5 cm derenin içine
     # girmeli"). Aralık kural dosyasından (`kurallar/rehber/sac_parcalari.json` › kaplama_sacak); çizimdeki ölçü `sahne.js › SACAK_TAS`.
-    _sck = json.loads((KOK / "kurallar" / "rehber" / "sac_parcalari.json").read_text(encoding="utf-8"))["parcalar"]["kaplama_sacak"]["deger"]
-    SACAK_SOZ = (f"Saçakta sacın ucunu derenin içine {fmt(_sck['en_az_cm'])}-{fmt(_sck['en_cok_cm'])} cm uzatın (Lokman, 3.12.2026). "
-                 if TR_ and dere_hat else "")
+    SACAK_SOZ = SS.sacak(bool(TR_), bool(dere_hat))        # BK-109: saçakta trapez sac derenin içine girer
     if GIR or CAP:                                # girintili gövdede, çapraz cumbada panel boyu çatı parçası başına (liste: "· ana çatı", "· cumba")
         boy = {kucuk(s["kalem"].split(" · ")[1]): s["olcu"] for s in KAPS if " · " in s["kalem"]}
     # kaplamanın kesiti kart modelinin kuralından (`cati_kaplamasi.profil`; D-40): türü kart modelinin kaplama parçalarından, liste satırıyla aynı
@@ -1581,22 +1579,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                              ("" if "profil" in KAP else "; kart modelinin kuralında kaplama profili yok"))
     KPR = KAP["profil"][next(iter(kap_tur))] if next(iter(kap_tur)) in KAP["profil"] else KAP["profil"][KAP["profil_esi"][next(iter(kap_tur))]]
     renk = kucuk(OZ.get("çatı kaplama rengi", "") or "")
-    HIZALANAN, ONDEN = [], []
     if GIR or CAP:                                # levhalar kitabın çok düzlemli diziliminin ilk şeridinden (liste ve kart modeli aynı)
         for Y in yuz.values():
             Y["serit"] = {"ad": " · ".join(f"{boy.get(p_, '')} ({p_})" for p_ in Y.pop("_parcalar")), "bas": _r(Y.pop("_bas")),
                           "son": _r(Y.pop("_son")), "yon": 0}
             Y["serit"]["yon"] = 1 if Y["serit"]["son"] > Y["serit"]["bas"] else -1
-        HIZALANAN, ONDEN = _mahyada_hizala(yuz, kap_cm)   # BK-109: hadveler mahyada karşılaşır; önden arkaya dizilim (Lokman, 3 Aralık 2026)
-        # Son levhadan çıkan parça (BK-109; Lokman, 3 Aralık 2026 05:19:28 UTC: "en sona geldiğinde sac uzun kalırsa keser hadvenin nereye denk
-        # geldiği önemli değil çıkan parçanın hadvesini en sondaki Alın sacanın altına koyar ki düz çıksın alın sacı … çıkan parçayı en sonda
-        # diğer parçanın üstüne koyup alın sacını üzerine kapatıyor ve üstten alın saclarını vidalıyor"): dizilim alın sacı takılan bir kalkanda
-        # bitiyorsa o kenarda da kenar hadvesi vardır (`serit.uc_hadve`: hadvenin ekseni; baştaki kenar hadvesinin aynası).
-        for Y in yuz.values():
-            al, sr_ = Y.pop("_alin", []), Y["serit"]
-            uc_ = next((x for x in al if abs(x - sr_["son"]) <= 0.5), None)
-            if TR_ and uc_ is not None:
-                sr_["uc_hadve"] = _r(uc_ - sr_["yon"] * KPR["kenar"], 3)
         mahya = GC["mahya"]
     else:
         for k, Y in yuz.items():
@@ -1613,6 +1600,20 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             # mahya ana yüzün devamı olan yüzle biter (ötesi ana çatının yüzü); devam yoksa gövdeye kadar
             lo_, hi_ = hadve_ar[f"H{v['R']}{'R' if v['sag_devam'] and not v['sol_devam'] else 'L'}"]
             mahya.append({"R": v["R"], "topR": v["R"], "r": 0, "O": [0, 0], "s0": v["M"], "z": [_r(-hi_), _r(-lo_)], "ad": f"{kucuk(v['ad'])} mahyası"})
+    # BK-109, trapez sacın dizilimi (Lokman, 3 Aralık 2026 05:03:45–05:32:35 UTC); her çatı yolunda aynı kod:
+    #  - mahyada buluşan yüzler tek dizilimdir, hadveler mahyada karşılaşır; önden arkaya dizilen yüz ön uçtan başlar (`_mahyada_hizala`);
+    #  - son levhadan çıkan parça ("en sona geldiğinde sac uzun kalırsa keser hadvenin nereye denk geldiği önemli değil çıkan parçanın
+    #    hadvesini en sondaki Alın sacanın altına koyar ki düz çıksın alın sacı … çıkan parçayı en sonda diğer parçanın üstüne koyup alın
+    #    sacını üzerine kapatıyor ve üstten alın saclarını vidalıyor"): dizilim alın sacı takılan bir kalkanda bitiyorsa o kenarda da kenar
+    #    hadvesi vardır (`serit.uc_hadve`: hadvenin ekseni; baştaki kenar hadvesinin aynası). Kalkan kenarları yüzün `_alin` listesinde.
+    # Sandviç panelde ve tek kat panelde dizilim bugünkü gibi kalır (söz trapez sac için).
+    HIZALANAN, ONDEN = _mahyada_hizala(yuz, kap_cm) if TR_ else ([], [])
+    for Y in yuz.values():
+        al, sr_ = Y.pop("_alin", []), Y["serit"]
+        uc_ = next((x for x in al if abs(x - sr_["son"]) <= 0.5), None)
+        if TR_ and uc_ is not None:
+            sr_["uc_hadve"] = _r(uc_ - sr_["yon"] * KPR["kenar"], 3)
+    DIZI_SOZ = SS.dizilim(bool(TR_), bool(mahya), ONDEN, any("uc_hadve" in Y.get("serit", {}) for Y in yuz.values()))   # adım yazısı
     # hadve aralığı kuraldan: tek kat panelde ve trapez sacta 20 cm (27/200), sandviç panelde 25 cm (5 hadvenin biri bindirme hadvesi; Lokman 1.11.2026 10:46).
     # Hadveler levhalarla birlikte dizilir: ilk levhanın başladığı kalkan kenarından `kenar` içeride ilk hadve, sonra tam aralıkla; son levha
     # kesilir, aralık değişmez (Lokman, 10.11.2026 17:01: "Trapez sacında Hadveleri ölçülü değil"). Aynı listeyi paylaşan yüzler aynı
@@ -1641,11 +1642,10 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     kaplama = {
         "profil": {"hadve": KPR["hadve"], "tepe": KPR["tepe"], "taban": KPR["taban"], "kenar": KPR["kenar"], "kapatir": kap_cm,
                    **({"yalitim": KPR["yalitim"]} if KPR["yalitim"] else {})},
-        "hadve": hadve, "mahya": mahya, "mahya_kanat": mahya_kanat, "mahya_hadveli": bool(TR_), "trapez": bool(TR_),
+        "hadve": hadve, "mahya": mahya, "mahya_kanat": mahya_kanat, "mahya_hadveli": bool(TR_),
         "metin": {"ad": f"{kap_ad} {{ad}}", "kesim": f"{kap_ad} · kesim parçası", "say_onek": kap_ad,
                   **({"cikan": f"{kap_ad} · son levhadan çıkan parça",
-                      "cikan_montaj": "son levhanın üstüne, kalkan kenarına konur; hadvesi alın sacının altında kalır. Alın sacı üstüne kapatılır "
-                                      "ve üstten vidalanır (Lokman, 3.12.2026)"} if any("uc_hadve" in Y.get("serit", {}) for Y in yuz.values()) else {}),
+                      "cikan_montaj": SS.CIKAN_MONTAJ} if any("uc_hadve" in Y.get("serit", {}) for Y in yuz.values()) else {}),
                   "profil": (f"100 cm kapatır, {KPR['hadve_sayisi']} hadveli (Lokman, 1.11.2026); hadve {fmtc(KPR['hadve'] * 10)} mm (üretici tablosu); "
                              f"yalıtım {fmtc(KPR['yalitim'] * 10)} mm (satıcının stok standardı, varsayım); hadveler {fmtc(KPR['hadve_araligi'])} cm arayla, "
                              f"biri yandaki panele binen bindirme hadvesi, çatının 1 metresinde {fmtc(100 / KPR['hadve_araligi'])} hadve (üreticilerin ölçüsü); "
@@ -1659,9 +1659,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                   "renk": renk or "—",
                   "liste": "; ".join(f"{s['kalem']} {s['olcu']} · {s['adet']} adet" for s in KAPS),
                   "mahya_ad": MAH, "mahya_liste": f"{ls(MAH)}; {ls('Mahya bandı')}",
-                  **({"mahya_bicim": f"tek parça; sacla aynı 27/200 biçiminde presli; kanat {fmtc(mahya_kanat)} + {fmtc(mahya_kanat)} cm, boyu levhanın kapattığı kadar "
-                                     f"({fmt(kap_cm)} cm). İki kanat tepede yuvarlak bükülür, keskin kırım yoktur; büküm yerinde pres kıvrımları vardır. "
-                                     "Her hadvesi sacın hadvesinin üstüne oturur (Lokman, 10.11.2026 ve 2.12.2026)"} if TR_ else {})},
+                  **({"mahya_bicim": SS.mahya_bicimi(fmtc(mahya_kanat), fmt(kap_cm))} if TR_ else {})},
     }
 
     # ---------- izolasyon ----------
@@ -1730,6 +1728,13 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             xc, yc = (k[0] + k[3]) / 2, (k[1] + k[4]) / 2
             sol = xc < W / 2
             inisler.append({"hat": "sol" if sol else "sağ", "s": _r(yc), "yuz": 0 if sol else W, "duvar": "sol duvar" if sol else "sağ duvar", "dis": 1})
+            # Köşeye yakın iniş köşe direğinin hizasında iner (BK-109; Lokman, 2 Aralık 2026 17:29:22 UTC: "köşeye yakın dereleri her zaman
+            # köşe direği hizasında indir bu kuraldır bir daha bozulmasın"): boru evin köşesinde, ağzı borunun hizasında (`girinti.py` ile aynı)
+            yar = min(k[3] - k[0], k[4] - k[1]) / 2
+            kose_ = yar if yc <= 30 else DY - yar if yc >= DY - 30 else None
+            if kose_ is not None:
+                inisler[-1].update({"s": _r(kose_), "boru": _r(kose_), "agiz": _r(kose_), "direk": True,
+                                    "duvar": f"evin köşesi ({'sol' if sol else 'sağ'} duvarın ucu)"})
         for v in VR:
             for sol in (True, False):
                 kol = min(v["kolon"], key=lambda r: r[0] if sol else -r[2])
@@ -1899,7 +1904,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                  "liste": f"{ls('Metal dere')}; {ls('Dere kapağı', ad='dere kapağı')}, {ls('Dere kelepçesi', ad='dere kelepçesi')}"},
         "inis": {"ad": "İniş borusu (70 mm PVC)", "agiz_kolon": "kolonun hizasında; kaz boynu kolona dik döner",
                  "agiz_kose": "derenin köşe ucunda, borunun hizasında; kaz boynu duvara dik döner, boru köşe direğinin yanından iner (Lokman’ın fotoğrafları)",
-                 "agiz_direk": "derenin köşe ucunda, borunun hizasında; kaz boynu duvara dik döner, boru köşe direğinin hizasında iner (Lokman, 2.12.2026)",
+                 "agiz_direk": SS.AGIZ_DIREK,
                  "agiz": "borunun hizasında; kaz boynu duvara dik döner", "kesit": "70 mm PVC boru; bina ile birlikte iner",
                  "takim": "iniş aparatı · 2 açık dirsek (kaz boynu) · boru L 2000 + L 500 · 2 kelepçe · kapalı dirsek",
                  "pafta": f"{len(inisler)} iniş (ana çatıda motorun kart modelinden, verandada kolonlarda)",
@@ -2069,7 +2074,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         {"ad": f"{kap_ad} ve mahya", "t": f"{kap_ad} ve mahya",
          "p": f"{kap_ad} ({renk or 'çatı rengi'}) " + ("nem bariyerinin üstüne serilip aşıklara vidalanır. " if OSB_VAR else "doğrudan aşıkların üstüne serilip vidalanır (OSB ve nem bariyeri yok). ") + f"Levhalar kalkan kenarından başlayarak dizilir, her levha "
               f"{fmt(kap_cm)} cm kapatır; boy eğim boyunca: " + ", ".join(f"{y} {b}" for y, b in boy.items()) + f". Mahya {mahya_soz}, altı mahya bandıyla kapatılır. "
-              + SACAK_SOZ + "Levhalar motorun modelinde yok; liste kuralının boyuyla dizildi.",
+              + SACAK_SOZ + "Levhalar motorun modelinde yok; liste kuralının boyuyla dizildi." + DIZI_SOZ,
          "kamera": K([0, 2.8, 0.3], 0.62, 0.5, 19),
          "rows": [x for x in ([LR(s["kalem"], s["olcu"]) for s in KAPS] + [I("Modelde", f"{{kaplama_n}} levha · {fmt(kap_cm)} cm kapatır"), LR(MAH), LR("Mahya bandı")]) if x]},
         {"ad": "Alın sacları", "t": "Alın sacları",
@@ -2179,25 +2184,13 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         de = AD_["Dere ve inişler"]
         de["p"] = de["p"].replace("ana çatıda köşelerde ve ortada (motorun kart modeli), verandalarda kolonun hizasında",
                                   "her saçak hattının uçlarında (motorun kart modeli); boru saçağın altındaki duvarın ucunda")
-        if any(i_.get("direk") for i_ in inisler):   # BK-109: köşeye yakın iniş köşe direğinin hizasında (Lokman, 2 Aralık 2026 17:29:22 UTC)
-            de["p"] = de["p"].replace("boru köşe direği kaplamasının yanından kelepçeyle iner.", "boru kelepçeyle iner. Köşeye yakın inişi köşe direğinin hizasında indirin.")
         if GC.get("mahal_hatlari"):               # BK-99, D-187: verandanın deresi standart dere, komşu dereyle köşede birleşir
             de["p"] += (f" {', '.join(GC['mahal_hatlari']).capitalize()} deresi ana çatının deresiyle köşede birleşir; dere kesintisiz döner. "
                         "Köşedeki iniş köşe kolonundan iner.")
         kp_ = AD_[f"{kap_ad} ve mahya"]
         kp_["p"] = kp_["p"].replace("Levhalar motorun modelinde yok; liste kuralının boyuyla dizildi.",
-                                    ("Levhaların boyu kitabın çok düzlemli dizilimindendir (liste ve kart modeli aynı)." if HIZALANAN or ONDEN else
-                                     "Levhalar kitabın çok düzlemli dizilimiyle (liste ve kart modeli aynı) her yüzde saçağın ucundan dizildi.") +
-                                    (" Mahyada buluşan yüzlerin levhalarını aynı kalkandan başlatın. Hadveler mahyada karşılaşır (Lokman, 3.12.2026)."
-                                     if HIZALANAN else "") +
-                                    (f" Önden arkaya dizilen yüzde ({', '.join(ONDEN)}) levhaları ön uçtan başlatın; arkaya doğru dizin."
-                                     if ONDEN else "") +
-                                    # ikinci yöntem (Lokman, 3 Aralık 2026 05:32:35 UTC): "en sonda kesilen trapez sac hadvesiz olursa … trapez sacı
-                                    # 3-4 cm uzun bırakıp Alın sacının içine yukarı doğru kıvırıyor sonra yukardan vidalıyor ama sen çizimde burayı
-                                    # düz yapsanda olur zaten alın sacının altında kalacak" → yazıda; çizimde çıkan parçanın hadvesi
-                                    (" Son levhayı kalkanda kesin. Çıkan parçayı son levhanın üstüne koyun; hadvesi alın sacının altında kalır. "
-                                     "Son levha hadvesiz biterse sacı 3-4 cm uzun kesin ve ucunu alın sacının içine yukarı kıvırın. "
-                                     "Alın sacını üstten vidalayın." if any("uc_hadve" in Y.get("serit", {}) for Y in yuz.values()) else ""))
+                                    "Levhaların boyu kitabın çok düzlemli dizilimindendir (liste ve kart modeli aynı)." if HIZALANAN or ONDEN else
+                                    "Levhalar kitabın çok düzlemli dizilimiyle (liste ve kart modeli aynı) her yüzde saçağın ucundan dizildi.")
         metin["dere"]["pafta"] = f"motorun kart modeli: {len(dere_hat)} saçak hattı"
         metin["inis"]["pafta"] = f"{len(inisler)} iniş (motorun kart modelinden; saçak hattının uçlarında)"
         if BIRLESIM:
@@ -2212,9 +2205,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             BR, _kl, _dm = GC["birlesim"], _bk["kirma_mahyasi_kulak"], _bk["duvar_damlaligi"]
             _ozel = satirlar("Özel mahya")
             _mt = satirlar("Ters mahya kenar kutusu")
-            _mt_ad = "metal tahta (listede: Ters mahya kenar kutusu)"
-            _sac = json.loads((KOK / "kurallar" / "rehber" / "sac_parcalari.json").read_text(encoding="utf-8"))["parcalar"]   # BK-109, D-200
-            _tmk, _mth = _sac["ters_mahya"], _sac["metal_tahta"]
+            _mt_ad = SS.TAHTA_AD                  # BK-109, D-200
             birlesim = dict(BR, kulak=[_kl["asagi_cm"], _kl["disa_cm"]], kanat=_kl["kanat_cm"], ezme=_kl["ezme_cm"],
                             damla={"parca": _r(_bk["duvar_damlaligi_parca_boyu"] * 100), "bindirme": _dm["bindirme_cm"], "bosluk": _dm["ust_bosluk_cm"],
                                    "kisa": _dm["en_kisa_kol_cm"]},
@@ -2233,9 +2224,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             tm = {"ad": "Ters mahya", "t": "Ters mahya",
                   "p": (f"Vadi hattı, {_vy[0]} ile {_vy[1]}nün birleştiği iç köşedir. Kaplamadan önce vadi hattına ters mahya döşeyin. "
                         f"Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; iki yüzde 20 cm "
-                        f"kapatır. Ters mahyanın iki kenarında {fmtc(_tmk['deger']['kivrim_yukari_cm'] * 10)} mm'lik kıvrım vardır. "
-                        "Her kenara bir metal tahta takın. Metal tahtanın ağzını aşağı çevirin, kenar kıvrımını örtün. "
-                        f"Metal tahtayı {'nem bariyerinin üstünden ' if OSB_VAR else ''}aşıklara vidalayın. DİKKAT: Ters mahyanın içine vida atmayın."),
+                        "kapatır. " + SS.ters_mahya(OSB_VAR)),
                   "kamera": K([_r((BR["duvar"][0]["x"] if BR["duvar"] else W) + 75), 2.9, _r((yuz[BR["vadi"][0]["yuz"][1]]["dere"][0][1]
                                                                                           + yuz[BR["vadi"][0]["yuz"][1]]["dere"][1][1]) / 2)],
                               2.08, 0.76, 6.2, True),
@@ -2244,10 +2233,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             adim.insert(next(i_ for i_, x in enumerate(adim) if x.get("ad") == "Dere ve inişler") + 1, tm)
             metin["tersmahya"] = {"ad": "Ters mahya (dere içi)",
                                   "gorev": "iki yüzün birleştiği iç köşede (vadi) suyu saçağa indirir; kaplama bunun üstünde açıyla kesilir",
-                                  "liste": ls("Ters mahya (dere içi)"), **_tahta_metni(_tmk, _mth, ls("Ters mahya kenar kutusu", ad=_mt_ad[:1].upper() + _mt_ad[1:]), OSB_VAR, fmtc)}
-            _ks = kucuk(kap_ad) + ("ın" if kucuk(kap_ad).endswith("sac") else "in")
-            kp_["p"] += (f" Vadi kenarında {_ks} ucunu metal tahtanın üstüne oturtun. Kaplama metal tahtadan vadiye "
-                         f"{fmtc(_mth['deger']['trapez_tasma_cm'])} cm taşar. Vidayı metal tahtaya atın; ters mahyanın içine vida atmayın.")
+                                  "liste": ls("Ters mahya (dere içi)"), **SS.tahta_metni(ls("Ters mahya kenar kutusu", ad=_mt_ad[:1].upper() + _mt_ad[1:]), OSB_VAR, kap_ad)}
+            kp_["p"] += SS.vadi_kenari(kap_ad)
             if BR["kirma"]:
                 kp_["p"] += (f" Kırma hattına düz mahya takın: {'; '.join(k_['ad'] for k_ in BR['kirma'])}. Düz mahyanın her kanadının ucunda kulak vardır: "
                              f"{fmtc(_kl['asagi_cm'] * 10)} mm aşağı, {fmtc(_kl['disa_cm'] * 10)} mm dışarı.")
@@ -2326,22 +2313,31 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             "Levhalar motorun modelinde yok; liste kuralının boyuyla dizildi.",
             "Levhalar kart modelinin diziliminden (liste gibi parça parça): ana çatıda dizilimin başladığı kalkan kenarından, cumbada dış uçtaki "
             "kalkandan; dere hattında açıyla kesilir.").replace(f"Mahya {mahya_soz}", f"Ana çatının ve cumbanın mahyası {mahya_soz}")
+        # BK-109, D-200 (Lokman, 2 Aralık 2026 20:33:19 UTC: "ters mahya kenar kutusu bundan sonra metal tahta olacak onuda ters mahyaya
+        # geçiriyoruz"): ters mahyanın her kenarında metal tahta; yazılar girintili gövdedekiyle aynı yerden (`sac_sozleri.py`)
+        _mt, _mt_ad = satirlar("Ters mahya kenar kutusu"), SS.TAHTA_AD
+        kp_["p"] += SS.vadi_kenari(kap_ad)
         tm = {"ad": "Ters mahya", "t": "Ters mahya",
-              "p": (f"Kaplamadan önce iki dere (vadi) hattına, cumbanın ana çatıyla birleştiği yere ters mahya döşenir: iki yüzün suyu bu oluktan saçağa "
-                    "iner. Ters mahya aşıkların üstünde, kaplamanın altındadır, iki yüzde de 20 cm; uçlarına kenar kutusu takılır. Dere hatları çatı "
-                    "tanımından (liste ve kart modeliyle aynı)."),
+              "p": ("Kaplamadan önce iki vadi hattına, cumbanın ana çatıyla birleştiği yere ters mahya döşeyin. İki yüzün suyu ters mahyadan saçağa "
+                    f"iner. Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; iki yüzde 20 cm kapatır. "
+                    + SS.ters_mahya(OSB_VAR) + " Vadi hatları çatı tanımından (liste ve kart modeliyle aynı)."),
               "kamera": K([GC["tepe_nokta"][0], 3.4, max(0.0, GC["tepe_nokta"][1] / 2)], 0.55, 0.75, 11, True),
-              "rows": [x for x in (LR("Ters mahya (dere içi)"), LR("Ters mahya kenar kutusu")) if x]}
+              "rows": [x for x in (LR("Ters mahya (dere içi)"),
+                                   LR("Ters mahya kenar kutusu", ad=f"{_mt_ad[:1].upper() + _mt_ad[1:]} {_mt[0]['olcu']}" if _mt else None)) if x]}
         adim.insert(next(i_ for i_, x in enumerate(adim) if x.get("ad") == "Dere ve inişler") + 1, tm)
         metin["tersmahya"] = {"ad": "Ters mahya (dere içi)",
                               "gorev": "iki yüzün kesiştiği iç köşede (dere hattı) suyu saçağa indirir; kaplama bunun üstünde açıyla kesilir",
-                              "liste": f"{ls('Ters mahya (dere içi)')}; {ls('Ters mahya kenar kutusu', ad='kenar kutusu')}"}
+                              "liste": ls("Ters mahya (dere içi)"),
+                              **SS.tahta_metni(ls("Ters mahya kenar kutusu", ad=_mt_ad[:1].upper() + _mt_ad[1:]), OSB_VAR, kap_ad)}
         metin["ara_ad"] = "Yavru makas (çapraz cumba)"
         metin["ara_gorev"] = ("cumbanın ana çatının üstündeki kısmını taşır: alt başlığı ana makasların üst başlıklarında, üst başlıkları cumba eğiminde, "
                               "iki dere (vadi) hattı arasında (D-47)")
         metin["makas_profil"] = "kesit kartta yazılı değil (MA-01, MA-02, MA-05); iç çubuklar 62 m² rehberindeki düzende (Warren) gösterildi"
         metin["dere"]["pafta"] = f"motorun kart modeli: {len(dere_hat)} saçak hattı"
         metin["inis"]["pafta"] = f"{len(inisler)} iniş (motorun kart modelinden; saçak hattının uçlarında)"
+    if any(i_.get("direk") for i_ in inisler):       # BK-109: köşeye yakın iniş köşe direğinin hizasında (Lokman, 2 Aralık 2026 17:29:22 UTC); her yolda
+        _de = next(x for x in adim if x.get("ad") == "Dere ve inişler")
+        _de["p"] = _de["p"].replace(SS.INIS_ESKI, SS.INIS_YENI)
     drop = ([0, 0.3] + [1.4] * N_ODA + ([1.2] if VR or GVK or TPV else []) + [0.6, 1.4, 0.8, 0.5, -0.5, 0, 0.7] + ([0.6] if OSB_VAR else []) + [0.6, 0.6] + ([0.9] if CAP or BIRLESIM else []) +
             [0.9, 0.6] + ([0.6] if TPV or VPN else []) + [0])
     for x, dr in zip(adim, drop):

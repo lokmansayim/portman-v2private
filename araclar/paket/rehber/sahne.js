@@ -756,7 +756,7 @@ Object.values(YUZ).forEach(Y => {
 // girmeli"): deresi olan saçakta sacın ucu saçak sacının alnını `kaplama_sacak.dereye_tasma_cm` geçer. Y.PK kaplamanın çokgenidir: dere
 // hattına oturan saçak kenarı dışarı alınır; komşu kenarlar (kalkan, kırma hattı, vadi) kendi doğrultularında uzar. Öteki katmanlar (aşık,
 // OSB, nem bariyeri, saçak sacı) Y.P'de kalır. Panelin kendi kotundaki deresi (`alt`) çatı yüzünün deresi değildir.
-const SACAK_TAS = SACP && SACP.kaplama_sacak && D.kaplama.trapez ? SACP.kaplama_sacak.dereye_tasma_cm : 0;
+const SACAK_TAS = SACP && SACP.kaplama_sacak && D.kaplama.mahya_hadveli ? SACP.kaplama_sacak.dereye_tasma_cm : 0;   // hadveli mahya = trapez sac
 if (SACAK_TAS) Object.values(YUZ).forEach(Y => {
   const P = Y.poly, n = P.length, Q = P.map(p => p.slice()); let uzadi = false;
   ((D.dere || {}).hatlar || []).forEach(h => {
@@ -1196,9 +1196,16 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
       const degen = Y => { const q = uc.map(Y.yerel); if (Math.abs(q[0][0] - q[1][0]) > 0.5) return false;   // yüzün bir kenarı mahya hattında
         const sR = q[0][0], [ta, tb] = [q[0][1], q[1][1]].sort((a, b) => a - b);
         return Y.P.some((p, j) => { const r = Y.P[(j + 1) % Y.P.length]; return Math.abs(p[0] - sR) < 0.5 && Math.abs(r[0] - sR) < 0.5 && Math.min(Math.max(p[1], r[1]), tb) - Math.max(Math.min(p[1], r[1]), ta) > 1; }); };
-      const yuzler = Object.values(YUZ).filter(Y => Y.serit && (Y.R === R || degen(Y)));
+      // değen yüz mahyayla aynı yükseklikte olmalı: planda mahya hattına gelen ama başka kotta duran yüz (ana çatının veranda çatısını örten
+      // saçağı) bu mahyanın yüzü değildir
+      const kendi = Object.values(YUZ).filter(Y => Y.serit && Y.R === R), hR = Math.max(...kendi.map(Y => Math.max(...Y.P.map(p => p[0])) * Y.R.sin));
+      const yuzler = kendi.concat(Object.values(YUZ).filter(Y => Y.serit && Y.R !== R && degen(Y) && (!kendi.length || Math.abs(Y.yerel(uc[0])[0] * Y.R.sin - hR) < 1)));
       if (!yuzler.length) return;
-      const boylar = dizi(yuzler[0].serit.bas, yuzler[0].serit.son, yuzler[0].serit.yon, yuzler[0].serit.faz);
+      // Mahyanın boyları mahyanın bütün boyunca, en uzun dizilimli yüzün levha çizgilerinden: mahyadaki yüzler tek dizilimdir (`veri._mahyada_hizala`);
+      // yüzlerden biri mahyanın yalnız bir kısmındaysa (cumbanın böldüğü ön yüz) mahya orada kesilmez
+      const ref = yuzler.reduce((a, Y) => Math.abs(Y.serit.son - Y.serit.bas) > Math.abs(a.serit.son - a.serit.bas) + 0.5 ? Y : a);
+      const boylar = dizi(Math.min(...yuzler.map(Y => Math.min(Y.serit.bas, Y.serit.son))), Math.max(...yuzler.map(Y => Math.max(Y.serit.bas, Y.serit.son))), ref.serit.yon,
+        ref.serit.faz !== undefined ? ref.serit.faz : ref.serit.bas);
       yuzler.forEach(Y => {
         const enine = Y.eksen === 'y', tAt = v => enine ? Y.tOf(Y.E[0], v) : Y.tOf(v, Y.E[1]);
         const sM = Y.R === R ? Math.max(...Y.P.map(p => p[0])) : Y.yerel(uc[0])[0], th = Y.R.th, tn = Math.tan(th);

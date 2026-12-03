@@ -13,9 +13,14 @@ from __future__ import annotations
 import copy
 import json
 import math
+import sys
 from pathlib import Path
 
 B = Path(__file__).resolve().parent
+if str(B.parents[2]) not in sys.path:
+    sys.path.insert(0, str(B.parents[2]))
+from araclar.paket.rehber import sac_sozleri as SS  # noqa: E402  BK-109: sac parçalarının yazıları ve sayıları evlerin rehberiyle aynı yerden
+
 # trapez sac mahyasının kanadı her yanda (cm), kart modelinin gösterim kesitinden (CK-07; Lokman, 10.11.2026: "Trapez mahya L:100 ve 35x35"; D-74)
 MAHYA_KANAT = json.loads((B.parents[2] / "kurallar/yerlesim/prefabrik.json").read_text(encoding="utf-8"))["kurallar"]["kenar_gosterim"]["kesit_cm"]["deger"]["trapez_mahya"]["kanat"]
 
@@ -66,14 +71,18 @@ def veri() -> dict:
     def VSR(x):   # sağ dere hattı: (604,75; −30) → (287,375; 300)
         return -30 + (604.75 - x) * (330 / 317.375)
 
+    # BK-109 (Lokman, 3 Aralık 2026 05:03:45–05:19:28 UTC; `araclar/paket/rehber/veri.py › _mahyada_hizala` ile aynı kural): mahyada buluşan
+    # yüzler tek dizilimdir, sol kalkandan başlar (cumbanın sağındaki ön yüz arka yüzün levha çizgilerini izler: `faz`); dizilim sağ kalkanda
+    # biter, son levhadan çıkan parçanın hadvesi alın sacının altındadır (`uc_hadve`, kenardan 4,5 cm).
+    UC_HADVE = round(930.2 - 4.5, 3)
     d["yuz"] = {
         "MB": {"ad": "ana çatı arka yüz", "E": [0, 630], "d": [0, -1], "R": "AN",
                "poly": [[-30.2, 300], [930.2, 300], [930.2, 631.3], [-30.2, 631.3]],
-               "eksen": "x", "hadve": "RX", "serit": {"ad": 350, "bas": -30.2, "son": 930.2, "yon": 1}},
+               "eksen": "x", "hadve": "RX", "serit": {"ad": 350, "bas": -30.2, "son": 930.2, "yon": 1, "uc_hadve": UC_HADVE}},
         "MFR": {"ad": "ana çatı ön yüz (cumbanın sağı)", "E": [0, -30], "d": [0, 1], "R": "AN",
                 "poly": [[604.75 + 1.3 * 317.375 / 330, -31.3], [930.2, -31.3], [930.2, 300], [287.375, 300]],
                 "dere": [[604.75, -30], [287.375, 300]], "dere_yan": "sağ",
-                "eksen": "x", "hadve": "RX", "serit": {"ad": 350, "bas": 930.2, "son": 287.375, "yon": -1}},
+                "eksen": "x", "hadve": "RX", "serit": {"ad": 350, "bas": 287.375, "son": 930.2, "yon": 1, "faz": -30.2, "uc_hadve": UC_HADVE}},
         "MFL": {"ad": "ana çatı ön yüz (cumbanın solu)", "E": [0, -30], "d": [0, 1], "R": "AN",
                 "poly": [[-30.2, VSL(-30.2)], [-30.2, 300], [287.375, 300]], "dere": [[-30, -30], [287.375, 300]], "dere_yan": "sol",
                 "eksen": "x", "hadve": "RX", "serit": {"ad": 350, "bas": -30.2, "son": 287.375, "yon": 1}},
@@ -95,17 +104,19 @@ def veri() -> dict:
     d["kaplama"] = {
         "profil": {"hadve": 2.7, "tepe": 4.2, "taban": 7.4, "kenar": 4.5, "kapatir": 100},   # trapez 27/200-6, 100 cm kapatır, 0,5 mm
         # hadveler levhalarla ön kalkandan, tam 20 cm arayla; son levha kesilir, aralık değişmez (Lokman, 10.11.2026 17:01; D-74)
-        "hadve": {"RX": [-30.2 + 4.5 + i * 20 for i in range(48)],
+        "hadve": {"RX": [-30.2 + 4.5 + i * 20 for i in range(48)] + [UC_HADVE],
                   "RY": [y for y in (-180.2 + 4.5 + i * 20 for i in range(25)) if y < 300]},
         "mahya": [{"R": "AN", "topR": "AN", "r": math.pi / 2, "O": [0, 0], "s0": 300, "z": [-30.2, 930.2], "ad": "ana mahya"},
                   {"R": "CU", "topR": "AN", "r": math.pi, "O": [287.375, 0], "s0": 0, "z": [-180.2, 300], "ad": "cumba mahyası"}],
         "mahya_kanat": MAHYA_KANAT, "mahya_hadveli": True,
         "metin": {"ad": "Trapez sac {ad} × 100", "kesim": "Trapez sac · kesim parçası", "say_onek": "Trapez sac",
+                  "cikan": "Trapez sac · son levhadan çıkan parça",
+                  "cikan_montaj": SS.CIKAN_MONTAJ,
                   "profil": "27/200-6: hadve 27 mm, adım 200 mm, tepe 42 / taban 74 mm; 6 hadve, 100 cm kapatır; 0,5 mm (Lokman)",
                   "dizilim": "modelde 100’lük levhayla; paftadaki dizilim 80’lik levhaya göre çizilmiş", "renk": "antrasit",
                   "liste": "TRAPEZ SAC 3500 · 21 adet, 3400 · 8 adet", "mahya_ad": "Trapez sac mahyası",
                   "mahya_liste": "TRAPEZ SAC MAHYASI L 800 · 25 adet; mahya bandı 4 rulo",
-                  "mahya_bicim": f"sacla aynı 27/200 biçiminde presli; kanat {MAHYA_KANAT} + {MAHYA_KANAT} cm, boyu levhanın kapattığı kadar (100 cm); her hadvesi sacın hadvesinin üstüne oturur (Lokman, 10.11.2026)"},
+                  "mahya_bicim": SS.mahya_bicimi(str(MAHYA_KANAT), "100")},
     }
     CB = sorted(m["konum"] for m in k["makas"] if m["aile"] == "cumba")
     d["izo"] = {
@@ -148,6 +159,11 @@ def veri() -> dict:
             p["sw"] = -145
         else:
             p["dis"] = 0
+            # BK-109 (Lokman, 2 Aralık 2026 17:29:22 UTC: "köşeye yakın dereleri her zaman köşe direği hizasında indir bu kuraldır bir daha
+            # bozulmasın"): köşeye yakın iniş evin köşesinde, ağzı borunun hizasında (boru 6 cm; yarısı 3)
+            kose = 3 if p["s"] <= 30 else W - 3 if p["s"] >= W - 30 else None
+            if kose is not None:
+                p.update(boru=kose, agiz=kose, direk=True, duvar=f"evin köşesi ({p['duvar']}ın ucu)")
     d["pencere"] = {
         "120/120": {"kod": "P-01", "ad": None, "liste": "PVC DOĞRAMA … ÇİFT AÇILIM 120 × 120 · 2 adet", "tip": "acilir", "karkas": True},
         "120/80": {"kod": None, "ad": "PVC pencere 120/80 (sürgülü)", "liste": "PVC DOĞRAMA … SÜRGÜLÜ 120 × 80 · 1 adet", "tip": "surgulu", "karkas": True},
@@ -180,7 +196,8 @@ def veri() -> dict:
         "asik_liste": "AŞIK L 4200 · 43 adet (10 cm bindirme)",
         "izo_liste": "ÇATI İZOLASYONU (IZOCAM-KNAUF) 100 mm · 9,6 m² / paket · 7 paket",
         "tersmahya": {"ad": "Ters mahya (dere hattı)", "gorev": "iki yüzün kesiştiği iç köşede suyu saçağa indirir; trapez sac bunun üstünde kesilir",
-                      "liste": "(ANTRASİT) TERS MAHYA L 2800 · 4 adet + kenar kutusu 8"},
+                      "liste": "(ANTRASİT) TERS MAHYA L 2800 · 4 adet",
+                      **SS.tahta_metni("Metal tahta (listede: ters mahya kenar kutusu) · 8 adet", False)},
         "alin": {"ad": "Alın sacı",
                  "alin": "{h} cm: trapezin kenar hadvesinden saçak altının 6 cm altına; abkantta tek biçim, 250 ve 280 boyda aynı; köşede derenin ucunu örter, ucu derenin biçiminde kesilir; ayrı alt uç parçası yok (Lokman, 26.10.2026; 9.11.2026)",
                  "kaynak": "Lokman çizimleri (24.10.2026)",
@@ -193,6 +210,7 @@ def veri() -> dict:
                  "liste": "( ANTRASİT ) METAL DERE L 4000 · 5 adet; dere kapağı 8, dere kelepçesi 40"},
         "inis": {"ad": "İniş borusu (dikdörtgen, oluklu)", "agiz_kolon": "kolonun hizasında; kaz boynu kolona dik döner",
                  "agiz_kose": "derenin köşe ucunda, borunun hizasında; kaz boynu duvara dik döner, boru köşe direğinin yanından iner (Lokman’ın fotoğrafları)",
+                 "agiz_direk": SS.AGIZ_DIREK,
                  "agiz": "borunun hizasında; kaz boynu duvara dik döner", "kesit": "yaklaşık 8 × 6 cm, boyalı antrasit; bina ile birlikte iner",
                  "takim": "iniş aparatı · 2 açık dirsek (kaz boynu) · boru L 3000 · 2 kelepçe · kapalı dirsek", "pafta": "7 iniş",
                  "liste": "iniş borusu 7, açık dirsek 14, kapalı dirsek 7, kelepçe 14"},
@@ -201,7 +219,14 @@ def veri() -> dict:
         "dis_kapi_kanat": {"kod": "K-02", "kanat": "kanat 90 × 200, sağ", "liste": "PREFABRİK ÇELİK KAPI ( SAĞ ) 90 × 200 · 1 adet"},
         "bolum_cati": "Veranda ve çatı",
     }
-    a = mt["adim"]
+    a = copy.deepcopy(mt["adim"])
+    for x in a:                                   # BK-109: yeni kuralların cümleleri onaylı yazının sonuna eklenir (`sac_sozleri.py`)
+        if x["t"] == "Dere ve inişler":
+            x["p"] = x["p"].replace(SS.INIS_ESKI, SS.INIS_YENI)
+        elif x["t"] == "Ters mahya":
+            x["p"] += " " + SS.ters_mahya(False)
+        elif x["t"] == "Trapez sac ve mahya":
+            x["p"] += " " + SS.sacak(True, True).strip() + SS.dizilim(True, True, [], True) + SS.vadi_kenari("Trapez sac")
 
     def K(t, az, el, dd, plan=False):
         return {"t": t, "az": az, "el": el, "d": dd, **({"plan": True} if plan else {})}
@@ -240,7 +265,7 @@ def veri() -> dict:
          "rows": [R(None, "Metal dere L 4000", "5 adet", "liste"), I("Dere (pafta)", "4 hat · 16,4 m"), R(None, "İniş takımı", "7 adet", "pafta"),
                   R(None, "Dere kapağı", "8 adet", "liste")]},
         {"ad": "Ters mahya", "t": a[12]["t"], "p": a[12]["p"], "kamera": K([287, 3.2, 40], 0.55, 0.75, 10.5, True),
-         "rows": [R(None, "Ters mahya L 2800", "4 adet", "liste"), R(None, "Ters mahya kenar kutusu", "8 adet", "liste")]},
+         "rows": [R(None, "Ters mahya L 2800", "4 adet", "liste"), R(None, "Metal tahta (listede: Ters mahya kenar kutusu)", "8 adet", "liste")]},
         {"ad": "Trapez sac ve mahya", "t": a[13]["t"], "p": a[13]["p"], "kamera": K([0, 2.6, 0.6], 0.62, 0.5, 15.5),
          "rows": [R(None, "Trapez sac L 3500 (ana çatı)", "21 adet", "liste"), R(None, "Trapez sac L 3400 (cumba)", "8 adet", "liste"),
                   I("Modelde", "{kaplama_n} levha · 100 cm kapatır, 0,5 mm"), R(None, "Trapez sac mahyası L 800", "25 adet", "liste")]},

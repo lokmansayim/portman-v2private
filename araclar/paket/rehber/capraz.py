@@ -280,8 +280,12 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
                 ad = f"cumba {'sol' if dz['yukari'][0] > 0 else 'sağ'} yüz"
                 parca_ad = [cu["ad"]]
             hadve_ar[f"H{k}"] = (lo, hi)
+            e_ = 0 if eksen == "x" else 1
             Y = {"ad": ad, "E": E, "d": d_, "R": R, "poly": [[_r(x), _r(y)] for x, y in Q], "eksen": eksen, "hadve": f"H{k}",
-                 "_bas": bas_v, "_son": son_v, "_parcalar": parca_ad}
+                 "_bas": bas_v, "_son": son_v, "_parcalar": parca_ad,
+                 # yüzün alın sacı takılan kalkan kenarları (dizilim eksenine dik, görünen alın; alın sacının yüzü): son levhadan çıkan parça (BK-109)
+                 "_alin": sorted({round(Q[j][e_], 2) for j in range(len(Q0)) if abs(Q0[j][e_] - Q0[(j + 1) % len(Q0)][e_]) < 0.01
+                                  and pay(Q0[j], Q0[(j + 1) % len(Q0)]) == 0.2})}
             if dere:
                 Y["dere"], Y["dere_yan"] = dere, dyan
             if kk is not None and xs is not None:                    # aşığın yüzü: karkasın bu parçası (cumbanın altı dahil)
@@ -433,7 +437,7 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             if abs(kose_ - i_["s"]) > 30:
                 continue                                    # köşede değil (pencereden kaçan iniş): yerinde kalır
             s = _r(min(max(kose_ + yon * yar, h["a0"] + yar + 0.5), h["a1"] - yar - 0.5))
-            i_.update({"s": s, "boru": s, "agiz": s, "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
+            i_.update({"s": s, "boru": s, "agiz": s, "direk": True, "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
 
     tepe = (b1 - b0) / 2 * TAN + SC * TAN
     aralik = sorted({round(q - p_, 1) for p_, q in zip([m["konum"] for m in ana["makaslar"]], [m["konum"] for m in ana["makaslar"]][1:])})

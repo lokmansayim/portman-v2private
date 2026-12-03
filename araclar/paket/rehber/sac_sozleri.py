@@ -1,0 +1,95 @@
+"""BK-109 (D-200) · Rehberde sac parçalarının adım ve kart yazıları: tek yerde, her çatı yolu ve 62 m² hedef örneği buradan okur.
+
+Sayılar `kurallar/rehber/sac_parcalari.json`'dan. Yazılar Sade Teknik Türkçe ile (D-70): talimatta emir kipi, bir cümle bir iş.
+Kaynak sözler kural dosyasının `kaynak` alanlarındadır (Lokman, 2 ve 3 Aralık 2026).
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[3]
+KURAL = KOK / "kurallar" / "rehber" / "sac_parcalari.json"
+
+
+def _s(n) -> str:
+    """Şablonun `fmtc`'si: iki haneye yuvarlar, gereksiz sıfır yazmaz (125,5; 100)."""
+    s = repr(round(n * 100) / 100)
+    return (s[:-2] if s.endswith(".0") else s).replace(".", ",")
+
+
+def parcalar() -> dict:
+    return json.loads(KURAL.read_text(encoding="utf-8"))["parcalar"]
+
+
+def _in(ad: str) -> str:
+    """Kaplama adının tamlayan hâli: trapez sacın, sandviç panelin."""
+    k = ad.replace("I", "ı").replace("İ", "i").lower()
+    return k + ("ın" if k.endswith("sac") else "in")
+
+
+def sacak(trapez: bool, dere_var: bool) -> str:
+    """Saçakta trapez sac derenin içine girer (`kaplama_sacak`)."""
+    d = parcalar()["kaplama_sacak"]["deger"]
+    return f"Saçakta sacın ucunu derenin içine {_s(d['en_az_cm'])}-{_s(d['en_cok_cm'])} cm uzatın (Lokman, 3.12.2026). " if trapez and dere_var else ""
+
+
+def dizilim(trapez: bool, mahya_var: bool, onden: list[str], cikan: bool) -> str:
+    """Trapez sacın dizilimi: aynı kalkandan, önden arkaya, son levhadan çıkan parça (`kaplama_dizilimi`). İkinci yöntem yalnız yazıda
+    (Lokman, 3 Aralık 2026 05:32:35 UTC: "ama sen çizimde burayı düz yapsanda olur zaten alın sacının altında kalacak")."""
+    return ((" Mahyada buluşan yüzlerin levhalarını aynı kalkandan başlatın. Hadveler mahyada karşılaşır (Lokman, 3.12.2026)." if trapez and mahya_var else "") +
+            (f" Önden arkaya dizilen yüzde ({', '.join(onden)}) levhaları ön uçtan başlatın; arkaya doğru dizin." if onden else "") +
+            (" Son levhayı kalkanda kesin. Çıkan parçayı son levhanın üstüne koyun; hadvesi alın sacının altında kalır. "
+             "Son levha hadvesiz biterse sacı 3-4 cm uzun kesin ve ucunu alın sacının içine yukarı kıvırın. "
+             "Alın sacını üstten vidalayın." if cikan else ""))
+
+
+CIKAN_MONTAJ = ("son levhanın üstüne, kalkan kenarına konur; hadvesi alın sacının altında kalır. Alın sacı üstüne kapatılır "
+                "ve üstten vidalanır (Lokman, 3.12.2026)")
+
+
+def ters_mahya(osb: bool) -> str:
+    """Ters mahya adımının metal tahta cümleleri (`ters_mahya`, `metal_tahta`)."""
+    t = parcalar()["ters_mahya"]["deger"]
+    return (f"Ters mahyanın iki kenarında {_s(t['kivrim_yukari_cm'] * 10)} mm'lik kıvrım vardır. "
+            "Her kenara bir metal tahta takın. Metal tahtanın ağzını aşağı çevirin, kenar kıvrımını örtün. "
+            f"Metal tahtayı {'nem bariyerinin üstünden ' if osb else ''}aşıklara vidalayın. DİKKAT: Ters mahyanın içine vida atmayın.")
+
+
+def vadi_kenari(kap_ad: str) -> str:
+    """Kaplama adımının vadi kenarı cümleleri (`metal_tahta.trapez_tasma_cm`)."""
+    m = parcalar()["metal_tahta"]["deger"]
+    return (f" Vadi kenarında {_in(kap_ad)} ucunu metal tahtanın üstüne oturtun. Kaplama metal tahtadan vadiye "
+            f"{_s(m['trapez_tasma_cm'])} cm taşar. Vidayı metal tahtaya atın; ters mahyanın içine vida atmayın.")
+
+
+TAHTA_AD = "metal tahta (listede: Ters mahya kenar kutusu)"
+
+
+def tahta_metni(liste: str, osb: bool, kap_ad: str = "Trapez sac") -> dict:
+    """Ters mahyanın kesit yazısı ve metal tahtanın kart yazıları."""
+    P = parcalar()
+    t, m = P["ters_mahya"]["deger"], P["metal_tahta"]["deger"]
+    kap = _in(kap_ad)
+    kap = kap[:1].upper() + kap[1:]
+    return {"kesit": (f"tek parça, iki kanat; her kanat {_s(t['kanat_cm'] * 10)} mm. Her kanadın dış kenarında kıvrım: {_s(t['kivrim_yukari_cm'] * 10)} mm yukarı, "
+                      f"{_s(t['kivrim_ice_cm'] * 10)} mm içe (sac açılım dosyası; Lokman, 2.12.2026)"),
+            "tahta_ad": "Metal tahta",
+            "tahta_kesit": f"U kesit {_s(m['kanat_cm'] * 10)} / {_s(m['govde_cm'] * 10)} / {_s(m['kanat_cm'] * 10)} mm; ağzı aşağı bakar",
+            "tahta_yer": "ters mahyanın kenar kıvrımının üstünde, dışa kayık (Lokman, 2.12.2026)",
+            "tahta_montaj": (f"{'nem bariyerinin üstünden ' if osb else ''}aşıklara vidalanır. {kap} ucu metal tahtanın üstüne oturur, tahtadan vadiye "
+                             f"{_s(m['trapez_tasma_cm'])} cm taşar. {kap} vidası metal tahtaya atılır"),
+            "tahta_gorev": "ince ters mahyanın kenarını güçlendirir; ters mahyanın içine vida atılmaz",
+            "tahta_liste": liste}
+
+
+INIS_ESKI = "boru köşe direği kaplamasının yanından kelepçeyle iner."
+INIS_YENI = "boru kelepçeyle iner. Köşeye yakın inişi köşe direğinin hizasında indirin."
+AGIZ_DIREK = "derenin köşe ucunda, borunun hizasında; kaz boynu duvara dik döner, boru köşe direğinin hizasında iner (Lokman, 2.12.2026)"
+
+
+def mahya_bicimi(kanat: str, kapatir: str) -> str:
+    """Trapez sac mahyasının kart yazısı (`trapez_mahya`); kanat ve kapatma yazıyla (cm)."""
+    return (f"tek parça; sacla aynı 27/200 biçiminde presli; kanat {kanat} + {kanat} cm, boyu levhanın kapattığı kadar ({kapatir} cm). "
+            "İki kanat tepede yuvarlak bükülür, keskin kırım yoktur; büküm yerinde pres kıvrımları vardır. "
+            "Her hadvesi sacın hadvesinin üstüne oturur (Lokman, 10.11.2026 ve 2.12.2026)")
