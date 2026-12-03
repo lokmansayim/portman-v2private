@@ -1748,7 +1748,7 @@ D.doors.forEach((d, i) => {
       box(a0 + f, a1 - f, c - dpt, c + dpt, sill, sill + f, fm);
       {   // Pencere kasası H dikmelerinin 2,5 cm yanağına dıştan biner (BK-109; Lokman, 2 Aralık 2026 17:33:13 UTC: "orta kayıttan dıştan binili
         // pencere yada doğrama yani H'ların yanakları 2,5 cm buralara Pencere kasası biniyor"); üstte ve altta aynı binme oturumun okuması
-        const BN = 2.5, IC = 2.5, PT = 0.6, yz = c + out * p.t / 2, sr = (u, v) => [Math.min(u, v), Math.max(u, v)];
+        const BN = D.sac.pencere_kasasi.h_yanagi_cm, IC = BN, PT = 0.6, yz = c + out * p.t / 2, sr = (u, v) => [Math.min(u, v), Math.max(u, v)];   // H yanağı kural tablosundan (`pencere_kasasi`)
         const ky = sr(yz + out * HS, yz + out * (HS + PT)), kp = sr(yz, yz + out * (HS + PT));        // kanat: H yanağının / panonun yüzünde
         const gy = sr(c + out * dpt, yz + out * HS), gp = sr(c + out * dpt, yz);                      // gövde: kasadan kanada, boşluğun içinde
         box(a0 - BN, a0 + IC, ...ky, sill - BN, top + BN, fm); box(a1 - IC, a1 + BN, ...ky, sill - BN, top + BN, fm);

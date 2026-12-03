@@ -37,10 +37,11 @@ def sacak(trapez: bool, dere_var: bool) -> str:
 def dizilim(trapez: bool, mahya_var: bool, onden: list[str], cikan: bool) -> str:
     """Trapez sacın dizilimi: aynı kalkandan, önden arkaya, son levhadan çıkan parça (`kaplama_dizilimi`). İkinci yöntem yalnız yazıda
     (Lokman, 3 Aralık 2026 05:32:35 UTC: "ama sen çizimde burayı düz yapsanda olur zaten alın sacının altında kalacak")."""
+    k = parcalar()["kaplama_dizilimi"]["deger"]
     return ((" Mahyada buluşan yüzlerin levhalarını aynı kalkandan başlatın. Hadveler mahyada karşılaşır (Lokman, 3.12.2026)." if trapez and mahya_var else "") +
             (f" Önden arkaya dizilen yüzde ({', '.join(onden)}) levhaları ön uçtan başlatın; arkaya doğru dizin." if onden else "") +
             (" Son levhayı kalkanda kesin. Çıkan parçayı son levhanın üstüne koyun; hadvesi alın sacının altında kalır. "
-             "Son levha hadvesiz biterse sacı 3-4 cm uzun kesin ve ucunu alın sacının içine yukarı kıvırın. "
+             f"Son levha hadvesiz biterse sacı {_s(k['uzun_birakma_en_az_cm'])}-{_s(k['uzun_birakma_en_cok_cm'])} cm uzun kesin ve ucunu alın sacının içine yukarı kıvırın. "
              "Alın sacını üstten vidalayın." if cikan else ""))
 
 

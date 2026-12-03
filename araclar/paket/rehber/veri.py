@@ -1632,9 +1632,24 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         ilk, son_ = bas + yon * KPR["kenar"], (hi_ if yon > 0 else lo_)
         yer = [ilk + yon * HA * i for i in range(int(abs(son_ - ilk) // HA) + 1)]
         hadve[k] = sorted(_r(v, 3) for v in yer if lo_ + KPR["taban"] / 2 - 0.01 <= v <= hi_ - KPR["taban"] / 2 + 0.01)
-        uh = Yk["serit"].get("uc_hadve") if Yk else None
-        if uh is not None:                        # çıkan parçanın hadvesi; tabanı ona değen dizilim hadvesi çizilmez (parça onun üstüne oturur)
-            hadve[k] = sorted([v for v in hadve[k] if abs(v - uh) >= KPR["taban"]] + [uh])
+        # çıkan parçanın hadvesi; tabanı ona değen dizilim hadvesi çizilmez (parça onun üstüne oturur). Çıkan parça yüzün kendisinindir: aynı
+        # listeyi paylaşan yüzlerin biri kalkanda bitiyor, öteki bitmiyorsa (90 m²: ana çatının sağ yüzü kalkanda biter, sol yüzü veranda
+        # çatısıyla sürer) ve listeleri o yüzün boyunda ayrışıyorsa yüz kendi listesini alır (`<liste>_<yüz>`); yoksa liste ortak kalır
+        duz = hadve[k]
+        ucla = lambda uh: duz if uh is None else sorted([v for v in duz if abs(v - uh) >= KPR["taban"]] + [uh])
+        hadve[k] = ucla(Yk["serit"].get("uc_hadve") if Yk else None)
+        for ad_, Y in yuz.items():
+            if Y["hadve"] != k or Y is Yk:
+                continue
+            a_, b_ = sorted((Y["serit"]["bas"], Y["serit"]["son"]))
+            kendi, boyda = ucla(Y["serit"].get("uc_hadve")), lambda L: [v for v in L if a_ - 0.01 <= v <= b_ + 0.01]
+            if boyda(kendi) == boyda(hadve[k]):
+                continue
+            es = next((kk for kk, L in hadve.items() if kk.startswith(k + "_") and L == kendi), None)
+            if es is None:
+                es = f"{k}_{ad_}"
+                hadve[es] = kendi
+            Y["hadve"] = es
     # mahyanın kanadı (her yanda, cm) kart modelinin gösterim kesitinden: trapez sac mahyası 35 (CK-07; Lokman, 10.11.2026: "Trapez mahya
     # L:100 ve 35x35"; D-74), metal kiremit mahyası 26 (`kenar_gosterim.kesit_cm`)
     KG = (((SAYIM.get("kenar") or {}).get("degerler") or {}).get("kenar_gosterim") or {}).get("kesit_cm") or {}
