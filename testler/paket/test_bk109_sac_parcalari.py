@@ -186,6 +186,54 @@ def test_kubbe_kose_diregi_63_m2():
         assert len(binis) == 4, f"{yer}: kapamanın panoya binen ucu {_f(kk['binis_cm'])} cm, 4 uç; çıkan {sorted(round(x['uzun'], 2) for x in tam if abs(x['kisa'] - ek.H_KANAT) <= 0.02)}"
 
 
+def test_kubbe_sacak_omegasi_ezmesi_63_m2():
+    """`omega_uclari`: 63 m² evin kubbe saçak omegasında (3 parça) evin saçak omegasının iki ezmesi vardır. Ayağın ucunda üstte
+    `duvar_omegasi_100.ezme_mm`; dudağın ucunda, dudağın duvara bakan yüzünde `sacak_dudagi_ezme_mm`. Parça tek ağdır; ölçüm rehber verisinden."""
+    i = next(k for k, e in enumerate(EVLER) if e.get("kod") == "TK-11")
+    ayak_ez, dudak_ez, tol = P["duvar_omegasi_100"]["deger"]["ezme_mm"] / 10, P["omega_uclari"]["deger"]["sacak_dudagi_ezme_mm"] / 10, 0.02
+    omegalar = [e for e in _veri(i)["ek"] if e["ad"] == "Saçak omegası · kubbe"]
+    assert len(omegalar) == 3
+    es = lambda a, b: all(abs(x - y) <= tol for x, y in zip(a, b))   # noqa: E731
+    for sira, e in enumerate(omegalar, 1):
+        v, yer = e["mesh"]["v"], f"{sira}. kubbe saçak omegası"
+        govde = [[tuple(v[k + 3 * j:k + 3 * j + 3]) for j in range(8)] for k in range(0, len(v), 24)]
+        w = max(((b[0] - a[0], b[1] - a[1]) for g in govde for a, b in zip(g[:4], g[4:])), key=lambda d: d[0] ** 2 + d[1] ** 2)   # parçanın boyu (plan)
+        w = (w[0] / (w[0] ** 2 + w[1] ** 2) ** 0.5, w[1] / (w[0] ** 2 + w[1] ** 2) ** 0.5)
+        dik = lambda n: w[0] * n[1] - w[1] * n[0]   # noqa: E731  boya dik plan koordinatı
+        pr, serit = [], []
+        for g in govde:
+            if max(n[2] for n in g[:4]) - min(n[2] for n in g[:4]) <= 1e-6:   # `_prizma`: taban düz
+                d = [dik(n) for n in g[:4]]
+                pr.append({"n": g, "z0": g[0][2], "z1": g[4][2], "en": max(d) - min(d), "kalin": g[4][2] - g[0][2]})
+            else:                                                                # `_govde`: kesit (boya dik, yükseklik), iki uçta aynı
+                q = [(dik(n), n[2]) for n in g[:4]]
+                kenar = sorted(((q[(j + 1) % 4][0] - q[j][0]) ** 2 + (q[(j + 1) % 4][1] - q[j][1]) ** 2) ** 0.5 for j in range(4))
+                serit.append({"n": g, "q": q, "kisa": kenar[0], "uzun": kenar[-1]})
+        ust = max(pr, key=lambda x: x["en"])                                    # üst: en geniş gövde, duvarın üstünde
+        duvar = sum(dik(n) for n in ust["n"]) / 8
+        # ayağın ucunda ezme: sac kalınlığında, ayağın üstünde, ayağın ucuyla aynı hizada
+        ez = [x for x in pr if abs(x["kalin"] - OMEGA_SAC) <= tol and abs(x["en"] - ayak_ez) <= tol]
+        assert len(ez) == 1, f"{yer}: ayak ucunda {_f(ayak_ez)} cm ezme 1 tane; çıkan {len(ez)} (enler {sorted(round(x['en'], 2) for x in pr)})"
+        ayak = [x for x in pr if x is not ez[0] and abs(x["kalin"] - OMEGA_SAC) <= tol and abs(x["z1"] - ez[0]["z0"]) <= EPS]
+        assert len(ayak) == 1 and ayak[0]["en"] > ez[0]["en"] + 1, f"{yer}: ezme ayağın üstünde değil"
+        ortak = [n for n in ez[0]["n"][:4] if any(abs(n[0] - m[0]) <= tol and abs(n[1] - m[1]) <= tol for m in ayak[0]["n"][:4])]
+        assert len(ortak) == 2, f"{yer}: ezmenin iki köşesi ayağın ucunda olmalı; çıkan {len(ortak)}"
+        uzak = max(abs(dik(n) - duvar) for n in ayak[0]["n"][:4])
+        assert all(abs(abs(dik(n) - duvar) - uzak) <= tol for n in ortak), f"{yer}: ezme ayağın ucunda değil (ayağın dibinde)"
+        # dudağın ucunda ezme: sac kalınlığında, dudağın tepe köşesine bitişik, dudağın duvara bakan yüzünde
+        assert len(serit) == 2, f"{yer}: eğik gövde 2 tane (dudak ve ezmesi); çıkan {len(serit)}"
+        dudak, dez = sorted(serit, key=lambda x: -x["uzun"])
+        assert abs(dez["kisa"] - OMEGA_SAC) <= tol and abs(dez["uzun"] - dudak_ez) <= tol, f"{yer}: dudak ucunda ezme {_f(dudak_ez)} cm; çıkan {dez['kisa']:.2f} × {dez['uzun']:.2f}"
+        tepe = max(dudak["n"][:4], key=lambda n: n[2])
+        bitisik = [n for n in dez["n"][:4] if es(n, tepe)]
+        assert len(bitisik) == 1, f"{yer}: ezme dudağın ucuna bitişik değil"
+        orta = sum(dik(n) for n in dez["n"]) / 8
+        assert abs(orta - duvar) < abs(dik(tepe) - duvar) - 0.05, f"{yer}: ezme dudağın duvara bakan yüzünde değil"
+        assert min(n[2] for n in dez["n"]) >= min(n[2] for n in dudak["n"]) + 1, f"{yer}: ezme dudağın ucunda değil"
+        kesit = next(t for b, t in e["satir"] if b == "Kesit")
+        assert f"ayağın ucunda {ayak_ez * 10:g} mm ezme" in kesit and f"dudağın ucunda {dudak_ez * 10:g} mm ezme" in kesit, kesit
+
+
 # ---------------------------------------------------------------------------------------------------------------- sahne ölçümü
 VERI: dict[int, dict] = {}
 

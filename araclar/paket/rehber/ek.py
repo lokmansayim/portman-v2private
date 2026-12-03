@@ -428,6 +428,9 @@ KAPLAMA, OMEGA_SAC = 0.8, 0.1                      # cm: karkaslı panonun iki y
 H_GOVDE = SS.parcalar()["h_direk"]["deger"]["govde_sac_cm"]   # cm: H'nın gövdesi 1 mm sac, iki panonun arasında (kural tablosu `h_direk`; `sahne.js` › D.hs)
 H_SIRT, H_KANAT = 2.5, 0.2                         # cm: H'nın görünen sırtı ekin iki yanına 2,5, kanat 2 mm (`sahne.js` › D.hs çizimindeki `fl`, `HS`)
 H_EZME = SS.parcalar()["h_direk"]["deger"]["ezme_mm"] / 10    # cm: H'nın tek kat kanadının ucundaki ezme (kural tablosu `h_direk`; `sahne.js` › D.hs `kanat`)
+# cm: saçak omegasının uç ezmeleri (kural tablosu `duvar_omegasi_100`, `omega_uclari`; `sahne.js` › OM_EZME, DUDAK_EZME). Kubbe saçak omegası da aynı.
+OMEGA_AYAK_EZME = SS.parcalar()["duvar_omegasi_100"]["deger"]["ezme_mm"] / 10
+OMEGA_DUDAK_EZME = SS.parcalar()["omega_uclari"]["deger"]["sacak_dudagi_ezme_mm"] / 10
 PENCERE_PAYI = 1.0                                 # cm: İş Emri'ndeki kubbe penceresi ile üretim karkasının boşluğu arasında izin verilen fark
 
 
@@ -754,9 +757,17 @@ def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[
         nd, nh = -(h1 - h0) / boy * OMEGA_SAC / 2, (d1 - d0) / boy * OMEGA_SAC / 2
         kesit = [(d0 - nd, h0 - nh), (d1 - nd, h1 - nh), (d1 + nd, h1 + nh), (d0 + nd, h0 + nh)]
         _govde(Mo, *([(*Pn(u, -d_), Hk + h_) for d_, h_ in kesit] for u in (j, j + 1)))
+        # ezmeler (`omega_uclari`; Lokman, 3.12.2026 21:31:07 UTC: "kubbe saçak omegasına ezme eklensin"): evin saçak omegasındaki gibi
+        # ayağın ucunda üstte; dudağın ucunda içte (uç içe ve geri kıvrılır, dudağın iç yüzüne yatar)
+        _prizma(Mo, [Pn(j, T + 3 - OMEGA_AYAK_EZME), Pn(j + 1, T + 3 - OMEGA_AYAK_EZME), Pn(j + 1, T + 3), Pn(j, T + 3)], Hk - 3, Hk - 3 + OMEGA_SAC)
+        ud, uh = (d1 - d0) / boy, (h1 - h0) / boy
+        e0, e1 = (d1 - ud * OMEGA_DUDAK_EZME + 2 * nd, h1 - uh * OMEGA_DUDAK_EZME + 2 * nh), (d1 + 2 * nd, h1 + 2 * nh)   # dudağın iç yüzünde (duvara bakan yüz)
+        ezme = [(e0[0] - nd, e0[1] - nh), (e1[0] - nd, e1[1] - nh), (e1[0] + nd, e1[1] + nh), (e0[0] + nd, e0[1] + nh)]
+        _govde(Mo, *([(*Pn(u, -d_), Hk + h_) for d_, h_ in ezme] for u in (j, j + 1)))
         ek.append({"adim": "omega", "sira": 200 + j, "ad": "Saçak omegası · kubbe", "kod": None, "mat": "frame", "mesh": Mo,
                    "satir": [["Bu parça", f"kubbede {yan(q)} panonun üstünde; kubbe saçağı buna oturur"],
-                             ["Kesit", f"üst {mm(T / 10)} cm, iki yanda 3 cm kanat, içte 3 cm ayak; dış kanadın ucunda yukarı ve dışa eğik dudak; sac 1 mm"],
+                             ["Kesit", f"üst {mm(T / 10)} cm, iki yanda 3 cm kanat, içte 3 cm ayak; dış kanadın ucunda yukarı ve dışa eğik dudak; "
+                                       f"ayağın ucunda {OMEGA_AYAK_EZME * 10:g} mm ezme, dudağın ucunda {OMEGA_DUDAK_EZME * 10:g} mm ezme; sac 1 mm"],
                              ["Liste", ls("Kubbe saçak omegası")]]})
     # kubbe tavanı: alttan alçıpan, üstteki panonun alt kenarında (saçak omegasının iç ayağının altı)
     Ma = {"v": [], "f": []}
