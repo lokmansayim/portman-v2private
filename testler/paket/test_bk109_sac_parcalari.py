@@ -446,13 +446,18 @@ def test_kaplama_sacak(olcum, i):
     assert not farklar, _rapor(farklar)
 
 
+def _kapatir_yazilari(veri: dict) -> list[str]:
+    """Ters mahya adımının yazısında ters mahyanın her yüzde kapattığı en (yazıdaki sayı)."""
+    return [m for y in _yazilar(veri) for m in re.findall(r"iki yüzde (\S+) cm kapatır", y)]
+
+
 @sahne
 @her_evde
 def test_vadi_saclari(olcum, i):
     """`ters_mahya` ve `metal_tahta` (Lokman, 2.12.2026): ters mahya tek parça, iki kanat; her kanadın dış kenarında kıvrım (yukarı, sonra
     içe). Ters mahyanın her kenarına bir metal tahta gelir: U kesit, ağzı aşağı. Ölçüm sac şeridin kendi eninden (`kutular.js` e0, e1).
     Kanat vadi hattından ölçülür; eğimi farklı iki yüzün vadisinde (63 m²; veride yüzün `vadi_komsu`'su) iki kanat vadide gönyeyle kesilir
-    ve şerit en çok 2 cm kısalır. Öteki evlerde kanat tam `kanat_cm`'dir."""
+    ve şerit en çok 2 cm kısalır. Öteki evlerde kanat tam `kanat_cm`'dir. Adım yazısı ters mahyanın her yüzde kapattığı eni tablodan yazar."""
     tm, mt, ev, farklar, kenar, tahta = P["ters_mahya"]["deger"], P["metal_tahta"]["deger"], EV_ADI[i], [], 0, 0
     kisalir = 2 if any("vadi_komsu" in Y for Y in olcum(i)["veri"]["yuz"].values()) else EPS
     for p in olcum(i)["parcalar"]:
@@ -475,6 +480,9 @@ def test_vadi_saclari(olcum, i):
                 farklar.append(("metal_tahta", ev, ad, f"U kesit: gövde {_f(mt['govde_cm'])} cm, iki kanat {_f(mt['kanat_cm'])} cm", f"{[(_f(g[0]), _f(g[10])) for g in p['govde']]}"))
     if tahta != kenar:
         farklar.append(("metal_tahta", ev, "vadi", f"ters mahyanın her kenarına bir metal tahta: {kenar}", f"{tahta}"))
+    for en in _kapatir_yazilari(olcum(i)["veri"]):
+        if en != _f(tm["kanat_cm"]):
+            farklar.append(("ters_mahya", ev, "adım yazısı", f"iki yüzde {_f(tm['kanat_cm'])} cm kapatır", f"iki yüzde {en} cm kapatır"))
     assert not farklar, _rapor(farklar)
 
 
@@ -527,12 +535,45 @@ def _yazilar(o) -> list[str]:
     return [o] if isinstance(o, str) else [y for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []) for y in _yazilar(v)]
 
 
+def _mahyada_bulusan(veri: dict, ad: str) -> list[str]:
+    """Yüzle mahyada buluşan yüzler: aynı eksende dizilir, eksene paralel bir kenarı paylaşır ve o kenarda yükseklikleri aynıdır
+    (yükseklik yüzün `E`, `d` ve çatısının eğiminden; rehberin verisi)."""
+    yuz = veri["yuz"]
+
+    def kenarlar(Y):
+        e, Q = 0 if Y["eksen"] == "x" else 1, Y["poly"]
+        return [(a[1 - e], min(a[e], b[e]), max(a[e], b[e])) for a, b in zip(Q, Q[1:] + Q[:1]) if abs(a[1 - e] - b[1 - e]) < 0.05 and abs(a[e] - b[e]) > 1]
+
+    def yuk(Y, c, v):
+        q = (v, c) if Y["eksen"] == "x" else (c, v)
+        return ((q[0] - Y["E"][0]) * Y["d"][0] + (q[1] - Y["E"][1]) * Y["d"][1]) * veri["R"][Y["R"]]["tan"]
+
+    A = yuz[ad]
+    return [k for k, B in yuz.items() if k != ad and B["eksen"] == A["eksen"] and any(
+        abs(c1 - c2) < 0.5 and min(h1, h2) - max(l1, l2) > 1 and abs(yuk(A, c1, (max(l1, l2) + min(h1, h2)) / 2) - yuk(B, c2, (max(l1, l2) + min(h1, h2)) / 2)) < 1
+        for c1, l1, h1 in kenarlar(A) for c2, l2, h2 in kenarlar(B))]
+
+
+def _cizgiyi_veren(veri: dict, ad: str, kapatir: float) -> list[str]:
+    """İlk levhası kesik yüzün (`serit.faz`) levha çizgisini veren yüzler: mahyalarla bağlı aynı dizilimde, tam levhayla başlayan ve başı o çizgide olan."""
+    grup, sira = {ad}, [ad]
+    while sira:
+        for k in _mahyada_bulusan(veri, sira.pop()):
+            if k not in grup:
+                grup.add(k)
+                sira.append(k)
+    faz = veri["yuz"][ad]["serit"]["faz"]
+    kay = lambda v: abs((v - faz) / kapatir - round((v - faz) / kapatir)) * kapatir   # noqa: E731
+    return [k for k in sorted(grup - {ad}) if "faz" not in veri["yuz"][k]["serit"] and kay(veri["yuz"][k]["serit"]["bas"]) < 0.05]
+
+
 @sahne
 @her_evde
 def test_kaplama_dizilimi(olcum, i):
     """`kaplama_dizilimi` (Lokman, 3.12.2026 05:03:45–05:32:35 UTC), trapez sacta. (1) Hadveler mahyada karşılaşır: karşılaşan iki hadve
     aynı hizadadır; yarım hadve aralığına kadar kaçık çift olmaz. (2) Önden arkaya dizilen yüzde dizilim ön uçtan (planın küçük y ucu) başlar;
-    kesilen son levha arkada kalır. (3) Dizilim alın sacı takılan kalkanda bitiyorsa çıkan parça çizilir: hadvesi yüzün o ucundan profilin
+    kesilen son levha arkada kalır. Dizilim tam levhayla başlar: ilk levha yalnız yüzün mahyada buluştuğu yüzün levha çizgisini izlemek için
+    kesilir (`serit.faz`); planda üst üste gelen ama yüksekliği farklı iki çatı (90 m² evde ön veranda çatısı ile ana çatı) buluşmaz. (3) Dizilim alın sacı takılan kalkanda bitiyorsa çıkan parça çizilir: hadvesi yüzün o ucundan profilin
     `kenar`'ı kadar içeridedir (çapraz cumba yolunda `ALIN_PAYI` fazla), tabanına dizilim hadvesi değmez. (4) İkinci yöntem yalnız adım
     yazısındadır; sayıları tablodandır."""
     kd, ev, farklar, olc = P["kaplama_dizilimi"]["deger"], EV_ADI[i], [], olcum(i)
@@ -553,6 +594,9 @@ def test_kaplama_dizilimi(olcum, i):
     for ad, Y in yuzler.items():                                                               # (2)
         if Y["eksen"] == "y" and not (Y["serit"]["yon"] == 1 and Y["serit"]["bas"] < Y["serit"]["son"]):
             farklar.append(("kaplama_dizilimi", ev, f"yüz {ad} ({Y['serit']['ad']})", "önden arkaya dizilir (ön uçtan başlar)", f"baş {_f(Y['serit']['bas'])}, son {_f(Y['serit']['son'])} cm"))
+        if "faz" in Y["serit"] and not _cizgiyi_veren(veri, ad, pr["kapatir"]):
+            farklar.append(("kaplama_dizilimi", ev, f"yüz {ad} ({Y['serit']['ad']})", "dizilim tam levhayla başlar; ilk levha yalnız mahyada buluşan yüzün çizgisi için kesilir",
+                            f"ilk levha kesik (çizgi {_f(Y['serit']['faz'])} cm); mahyada buluştuğu yüzlerden hiçbiri bu çizgiden tam levhayla başlamıyor"))
     for p in cikan_parca:                                                                      # (3)
         if not p["govde"]:
             farklar.append(("kaplama_dizilimi", ev, f"{p['ad']} (adım {p['adim']})", "çıkan parça çizilir (hadvesi alın sacının altında)", "kartı var, gövdesi yok"))
@@ -658,5 +702,6 @@ def test_her_aile_olculdu(olcum):
     ev_sayisi["köşe direği hizasında inen boru"], en_az["köşe direği hizasında inen boru"] = sum(
         1 for i in range(len(EVLER)) if any(abs(du) <= t + EPS for _p, uclar in _inis_uclari(olcum(i), P["kose_inisi"]["deger"]["yakin_cm"]) for du, t in uclar)), 12
     ev_sayisi["son levhadan çıkan parça"], en_az["son levhadan çıkan parça"] = sum(1 for i in range(len(EVLER)) if any(h["cikan"] for h in _hadveler(olcum(i)))), 10
+    ev_sayisi["ters mahya adım yazısı"], en_az["ters mahya adım yazısı"] = sum(1 for i in range(len(EVLER)) if _kapatir_yazilari(olcum(i)["veri"])), 6
     eksik = {a: (ev_sayisi[a], n) for a, n in en_az.items() if ev_sayisi[a] < n}
     assert not eksik, f"aile: (ölçülen ev, beklenen en az) {eksik}"

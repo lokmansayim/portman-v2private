@@ -298,7 +298,7 @@ def _r(v, n=2):
     return int(v) if v == int(v) else v
 
 
-def _mahyada_hizala(yuz: dict, kap_cm: float) -> tuple[list[str], list[str]]:
+def _mahyada_hizala(yuz: dict, kap_cm: float, RF: dict) -> tuple[list[str], list[str]]:
     """Mahyada buluşan yüzlerin levhaları aynı çizgileri izler; hadveleri mahyada karşılaşır (BK-109; Lokman, 3 Aralık 2026 05:03:45 UTC:
     "bu seferde mahya doğru çatı sacları bir birlerini karşılamıyor"; 05:04:22 UTC: "çatı saclarının hadveleri birbirlerini karşılamıyor";
     05:19:28 UTC: "montajcı bir taraftan başlar en sona geldiğinde sac uzun kalırsa keser … sen trapez sacları aynı taraftan başlayıp
@@ -310,6 +310,10 @@ def _mahyada_hizala(yuz: dict, kap_cm: float) -> tuple[list[str], list[str]]:
     değilse küçük uçtan; tek parça beşikteki gibi). O uçtan başlayan yüzün dizilimi aynen kalır; grubun öteki yüzleri onun levha çizgilerini
     izler: yüzün kendi ucu çizgideyse oradan başlar, değilse `serit.faz` çizgilerin geçtiği noktadır ve ilk levha enine kesilir.
     Yönü ve çizgileri zaten aynı olan yüze dokunulmaz.
+
+    Mahya, iki yüzün aynı yükseklikte buluştuğu kenardır. Planda üst üste gelen ama yüksekliği farklı iki kenar mahya değildir: 90 m² evde
+    ön veranda çatısının mahyası planda ana çatının mahyasının hizasındadır ve ana çatının kalkan saçağının altına 29 cm girer; iki çatı
+    ayrıdır, veranda çatısı kendi ön ucundan tam levhayla başlar (`RF`: çatıların eğimi; yükseklik yüzün `E`, `d` ve eğiminden).
 
     Önden arkaya dizilen yüz (dizilim ekseni y) ön uçtan başlar, arkaya doğru dizilir (aynı söz: "özellikle ön cepheden başlaman
     gerekiyor arkaya doğru dizmelisin"; ön = planın küçük y ucu): mahya paylaşmayan yüz (veranda çatısının tek yüzü) kendi ön ucundan,
@@ -324,6 +328,10 @@ def _mahyada_hizala(yuz: dict, kap_cm: float) -> tuple[list[str], list[str]]:
         return [(a[1 - e], min(a[e], b[e]), max(a[e], b[e])) for a, b in zip(P, P[1:] + P[:1])
                 if abs(a[1 - e] - b[1 - e]) < 0.05 and abs(a[e] - b[e]) > 1]
 
+    def yuk(Y, c, v):                                                           # yüzün (sabit koordinat c, eksende v) noktasındaki yüksekliği
+        q = (v, c) if ek(Y) == 0 else (c, v)
+        return ((q[0] - Y["E"][0]) * Y["d"][0] + (q[1] - Y["E"][1]) * Y["d"][1]) * RF[Y["R"]]["tan"]
+
     ks, mahya = list(yuz), []
     for i, a in enumerate(ks):
         for b in ks[i + 1:]:
@@ -331,7 +339,8 @@ def _mahyada_hizala(yuz: dict, kap_cm: float) -> tuple[list[str], list[str]]:
                 continue
             for c1, l1, h1 in kenarlar(yuz[a]):
                 for c2, l2, h2 in kenarlar(yuz[b]):
-                    if abs(c1 - c2) < 0.5 and min(h1, h2) - max(l1, l2) > 1:
+                    orta = (max(l1, l2) + min(h1, h2)) / 2
+                    if abs(c1 - c2) < 0.5 and min(h1, h2) - max(l1, l2) > 1 and abs(yuk(yuz[a], c1, orta) - yuk(yuz[b], c2, orta)) < 1:
                         mahya.append((min(h1, h2) - max(l1, l2), max(l1, l2), min(h1, h2), a, b))
     grup = {k: k for k in ks}
 
@@ -1607,7 +1616,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     #    sacını üzerine kapatıyor ve üstten alın saclarını vidalıyor"): dizilim alın sacı takılan bir kalkanda bitiyorsa o kenarda da kenar
     #    hadvesi vardır (`serit.uc_hadve`: hadvenin ekseni; baştaki kenar hadvesinin aynası). Kalkan kenarları yüzün `_alin` listesinde.
     # Sandviç panelde ve tek kat panelde dizilim bugünkü gibi kalır (söz trapez sac için).
-    HIZALANAN, ONDEN = _mahyada_hizala(yuz, kap_cm) if TR_ else ([], [])
+    HIZALANAN, ONDEN = _mahyada_hizala(yuz, kap_cm, RF) if TR_ else ([], [])
     for Y in yuz.values():
         al, sr_ = Y.pop("_alin", []), Y["serit"]
         if al and Y.get("dere"):
@@ -2240,8 +2249,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             _vy = [yuz[k_]["ad"] for k_ in BR["vadi"][0]["yuz"]]
             tm = {"ad": "Ters mahya", "t": "Ters mahya",
                   "p": (f"Vadi hattı, {_vy[0]} ile {_vy[1]}nün birleştiği iç köşedir. Kaplamadan önce vadi hattına ters mahya döşeyin. "
-                        f"Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; iki yüzde 20 cm "
-                        "kapatır. " + SS.ters_mahya(OSB_VAR)),
+                        f"Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; "
+                        + SS.ters_mahya_kapatir() + SS.ters_mahya(OSB_VAR)),
                   "kamera": K([_r((BR["duvar"][0]["x"] if BR["duvar"] else W) + 75), 2.9, _r((yuz[BR["vadi"][0]["yuz"][1]]["dere"][0][1]
                                                                                           + yuz[BR["vadi"][0]["yuz"][1]]["dere"][1][1]) / 2)],
                               2.08, 0.76, 6.2, True),
@@ -2336,8 +2345,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         kp_["p"] += SS.vadi_kenari(kap_ad)
         tm = {"ad": "Ters mahya", "t": "Ters mahya",
               "p": ("Kaplamadan önce iki vadi hattına, cumbanın ana çatıyla birleştiği yere ters mahya döşeyin. İki yüzün suyu ters mahyadan saçağa "
-                    f"iner. Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; iki yüzde 20 cm kapatır. "
-                    + SS.ters_mahya(OSB_VAR) + " Vadi hatları çatı tanımından (liste ve kart modeliyle aynı)."),
+                    f"iner. Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; "
+                    + SS.ters_mahya_kapatir() + SS.ters_mahya(OSB_VAR) + " Vadi hatları çatı tanımından (liste ve kart modeliyle aynı)."),
               "kamera": K([GC["tepe_nokta"][0], 3.4, max(0.0, GC["tepe_nokta"][1] / 2)], 0.55, 0.75, 11, True),
               "rows": [x for x in (LR("Ters mahya (dere içi)"),
                                    LR("Ters mahya kenar kutusu", ad=f"{_mt_ad[:1].upper() + _mt_ad[1:]} {_mt[0]['olcu']}" if _mt else None)) if x]}

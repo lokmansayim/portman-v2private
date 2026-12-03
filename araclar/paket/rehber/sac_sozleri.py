@@ -54,6 +54,11 @@ CIKAN_MONTAJ = ("son levhanın üstüne, kalkan kenarına konur; hadvesi alın s
                 "ve üstten vidalanır (Lokman, 3.12.2026)")
 
 
+def ters_mahya_kapatir() -> str:
+    """Ters mahyanın her yüzde kapattığı en (`ters_mahya.kanat_cm`); 3 Aralık 2026'ya kadar yazıda 20 cm yazardı."""
+    return f"iki yüzde {_s(parcalar()['ters_mahya']['deger']['kanat_cm'])} cm kapatır. "
+
+
 def ters_mahya(osb: bool) -> str:
     """Ters mahya adımının metal tahta cümleleri (`ters_mahya`, `metal_tahta`)."""
     t = parcalar()["ters_mahya"]["deger"]

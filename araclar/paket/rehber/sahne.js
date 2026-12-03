@@ -1179,7 +1179,7 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
 }, PL);
 {
   let ro = 0;
-  // Ters mahya (dere hattı sacı): dere (vadi) hatlarında, her iki yüzde 20 cm, aşıkların üstünde, kaplamanın altında
+  // Ters mahya (dere hattı sacı): dere (vadi) hatlarında, her iki yüzde `ters_mahya.kanat_cm`, aşıkların üstünde, kaplamanın altında
   // BK-109, D-200 (Lokman, 2.12.2026): ters mahya vadi hattında tek parçadır (iki kanat); her kanadın dış kenarında kıvrım (yukarı, sonra içe).
   // Her kenara bir metal tahta gelir (U kesit, ağzı aşağı): kıvrımı örter, dışa kayık durur, aşıkların üstüne oturur. Ölçüler D.sac'tan.
   const vadiler = new Map();
