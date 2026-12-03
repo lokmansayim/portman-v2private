@@ -40,7 +40,7 @@ const N = D.N, AD = D.S;   // adım sayısı ve adımların yeri (62 m²: Lokman
 // dışta 1 cm U yanak; 8 mm baş makas betopanı U'ya girer ve makasa dayanır.
 // Pano: 8 mm betopan + 84 mm strafor (EPS) + 8 mm betopan = 100 mm. H sacı 1,2 mm; kanat uçlarında kıvrım ezildiği için kanat 2 mm (Lokman).
 // 100'lük omega 10,5 cm = 2 + 100 + 2 mm H kanadı + 1 mm; dış kanadı H kanadına yaslanır, panonun yüzüyle arasında 2 mm kalır.
-const OM_AYAK = 2.5;   // 100'lük duvar omegasının ayağı (sac malzeme dosyası: 25 mm)
+const OM_AYAK = D.sac.duvar_omegasi_100.ayak_mm / 10;   // 100'lük duvar omegasının ayağı (kural tablosu `duvar_omegasi_100`; sac malzeme dosyası: 25 mm)
 const HS = 0.2, OM100 = 10.5, BAS_KANAT = 3, BAS_U = 1, BAS_DUDAK = 2, BET_T = 0.8;
 const BAS_DIS = HS + SAC;   // makasın dış yüzü = omeganın dış kanadının dış yüzü (duvar dış yüzünün 3 mm dışında)
 
@@ -432,7 +432,7 @@ D.hs.forEach(h => {
     } else plate(a - fl, a + fl, ...c);
   });
   // gövde: iki panonun arasında, duvar kalınlığınca (sac malzeme dosyası › H Direk: 100'lükte 98, 60'lıkta 58 mm; Lokman, 3.12.2026: "H'lar mühendis çizimleri PDF'deki gibi değil")
-  plate(a - SAC / 2, a + SAC / 2, perp - h.t / 2, perp + h.t / 2);
+  const hg = D.sac.h_direk.govde_sac_cm; plate(a - hg / 2, a + hg / 2, perp - h.t / 2, perp + h.t / 2);   // sac kalınlığı kural tablosundan (`h_direk`)
   if (h.card === 'H-01' || h.card === 'H-04') {  // kulak: makas bağlantısı
     g.add(h.o === 'h' ? bp(a - 2, a + 2, perp - 0.8, perp + 0.8, H, H + 12, m) : bp(perp - 0.8, perp + 0.8, a - 2, a + 2, H, H + 12, m));
   }

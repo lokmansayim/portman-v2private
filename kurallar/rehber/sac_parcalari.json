@@ -67,6 +67,45 @@
       "kural": "Özel açılı köşe direği iki pano ucunun arasındadır. İç kapama direği içten, dış kapama dıştan kapatır. Her kapama iki panonun yüz hizasını izler ve iki panonun yüzüne biner. Listede tek satırdır: Özel açılı köşe direği + kapaması.",
       "okuma": "Kapamanın kesit ölçüsü hiçbir çizimde yok. Panoya biniş H'nın yanağı kadar (2,5 cm) alındı: oturumun okumasıdır, hakem değildir (D-183 madde 6); Lokman'a resimle soruldu.",
       "kod": "araclar/paket/rehber/ek.py › kose_kapamalari, _serit, kubbe; yazı araclar/paket/rehber/sac_sozleri.py › kose_kapamasi"
+    },
+    "duvar_omegasi_100": {
+      "deger": {"ust_mm": 105, "derinlik_mm": 30, "ayak_mm": 25},
+      "durum": "lokman",
+      "kaynak": "Lokman, 3 Aralık 2026 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Kesit sac malzeme dosyasından (100'lük Duvar Omegası: 25 / 30 / 105 / 30 / 25 mm; sac 225 mm).",
+      "kural": "100'lük duvar omegası şapka kesittir: üst 105 mm, iki yanda 30 mm kanat, kanatların ucunda dışa 25 mm ayak. Rehber ayakları da çizer (3 Aralık 2026'ya kadar ayak çizilmiyordu).",
+      "kod": "araclar/paket/rehber/sahne.js › OM_AYAK (100'lük duvar omegası)"
+    },
+    "kaplama_dizilimi": {
+      "deger": {"uzun_birakma_en_az_cm": 3.0, "uzun_birakma_en_cok_cm": 4.0},
+      "durum": "lokman",
+      "kaynak": "Lokman, 3 Aralık 2026 (UTC; mesaj no öneki cmsg_01UAFvcnfVuTR1wfFux5fQPP). 05:03:45 (…CRxGhamPVZWnzpAFWENjHP): \"bu seferde mahya doğru çatı sacları bir birlerini karşılamıyor\"; 05:04:22 (…JT97v9xfBxNzXePd8FHDS9): \"çatı saclarının hadveleri birbirlerini karşılamıyor\"; 05:19:28 (…SBoaDmc14yBSRvRZ4HbBiS): \"trapez çatı sac kaplamaları hakkında şunu söylemeliyim montajcı bir taraftan başlar en sona geldiğinde sac uzun kalırsa keser hadvenin nereye denk geldiği önemli değil çıkan parçanın hadvesini en sondaki Alın sacanın altına koyar ki düz çıksın alın sacı yani sen trapez sacları aynı taraftan başlayıp özellikle ön cepheden başlaman gerekiyor arkaya doğru dizmelisin diyelim ki en son 75 de bitti ve tam 2 hadvenin ortasına geldi çıkan parçayı en sonda diğer parçanın üstüne koyup alın sacını üzerine kapatıyor ve üstten alın saclarını vidalıyor\"; 05:32:35 (…B6YW1SBMjMPRWdk4TFtjV2): \"başka bir metod daha var en sonda kesilen trapez sac hadvesiz olursa saçaklarımız 30 cm ya trapez sacı 3-4 cm uzun bırakıp Alın sacının içine yukarı doğru kıvırıyor sonra yukardan vidalıyor ama sen çizimde burayı düz yapsanda olur zaten alın sacının altında kalacak\".",
+      "kural": "Trapez sacın dizilimi. (1) Mahyada buluşan yüzlerin levhaları aynı kalkandan başlar; hadveler mahyada karşılaşır. (2) Önden arkaya dizilen yüzde levhalar ön uçtan başlar. (3) Dizilim alın sacı takılan kalkanda biterse son levha kesilir; çıkan parça son levhanın üstüne, kalkan kenarına konur; hadvesi alın sacının altında kalır; alın sacı üstten vidalanır. (4) İkinci yöntem yalnız adım yazısındadır: son levha hadvesiz biterse sac 3-4 cm uzun kesilir, ucu alın sacının içine yukarı kıvrılır; çizimde bu uç düz çizilir. Sandviç panelde ve tek kat panelde dizilim değişmez (söz trapez sac için).",
+      "kod": "araclar/paket/rehber/veri.py › _mahyada_hizala, serit.faz, serit.uc_hadve; araclar/paket/rehber/sahne.js › dizi, Kaplama (çıkan parça); yazı araclar/paket/rehber/sac_sozleri.py › dizilim, CIKAN_MONTAJ; 62 m² testler/paket/rehber62/donustur.py"
+    },
+    "kose_inisi": {
+      "durum": "lokman",
+      "kaynak": "Lokman, 2 Aralık 2026 17:29:22 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPNWyXqjFw6YuSXtgYvq7Nc9): \"köşeye yakın dereleri her zaman köşe direği hizasında indir bu kuraldır bir daha bozulmasın\".",
+      "kural": "Derenin köşeye yakın inişi köşe direğinin hizasında iner: ağız derenin köşe ucundadır, kaz boynu duvara dik döner, boru köşe direğinin hizasında kelepçeyle iner. Her rehberde ve her çatı yolunda aynıdır; eve özel anahtar yoktur.",
+      "kod": "araclar/paket/rehber/veri.py › iniş yerleri; yazı araclar/paket/rehber/sac_sozleri.py › INIS_YENI, AGIZ_DIREK"
+    },
+    "pencere_kasasi": {
+      "deger": {"h_yanagi_cm": 2.5, "pano_cm": 125.5, "pencere_cm": 120.0},
+      "durum": "lokman",
+      "kaynak": "Lokman, 2 Aralık 2026 (UTC; mesaj no öneki cmsg_01UAFvcnfVuTR1wfFux5fQPP). 17:33:13 (…1gNk19JjCDR3wbAYy2d7wB): \"bizim prefabrik pencereleri orta kayıttan dıştan binili pencere yada doğrama yani H'ların yanakları 2,5 cm buralara Pencere kasası biniyor\"; 17:33:25 (…TAcwwTQng848xxyV3GWDNH): \"bunları kural olarak işle\"; 17:34:23 (…Kizb2GqjDJ2732sd3kARRm): \"duvarlar 125,5 cm olmasına rağmen neden pencereler 120 cm çünkü sağdan ve soldan 2,5 cm pencere kör kasası H dikmelerinin içine giriyor dıştanda pencerenin kasası biniyor\".",
+      "kural": "Prefabrik pencere dıştan binilidir. Pencerenin kör kasası sağdan ve soldan 2,5 cm H dikmesinin içine girer; pencerenin kasası dıştan H'nın yanağına (2,5 cm) biner. 125,5 cm'lik panoda pencere bu yüzden 120 cm'dir.",
+      "kod": "araclar/paket/rehber/sahne.js › pencere kasası; araclar/paket/rehber/ek.py › kubbe pencereleri"
+    },
+    "kubbe_kaplamasi": {
+      "durum": "lokman",
+      "kaynak": "Lokman, 3 Aralık 2026 05:08:17 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPPB7WD6ixpzqTRJSZnKYaqG): \"kubbenin üstüne yaprak shingle döşemelisin yani kubbenin üstünde OSB + Membran + Yaprak Shingle olmalı\". 2 Aralık 2026 17:27:48 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP8UdoswrZy3vieAsvycoAKo): \"kubbenin üstünede damlalık geliyor\".",
+      "kural": "Kubbe çatısının katmanları sırayla: aşık, OSB, membran, yaprak shingle. Kubbenin ana duvara dayandığı yerde damlalık vardır (`kubbe_damlaligi`).",
+      "kod": "araclar/paket/rehber/ek.py › kubbe çatısı (OSB, membran, yaprak shingle), _kubbe_damlaligi"
+    },
+    "kubbe_penceresi": {
+      "durum": "lokman",
+      "kaynak": "Lokman, 3 Aralık 2026 (UTC). 05:09:50 (cmsg_01UAFvcnfVuTR1wfFux5fQPPVYStChdKDqEAeqFm6hGjM4): \"kubbenin pencereleri binanın pencerelerinden farklı gibi aynı pencereleri kullanacaksın\"; 05:11:06 (cmsg_01UAFvcnfVuTR1wfFux5fQPP68x6amDguqckuHmqunL2zr): \"kubbenin pencereleride binanın pencereleri ile aynı olacak\".",
+      "kural": "Kubbenin pencereleri binanın pencereleriyle aynı çizilir: aynı kasa, aynı kayıt, aynı renk; kasa dıştan biner (`pencere_kasasi`).",
+      "kod": "araclar/paket/rehber/ek.py › kubbe pencereleri"
     }
   }
 }

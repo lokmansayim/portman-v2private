@@ -425,7 +425,7 @@ def _cerceve_cubuklari(fr: dict, A, B, z0: float, nrm, merkez: bool = True) -> l
 
 
 KAPLAMA, OMEGA_SAC = 0.8, 0.1                      # cm: karkaslı panonun iki yüzünde 8 mm fibercement (Lokman, 28.11.2026); omega sacı 1 mm
-H_GOVDE = 0.1                                      # cm: H'nın gövdesi 1 mm sac, iki panonun arasında (sac malzeme dosyası › H Direk; `sahne.js` › D.hs)
+H_GOVDE = SS.parcalar()["h_direk"]["deger"]["govde_sac_cm"]   # cm: H'nın gövdesi 1 mm sac, iki panonun arasında (kural tablosu `h_direk`; `sahne.js` › D.hs)
 H_SIRT, H_KANAT = 2.5, 0.2                         # cm: H'nın görünen sırtı ekin iki yanına 2,5, kanat 2 mm (`sahne.js` › D.hs çizimindeki `fl`, `HS`)
 PENCERE_PAYI = 1.0                                 # cm: İş Emri'ndeki kubbe penceresi ile üretim karkasının boşluğu arasında izin verilen fark
 
