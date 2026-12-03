@@ -53,12 +53,28 @@
       "not": "Çizimdeki 4 cm aralığın ortasıdır; oturumun seçimidir, Lokman'a sonuç resminde söylendi."
     },
     "h_direk": {
-      "deger": {"govde_100_mm": 98, "govde_60_mm": 58, "kanat_mm": 48, "yanak_cm": 2.5, "govde_sac_cm": 0.1},
+      "deger": {"govde_100_mm": 98, "govde_60_mm": 58, "kanat_mm": 48, "yanak_cm": 2.5, "govde_sac_cm": 0.1, "ezme_mm": 8},
       "durum": "lokman",
-      "kaynak": "Lokman, 3 Aralık 2026 07:15:12 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP5GQj3gf9Y9fgS3FufM1NAD): \"H'lar mühendis çizimleri PDF'deki gibi değil\"; 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Kesit sac malzeme dosyasından (DİLME SACLAR › 100'lük H Direk: gövde 98, kanat 48, sac 1 × 265 × 2500 mm; 60'lık H Direk: gövde 58, kanat 48, sac 1 × 225 × 2500 mm). Yanak 2,5 cm: Lokman, 2 Aralık 2026 17:33:13 UTC: \"H'ların yanakları 2,5 cm\".",
-      "kural": "H direk tek sacdan H kesittir. Gövde iki panonun arasındadır ve duvar kalınlığıncadır. İki kanat duvarın iki yüzündedir; her kanat her panoya 2,5 cm biner. Rehber gövdeyi de çizer (3 Aralık'a kadar yalnız iki kanat çiziliyordu). Kubbe üstü H da aynı kesittir.",
+      "kaynak": "Lokman, 3 Aralık 2026 07:15:12 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP5GQj3gf9Y9fgS3FufM1NAD): \"H'lar mühendis çizimleri PDF'deki gibi değil\"; 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Kesit sac malzeme dosyasından (DİLME SACLAR › 100'lük H Direk: gövde 98, kanat 48, sac 1 × 265 × 2500 mm; 60'lık H Direk: gövde 58, kanat 48, sac 1 × 225 × 2500 mm). Yanak 2,5 cm: Lokman, 2 Aralık 2026 17:33:13 UTC: \"H'ların yanakları 2,5 cm\". Ezme: Lokman, 3 Aralık 2026 08:42:38 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPJgVQfYcF976UfwWQYWiZjU): \"H yapısı doğru ama H'da içi doğru küçük bir kıvrım var abkantta ezme diyorlar yaklaştırıp bakarsan görürsün kulaklar daha sağlam olsun diye H tek parça sacın bükümünden oluşuyor ona göre her tarafında o kıvrım yok detaylı bak görürsün ama H görünüş olarak doğru\". Dosyadaki çizimde (SAC MALZEMELER.dxf › 100'lük H Direk) gövdenin bir yanında kanat çift kattır: sac uçta 180° döner, 24 mm geri gelir. Öteki yanında kanat tek kattır; ucunda 8 mm ezme içe, panoya doğru kıvrılır.",
+      "kural": "H direk tek sacdan H kesittir. Gövde iki panonun arasındadır ve duvar kalınlığıncadır. İki kanat duvarın iki yüzündedir; her kanat her panoya 2,5 cm biner. Rehber gövdeyi de çizer (3 Aralık'a kadar yalnız iki kanat çiziliyordu). Kubbe üstü H da aynı kesittir. Kanatların dört ucundan ikisi ezmelidir: gövdenin bir yanındaki iki uç. Öteki yandaki iki uç sacın 180° döndüğü yerdir, kanat orada çift kattır. Tek kat yanın ekin hangi yanına geldiği çizim seçimidir (ekin küçük koordinatlı yanı).",
       "not": "Dosyada kanat 48 mm'dir (panoya 24 mm biner); rehber Lokman'ın sözüyle 2,5 cm çizer (26 Ekim ve 2 Aralık 2026). 1 mm'lik fark çizimde görünmez; üretim dosyasında dosyanın 48'i geçerlidir.",
-      "kod": "araclar/paket/rehber/sahne.js › D.hs (gövde); araclar/paket/rehber/ek.py › _kubbe_karkasli (kubbe üstü H, H_GOVDE)"
+      "kod": "araclar/paket/rehber/sahne.js › D.hs (gövde, `kanat`); araclar/paket/rehber/ek.py › _kubbe_karkasli (kubbe üstü H, H_GOVDE, H_EZME)"
+    },
+    "makas_kulagi": {
+      "deger": {"kol_cm": 12.0, "sac_cm": 0.2, "bosluk_cm": 0.05},
+      "durum": "lokman; ölçüler varsayım",
+      "kaynak": "Lokman, 3 Aralık 2026 08:39:30 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPXoGifaRPoH8pkkYH5bHxm5): \"makasların geldiği yerlede makas kulağı var tam makas arasına giriyor U gibi bir parçanın H'a kaynatıldığını düşün tam arasına bizim çatı makasları giriyor yani böyle çubuk gibi bir parça bizde yok\".",
+      "kural": "Kulaklı H'nın üstünde makas kulağı vardır. Kulak U biçiminde bir parçadır ve H'ya kaynaklıdır. Makas U'nun iki kolunun tam arasına girer. Çubuk biçiminde kulak yoktur.",
+      "okuma": "Kulağın çizimi sac malzeme dosyasında yok. İki kolun arası makasın kalınlığıdır (üretim çiziminde C kesit, sırt 80 mm; `sahne.js` › MAKAS_KAL). Kol boyu 12 cm (3 Aralık'a kadar çizilen çubuğun boyu), sac 2 mm ve kolun eni (duvar kalınlığı) oturumun okumasıdır, hakem değildir (D-183 madde 6); Lokman'a resimle soruldu.",
+      "kod": "araclar/paket/rehber/sahne.js › D.hs (kulaklı türler: `h.tur` içinde kulakli)"
+    },
+    "kubbe_kose_diregi": {
+      "deger": {"u_kanat_cm": 2.5, "u_sac_cm": 0.1, "u_ezme_cm": 0.8, "lama_adet": 2, "lama_en_cm": 4.0, "lama_sac_cm": 0.3, "lama_uctan_cm": 20.0},
+      "durum": "lokman; lama yeri ve ölçüsü varsayım",
+      "kaynak": "Lokman, 3 Aralık 2026 08:40:20 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPMTxeGXayPwFqDF7qtRmTFi): \"kapama doğru ama açılı köyenin içi boş şöyle düşün 2 tane çektirme U'sunu açılı bir çekilde arkaya küçük 2 lama koyarak birbirine kaynatıyoruz\".",
+      "kural": "Özel açılı köşe direğinin içi boştur. Direk iki çektirme U'sudur: her U bir panonun ucunu sarar. İki U açılı durur; arkada 2 küçük lama iki U'yu birbirine kaynakla bağlar. İç kapama ve dış kapama direği iki yandan kapatır (`kubbe_kose_kapamasi`).",
+      "okuma": "Çektirme U'sunun kesiti sac malzeme dosyasından (100'lük Çektirme U'su: taban 98, kanat 25 mm, iki uçta içe ezme). Lamanın çizimi hiçbir kaynakta yok: iki U'nun açık yandaki köşelerini birleştirir, biri alttan öteki üstten 20 cm içeride, eni 4 cm, sac 3 mm. Bunlar oturumun okumasıdır, hakem değildir (D-183 madde 6); Lokman'a resimle soruldu.",
+      "kod": "araclar/paket/rehber/ek.py › kose_diregi_govdesi, kose_kapamalari, kubbe; yazı araclar/paket/rehber/sac_sozleri.py › kose_diregi_yapisi"
     },
     "kubbe_kose_kapamasi": {
       "deger": {"binis_cm": 2.5, "sac_cm": 0.2},
@@ -69,11 +85,12 @@
       "kod": "araclar/paket/rehber/ek.py › kose_kapamalari, _serit, kubbe; yazı araclar/paket/rehber/sac_sozleri.py › kose_kapamasi"
     },
     "duvar_omegasi_100": {
-      "deger": {"ust_mm": 105, "derinlik_mm": 30, "ayak_mm": 25},
+      "deger": {"ust_mm": 105, "derinlik_mm": 30, "ayak_mm": 25, "ezme_mm": 5},
       "durum": "lokman",
-      "kaynak": "Lokman, 3 Aralık 2026 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Kesit sac malzeme dosyasından (100'lük Duvar Omegası: 25 / 30 / 105 / 30 / 25 mm; sac 225 mm).",
-      "kural": "100'lük duvar omegası şapka kesittir: üst 105 mm, iki yanda 30 mm kanat, kanatların ucunda dışa 25 mm ayak. Rehber ayakları da çizer (3 Aralık 2026'ya kadar ayak çizilmiyordu).",
-      "kod": "araclar/paket/rehber/sahne.js › OM_AYAK (100'lük duvar omegası)"
+      "kaynak": "Lokman, 3 Aralık 2026 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Kesit sac malzeme dosyasından (100'lük Duvar Omegası: 25 / 30 / 105 / 30 / 25 mm; sac 225 mm). Ezme: Lokman, 3 Aralık 2026 08:41:07 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPYGgNFjRABvAtTi6MR7umvz): \"gerçek çizimlerdeki gibi kulak kısmı daha sağlam olsun diye yarım santim bükülüyor yapabilir misin?\".",
+      "kural": "100'lük duvar omegası şapka kesittir: üst 105 mm, iki yanda 30 mm kanat, kanatların ucunda dışa 25 mm ayak. Rehber ayakları da çizer (3 Aralık 2026'ya kadar ayak çizilmiyordu). Her ayağın ucu yukarı ve geri kıvrılır, ayağın üstüne yatar (ezme): 5 mm.",
+      "not": "Lokman \"yarım santim\" dedi; rehber 5 mm çizer. Dosyadaki çizimde (SAC MALZEMELER.dxf › 100'lük Duvar Omegası) aynı ezme 8 mm ölçülür. Üretim dosyasında dosyanın ölçüsü geçerlidir; fark Lokman'a söylendi.",
+      "kod": "araclar/paket/rehber/sahne.js › OM_AYAK, OM_EZME (100'lük duvar omegası)"
     },
     "kaplama_dizilimi": {
       "deger": {"uzun_birakma_en_az_cm": 3.0, "uzun_birakma_en_cok_cm": 4.0},
