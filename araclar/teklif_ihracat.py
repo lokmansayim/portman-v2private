@@ -4,7 +4,7 @@
 
 Düzen standart çelik teklif formunun 01–05 düzenidir (Drive "ÇELİK - TEKLİF PORTATİFEV - YENİ.xlsx"), Türkçe prefabrik bayi formuyla
 (`araclar/teklif_pdf.py`, M-14) aynı görünüşte; metinler İngilizce, sabitleri `kurallar/teklif/form_ihracat_en.json`'da. Malzeme listesi
-(Ek-1) ve kat planı yoktur (Lokman, 23 Kasım 2026 17:56:49). 06 banka bilgisidir. Notlar ve imza bölümü isteğe bağlıdır; bölüm numaraları sırayla verilir. Tek sayfaya en çok %85 küçülerek sığmazsa bölüm sınırında ikinci sayfaya geçer.
+(Ek-1) ve kat planı yoktur (Lokman, 23 Kasım 2026 17:56:49). 06 banka bilgisidir. Alıcının tasarım şartları, notlar ve imza bölümü isteğe bağlıdır; bölüm numaraları sırayla verilir. Tek sayfaya en çok %85 küçülerek sığmazsa bölüm sınırında ikinci sayfaya geçer.
 
 Bütün proje değerleri girdiden gelir: müşteri, ürün, alan, fiyat ve para birimi, koşullar, 04'ün satırları, 05 (yoksa formun listesi),
 satıcı, banka, logo. Girdi proje klasöründe durur, depoya girmez: IBAN ve telefon depoya yazılmaz. Birden çok girdi dosyası sırayla
@@ -25,6 +25,8 @@ Girdi alanları:
   kapsam_disi    [madde, …] (05; yoksa formun listesi)
   satici         satıcının unvanı (06'nın başında)
   banka          {"Bank", "Account holder", "Currency", "IBAN"}
+  gereksinimler  [[şart, nasıl karşılanır, durum], …] isteğe bağlı; alıcının tasarım şartları, numaralı üç sütunlu tablo, 06'dan
+                 sonra, notlardan önce (Hacı Kulu, 3 Aralık 2026); boşsa bölüm yok ve çıktı bayt bayt aynı
   notlar         [[başlık, metin], …] isteğe bağlı; NOTES numaralı maddeler, başlık kalın; boşsa bölüm yok
   imza           true ise sonda APPROVAL: satıcı ve alıcı için ad, imza ve kaşe, tarih kutuları (isteğe bağlı)
   logo           logo dosyası (PNG/JPG); göreli yol girdi dosyasının klasörüne göre; yoksa firma adı yazı olarak
@@ -46,7 +48,7 @@ from araclar.teklif_pdf import A4, CSS, KENAR, e  # noqa: E402  (aynı görünü
 
 FORM = KOK / "kurallar" / "teklif" / "form_ihracat_en.json"
 ALANLAR = {"kod", "musteri", "urun", "alan_m2", "miktar", "fiyat", "kosullar", "teknik", "kapsam_disi", "satici", "banka", "logo",
-           "notlar", "imza"}
+           "notlar", "imza", "gereksinimler"}
 NOT_ALANLARI = {"sema", "aciklama", "dil", "teknik_acik", "sorulacak"}
 FIYAT_ALANLARI = {"para_birimi", "tutar", "kdv_orani"}
 SQFT = 10.763910416709722                      # 1 m² = 10,7639 sq ft (1 ft = 0,3048 m)
@@ -133,6 +135,9 @@ def hazirla(G: dict, form: dict | None = None, taslak: bool = False) -> dict:
     notlar = G.get("notlar") or []
     if not isinstance(notlar, list) or any(not isinstance(n, list) or len(n) != 2 or any(acik_mi(x) for x in n) for n in notlar):
         raise ValueError("ihracat formu: notlar [[başlık, metin], …] olmalı, boş başlık ya da metin olamaz")
+    gereksinimler = G.get("gereksinimler") or []
+    if not isinstance(gereksinimler, list) or any(not isinstance(g, list) or len(g) != 3 or acik_mi(g[0]) for g in gereksinimler):
+        raise ValueError("ihracat formu: gereksinimler [[şart, nasıl karşılanır, durum], …] olmalı, şart boş olamaz")
     imza = G.get("imza", False)
     if not isinstance(imza, bool):
         raise ValueError(f"ihracat formu: imza true ya da false olmalı ({imza!r})")
@@ -154,6 +159,8 @@ def hazirla(G: dict, form: dict | None = None, taslak: bool = False) -> dict:
         "kapsam_disi": list(G.get("kapsam_disi") or form["kapsam_disi"]),
         "satici": al("satici", G.get("satici")),
         "banka": [(k, al(f"banka.{k}", banka.get(k))) for k in form["banka_satirlari"]],
+        "gereksinimler": [(str(g[0]), al(f"gereksinimler.{i}.karsilama", g[1]), al(f"gereksinimler.{i}.durum", g[2]))
+                          for i, g in enumerate(gereksinimler, 1)],
         "notlar": [(str(b), str(m)) for b, m in notlar], "imza": imza,
         "logo": logo,
     }
@@ -210,8 +217,18 @@ def _imza(form: dict) -> str:
     return f"<table><tr>{bas}</tr>{sat}</table>"
 
 
+def _gereksinim_tablosu(D: dict, form: dict) -> str:
+    G = form["gereksinim_tablosu"]
+    bas = "".join(f"<th style='width:{w}px'>{e(b)}</th>" for b, w in zip(G["basliklar"], G["genislikler_nk"]))
+    w = G["genislikler_nk"]
+    sat = "".join(f"<tr><td style='width:{w[0]}px'>{i}</td><td style='width:{w[1]}px'>{e(a)}</td>"
+                  f"<td style='width:{w[2]}px'>{_deger(k, form)}</td><td style='width:{w[3]}px'>{_deger(d, form)}</td></tr>"
+                  for i, (a, k, d) in enumerate(D["gereksinimler"], 1))
+    return f"<table><tr>{bas}</tr>{sat}</table>"
+
+
 def bolumler(D: dict, form: dict) -> list[str]:
-    """Bölümlerin HTML'i sırayla; numara sırayla verilir (01, 02, …): notlar ve imza yalnız girdide varsa."""
+    """Bölümlerin HTML'i sırayla; numara sırayla verilir (01, 02, …): gereksinimler, notlar ve imza yalnız girdide varsa."""
     B = form["bolumler"]
     parca = [("musteri", "<table>" + "".join(_satir(a, v, form) for a, v in D["musteri"]) + "</table>"),
              ("urun", _urun_tablosu(D, form) + f"<p class='soluk'>{e(form['fiyat_aciklamasi'])}</p>"),
@@ -220,6 +237,8 @@ def bolumler(D: dict, form: dict) -> list[str]:
              ("kapsam_disi", "<table>" + "".join(f"<tr><td>• {e(m)}</td></tr>" for m in D["kapsam_disi"]) + "</table>"),
              ("banka", "<table>" + _satir(form["satici_etiketi"], D["satici"], form)
               + "".join(_satir(a, v, form) for a, v in D["banka"]) + "</table>")]
+    if D.get("gereksinimler"):
+        parca.append(("gereksinimler", _gereksinim_tablosu(D, form)))
     if D["notlar"]:
         parca.append(("notlar", "<table>" + "".join(f"<tr><td>{i}. <b>{e(b)}</b> {e(m)}</td></tr>"
                                                      for i, (b, m) in enumerate(D["notlar"], 1)) + "</table>"))
