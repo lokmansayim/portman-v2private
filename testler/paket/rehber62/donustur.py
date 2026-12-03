@@ -81,17 +81,17 @@ def veri() -> dict:
                "eksen": "x", "hadve": "RX", "serit": {"ad": 350, "bas": -30.2, "son": 930.2, "yon": 1, "uc_hadve": UC_HADVE}},
         "MFR": {"ad": "ana çatı ön yüz (cumbanın sağı)", "E": [0, -30], "d": [0, 1], "R": "AN",
                 "poly": [[604.75 + 1.3 * 317.375 / 330, -31.3], [930.2, -31.3], [930.2, 300], [287.375, 300]],
-                "dere": [[604.75, -30], [287.375, 300]], "dere_yan": "sağ",
+                "dere": [[604.75, -30], [287.375, 300]], "dere_yan": "sağ", "alin": [930.2],
                 "eksen": "x", "hadve": "RX", "serit": {"ad": 350, "bas": 287.375, "son": 930.2, "yon": 1, "faz": -30.2, "uc_hadve": UC_HADVE}},
         "MFL": {"ad": "ana çatı ön yüz (cumbanın solu)", "E": [0, -30], "d": [0, 1], "R": "AN",
-                "poly": [[-30.2, VSL(-30.2)], [-30.2, 300], [287.375, 300]], "dere": [[-30, -30], [287.375, 300]], "dere_yan": "sol",
+                "poly": [[-30.2, VSL(-30.2)], [-30.2, 300], [287.375, 300]], "dere": [[-30, -30], [287.375, 300]], "dere_yan": "sol", "alin": [-30.2],
                 "eksen": "x", "hadve": "RX", "serit": {"ad": 350, "bas": -30.2, "son": 287.375, "yon": 1}},
         "CL": {"ad": "cumba sol yüz", "E": [-30, 0], "d": [1, 0], "R": "CU",
                "poly": [[-31.3, -180.2], [287.375, -180.2], [287.375, 300], [-31.3, VSL(-31.3)]], "dere": [[-30, -30], [287.375, 300]],
-               "dere_yan": "sol", "eksen": "y", "hadve": "RY", "serit": {"ad": 340, "bas": -180.2, "son": 300, "yon": 1}},
+               "dere_yan": "sol", "alin": [-180.2], "eksen": "y", "hadve": "RY", "serit": {"ad": 340, "bas": -180.2, "son": 300, "yon": 1}},
         "CR": {"ad": "cumba sağ yüz", "E": [604.75, 0], "d": [-1, 0], "R": "CU",
                "poly": [[287.375, -180.2], [606.05, -180.2], [606.05, VSR(606.05)], [287.375, 300]], "dere": [[604.75, -30], [287.375, 300]],
-               "dere_yan": "sağ", "eksen": "y", "hadve": "RY", "serit": {"ad": 340, "bas": -180.2, "son": 300, "yon": 1}},
+               "dere_yan": "sağ", "alin": [-180.2], "eksen": "y", "hadve": "RY", "serit": {"ad": 340, "bas": -180.2, "son": 300, "yon": 1}},
     }
     A = k["asik"]
     d["asik"] = {"yuzler": {

@@ -25,7 +25,7 @@
     "kaplama_vadi": {
       "deger": {"yukselme_boyu_cm": 60.0, "gecis_cm": 12.0, "duvar_bandi_cm": 15.0},
       "durum": "varsayim",
-      "kural": "Yalnız 3B gösterim. Vadiye yakın kaplama metal tahtanın üstüne yükselir (tahtanın yüksekliği kadar) ve `yukselme_boyu_cm` içinde aşıkların üstüne iner. Mahyanın altında ve kalkan duvarının dibinde (`duvar_bandi_cm`) kaplama yükselmez; metal tahta ve ters mahyanın kenar kıvrımı oradan `gecis_cm` önce biter. Parçalar birbirinin içine girmesin diye.",
+      "kural": "Yalnız 3B gösterim. Vadiye yakın kaplama metal tahtanın üstüne yükselir (tahtanın yüksekliği kadar) ve `yukselme_boyu_cm` içinde aşıkların üstüne iner. Mahyanın altında ve kalkan duvarının dibinde (`duvar_bandi_cm`) kaplama yükselmez; metal tahta ve ters mahyanın kenar kıvrımı oradan `gecis_cm` önce biter. Alın sacı takılan kalkanda da kaplama alın sacının altında (kenar hadvesinin iç tabanına kadar) yükselmez: vadi kalkan köşesinde başlayan evde (62 m²) kenar hadvesi alın sacına girmesin diye (M-17, `testler/paket/test_rehber_cakisma.py`). Parçalar birbirinin içine girmesin diye.",
       "not": "Sayılar oturumun gösterim seçimidir; hakem değildir (D-183 madde 6). Lokman'a sonuç resminde söylendi."
     },
     "kirma_mahyasi": {

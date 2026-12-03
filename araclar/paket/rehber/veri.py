@@ -1610,6 +1610,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     HIZALANAN, ONDEN = _mahyada_hizala(yuz, kap_cm) if TR_ else ([], [])
     for Y in yuz.values():
         al, sr_ = Y.pop("_alin", []), Y["serit"]
+        if al and Y.get("dere"):
+            Y["alin"] = al          # vadili yüzde alın sacı takılan kalkan kenarları: şablon sacı alın sacının altında yükseltmez (`kaplama_vadi`)
         uc_ = next((x for x in al if abs(x - sr_["son"]) <= 0.5), None)
         if TR_ and uc_ is not None:
             sr_["uc_hadve"] = _r(uc_ - sr_["yon"] * KPR["kenar"], 3)
