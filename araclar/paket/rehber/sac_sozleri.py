@@ -93,3 +93,8 @@ def mahya_bicimi(kanat: str, kapatir: str) -> str:
     return (f"tek parça; sacla aynı 27/200 biçiminde presli; kanat {kanat} + {kanat} cm, boyu levhanın kapattığı kadar ({kapatir} cm). "
             "İki kanat tepede yuvarlak bükülür, keskin kırım yoktur; büküm yerinde pres kıvrımları vardır. "
             "Her hadvesi sacın hadvesinin üstüne oturur (Lokman, 10.11.2026 ve 2.12.2026)")
+
+
+def kose_kapamasi(binis_cm) -> str:
+    """Özel açılı köşe direğinin kart yazısı (`kubbe_kose_kapamasi`)."""
+    return f"iç kapama direği içten, dış kapama dıştan kapatır; her kapama iki panonun yüzüne {_s(binis_cm)} cm biner (Lokman, 3.12.2026)"

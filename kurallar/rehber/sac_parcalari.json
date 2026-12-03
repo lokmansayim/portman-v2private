@@ -51,6 +51,22 @@
       "kaynak": "Lokman, 3 Aralık 2026 06:24:13 UTC (önce ve sonra resminde sacın saçakta bittiği yere iğneli yorum; mesaj cmsg_01UAFvcnfVuTR1wfFux5fQPP7BZFoe52Mes39A3qw5UWD1): \"saçın saçakta bittiği noktada sac 3-5 cm derenin içine girmeli\".",
       "kural": "Deresi olan saçakta trapez sacın ucu saçak sacının alnını geçer ve derenin içine girer. Montajda 3-5 cm (`en_az_cm`, `en_cok_cm`); çizimde alından yatayda `dereye_tasma_cm`. Komşu kenarlar (kalkan, kırma hattı, vadi) kendi doğrultularında uzar. Aşık, OSB, nem bariyeri ve saçak sacının yeri değişmez; levhanın listedeki boyu değişmez.",
       "not": "Çizimdeki 4 cm aralığın ortasıdır; oturumun seçimidir, Lokman'a sonuç resminde söylendi."
+    },
+    "h_direk": {
+      "deger": {"govde_100_mm": 98, "govde_60_mm": 58, "kanat_mm": 48, "yanak_cm": 2.5, "govde_sac_cm": 0.1},
+      "durum": "lokman",
+      "kaynak": "Lokman, 3 Aralık 2026 07:15:12 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP5GQj3gf9Y9fgS3FufM1NAD): \"H'lar mühendis çizimleri PDF'deki gibi değil\"; 07:24:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPGuKs2npBNiprBmNs2GTxHM): \"her bir malzemeyi düzelt tekrar tekrar söylemeyeyim\". Kesit sac malzeme dosyasından (DİLME SACLAR › 100'lük H Direk: gövde 98, kanat 48, sac 1 × 265 × 2500 mm; 60'lık H Direk: gövde 58, kanat 48, sac 1 × 225 × 2500 mm). Yanak 2,5 cm: Lokman, 2 Aralık 2026 17:33:13 UTC: \"H'ların yanakları 2,5 cm\".",
+      "kural": "H direk tek sacdan H kesittir. Gövde iki panonun arasındadır ve duvar kalınlığıncadır. İki kanat duvarın iki yüzündedir; her kanat her panoya 2,5 cm biner. Rehber gövdeyi de çizer (3 Aralık'a kadar yalnız iki kanat çiziliyordu). Kubbe üstü H da aynı kesittir.",
+      "not": "Dosyada kanat 48 mm'dir (panoya 24 mm biner); rehber Lokman'ın sözüyle 2,5 cm çizer (26 Ekim ve 2 Aralık 2026). 1 mm'lik fark çizimde görünmez; üretim dosyasında dosyanın 48'i geçerlidir.",
+      "kod": "araclar/paket/rehber/sahne.js › D.hs (gövde); araclar/paket/rehber/ek.py › _kubbe_karkasli (kubbe üstü H, H_GOVDE)"
+    },
+    "kubbe_kose_kapamasi": {
+      "deger": {"binis_cm": 2.5, "sac_cm": 0.2},
+      "durum": "lokman; biniş ölçüsü varsayım",
+      "kaynak": "Lokman, 3 Aralık 2026 07:12:45 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPY4iwg9D42pPBmwQrukRNJK): \"kubbe panolarında iç kapama ve dış kapamalar var onları görebildin mi? açılı köye direğini içten ve dıştan kapatıyor\". 28 Kasım 2026 05:45:38 UTC: \"ÖZEL AÇILI KÖŞE DİREĞİ + KAPAMASI 100*100*2330 aynı H'lar gibi kullanılıyor\". Evin gerçek montaj paftasında (montaj ve elektrik planı) kubbe köşesinde iki pano ucunun arasındaki boşluk ve dış yüzde iki panonun hizasını izleyen kapama çizgisi görülür.",
+      "kural": "Özel açılı köşe direği iki pano ucunun arasındadır. İç kapama direği içten, dış kapama dıştan kapatır. Her kapama iki panonun yüz hizasını izler ve iki panonun yüzüne biner. Listede tek satırdır: Özel açılı köşe direği + kapaması.",
+      "okuma": "Kapamanın kesit ölçüsü hiçbir çizimde yok. Panoya biniş H'nın yanağı kadar (2,5 cm) alındı: oturumun okumasıdır, hakem değildir (D-183 madde 6); Lokman'a resimle soruldu.",
+      "kod": "araclar/paket/rehber/ek.py › kose_kapamalari, _serit, kubbe; yazı araclar/paket/rehber/sac_sozleri.py › kose_kapamasi"
     }
   }
 }
