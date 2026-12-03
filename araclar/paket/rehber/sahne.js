@@ -659,8 +659,8 @@ function serit(o, perp, out) {   // hat çerçevesi: yerel x hattan dışa, yere
       if (sg.tur === 'sacak') {
         // Lokman çizimi (25.10.2026): içte 3 cm kanat + içe 3 cm ayak; dışta 3 cm kanat, ucunda yukarı ve dışa eğik dudak (dudak ölçüsü çizimden yaklaşık)
         b(uI - SAC, uI, H - 3, H); b(uI - 3, uI, H - 3 - SAC, H - 3); b(uD, uD + SAC, H - 3, H);
-        const d0 = [uD + SAC / 2, H - 3], d1 = [uD + 1.3, H - 0.6];
-        const sl = lc(...d0, ...d1, m, SAC, Math.abs(z1 - z0)); sl.position.z = (z0 + z1) / 200; g.add(sl);
+        const sl = lc(uD + SAC / 2, H - 3, uD + 1.3, H - 0.6, m, SAC, Math.abs(z1 - z0)); sl.position.z = (z0 + z1) / 200; g.add(sl);
+        const d0 = [uD + SAC / 2, H - 3], d1 = [uD + 1.3, H - 0.6];   // dudağın iki ucu: üstteki satırın sayıları (saçak ve kubbe hakemleri o satırı okur)
         // ezmeler (`omega_uclari`): ayağın ucunda üstte; dudağın ucunda içte (uç içe ve geri kıvrılır, dudağın iç yüzüne yatar)
         b(uI - 3, uI - 3 + OM_EZME, H - 3, H - 3 + SAC);
         const dl = Math.hypot(d1[0] - d0[0], d1[1] - d0[1]), du = [(d1[0] - d0[0]) / dl, (d1[1] - d0[1]) / dl], dn = [-du[1] * SAC, du[0] * SAC];
@@ -1591,7 +1591,10 @@ function alinKapak(G, end) {
     kolon(oI, oU, zUstu, sacak);                                                     // Z tırnağının üstü
     kolon(oL, oU, sabit(OM.alt), zAlti);                                             // Z tırnağının altı
     kolon(oL - SAC, oL, sabit(H - BAS_KANAT + BAS_DUDAK), zAlti);                    // duvar omegasının U yanağının üstü
-    kolon(G.ob + SAC, oL - SAC, sabit(H - BAS_KANAT), zAlti);                        // U'nun içi, Z tırnağının altı
+    // U'nun içi, Z tırnağının altı. Yanağın ucundaki ezme (`omega_uclari`) yanağın iç yüzünde 1 sac kalınlığı yer tutar: plaka onun çevresinde kesilir.
+    const eI = oL - SAC - (YANAK_EZME > 0 ? SAC : 0), eU = H - BAS_KANAT + BAS_DUDAK, eA = eU - YANAK_EZME;
+    if (eI - (G.ob + SAC) > 1e-6) kolon(G.ob + SAC, eI, sabit(H - BAS_KANAT), zAlti);
+    if (YANAK_EZME > 0) { kolon(eI, oL - SAC, sabit(H - BAS_KANAT), sabit(eA)); kolon(eI, oL - SAC, sabit(eU), zAlti); }
     kolon(G.ob, G.ob + SAC, sabit(H - BAS_KANAT), s => y(s, -Z_GOVDE) - g);          // U'nun içi, Z gövdesinin altı; betopana değer
   };
   return { sB, sF, ciz, boy: y(sB, SACAK_ALTI) - OM.alt };
