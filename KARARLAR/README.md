@@ -421,7 +421,8 @@ Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye
 | İE | İE-43 | disk arşivi: adsız dizin ve SHA-256 mührü (`araclar/hdd_dizin.py`, `testler/hdd/`; D-99) | alındı (15.11; `claude/project-thread-wc6dw0`) |
 | İE | İE-44 | havuz evlerine toplu çatı seçenekleri: Motor kuralla çizer (K kırma, C beşik + salonda cumba, B beşik; D-83 ailesi), havuz denetimi süzer (D-112), Lokman tek sayfada onaylar (Lokman 16.11 08:21:45 kartı "Toplu çizilsin, ben onaylayayım") | alındı (16.11; `claude/project-thread-co84co`) |
 | İE | İE-45 | montaj oyunu "Evi kendin kur" rehber sitesinde: oyun rehberin main'deki sayfasından ve GLB'sinden, açılışta kart (D-138) | alındı (20.11; Higgsfield sohbeti, `claude/project-thread-r57x4r`) |
-| İE | **İE-46** | — | **sıradaki boş** |
+| İE | İE-48 | yükleme listesinde ve fiyatlı listede malzeme kesit ikonları: ikon 63 m² rehberinin modelinden, eşleme kural dosyasından (Lokman 3.12 21:32:30 ve 21:41:10 "Doğru") | alındı (3.12; `claude/project-thread-sqgn0m`) |
+| İE | **İE-49** | — | **sıradaki boş** (İE-46 ve İE-47 alındı; belgeleri `docs/is_emirleri/`'nde) |
 | BK | BK-01–BK-08 | bu depo; BK-08 8a sonrası temizlik (`bk-08-8a-temizlik`) | yazıldı |
 | BK | BK-09 | metin ve çizim düzeltmeleri, G1 (`bk-09-metin-cizim`, `bk-09-cizim-g1`) | alındı (14.10) |
 | BK | BK-10 | 8b sonrası küçük işler (DXF `.txt` notu, geç gelen Excel, panelden Excel, plan değişince kontrol kapanır, D-19 24 saat kuralı, düğmeli mesajda satır sonları, `YENI-` kodu ve ilk çelik planda LLM özeti bayiye gitmez, komut freni metni; pano satır 15; çelikte kapı değişikliği kapsam dışı) | alındı (30.10; `claude/project-thread-h64uz2`) |
