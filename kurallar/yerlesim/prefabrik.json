@@ -635,14 +635,17 @@
    "kural": "Köşe kırmasının (mahalin tek eğimli çatısı; 63 m² tek evde veranda çatısı) ana çatı ve cumbayla birleştiği üç yer, montaj rehberinde: (1) kırma hattına (veranda çatısı yüzü × ana çatı yüzü, dış köşe) kulaklı düz mahya; (2) ana çatının kalkan duvarı boyunca, duvarın dibinde biten yüzün (veranda çatısı, cumba) sacının üstüne Z damlalık ve duvarla arasına mastik (kesit ve mastik `damlalik_yerlesimi`'ndeki onaylı parça); (3) vadi hattına (veranda çatısı yüzü × cumba yüzü, iç köşe) standart ters mahya ve metal tahta. Yerler çatı tanımından (`motor/cati_serit.tanim`: kırma ve dere hatları, `alt` yazan kalkanlar; `motor/genel/cati_genel.cati_kur` kenarları). Yalnız İş Emri `rehber.cati_birlesimi: \"standart\"` yazarsa çizilir; yazmayan evin rehberi aynen kalır. Yükleme listesi ve teklif bu kuralı okumaz.",
    "kirma_mahyasi_kulak": {
     "deger": {
-     "asagi_cm": 3,
-     "disa_cm": 3
+     "asagi_cm": 1.5,
+     "disa_cm": 2.0,
+     "ezme_cm": 1.0,
+     "kanat_cm": 21.0
     },
     "durum": "lokman",
-    "tarih": "2026-12-01",
-    "kaynak": "Lokman, 1 Aralık 2026 11:43:28 UTC (14:43 İstanbul; eskizde Kesit 1'de düz mahyanın kanat ucuna işaretli yorum): \"düz mahyada kulak var 3 cm aşağıya 3 cm dışlara doğru\"; 11:43:37: \"daha önceden girilmemiş olabilir\".",
+    "tarih": "2026-12-02",
+    "kaynak": "Lokman, 2 Aralık 2026 UTC. 20:34:44: \"Metal kiremit mahyasında PDF'de var\" (sac açılım dosyası › Metal Kiremit Mahyası: 210 + 210 mm; kanat ucunda 15 mm aşağı, 20 mm dışarı, 10 mm ezme); 21:09:26 (önce/sonra resmine): \"evet doğru\". BK-109, D-200. Önceki söz: Lokman, 1 Aralık 2026 11:43:28 UTC (14:43 İstanbul; eskizde Kesit 1'de düz mahyanın kanat ucuna işaretli yorum): \"düz mahyada kulak var 3 cm aşağıya 3 cm dışlara doğru\"; 11:43:37: \"daha önceden girilmemiş olabilir\".",
+    "onceki": {"deger": {"asagi_cm": 3, "disa_cm": 3}, "tarih": "2026-12-01", "not": "Kanat eni söylenmemişti; `kenar_gosterim.kesit_cm.mahya.kanat` (26 cm, varsayım) okunuyordu. 2 Aralık'ta sayılar açılım dosyasından geldi."},
     "okuma": "Oturumun okuması (Lokman'ın sözü değil): kanadın ucundan 3 cm aşağı, sonra 3 cm dışarı (basamak); kulağın dışarı dönen kısmı sacın hadvelerinin üstüne oturur. Öteki okuma (tek büküm, 3 cm aşağı ve 3 cm dışarı çapraz) önce/sonra resminde birlikte gösterildi (çalışma kuralı 15).",
-    "not": "Kanat eni söylenmedi: `kenar_gosterim.kesit_cm.mahya.kanat` (26 cm, varsayım) okunur; kulağın dışarı dönen 3 cm'si bu enin içindedir. Parça kartında \"kanat ölçüsü gösterim\" yazar."
+    "not": "Kanat 210 mm açılım dosyasındandır; kulağın dışarı dönen 20 mm'si kanadın dışındadır. Kırma hattındaki bu parça `kurallar/rehber/sac_parcalari.json › kirma_mahyasi` satırından da okunur. Beşiğin mahyasındaki düz mahya (`kenar_gosterim.kesit_cm.mahya.kanat`, 26 cm, varsayım) bu işte değişmedi."
    },
    "duvar_damlaligi": {
     "deger": {
