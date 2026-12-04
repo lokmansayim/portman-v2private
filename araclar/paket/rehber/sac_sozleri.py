@@ -122,7 +122,9 @@ def vadi_kenari(kap_ad: str) -> str:
             f"{_s(m['trapez_tasma_cm'])} cm taşar. Vidayı metal tahtaya atın; ters mahyanın içine vida atmayın.")
 
 
-TAHTA_AD = "metal tahta (listede: Ters mahya kenar kutusu)"
+# Yükleme listesindeki "Ters mahya kenar kutusu" satırı rehberde her yerde bu adla geçer; "(listede: …)" eki yok
+# (Lokman, 2 Aralık 2026 20:33:19 UTC; 4 Aralık 2026 14:06:40 UTC: "… 'Ters mahya kenar kutusu' 'Metal Tahta' olarak geçiyor").
+TAHTA_AD = "metal tahta"
 
 
 def tahta_metni(liste: str, osb: bool, kap_ad: str = "Trapez sac") -> dict:

@@ -225,7 +225,7 @@ def test_adimlar_ve_yazilar(d, secimsiz, kurulum):
                        "mahya döşeyin. Ters mahya nem bariyerinin üstünde, kaplamanın altında kalır; iki yüzde 20 cm kapatır. Ters mahyayla "
                        "birlikte metal tahtayı takın. Metal tahta bu modelde çizili değildir.")
     assert tm["rows"] == [[None, "Ters mahya (dere içi) L 2800", "1 adet", "liste"],
-                          [None, "Metal tahta (listede: Ters mahya kenar kutusu) L 21 × 40 × 21 × 2800", "2 adet", "liste"]]
+                          [None, "Metal tahta L 21 × 40 × 21 × 2800", "2 adet", "liste"]]
     ek1 = (" Kırma hattına düz mahya takın: ana çatı arka yüzü ile veranda çatısı yüzü arasındaki kırma hattı. Düz mahyanın her kanadının "
            "ucunda kulak vardır: 3 cm aşağı, 3 cm dışarı.")
     ek2 = (" Ana çatı sağ kalkanının duvarı boyunca Z damlalık takın (sağ cumba arka yüzü ve veranda çatısı yüzü). Üst kolu duvara yaslayın, "
@@ -243,7 +243,7 @@ def test_adimlar_ve_yazilar(d, secimsiz, kurulum):
     assert [(a.get("ad"), a.get("t"), a.get("p"), a.get("rows"), a.get("kamera")) for a in eski] == [
         (a.get("ad"), a.get("t"), a.get("p"), a.get("rows"), a.get("kamera")) for a in eski0]
     assert [g for g in d["genel"] if g not in secimsiz["genel"]] == [
-        [None, "Ters mahya (dere içi) L 2800", "1 adet", "liste"], [None, "Ters mahya kenar kutusu L 21 × 40 × 21 × 2800", "2 adet", "liste"],
+        [None, "Ters mahya (dere içi) L 2800", "1 adet", "liste"], [None, "Metal tahta L 21 × 40 × 21 × 2800", "2 adet", "liste"],
         [None, "Kırma mahyası (metal kiremit mahyası, çapraz eğim) L 2800", "1 adet", "liste"]]
     assert [g for g in d["genel"] if g in secimsiz["genel"]] == secimsiz["genel"]
     # satırların adedi listeden
@@ -402,6 +402,6 @@ def test_kartlar(sahne):
     assert P[MASTIK] == [{"Bu parça": f"duvarla Z damlalık arasına sıkılır ({yuz})", "Liste": "Silikonize mastik · 9 adet (listedeki mastikten; ayrı satır yok)",
                           "Kaynak": "Lokman, 20.11.2026 12:53:18: araya mastik sıkılıyor"} for yuz in ("sağ cumba arka yüzü", "veranda çatısı yüzü")]
     ters = {"Görev": "iki yüzün birleştiği iç köşede (vadi) suyu saçağa indirir; kaplama bunun üstünde açıyla kesilir",
-            "Liste": "Ters mahya (dere içi) L 2800 · 1 adet; metal tahta (listede: Ters mahya kenar kutusu) L 21 × 40 × 21 × 2800 · 2 adet"}
+            "Liste": "Ters mahya (dere içi) L 2800 · 1 adet; metal tahta L 21 × 40 × 21 × 2800 · 2 adet"}
     assert P[TERS] == [{"Bu parça": "sağ cumba arka yüzü · veranda çatısı yüzü ile birleştiği vadi hattı · 185 cm", **ters},
                        {"Bu parça": "veranda çatısı yüzü · sağ cumba arka yüzü ile birleştiği vadi hattı · 185 cm", **ters}]

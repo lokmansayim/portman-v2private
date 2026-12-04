@@ -197,7 +197,7 @@ def veri() -> dict:
         "izo_liste": "ÇATI İZOLASYONU (IZOCAM-KNAUF) 100 mm · 9,6 m² / paket · 7 paket",
         "tersmahya": {"ad": "Ters mahya (dere hattı)", "gorev": "iki yüzün kesiştiği iç köşede suyu saçağa indirir; trapez sac bunun üstünde kesilir",
                       "liste": "(ANTRASİT) TERS MAHYA L 2800 · 4 adet",
-                      **SS.tahta_metni("Metal tahta (listede: ters mahya kenar kutusu) · 8 adet", False)},
+                      **SS.tahta_metni("Metal tahta · 8 adet", False)},
         "alin": {"ad": "Alın sacı",
                  **SS.alin_metni(),   # alın, kaynak, profil: kural tablosu `alin_saci` (Lokman, 4.12.2026)
                  "uc": "saçak altı kolu makasın topuğuna dayanır, orada kesilir; alın yüzü derenin ucunu örter, ucu derenin biçiminde kesilir (Lokman, 26.10.2026; 9.11.2026)",
@@ -266,7 +266,7 @@ def veri() -> dict:
          "rows": [R(None, "Metal dere L 4000", "5 adet", "liste"), I("Dere (pafta)", "4 hat · 16,4 m"), R(None, "İniş takımı", "7 adet", "pafta"),
                   R(None, "Dere kapağı", "8 adet", "liste")]},
         {"ad": "Ters mahya", "t": a[12]["t"], "p": a[12]["p"], "kamera": K([287, 3.2, 40], 0.55, 0.75, 10.5, True),
-         "rows": [R(None, "Ters mahya L 2800", "4 adet", "liste"), R(None, "Metal tahta (listede: Ters mahya kenar kutusu)", "8 adet", "liste")]},
+         "rows": [R(None, "Ters mahya L 2800", "4 adet", "liste"), R(None, "Metal tahta", "8 adet", "liste")]},
         {"ad": "Trapez sac ve mahya", "t": a[13]["t"], "p": a[13]["p"], "kamera": K([0, 2.6, 0.6], 0.62, 0.5, 15.5),
          "rows": [R(None, "Trapez sac L 3500 (ana çatı)", "21 adet", "liste"), R(None, "Trapez sac L 3400 (cumba)", "8 adet", "liste"),
                   I("Modelde", "{kaplama_n} levha · 100 cm kapatır, 0,5 mm"), R(None, "Trapez sac mahyası L 800", "25 adet", "liste")]},
