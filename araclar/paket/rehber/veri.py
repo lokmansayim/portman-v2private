@@ -1398,6 +1398,18 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     # ---------- saçak sacı, kalkan, çatı yüzleri ----------
     if GIR or CAP:                                # saçak hatları, kalkanlar ve yüzler çatının kendi kenar ve yüzlerinden (`girinti.py`, `capraz.py`)
         sacak, kalkan, yuz, dere_hat, hadve_ar = GC["sacak"], GC["kalkan"], GC["yuz"], GC["dere_hat"], GC["hadve_ar"]
+        # Cumbanın iç ucundaki makas son ana makasın önünde durur (D-154). Makasın önde durduğu yerde baş makas betopanı yoktur (kural tablosu
+        # `betopan_cumba_makasi`; Lokman, 4 Aralık 2026 21:52:06 UTC: "ana makasın önüne gelen cumba makasının olduğu yerde betopan kaplama
+        # yapmıyoruz"). Kalkan `onde`: makasın kalkan boyunca iki ucu ve çatısı; betopanın alt kenarı orada makasın üst başlığının dış çizgisidir.
+        for mk_ in makas:
+            if not mk_.get("ic_uc"):
+                continue
+            kk = [k_ for k_ in kalkan if abs(k_["r"] - math.pi / 2) < 1e-3 and k_["p"] == 1 and mk_["yon"] == "y"
+                  and abs(k_["O"][0] + girinti.IC_UC - mk_["konum"]) < 0.05]
+            if len(kk) != 1:
+                raise Desteklenmiyor(f"cumbanın iç ucundaki makas {mk_['ad']}: önünde durduğu kalkan bulunamadı (konum {mk_['konum']:g}); "
+                                     "betopan kesimi yalnız sağ kalkanda kuruldu")
+            kk[0].setdefault("onde", []).append({"s": [_r(mk_["bas"] - kk[0]["O"][1]), _r(mk_["son"] - kk[0]["O"][1])], "R": mk_["R"], "ad": mk_["ad"]})
         if GIR and UM:
             # Soru 14 (Lokman, 26 Kasım 2026 23:33:13 UTC kartı "B: Son ana makasa, paftadaki gibi"): veranda makasları kalkan betopanından
             # geçer; betopan o yerlerde kesilir. Yarık makasın çubuklarının plandaki izinden (`ek.kalkan_yariklari`), alttan açık.
@@ -2208,7 +2220,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             for q in cumbalar:
                 qm = [m for m in makas if m["R"] == GC["anahtar"][q["ad"]]]
                 cumba_soz.append(f"{kucuk(q['ad']).capitalize()}: {len(qm)} cumba makası, açıklık {fmtc(q['b'][1] - q['b'][0] + 2 * SC)} cm. Dış uçta baş makas var." +
-                                 (" İç uçtaki makas son ana makasın önündedir, kalkan betopanına dayanır." if any(m.get("ic_uc") for m in qm) else ""))
+                                 (" İç uçtaki makas son ana makasın önündedir." if any(m.get("ic_uc") for m in qm) else ""))
             kirma_soz = [f"{kucuk(mc['ad']).capitalize()}: {sum(1 for x in mc['makaslar'] if x['rol'] == 'kisa')} kısa makas ve kırma hattında "
                          f"{sum(1 for x in mc['makaslar'] if x['rol'] != 'kisa')} çapraz makas. Kısa makas duvardan saçak ucuna uzanır."
                          for mc in HZ["cati_serit"].get("mahal_catilari", [])]
@@ -2222,7 +2234,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         ka["p"] = (f"{len(kalkan)} kalkan var: " + ", ".join(k_["ad"] for k_ in kalkan) + ". " + ka["p"].split(". ", 1)[1].split(" Üstüne baş makas")[0] +
                    " Üstüne baş makas Z’si gelir; alın sacının tırnağı buna girer." + ZM +
                    "".join(f" {kucuk(q['ad']).capitalize()} {'sol' if sol_ else 'sağ'} kalkanının {'arka' if 'B' in kp else 'ön'} ucu cumbanın çatısıyla aynı "
-                           "düzleme iner: alın ve Z orada cumbanın mahyasından başlar." for q, sol_, kp in GC["ucu"]))
+                           "düzleme iner: alın ve Z orada cumbanın mahyasından başlar." for q, sol_, kp in GC["ucu"]) +
+                   "".join(f" {k_['ad'].split(' (')[0].capitalize()}nın önünde cumbanın iç uçtaki makası durur. Makasın önde durduğu yere betopan takmayın. "
+                           "Betopanı cumba çatısının üstünde kalan yere takın." for k_ in kalkan if k_.get("onde")))
         ka["kamera"] = K([ana_q["a"][0], 3.0, DY / 2], -0.9, 0.3, 16, True)
         iz_ = AD_["Çatı izolasyonu"]
         iz_["p"] = iz_["p"].replace("rulo sol duvarın üstünden başlar, açılarak sağ duvara kadar serilir", "rulo ön duvarın üstünden başlar, açılarak arka duvara "

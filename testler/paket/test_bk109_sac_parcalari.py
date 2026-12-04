@@ -51,12 +51,13 @@ ALIN_PAYI = 0.2       # cm: çapraz cumba yolunda çatı yüzü alın çizgisind
 BORU_DUVAR_PAYI = 8.0  # cm: duvardan inen borunun ekseni duvar yüzünden en çok bu kadar açıkta (çizimde 4 cm)
 ALT_KANAT = 2.7       # cm: alt çerçevenin kanadı (kartta "kanat 27 mm"); kapı kasası alt çerçevenin çevresinde kesilir
 ALIN_SACAK_FARKI = 1.0  # cm: alın sacının saçak altı tırnaktan alına ölçülür; tırnak Z'ye oturur, Z duvarın 1,2 cm dışındadır, alın 0,2 cm dışarıdadır (`alin_saci.okuma`: 290 mm)
+BET_PAY = 0.2         # cm: baş makas betopanının üst kenarı makasın üst başlığının dış çizgisinin bu kadar altındadır (`sahne.js` › Kalkanlar: G.h(s) − 0.2)
 ACILI_SAC = 0.03      # cm: uçları açılı kesilen şeritte (kubbenin altındaki alt çerçeve) köşe noktalarından ölçülen sac kalınlığı bu kadar sapar (0,16 yerine 0,18)
 EGIK_SAC = 0.02       # cm: çatı eğiminde duran şeritte köşe noktalarından ölçülen sac kalınlığı bu kadar sapar (0,1 yerine 0,111)
 
 OLCULEN = {"h_direk", "makas_kulagi", "duvar_omegasi_100", "omega_uclari", "cektirme_usu", "alt_cerceve", "pencere_kasasi", "kaplama_sacak",
            "kaplama_dizilimi", "kose_inisi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi", "kapi_kasasi",
-           "kose_diregi", "asik", "bas_makas_zsi", "alin_saci", "c_kapama", "sacak_saci", "kubbe_sacak_saci", "uclu_h", "tavan_omegasi_sacakta", "kubbe_alt_cercevesi"}
+           "kose_diregi", "asik", "bas_makas_zsi", "alin_saci", "c_kapama", "sacak_saci", "kubbe_sacak_saci", "uclu_h", "tavan_omegasi_sacakta", "kubbe_alt_cercevesi", "betopan_cumba_makasi"}
 OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "h_direk": {"govde_100_mm": "sac malzeme dosyasının ölçüsü; rehber gövdeyi duvar kalınlığınca çizer", "govde_60_mm": "aynı",
                 "kanat_mm": "sac malzeme dosyasının ölçüsü; rehber `yanak_cm` çizer (satırın notu)"},
@@ -83,7 +84,7 @@ BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi"
 HAKEM_DEGIL = {"kaplama_vadi"}
 OLCULMEYEN: set[str] = set()
 
-AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu|karkaslı \+ kasalı pano$|^Amerikan kapı|köşe direği \d+ × \d+$|^Özel köşe direği · A |^Aşık \(omega\)|^Baş makas Z'si$|^Alın sacı$|^C kapama$|^Saçak sacı$|^60'lık tavan omegası"
+AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Baş makas betopanı|^Cumba makası$|^Makas \(baş\)$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu|karkaslı \+ kasalı pano$|^Amerikan kapı|köşe direği \d+ × \d+$|^Özel köşe direği · A |^Aşık \(omega\)|^Baş makas Z'si$|^Alın sacı$|^C kapama$|^Saçak sacı$|^60'lık tavan omegası"
 H_ADI = re.compile(r"^H |^3'lü H|^Özel H")
 DERE_ADI = ("Metal dere", "Galvaniz eksiz oluk (dere)")   # ikincisi 62 m² evin paftasındaki ad
 KASALI_PANO = re.compile(r"karkaslı \+ kasalı pano$")
@@ -641,6 +642,56 @@ def test_alt_cerceve(olcum, i):
                 f.append(("alt_cerceve", EV_ADI[i], f"{p['ad']} ({p['bu']})", f"kanat ucunda ezme: 2 şerit, {_f(OMEGA_SAC)} × {_f(ezme)} cm", f"{c} şerit"))
     assert n, f"{EV_ADI[i]}: alt çerçeve ölçülmedi"
     assert not f, _rapor(f)
+
+
+@sahne
+@her_evde
+def test_betopan_cumba_makasi(olcum, i):
+    """`betopan_cumba_makasi` (Lokman, 4.12.2026 21:52:06 UTC: "ana makasın önüne gelen cumba makasının olduğu yerde betopan kaplama
+    yapmıyoruz"): cumbanın iç ucundaki her makasın önünde durduğu kalkan bellidir (`onde`). O kalkanın betopan gövdeleri sahneden ölçülür:
+    makasın önde durduğu yerde gövde yoktur; betopan makasın üst başlığının dış çizgisinin levhanın üst kenarını geçtiği yerde başlar;
+    makasın önündeki gövdenin alt kenarı makasın çizgisinde, üst kenarı kalkanın kendi makasının çizgisinin `BET_PAY` altındadır.
+    Çizgiler sahnedeki iki makasın tepesinden ve çatının eğiminden. İç uç makası olmayan evde hiçbir kalkanın önünde makas yoktur."""
+    o = olcum(i)
+    d, ev = o["veri"], EV_ADI[i]
+    ic = [m for m in d["makas"] if m.get("ic_uc")]
+    onde = [(k, q) for k in d["kalkan"] for q in k.get("onde", [])]
+    assert sorted(q["ad"] for _k, q in onde) == sorted(m["ad"] for m in ic), f"{ev}: iç uç makası {[m['ad'] for m in ic]}, kalkanların önünde {[q['ad'] for _k, q in onde]}"
+    for k, q in onde:
+        m = next(x for x in ic if x["ad"] == q["ad"])
+        assert abs(k["r"] - math.pi / 2) < 1e-3 and k["p"] == 1, f"{ev}: {k['ad']}: test yalnız sağ kalkanı ölçer"
+        assert q["s"] == [round(m["bas"] - k["O"][1], 2), round(m["son"] - k["O"][1], 2)] and q["R"] == m["R"], (q, m["bas"], m["son"])
+        RA, RC, x0 = d["R"][k["R"]], d["R"][q["R"]], d["dis"][0] / 2
+
+        def tepe(ad: str, x: float) -> float:
+            p = [p for p in o["parcalar"] if p["ad"] == ad and p["kutu"][0] - EPS <= x - x0 <= p["kutu"][3] + EPS]
+            assert len(p) == 1, f"{ev}: {ad} (plan x {x:g}) sahnede {len(p)} tane"
+            return p[0]["kutu"][4]
+
+        ana_tepe, cumba_tepe = tepe("Makas (baş)", k["O"][0] - 3.7), tepe("Cumba makası", m["konum"])
+        ana = lambda s: ana_tepe - abs(s + k["O"][1] - RA["M"]) * RA["tan"] - BET_PAY      # noqa: E731  betopanın üst kenarı
+        cum = lambda s: cumba_tepe - abs(s + k["O"][1] - RC["M"]) * RC["tan"]              # noqa: E731  öndeki makasın üst başlığının dış çizgisi
+        ornek = [q["s"][0] + j * 0.05 for j in range(int((q["s"][1] - q["s"][0]) / 0.05) + 1)]
+        acik = [s for s in ornek if ana(s) - cum(s) > 0]                                    # betopanın kaldığı yer (makasın çizgisi üst kenarın altında)
+        assert acik and len(acik) < len(ornek), f"{ev}: {k['ad']}: makas kalkanın ya tamamını ya hiçbir yerini kapatıyor"
+        govde = [(d["dis"][1] / 2 - g[8] - k["O"][1], d["dis"][1] / 2 - g[5] - k["O"][1], g[4], g[7])
+                 for p in o["parcalar"] if p["ad"].startswith("Baş makas betopanı") and k["ad"] in (p["bu"] or "") for g in p["govde"]]
+        assert govde, f"{ev}: {k['ad']}: betopan ölçülmedi"
+        f, tol = [], 0.06
+        for s0, s1, y0, y1 in govde:
+            orta = (s0 + s1) / 2
+            if q["s"][0] < orta < q["s"][1] and ana(orta) - cum(orta) <= 0:
+                f.append(("betopan_cumba_makasi", ev, f"{k['ad']}, {_f(s0)}–{_f(s1)} cm", "makasın önde durduğu yerde betopan yok", f"gövde var (alt {_f(y0)}, üst {_f(y1)} cm)"))
+            if s0 >= q["s"][0] - EPS and s1 <= q["s"][1] + EPS and not any(c1 > s0 and c0 < s1 for c0, c1, *_ in k.get("yarik", [])):
+                alt, ust = min(cum(s0), cum(s1)), max(ana(s0), ana(s1))
+                if abs(y0 - alt) > tol or abs(y1 - ust) > tol:
+                    f.append(("betopan_cumba_makasi", ev, f"{k['ad']}, {_f(s0)}–{_f(s1)} cm", f"alt {_f(alt)} cm (makasın çizgisi), üst {_f(ust)} cm", f"alt {_f(y0)}, üst {_f(y1)} cm"))
+        icte = [g for g in govde if g[0] < q["s"][1] - EPS and g[1] > q["s"][0] + EPS]
+        if acik[0] > q["s"][0] + 0.05 and abs(min(g[0] for g in icte) - acik[0]) > 0.11:   # örnek adımı 0,05 cm
+            f.append(("betopan_cumba_makasi", ev, k["ad"], f"betopan {_f(acik[0])} cm'de başlar (makasın çizgisi üst kenarı orada geçer)", f"{_f(min(g[0] for g in icte))} cm'de başlıyor"))
+        assert not f, _rapor(f)
+    for k in d["kalkan"]:
+        assert ("onde" in k) == any(k is kk for kk, _q in onde)
 
 
 def _kubbe_alti(p: dict) -> bool:
@@ -1324,6 +1375,7 @@ def test_her_aile_olculdu(olcum):
     ev_sayisi["köşe direği hizasında inen boru"], en_az["köşe direği hizasında inen boru"] = sum(
         1 for i in range(len(EVLER)) if any(abs(du) <= t + EPS for _p, uclar in _inis_uclari(olcum(i), P["kose_inisi"]["deger"]["yakin_cm"]) for du, t in uclar)), 12
     ev_sayisi["son levhadan çıkan parça"], en_az["son levhadan çıkan parça"] = sum(1 for i in range(len(EVLER)) if any(h["cikan"] for h in _hadveler(olcum(i)))), 10
+    ev_sayisi["önünde cumba makası duran kalkan"], en_az["önünde cumba makası duran kalkan"] = sum(1 for i in range(len(EVLER)) if any(k.get("onde") for k in olcum(i)["veri"]["kalkan"])), 1
     ev_sayisi["ters mahya adım yazısı"], en_az["ters mahya adım yazısı"] = sum(1 for i in range(len(EVLER)) if _kapatir_yazilari(olcum(i)["veri"])), 6
     eksik = {a: (ev_sayisi[a], n) for a, n in en_az.items() if ev_sayisi[a] < n}
     assert not eksik, f"aile: (ölçülen ev, beklenen en az) {eksik}"

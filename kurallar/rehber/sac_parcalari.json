@@ -240,6 +240,13 @@
       "kural": "Alt çerçeve kubbenin altına da gelir: 1. adımda kubbenin her duvarının altına 100'lük alt çerçeve serilir. Köşelerde uçlar açılı kesilir. Oda ile kubbe arasındaki açıklıkta alt çerçeve yoktur.",
       "okuma": "Oturumun okuması, Lokman'ın sözü değil; eskizde gösterildi: (1) Parça 100'lüktür ve ana duvarın alt çerçevesiyle aynı kesittedir (kubbenin panoları 100'lük). (2) Parça kubbe duvarının ekseninden çizilir; iki kubbe duvarının köşesinde açıortaydan kesilir; ana duvarla birleştiği uçta açıklığın kenarında ve ana duvarın iç yüzünde biter. (3) Yükleme listesi değişmedi: 63 m² evde 100'lük alt çerçeve 9 adet × 3,75 m = 33,75 m; çizilen dış duvar hattı 27,87 m'den 30,82 m'ye çıktı (82,9 + 129,6 + 82,9 cm).",
       "kod": "araclar/paket/rehber/ek.py › kubbe_alt_cercevesi; araclar/paket/rehber/veri.py › alt; araclar/paket/rehber/sahne.js › Alt çerçeve (altSerit)"
+    },
+    "betopan_cumba_makasi": {
+      "durum": "lokman",
+      "kaynak": "Lokman, 4 Aralık 2026 21:52:06 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP1ViZBHf4B5qsBthdZJYyf7; on ikinci taslağın 9. adımının ekran resmiyle): \"ana makasın önüne gelen cumba makasının olduğu yerde betopan kaplama yapmıyoruz\". Eskiz Lokman'a 22:00:12 UTC'de gönderildi (cmsg_01UAFvcnfVuTR1wfFux5fQPPEgcJx3vn2asBjtA9RT25AJ; `63m2_cumba_makasi_onunde_betopan_once_sonra_ESKIZ_TASLAK.png`). Lokman, 4 Aralık 2026 22:00:37 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPEExqb1G5kd72kcPSHdTSx9; aynı resmin SONRA yarısına): \"evet doğru\".",
+      "kural": "Cumbanın iç ucundaki makas son ana makasın önünde durur. Makasın önde durduğu yerde baş makas betopanı yoktur. Betopan cumba çatısının üstünde açıkta kalan yerde ve kalkanın öteki yarısında kalır.",
+      "okuma": "Oturumun okuması, Lokman'ın sözü değil; eskizde gösterildi: (1) Betopanın kalktığı yer makasın dış çizgisinin içi ve altıdır (üst başlığın dış çizgisi, topuklar dahil); betopanın omegaya giren alt ucu da orada kalkar. (2) Makasın yeri değişmedi (D-154): makasla son ana makas arasında betopanın yeri (0,8 cm) boş kalır. (3) Yükleme listesi değişmedi (63 m² evde baş makas betopanı 9 adet). Bu evde çizilen betopan 7,47 m²'den 5,26 m²'ye indi (eskizdeki sayılar). (4) Cumba çatısı ile kalkan arasındaki damlalık betopanın kalan yüzündedir. (5) Kod yalnız sağ kalkanı kurar; iç uç makası başka bir kalkanın önündeyse rehber durur (13 evde yalnız 63 m² evde var).",
+      "kod": "araclar/paket/rehber/veri.py › kalkan (onde); araclar/paket/rehber/sahne.js › ondeLevha"
     }
   }
 }

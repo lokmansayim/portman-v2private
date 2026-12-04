@@ -1054,6 +1054,42 @@ function yarikliLevha(lo, hi, alt, yt, yar) {
   kapat(hi);
   return cikan;
 }
+// Önünde cumba makası duran kalkanın betopanı (kural tablosu `betopan_cumba_makasi`; Lokman, 4.12.2026 21:52:06 UTC: "ana makasın önüne
+// gelen cumba makasının olduğu yerde betopan kaplama yapmıyoruz"). ond: [{ s: [s0, s1] (cm), tepe (cm), ust(s) (m) }]: makasın kalkan boyunca
+// iki ucu, mahyası ve üst başlığının dış çizgisi. Makasın önde durduğu yerde levhanın alt kenarı bu çizgidir; çizgi levhanın üst kenarına
+// ulaşıyorsa levha orada yoktur. Yarıklar `yarikliLevha`'daki gibi alttan açıktır. Dönen: çokgenler [[s (cm), y (m)], …].
+function ondeLevha(lo, hi, alt, yt, yar, ond) {
+  const EPS = 1e-4, D_ = 1e-6, kir = new Set([lo, hi]);
+  const ic = (c0, c1, s) => s > c0 && s < c1;
+  const L = s => Math.max(alt, ...yar.filter(([c0, c1]) => ic(c0, c1, s)).map(y => y[2] / 100), ...ond.filter(o => ic(o.s[0], o.s[1], s)).map(o => o.ust(s)));
+  const ekle = c => { if (c > lo + EPS && c < hi - EPS) kir.add(c); };
+  yar.forEach(([c0, c1]) => { ekle(c0); ekle(c1); });
+  ond.forEach(o => { ekle(o.s[0]); ekle(o.s[1]); ekle(o.tepe); });
+  const sirali = () => [...kir].sort((a, b) => a - b);
+  const kesisim = f => {   // f her aralıkta doğrusaldır: işaret değiştirdiği yer kırık olur
+    const K = sirali();
+    for (let i = 0; i + 1 < K.length; i++) {
+      const p = K[i] + D_, q = K[i + 1] - D_, fp = f(p), fq = f(q);
+      if (fp * fq < 0) ekle(p + (q - p) * fp / (fp - fq));
+    }
+  };
+  ond.forEach(o => [alt, ...yar.map(y => y[2] / 100)].forEach(c => kesisim(s => (ic(o.s[0], o.s[1], s) ? o.ust(s) - c : 0))));
+  kesisim(s => yt(s) - L(s));
+  const K = sirali(), cikan = [];
+  let altK = [], ustK = [];
+  const temiz = P => P.filter((p, i) => { const q = P[(i + P.length - 1) % P.length]; return Math.abs(p[0] - q[0]) > EPS || Math.abs(p[1] - q[1]) > 1e-6; });
+  const duz = P => P.filter((p, i) => { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length];   // aynı doğrudaki ara nokta atılır
+    return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 1e-7; });
+  const kapat = () => { const P = duz(temiz([...altK, ...ustK.reverse()])); if (P.length >= 3) cikan.push(P); altK = []; ustK = []; };
+  for (let i = 0; i + 1 < K.length; i++) {
+    const p = K[i], q = K[i + 1], m = (p + q) / 2;
+    if (yt(m) - L(m) <= 1e-6) { kapat(); continue; }   // makasın önde durduğu yer (ya da boydan boya yarık): levha yok
+    altK.push([p, Math.min(L(p + D_), yt(p))], [q, Math.min(L(q - D_), yt(q))]);
+    ustK.push([p, yt(p)], [q, yt(q)]);
+  }
+  kapat();
+  return cikan;
+}
 {
   let bo = 0;
   KALKAN.forEach((G, gi) => {
@@ -1062,12 +1098,14 @@ function yarikliLevha(lo, hi, alt, yt, yar) {
       const alt = (H - BAS_KANAT) / 100;   // alt ucu baş makas omegasının dış kanalında
       const w = cerceve(G.r, ...G.O);
       const yar = (G.yarik || []).filter(([c0, c1]) => c1 > Math.min(a, b) + 0.01 && c0 < Math.max(a, b) - 0.01);
+      const onde = (G.onde || []).filter(o => o.s[1] > Math.min(a, b) + 0.01 && o.s[0] < Math.max(a, b) - 0.01);   // önde duran cumba makası
       const sekiller = [];
-      if (!yar.length) {
+      if (!yar.length && !onde.length) {
         const sh = new THREE.Shape();
         sh.moveTo(a / 100, alt); sh.lineTo(b / 100, alt); sh.lineTo(b / 100, yt(b)); sh.lineTo(a / 100, yt(a)); sh.closePath();
         sekiller.push(sh);
-      } else yarikliLevha(Math.min(a, b), Math.max(a, b), alt, yt, yar).forEach(P => {
+      } else (onde.length ? ondeLevha(Math.min(a, b), Math.max(a, b), alt, yt, yar, onde.map(o => ({ s: o.s, tepe: RF[o.R].M * G.p, ust: s => ysR(RF[o.R], G.plan(s)) / 100 })))
+        : yarikliLevha(Math.min(a, b), Math.max(a, b), alt, yt, yar)).forEach(P => {
         const sh = new THREE.Shape();
         P.forEach(([s, y], i) => i ? sh.lineTo(s / 100, y) : sh.moveTo(s / 100, y)); sh.closePath();
         sekiller.push(sh);
@@ -1077,8 +1115,10 @@ function yarikliLevha(lo, hi, alt, yt, yar) {
         o.position.z = G.oT / 100;
         w.add(o);
       });
+      if (!sekiller.length) return;   // levhanın tamamı cumba makasının arkasında kalır: parça yok (`betopan_cumba_makasi`)
+      const ondeSat = onde.length ? [['Cumba makası', 'bu kalkanın önünde cumbanın iç uçtaki makası durur; makasın önde durduğu yerde betopan yoktur, levha makasın üst başlığı boyunca kesilir']] : [];
       const yarSat = yar.length ? [['Kesim', yar.map(([c0, c1, z, ad]) => `${fmtc(Math.max(c0, Math.min(a, b)))}–${fmtc(Math.min(c1, Math.max(a, b)))} cm arası alttan ${fmtc(z - (H - BAS_KANAT))} cm (${ad})`).join('; ') + ': veranda makasının geçtiği yer']] : [];
-      add(AD.kalkan, w, bo++ * 0.5, { kod: dolgu ? null : KB('betopan'), ad: dolgu ? 'Baş makas betopanı · makas ucu' : 'Baş makas betopanı', satir: dolgu ? [['Bu parça', `${fmtc(Math.abs(b - a))} cm · ${G.ad}, ${M.betopan.dolgu}`], ['Malzeme', '125 × 250 betopanların eğimle kesilen artanından'], ['Oturma', 'alt ucu baş makas omegasının dış U yanağında; 8 mm'], ['Kaynak', 'Lokman, 25.10.2026: makas uçlarına artan betopan döşenir']] : [['Bu parça', `${M.betopan.levha} · ${G.ad}`], ['Pafta', M.betopan.pafta], ['Oturma', 'makasa dayanır, alt ucu baş makas omegasının dış U yanağına girer; aralığa silikon mastik (Lokman, 25.10.2026)'], ['Not', 'fabrikada hazırlanır; eğimle kesilen artanı makas uçlarına döşenir'], ...yarSat, ...kartSat(KB('betopan'))] });
+      add(AD.kalkan, w, bo++ * 0.5, { kod: dolgu ? null : KB('betopan'), ad: dolgu ? 'Baş makas betopanı · makas ucu' : 'Baş makas betopanı', satir: dolgu ? [['Bu parça', `${fmtc(Math.abs(b - a))} cm · ${G.ad}, ${M.betopan.dolgu}`], ['Malzeme', '125 × 250 betopanların eğimle kesilen artanından'], ['Oturma', 'alt ucu baş makas omegasının dış U yanağında; 8 mm'], ...ondeSat, ['Kaynak', 'Lokman, 25.10.2026: makas uçlarına artan betopan döşenir']] : [['Bu parça', `${M.betopan.levha} · ${G.ad}`], ['Pafta', M.betopan.pafta], ['Oturma', 'makasa dayanır, alt ucu baş makas omegasının dış U yanağına girer; aralığa silikon mastik (Lokman, 25.10.2026)'], ['Not', 'fabrikada hazırlanır; eğimle kesilen artanı makas uçlarına döşenir'], ...ondeSat, ...yarSat, ...kartSat(KB('betopan'))] });
     });
     // Makasın duvar dışında kalan ucu (saçak tarafı, ~30 cm): saçak altından makasın üstüne artan betopan (Lokman, 26.10.2026:
     // "baş makasların uçlarında hâlâ kaplanmamış alan var; saçak sacı ile alın sacının birleştiği yerin boş kalmasının sebebi o")
