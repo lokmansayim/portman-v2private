@@ -948,11 +948,11 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
             cx, cy = sum(U[n]["v"][0::3]) / len(zs), sum(U[n]["v"][1::3]) / len(zs)
             ip = min(range(len(PEN_YERI)), key=lambda i: math.hypot(PEN_YERI[i][1][0] - cx, PEN_YERI[i][1][1] - cy))
             alt, _, gm = PEN_YERI[ip]
-            cerceve, cam = _kubbe_penceresi(gm)
+            cerceve, cam, kanat = _kubbe_penceresi(gm)
             # Lokman, 28 Kasım 2026 14:09:43 UTC: "pencereler aynen diğer pencereler ile birlikte takılır" → "Kapı ve pencereler" adımında,
             # o adımın parçalarından sonra (`sirali: "sonda"`); yaşama alanı adımında karkasın boşluğu açık durur. `kubbe_pano`: pencerenin
             # panosu; `veri.kur` pencereleri panoların dizilim sırasına koyar ve anahtarı veriden çıkarır.
-            e.update(adim="dograma", sirali="sonda", mesh=cerceve, cam=cam, kubbe_pano=ip,
+            e.update(adim="dograma", sirali="sonda", mesh=cerceve, cam=cam, kanat=kanat, kubbe_pano=ip,
                      satir=[["Bu parça", f"{n} · alt kenar {alt:g} cm".replace(".", ",")],
                             ["Yer", f"kubbede, dışarıdan bakınca {gm['yan']} panonun boşluğunda"],
                             ["Kaynak", "ölçü üretim karkasının boşluğundan; kasa, çerçeve ve cam binanın pencereleriyle aynı (Lokman, 3.12.2026)"]])
@@ -974,7 +974,13 @@ def _kubbe_penceresi(g: dict) -> tuple[dict, dict]:
     """Karkaslı kubbenin penceresi, öteki pencereler gibi çerçeve ve camla (Lokman, 28 Kasım 2026 10:42:51 UTC: "pencereleride
     kaplamışsın yav karkaslı panolar ile pencere boşluğu bırakılmış panolar arasında dışardan bakan bir göz olarak söylüyorum hiç bir
     fark yok"). Ölçüler şablonun pencere çizimindeki gibi (`sahne.js` › pencereler): kasa 5 cm, derinlik 7 cm, kanat çerçevesi 4 cm;
-    100 cm'den genişte orta kayıt, bir yanı açılır kanat, öteki yanı sabit cam. Yer ve ölçü karkasın boşluğundan (`g`). Dönen: (çerçeve, cam).
+    100 cm'den genişte orta kayıt, bir yanı açılır kanat, öteki yanı sabit cam. Yer ve ölçü karkasın boşluğundan (`g`). Dönen: (çerçeve, cam,
+    kanat).
+
+    Açılır kanat binanın pencereleri gibi açılıp kapanır (Lokman, 4 Aralık 2026 21:57:18 UTC: "son adımda kubbenin öndeki pencere hareket
+    etmiyor yani diğer pencereler gibi açılıp kapanmıyor"). `kanat`: çerçevenin ve camın kanada ait gövdeleri (gövde sırası aralığı),
+    menteşenin plandaki yeri (dış kayıtta, duvarın ortasından 3,85 cm içeride; `sahne.js` › pencereler) ve dönüş yönü (içe). Çerçevenin
+    ve camın kendisi değişmez; `sahne.js` kanadın gövdelerini menteşede döndürür.
 
     BK-109 (Lokman, 3 Aralık 2026 05:09:50 UTC: "kubbenin pencereleri binanın pencerelerinden farklı gibi aynı pencereleri kullanacaksın";
     05:11:06 UTC: "kubbenin pencereleride binanın pencereleri ile aynı olacak"): binanın penceresindeki dıştan binili kasa kubbede de var
@@ -1005,6 +1011,9 @@ def _kubbe_penceresi(g: dict) -> tuple[dict, dict]:
     for j, (b0, b1) in enumerate([(f, am - 3), (am + 3, en - f)] if genis else [(f, en - f)]):
         if j == 0:                                                              # açılır kanat: kanat çerçevesi ve camı
             d = c + 0.6
+            mx, my = P(b0, c + 3.85)
+            kanat = {"mesh": [len(F["v"]) // 24, len(F["v"]) // 24 + 4], "cam": [len(C["v"]) // 24, len(C["v"]) // 24 + 1],
+                     "mentese": [round(mx, 2), round(my, 2)], "yon": 1 if uy * dx - ux * dy > 0 else -1}
             kutu(F, b0, b0 + kf, d - 3.25, d + 3.25, i0, i1)
             kutu(F, b1 - kf, b1, d - 3.25, d + 3.25, i0, i1)
             kutu(F, b0 + kf, b1 - kf, d - 3.25, d + 3.25, i1 - kf, i1)
@@ -1012,7 +1021,7 @@ def _kubbe_penceresi(g: dict) -> tuple[dict, dict]:
             kutu(C, b0 + kf, b1 - kf, d - 0.3, d + 0.3, i0 + kf, i1 - kf)
         else:                                                                   # sabit cam
             kutu(C, b0, b1, c - 0.3, c + 0.3, i0, i1)
-    return F, C
+    return F, C, kanat
 
 
 # Pencere kasası (cm; `sahne.js` › pencere kasası: BN, IC, PT, HS): boşluğun çevresine dıştan binme, boşluğun içindeki genişlik, kanadın

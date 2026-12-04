@@ -230,9 +230,10 @@
     },
     "kubbe_penceresi": {
       "durum": "lokman",
-      "kaynak": "Lokman, 3 Aralık 2026 (UTC). 05:09:50 (cmsg_01UAFvcnfVuTR1wfFux5fQPPVYStChdKDqEAeqFm6hGjM4): \"kubbenin pencereleri binanın pencerelerinden farklı gibi aynı pencereleri kullanacaksın\"; 05:11:06 (cmsg_01UAFvcnfVuTR1wfFux5fQPP68x6amDguqckuHmqunL2zr): \"kubbenin pencereleride binanın pencereleri ile aynı olacak\".",
-      "kural": "Kubbenin pencereleri binanın pencereleriyle aynı çizilir: aynı kasa, aynı kayıt, aynı renk; kasa dıştan biner (`pencere_kasasi`).",
-      "kod": "araclar/paket/rehber/ek.py › kubbe pencereleri"
+      "kaynak": "Lokman, 3 Aralık 2026 (UTC). 05:09:50 (cmsg_01UAFvcnfVuTR1wfFux5fQPPVYStChdKDqEAeqFm6hGjM4): \"kubbenin pencereleri binanın pencerelerinden farklı gibi aynı pencereleri kullanacaksın\"; 05:11:06 (cmsg_01UAFvcnfVuTR1wfFux5fQPP68x6amDguqckuHmqunL2zr): \"kubbenin pencereleride binanın pencereleri ile aynı olacak\". 4 Aralık 2026 21:57:18 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPDBsRhf9GzRkNktNnqQ4WDo; on ikinci taslağın son adımına): \"son adımda kubbenin öndeki pencere hareket etmiyor yani diğer pencereler gibi açılıp kapanmıyor\".",
+      "kural": "Kubbenin pencereleri binanın pencereleriyle aynı çizilir: aynı kasa, aynı kayıt, aynı renk; kasa dıştan biner (`pencere_kasasi`). Açılır kanat son adımda binanın pencereleri gibi açılıp kapanır.",
+      "okuma": "Oturumun okuması, Lokman'ın sözü değil: söz kubbenin öndeki penceresi (105/170) içindir. Rehber yan pencereleri (59/170) de açılır kanatla çizer; üçünün kanadı da açılıp kapanır. Menteşe dış kayıttadır, kanat içe döner (binanın açılır kanadı gibi).",
+      "kod": "araclar/paket/rehber/ek.py › kubbe pencereleri (kanat); araclar/paket/rehber/sahne.js › Ek parçalar (e.kanat)"
     },
     "kubbe_alt_cercevesi": {
       "durum": "lokman",

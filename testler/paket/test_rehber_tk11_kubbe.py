@@ -331,6 +331,35 @@ def test_kubbe_pencereleri_son_adimda(d, ek):
     assert "if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim));" in SAHNE.read_text(encoding="utf-8")
 
 
+def test_kubbe_penceresinin_kanadi_acilir(ek, kb):
+    """Kural tablosu `kubbe_penceresi` (Lokman, 4 Aralık 2026 21:57:18 UTC: "son adımda kubbenin öndeki pencere hareket etmiyor yani diğer
+    pencereler gibi açılıp kapanmıyor"): kubbenin üç penceresinde açılır kanat ayrı tanımlıdır: çerçevenin 4 gövdesi ve camın 1 gövdesi.
+    Menteşe kanadın bir kenarındadır; kanat içe döner (serbest ucu binanın içine yaklaşır). Geniş pencerede (105/170) öteki cam sabittir.
+    Sahne kanadı menteşede döndürür ve parçaya öteki pencerelerin `ackapa` hareketini verir."""
+    import math
+    pen = ek["PVC pencere"]
+    assert len(pen) == 3
+    ic = (kb["taban"][0] - 100, (kb["taban"][1] + kb["taban"][3]) / 2)          # binanın içinde bir nokta (`ek.py`: kb_ic)
+    for e in pen:
+        kn = e["kanat"]
+        assert kn["mesh"][1] - kn["mesh"][0] == 4 and kn["cam"] == [0, 1] and kn["yon"] in (1, -1), kn
+        assert kn["mesh"][1] == len(e["mesh"]["v"]) // 24 and len(e["mesh"]["f"]) == 36 * (len(e["mesh"]["v"]) // 24)
+        assert len(e["cam"]["v"]) // 24 == (2 if "105/170" in e["ad"] else 1)    # geniş pencerede ikinci cam sabit
+        v = e["mesh"]["v"][kn["mesh"][0] * 24:kn["mesh"][1] * 24]
+        xs, ys = v[0::3], v[1::3]
+        mx, my = kn["mentese"]
+        uzak = max(zip(xs, ys), key=lambda p: math.hypot(p[0] - mx, p[1] - my))   # kanadın serbest ucu
+        en = math.hypot(uzak[0] - mx, uzak[1] - my)
+        assert min(math.hypot(x - mx, y - my) for x, y in zip(xs, ys)) < 5 and en > 40, (kn, en)   # menteşe kanadın kenarında
+        # sahnede Z = −y: `rotation.y = a` plan vektörünü (x, y) → (x·cos a − y·sin a, x·sin a + y·cos a)'ya çevirir
+        a = 0.3 * kn["yon"]
+        dx, dy = uzak[0] - mx, uzak[1] - my
+        yeni = (mx + dx * math.cos(a) - dy * math.sin(a), my + dx * math.sin(a) + dy * math.cos(a))
+        assert math.hypot(yeni[0] - ic[0], yeni[1] - ic[1]) < math.hypot(uzak[0] - ic[0], uzak[1] - ic[1]) - 5, f"{e['ad']}: kanat içe dönmüyor"
+    sahne = SAHNE.read_text(encoding="utf-8")
+    assert "anim = { ackapa: [{ el: v, tip: 'don', max: 1.2 * e.kanat.yon }] };" in sahne and "}, anim);" in sahne
+
+
 def test_kubbe_parcalari_sirayla_gelir(d, ek):
     """Lokman 10:44:41: "kubbenin 4 panosunuda aynı panel duvarlarını koyduğun gibi sıra sıra koyacaksın". Salonun dizilimindeki kubbe
     parçaları `sirali`: şablon onları adımın sıralı oynatmasına katar (sırası gelince düşer; eskiden adımın başında görünürdü). Çatı

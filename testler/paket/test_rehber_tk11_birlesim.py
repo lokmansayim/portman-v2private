@@ -88,8 +88,10 @@ def d(kurulum):
 
 @pytest.fixture(scope="module")
 def secimsiz(kurulum):
-    """Aynı ev, `cati_birlesimi` yazılmadan (30 Kasım'ın seçimleri, BK-99)."""
-    return kurulum["kur"]({k: v for k, v in kurulum["ie"]["rehber"].items() if k != "cati_birlesimi"})
+    """Aynı ev, `cati_birlesimi` yazılmadan (30 Kasım'ın seçimleri, BK-99). Ters mahya adımı bu seçimle gelir; seçim yokken adım da yoktur,
+    girdideki bakışı (BK-109; Lokman, 4 Aralık 2026 21:56:48 UTC) da yazılmaz."""
+    r = {k: v for k, v in kurulum["ie"]["rehber"].items() if k != "cati_birlesimi"}
+    return kurulum["kur"]({**r, "adim": {k: v for k, v in r["adim"].items() if k != "tersmahya"}})
 
 
 @pytest.fixture(scope="module")

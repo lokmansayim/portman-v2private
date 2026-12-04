@@ -2065,6 +2065,18 @@ function ekCubuk(c, m) {
 }
 (D.ek || []).forEach(e => {
   const g = new THREE.Group(), m = mat(e.mat, e.adim);
+  let anim;
+  if (e.kanat) {   // açılır kanat (kubbe penceresi): çerçevenin ve camın kanada ait gövdeleri menteşede içe döner, binanın pencereleri gibi
+    // (Lokman, 4.12.2026 21:57:18 UTC: "kubbenin öndeki pencere … diğer pencereler gibi açılıp kapanmıyor"). Bir gövde 36 köşe sırasıdır
+    // (`ek.py › _prizma`); açı binanın açılır kanadınınki (› pencereler: don(v, 1, 1.2)).
+    const bol = (M_, [k0, k1]) => [{ v: M_.v, f: [...M_.f.slice(0, k0 * 36), ...M_.f.slice(k1 * 36)] }, { v: M_.v, f: M_.f.slice(k0 * 36, k1 * 36) }];
+    const [ms, mk] = bol(e.mesh, e.kanat.mesh), [cs, ck] = bol(e.cam, e.kanat.cam);
+    const v = new THREE.Group(); v.position.set(X(e.kanat.mentese[0]), 0, Z(e.kanat.mentese[1])); g.add(v);
+    const ko = ekMesh(mk, m), kc = ekMesh(ck, mat('glass', e.adim)); kc.castShadow = false;
+    [ko, kc].forEach(o => { o.position.sub(v.position); v.add(o); });
+    anim = { ackapa: [{ el: v, tip: 'don', max: 1.2 * e.kanat.yon }] };
+    e = { ...e, mesh: ms, cam: cs.f.length ? cs : null };
+  }
   if (e.mesh) g.add(ekMesh(e.mesh, m));
   if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));   // karkaslı panonun kaplaması: iki yüzde 8 mm fibercement, dış duvar panosunun rengi (BK-89)
   if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim)); c.castShadow = false; g.add(c); }   // karkaslı kubbenin penceresinin camı (BK-95)
@@ -2080,7 +2092,7 @@ function ekCubuk(c, m) {
   // kubbe çatısı); adımda sıralı oynatılan parça yoksa (ana çatının OSB'si böyledir) baştan, kendi aralarında sırayla.
   // `sirali` yazmayan ek parça eskisi gibi adımın başında görünür.
   const sira = e.sirali === 'sonda' ? byStep[e.adim].reduce((a, p) => Math.max(a, p.order), -1) + 1 : e.sira;
-  add(e.adim, g, sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] });
+  add(e.adim, g, sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] }, anim);
   if (e.sirali) { byStep[e.adim].push(parts[parts.length - 1]); timing[e.adim] = zamanla(byStep[e.adim], e.adim); }
 });
 const DROP = D.adimlar.map(a => a.drop);   // parçanın düştüğü yükseklik (m); alçıpan gibi alttan gelenlerde eksi

@@ -68,7 +68,16 @@ KAMERA = {"veranda": {"t": [0.2, 0.6, -0.2], "az": 2.15, "el": 0.62, "d": 14.5},
 REHBER = {"oda_sirasi": ODALAR[:-1], "adimsiz_oda": ["HOL"], "kubbe": "karkasli_pano", "makas": "sirayla", "mahal_sacagi": "standart",
           "adim": {"veranda": {"kamera": KAMERA["veranda"], "aralik": 0.8}, "kalkan": {"kamera": KAMERA["kalkan"]},
                    "dere": {"kamera": KAMERA["dere"]}}}
-GIRDI_REHBER = {**REHBER, "cati_birlesimi": "standart"}                    # girdinin bugünkü seçimleri (BK-100)
+# Lokman, 4 Aralık 2026 21:56:36 UTC (tavan omegaları adımının ekran görüntüsüyle): "omegaları dizerken bu açıdan göster"; 21:56:48 UTC:
+# "tüm adımların açılarını bir daha gözden geçir". Tavan omegaları adımı gönderdiği açıda (veranda köşesinden, yukarıdan); öteki yedi adımın
+# açısı oturumun gözden geçirmesidir (BK-109).
+KOSE = {"t": [0.2, 1.6, -0.2], "az": 2.3, "el": 0.62, "d": 14}
+KAMERA_109 = {"omega": KOSE, "makas": KOSE, "tomega": KOSE, "alcipan": KOSE, "izo": KOSE,
+              "sacak": {"t": [0.2, 1.6, -0.2], "az": 2.3, "el": 0.42, "d": 13},
+              "tersmahya": {"t": [3.2, 2.9, -0.4], "az": 2.0, "el": 0.85, "d": 8},
+              "alin": {"t": [0.2, 1.8, -0.2], "az": 2.3, "el": 0.45, "d": 14}}
+# girdinin bugünkü seçimleri (BK-100: çatı birleşimi; BK-109: sekiz adımın bakışı)
+GIRDI_REHBER = {**REHBER, "cati_birlesimi": "standart", "adim": {**REHBER["adim"], **{k: {"kamera": v} for k, v in KAMERA_109.items()}}}
 MAKASLAR = ["MK01", "MK02", "MK03", "MK04", "MK05", "MK14", "MK06",       # ana çatı: soldan sağa (iki uçta baş makas)
             "MK13", "MK07",                                               # sağ cumba
             "MK12", "MK11", "MK10", "MK08", "MK09",                       # verandanın kısa makasları, çapraz makas
@@ -110,8 +119,10 @@ def onceki(kurulum):
 
 
 def test_girdinin_rehber_secimleri(kurulum):
-    """Girdi BK-97 ve BK-99'un seçimlerini aynen taşır; BK-100'de yalnız `cati_birlesimi` eklendi."""
-    assert kurulum["ie"]["rehber"] == GIRDI_REHBER and {k: v for k, v in GIRDI_REHBER.items() if k != "cati_birlesimi"} == REHBER
+    """Girdi BK-97 ve BK-99'un seçimlerini aynen taşır; BK-100'de `cati_birlesimi`, BK-109'da sekiz adımın bakışı (`KAMERA_109`) eklendi."""
+    assert kurulum["ie"]["rehber"] == GIRDI_REHBER
+    assert {k: v for k, v in GIRDI_REHBER.items() if k not in ("cati_birlesimi", "adim")} == {k: v for k, v in REHBER.items() if k != "adim"}
+    assert {k: v for k, v in GIRDI_REHBER["adim"].items() if k not in KAMERA_109} == REHBER["adim"] and not set(KAMERA_109) & set(KAMERA)
 
 
 # ---------------------------------------------------------------- hol adımı (09:48:27)
@@ -180,6 +191,29 @@ def test_makaslar_sirayla(d, onceki):
         assert {k: v for k, v in a.items() if k not in ("adim", "sira", "sirali")} == {k: v for k, v in b.items() if k not in ("adim", "sira")}
     assert [ad(a) for a in yeni if a.get("dayanak")] == MAKASLAR[9:14]
     assert "aralik" not in d["adimlar"][d["S"]["makas"]]                            # aralık öteki rehberlerdeki gibi (şablonun 0,14 sn'si)
+
+
+# ---------------------------------------------------------------- sekiz adımın bakışı (4 Aralık 2026 21:56:36, 21:56:48 UTC)
+
+def test_sekiz_adimin_bakis_acisi(kurulum):
+    """Tavan omegaları adımı Lokman'ın gönderdiği açıdan açılır (veranda köşesinden, yukarıdan: `KOSE`). Gözden geçirmede saçak omegası,
+    makas, ters tavan alçıpanı ve çatı izolasyonu adımı aynı açıya; saçak sacı ve alın sacı adımı aynı köşeden daha alçak bakışa; ters mahya
+    adımı vadinin üstüne alındı. Öteki adımların bakışı, aralığı ve yazısı aynı. Bakış girdidedir: öteki evlerin açısı değişmez."""
+    once = kurulum["kur"]({**GIRDI_REHBER, "adim": REHBER["adim"]})
+    g = kurulum["kur"](GIRDI_REHBER)
+    S = g["S"]
+    assert S == once["S"] and len(g["adimlar"]) == len(once["adimlar"])
+    for k, kam in KAMERA_109.items():
+        assert g["adimlar"][S[k]]["kamera"] == kam and once["adimlar"][S[k]]["kamera"] != kam, k
+        yon = (math.cos(kam["el"]) * math.sin(kam["az"]), math.cos(kam["el"]) * math.cos(kam["az"]))
+        assert kam["t"][0] + yon[0] * kam["d"] > 0 and kam["t"][2] + yon[1] * kam["d"] < 0, k        # binanın sağ arkasından (sağ +x, arka −z)
+    assert g["adimlar"][S["tomega"]]["kamera"] == KOSE
+    degisen = {S[k] for k in KAMERA_109}
+    for i, (a, b) in enumerate(zip(g["adimlar"], once["adimlar"])):
+        if i in degisen:
+            assert {k: v for k, v in a.items() if k != "kamera"} == {k: v for k, v in b.items() if k != "kamera"}, i
+        else:
+            assert a == b, i
 
 
 # ---------------------------------------------------------------- bakış açısı ve tek tek gelen profiller (09:50:42, 09:54:12, 10:01:51–10:08:48)
