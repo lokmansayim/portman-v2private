@@ -227,13 +227,60 @@ def test_pafta_kot_yazisi_dosemeden_pencereyi_soyler():
 
 def test_bolmeli_pencere_kaydi():
     """İE-29 PR-2 (Lokman, 4 Kasım 2026 05:17, AP-27 paftasının pencere detayı: "pencereleri bu şekilde çizmen gerekiyor"): bölmeleri
-    yazılı model soldan sağa kanat ve sabit; bölmelerin toplamı pencerenin eni, kanatta menteşe yanı yazılı."""
+    yazılı model soldan sağa kanat ve sabit; bölmelerin toplamı pencerenin eni, kanatta menteşe yanı yazılı. BK-110 (D-203):
+    180/180 de kayıtta bölmeli (aşağıda)."""
     bol = {m["olcu"]: m["bolmeler"] for m in VT["modeller"] if m.get("bolmeler")}
-    assert sorted(bol) == ["140x150", "180x210"]
+    assert sorted(bol) == ["140x150", "180x180", "180x210"]
     for olcu, bs in bol.items():
         assert abs(sum(b["en_cm"] for b in bs) - G.pencere_kurali(olcu).en) < 1e-6, olcu
+        assert G.bolmeler_dogrula(copy.deepcopy(bs), G.pencere_kurali(olcu).en)                     # İş Emri'ndeki bölmelerle aynı biçim
+    for olcu in ("140x150", "180x210"):
+        bs = bol[olcu]
         assert [b["tur"] for b in bs] == ["kanat", "sabit", "kanat"], olcu
         assert [b.get("mentese") for b in bs] == ["sag", None, "sol"], olcu          # D-52: iki kanat da sabit yanından menteşeli (kollar dış yanda)
     from motor import dxf_out
-    assert dxf_out.PENCERE_BOLMELERI == bol
+    assert dxf_out.PENCERE_BOLMELERI == bol == G.PENCERE_BOLMELERI
+
+
+# --------------------------------------------------------------------------- 180/180 üç bölmeli (BK-110, D-203)
+
+BOLME_180 = [{"tur": "sabit", "en_cm": 60}, {"tur": "kanat", "mentese": "sol", "en_cm": 60}, {"tur": "sabit", "en_cm": 60}]
+
+
+def _on_dograma(ie: dict) -> list[str]:
+    import ezdxf
+    from motor import dxf_out
+    with tempfile.TemporaryDirectory() as t:
+        dxf_out.uret(copy.deepcopy(ie), Path(t), pdf_hatada=False)
+        doc = ezdxf.readfile(next(Path(t).glob("*.dxf")))
+    return sorted(e.dxf.name for e in doc.modelspace().query("INSERT") if e.dxf.layer == "ON_DOGRAMA")
+
+
+def test_180x180_kayitta_uc_bolmeli():
+    """Lokman, 4 Aralık 2026 05:15:40 UTC: "pecerelerde 3-4 kere söylememe rağmen hep 2 kanat çiziyorsun bu kural nerede varsa
+    değiştir"; 05:19:31 UTC, iki seçenekli görselde "sabit 60 + açılır orta kanat 60 + sabit 60" seçeneğine "bu doğru"."""
+    assert G.PENCERE_BOLMELERI["180x180"] == BOLME_180
+
+
+@pytest.mark.parametrize("dosya, adet", [("is_emri/adaylar/PA50.json", 2), ("is_emri/P8501_r05.json", 2)])
+def test_180x180_gorunuste_uc_bolmeli(dosya, adet):
+    """İş Emri bölme yazmayan 180/180 görünüşte kayıttaki üç bölmeyle çizilir; 2 kanatlı kaynak pencere bloğuyla çizilmez."""
+    ie = json.loads((KOK / dosya).read_text(encoding="utf-8"))
+    p180 = [a for a in ie["acikliklar"] if a.get("olcu") == "180x180"]
+    assert len(p180) == adet and not any(a.get("bolmeler") or a.get("acilis") for a in p180)
+    assert _on_dograma(ie).count("on-pencere-180x180") == adet
+
+
+def test_180x180_is_emrinin_bolmesi_gecerli():
+    """İş Emri açıklığa kendi bölmelerini yazarsa o geçerlidir: 85 m² katalog evi r06'da 46 + 88 + 46 (Lokman, 20 Kasım 2026)."""
+    ie = json.loads((KOK / "is_emri" / "P8501_r06.json").read_text(encoding="utf-8"))
+    adlar = _on_dograma(ie)
+    assert adlar.count("on-pencere-180x180-k46sa-s88-k46so") == 2 and "on-pencere-180x180" not in adlar
+
+
+def test_kayitta_bolmeli_pencere_rehberde_de_bolmeli():
+    """Montaj rehberi bölmeleri aynı kayıttan okur (`geometry.PENCERE_BOLMELERI`; tek kaynak, D-28 madde 1): açıklığın kendi bölmesi
+    yoksa kayıttaki. Lokman, 2 Aralık 2026 08:04:57: "planda 3 kanat çizmiştik ama rehberde 2 kanat"."""
+    kaynak = (KOK / "araclar" / "paket" / "rehber" / "veri.py").read_text(encoding="utf-8")
+    assert 'ac_.bolmeler or (None if ac_.acilis else G.PENCERE_BOLMELERI.get(A["olcu"]))' in kaynak
 
