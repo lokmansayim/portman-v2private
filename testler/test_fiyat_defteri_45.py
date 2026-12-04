@@ -100,7 +100,7 @@ def test_eski_kaynakta_kalanlar(defter):
     """45. hafta listesinde karşılığı olmayan ya da henüz eşlenmeyen kalem önceki kaynağında ve fiyatında: makas kuralı, pencere karkası,
     metal tahta, tek kat panel, metal kiremit mahyası. Çırpı ipi r12'de Patron'dan 0 TL (D-65; `test_cirpi_ipi_hediye`)."""
     P, E = defter["hatlar"]["prefabrik"], F.oku(ESKI)["hatlar"]["prefabrik"]
-    for k in ("Özel pencere karkası (120×180) (100'lük çektirme U'su + 100'lük H geçen) | 1200 × 1800", "Ters mahya kenar kutusu | L 21 × 40 × 21 × 2800",
+    for k in ("Özel pencere karkası (120×180) (100'lük çektirme U'su + 100'lük H geçen) | 1200 × 1800", "Metal tahta | L 21 × 40 × 21 × 2800",
               "Tek kat çatı paneli · ana çatı | L 5100", "Metal kiremit mahyası | L 2800", "Mahya bandı | rulo 10 m"):
         assert P["kalemler"][k] == E["kalemler"][k], k
     assert P["makas_kurali"] == E["makas_kurali"]

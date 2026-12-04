@@ -748,11 +748,11 @@
      "birim": "adet",
      "not": "CRM adı: antrasit vadi sacı (ters mahya) L 2800"
     },
-    "Ters mahya kenar kutusu | L 21 × 40 × 21 × 2800": {
+    "Metal tahta | L 21 × 40 × 21 × 2800": {
      "kod": null,
      "esleme": "CRM'de yok",
      "birim": "adet",
-     "not": "CRM'de ters mahya kenar kutusu yok (D-72: yalnız CRM; CRM'e eklenmeli)"
+     "not": "CRM'de metal tahta yok (D-72: yalnız CRM; CRM'e eklenmeli)"
     },
     "Mahya bandı | rulo 10 m": {
      "kod": "CG23",
@@ -3392,11 +3392,11 @@
      "birim": "adet",
      "not": "CRM adı: antrasit vadi sacı (ters mahya) L 2800"
     },
-    "Ters mahya kenar kutusu | L 21 × 40 × 21 × 2800": {
+    "Metal tahta | L 21 × 40 × 21 × 2800": {
      "kod": null,
      "esleme": "CRM'de yok",
      "birim": "adet",
-     "not": "CRM'de ters mahya kenar kutusu yok (D-72: yalnız CRM; CRM'e eklenmeli)"
+     "not": "CRM'de metal tahta yok (D-72: yalnız CRM; CRM'e eklenmeli)"
     },
     "Dere kapağı | adet": {
      "kod": "DR4",

@@ -424,6 +424,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     ALT_KART = {d: next(iter(v)) for d, v in ALT_KART.items()}
 
     # ---------- liste ----------
+    METAL_TAHTA = "Metal tahta"                              # BK-111, D-204: ters mahyanın kenarına gelen parçanın listedeki adı
+
     def satirlar(on, olcu=None):
         return [s for s in L if s["kalem"].startswith(on) and (olcu is None or s["olcu"] == olcu)]
 
@@ -2087,8 +2089,6 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                 raise Desteklenmiyor("kart modelinin gösterim kesitinde düz mahyanın kanadı yok (`kenar_gosterim.kesit_cm.mahya`)")
             BR, _kl, _dm = GC["birlesim"], _bk["kirma_mahyasi_kulak"], _bk["duvar_damlaligi"]
             _ozel = satirlar("Özel mahya")
-            _mt = satirlar("Ters mahya kenar kutusu")
-            _mt_ad = "metal tahta (listede: Ters mahya kenar kutusu)"
             birlesim = dict(BR, kulak=[_kl["asagi_cm"], _kl["disa_cm"]], kanat=_kn,
                             damla={"parca": _r(_bk["duvar_damlaligi_parca_boyu"] * 100), "bindirme": _dm["bindirme_cm"], "bosluk": _dm["ust_bosluk_cm"],
                                    "kisa": _dm["en_kisa_kol_cm"]},
@@ -2112,11 +2112,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                                                                           + yuz[BR["vadi"][0]["yuz"][1]]["dere"][1][1]) / 2)],
                               2.08, 0.76, 6.2, True),
                   "rows": [x for x in (LR("Ters mahya (dere içi)"),
-                                       LR("Ters mahya kenar kutusu", ad=f"{_mt_ad[:1].upper() + _mt_ad[1:]} {_mt[0]['olcu']}" if _mt else None)) if x]}
+                                       LR(METAL_TAHTA)) if x]}
             adim.insert(next(i_ for i_, x in enumerate(adim) if x.get("ad") == "Dere ve inişler") + 1, tm)
             metin["tersmahya"] = {"ad": "Ters mahya (dere içi)",
                                   "gorev": "iki yüzün birleştiği iç köşede (vadi) suyu saçağa indirir; kaplama bunun üstünde açıyla kesilir",
-                                  "liste": f"{ls('Ters mahya (dere içi)')}; {ls('Ters mahya kenar kutusu', ad=_mt_ad)}"}
+                                  "liste": f"{ls('Ters mahya (dere içi)')}; {ls(METAL_TAHTA)}"}
             if BR["kirma"]:
                 kp_["p"] += (f" Kırma hattına düz mahya takın: {'; '.join(k_['ad'] for k_ in BR['kirma'])}. Düz mahyanın her kanadının ucunda kulak vardır: "
                              f"{fmtc(_kl['asagi_cm'])} cm aşağı, {fmtc(_kl['disa_cm'])} cm dışarı.")
@@ -2197,14 +2197,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             "kalkandan; dere hattında açıyla kesilir.").replace(f"Mahya {mahya_soz}", f"Ana çatının ve cumbanın mahyası {mahya_soz}")
         tm = {"ad": "Ters mahya", "t": "Ters mahya",
               "p": (f"Kaplamadan önce iki dere (vadi) hattına, cumbanın ana çatıyla birleştiği yere ters mahya döşenir: iki yüzün suyu bu oluktan saçağa "
-                    "iner. Ters mahya aşıkların üstünde, kaplamanın altındadır, iki yüzde de 20 cm; uçlarına kenar kutusu takılır. Dere hatları çatı "
+                    "iner. Ters mahya aşıkların üstünde, kaplamanın altındadır, iki yüzde de 20 cm; kenarlarına metal tahta takılır. Dere hatları çatı "
                     "tanımından (liste ve kart modeliyle aynı)."),
               "kamera": K([GC["tepe_nokta"][0], 3.4, max(0.0, GC["tepe_nokta"][1] / 2)], 0.55, 0.75, 11, True),
-              "rows": [x for x in (LR("Ters mahya (dere içi)"), LR("Ters mahya kenar kutusu")) if x]}
+              "rows": [x for x in (LR("Ters mahya (dere içi)"), LR(METAL_TAHTA)) if x]}
         adim.insert(next(i_ for i_, x in enumerate(adim) if x.get("ad") == "Dere ve inişler") + 1, tm)
         metin["tersmahya"] = {"ad": "Ters mahya (dere içi)",
                               "gorev": "iki yüzün kesiştiği iç köşede (dere hattı) suyu saçağa indirir; kaplama bunun üstünde açıyla kesilir",
-                              "liste": f"{ls('Ters mahya (dere içi)')}; {ls('Ters mahya kenar kutusu', ad='kenar kutusu')}"}
+                              "liste": f"{ls('Ters mahya (dere içi)')}; {ls(METAL_TAHTA)}"}
         metin["ara_ad"] = "Yavru makas (çapraz cumba)"
         metin["ara_gorev"] = ("cumbanın ana çatının üstündeki kısmını taşır: alt başlığı ana makasların üst başlıklarında, üst başlıkları cumba eğiminde, "
                               "iki dere (vadi) hattı arasında (D-47)")
@@ -2236,7 +2236,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                       LR("Baş makas Z'si"), LR("60'lık duvar omegası"), LR("60'lık tavan omegası"), LR("Tavan H'ı"), LR("Tavan beyaz alçıpan"),
                       LR("Tavan yeşil alçıpan"), LR("Aşık"), LR("Çatı şiltesi")) if x],
         *[LR(s["kalem"], s["olcu"]) for s in KAPS],
-        *[x for x in (LR(MAH), *((LR("Ters mahya (dere içi)"), LR("Ters mahya kenar kutusu")) if CAP or BIRLESIM else ()),
+        *[x for x in (LR(MAH), *((LR("Ters mahya (dere içi)"), LR(METAL_TAHTA)) if CAP or BIRLESIM else ()),
                       *((LR("Kırma mahyası"),) if BIRLESIM else ()), LR("Alın sacı"),
                       LR("Metal dere", "L 4000"), LR("Metal dere inişi aparatı"), LR("Çelik dübel")) if x],
         {"grp": "Kapı ve pencere"}, {"pre": ["K-", "P-"], "adlar": ["PVC"]},
