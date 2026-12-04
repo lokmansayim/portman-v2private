@@ -38,6 +38,18 @@ def veri() -> dict:
     mt = json.loads((B / "metin.json").read_text(encoding="utf-8"))
     d = copy.deepcopy(k)
     W, D = d["dis"]
+    # BK-109, D-200 (kural tablosu `tavan_omegasi_sacakta`; Lokman, 4 Aralık 2026 14:44:47 UTC; 62 m² ev için 21:30:56 UTC "evet"): paftanın
+    # tavan omega planındaki 45 parçanın saçak omegasının izine düşeni çizilmez (arka duvarın yüzünde 4, veranda sol yan kirişinin yüzünde 1)
+    cm = lambda v: f"{v / 100:.1f}".replace(".", ",")                       # noqa: E731
+    to_pafta = (len(d["omega"]), sum(o["boy"] for o in d["omega"]))
+    d["omega"], to_cikan = SS.tavan_omegasi_sacakta(d["omega"], d["omega_duvar"])
+    to = (len(d["omega"]), sum(o["boy"] for o in d["omega"]))
+    assert to_cikan == to_pafta[0] - to[0] == 5 and to == (40, 10170), (to_pafta, to, to_cikan)
+    to_ver = [o["boy"] for o in d["omega"] if o["oda"] == "veranda"]
+    assert len(set(to_ver)) == 1
+    to_yazi = f"{to[0]} parça · {cm(to[1])} m"
+    to_pafta_yazi = (f"{to_pafta[0]} parça, {cm(to_pafta[1])} m; saçak omegasının geldiği yerdeki {to_cikan} parça ({cm(to_pafta[1] - to[1])} m) "
+                     "takılmaz")
     d["kod"] = "62m2"
     S = dict(alt=1, veranda=7, omega=8, makas=9, kalkan=10, tomega=11, alcipan=12, izo=13, asik=14, sacak=15, dere=16,
              tersmahya=17, kaplama=18, alin=19, dograma=20)
@@ -187,7 +199,7 @@ def veri() -> dict:
         "betopan": {"dolgu": "makas ucu (iki betopanın dışında kalan üçgen)", "levha": "125 × 250 × 8 mm",
                     "pafta": "Baş makas betopan yerleşimi: 3 kalkan × 2 = 6 adet"},
         "z_liste": "BAŞ MAKAS Z'Sİ L 2800 · 8 adet · fabrikada hazırlanır",
-        "tomega": {"ad": "60'lık duvar omegası (ters tavan)", "pafta": "Tavan omega yerleşim planı: 45 parça, 111,8 m",
+        "tomega": {"ad": "60'lık duvar omegası (ters tavan)", "pafta": f"Tavan omega yerleşim planı: {to_pafta_yazi}",
                    "liste": "60'LIK DUVAR OMEGASI 60 × 3750 · 36 adet (iç duvar üstleriyle birlikte)"},
         "alcipan_liste": {"yesil": "( ASMA / TERS ) TAVAN YEŞİL ALÇIPAN 12,5 × 1200 × 2500 · 2 adet",
                           "beyaz": "( ASMA / TERS ) TAVAN BEYAZ ALÇIPAN 12,5 × 1200 × 2500 · 17 adet"},
@@ -224,6 +236,8 @@ def veri() -> dict:
             x["p"] = x["p"].replace(eski, yeni)
         if x["t"] == "Dere ve inişler":
             x["p"] = x["p"].replace(SS.INIS_ESKI, SS.INIS_YENI)
+        elif x["t"] == "Tavan omegaları":
+            x["p"] += " " + SS.TAVAN_OMEGASI_SACAKTA
         elif x["t"] == "Ters mahya":
             x["p"] += " " + SS.ters_mahya(False)
         elif x["t"] == "Trapez sac ve mahya":
@@ -250,8 +264,9 @@ def veri() -> dict:
          "rows": [R(None, "Baş makas betopanı 125 × 250 × 8 mm", "6 adet", "pafta"), R(None, "Baş makas Z’si L 2800", "8 adet", "liste"),
                   I("Makas uçları", "artan betopandan (6 parça)")]},
         {"ad": "Tavan omegaları", "t": a[6]["t"], "p": a[6]["p"], "kamera": K([0, 2.3, 0.6], 0.55, 1.28, 12.5),
-         "rows": [R(None, "Tavan omegası", "45 parça · 111,8 m", "pafta"), R(None, "60’lık duvar omegası 60 × 3750", "36 adet (iç duvar üstleriyle)", "liste"),
-                  I("Veranda", "10 × 140 cm")]},
+         "rows": [R(None, "Tavan omegası", to_yazi, "pafta"), I("Paftada", to_pafta_yazi),
+                  R(None, "60’lık duvar omegası 60 × 3750", "36 adet (iç duvar üstleriyle)", "liste"),
+                  I("Veranda", f"{len(to_ver)} × {to_ver[0]:g} cm")]},
         {"ad": "Ters tavan alçıpanı", "t": a[7]["t"], "p": a[7]["p"], "kamera": K([0, 2.3, 0.6], 0.55, 1.28, 12.5),
          "extra": [R(None, "Tavan alçıpanı beyaz 12,5 × 1200 × 2500", "17 adet", "liste"), R(None, "Tavan alçıpanı yeşil (ıslak hacim)", "2 adet", "liste"),
                    R(None, "Veranda tavanı boardex 12,5 × 1200 × 2400", "4 adet", "liste"), R(None, "Alçıpan vidası 3,5 × 35", "1250 adet", "liste")]},
@@ -285,7 +300,7 @@ def veri() -> dict:
         {"grp": "Ekler, köşeler ve veranda"}, {"pre": ["H-", "B-", "V-"], "adlar": ["Özel H", "Özel köşe", "Çektirme"]},
         {"grp": "Çatı"}, {"pre": ["MA-"], "adlar": ["Cumba ara"]},
         R(None, "Saçak omegası · duvar omegası · baş makas omegası", "7 · 4 · 8", "liste"), R(None, "Saçak sacı", "8 adet", "liste"),
-        R(None, "Baş makas betopanı", "6 adet", "pafta"), R(None, "Tavan omegası", "45 · 111,8 m", "pafta"),
+        R(None, "Baş makas betopanı", "6 adet", "pafta"), R(None, "Tavan omegası", f"{to[0]} · {cm(to[1])} m", "pafta"),
         R(None, "60’lık duvar omegası (tavan + iç duvar)", "36 adet", "liste"),
         R(None, "Tavan alçıpanı beyaz · yeşil · veranda boardex", "17 · 2 · 4", "liste"), R(None, "Aşık L 4200", "43 adet", "liste"),
         R(None, "Çatı izolasyonu 100 mm (rulo)", "7 paket", "liste"),

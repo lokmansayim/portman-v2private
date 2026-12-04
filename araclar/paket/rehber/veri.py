@@ -1376,24 +1376,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     # Saçak omegasının geldiği yere 60'lık tavan omegası gelmez (kural tablosu `tavan_omegasi_sacakta`; Lokman, 4 Aralık 2026 14:44:47 UTC:
     # "100'lük sacak sacının geldiği yere 60'lık omega gelmez zaten 100'lük saçak sacının iç tarafında kulak var"). Kart modeli ters tavanın ilk
     # hattını duvarın yüzüne koyar (`tavan_omegasi_yerlesimi`); saçak duvarında hat saçak omegasının izine düşer. Rehber hattın o kısmını çizmez:
-    # tavanın kenarı saçak omegasının iç kulağına gelir. İz: omeganın sırtının yarısı + iç kulak. Taşan parça omeganın eninden kısaysa çizilmez.
-    _so = SS.parcalar()
-    SOM_IZ = _so["duvar_omegasi_100"]["deger"]["ust_mm"] / 20 + _so["omega_uclari"]["deger"]["ayak_mm"] / 10
-    SOM_KISA = _so["tavan_omegasi_sacakta"]["deger"]["kisa_parca_cm"]
-    _kalan, SOM_CIKAN = [], 0
-    for o in omega:
-        ust = sorted((s_["a0"], s_["a1"]) for s_ in omega_duvar if s_["tur"] == "sacak" and (s_["o"] == "v") == (o["yon"] == "y")
-                     and abs(s_["perp"] - o["konum"]) <= SOM_IZ and min(s_["a1"], o["son"]) - max(s_["a0"], o["bas"]) > 0)
-        if not ust:
-            _kalan.append(o)
-            continue
-        SOM_CIKAN += 1
-        bas = o["bas"]
-        for a0, a1 in ust + [(o["son"], o["son"])]:
-            if min(a0, o["son"]) - bas >= SOM_KISA:
-                _kalan.append({**o, "bas": _r(bas), "son": _r(min(a0, o["son"])), "boy": _r(min(a0, o["son"]) - bas)})
-            bas = max(bas, a1)
-    omega = _kalan
+    # tavanın kenarı saçak omegasının iç kulağına gelir (`sac_sozleri.tavan_omegasi_sacakta`; 62 m² ev aynı işlevi kullanır).
+    omega, SOM_CIKAN = SS.tavan_omegasi_sacakta(omega, omega_duvar, _r)
 
     # ---------- saçak sacı, kalkan, çatı yüzleri ----------
     if GIR or CAP:                                # saçak hatları, kalkanlar ve yüzler çatının kendi kenar ve yüzlerinden (`girinti.py`, `capraz.py`)
@@ -2096,7 +2080,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                "Omegalar motorun kart modelinden; H’lar kuralın aralığıyla yerleştirildi.") if ASMA else "Tavan omegaları motorun kart modelinden.") +
               (f" {sirala([kucuk(a_) for a_ in VR_TAVAN]).capitalize()} tavanı ters tavan: tavan omegaları yavru makasların altında, kolon ve kirişlerin "
                "arasında, kitabın aralığıyla (kart modelinden)." if VR_TAVAN else "") +
-              (" Saçak omegasının geldiği yere tavan omegası gelmez; tavanın kenarı saçak omegasının iç kulağına gelir." if SOM_CIKAN else ""),
+              (" " + SS.TAVAN_OMEGASI_SACAKTA if SOM_CIKAN else ""),
          "kamera": K([0, 2.3, 0.3], 0.55, 1.28, 15),
          "rows": [x for x in (R("OM-01", "Tavan omegası (oda içi)", f"{len(omega)} parça", "model"), LR("60'lık duvar omegası"), LR("60'lık tavan omegası"),
                               LR("Tavan H'ı"), I("Modelde H", f"{th_n} parça") if ASMA else None, LR("PVC omega kapak")) if x]},

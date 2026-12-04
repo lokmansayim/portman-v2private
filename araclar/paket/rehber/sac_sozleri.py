@@ -161,6 +161,33 @@ def eski_yazi_degisimleri() -> dict:
     }
 
 
+TAVAN_OMEGASI_SACAKTA = "Saçak omegasının geldiği yere tavan omegası gelmez; tavanın kenarı saçak omegasının iç kulağına gelir."
+
+
+def tavan_omegasi_sacakta(omega: list, omega_duvar: list, yuvarla=lambda v: v) -> tuple[list, int]:
+    """Saçak omegasının geldiği yere 60'lık tavan omegası gelmez (kural tablosu `tavan_omegasi_sacakta`; Lokman, 4 Aralık 2026 14:44:47 UTC:
+    "100'lük sacak sacının geldiği yere 60'lık omega gelmez zaten 100'lük saçak sacının iç tarafında kulak var"). Tavan omegası hattının saçak
+    omegasının izine düşen kısmı çizilmez: tavanın kenarı saçak omegasının iç kulağına gelir. İz: omeganın sırtının yarısı + iç kulak. Taşan
+    parça `kisa_parca_cm`'den kısaysa o da çizilmez. Döner: (çizilen hatlar, kısalan ya da kalkan hat sayısı). Dokunulmayan hat aynen döner."""
+    p = parcalar()
+    iz = p["duvar_omegasi_100"]["deger"]["ust_mm"] / 20 + p["omega_uclari"]["deger"]["ayak_mm"] / 10
+    kisa = p["tavan_omegasi_sacakta"]["deger"]["kisa_parca_cm"]
+    kalan, cikan = [], 0
+    for o in omega:
+        ust = sorted((s_["a0"], s_["a1"]) for s_ in omega_duvar if s_["tur"] == "sacak" and (s_["o"] == "v") == (o["yon"] == "y")
+                     and abs(s_["perp"] - o["konum"]) <= iz and min(s_["a1"], o["son"]) - max(s_["a0"], o["bas"]) > 0)
+        if not ust:
+            kalan.append(o)
+            continue
+        cikan += 1
+        bas = o["bas"]
+        for a0, a1 in ust + [(o["son"], o["son"])]:
+            if min(a0, o["son"]) - bas >= kisa:
+                kalan.append({**o, "bas": yuvarla(bas), "son": yuvarla(min(a0, o["son"])), "boy": yuvarla(min(a0, o["son"]) - bas)})
+            bas = max(bas, a1)
+    return kalan, cikan
+
+
 INIS_ESKI = "boru köşe direği kaplamasının yanından kelepçeyle iner."
 INIS_YENI = "boru kelepçeyle iner. Köşeye yakın inişi köşe direğinin hizasında indirin."
 AGIZ_DIREK = "derenin köşe ucunda, borunun hizasında; kaz boynu duvara dik döner, boru köşe direğinin hizasında iner (Lokman, 2.12.2026)"

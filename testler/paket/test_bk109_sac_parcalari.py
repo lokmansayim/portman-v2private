@@ -84,8 +84,9 @@ BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi"
 HAKEM_DEGIL = {"kaplama_vadi"}
 OLCULMEYEN: set[str] = set()
 
-AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Baş makas betopanı|^Cumba makası$|^Makas \(baş\)$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu|karkaslı \+ kasalı pano$|^Amerikan kapı|köşe direği \d+ × \d+$|^Özel köşe direği · A |^Aşık \(omega\)|^Baş makas Z'si$|^Alın sacı$|^C kapama$|^Saçak sacı$|^60'lık tavan omegası"
+AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Baş makas betopanı|^Cumba makası$|^Makas \(baş\)$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu|karkaslı \+ kasalı pano$|^Amerikan kapı|köşe direği \d+ × \d+$|^Özel köşe direği · A |^Aşık \(omega\)|^Baş makas Z'si$|^Alın sacı$|^C kapama$|^Saçak sacı$|^60'lık tavan omegası|^60'lık duvar omegası \(ters tavan\)$"
 H_ADI = re.compile(r"^H |^3'lü H|^Özel H")
+TAVAN_OMEGASI_ADI = re.compile(r"^60'lık tavan omegası|^60'lık duvar omegası \(ters tavan\)$")   # ikincisi 62 m² evin paftasındaki ad
 DERE_ADI = ("Metal dere", "Galvaniz eksiz oluk (dere)")   # ikincisi 62 m² evin paftasındaki ad
 KASALI_PANO = re.compile(r"karkaslı \+ kasalı pano$")
 KOSE_ADI = re.compile(r"köşe direği \d+ × \d+$|^Özel köşe direği · A ")   # "10'luk köşe direği 100 × 100", "6'lık köşe direği 60 × 60"; 62 m² evin veranda köşesi
@@ -553,7 +554,7 @@ def test_tavan_omegasi_sacakta(olcum, i):
     veri = olcum(i)["veri"]
     kulak = (om["ust_mm"] / 10 - 10) / 2 + uc["ayak_mm"] / 10 + OMEGA_SAC   # 100'lük duvarın iç yüzünden saçak omegasının iç kulağının ucuna
     som = [_plan(veri, p["kutu"]) for p in olcum(i)["parcalar"] if p["ad"] == "100’lük saçak omegası"]
-    tav = [(p, _plan(veri, p["kutu"])) for p in olcum(i)["parcalar"] if p["ad"].startswith("60'lık tavan omegası")]
+    tav = [(p, _plan(veri, p["kutu"])) for p in olcum(i)["parcalar"] if TAVAN_OMEGASI_ADI.search(p["ad"])]
     assert som and tav, f"{ev}: saçak omegası {len(som)}, tavan omegası {len(tav)} parça ölçüldü"
     assert len(tav) == len(veri["omega"]), f"{ev}: veride {len(veri['omega'])} tavan omegası, sahnede {len(tav)}"
     for p, k in tav:
