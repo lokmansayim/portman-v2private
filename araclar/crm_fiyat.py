@@ -240,7 +240,7 @@ def esleme_denetle(E: dict) -> list[str]:
                     sorun.append(f"kdv › {yer} › {k}: bilinmeyen grup {v!r}")
 
     def kayit(yer: str, g: dict, anahtar: str = "") -> None:
-        if "baslangic" in g or "onceki" in g:                  # D-205: kural bir günden beri geçerli, önceki görüntüler eski kayıtla
+        if "baslangic" in g or "onceki" in g:                  # D-206: kural bir günden beri geçerli, önceki görüntüler eski kayıtla
             if not (_tarih_mi(g.get("baslangic")) and isinstance(g.get("onceki"), dict) and "baslangic" not in g["onceki"]
                     and g["onceki"].get("birim") == g.get("birim")):
                 sorun.append(f"{yer}: baslangic (YYYY-AA-GG) ve onceki (aynı birimde eski kayıt) birlikte olur")
@@ -330,7 +330,7 @@ def _not(g: dict, h: dict | None, ek: str = "") -> str:
 
 
 def gecerli_kayit(g: dict, gun: datetime.date) -> dict:
-    """D-205: kaydın `baslangic`'ı varsa kural o günün görüntüsünden beri geçerlidir; önceki görüntü `onceki` kaydıyla hesaplanır
+    """D-206: kaydın `baslangic`'ı varsa kural o günün görüntüsünden beri geçerlidir; önceki görüntü `onceki` kaydıyla hesaplanır
     (kapanmış teklif kendi gününün görüntüsüyle aynen çıkar)."""
     return g["onceki"] if g.get("baslangic") and gun < datetime.date.fromisoformat(g["baslangic"]) else g
 

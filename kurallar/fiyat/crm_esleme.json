@@ -760,7 +760,7 @@
       "birim": "adet",
       "not": "CRM'de metal tahta yok (D-72: yalnız CRM; CRM'e eklenmeli)"
      },
-     "not": "D-205: metal tahtanın fiyatı 60'lık 244 cm çektirme U'sunun CRM fiyatıdır (Lokman 4 Aralık 2026 21:42:16 UTC: \"Metal tahta fiyatı 60'lık 244 cm çektirme U'su ile aynı fiyat kurala girsin bir daha uğraşmayalım\"); 4 Aralık 2026'dan önceki görüntüde fiyatsız"
+     "not": "D-206: metal tahtanın fiyatı 60'lık 244 cm çektirme U'sunun CRM fiyatıdır (Lokman 4 Aralık 2026 21:42:16 UTC: \"Metal tahta fiyatı 60'lık 244 cm çektirme U'su ile aynı fiyat kurala girsin bir daha uğraşmayalım\"); 4 Aralık 2026'dan önceki görüntüde fiyatsız"
     },
     "Mahya bandı | rulo 10 m": {
      "kod": "CG23",
@@ -3412,7 +3412,7 @@
       "birim": "adet",
       "not": "CRM'de metal tahta yok (D-72: yalnız CRM; CRM'e eklenmeli)"
      },
-     "not": "D-205: metal tahtanın fiyatı 60'lık 244 cm çektirme U'sunun CRM fiyatıdır (Lokman 4 Aralık 2026 21:42:16 UTC: \"Metal tahta fiyatı 60'lık 244 cm çektirme U'su ile aynı fiyat kurala girsin bir daha uğraşmayalım\"); 4 Aralık 2026'dan önceki görüntüde fiyatsız"
+     "not": "D-206: metal tahtanın fiyatı 60'lık 244 cm çektirme U'sunun CRM fiyatıdır (Lokman 4 Aralık 2026 21:42:16 UTC: \"Metal tahta fiyatı 60'lık 244 cm çektirme U'su ile aynı fiyat kurala girsin bir daha uğraşmayalım\"); 4 Aralık 2026'dan önceki görüntüde fiyatsız"
     },
     "Dere kapağı | adet": {
      "kod": "DR4",

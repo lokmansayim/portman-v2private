@@ -84,7 +84,7 @@ def test_celik_listede_ad_metal_tahta_eski_sette_eski_ad(tmp_path):
     assert [s["adet"] for s in Le["satirlar"] if s["kalem"] == "Ters mahya kenar kutusu"] == [mt[0]["adet"]]
 
 
-# ── fiyat kuralı (D-205; Lokman 4 Aralık 2026 21:42:16 UTC) ─────────────────────────────────────────────────────────────────────────
+# ── fiyat kuralı (D-206; Lokman 4 Aralık 2026 21:42:16 UTC) ─────────────────────────────────────────────────────────────────────────
 
 MT = "Metal tahta | L 21 × 40 × 21 × 2800"
 U60 = "Çektirme U'su 60 | 60 × 2440"
@@ -106,7 +106,7 @@ def _goruntu(tmp_path, gun: str, u60: float | None = None) -> Path:
 
 def test_metal_tahta_fiyati_60lik_244_cektirme_usunun_fiyati(tmp_path):
     """Lokman, 4 Aralık 2026 21:42:16 UTC: "Metal tahta fiyatı 60'lık 244 cm çektirme U'su ile aynı fiyat kurala girsin bir daha
-    uğraşmayalım" (D-205). Kural eşlemededir: metal tahta CRM'de 60'lık 244 cm çektirme U'sunun koduna bağlıdır; U'nun fiyatı
+    uğraşmayalım" (D-206). Kural eşlemededir: metal tahta CRM'de 60'lık 244 cm çektirme U'sunun koduna bağlıdır; U'nun fiyatı
     değişince metal tahtanınki de değişir. Kural 4 Aralık 2026 görüntüsünden beri geçerlidir; önceki görüntüde satır fiyatsızdır."""
     from araclar import crm_fiyat as C
     from araclar import fiyatla as F

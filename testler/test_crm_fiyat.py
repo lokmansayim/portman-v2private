@@ -776,7 +776,7 @@ def test_onay_esleme_turunden(E, A, D):
     gun = C.zaman(A).date()
     for hat, H in E["hatlar"].items():
         for k, g in H["kalemler"].items():
-            g = C.gecerli_kayit(g, gun)                      # D-205: başlangıçlı kayıt görüntünün gününe göre
+            g = C.gecerli_kayit(g, gun)                      # D-206: başlangıçlı kayıt görüntünün gününe göre
             d = D["hatlar"][hat]["kalemler"][k]
             if g["esleme"] in ("birebir", "kural", "karar"):
                 assert d["onay"] and d["fiyat"] is not None, k
