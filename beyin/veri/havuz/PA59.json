@@ -1,0 +1,79 @@
+{
+ "kod": "PA59",
+ "gosterim": "PA-59",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA59.json",
+ "gorsel": "adaylar/PA59.png",
+ "referans_model": "PA-59",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "3+1",
+ "katalog_m2": 66.0,
+ "kapali_m2": 64.8,
+ "veranda_m2": 0.82,
+ "ozet": {
+  "grid": {
+   "x_pano": 8.0,
+   "y_pano": 5.0
+  },
+  "dis_olcu_cm": [
+   1014.0,
+   647.5
+  ],
+  "brut_m2": 65.66,
+  "pano": 46,
+  "pencere": 5,
+  "kapi": 5,
+  "odalar": {
+   "Y.ODASI": 13.4,
+   "HOL": 2.29,
+   "SALON": 18.35,
+   "BANYO": 3.38,
+   "Y.ODASI 2": 11.45,
+   "Y.ODASI 3": 11.44,
+   "GİRİŞ": 0.82
+  }
+ },
+ "kaynak": {
+  "metin": "HD-130 montaj paftasından İş Emri (İE-43, disk arşivi Parti 3; kodla okundu, ad yok). Havuz: D-202 (Lokman 3 Aralık 2026 07:25:28 kartı \"Onaylıyorum, kat planı böyle\"; 20:42:39 kartı \"Onaylıyorum, çatı böyle\"). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD130.json",
+  "ayna": null,
+  "karar": "D-202",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-130",
+   "kart_sha256": "318ce94e6f98a51fde21477f34f210e7a2159394ae45fd99c5615f7143665ac7",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     1014.0,
+     647.5
+    ],
+    "acikla_olcu_cm": [
+     1014.0,
+     647.5
+    ],
+    "brut_m2": 65.66,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 3,
+    "pencereler": {
+     "120x120": 2,
+     "120x180": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 4,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-06: ['makas yeri: saçak duvarının pano ekleri düzensiz (10 makas, listede 9; aralıklar 125.5, 125.5, 125.5, 62.75, 125.5, 62.75, 125.5, 125.5, 125.5); eşit aralıklı 9 makas']"
+   ]
+  }
+ },
+ "not": "Saçak paftada 25 cm, kayıtta 30 cm (standart; D-202 madde 3). Giriş nişi gövdenin içinde açık mahal. Brüt 65,66 m²; paftanın başlığı 65 m²."
+}

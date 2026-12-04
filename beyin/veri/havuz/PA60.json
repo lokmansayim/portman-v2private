@@ -1,0 +1,76 @@
+{
+ "kod": "PA60",
+ "gosterim": "PA-60",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA60.json",
+ "gorsel": "adaylar/PA60.png",
+ "referans_model": "PA-60",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 68.0,
+ "kapali_m2": 55.6,
+ "veranda_m2": 11.97,
+ "ozet": {
+  "grid": {
+   "x_pano": 5.5,
+   "y_pano": 7.5
+  },
+  "dis_olcu_cm": [
+   710.25,
+   951.25
+  ],
+  "brut_m2": 67.56,
+  "pano": 45,
+  "pencere": 6,
+  "kapi": 5,
+  "odalar": {
+   "Y.ODASI": 10.3,
+   "SALON +MUTFAK": 26.42,
+   "WC": 3.23,
+   "HOL": 2.21,
+   "VERANDA": 11.97,
+   "Y.ODASI 2": 9.14
+  }
+ },
+ "kaynak": {
+  "metin": "HD-471 montaj paftasından İş Emri (İE-43, disk arşivi Parti 3; kodla okundu, ad yok). Havuz: D-202 (Lokman 3 Aralık 2026 20:42:36 kartı \"Onaylıyorum, kat planı böyle\"; 20:43:25 kartı \"Onaylıyorum, çatı böyle\"). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD471.json",
+  "ayna": null,
+  "karar": "D-202",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-471",
+   "kart_sha256": "b3b6133a70f454c90e311c7857163ecebc11584ef068b67aa385e5edde85e578",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     710.25,
+     951.25
+    ],
+    "acikla_olcu_cm": [
+     710.25,
+     951.25
+    ],
+    "brut_m2": 67.56,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 3,
+     "120x180": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 4,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": []
+  }
+ },
+ "not": "Saçak paftada 25 cm, kayıtta 30 cm (standart; D-202 madde 3). Veranda yan duvarında ucu boşta yarım pano (D-167). Salon ile veranda arasındaki duvarda pano dizilimi paftadan 10 cm solda (D-202 Bilinen farklar). Brüt 67,56 m²; paftanın başlığı 67 m²."
+}

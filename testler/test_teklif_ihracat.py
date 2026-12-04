@@ -221,3 +221,16 @@ def test_gereksinim_eksik_ve_bozuk():
     for bozuk in ([["Şart", "Karşılama"]], [["", "a", "b"]], [["acik", "a", "b"]], "metin"):
         with pytest.raises(ValueError, match="gereksinimler"):
             T.hazirla({**girdi(), "gereksinimler": bozuk})
+
+
+def test_gereksinim_tablosu_sayfa_kenarini_asmaz(tmp_path):
+    """Dört sütunlu tablo (hücre başına 8 nk iç boşlukla) öteki tablolar gibi sayfanın yazı alanında kalır; uzun durum yazısı
+    kesilmez (TK-12 r02 önizlemesi, 3 Aralık 2026: genişlikler 500 nk'ydi, tablo sağ kenardan 12,5 nk taştı)."""
+    from araclar.teklif_pdf import A4, KENAR
+    uzun = ["Roof insulation R-49", "About 350 mm glass wool above the ceiling, cross-laid layers", "Meets (added insulation)"]
+    G = {**girdi(), "gereksinimler": [uzun] * 3}
+    pdf = T.pdf_yaz(T.hazirla(G), tmp_path / "g.pdf", tarih="03.12.2026")
+    with pymupdf.open(pdf) as d:
+        sag = max(c["rect"].x1 for s in d for c in s.get_drawings())
+    assert sag <= A4[0] - KENAR + 0.5, sag
+    assert "Meets (added insulation)" in metin(pdf)[1]
