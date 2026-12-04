@@ -1,0 +1,328 @@
+{
+ "sema": "portman.liste_ikonlari/1",
+ "surum": 1,
+ "aciklama": "İE-48: yükleme listesinde ve fiyatlı listede malzeme kesit ikonları. İkon elle çizilmez; mihenk taşı evin (63 m² 2+1, TK-11) montaj rehberi modelinden `python -m araclar.liste_ikon.uret` ile üretilir (kurallar/liste/ikonlar/). Liste yazıcısı yalnız bu dosyayı ve PNG'leri okur (motor/liste_ikon.py). Eşlemesi olmayan kalem ikonsuzdur; kod kalem adından tahmin etmez.",
+ "kural": {
+  "soz": "bizim oluşturduğumuz yükleme listesinde 63 m² yi oluştururken tüm malzemenin kesit çizimleri vardı sonra 63 m² canlıya alma başlığında bunları randerladı bu kesitleri ikon halinde yükleme ve fiyatlandırma listesine ekleyeli",
+  "soz_saati": "Lokman, 3 Aralık 2026 21:32:30 UTC",
+  "eskiz_onayi": "Lokman, 3 Aralık 2026 21:41:10 UTC: \"Doğru\"",
+  "hakem_onayi": "Lokman, 4 Aralık 2026 05:20:27 UTC, kart \"İkonlu listenin doğruluğunu bu üç ölçüyle denetleyeyim mi?\" → \"Evet, bu üç ölçüyle\"",
+  "durum": "onaylı (eskiz); ikon kütüphanesi BK-109 main'e girince üretilir",
+  "kod": "motor/liste_ikon.py, araclar/liste_ikon/",
+  "test": "testler/liste_ikon/test_liste_ikon.py"
+ },
+ "olcu": {
+  "kesit_esigi_cm": 0.011,
+  "kesit_yeri": 0.37,
+  "ikon_px": 96
+ },
+ "anahtar_sirasi": "kalem | ölçü, sonra kalem, sonra kalemin ' · ' öncesi (Makas (baş) · ana çatı → Makas (baş))",
+ "ikonlar": {
+  "100_luk_alt_cerceve": {
+   "parca": "100'lük alt çerçeve",
+   "tur": "kesit"
+  },
+  "60_lik_alt_cerceve": {
+   "parca": "60'lık alt çerçeve",
+   "tur": "kesit"
+  },
+  "100_luk_yapistirma_dolu_pano": {
+   "parca": "100'lük yapıştırma dolu pano",
+   "tur": "gorunus"
+  },
+  "60_lik_yapistirma_dolu_pano": {
+   "parca": "60'lık yapıştırma dolu pano",
+   "tur": "gorunus"
+  },
+  "60_lik_karkasli_kasali_pano": {
+   "parca": "60'lık karkaslı + kasalı pano",
+   "tur": "gorunus"
+  },
+  "100_luk_yapistirma_dolu_vasistasli_pano_60_40": {
+   "parca": "100'lük yapıştırma dolu vasistaslı pano (60/40)",
+   "tur": "gorunus"
+  },
+  "karkasli_celik_kapi_panosu": {
+   "parca": "Karkaslı çelik kapı panosu",
+   "tur": "gorunus"
+  },
+  "celik_dubel": {
+   "parca": "Çelik dübel",
+   "tur": "gorunus"
+  },
+  "h_standart_60_ic_pano_eki": {
+   "parca": "H standart 60 (iç pano eki)",
+   "tur": "kesit",
+   "genis_yatay": true
+  },
+  "3_lu_h_standart_60_ic_t": {
+   "parca": "3'lü H standart 60 (iç T)",
+   "tur": "kesit"
+  },
+  "h_100_dubelli_dis_pano_eki": {
+   "parca": "H 100 dübelli (dış pano eki)",
+   "tur": "kesit",
+   "genis_yatay": true
+  },
+  "3_lu_h_100_100_60_dubelli_dis_duvar_t_si": {
+   "parca": "3'lü H 100 × 100 × 60 dübelli (dış duvar T'si)",
+   "tur": "kesit"
+  },
+  "10_luk_kose_diregi_100_100": {
+   "parca": "10'luk köşe direği 100 × 100",
+   "tur": "kesit"
+  },
+  "6_lik_kose_diregi_60_60": {
+   "parca": "6'lık köşe direği 60 × 60",
+   "tur": "kesit"
+  },
+  "ozel_kutu_profil_kolon_100_100": {
+   "parca": "Özel kutu profil (kolon) 100 × 100",
+   "tur": "kesit"
+  },
+  "kutu_profil_kiris_100_100": {
+   "parca": "Kutu profil (kiriş) 100 × 100",
+   "tur": "kesit"
+  },
+  "100_luk_sacak_omegasi": {
+   "parca": "100’lük saçak omegası",
+   "tur": "kesit"
+  },
+  "bas_makas_omegasi": {
+   "parca": "Baş makas omegası",
+   "tur": "kesit"
+  },
+  "100_luk_duvar_omegasi": {
+   "parca": "100’lük duvar omegası",
+   "tur": "kesit"
+  },
+  "sacak_saci": {
+   "parca": "Saçak sacı",
+   "tur": "kesit"
+  },
+  "bas_makas_betopani": {
+   "parca": "Baş makas betopanı",
+   "tur": "gorunus"
+  },
+  "bas_makas_z_si": {
+   "parca": "Baş makas Z'si",
+   "tur": "kesit"
+  },
+  "60_lik_tavan_omegasi_ters_tavan": {
+   "parca": "60'lık tavan omegası (ters tavan)",
+   "tur": "kesit"
+  },
+  "ters_tavan_alcipani_beyaz": {
+   "parca": "Ters tavan alçıpanı · beyaz",
+   "tur": "gorunus"
+  },
+  "ters_tavan_alcipani_yesil": {
+   "parca": "Ters tavan alçıpanı · yeşil",
+   "tur": "gorunus"
+  },
+  "asik_omega": {
+   "parca": "Aşık (omega)",
+   "tur": "kesit"
+  },
+  "cati_izolasyonu": {
+   "parca": "Çatı izolasyonu · 10 cm rulo cam yünü",
+   "tur": "gorunus"
+  },
+  "ters_mahya_dere_ici": {
+   "parca": "Ters mahya (dere içi)",
+   "tur": "kesit"
+  },
+  "metal_tahta": {
+   "parca": "Metal tahta",
+   "tur": "kesit"
+  },
+  "trapez_sac": {
+   "parca": "Trapez sac L 4770 (ana çatı) · L 2430 (sağ cumba)",
+   "tur": "kesit"
+  },
+  "trapez_sac_mahyasi": {
+   "parca": "Trapez sac mahyası",
+   "tur": "kesit"
+  },
+  "duz_mahya_kirma_hatti": {
+   "parca": "Düz mahya (kırma hattı)",
+   "tur": "kesit"
+  },
+  "alin_saci": {
+   "parca": "Alın sacı",
+   "tur": "kesit"
+  },
+  "metal_dere": {
+   "parca": "Metal dere",
+   "tur": "kesit"
+  },
+  "inis_borusu_70_mm_pvc": {
+   "parca": "İniş borusu (70 mm PVC)",
+   "tur": "gorunus"
+  },
+  "amerikan_kapi_80_lik_kanat": {
+   "parca": "Amerikan kapı (80'lik kanat)",
+   "tur": "gorunus"
+  },
+  "pvc_pencere_120_120": {
+   "parca": "PVC pencere 120/120",
+   "tur": "gorunus"
+  },
+  "pvc_pencere_120_180": {
+   "parca": "PVC pencere 120/180",
+   "tur": "gorunus"
+  },
+  "pvc_vasistas_60_40": {
+   "parca": "PVC vasistas 60/40",
+   "tur": "gorunus"
+  },
+  "prefabrik_celik_kapi": {
+   "parca": "Prefabrik çelik kapı",
+   "tur": "gorunus"
+  },
+  "osb_11_mm": {
+   "parca": "OSB 11 mm",
+   "tur": "gorunus"
+  },
+  "nem_bariyeri": {
+   "parca": "Nem bariyeri",
+   "tur": "gorunus"
+  },
+  "karkasli_ozel_pencere_panosu_59_170_kubbe_soldaki_acili": {
+   "parca": "Karkaslı özel pencere panosu (59/170) · kubbe, soldaki açılı",
+   "tur": "gorunus"
+  },
+  "karkasli_ozel_pencere_panosu_105_170_kubbe_karsidaki": {
+   "parca": "Karkaslı özel pencere panosu (105/170) · kubbe, karşıdaki",
+   "tur": "gorunus"
+  },
+  "kubbe_ozel_pano_100_2500_500": {
+   "parca": "Kubbe özel pano 100 × 2500 × 500 · karkaslı",
+   "tur": "gorunus"
+  },
+  "kubbe_ustu_h_100_100_500": {
+   "parca": "Kubbe üstü H 100 × 100 × 500",
+   "tur": "kesit"
+  },
+  "kubbe_makasi_k_mks_14": {
+   "parca": "Kubbe makası · K-MKS-14",
+   "tur": "gorunus"
+  },
+  "ozel_acili_kose_diregi_kapamasi": {
+   "parca": "Özel açılı köşe direği + kapaması",
+   "tur": "kesit"
+  },
+  "pvc_pencere_59_170_kubbe": {
+   "parca": "PVC pencere 59/170 (kubbe)",
+   "tur": "gorunus"
+  },
+  "pvc_pencere_105_170_kubbe": {
+   "parca": "PVC pencere 105/170 (kubbe)",
+   "tur": "gorunus"
+  },
+  "osb_11_mm_kubbe": {
+   "parca": "OSB 11 mm · kubbe",
+   "tur": "gorunus"
+  },
+  "kubbe_sacak_saci_antrasit": {
+   "parca": "Kubbe saçak sacı (antrasit)",
+   "tur": "kesit"
+  },
+  "membran_kubbe": {
+   "parca": "Membran · kubbe",
+   "tur": "gorunus"
+  },
+  "yaprak_shingle_antrasit_kubbe": {
+   "parca": "Yaprak shingle (antrasit) · kubbe",
+   "tur": "gorunus"
+  },
+  "makas_bas": {
+   "parca": "Makas (baş)",
+   "tur": "gorunus"
+  },
+  "makas_orta": {
+   "parca": "Makas (orta)",
+   "tur": "gorunus"
+  },
+  "cumba_makasi": {
+   "parca": "Cumba makası",
+   "tur": "gorunus"
+  },
+  "kisa_makas_kose_kirmasi": {
+   "parca": "Kısa makas (köşe kırması)",
+   "tur": "gorunus"
+  },
+  "capraz_makas_kose_kirmasi": {
+   "parca": "Çapraz makas (köşe kırması)",
+   "tur": "gorunus"
+  }
+ },
+ "kalemler": {
+  "100'lük yapıştırma dolu pano": "100_luk_yapistirma_dolu_pano",
+  "100'lük yapıştırma dolu vasistaslı pano (60/40)": "100_luk_yapistirma_dolu_vasistasli_pano_60_40",
+  "60'lık karkaslı + kasalı pano": "60_lik_karkasli_kasali_pano",
+  "60'lık yapıştırma dolu pano": "60_lik_yapistirma_dolu_pano",
+  "Karkaslı çelik kapı panosu": "karkasli_celik_kapi_panosu",
+  "Karkaslı özel pencere panosu (105/170)": "karkasli_ozel_pencere_panosu_105_170_kubbe_karsidaki",
+  "Karkaslı özel pencere panosu (59/170)": "karkasli_ozel_pencere_panosu_59_170_kubbe_soldaki_acili",
+  "Kubbe özel pano": "kubbe_ozel_pano_100_2500_500",
+  "10'luk köşe direği 100 × 100": "10_luk_kose_diregi_100_100",
+  "6'lık köşe direği 60 × 60": "6_lik_kose_diregi_60_60",
+  "Özel kutu profil (kolon) 100 × 100": "ozel_kutu_profil_kolon_100_100",
+  "Kutu profil (kiriş) 100 × 100": "kutu_profil_kiris_100_100",
+  "H 100 (dış pano eki)": "h_100_dubelli_dis_pano_eki",
+  "H standart 60 (iç pano eki)": "h_standart_60_ic_pano_eki",
+  "3'lü H 100 × 100 × 60 (dış duvar T'si)": "3_lu_h_100_100_60_dubelli_dis_duvar_t_si",
+  "3'lü H standart 60 (iç T)": "3_lu_h_standart_60_ic_t",
+  "60'lık tavan omegası (ters tavan)": "60_lik_tavan_omegasi_ters_tavan",
+  "100'lük duvar omegası": "100_luk_duvar_omegasi",
+  "100'lük saçak omegası": "100_luk_sacak_omegasi",
+  "Saçak sacı (30'luk, 3'ü menfezli)": "sacak_saci",
+  "Alın sacı (30'luk)": "alin_saci",
+  "Baş makas omegası": "bas_makas_omegasi",
+  "Baş makas Z'si": "bas_makas_z_si",
+  "Baş makas betopanı": "bas_makas_betopani",
+  "100'lük alt çerçeve": "100_luk_alt_cerceve",
+  "60'lık alt çerçeve": "60_lik_alt_cerceve",
+  "Kubbe üstü H": "kubbe_ustu_h_100_100_500",
+  "Özel açılı köşe direği + kapaması": "ozel_acili_kose_diregi_kapamasi",
+  "Kubbe saçak sacı (antrasit)": "kubbe_sacak_saci_antrasit",
+  "Prefabrik çelik kapı (SAĞ)": "prefabrik_celik_kapi",
+  "Amerikan kapı (80'lik kanat) (SAĞ)": "amerikan_kapi_80_lik_kanat",
+  "PVC pencere | 105/170": "pvc_pencere_105_170_kubbe",
+  "PVC pencere | 120/120": "pvc_pencere_120_120",
+  "PVC pencere | 120/180": "pvc_pencere_120_180",
+  "PVC pencere | 59/170": "pvc_pencere_59_170_kubbe",
+  "PVC vasistas": "pvc_vasistas_60_40",
+  "Tavan beyaz alçıpan": "ters_tavan_alcipani_beyaz",
+  "Tavan yeşil alçıpan": "ters_tavan_alcipani_yesil",
+  "Çatı şiltesi / izolasyonu (9,6 m²/paket)": "cati_izolasyonu",
+  "Makas (baş)": "makas_bas",
+  "Makas (orta)": "makas_orta",
+  "Cumba makası": "cumba_makasi",
+  "Kısa makas": "kisa_makas_kose_kirmasi",
+  "Çapraz makas (kırma)": "capraz_makas_kose_kirmasi",
+  "Aşık": "asik_omega",
+  "Kubbe makası": "kubbe_makasi_k_mks_14",
+  "Trapez sac": "trapez_sac",
+  "Trapez sac mahyası": "trapez_sac_mahyasi",
+  "Ters mahya (dere içi)": "ters_mahya_dere_ici",
+  "Ters mahya kenar kutusu": "metal_tahta",
+  "Kırma mahyası (metal kiremit mahyası, çapraz eğim)": "duz_mahya_kirma_hatti",
+  "OSB 11 mm (çatı)": "osb_11_mm",
+  "Nem bariyeri": "nem_bariyeri",
+  "Kubbe OSB 11 mm": "osb_11_mm_kubbe",
+  "Kubbe üstü membran": "membran_kubbe",
+  "Kubbe antrasit shingle": "yaprak_shingle_antrasit_kubbe",
+  "Çelik dübel": "celik_dubel",
+  "Metal dere": "metal_dere",
+  "70 mm PVC dere iniş borusu": "inis_borusu_70_mm_pvc",
+  "Prefabrik çelik kapı (SOL)": "prefabrik_celik_kapi",
+  "Amerikan kapı (80'lik kanat) (SOL)": "amerikan_kapi_80_lik_kanat",
+  "PVC pencere": "pvc_pencere_120_120"
+ },
+ "okuma": [
+  "'PVC pencere' (ölçüsü eşlemede olmayan pencere) 120/120 pencerenin ikonunu alır; oturumun okumasıdır (4 Aralık 2026), Lokman'a söylendi.",
+  "SOL kapı SAĞ kapının ikonunu alır (ikon yön göstermez); oturumun okumasıdır."
+ ]
+}

@@ -1,0 +1,685 @@
+{
+"aciklama": "İE-48 hedef: 63 m² evin (TK-11 r02) yükleme listesinde satır ↔ ikon eşlemesi. Dayanak: Lokman'ın 3 Aralık 2026 21:41:10 UTC \"Doğru\" dediği eskiz (proje dosyaları Teklif_Calisma/TK-11/liste_ikon_ESKIZ_2026-12-03/); ölçü onayı 4 Aralık 2026 05:20:27 UTC \"Evet, bu üç ölçüyle\". Tek fark: eskizde iki ayrı çizilen trapez sac ikonu (ana çatı ve veranda) tek ikondur (kesit aynı). Yalnız Lokman'ın onayıyla değişir (D-02).",
+"satirlar": [
+[
+"100'lük yapıştırma dolu pano",
+"100 × 1250 × 2500",
+"100_luk_yapistirma_dolu_pano"
+],
+[
+"100'lük yapıştırma dolu pano",
+"100 × 1200 × 2500",
+"100_luk_yapistirma_dolu_pano"
+],
+[
+"100'lük yapıştırma dolu pano",
+"100 × 625 × 2500",
+"100_luk_yapistirma_dolu_pano"
+],
+[
+"100'lük yapıştırma dolu pano",
+"100 × 620 × 2500",
+"100_luk_yapistirma_dolu_pano"
+],
+[
+"100'lük yapıştırma dolu vasistaslı pano (60/40)",
+"100 × 1250 × 2500",
+"100_luk_yapistirma_dolu_vasistasli_pano_60_40"
+],
+[
+"60'lık karkaslı + kasalı pano",
+"60 × 1220 × 2500",
+"60_lik_karkasli_kasali_pano"
+],
+[
+"60'lık karkaslı + kasalı pano",
+"60 × 1190 × 2500",
+"60_lik_karkasli_kasali_pano"
+],
+[
+"60'lık yapıştırma dolu pano",
+"60 × 1250 × 2500",
+"60_lik_yapistirma_dolu_pano"
+],
+[
+"60'lık yapıştırma dolu pano",
+"60 × 625 × 2500",
+"60_lik_yapistirma_dolu_pano"
+],
+[
+"60'lık yapıştırma dolu pano",
+"60 × 575 × 2500",
+"60_lik_yapistirma_dolu_pano"
+],
+[
+"Karkaslı çelik kapı panosu",
+"100 × 1250 × 2500",
+"karkasli_celik_kapi_panosu"
+],
+[
+"Karkaslı özel pencere panosu (105/170)",
+"100 × 1250 × 2030",
+"karkasli_ozel_pencere_panosu_105_170_kubbe_karsidaki"
+],
+[
+"Karkaslı özel pencere panosu (59/170)",
+"100 × 785 × 2030",
+"karkasli_ozel_pencere_panosu_59_170_kubbe_soldaki_acili"
+],
+[
+"Pencere alt panel (120/120)",
+"100 × 1250 × 800",
+null
+],
+[
+"Pencere alt panel (120/180)",
+"100 × 1250 × 200",
+null
+],
+[
+"Pencere üst panel",
+"100 × 1250 × 500",
+null
+],
+[
+"Kubbe özel pano",
+"100 × 2500 × 500",
+"kubbe_ozel_pano_100_2500_500"
+],
+[
+"10'luk köşe direği 100 × 100",
+"100 × 100 × 2500",
+"10_luk_kose_diregi_100_100"
+],
+[
+"6'lık köşe direği 60 × 60",
+"60 × 60 × 2500",
+"6_lik_kose_diregi_60_60"
+],
+[
+"Köşebent",
+"L 2500",
+null
+],
+[
+"Özel kutu profil (kolon) 100 × 100",
+"L 2500",
+"ozel_kutu_profil_kolon_100_100"
+],
+[
+"Kutu profil (kiriş) 100 × 100",
+"L 1155",
+"kutu_profil_kiris_100_100"
+],
+[
+"Kutu profil (kiriş) 100 × 100",
+"L 4342,5",
+"kutu_profil_kiris_100_100"
+],
+[
+"Kutu profil (kiriş) 100 × 100",
+"L 1225",
+"kutu_profil_kiris_100_100"
+],
+[
+"Kutu profil (kiriş) 100 × 100",
+"L 3257,5",
+"kutu_profil_kiris_100_100"
+],
+[
+"H 100 (dış pano eki)",
+"100 × 100 × 2500",
+"h_100_dubelli_dis_pano_eki"
+],
+[
+"H standart 60 (iç pano eki)",
+"60 × 60 × 2500",
+"h_standart_60_ic_pano_eki"
+],
+[
+"3'lü H 100 × 100 × 60 (dış duvar T'si)",
+"L 2500",
+"3_lu_h_100_100_60_dubelli_dis_duvar_t_si"
+],
+[
+"3'lü H standart 60 (iç T)",
+"L 2500",
+"3_lu_h_standart_60_ic_t"
+],
+[
+"Pencere kör kasası (120×120)",
+"1200 × 1200",
+null
+],
+[
+"Pencere kör kasası (120×180)",
+"1200 × 1800",
+null
+],
+[
+"Çektirme U'su 100",
+"100 × 2440",
+null
+],
+[
+"100'lük pencere U'su H geçen",
+"L 2500",
+null
+],
+[
+"Çektirme U'su 60",
+"60 × 2440",
+null
+],
+[
+"60'lık tavan omegası (ters tavan)",
+"60 × 3750",
+"60_lik_tavan_omegasi_ters_tavan"
+],
+[
+"100'lük duvar omegası",
+"100 × 2500",
+"100_luk_duvar_omegasi"
+],
+[
+"100'lük saçak omegası",
+"100 × 2500",
+"100_luk_sacak_omegasi"
+],
+[
+"Saçak sacı (30'luk, 3'ü menfezli)",
+"300 × 2500",
+"sacak_saci"
+],
+[
+"Alın sacı (30'luk)",
+"300 × 2500",
+"alin_saci"
+],
+[
+"Baş makas omegası",
+"L 2500",
+"bas_makas_omegasi"
+],
+[
+"Baş makas Z'si",
+"L 2800",
+"bas_makas_z_si"
+],
+[
+"Baş makas betopanı",
+"1250 × 2500",
+"bas_makas_betopani"
+],
+[
+"100'lük alt çerçeve",
+"100 × 3750",
+"100_luk_alt_cerceve"
+],
+[
+"60'lık alt çerçeve",
+"60 × 3750",
+"60_lik_alt_cerceve"
+],
+[
+"Kubbe üstü H",
+"100 × 100 × 500",
+"kubbe_ustu_h_100_100_500"
+],
+[
+"Özel açılı köşe direği + kapaması",
+"100 × 100 × 2330",
+"ozel_acili_kose_diregi_kapamasi"
+],
+[
+"Kubbe saçak sacı (antrasit)",
+"170 × 1500",
+"kubbe_sacak_saci_antrasit"
+],
+[
+"Prefabrik çelik kapı (SAĞ)",
+"900 × 2000",
+"prefabrik_celik_kapi"
+],
+[
+"Amerikan kapı (80'lik kanat) (SAĞ)",
+"82 × 196",
+"amerikan_kapi_80_lik_kanat"
+],
+[
+"PVC pencere",
+"105/170",
+"pvc_pencere_105_170_kubbe"
+],
+[
+"PVC pencere",
+"120/120",
+"pvc_pencere_120_120"
+],
+[
+"PVC pencere",
+"120/180",
+"pvc_pencere_120_180"
+],
+[
+"PVC pencere",
+"59/170",
+"pvc_pencere_59_170_kubbe"
+],
+[
+"PVC vasistas",
+"60/40",
+"pvc_vasistas_60_40"
+],
+[
+"Tavan beyaz alçıpan",
+"1200 × 2500",
+"ters_tavan_alcipani_beyaz"
+],
+[
+"Tavan yeşil alçıpan",
+"1200 × 2500",
+"ters_tavan_alcipani_yesil"
+],
+[
+"Çatı şiltesi / izolasyonu (9,6 m²/paket)",
+"paket",
+"cati_izolasyonu"
+],
+[
+"Makas (baş) · ana çatı",
+"açıklık 8357,5",
+"makas_bas"
+],
+[
+"Makas (orta) · ana çatı",
+"açıklık 8357,5",
+"makas_orta"
+],
+[
+"Cumba makası · sağ cumba",
+"L 4515",
+"cumba_makasi"
+],
+[
+"Kısa makas · VERANDA çatısı",
+"L 1555",
+"kisa_makas_kose_kirmasi"
+],
+[
+"Çapraz makas (kırma) · VERANDA çatısı",
+"L 1820",
+"capraz_makas_kose_kirmasi"
+],
+[
+"Aşık",
+"L 4200",
+"asik_omega"
+],
+[
+"Kubbe makası",
+"80 × 0,8",
+"kubbe_makasi_k_mks_14"
+],
+[
+"Trapez sac · ana çatı",
+"L 4770",
+"trapez_sac"
+],
+[
+"Trapez sac · sağ cumba",
+"L 2430",
+"trapez_sac"
+],
+[
+"Trapez sac · VERANDA çatısı",
+"L 1690",
+"trapez_sac"
+],
+[
+"Trapez sac mahyası",
+"L 1000",
+"trapez_sac_mahyasi"
+],
+[
+"Ters mahya (dere içi)",
+"L 2800",
+"ters_mahya_dere_ici"
+],
+[
+"Ters mahya kenar kutusu",
+"L 21 × 40 × 21 × 2800",
+"metal_tahta"
+],
+[
+"Kırma mahyası (metal kiremit mahyası, çapraz eğim)",
+"L 2800",
+"duz_mahya_kirma_hatti"
+],
+[
+"Mahya bandı",
+"rulo 10 m",
+null
+],
+[
+"Özel mahya (geniş)",
+"L 2800",
+null
+],
+[
+"OSB 11 mm (çatı)",
+"1220 × 2440",
+"osb_11_mm"
+],
+[
+"Nem bariyeri",
+"m²",
+"nem_bariyeri"
+],
+[
+"Kubbe OSB 11 mm",
+"1220 × 2440",
+"osb_11_mm_kubbe"
+],
+[
+"Kubbe üstü membran",
+"paket",
+"membran_kubbe"
+],
+[
+"Kubbe antrasit shingle",
+"paket",
+"yaprak_shingle_antrasit_kubbe"
+],
+[
+"Tijli duy",
+"adet",
+null
+],
+[
+"Yuvarlak glop",
+"adet",
+null
+],
+[
+"Ampul",
+"adet",
+null
+],
+[
+"Tekli anahtar (takım)",
+"adet",
+null
+],
+[
+"Çiftli anahtar (takım)",
+"adet",
+null
+],
+[
+"Tekli priz (takım)",
+"adet",
+null
+],
+[
+"Çiftli priz (takım)",
+"adet",
+null
+],
+[
+"Uydu prizi (takım)",
+"adet",
+null
+],
+[
+"Zil",
+"adet",
+null
+],
+[
+"Sigorta kutusu (12'li)",
+"adet",
+null
+],
+[
+"Buat kasa",
+"adet",
+null
+],
+[
+"NYM kablo 3 × 2,5",
+"metre",
+null
+],
+[
+"NYM kablo 2 × 1,5",
+"metre",
+null
+],
+[
+"Uydu kablo",
+"metre",
+null
+],
+[
+"Besleme kablosu",
+"metre",
+null
+],
+[
+"Besleme kablo borusu",
+"metre",
+null
+],
+[
+"İzole bant",
+"adet",
+null
+],
+[
+"Kaçak akım rölesi (ikili)",
+"adet",
+null
+],
+[
+"W otomat 16 A",
+"adet",
+null
+],
+[
+"16 mm betopan ve kapı kolu vidası (3,9 × 32)",
+"adet",
+null
+],
+[
+"Trapez vida 5,5 × 60 (trapez sac)",
+"adet",
+null
+],
+[
+"Trapez vida 5,5 × 25 (aşık ve omega)",
+"adet",
+null
+],
+[
+"Prefabrik pencere vidası (4,8 × 70)",
+"adet",
+null
+],
+[
+"230'luk kesme taşı",
+"adet",
+null
+],
+[
+"Çırpı ipi",
+"adet",
+null
+],
+[
+"8'lik trapez uç",
+"adet",
+null
+],
+[
+"PH2 uç",
+"adet",
+null
+],
+[
+"İnox taş",
+"adet",
+null
+],
+[
+"Alçıpan vidası",
+"adet",
+null
+],
+[
+"RYSB pul başlı vida",
+"adet",
+null
+],
+[
+"PVC plastik betopan H'ı",
+"adet",
+null
+],
+[
+"Acil müdahale kapağı",
+"adet",
+null
+],
+[
+"Çelik dübel",
+"adet",
+"celik_dubel"
+],
+[
+"Temiz su borusu",
+"L 4000",
+null
+],
+[
+"Normal dirsek 20 mm",
+"adet",
+null
+],
+[
+"Kulaklı dirsek 20 mm",
+"adet",
+null
+],
+[
+"Düz T 20 mm",
+"adet",
+null
+],
+[
+"Maşon 20 mm",
+"adet",
+null
+],
+[
+"İç dişli T 20 mm",
+"adet",
+null
+],
+[
+"Atlama parçası yarım parmak",
+"adet",
+null
+],
+[
+"Vitrifiye ve batarya (duş teknesi, klozet, lavabo, batarya grubu)",
+"takım",
+null
+],
+[
+"Metal dere",
+"L 4000",
+"metal_dere"
+],
+[
+"Dere kelepçesi",
+"adet",
+null
+],
+[
+"Metal dere inişi aparatı",
+"adet",
+null
+],
+[
+"70 mm PVC dere iniş borusu",
+"L 2000",
+"inis_borusu_70_mm_pvc"
+],
+[
+"70 mm PVC dere iniş borusu",
+"L 500",
+"inis_borusu_70_mm_pvc"
+],
+[
+"Açık dirsek",
+"adet",
+null
+],
+[
+"Kapalı dirsek",
+"adet",
+null
+],
+[
+"PVC iniş kelepçesi",
+"adet",
+null
+],
+[
+"Dere kapağı",
+"adet",
+null
+],
+[
+"Dış cephe boya (17,5 kg kova)",
+"kova",
+null
+],
+[
+"İç cephe boya (17,5 kg kova)",
+"kova",
+null
+],
+[
+"Kenarlar için boya",
+"10 kg",
+null
+],
+[
+"Tavan boya (17,5 kg kova)",
+"kova",
+null
+],
+[
+"Astar (17,5 kg kova)",
+"kova",
+null
+],
+[
+"Silikonize mastik",
+"adet",
+null
+],
+[
+"Dayson (çatı renginde)",
+"adet",
+null
+],
+[
+"Poliüretan köpük",
+"adet",
+null
+]
+]
+}

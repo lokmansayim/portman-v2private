@@ -4,6 +4,9 @@ Düzen Patron'un yükleme listesinin düzeni (28 Ekim 06:40–06:41): grup adı 
 tek "Adet" sütunu; ölçüsü birim sözcüğü olan satırda (adet, metre, kova, paket, takım) ölçü boş, birim o. Genel toplam ve fiyatı olmayan
 satır sayısı `fiyatla.fiyatla`'nın özetinden; sayfa saymaz, yazar. Motor'u yüklemez (yalnız openpyxl).
 
+Kesit ikonu (İE-48): kalemin ikonu varsa (`motor/liste_ikon.py`, `kurallar/liste/ikonlar.json`) kalem hücresinin solunda yüzen resimdir;
+sütun eklenmez, hücreler ve formüller aynı kalır. Kütüphane boşsa sayfa eskisi gibidir.
+
 Adedi 0 olan satır (kalem bu evde yok: 60'lık köşe direği, 3'lü H …) sayfaya yazılmaz; adedi olmayan (Motor'da kuralı yok) satır gri
 kalır. Lokman, 11 Kasım 2026 10:46 UTC (TK-07 teklifi): "hiç kullanılmayan malzemeyi listeden çıkar mesala 6'lık köşe direği 60 x 60
 listeden kaldır". Teklif PDF'inin Ek-1'i de aynı satırları yazar (`teklif_pdf.ek_satirlari`; bayi formunda D-64'ten beri böyle).
@@ -194,6 +197,7 @@ def liste_sayfasi(ws, R: dict, baslik: str, aciklama: str, renk=None, kaynak_sut
     i_adet, i_kg = 4, (5 if kg else None)
     ara_t, ara_k, araliklar, kalem_sayisi = [], [], [], 0     # formüllü: ara toplam hücreleri, kalem satırı aralıkları
     toplam = 0.0
+    ikonlu: list[tuple[int, str, str | None]] = []       # İE-48: kalem satırları (sayfa satırı, kalem, ölçü)
     for ad, ss in gruplar.items():
         ss = [s for s in ss if s.get("adet") != 0]          # adedi 0 olan satır (pakette yok) yazılmaz (Lokman, 11 Kasım 2026 10:46 UTC)
         if not ss:
@@ -218,6 +222,7 @@ def liste_sayfasi(ws, R: dict, baslik: str, aciklama: str, renk=None, kaynak_sut
             ws.append([s.get("teklif_adi") or s["kalem"], olcu, birim, s.get("adet")] + ([s.get("kg")] if kg else []) + [s["birim_fiyat"], tutar]
                       + ([s.get("kdv_orani"), kdv] if K else []) + [notu]
                       + ([s["durum"], s.get("kaynak_adi") or s.get("kaynak")] if kaynak_sutunu else []))
+            ikonlu.append((ws.max_row, s["kalem"], s.get("olcu")))
             r = ws[ws.max_row]
             r[i_bf - 1].number_format = r[i_tut - 1].number_format = TL
             if K:
@@ -300,6 +305,8 @@ def liste_sayfasi(ws, R: dict, baslik: str, aciklama: str, renk=None, kaynak_sut
         for c in row:
             if c.column in (3, 4): c.alignment = Alignment(horizontal="center")
             elif c.column >= i_not: c.alignment = Alignment(wrap_text=True, vertical="top")
+    from motor import liste_ikon                            # İE-48: kalem hücresinin solunda kesit ikonu; hücre ve formül değişmez
+    liste_ikon.sayfaya_ekle(ws, ikonlu, sutun=1)
     ws.freeze_panes = "A3"
     ws.page_setup.orientation = "landscape"; ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
