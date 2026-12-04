@@ -24,6 +24,8 @@ Lokman, 9 Kasım 2026 13:10: "bunu kural olarak al ve mühürle bundan sonra tek
   ölçüsüyle (`crm_olcu`: CRM'de aynı kod iki satırda), pencere latası `KG3`, 2800 boyla orantılı (pencere panelleri ve 2800'lük lata
   Lokman'ın kartı, 14 Kasım 08:28:03, "İkisi de onaylı"). CRM'de olmayanlar
   fiyatsız: fugalı vasistaslı pano, karkaslı özel pencere panosu, dış çelik kapı panosu, H latası. Lataların KDV'si "Betopan" (okuma).
+  r17 (4 Aralık 2026, D-205): metal tahtanın fiyatı 60'lık 244 cm çektirme U'sunun fiyatıdır (Lokman 4 Aralık 21:42:16 UTC); kayıt U'nun
+  koduna bağlı, `baslangic: 2026-12-04`. Başlangıçtan önceki görüntü `onceki` kaydıyla hesaplanır (satır fiyatsız; kapanmış teklif aynen).
 - **Onay.** Eşleme `birebir` ya da `kural` ise onaylı; `yakın` ve `birim varsayımı` öneri (`--oneri`); `birim sorusu` ve `CRM'de yok`
   fiyatsız. O gün fiyatı 0 ya da boş olan kod, listede olmayan kod ve birden çok satırdaki kod fiyatsız; kayıt aynı kodun satırını
   adıyla (`icerir`) ya da ölçüsüyle (`crm_olcu`) seçebilir. `bekletme`: Lokman'ın kararıyla şimdilik

@@ -240,6 +240,12 @@ def esleme_denetle(E: dict) -> list[str]:
                     sorun.append(f"kdv › {yer} › {k}: bilinmeyen grup {v!r}")
 
     def kayit(yer: str, g: dict, anahtar: str = "") -> None:
+        if "baslangic" in g or "onceki" in g:                  # D-205: kural bir günden beri geçerli, önceki görüntüler eski kayıtla
+            if not (_tarih_mi(g.get("baslangic")) and isinstance(g.get("onceki"), dict) and "baslangic" not in g["onceki"]
+                    and g["onceki"].get("birim") == g.get("birim")):
+                sorun.append(f"{yer}: baslangic (YYYY-AA-GG) ve onceki (aynı birimde eski kayıt) birlikte olur")
+            else:
+                kayit(f"{yer} › onceki", g["onceki"], anahtar)
         if "kdv_grubu" in g and (K is None or g["kdv_grubu"] not in (K.get("gruplar") or {})):
             sorun.append(f"{yer}: bilinmeyen KDV grubu {g['kdv_grubu']!r}")
         tur = g.get("esleme")
@@ -323,6 +329,12 @@ def _not(g: dict, h: dict | None, ek: str = "") -> str:
     return "; ".join(p for p in parca if p)
 
 
+def gecerli_kayit(g: dict, gun: datetime.date) -> dict:
+    """D-205: kaydın `baslangic`'ı varsa kural o günün görüntüsünden beri geçerlidir; önceki görüntü `onceki` kaydıyla hesaplanır
+    (kapanmış teklif kendi gününün görüntüsüyle aynen çıkar)."""
+    return g["onceki"] if g.get("baslangic") and gun < datetime.date.fromisoformat(g["baslangic"]) else g
+
+
 def defter_uret(A: dict, E: dict | None = None) -> dict:
     """Anlık görüntü (A, `denetle`'den geçmiş) ve eşleme (E) → defter (`defter_2026-11.json` şeması). Bant, boy ve makas kuralının
     o günkü fiyatı yoksa kural deftere girmez (satır fiyatsız kalır) ve `crm.fiyatsiz_kurallar`'da sayılır."""
@@ -345,6 +357,7 @@ def defter_uret(A: dict, E: dict | None = None) -> dict:
     K = E.get("kdv")
 
     def kalem(k: str, g: dict) -> dict:
+        g = gecerli_kayit(g, t.date())
         tur = g["esleme"]
         if tur == "karar":
             d = {"fiyat": g["sabit"], "birim": g["birim"], "kaynak": "PATRON", "kaynak_satir": None, "kaynak_kalem": None,

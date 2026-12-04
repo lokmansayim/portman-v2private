@@ -82,3 +82,63 @@ def test_celik_listede_ad_metal_tahta_eski_sette_eski_ad(tmp_path):
     eski = _genel(tmp_path / "e", "--set", "kurallar/liste/setler/0.19.json")
     Le = json.loads(next(eski.rglob("*_yukleme.json")).read_text(encoding="utf-8"))
     assert [s["adet"] for s in Le["satirlar"] if s["kalem"] == "Ters mahya kenar kutusu"] == [mt[0]["adet"]]
+
+
+# ── fiyat kuralı (D-205; Lokman 4 Aralık 2026 21:42:16 UTC) ─────────────────────────────────────────────────────────────────────────
+
+MT = "Metal tahta | L 21 × 40 × 21 × 2800"
+U60 = "Çektirme U'su 60 | 60 × 2440"
+CRM_23_KASIM = KOK / "testler" / "teklif_formu" / "TK11" / "crm_20261123-061938.json"
+
+
+def _goruntu(tmp_path, gun: str, u60: float | None = None) -> Path:
+    """23 Kasım 2026 CRM görüntüsü, başka bir günün saatiyle (ve istenirse 60'lık çektirme U'sunun başka fiyatıyla)."""
+    A = json.loads(CRM_23_KASIM.read_text(encoding="utf-8"))
+    A["generated_at"] = f"{gun}T06:15:00+03:00"
+    if u60 is not None:
+        for x in A["data"]:
+            if x["urunkodu"].strip() == "MA41":
+                x["fiyat"] = u60
+    p = tmp_path / f"crm_{gun}_{u60}.json"
+    p.write_text(json.dumps(A, ensure_ascii=False), encoding="utf-8")
+    return p
+
+
+def test_metal_tahta_fiyati_60lik_244_cektirme_usunun_fiyati(tmp_path):
+    """Lokman, 4 Aralık 2026 21:42:16 UTC: "Metal tahta fiyatı 60'lık 244 cm çektirme U'su ile aynı fiyat kurala girsin bir daha
+    uğraşmayalım" (D-205). Kural eşlemededir: metal tahta CRM'de 60'lık 244 cm çektirme U'sunun koduna bağlıdır; U'nun fiyatı
+    değişince metal tahtanınki de değişir. Kural 4 Aralık 2026 görüntüsünden beri geçerlidir; önceki görüntüde satır fiyatsızdır."""
+    from araclar import crm_fiyat as C
+    from araclar import fiyatla as F
+    E = C.oku(C.ESLEME)
+    assert C.esleme_denetle(E) == []
+    for hat in ("prefabrik", "celik"):
+        g = E["hatlar"][hat]["kalemler"][MT]
+        assert (g["kod"], g["hesap"], g["esleme"], g["birim"], g["baslangic"]) == ("MA41", "ayni", "kural", "adet", "2026-12-04"), hat
+        assert g["onceki"]["esleme"] == "CRM'de yok" and "21:42:16 UTC" in g["not"]
+    assert E["hatlar"]["prefabrik"]["kalemler"][U60]["kod"] == "MA41"          # aynı CRM kodu: iki fiyat ayrışamaz
+
+    for u60 in (None, 135.5):
+        D = C.defter_uret(C.anlik_oku(_goruntu(tmp_path, "2026-12-04", u60)))
+        u = D["hatlar"]["prefabrik"]["kalemler"][U60]["fiyat"]
+        assert u == (128.0 if u60 is None else 135.5)
+        for hat in ("prefabrik", "celik"):
+            k = D["hatlar"][hat]["kalemler"][MT]
+            assert (k["fiyat"], k["kaynak"], k["kaynak_satir"], k["onay"]) == (u, "CRM", ["MA41"], True), hat
+    R = F.fiyatla({"satirlar": [{"grup": "1006", "kalem": "Metal tahta", "olcu": "L 21 × 40 × 21 × 2800", "adet": 6, "birim": "adet"}]},
+                  D, hat="prefabrik")
+    s = R["satirlar"][0]
+    assert (s["birim_fiyat"], s["tutar"]) == (135.5, 813.0) and not R["ozet"]["fiyatsiz"]
+
+    for gun in ("2026-11-23", "2026-12-03"):                                   # kapanmış teklif kendi gününün görüntüsüyle aynen
+        k = C.defter_uret(C.anlik_oku(_goruntu(tmp_path, gun)))["hatlar"]["prefabrik"]["kalemler"][MT]
+        assert (k["fiyat"], k["durum"], k["onay"]) == (None, "kaynakta yok", False), gun
+
+
+def test_baslangicli_kayit_denetlenir():
+    """`baslangic` ve `onceki` birlikte olur; yoksa eşleme denetimi söyler."""
+    import copy
+    from araclar import crm_fiyat as C
+    E = copy.deepcopy(C.oku(C.ESLEME))
+    del E["hatlar"]["prefabrik"]["kalemler"][MT]["onceki"]
+    assert any("baslangic" in s for s in C.esleme_denetle(E))

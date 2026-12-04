@@ -1,6 +1,6 @@
 {
  "sema": 1,
- "surum": "2026-11-23-r16",
+ "surum": "2026-12-04-r17",
  "karar": "D-72",
  "muhur": "M-15",
  "aciklama": "Fiyat defteri kaleminin CRM stok fiyatları API'sindeki karşılığı ve fiyatın nasıl hesaplandığı (İE-35). Fiyat yazmaz: fiyat her gün CRM'den gelir, `araclar/crm_fiyat.py` bu dosyayla defter üretir. Anahtarlar ve birimler fiyat defterinin (defter_2026-11 r13) kalemleri; Motor'un listesindeki anahtar. D-72'den sonra defter kapandı: Motor'un yeni anahtarı yalnız buraya, hattın kalemlerinin sonuna girer (r05, TK-06); yeni bant aralığı da bantların sonuna (r07, 280 ve 300 cm yükseklik). Eşleme değişikliği (yeni kalem, Lokman'ın birim cevabı, Samet'in CRM'e eklediği ürün) bu dosyaya PR'la girer; `kaynak` bölümü mühürlü (M-15).",
@@ -749,10 +749,18 @@
      "not": "CRM adı: antrasit vadi sacı (ters mahya) L 2800"
     },
     "Metal tahta | L 21 × 40 × 21 × 2800": {
-     "kod": null,
-     "esleme": "CRM'de yok",
+     "kod": "MA41",
+     "hesap": "ayni",
+     "esleme": "kural",
      "birim": "adet",
-     "not": "CRM'de metal tahta yok (D-72: yalnız CRM; CRM'e eklenmeli)"
+     "baslangic": "2026-12-04",
+     "onceki": {
+      "kod": null,
+      "esleme": "CRM'de yok",
+      "birim": "adet",
+      "not": "CRM'de metal tahta yok (D-72: yalnız CRM; CRM'e eklenmeli)"
+     },
+     "not": "D-205: metal tahtanın fiyatı 60'lık 244 cm çektirme U'sunun CRM fiyatıdır (Lokman 4 Aralık 2026 21:42:16 UTC: \"Metal tahta fiyatı 60'lık 244 cm çektirme U'su ile aynı fiyat kurala girsin bir daha uğraşmayalım\"); 4 Aralık 2026'dan önceki görüntüde fiyatsız"
     },
     "Mahya bandı | rulo 10 m": {
      "kod": "CG23",
@@ -3393,10 +3401,18 @@
      "not": "CRM adı: antrasit vadi sacı (ters mahya) L 2800"
     },
     "Metal tahta | L 21 × 40 × 21 × 2800": {
-     "kod": null,
-     "esleme": "CRM'de yok",
+     "kod": "MA41",
+     "hesap": "ayni",
+     "esleme": "kural",
      "birim": "adet",
-     "not": "CRM'de metal tahta yok (D-72: yalnız CRM; CRM'e eklenmeli)"
+     "baslangic": "2026-12-04",
+     "onceki": {
+      "kod": null,
+      "esleme": "CRM'de yok",
+      "birim": "adet",
+      "not": "CRM'de metal tahta yok (D-72: yalnız CRM; CRM'e eklenmeli)"
+     },
+     "not": "D-205: metal tahtanın fiyatı 60'lık 244 cm çektirme U'sunun CRM fiyatıdır (Lokman 4 Aralık 2026 21:42:16 UTC: \"Metal tahta fiyatı 60'lık 244 cm çektirme U'su ile aynı fiyat kurala girsin bir daha uğraşmayalım\"); 4 Aralık 2026'dan önceki görüntüde fiyatsız"
     },
     "Dere kapağı | adet": {
      "kod": "DR4",
