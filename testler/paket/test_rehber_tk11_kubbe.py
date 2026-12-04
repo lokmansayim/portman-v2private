@@ -581,9 +581,13 @@ def test_kubbe_sacak_saci_ana_catininki(d, ek, kb):
 
 
 def test_sacak_kurali_baska_yon_yazarsa_kubbe_cizilmez(tmp_path, monkeypatch):
-    """Kubbenin saçak sacı ana çatınınkidir; kesiti ve tırnağının yönü kural kaydından okunur (`sacak_saci_yerlesimi › tirnak`: aşağı,
-    3 cm). Kayıtta tırnak yoksa, yönü ya da boyu başkaysa kubbe çizilmez: açık hata (K21; kendi yerleşimini uydurmaz)."""
+    """Kubbe saçak sacının kesiti kural tablosundan okunur (`kurallar/rehber/sac_parcalari.json › kubbe_sacak_saci`; Lokman, 4 Aralık 2026
+    05:09:45 UTC: "geriye kalan tümünü mühendis çizimine uy"). Tırnağının yönü yerleşim kuralından (`sacak_saci_yerlesimi › tirnak`: aşağı).
+    Kayıtta tırnak yoksa ya da yönü başkaysa kubbe çizilmez: açık hata (K21; kendi yerleşimini uydurmaz). 4 Aralık 2026'ya kadar kesit ana
+    çatınınkiydi ve tırnağın boyu da (3 cm) yerleşim kuralından denetleniyordu; boy artık tablonun satırındadır (`docs/is_emirleri/BK-109.md`)."""
     from araclar.paket.rehber import ek as EKM
+    from araclar.paket.rehber import sac_sozleri
+    ks = sac_sozleri.parcalar()["kubbe_sacak_saci"]["deger"]
     asil = json.loads(EKM.YERLESIM.read_text(encoding="utf-8"))
     yol = tmp_path / "prefabrik.json"
     monkeypatch.setattr(EKM, "YERLESIM", yol)
@@ -595,11 +599,12 @@ def test_sacak_kurali_baska_yon_yazarsa_kubbe_cizilmez(tmp_path, monkeypatch):
             K["kurallar"]["sacak_saci_yerlesimi"]["tirnak"] = {"deger": tirnak, "durum": "lokman"}
         yol.write_text(json.dumps(K, ensure_ascii=False), encoding="utf-8")
 
-    yaz({"boy_cm": 3, "yon": "asagi", "yer": "saçak omegasının dış kanadının dış yüzü, dudağın içi"})
-    assert EKM._sacak_kurali() == asil["kurallar"]["kenar_gosterim"]["kesit_cm"]["deger"]["sacak_saci"]
-    for tirnak in (None, {"boy_cm": 3, "yon": "yatay"}, {"boy_cm": 2, "yon": "asagi"}):
+    yaz({"yon": "asagi", "yer": "saçak omegasının dış kanadının dış yüzü, dudağın içi"})
+    assert EKM._sacak_kurali() == {"tirnak": ks["tirnak_mm"] / 10, "alin": ks["alin_mm"] / 10, "alin_payi": ks["alin_payi_mm"] / 10,
+                                   "kivrim": ks["kivrim_mm"] / 10, "ezme": ks["ezme_mm"] / 10}
+    for tirnak in (None, {"yon": "yatay"}, {"yer": "saçak omegasının dış kanadının dış yüzü, dudağın içi"}):
         yaz(tirnak)
-        with pytest.raises(ValueError, match="kubbenin saçak sacı aşağı 3 cm tırnakla çizilir"):
+        with pytest.raises(ValueError, match="kubbenin saçak sacı aşağı tırnakla çizilir"):
             EKM._sacak_kurali()
 
 

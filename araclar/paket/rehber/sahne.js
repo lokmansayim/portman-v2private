@@ -39,7 +39,7 @@ const FUGA = D.fuga ? D.fuga.bant : [], FUGA_H = 2, FUGA_D = 0.5;
 const N = D.N, AD = D.S;   // adım sayısı ve adımların yeri (62 m²: Lokman'ın sırası, 26.10.2026)
 // 100'lük omegalar (Lokman 25.10.2026): üst 10,5 cm; dış kanat dış duvarın (verandada kirişin) dış yüzüne tam yaslanır,
 // içte kalan 5 mm aralığa silikonize mastik (modelde boşluk). Baş makas omegası: derinlik 3 cm, içte 3 cm açık yanak,
-// dışta 1 cm U yanak; 8 mm baş makas betopanı U'ya girer ve makasa dayanır.
+// dışta U (dıştan 14 mm, yanak 17 mm; kural tablosu `omega_uclari`, 4.12.2026'ya kadar 1 cm U yanak); 8 mm baş makas betopanı U'ya girer ve makasa dayanır.
 // Pano: 8 mm betopan + 84 mm strafor (EPS) + 8 mm betopan = 100 mm. H sacı 1,2 mm; kanat uçlarında kıvrım ezildiği için kanat 2 mm (Lokman).
 // 100'lük omega 10,5 cm = 2 + 100 + 2 mm H kanadı + 1 mm; dış kanadı H kanadına yaslanır, panonun yüzüyle arasında 2 mm kalır.
 const OM_AYAK = D.sac.duvar_omegasi_100.ayak_mm / 10, OM_EZME = D.sac.duvar_omegasi_100.ezme_mm / 10;   // 100'lük duvar omegasının ayağı (kural tablosu `duvar_omegasi_100`; sac malzeme dosyası: 25 mm)
@@ -798,7 +798,7 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
       if (t1 > t0) {   // saçak altı + tırnak: Lokman çizimi (28.11.2026 18:38 İstanbul) ve kartı (16:05 UTC, "Doğru; uç alınla aynı hizada", eskiz r07)
         const [u0, u1] = [S.zOf(t0), S.zOf(t1)].sort((p, q) => p - q);
         const sa = lb(SACAK_TIRNAK_X, AL, hs - SAC, hs, u0, u1, m);                             // saçak altı: tırnağın üst ucundan alına
-        const tr = lb(SACAK_TIRNAK_X, SACAK_TIRNAK_X + SAC, hs - SACAK_TIRNAK, hs - SAC, u0, u1, m);   // tırnak 3 cm aşağı kıvrık, omeganın dudağının içinde
+        const tr = lb(SACAK_TIRNAK_X, SACAK_TIRNAK_X + SAC, hs - SACAK_TIRNAK, hs - SAC, u0, u1, m);   // tırnak aşağı kıvrık (2 cm; kural tablosu `sacak_saci`), omeganın dudağının içinde
         g.add(sa); g.add(tr);
         GZ.forEach(([zc, yon]) => { gonyele(sa, zc, yon, AL / 100); gonyele(tr, zc, yon, AL / 100); });   // köşede sacın bütün kesiti 45° kesilir
       }
@@ -910,9 +910,9 @@ KALKAN.forEach(G => { G.h = s => ysR(G.R, G.plan(s)); G.oTip = 30.2; G.ob = G.oT
 // 4.12.2026 (Lokman: "geriye kalan tümünü mühendis çizimine uy"; alın sacına: "bunu 30 olacak şeklide çiz"): ölçüler kural tablosundan
 // (`bas_makas_zsi`, `alin_saci`; sac malzeme dosyası): Z 40 / 70 / 20 mm, tırnak gövdeyle 49°; alın sacının tırnağı 20 mm. Yer ve değme kuralı
 // aşağıdaki gibi kalır. 9.11.2026 çiziminde iki tırnak 3 cm, açı 30° idi.
-// Baş makas Z'si ve alın sacının tırnağı (Lokman, 9.11.2026; çizim, ölçü ve "çakışma olmasın tam değme olsun"): Z'nin üst kanadı 4 cm (makasın
-// ve betopanın üstünde), gövdesi 7 cm (betopanın dış yüzünde), tırnağı 3 cm, gövdeyle 30°, dışa ve yukarı. Alın sacının 3 cm tırnağı Z'nin
-// gövdesi boyunca iner; alt ucu Z'nin tırnağının iç yüzüne değer (30°'lik kıvrımda daha aşağı inemez). Saçak altı tırnağın üst ucunda.
+// Baş makas Z'si ve alın sacının tırnağı (yer ve değme: Lokman, 9.11.2026; çizim ve "çakışma olmasın tam değme olsun"): Z'nin üst kanadı
+// makasın ve betopanın üstünde, gövdesi betopanın dış yüzünde, tırnağı dışa ve yukarı. Alın sacının tırnağı Z'nin gövdesi boyunca iner;
+// alt ucu Z'nin tırnağının iç yüzüne değer (kıvrımda daha aşağı inemez). Saçak altı tırnağın üst ucunda.
 const Z_UST = ZS.ust_mm / 10, Z_GOVDE = ZS.govde_mm / 10, Z_TIRNAK = ZS.tirnak_mm / 10, Z_ACI = ZS.tirnak_govdeyle_derece * Math.PI / 180, ALIN_TIRNAK = ALS.tirnak_mm / 10, ZOB = BAS_DIS + BET_T;
 const ZT0 = [ZOB + SAC / 2, -Z_GOVDE + SAC / 2], ZT1 = [ZT0[0] + Z_TIRNAK * Math.sin(Z_ACI), ZT0[1] + Z_TIRNAK * Math.cos(Z_ACI)];   // Z'nin tırnağının orta çizgisi
 const TIRNAK_ALT = (ZT0[1] + SAC / 2 * Math.sin(Z_ACI)) + (ZOB + 2 * SAC - (ZT0[0] - SAC / 2 * Math.cos(Z_ACI))) / Math.tan(Z_ACI);   // değme noktası
@@ -1063,7 +1063,7 @@ function yarikliLevha(lo, hi, alt, yt, yar) {
       const w = cerceve(G.r, ...G.O); w.add(o);
       add(AD.kalkan, w, bo++ * 0.5, { kod: null, ad: 'Baş makas betopanı · saçak ucu', satir: [['Bu parça', `${fmtc(Math.abs(b - a))} cm · ${G.ad}, ${end === 'A' ? 'ön/sol' : 'arka/sağ'} uç: makasın duvar dışında kalan ucu`], ['Oturma', 'alt ucu baş makas omegasının dış U yanağında (omega saçak ucuna kadar), üstü makasın üst başlığında; dışında baş makas Z’si ve alın sacı (Lokman, 31.10.2026)'], ['Malzeme', '125 × 250 betopanların artanından; 8 mm'], ['Görev', 'saçak sacı ile alın sacının birleştiği köşeyi kapatır'], ['Kaynak', 'Lokman, 26.10.2026']] });
     });
-    ['A', 'B'].forEach(end => {   // Baş makas Z'si: üst kanat makasın ve betopanın üstünde, gövde betopanın dış yüzünde 7 cm iner, tırnak 30° dışa
+    ['A', 'B'].forEach(end => {   // Baş makas Z'si: üst kanat makasın ve betopanın üstünde, gövde betopanın dış yüzünde iner, tırnak dışa ve yukarı (ölçüler kural tablosu `bas_makas_zsi`)
       const zl = (K, x0, x1) => { K.lev(G.ob + SAC - Z_UST, G.ob + SAC, -SAC, 0, x0, x1); K.lev(G.ob, G.ob + SAC, -Z_GOVDE, 0, x0, x1); K.egik(...ZT0, ...ZT1, x0, x1); };
       const satir = (bu, ek = []) => [['Bu parça', bu], ...ek, ['Kesit', `üst kanat ${Z_UST} cm, makasın ve betopanın üstünde · gövde ${Z_GOVDE} cm · tırnak ${Z_TIRNAK} cm, gövdeyle ${ZS.tirnak_govdeyle_derece}°; sac ${String(ZS.sac_mm).replace('.', ',')} mm`], ['Alın sacı', `tırnağı (${ALIN_TIRNAK} cm) Z'nin gövdesi boyunca iner, Z'nin tırnağına oturur`], ['Liste', M.z_liste], ['Kaynak', 'sac malzeme dosyasındaki kesit (Lokman, 4.12.2026); yeri Lokman çizimi (9.11.2026)'], ...kartSat(KB('z'))];
       const yz = `${G.ad} · ${end === 'A' ? 'ön/sol' : 'arka/sağ'} yüz`;
@@ -1609,7 +1609,7 @@ if (D.birlesim) {
 }
 /* Alın sacı (kalkanlar), dere ve iniş */
 let to = 0;
-// Alın sacı abkantta tek biçimde bükülür, 250 ve 280 boyda aynı: kenar boyunca saçak altının 6 cm altına iner ve köşede derenin ucunu örter;
+// Alın sacı abkantta tek biçimde bükülür, 250 ve 280 boyda aynı; köşede derenin ucunu örter (4.12.2026'ya kadar kenar boyunca saçak altının 6 cm altına iniyordu);
 // ayrı alt uç parçası yok (Lokman, 26.10.2026; 9.11.2026 19:57: "alın sacı çizdiğin şekilde abkantta bükülüyor yani 280 veya 250 boyunda aynı formda")
 const ALIN_ALT = SACAK_ALTI - SAC;   // 4.12.2026 (kural tablosu `alin_saci`; sac malzeme dosyası): alın saçak altından başlar. Önce 6 cm aşağı iniyordu.
 const MA = M.alin, ALIN_H = fmt(PTOP - ALIN_ALT, 0);

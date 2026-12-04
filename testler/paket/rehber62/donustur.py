@@ -219,6 +219,9 @@ def veri() -> dict:
     }
     a = copy.deepcopy(mt["adim"])
     for x in a:                                   # BK-109: yeni kuralların cümleleri onaylı yazının sonuna eklenir (`sac_sozleri.py`)
+        for eski, yeni in SS.eski_yazi_degisimleri().get(x["t"], []):   # sac malzeme dosyasıyla değişen ölçüler (Lokman, 4.12.2026)
+            assert x["p"].count(eski) == 1, (x["t"], eski)
+            x["p"] = x["p"].replace(eski, yeni)
         if x["t"] == "Dere ve inişler":
             x["p"] = x["p"].replace(SS.INIS_ESKI, SS.INIS_YENI)
         elif x["t"] == "Ters mahya":
@@ -258,7 +261,7 @@ def veri() -> dict:
          "rows": [R(None, "Aşık (omega) L 4200", "43 adet", "liste"), I("Paftada", "57 parça · 154 m"), I("Kesit", SS.asik_kesiti(ust=False)),
                   R(None, "C kapama", "6 kalkan kenarı", "model")]},
         {"ad": "Saçak sacı", "t": a[10]["t"], "p": a[10]["p"], "kamera": K([740, 2.45, -20], 0.7, 0.16, 5.2, True),
-         "rows": [R(None, "Saçak sacı (antrasit, 30’luk) 300 × 2500", "8 adet", "liste"), I("Menfezli", "3 adet"), I("Profil", "3 + 30 + 13 + 10 cm"), I("Sac", "1 mm")]},
+         "rows": [R(None, "Saçak sacı (antrasit, 30’luk) 300 × 2500", "8 adet", "liste"), I("Menfezli", "3 adet"), I("Profil", SS.sacak_saci_metni(30)["profil"]), I("Sac", SS.sacak_saci_metni(30)["sac"])]},
         {"ad": "Dere ve inişler", "t": a[11]["t"], "p": a[11]["p"], "kamera": K([0, 2.0, 0.6], -0.62, 0.28, 14.5),
          "rows": [R(None, "Metal dere L 4000", "5 adet", "liste"), I("Dere (pafta)", "4 hat · 16,4 m"), R(None, "İniş takımı", "7 adet", "pafta"),
                   R(None, "Dere kapağı", "8 adet", "liste")]},

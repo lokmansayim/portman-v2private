@@ -8,8 +8,13 @@ sözü: "saçak omegasını ve saçağı çizdim yeniden yani anlamıyorum nası
 Önce (25 Ekim varsayımı) tırnak omeganın üstünde yataydı (`lb(-2.8, 30.2, …)`). Şimdi:
 1. Omeganın üstünde saçak sacı yok: duvarın içinden aşağı inen ışın önce saçak omegasına çarpar.
 2. Tırnak omeganın dış kanadının dışında, dudağın içinde: dudağın içinden duvara doğru atılan yatay ışın önce saçak sacına çarpar.
-3. Tırnak aşağı iner: saçak altının 2,5 cm altında da tırnak var.
+3. Tırnak aşağı iner: tırnağın alt ucunun hemen üstünde de tırnak var.
 Denetim 62 m² hedef örneğinin verisiyle (`testler/paket/rehber62/veri.json`), arka saçak boyunca, `bakis.js` ile.
+
+4 Aralık 2026 (Lokman, 05:09:03 UTC: "saçak sacında çizime uy ama 30 cm olacak"; 05:09:45 UTC: "geriye kalan tümünü mühendis çizimine
+uy"): tırnak 3 cm yerine 2 cm, omeganın dudağı 3 cm yerine 2 cm ve daha diktir (kural tablosu `kurallar/rehber/sac_parcalari.json ›
+sacak_saci`, `omega_uclari`). Üç kural aynıdır; 2. ve 3. denetimin ışın pencereleri eski boya göre sabitti, şimdi tablodan hesaplanır
+(`_kesit`). Gerekçe `docs/is_emirleri/BK-109.md`'de.
 Node, Playwright ve three.js 0.160.0 (`THREE_DIR`) ister; yoksa atlanır, CI'da kurulur (`dogrulama.yml`).
 """
 from __future__ import annotations
@@ -29,7 +34,22 @@ B = KOK / "testler" / "paket" / "rehber62"
 JS = KOK / "araclar" / "paket" / "rehber"
 IKI = r"^(100’lük saçak omegası · |Saçak sacı · arka saçak)"
 
+SAC = 0.1          # cm: rehberin çizim sacı
+KANAT_DIS = 0.3    # cm: saçak omegasının dış kanadının dış yüzü, duvarın dış yüzünden (`sahne.js`: HS + SAC); tırnak bu yüze yaslanır
+SACAK_ALTI = 0.2   # cm: saçak altının üst yüzü omeganın üstünden bu kadar yukarıda; tırnak buradan aşağı ölçülür
+
 pytestmark = pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber denetimi: {iz.hazir()}")
+
+
+def _kesit() -> dict:
+    """Tırnağın ve dudağın yeri kural tablosundan (cm). Yükseklikler omeganın üstünden (H) aşağı, uzaklıklar duvarın dış yüzünden dışa.
+    `tirnak_alt`: tırnağın alt ucu. `dudak_ic(a)`: H'nin a cm altında dudağın duvara bakan yüzü. `ezme_alt`: dudağın ucundaki ezmenin alt ucu."""
+    from araclar.paket.rehber import sac_sozleri
+    P = sac_sozleri.parcalar()
+    uc, tirnak = P["omega_uclari"]["deger"], P["sacak_saci"]["deger"]["tirnak_mm"] / 10
+    disa, yukari = uc["sacak_dudagi_disa_mm"] / 10, uc["sacak_dudagi_yukari_mm"] / 10
+    return {"tirnak_dis": KANAT_DIS + SAC, "tirnak_alt": tirnak - SACAK_ALTI, "dudak_ust": 3 - yukari, "ezme_alt": 3 - yukari + uc["sacak_dudagi_ezme_mm"] / 10,
+            "dudak_ic": lambda a: KANAT_DIS - SAC / 2 + (3 - a) * disa / yukari - SAC / 2}
 
 
 @pytest.fixture(scope="module")
@@ -72,14 +92,23 @@ def test_omeganin_ustunde_sacak_saci_yok(sayfa):
 
 
 def test_tirnak_dudagin_icinde_kanadin_disinda(sayfa):
-    H = sayfa["h"]
-    istek = {**_pencere(sayfa, 1.0, (H - 1.3, H - 0.3)), "yon": [0, 0, 1], "dahil": IKI}   # dudağın içinden duvara doğru
+    H, K = sayfa["h"], _kesit()
+    alt, ust = K["tirnak_alt"] - 0.05, K["ezme_alt"] + 0.05      # tırnağın alt ucunun 0,5 mm üstünden dudağın ezmesinin 0,5 mm altına
+    u = (K["tirnak_dis"] + K["dudak_ic"](alt)) / 2               # tırnağın dış yüzü ile dudağın iç yüzünün ortası (pencerenin en dar yerinde)
+    assert ust < alt and K["tirnak_dis"] + 0.03 <= u <= K["dudak_ic"](alt) - 0.03, f"tırnak dudağın içine sığmıyor: {K['tirnak_dis']:.3f} … {K['dudak_ic'](alt):.3f}"
+    istek = {**_pencere(sayfa, u, (H - alt, H - ust)), "yon": [0, 0, 1], "dahil": IKI}   # dudağın içinden duvara doğru
     d = _bak(sayfa, "dudak", istek)
     assert _ilk(d, "Saçak sacı") >= 0.9 * d["isin"], f"dudağın içinde önce tırnak görünmeli: {d['ilk']}"
+    disaridan = _bak(sayfa, "dudak_dis", {**_pencere(sayfa, K["dudak_ic"](alt) + 1.0, (H - alt, H - ust)), "yon": [0, 0, 1], "dahil": IKI})   # dudağın dışından
+    assert _ilk(disaridan, "100’lük saçak omegası") >= 0.9 * disaridan["isin"], f"dışarıdan bakınca önce dudak görünmeli (tırnak dudağın içinde): {disaridan['ilk']}"
 
 
 def test_tirnak_asagi_iner(sayfa):
-    H = sayfa["h"]
-    istek = {**_pencere(sayfa, 0.42, (H - 2.5, H - 1.5)), "yon": [0, 0, 1], "dahil": IKI}  # saçak altının 2,5 cm altına kadar
+    H, K = sayfa["h"], _kesit()
+    alt = K["tirnak_alt"] - 0.05                                  # tırnağın alt ucunun 0,5 mm üstü
+    u = K["tirnak_dis"] + 0.02
+    istek = {**_pencere(sayfa, u, (H - alt, H - alt + 1.0)), "yon": [0, 0, 1], "dahil": IKI}  # tırnağın alt 1 cm'si
     d = _bak(sayfa, "boy", istek)
     assert _ilk(d, "Saçak sacı") >= 0.9 * d["isin"], f"tırnak aşağı inmeli: {d['ilk']}"
+    altinda = _bak(sayfa, "boy_alt", {**_pencere(sayfa, u, (H - alt - 0.6, H - alt - 0.1)), "yon": [0, 0, 1], "dahil": IKI})   # alt ucun altı
+    assert _ilk(altinda, "Saçak sacı") == 0, f"tırnak kural tablosundaki boydan uzun: {altinda['ilk']}"

@@ -49,6 +49,26 @@ def alin_metni() -> dict:
     }
 
 
+def sacak_saci_metni(sacak_cm: float) -> dict:
+    """Saçak sacının adım cümleleri ve satırları (kural tablosu `sacak_saci`; sac malzeme dosyası; Lokman, 4.12.2026: "saçak sacında çizime uy
+    ama 30 cm olacak"). Tırnağın yönü ve yeri yerleşim kuralından (`sacak_saci_yerlesimi`; Lokman çizimi, 28.11.2026): aşağı, dudağın içine."""
+    d = parcalar()["sacak_saci"]["deger"]
+    t, a, k, e = (_s(d[x] / 10) for x in ("tirnak_mm", "alin_mm", "kivrim_mm", "ezme_mm"))
+    return {
+        "adim": (f"{t} cm tırnağı aşağı kıvrıktır; saçak omegasının dudağının içine iner. Saçak altı {_s(sacak_cm)} cm, alın {a} cm, "
+                 f"makasa doğru kıvrım {k} cm'dir. Kıvrımın ucunda {e} cm ezme vardır. "),
+        "profil": f"{t} + {_s(sacak_cm)} + {a} + {k} + {e} cm",
+        "sac": f"{_s(d['sac_mm'])} mm",
+    }
+
+
+def alin_saci_ustu() -> str:
+    """Alın sacının üst ucunun adım cümlesi (kural tablosu `alin_saci`; sac malzeme dosyası; Lokman, 4.12.2026)."""
+    a = parcalar()["alin_saci"]["deger"]
+    return (f"üstte {_s(a['ust_kanat_mm'] / 10)} cm üst kanat kaplamanın kenar hadvesinin üstünden geçer, ucundaki "
+            f"{_s(a['ust_tirnak_mm'] / 10)} cm tırnak aşağı iner")
+
+
 def kose_yakin() -> float:
     """Köşeye yakın inişin eşiği (cm): duvarın ucundan en çok bu kadar içerideki iniş köşe direğinin hizasına alınır (`kose_inisi.yakin_cm`)."""
     return parcalar()["kose_inisi"]["deger"]["yakin_cm"]
@@ -119,6 +139,23 @@ def tahta_metni(liste: str, osb: bool, kap_ad: str = "Trapez sac") -> dict:
                              f"{_s(m['trapez_tasma_cm'])} cm taşar. {kap} vidası metal tahtaya atılır"),
             "tahta_gorev": "ince ters mahyanın kenarını güçlendirir; ters mahyanın içine vida atılmaz",
             "tahta_liste": liste}
+
+
+def eski_yazi_degisimleri() -> dict:
+    """62 m² hedef örneğinin onaylı adım yazısında sac malzeme dosyasıyla değişen cümleler (Lokman, 4.12.2026): adım başlığı → [(eski, yeni)].
+    Öteki evlerin yazısı aynı işlevlerden kurulur (`veri.py`); 62 m² evin yazısı `testler/paket/rehber62/metin.json`'dan gelir, burada çevrilir."""
+    u, ayak = parcalar()["omega_uclari"]["deger"], _s(parcalar()["omega_uclari"]["deger"]["ayak_mm"] / 10)
+    return {
+        "Saçak, duvar ve baş makas omegası": [
+            ("(içte 3 cm kanat ve ayak, dışta 3 cm kanat ve eğik dudak)",
+             f"(içte 3 cm kanat ve {ayak} cm ayak, dışta 3 cm kanat ve {_s(u['sacak_dudagi_mm'] / 10)} cm eğik dudak)"),
+            ("dışta baş makas betopanının gireceği 1 cm U yanak", f"dışta baş makas betopanının gireceği U yanak (U dıştan {_s(u['bas_makas_u_mm'])} mm)"),
+            ("3 cm kulaklar", f"{ayak} cm kulaklar"),
+        ],
+        "Saçak sacı": [("3 cm tırnağı saçak omegasının üstüne, makasın altına girer; 30 cm saçak altı, 13 cm alın ve makasa doğru 10 cm kıvrım. ",
+                        sacak_saci_metni(30)["adim"])],
+        "Alın sacları": [("üstte trapezin kenar hadvesini kavrar", alin_saci_ustu())],
+    }
 
 
 INIS_ESKI = "boru köşe direği kaplamasının yanından kelepçeyle iner."

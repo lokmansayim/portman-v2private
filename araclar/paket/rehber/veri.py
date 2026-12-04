@@ -2085,10 +2085,10 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             "rows": [x for x in (LR("OSB 11 mm (çatı)"), LR("Nem bariyeri"), I("Modelde", "her çatı yüzünde tek levha olarak gösterildi")) if x]}]
           if OSB_VAR else []),
         {"ad": "Saçak sacı", "t": "Saçak sacı",
-         "p": f"Aşıklardan sonra takılır. 3 cm tırnağı saçak omegasının üstüne, makasın altına girer; {fmtc(SC)} cm saçak altı, 13 cm alın ve makasa doğru 10 cm kıvrım. "
+         "p": "Aşıklardan sonra takılır. " + SS.sacak_saci_metni(SC)["adim"] +
               "Saçaklar: ana çatının sol ve sağı" + (" ve verandaların iki yanı" if VR else "") + ". Saçak altı baş makasın hizasında kesilir; alın ve kıvrım köşeye, alın sacına kadar devam eder.",
          "kamera": K([W, 2.5, 0], 0.7, 0.18, 7, True),
-         "rows": [x for x in (LR("Saçak sacı"), I("Profil", "3 + 30 + 13 + 10 cm"), I("Sac", "1 mm")) if x]},
+         "rows": [x for x in (LR("Saçak sacı"), I("Profil", SS.sacak_saci_metni(SC)["profil"]), I("Sac", SS.sacak_saci_metni(SC)["sac"])) if x]},
         {"ad": "Dere ve inişler", "t": "Dere ve inişler",
          "p": f"Her saçağa metal dere asılır: sırtı saçak sacının alnına. {len(inisler)} iniş: ana çatıda köşelerde ve ortada (motorun kart modeli), "
               "verandalarda kolonun hizasında. Ağız borunun hizasında, kaz boynu duvara (verandada kolona) dik döner; boru köşe direği kaplamasının yanından kelepçeyle iner.",
@@ -2103,7 +2103,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
          "rows": [x for x in ([LR(s["kalem"], s["olcu"]) for s in KAPS] + [I("Modelde", f"{{kaplama_n}} levha · {fmt(kap_cm)} cm kapatır"), LR(MAH), LR("Mahya bandı")]) if x]},
         {"ad": "Alın sacları", "t": "Alın sacları",
          "p": "Alın sacı kalkanların eğik kenarlarına, kaplamadan sonra takılır: tırnağı baş makas Z’sine girer, saçak altı kolu aşıkların altını kapatır ve makasın "
-              "topuğunda kesilir; üstte kaplamanın kenar hadvesini kavrar. Alın yüzü dereyi de içine alacak kadar geniştir: köşede saçak sacının alnıyla birleşir ve derenin ucunu kapatır.",
+              "topuğunda kesilir; " + SS.alin_saci_ustu() + ". Alın yüzü dereyi de içine alacak kadar geniştir: köşede saçak sacının alnıyla birleşir ve derenin ucunu kapatır.",
          "kamera": K([0, 2.8, 0.3], -0.62, 0.34, 18),
          "rows": [x for x in (LR("Alın sacı"),) if x]},
         *([{"ad": "Sundurma paneli", "t": "Sundurma paneli, sac ve damlalık",

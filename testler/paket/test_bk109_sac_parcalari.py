@@ -14,10 +14,14 @@ Tablonun her satırı dört kümeden birindedir (`test_tablo_her_satirin_yeri_be
 - `OLCULMEYEN`: testi henüz yok; test yazılana kadar o satır hakem sayılmaz. Bugün boştur; yeni satır testiyle birlikte girer.
 `makas_kulagi`'nın kol boyu ve sacı, `kubbe_kose_diregi`'nin lama ölçüleri ve `kubbe_kose_kapamasi`'nın binişi varsayımdır: test yalnız
 çizimin tabloyu okuduğunu denetler.
+
+4 Aralık 2026 (Lokman, 05:09:45 UTC: "geriye kalan tümünü mühendis çizimine uy"): köşe direği, aşık, baş makas Z'si, alın sacı, C kapama,
+saçak sacı ve kubbe saçak sacı satırları ile omegaların ayağı, dudağı ve U'su sac malzeme dosyasındaki kesitle ölçülür.
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 import sys
@@ -46,9 +50,12 @@ YARIM_HADVE = 10.0    # cm: trapez sacın hadve aralığının yarısı (27/200:
 ALIN_PAYI = 0.2       # cm: çapraz cumba yolunda çatı yüzü alın çizgisinden bu kadar taşar; çıkan parçanın hadvesi alın çizgisine göre konur
 BORU_DUVAR_PAYI = 8.0  # cm: duvardan inen borunun ekseni duvar yüzünden en çok bu kadar açıkta (çizimde 4 cm)
 ALT_KANAT = 2.7       # cm: alt çerçevenin kanadı (kartta "kanat 27 mm"); kapı kasası alt çerçevenin çevresinde kesilir
+ALIN_SACAK_FARKI = 1.0  # cm: alın sacının saçak altı tırnaktan alına ölçülür; tırnak Z'ye oturur, Z duvarın 1,2 cm dışındadır, alın 0,2 cm dışarıdadır (`alin_saci.okuma`: 290 mm)
+EGIK_SAC = 0.02       # cm: çatı eğiminde duran şeritte köşe noktalarından ölçülen sac kalınlığı bu kadar sapar (0,1 yerine 0,111)
 
 OLCULEN = {"h_direk", "makas_kulagi", "duvar_omegasi_100", "omega_uclari", "cektirme_usu", "alt_cerceve", "pencere_kasasi", "kaplama_sacak",
-           "kaplama_dizilimi", "kose_inisi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi", "kapi_kasasi"}
+           "kaplama_dizilimi", "kose_inisi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi", "kapi_kasasi",
+           "kose_diregi", "asik", "bas_makas_zsi", "alin_saci", "c_kapama", "sacak_saci", "kubbe_sacak_saci"}
 OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "h_direk": {"govde_100_mm": "sac malzeme dosyasının ölçüsü; rehber gövdeyi duvar kalınlığınca çizer", "govde_60_mm": "aynı",
                 "kanat_mm": "sac malzeme dosyasının ölçüsü; rehber `yanak_cm` çizer (satırın notu)"},
@@ -58,6 +65,14 @@ OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "kubbe_kose_kapamasi": {"sac_cm": "rehber kapamayı H kanadının kalınlığında çizer; satırdaki sayı okunmaz"},
     "kapi_kasasi": {"donus_mm": "sac malzeme dosyasının ölçüsü; rehber panoyu anma kalınlığında çizer, dönüş kasanın eninden çıkar (satırın `okuma`sı, madde 5)",
                     "pano_boslugu_100_mm": "aynı", "pano_boslugu_60_mm": "aynı"},
+    "asik": {"ust_mm": "sac malzeme dosyasının yazılı ölçüsü; çizilen dış çizgi `kesit_mm`'dir (üst düzlük 32 mm, pahlı omuzlarla 37,4 mm)",
+             "sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm çizer (satırın notu)"},
+    "bas_makas_zsi": {"sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm çizer (satırın notu)"},
+    "alin_saci": {"ust_tirnak_derece": "tırnak gövdesinin kendi ekseni kalkandan kalkana değişir; açı kutudan okunmaz (boyu ölçülür)",
+                  "sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm çizer"},
+    "c_kapama": {"sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm çizer"},
+    "sacak_saci": {"sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm, kıvrımı ve ezmeyi 0,5 mm çizer (satırın notu)"},
+    "kubbe_sacak_saci": {"sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm, kıvrımı ve ezmeyi 0,5 mm çizer"},
     "kose_inisi": {"yakin_cm": "eşik oturumun okuması; test köşe direği ile eşik arasının boş olduğunu sınar, eşiğin kendisini sınamaz (13 evde uçtan 30 ile 33 cm arasında iniş yok)"},
 }
 M21 = "testler/paket/test_m21_tk11_kubbe.py"
@@ -65,10 +80,11 @@ BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi"
 HAKEM_DEGIL = {"kaplama_vadi"}
 OLCULMEYEN: set[str] = set()
 
-AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu|karkaslı \+ kasalı pano$|^Amerikan kapı"
+AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu|karkaslı \+ kasalı pano$|^Amerikan kapı|köşe direği \d+ × \d+$|^Özel köşe direği · A |^Aşık \(omega\)|^Baş makas Z'si$|^Alın sacı$|^C kapama$|^Saçak sacı$"
 H_ADI = re.compile(r"^H |^3'lü H|^Özel H")
 DERE_ADI = ("Metal dere", "Galvaniz eksiz oluk (dere)")   # ikincisi 62 m² evin paftasındaki ad
 KASALI_PANO = re.compile(r"karkaslı \+ kasalı pano$")
+KOSE_ADI = re.compile(r"köşe direği \d+ × \d+$|^Özel köşe direği · A ")   # "10'luk köşe direği 100 × 100", "6'lık köşe direği 60 × 60"; 62 m² evin veranda köşesi
 
 
 # ---------------------------------------------------------------------------------------------------------------- tablo (sahnesiz)
@@ -84,6 +100,10 @@ def test_tablo_her_satirin_yeri_belli():
         assert ad in OLCULEN and set(sayilar) <= set(P[ad]["deger"]), ad
 
 
+def _sayi(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
 def test_tablo_lokman_satirinda_soz_ve_saat():
     """D-183 madde 6: Lokman'a dayanan satırda sözü ve saati yazar; değerler sayıdır."""
     for ad, p in P.items():
@@ -91,7 +111,10 @@ def test_tablo_lokman_satirinda_soz_ve_saat():
             k = p.get("kaynak") or ""
             assert "Lokman" in k and re.search(r"\d{2}:\d{2}:\d{2}", k) and '"' in k, f"{ad}: kaynakta Lokman'ın sözü ve saati yok"
         for a, v in (p.get("deger") or {}).items():
-            assert isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0, f"{ad}.{a}: {v!r}"
+            if a.endswith("kesit_mm"):   # kesit çizgisi: [x, y] noktaları (mm; x eksenden ölçülür, eksi olur). Öteki her değer artı sayıdır.
+                assert isinstance(v, list) and len(v) >= 3 and all(isinstance(n, list) and len(n) == 2 and all(_sayi(c) for c in n) for n in v), f"{ad}.{a}: {v!r}"
+                continue
+            assert _sayi(v) and v > 0, f"{ad}.{a}: {v!r}"
         for yol in re.findall(r"(?:araclar|kurallar|testler)/[\w/]+\.(?:js|py|json)", p.get("kod") or ""):
             assert (KOK / yol).exists(), f"{ad}.kod: {yol} yok"
 
@@ -102,6 +125,29 @@ def test_sayfa_tabloyu_aynen_verir():
     assert set(sac) == {ad for ad, p in P.items() if "deger" in p}
     for ad, s in sac.items():
         assert {a: v for a, v in s.items() if a != "kural"} == P[ad]["deger"], ad
+
+
+def test_tablo_asik_kesiti_olculeriyle_tutar():
+    """`asik`: çizilen dış çizgi (`kesit_mm`) satırın ölçüleriyle tutar: taban, yükseklik, iki yanda ayak; kesit eksene göre simetriktir."""
+    a = P["asik"]["deger"]
+    k = a["kesit_mm"]
+    assert max(x for x, _y in k) - min(x for x, _y in k) == a["taban_mm"] and max(y for _x, y in k) == a["yukseklik_mm"] and min(y for _x, y in k) == 0
+    assert k[0][1] == k[1][1] == 0 and k[1][0] - k[0][0] == a["ayak_mm"] and k[-1][1] == k[-2][1] == 0 and k[-1][0] - k[-2][0] == a["ayak_mm"]
+    assert [[-x, y] for x, y in reversed(k)] == k, "kesit eksene göre simetrik değil"
+
+
+def test_sacak_omegasi_dudagi_tablodan():
+    """`omega_uclari`: saçak omegasının dudağı tablonun ölçüsündedir. `sahne.js` dudağı tek satırda çizer (`lc(uD + SAC / 2, H - 3, …`; iki
+    hakem bu satırı okur, biçimi değişmez). Kubbe saçak omegası aynı dudağı `ek.py › OMEGA_DUDAK`'tan çizer. Dudağın boyu ucundan çıkar."""
+    from araclar.paket.rehber import ek
+    uc = P["omega_uclari"]["deger"]
+    m = re.search(r"lc\(uD \+ SAC / 2, H - 3, uD \+ ([\d.]+), H - ([\d.]+),", (KOK / "araclar" / "paket" / "rehber" / "sahne.js").read_text(encoding="utf-8"))
+    assert m, "sahne.js'te saçak omegası dudağının satırı bulunamadı"
+    disa, yukari = (float(m.group(1)) - OMEGA_SAC / 2) * 10, (3 - float(m.group(2))) * 10
+    assert abs(disa - uc["sacak_dudagi_disa_mm"]) <= 0.01 and abs(yukari - uc["sacak_dudagi_yukari_mm"]) <= 0.01, (disa, yukari)
+    assert abs(math.hypot(uc["sacak_dudagi_disa_mm"], uc["sacak_dudagi_yukari_mm"]) - uc["sacak_dudagi_mm"]) <= 0.05
+    (u0, h0), (u1, h1) = ek.OMEGA_DUDAK
+    assert abs((u1 - u0) * 10 - uc["sacak_dudagi_disa_mm"]) <= 0.01 and abs((h1 - h0) * 10 - uc["sacak_dudagi_yukari_mm"]) <= 0.01, ek.OMEGA_DUDAK
 
 
 def _prizmalar(mesh: dict) -> list[dict]:
@@ -234,7 +280,74 @@ def test_kubbe_sacak_omegasi_ezmesi_63_m2():
         assert f"ayağın ucunda {ayak_ez * 10:g} mm ezme" in kesit and f"dudağın ucunda {dudak_ez * 10:g} mm ezme" in kesit, kesit
 
 
+def _dik_uzaklik(p, a, b) -> float:
+    """`p` noktasının `a`–`b` doğrusuna uzaklığı (3B)."""
+    ab, ap = [b[k] - a[k] for k in range(3)], [p[k] - a[k] for k in range(3)]
+    c = (ab[1] * ap[2] - ab[2] * ap[1], ab[2] * ap[0] - ab[0] * ap[2], ab[0] * ap[1] - ab[1] * ap[0])
+    return math.hypot(*c) / math.hypot(*ab)
+
+
+def test_kubbe_sacak_saci_63_m2():
+    """`kubbe_sacak_saci` (Lokman, 4.12.2026 05:09:45 UTC: "geriye kalan tümünü mühendis çizimine uy"): 63 m² evin kubbe saçak sacı (3 parça)
+    beş şerittir: tırnak `tirnak_mm` aşağı, saçak altı, alın (`alin_mm`, en çok `alin_payi_mm` ayrılır), tepeye doğru kıvrım `kivrim_mm`,
+    kıvrımın ucunda ve altında `ezme_mm` ezme. Parça tek ağdır; ölçüm rehber verisinden (`ek.py`'nin gövde sırası)."""
+    i = next(k for k, e in enumerate(EVLER) if e.get("kod") == "TK-11")
+    ks, tol = P["kubbe_sacak_saci"]["deger"], 0.02
+    saclar = [e for e in _veri(i)["ek"] if e["ad"] == "Kubbe saçak sacı (antrasit)"]
+    assert len(saclar) == 3
+    yuk = lambda g: max(n[2] for n in g) - min(n[2] for n in g)   # noqa: E731
+    for sira, e in enumerate(saclar, 1):
+        v, yer = e["mesh"]["v"], f"{sira}. kubbe saçak sacı"
+        govde = [[tuple(v[k + 3 * j:k + 3 * j + 3]) for j in range(8)] for k in range(0, len(v), 24)]
+        assert len(govde) == 5, f"{yer}: 5 şerit (tırnak, saçak altı, alın, kıvrım, ezme); çıkan {len(govde)}"
+        tirnak, alt, alin, kivrim, ezme = govde
+        assert abs(yuk(tirnak) - ks["tirnak_mm"] / 10) <= tol, f"{yer}: tırnak {_f(ks['tirnak_mm'] / 10)} cm; çıkan {yuk(tirnak):.2f}"
+        assert abs(yuk(alt) - OMEGA_SAC) <= tol and min(n[2] for n in alt) >= max(n[2] for n in tirnak) - OMEGA_SAC - tol, f"{yer}: saçak altı tırnağın üst ucunda değil"
+        assert abs(yuk(alin) - ks["alin_mm"] / 10) <= ks["alin_payi_mm"] / 10 + tol, f"{yer}: alın {_f(ks['alin_mm'] / 10)} ± {_f(ks['alin_payi_mm'] / 10)} cm; çıkan {yuk(alin):.2f}"
+        assert f"bu yüzde {yuk(alin):.1f} cm".replace(".", ",") in next(t for b_, t in e["satir"] if b_ == "Alın"), f"{yer}: kartın alın yazısı ölçüyle tutmuyor"
+        en_k, en_e = _dik_uzaklik(kivrim[3], kivrim[0], kivrim[1]), _dik_uzaklik(ezme[0], ezme[3], ezme[2])   # şeridin eni: saçak kenarına dik, eğim boyunca
+        assert abs(en_k - ks["kivrim_mm"] / 10) <= tol, f"{yer}: kıvrım {_f(ks['kivrim_mm'] / 10)} cm; çıkan {en_k:.2f}"
+        assert abs(en_e - ks["ezme_mm"] / 10) <= tol, f"{yer}: ezme {_f(ks['ezme_mm'] / 10)} cm; çıkan {en_e:.2f}"
+        assert math.dist(ezme[6], kivrim[2]) <= tol and math.dist(ezme[7], kivrim[3]) <= tol, f"{yer}: ezme kıvrımın ucunda ve altında değil"
+        profil = next(t for b, t in e["satir"] if b == "Profil")
+        for yazi in (f"tırnak {_f(ks['tirnak_mm'] / 10)} →", f"kıvrım {_f(ks['kivrim_mm'] / 10)} →", f"ezme {_f(ks['ezme_mm'] / 10)} "):
+            assert yazi in profil, (yazi, profil)
+
+
 # ---------------------------------------------------------------------------------------------------------------- sahne ölçümü
+def _cm(mm: float) -> str:
+    """mm → cm yazısı (20 → "2", 125 → "12,5")."""
+    return f"{mm / 10:g}".replace(".", ",")
+
+
+def _mm(mm: float) -> str:
+    return f"{mm:g}".replace(".", ",")
+
+
+def test_kart_olculeri_tabloyla_tutar():
+    """Parça kartının "Kart ölçüsü" yazısı (`kurallar/urun/kartlar.json › olcu`) kesiti kural tablosundaki sayılarla yazar. Sayının kaynağı
+    tablodur (D-28 madde 1); kart yazısı elle yazılır, bu test ikisini bağlar. Köşe direğinde L'nin kolları duvar kalınlığı + pay."""
+    kart = {k["kod"]: k["olcu"] for k in json.loads((KOK / "kurallar" / "urun" / "kartlar.json").read_text(encoding="utf-8"))["kartlar"]}
+    kd, a, z, al, c, sc, om = (P[x]["deger"] for x in ("kose_diregi", "asik", "bas_makas_zsi", "alin_saci", "c_kapama", "sacak_saci", "omega_uclari"))
+    ayak_ezme = P["duvar_omegasi_100"]["deger"]["ezme_mm"]
+    kose = lambda t: [f"L {_mm(t + kd['l_uzun_payi_mm'])} / {_mm(t + kd['l_kisa_payi_mm'])} mm", f"kanatlar {_mm(kd['z_ust_kanat_mm'])} ve {_mm(kd['z_alt_kanat_mm'])} mm",
+                      f"kanatlar {_mm(kd['u_kanat_mm'])} mm)", f"sac {_mm(kd['sac_mm'])} mm"]   # noqa: E731
+    beklenen = {
+        "B-01": kose(100), "B-02": kose(60),
+        "AS-01": [f"omega kesit {_mm(a['taban_mm'])} × {_mm(a['yukseklik_mm'])} mm, üst {_mm(a['ust_mm'])}, ayak {_mm(a['ayak_mm'])}, sac {_mm(a['sac_mm'])} mm"],
+        "CK-01": [f"içte {_cm(om['ayak_mm'])} cm ayak, ucunda {_mm(ayak_ezme)} mm ezme", f"dışta {_cm(om['sacak_dudagi_mm'])} cm dudak",
+                  f"ucunda {_mm(om['sacak_dudagi_ezme_mm'])} mm ezme"],
+        "CK-02": [f"tırnak {_cm(sc['tirnak_mm'])} (aşağı) → saçak altı {_mm(sc['sacak_cm'])} → alın {_cm(sc['alin_mm'])} → kıvrım {_cm(sc['kivrim_mm'])} → ezme {_cm(sc['ezme_mm'])} cm",
+                  f"açınım ≈ {_cm(sc['tirnak_mm'] + sc['sacak_cm'] * 10 + sc['alin_mm'] + sc['kivrim_mm'] + sc['ezme_mm'])} cm", f"sac {_mm(sc['sac_mm'])} mm"],
+        "CK-03": [f"tırnak {_cm(al['tirnak_mm'])} (aşağı, baş makas Z'sine) → saçak altı {_mm(al['sacak_cm'])} → alın {_cm(al['alin_mm'])} → üst kanat {_cm(al['ust_kanat_mm'])} "
+                  f"→ üst tırnak {_cm(al['ust_tirnak_mm'])} cm ({_mm(al['ust_tirnak_derece'])}°, aşağı), sac {_mm(al['sac_mm'])} mm"],
+        "CK-04": [f"üst kanat {_cm(z['ust_mm'])} cm", f"gövde {_cm(z['govde_mm'])} cm, tırnak {_cm(z['tirnak_mm'])} cm gövdeyle {_mm(z['tirnak_govdeyle_derece'])}°, sac {_mm(z['sac_mm'])} mm"],
+        "CK-05": [f"gövde {_cm(c['govde_mm'])} cm", f"kanatlar {_cm(c['kanat_mm'])} cm içeri, sac {_mm(c['sac_mm'])} mm"],
+    }
+    eksik = [(kod, parca) for kod, parcalar in beklenen.items() for parca in parcalar if parca not in kart[kod]]
+    assert not eksik, eksik
+
+
 VERI: dict[int, dict] = {}
 
 
@@ -311,6 +424,23 @@ def _profil(olc: dict, ev: str, adlar, kural: str, beklenen: list[tuple[str, flo
             if c != adet:
                 farklar.append((kural, ev, f"{p['ad']} (adım {p['adim']})", f"{yazi}: {adet} gövde, {_f(t)} × {_f(w)} cm", f"{c} gövde; kesitler {sorted(set(ks))}"))
     return n, farklar
+
+
+def _birlestir(beklenen: list[tuple[str, float, float, int]]) -> list[tuple[str, float, float, int]]:
+    """Aynı kesitli satırları tek satırda toplar (ayak ve dudak aynı boydaysa sayım ikisini birlikte görür)."""
+    out: dict[tuple[float, float], tuple[str, float, float, int]] = {}
+    for yazi, t, w, adet in beklenen:
+        k = (round(t, 3), round(w, 3))
+        out[k] = (f"{out[k][0]} + {yazi}", t, w, out[k][3] + adet) if k in out else (yazi, t, w, adet)
+    return list(out.values())
+
+
+def _serit_say(p: dict, kalinlik: float, en: float, pay: float = 0.0) -> int:
+    """Parçanın `kalinlik` × `en` (cm) kesitli sac şeritlerinin sayısı; boy serbesttir (parçanın şeritleri köşede farklı boyda biter).
+    Kesit gövdenin köşe noktalarından (`kutular.js` › e0, e1, e2): çatı eğiminde ya da kendi ekseninde dönük duran şeritte de sacın kendi
+    kalınlığı ve eni. Eninden kısa kesilmiş şeritte (köşede, baş makasın betopanında) en üçüncü kenardır. `pay`: enin iki yana payı
+    (çatının katmanından çıkan ölçüde, tablodan)."""
+    return sum(1 for g in p["govde"] if abs(g[9] - kalinlik) <= EGIK_SAC and (abs(g[10] - en) <= pay + EPS or abs(g[11] - en) <= pay + EPS))
 
 
 def _h_olc(p: dict) -> dict:
@@ -396,13 +526,25 @@ def test_duvar_ustu_omegalari(olcum, i):
     s, ez = OMEGA_SAC, om["ezme_mm"] / 10
     n1, f1 = _profil(olc, ev, lambda ad: ad == "100’lük duvar omegası", "duvar_omegasi_100", [
         ("üst", s, om["ust_mm"] / 10 + 2 * s, 1), ("kanat", s, om["derinlik_mm"] / 10, 2), ("ayak", s, om["ayak_mm"] / 10, 2), ("ayak ucunda ezme", s, ez, 2)])
-    n2, f2 = _profil(olc, ev, lambda ad: ad.endswith("duvar omegası (iç duvar üstü)"), "omega_uclari", [("kulak ucunda ezme", s, ez, 2)])
-    n3, f3 = _profil(olc, ev, lambda ad: ad == "100’lük saçak omegası", "omega_uclari", [
-        ("ayak ucunda ezme", s, ez, 1), ("dudak ucunda ezme", s, uc["sacak_dudagi_ezme_mm"] / 10, 1)])
-    n4, f4 = _profil(olc, ev, lambda ad: ad == "Baş makas omegası", "omega_uclari", [
-        ("ayak ucunda ezme", s, ez, 1), ("U yanağının ucunda ezme", s, uc["bas_makas_yanagi_ezme_mm"] / 10, 1)])
+    ayak, dudak = uc["ayak_mm"] / 10, uc["sacak_dudagi_mm"] / 10
+    n2, f2 = _profil(olc, ev, lambda ad: ad.endswith("duvar omegası (iç duvar üstü)"), "omega_uclari", [("ayak", s, ayak, 2), ("kulak ucunda ezme", s, ez, 2)])
+    n3, f3 = _profil(olc, ev, lambda ad: ad == "100’lük saçak omegası", "omega_uclari", _birlestir([
+        ("ayak", s, ayak, 1), ("dudak", s, dudak, 1), ("ayak ucunda ezme", s, ez, 1), ("dudak ucunda ezme", s, uc["sacak_dudagi_ezme_mm"] / 10, 1)]))
+    n4, f4 = _profil(olc, ev, lambda ad: ad == "Baş makas omegası", "omega_uclari", _birlestir([
+        ("ayak", s, ayak, 1), ("U tabanı (dıştan dışa)", s, uc["bas_makas_u_mm"] / 10, 1), ("U yanağı (tabanın üstünde)", s, uc["bas_makas_yanagi_mm"] / 10 - s, 1),
+        ("ayak ucunda ezme", s, ez, 1), ("U yanağının ucunda ezme", s, uc["bas_makas_yanagi_ezme_mm"] / 10, 1)]))
     assert n3 and n4, f"{ev}: saçak omegası {n3}, baş makas omegası {n4} parça ölçüldü"
-    assert not f1 + f2 + f3 + f4, _rapor(f1 + f2 + f3 + f4)
+    # saçak omegasının dudağı yukarı ve dışa eğiktir: ucu dibinden `sacak_dudagi_disa_mm` dışarıda, `sacak_dudagi_yukari_mm` yukarıda
+    disa, yukari, f5 = uc["sacak_dudagi_disa_mm"] / 10, uc["sacak_dudagi_yukari_mm"] / 10, []
+    boy = math.hypot(disa, yukari)
+    for p in olc["parcalar"]:
+        if p["ad"] != "100’lük saçak omegası":
+            continue
+        egik = [g for g in p["govde"] if _yakin(g[0], s) and _yakin(g[1], dudak) and g[7] - g[4] > 2 * s and min(g[6] - g[3], g[8] - g[5]) > 2 * s]
+        if len(egik) != 1 or not (_yakin(egik[0][7] - egik[0][4], yukari + s * disa / boy) and _yakin(min(egik[0][6] - egik[0][3], egik[0][8] - egik[0][5]), disa + s * yukari / boy)):
+            f5.append(("omega_uclari", ev, f"{p['ad']} (adım {p['adim']})", f"dudağın ucu {_f(disa * 10)} mm dışarıda, {_f(yukari * 10)} mm yukarıda",
+                       f"{len(egik)} eğik gövde; uzanım {[(round(min(g[6] - g[3], g[8] - g[5]), 3), round(g[7] - g[4], 3)) for g in egik]}"))
+    assert not f1 + f2 + f3 + f4 + f5, _rapor(f1 + f2 + f3 + f4 + f5)
 
 
 @sahne
@@ -832,6 +974,178 @@ def test_kapi_kasasi(olcum, i):
 
 
 @sahne
+@her_evde
+def test_kose_diregi(olcum, i):
+    """`kose_diregi` (Lokman, 4.12.2026 05:09:45 UTC: "geriye kalan tümünü mühendis çizimine uy"): köşe direği üç sactır. L dış köşeyi
+    sarar: uzun kol duvar + `l_uzun_payi_mm`, kısa kol duvar + `l_kisa_payi_mm`. Z'nin gövdesi iki panonun arasındadır; kanatları
+    `z_ust_kanat_mm` ve `z_alt_kanat_mm`. U'nun gövdesi içeri giren panonun ucundadır; iki kanadı `u_kanat_mm`.
+    İki duvarın kalınlığı evin verisinden (`posts`). Sac malzeme dosyasında iki çizim vardır: iki duvarı da 100'lük ve iki duvarı da 60'lık
+    köşe. 100'lük duvarın 60'lık duvarla yaptığı köşede aynı paylar oturumun okumasıdır (`kose_diregi.okuma`)."""
+    kd, ev, farklar, n = P["kose_diregi"]["deger"], EV_ADI[i], [], 0
+    s = kd["sac_mm"] / 10
+    veri = olcum(i)["veri"]
+    (gx, gy), kalan = veri["dis"], list(veri["posts"])   # sahne evin ortasına göre kurulur: x = plan x - en / 2, z = boy / 2 - plan y
+    for p in olcum(i)["parcalar"]:
+        if not KOSE_ADI.search(p["ad"]):
+            continue
+        n += 1
+        ad, (cx, cz) = f"{p['ad']} (adım {p['adim']})", ((p["kutu"][0] + p["kutu"][3]) / 2 + gx / 2, gy / 2 - (p["kutu"][2] + p["kutu"][5]) / 2)
+        uzak = lambda k: abs((k["rect"][0] + k["rect"][2]) / 2 - cx) + abs((k["rect"][1] + k["rect"][3]) / 2 - cz)   # noqa: E731,B023
+        k = min(kalan, key=uzak, default=None)
+        if k is None or uzak(k) > 8:
+            farklar.append(("kose_diregi", ev, ad, "verideki bir köşe direğinin yerinde", f"planda x {_f(cx)}, y {_f(cz)}"))
+            continue
+        kalan.remove(k)
+        x0, y0, x1, y1 = k["rect"]
+        w, dep = (x1 - x0 if abs(k["db"][0]) else y1 - y0), (x1 - x0 if abs(k["dt"][0]) else y1 - y0)   # içeri giren ve biten duvarın kalınlığı
+        boy = max(g[2] for g in p["govde"])
+        ks = [(g[0], g[1]) for g in p["govde"] if _yakin(g[2], boy)]   # duvar boyundaki saclar; veranda kirişinin bağlantı levhası kısadır
+        if len(ks) != 8:
+            farklar.append(("kose_diregi", ev, ad, "8 sac: L 2, Z 3, U 3", f"{len(ks)} sac; kesitler {sorted(set(ks))}"))
+        for yazi, t, en, adet in _birlestir([
+                ("L uzun kolu", s, w + kd["l_uzun_payi_mm"] / 10 + s, 1), ("L kısa kolu", s, dep + kd["l_kisa_payi_mm"] / 10, 1), ("Z gövdesi", s, dep, 1),
+                ("U gövdesi", s, w, 1), ("Z üst kanadı", s, kd["z_ust_kanat_mm"] / 10, 1), ("Z alt kanadı", s, kd["z_alt_kanat_mm"] / 10, 1),
+                ("U kanadı", s, kd["u_kanat_mm"] / 10, 2)]):
+            c = _say(ks, t, en)
+            if c != adet:
+                farklar.append(("kose_diregi", ev, ad, f"{yazi}: {adet} gövde, {_f(t)} × {_f(en)} cm", f"{c} gövde; kesitler {sorted(set(ks))}"))
+    assert n, f"{ev}: köşe direği ölçülmedi"
+    assert not kalan, f"{ev}: verideki {len(kalan)} köşe direği sahnede yok; ilk: {kalan[0]['rect']}"
+    assert not farklar, _rapor(farklar)
+
+
+@sahne
+@her_evde
+def test_asik(olcum, i):
+    """`asik` (Lokman, 4.12.2026 05:09:45 UTC): evin her aşığı ve kubbe aşığı tek kesittir: taban `taban_mm`, yükseklik `yukseklik_mm`."""
+    a, ev, farklar, n = P["asik"]["deger"], EV_ADI[i], [], 0
+    taban, yuk = a["taban_mm"] / 10, a["yukseklik_mm"] / 10
+    for p in olcum(i)["parcalar"]:
+        if not p["ad"].startswith("Aşık (omega)"):
+            continue
+        n += 1
+        g = p["govde"][0]
+        if len(p["govde"]) != 1 or not _yakin(g[10], taban) or min(abs(g[0] - yuk), abs(g[9] - yuk)) > 0.03:   # eğik aşıkta yükseklik köşe noktalarından, 0,03 cm sapar
+            farklar.append(("asik", ev, f"{p['ad']} (adım {p['adim']}; {p.get('bu') or ''})", f"tek gövde, taban {_f(taban)} cm, yükseklik {_f(yuk)} cm",
+                            f"{len(p['govde'])} gövde; kutu {g[:3]}, köşelerden {g[9:12]}"))
+    assert n, f"{ev}: aşık ölçülmedi"
+    assert not farklar, _rapor(farklar)
+
+
+@sahne
+@her_evde
+def test_bas_makas_zsi(olcum, i):
+    """`bas_makas_zsi` (Lokman, 4.12.2026 05:09:45 UTC; mühürlü konu M-17'nin yeni kesiti): üst kanat `ust_mm`, gövde `govde_mm`, tırnak
+    `tirnak_mm`; tırnak gövdeyle `tirnak_govdeyle_derece` derece yapar (tırnağın Z'nin eksenlerindeki kutusundan)."""
+    z, ev, farklar, n, s = P["bas_makas_zsi"]["deger"], EV_ADI[i], [], 0, OMEGA_SAC
+    t, aci = z["tirnak_mm"] / 10, math.radians(z["tirnak_govdeyle_derece"])
+    kutu = sorted((t * math.cos(aci) + s * math.sin(aci), t * math.sin(aci) + s * math.cos(aci)))
+    for p in olcum(i)["parcalar"]:
+        if p["ad"] != "Baş makas Z'si":
+            continue
+        n += 1
+        ad, tirnak = f"{p['ad']} (adım {p['adim']}; {p.get('bu') or ''})", [g for g in p["govde"] if abs(g[9] - s) <= EGIK_SAC and _yakin(g[10], t)]
+        sayim = (_serit_say(p, s, z["ust_mm"] / 10), _serit_say(p, s, z["govde_mm"] / 10), len(tirnak), len(p["govde"]))
+        if sayim != (1, 1, 1, 3):
+            farklar.append(("bas_makas_zsi", ev, ad, f"3 şerit: üst kanat {_f(z['ust_mm'] / 10)}, gövde {_f(z['govde_mm'] / 10)}, tırnak {_f(t)} cm",
+                            f"üst {sayim[0]}, gövde {sayim[1]}, tırnak {sayim[2]}, toplam {sayim[3]}; köşelerden {[tuple(g[9:11]) for g in p['govde']]}"))
+        elif not (_yakin(tirnak[0][0], kutu[0]) and _yakin(tirnak[0][1], kutu[1])):
+            farklar.append(("bas_makas_zsi", ev, ad, f"tırnak gövdeyle {z['tirnak_govdeyle_derece']}°: kutusu {_f(kutu[0])} × {_f(kutu[1])} cm", f"{tirnak[0][0]} × {tirnak[0][1]} cm"))
+    assert n, f"{ev}: baş makas Z'si ölçülmedi"
+    assert not farklar, _rapor(farklar)
+
+
+@sahne
+@her_evde
+def test_alin_saci(olcum, i):
+    """`alin_saci` (Lokman, 4.12.2026 05:08:50 UTC: "bunu 30 olacak şeklide çiz"; 05:09:45 UTC): her kalkan yüzünde iki parça çizilir.
+    Alttaki parça: tırnak `tirnak_mm` ve saçak altı (saçak `sacak_cm`; sac tırnaktan alına `ALIN_SACAK_FARKI` kısa ölçülür).
+    Üstteki parça: alın (düşey; `alin_mm`, çatının katmanına göre en çok `alin_payi_mm` ayrılır), üst kanat `ust_kanat_mm`, üst tırnak
+    `ust_tirnak_mm`. Sandviç panelde alın yalıtım kadar yüksektir (M-06; evin verisinden `kaplama.profil.yalitim`). Alın saçak altının
+    altına inmez: 6 cm'lik eski iniş yok (alın beklenenden `alin_payi_mm`'den çok ayrılamaz). Köşede parçaya derenin ucunu örten ve
+    saçak altını aşağı büken küçük gövdeler eklenir; onlar sayılmaz."""
+    al, ev, farklar, n, s = P["alin_saci"]["deger"], EV_ADI[i], [], 0, OMEGA_SAC
+    alin_cm = al["alin_mm"] / 10 + (olcum(i)["veri"]["kaplama"]["profil"].get("yalitim") or 0)
+    for p in olcum(i)["parcalar"]:
+        if p["ad"] != "Alın sacı":
+            continue
+        n += 1
+        ad = f"{p['ad']} (adım {p['adim']}; {p.get('bu') or ''})"
+        if "alın ve üst kıvrım" in (p.get("bu") or ""):
+            alin = [g for g in p["govde"] if abs(g[9] - s) <= EGIK_SAC and abs(g[10] - alin_cm) <= al["alin_payi_mm"] / 10 + EPS and min(g[6] - g[3], g[8] - g[5]) <= s + EPS]
+            sayim = (len(alin), _serit_say(p, s, al["ust_kanat_mm"] / 10), _serit_say(p, s, al["ust_tirnak_mm"] / 10))
+            if not all(sayim):
+                farklar.append(("alin_saci", ev, ad, f"alın {_f(alin_cm)} ± {_f(al['alin_payi_mm'] / 10)} cm (düşey), üst kanat {_f(al['ust_kanat_mm'] / 10)} cm, "
+                                f"üst tırnak {_f(al['ust_tirnak_mm'] / 10)} cm", f"alın {sayim[0]}, üst kanat {sayim[1]}, üst tırnak {sayim[2]}; köşelerden {sorted({(g[9], g[10]) for g in p['govde']})[-6:]}"))
+        else:
+            sayim = (_serit_say(p, s, al["tirnak_mm"] / 10), _serit_say(p, s, al["sacak_cm"] - ALIN_SACAK_FARKI))
+            if sayim != (1, 1):
+                farklar.append(("alin_saci", ev, ad, f"tırnak {_f(al['tirnak_mm'] / 10)} cm ve saçak altı {_f(al['sacak_cm'] - ALIN_SACAK_FARKI)} cm, birer şerit",
+                                f"tırnak {sayim[0]}, saçak altı {sayim[1]}; köşelerden {[tuple(g[9:12]) for g in p['govde']]}"))
+    assert n, f"{ev}: alın sacı ölçülmedi"
+    assert not farklar, _rapor(farklar)
+
+
+@sahne
+@her_evde
+def test_c_kapama(olcum, i):
+    """`c_kapama` (Lokman, 4.12.2026 05:09:45 UTC): gövde aşık uçlarının önünde (`govde_mm`; çatıdan çıkar, en çok `govde_payi_mm` ayrılır),
+    üstte ve altta `kanat_mm` kanat."""
+    c, ev, farklar, n, s = P["c_kapama"]["deger"], EV_ADI[i], [], 0, OMEGA_SAC
+    for p in olcum(i)["parcalar"]:
+        if p["ad"] != "C kapama":
+            continue
+        n += 1
+        sayim = (_serit_say(p, s, c["govde_mm"] / 10, c["govde_payi_mm"] / 10), _serit_say(p, s, c["kanat_mm"] / 10), len(p["govde"]))
+        if sayim != (1, 2, 3):
+            farklar.append(("c_kapama", ev, f"{p['ad']} (adım {p['adim']}; {p.get('bu') or ''})", f"3 şerit: gövde {_f(c['govde_mm'] / 10)} ± {_f(c['govde_payi_mm'] / 10)} cm, 2 kanat {_f(c['kanat_mm'] / 10)} cm",
+                            f"gövde {sayim[0]}, kanat {sayim[1]}, toplam {sayim[2]}; köşelerden {[tuple(g[9:11]) for g in p['govde']]}"))
+    assert not farklar, _rapor(farklar)   # parça her evde yoktur; sayım `test_her_aile_olculdu`'da
+
+
+@sahne
+@her_evde
+def test_sacak_saci(olcum, i):
+    """`sacak_saci` (Lokman, 4.12.2026 05:09:03 UTC: "saçak sacında çizime uy ama 30 cm olacak"): tırnak `tirnak_mm` aşağı (saçak altının
+    üst yüzünden), saçak altı tırnaktan alına `sacak_cm`, alın (`alin_mm`; çatıdan çıkar, en çok `alin_payi_mm` ayrılır), kıvrım `kivrim_mm`,
+    kıvrımın ucunda `ezme_mm` ezme. Kıvrım ve ezme yarım sac kalınlığında çizilir. Saçak altı ve tırnak baş makasın betopanında kesilir
+    (Lokman, 26.10.2026): kalkan saçağında kalan uç parçasında (boyu saçaktan kısa) ikisi birlikte yoktur; öteki her parçada ikisi de vardır."""
+    sc, ev, farklar, n, s = P["sacak_saci"]["deger"], EV_ADI[i], [], 0, OMEGA_SAC
+    for p in olcum(i)["parcalar"]:
+        if p["ad"] != "Saçak sacı":
+            continue
+        n += 1
+        sayim = (_serit_say(p, s, sc["tirnak_mm"] / 10 - s), _serit_say(p, s, sc["sacak_cm"] - s), _serit_say(p, s, sc["alin_mm"] / 10, sc["alin_payi_mm"] / 10),
+                 _serit_say(p, s / 2, sc["kivrim_mm"] / 10), _serit_say(p, s / 2, sc["ezme_mm"] / 10))
+        boy = re.search(r"· L ([\d,]+) cm", p.get("bu") or "")
+        uc_parcasi = boy is not None and float(boy.group(1).replace(",", ".")) < sc["sacak_cm"] and not sayim[0] and not sayim[1]
+        if not all(sayim[2:]) or not (all(sayim[:2]) or uc_parcasi):
+            farklar.append(("sacak_saci", ev, f"{p['ad']} (adım {p['adim']}; {p.get('bu') or ''})",
+                            f"tırnak {_f(sc['tirnak_mm'] / 10 - s)} (saçak altının altında), saçak altı {_f(sc['sacak_cm'] - s)} (alnın iç yüzüne), alın {_f(sc['alin_mm'] / 10)} ± "
+                            f"{_f(sc['alin_payi_mm'] / 10)}, kıvrım {_f(sc['kivrim_mm'] / 10)}, ezme {_f(sc['ezme_mm'] / 10)} cm",
+                            f"tırnak {sayim[0]}, saçak altı {sayim[1]}, alın {sayim[2]}, kıvrım {sayim[3]}, ezme {sayim[4]}; köşelerden {sorted({(g[9], g[10]) for g in p['govde']})}"))
+    assert n, f"{ev}: saçak sacı ölçülmedi"
+    assert not farklar, _rapor(farklar)
+
+
+@sahne
+@pytest.mark.parametrize("i", range(len(EVLER)), ids=EV_ADI)
+def test_adim_yazilari_tablodan(i):
+    """Saçak sacı ve alın sacı adımının yazısı kesiti kural tablosundan yazar (`sac_sozleri.py`): her evde aynı cümle, aynı sayı.
+    62 m² evin onaylı yazısındaki eski cümleler de aynı işlevle çevrilir (`eski_yazi_degisimleri`)."""
+    from araclar.paket.rehber import sac_sozleri as SS
+    adim = {a["ad"]: a for a in _veri(i)["adimlar"] if a.get("ad")}
+    sm = SS.sacak_saci_metni(P["sacak_saci"]["deger"]["sacak_cm"])
+    sa, al = adim["Saçak sacı"], adim["Alın sacları"]
+    assert sm["adim"].strip() in sa["p"], sa["p"]
+    satir = {r[1]: r[2] for r in sa["rows"] if r[0] == "-"}
+    assert satir.get("Profil") == sm["profil"] and satir.get("Sac") == sm["sac"], satir
+    assert SS.alin_saci_ustu() in al["p"], al["p"]
+    for eskiler in SS.eski_yazi_degisimleri().values():
+        for eski, _yeni in eskiler:
+            assert all(eski not in (a.get("p") or "") for a in adim.values()), eski
+
+
 def test_her_aile_olculdu(olcum):
     """Parça adı değişirse ölçüm boş kalır ve testler boşuna yeşil olur: her aile en az şu kadar evde ölçülmüş olmalı."""
     aile = {"H": H_ADI.search, "kulaklı H": lambda ad: H_ADI.search(ad) and "kulaklı" in ad, "100'lük duvar omegası": lambda ad: ad == "100’lük duvar omegası",
@@ -840,10 +1154,13 @@ def test_her_aile_olculdu(olcum):
             "alt çerçeve": lambda ad: ad.endswith("alt çerçeve"), "çektirme U'su": lambda ad: ad.startswith("Çektirme U'su"),
             "120'lik pencere": lambda ad: ad.startswith("PVC pencere 120/"), "ters mahya": lambda ad: ad.startswith("Ters mahya"),
             "metal tahta": lambda ad: ad == "Metal tahta", "trapez sac mahyası": lambda ad: ad == "Trapez sac mahyası",
-            "kasalı kapı panosu": KASALI_PANO.search, "100'lük kasalı kapı panosu": lambda ad: ad == "100'lük karkaslı + kasalı pano", "iç kapı kanadı": lambda ad: ad.startswith("Amerikan kapı")}
+            "kasalı kapı panosu": KASALI_PANO.search, "100'lük kasalı kapı panosu": lambda ad: ad == "100'lük karkaslı + kasalı pano", "iç kapı kanadı": lambda ad: ad.startswith("Amerikan kapı"),
+            "köşe direği": KOSE_ADI.search, "aşık": lambda ad: ad.startswith("Aşık (omega)"), "baş makas Z'si": lambda ad: ad == "Baş makas Z'si", "alın sacı": lambda ad: ad == "Alın sacı",
+            "C kapama": lambda ad: ad == "C kapama", "saçak sacı": lambda ad: ad == "Saçak sacı"}
     en_az = {"H": 13, "kulaklı H": 13, "100'lük duvar omegası": 12, "iç duvar üstü omegası": 12, "100'lük iç duvar üstü omegası": 2, "saçak omegası": 13,
              "baş makas omegası": 13, "alt çerçeve": 13, "çektirme U'su": 9, "120'lik pencere": 13,
-             "ters mahya": 7, "metal tahta": 7, "trapez sac mahyası": 10, "kasalı kapı panosu": 13, "100'lük kasalı kapı panosu": 2, "iç kapı kanadı": 13}
+             "ters mahya": 7, "metal tahta": 7, "trapez sac mahyası": 10, "kasalı kapı panosu": 13, "100'lük kasalı kapı panosu": 2, "iç kapı kanadı": 13,
+             "köşe direği": 13, "aşık": 13, "baş makas Z'si": 13, "alın sacı": 13, "C kapama": 13, "saçak sacı": 13}
     ev_sayisi = {a: sum(1 for i in range(len(EVLER)) if any(f(p["ad"]) for p in olcum(i)["parcalar"])) for a, f in aile.items()}
     assert len(EVLER) >= 13
     ev_sayisi["dereye giren trapez sac"], en_az["dereye giren trapez sac"] = sum(1 for i in range(len(EVLER)) if _dere_girisleri(olcum(i))), 10
