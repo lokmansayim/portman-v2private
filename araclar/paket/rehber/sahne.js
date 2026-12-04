@@ -541,7 +541,9 @@ D.hs.forEach(h => {
     add(s, d, h.order + 0.2, { kod: null, ad: M.dubel_ad, satir: [['Bu parça', 'dübelli H’nın dibinde, dış yüzde'], ['Bağlantı', 'H’ya 1×M6 8.8 cıvata, zemine ankraj'], ['Liste', M.dubel_liste]] });
   }
 });
-/* Köşe profili (Lokman'ın çizimi, sac 1 mm). Yerel eksen: a = biten duvar boyunca, b = içeri giren duvar boyunca; O dış köşe.
+/* Köşe profili (kural tablosu `kose_diregi`; sac malzeme dosyası › 100'lük ve 60'lık Köşe Direği; Lokman, 4.12.2026 05:09:45 UTC: "geriye kalan
+   tümünü mühendis çizimine uy"). Üç sac, 1 mm: L dış köşeyi sarar, Z iki panonun arasında, U içeri giren panonun ucunda.
+   Yerel eksen: a = biten duvar boyunca, b = içeri giren duvar boyunca; O dış köşe.
    İçeri giren duvar köşe kutusuna kadar uzanır (bu projenin paftasında 5 cm; 6'lıkta 3 cm), biten duvar onun iç yüzünde biter. */
 D.posts.forEach(p => {
   const [x0, y0, x1, y1] = p.rect, k = p, m = mat('post', p.step);
@@ -549,11 +551,15 @@ D.posts.forEach(p => {
   const w = Math.abs(k.db[0]) ? x1 - x0 : y1 - y0, dep = Math.abs(k.dt[0]) ? x1 - x0 : y1 - y0;
   const P = (a, b) => [k.O[0] + a * k.db[0] + b * k.dt[0], k.O[1] + a * k.db[1] + b * k.dt[1]];
   const r = (a0, a1, b0, b1, h0 = 0, h1 = H) => { const p1 = P(a0, b0), p2 = P(a1, b1); obj.add(bp(Math.min(p1[0], p2[0]), Math.max(p1[0], p2[0]), Math.min(p1[1], p2[1]), Math.max(p1[1], p2[1]), h0, h1, m)); };
-  const ic = !!k.ic, L = ic ? 9 : 13;
-  r(-SAC, L, -SAC, 0); r(-SAC, 0, 0, L); r(w, w + SAC, 0, L - 0.5); r(0, w, k.e, k.e + SAC); r(w, w + 3, dep, dep + SAC);
+  const ic = !!k.ic, KD = D.sac.kose_diregi, La = w + KD.l_uzun_payi_mm / 10, Lb = dep + KD.l_kisa_payi_mm / 10;
+  const zu = KD.z_ust_kanat_mm / 10, za = KD.z_alt_kanat_mm / 10, uk = KD.u_kanat_mm / 10;
+  r(-SAC, La, -SAC, 0); r(-SAC, 0, 0, Lb);                                     // L: uzun kol biten duvarın, kısa kol içeri giren duvarın dış yüzünde
+  r(w, w + SAC, 0, dep); r(w, w + zu, dep, dep + SAC); r(w - za, w, 0, SAC);   // Z: gövde iki panonun arasında; üst kanat biten duvarın iç yüzünde; alt kanat kutunun içinde
+  r(0, w, k.e, k.e + SAC); r(0, SAC, k.e - uk, k.e); r(w - SAC, w, k.e - uk, k.e);   // U: gövde içeri giren panonun ucunda; iki kanat kutunun içinde
   if (p.baglanti) r(-SAC - 0.6, -SAC, 0, 10, H - 16, H);   // A: veranda yan kirişinin bağlantı levhası (ön yüzde)
   // iç duvarı 100'lük evde iç köşe de 10'luk direktir (`ic_yer`; liste üreteci, PK-07): kesit dış köşeninki
-  const kesit = ic ? `iç köşe (6'lık iç duvar): kanatlar 9 × 9 cm (6 + 3), iç kanat 8,5 cm, iç tırnak 3 cm, kutu ${fmtc(w)} × ${fmtc(k.e)} cm, sac 1 mm (Lokman)` : `${k.ic_yer ? "iç köşe (10'luk iç duvar)" : "dış köşe (10'luk dış duvar)"}: kanatlar 13 × 13 cm (10 + 3), iç kanat 12,5 cm, iç tırnak 3 cm, kutu ${fmtc(w)} × ${fmtc(k.e)} cm, sac 1 mm (Lokman çizimi)`;
+  const kesit = `${ic ? "iç köşe (6'lık iç duvar)" : k.ic_yer ? "iç köşe (10'luk iç duvar)" : "dış köşe (10'luk dış duvar)"}: L ${fmtc(La)} × ${fmtc(Lb)} cm dış köşeyi sarar; `
+    + `Z iki panonun arasında, üst kanat ${fmtc(zu)} cm, alt kanat ${fmtc(za)} cm; U içeri giren panonun ucunda, kanat ${fmtc(uk)} cm; kutu ${fmtc(w)} × ${fmtc(k.e)} cm; sac 1 mm (sac malzeme dosyası; Lokman, 4.12.2026)`;
   add(p.step, obj, p.order - 0.4, { kod: p.card, ad: kart(p.card, p.ad), satir: [['Oda', roomName(p.room)], ['Kesit', kesit], ...(p.baglanti ? [['Görev', p.baglanti.gorev], ['Liste', p.baglanti.liste]] : []), ...kartSat(p.card)] });
 });
 D.ceku.forEach(u => {   // çektirme U'su (iç duvarın kalınlığında): yeri listenin kaynağından (T panonun ortasında, dış köşe, serbest uç)
