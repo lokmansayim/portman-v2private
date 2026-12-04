@@ -50,6 +50,7 @@ const ZS = D.sac.bas_makas_zsi, ALS = D.sac.alin_saci, SCS = D.sac.sacak_saci, C
 const ALIN_UST = ALS.ust_kanat_mm / 10, ALIN_UT = ALS.ust_tirnak_mm / 10, ALIN_UA = ALS.ust_tirnak_derece * Math.PI / 180;   // alın sacının üst kanadı, tırnağı ve açısı
 const ALIN_ORTER = ALIN_UST - SAC - ALIN_UT * Math.cos(ALIN_UA) + 0.1;   // üst kanat ve tırnağın örttüğü şerit, alnın iç yüzünden içeri (cm)
 const DUDAK_EZME = D.sac.omega_uclari.sacak_dudagi_ezme_mm / 10, YANAK_EZME = D.sac.omega_uclari.bas_makas_yanagi_ezme_mm / 10;
+const OMG_AYAK = D.sac.omega_uclari.ayak_mm / 10;   // saçak, baş makas ve 60'lık duvar omegasının ayağı (sac malzeme dosyasındaki çizim: 20 mm)
 // İç kapı kasası (kural tablosu `kapi_kasasi`; sac malzeme dosyası: 100'lük ve 60'lık Kapı Kasası). Kasanın eni = kademe − sac + alın; iki yüzü duvar ekseninden eşit uzakta.
 const KK = D.sac.kapi_kasasi, KK_T = KK.sac_mm / 10;
 const kkAlin = T => (T <= 6 ? KK.alin_60_mm : T <= 10 ? KK.alin_100_mm : T * 10 + 2 * KK.donus_mm - KK.kademe_mm + KK.sac_mm) / 10;
@@ -68,7 +69,8 @@ const kapiKanadi = (p, o) => {   // bu kapı boşluğunun kanadı: menteşesi bo
   const cc = p.o === 'h' ? (p.rect[1] + p.rect[3]) / 2 : (p.rect[0] + p.rect[2]) / 2;
   return D.doors.find(d => { const [da, dc] = p.o === 'h' ? d.hinge : [d.hinge[1], d.hinge[0]]; return Math.abs(dc - cc) < 0.6 && (Math.abs(da - o.a0) < 0.6 || Math.abs(da - o.a1) < 0.6); });
 };
-const HS = 0.2, OM100 = 10.5, BAS_KANAT = 3, BAS_U = 1, BAS_DUDAK = 2, BET_T = 0.8;
+// baş makas omegasının U'su (kural tablosu `omega_uclari`; sac malzeme dosyası: dıştan 14 mm, yanak dıştan 17 mm). BAS_U: U'nun içi; BAS_DUDAK: yanağın tabanın üstünden boyu
+const HS = 0.2, OM100 = 10.5, BAS_KANAT = 3, BAS_U = D.sac.omega_uclari.bas_makas_u_mm / 10 - 2 * SAC, BAS_DUDAK = D.sac.omega_uclari.bas_makas_yanagi_mm / 10 - SAC, BET_T = 0.8;
 const BAS_DIS = HS + SAC;   // makasın dış yüzü = omeganın dış kanadının dış yüzü (duvar dış yüzünün 3 mm dışında)
 
 /* ---------- Sahne ---------- */
@@ -716,23 +718,25 @@ function serit(o, perp, out) {   // hat çerçevesi: yerel x hattan dışa, yere
       const g = S.yeni(), m = mat('frame', AD.omega), b = (u0, u1, h0, h1) => g.add(lb(u0, u1, h0, h1, z0, z1, m));
       b(uI - SAC, uD + SAC, H, H + SAC);
       if (sg.tur === 'sacak') {
-        // Lokman çizimi (25.10.2026): içte 3 cm kanat + içe 3 cm ayak; dışta 3 cm kanat, ucunda yukarı ve dışa eğik dudak (dudak ölçüsü çizimden yaklaşık)
-        b(uI - SAC, uI, H - 3, H); b(uI - 3, uI, H - 3 - SAC, H - 3); b(uD, uD + SAC, H - 3, H);
-        const sl = lc(uD + SAC / 2, H - 3, uD + 1.3, H - 0.6, m, SAC, Math.abs(z1 - z0)); sl.position.z = (z0 + z1) / 200; g.add(sl);
-        const d0 = [uD + SAC / 2, H - 3], d1 = [uD + 1.3, H - 0.6];   // dudağın iki ucu: üstteki satırın sayıları (saçak ve kubbe hakemleri o satırı okur)
+        // içte 3 cm kanat + içe ayak (`OMG_AYAK`); dışta 3 cm kanat, ucunda yukarı ve dışa eğik dudak. Lokman çizimi (25.10.2026); ayak ve dudak
+        // sac malzeme dosyasından (Lokman, 4.12.2026 05:09:45 UTC: "geriye kalan tümünü mühendis çizimine uy"): ayak 20 mm; dudak 20 mm, kanatla 13°
+        // (kural tablosu `omega_uclari`: `sacak_dudagi_disa_mm` 4,65 ve `sacak_dudagi_yukari_mm` 19,45; alttaki satırın sayıları odur, test eşitliği denetler)
+        b(uI - SAC, uI, H - 3, H); b(uI - OMG_AYAK, uI, H - 3 - SAC, H - 3); b(uD, uD + SAC, H - 3, H);
+        const sl = lc(uD + SAC / 2, H - 3, uD + 0.515, H - 1.055, m, SAC, Math.abs(z1 - z0)); sl.position.z = (z0 + z1) / 200; g.add(sl);
+        const d0 = [uD + SAC / 2, H - 3], d1 = [uD + 0.515, H - 1.055];   // dudağın iki ucu: üstteki satırın sayıları (saçak ve kubbe hakemleri o satırı okur)
         // ezmeler (`omega_uclari`): ayağın ucunda üstte; dudağın ucunda içte (uç içe ve geri kıvrılır, dudağın iç yüzüne yatar)
-        b(uI - 3, uI - 3 + OM_EZME, H - 3, H - 3 + SAC);
+        b(uI - OMG_AYAK, uI - OMG_AYAK + OM_EZME, H - 3, H - 3 + SAC);
         const dl = Math.hypot(d1[0] - d0[0], d1[1] - d0[1]), du = [(d1[0] - d0[0]) / dl, (d1[1] - d0[1]) / dl], dn = [-du[1] * SAC, du[0] * SAC];
         const ez = lc(d1[0] - du[0] * DUDAK_EZME + dn[0], d1[1] - du[1] * DUDAK_EZME + dn[1], d1[0] + dn[0], d1[1] + dn[1], m, SAC, Math.abs(z1 - z0)); ez.position.z = (z0 + z1) / 200; g.add(ez);
-      } else if (bas) {   // içte 3 cm açık yanak; dışta 1 cm U yanak (baş makas betopanı bu U'ya girer)
+      } else if (bas) {   // içte 3 cm açık yanak, ucunda içe ayak; dışta U yanak (baş makas betopanı bu U'ya girer)
         const K = BAS_KANAT, U0 = uD + SAC, U1 = U0 + BAS_U;
-        b(uI - SAC, uI, H - K, H); b(uI - 3, uI, H - K - SAC, H - K);
+        b(uI - SAC, uI, H - K, H); b(uI - OMG_AYAK, uI, H - K - SAC, H - K);
         b(uD, U0, H - K, H); b(uD, U1 + SAC, H - K - SAC, H - K); b(U1, U1 + SAC, H - K, H - K + BAS_DUDAK);
         // ezmeler (`omega_uclari`): ayağın ucunda üstte; U yanağının ucunda içte
-        b(uI - 3, uI - 3 + OM_EZME, H - K, H - K + SAC); b(U1 - SAC, U1, H - K + BAS_DUDAK - YANAK_EZME, H - K + BAS_DUDAK);
-      } else if (ic) {   // 6,5 cm açıklık (100'lük iç duvarda sırt 10,5), 3 cm derinlik, iki yanda 3 cm kulak
-        b(uI - SAC, uI, H - 3, H); b(uD, uD + SAC, H - 3, H); b(uI - 3, uI, H - 3 - SAC, H - 3); b(uD, uD + 3, H - 3 - SAC, H - 3);
-        b(uI - 3, uI - 3 + OM_EZME, H - 3, H - 3 + SAC); b(uD + 3 - OM_EZME, uD + 3, H - 3, H - 3 + SAC);   // iki kulağın ucunda üstte ezme (`omega_uclari`)
+        b(uI - OMG_AYAK, uI - OMG_AYAK + OM_EZME, H - K, H - K + SAC); b(U1 - SAC, U1, H - K + BAS_DUDAK - YANAK_EZME, H - K + BAS_DUDAK);
+      } else if (ic) {   // 6,5 cm açıklık (100'lük iç duvarda sırt 10,5), 3 cm derinlik, iki yanda kulak (`OMG_AYAK`)
+        b(uI - SAC, uI, H - 3, H); b(uD, uD + SAC, H - 3, H); b(uI - OMG_AYAK, uI, H - 3 - SAC, H - 3); b(uD, uD + OMG_AYAK, H - 3 - SAC, H - 3);
+        b(uI - OMG_AYAK, uI - OMG_AYAK + OM_EZME, H - 3, H - 3 + SAC); b(uD + OMG_AYAK - OM_EZME, uD + OMG_AYAK, H - 3, H - 3 + SAC);   // iki kulağın ucunda üstte ezme (`omega_uclari`)
       }
       else {   // 100'lük duvar omegası: derinlik 3 cm; kanatların ucunda dışa 2,5 cm ayak (sac malzeme dosyası › 100'lük Duvar Omegası: 105 / 30 / 25 mm; BK-109)
         b(uI - SAC, uI, H - 3, H); b(uD, uD + SAC, H - 3, H); b(uI - OM_AYAK, uI, H - 3 - SAC, H - 3); b(uD, uD + OM_AYAK, H - 3 - SAC, H - 3);
@@ -744,10 +748,10 @@ function serit(o, perp, out) {   // hat çerçevesi: yerel x hattan dışa, yere
         : { sacak: '100’lük saçak omegası', duvar: '100’lük duvar omegası', bas: 'Baş makas omegası', ic: '60’lık duvar omegası (iç duvar üstü)' }[sg.tur];
       const ls = sg.liste || M.omega_liste[sg.tur];
       const ezmeY = `ayağın ucunda ${fmt(OM_EZME * 10)} mm ezme`;
-      const kesit = { sacak: `üst 10,5 cm (2 + 100 + 2 mm H kanatları), dış kanat dışarıda tam yaslanır; içte 3 cm kanat + içe 3 cm ayak; dışta 3 cm kanat, ucunda yukarı ve dışa eğik dudak; ${ezmeY}, dudağın ucunda ${fmt(DUDAK_EZME * 10)} mm ezme; içteki aralıklara silikonize mastik; sac 1 mm (Lokman çizimi, 25.10.2026; dudak ölçüsü yaklaşık)`, duvar: `üst 10,5 cm (2 + 100 + 2 mm H kanatları), dış kanat dışarıda tam yaslanır; iki yanda 3 cm kanat, kanatların ucunda dışa 2,5 cm ayak (sac malzeme dosyası); ayağın ucunda ${fmt(OM_EZME * 10)} mm ezme (Lokman, 3.12.2026); içteki aralıklara silikonize mastik; sac 1 mm`,
-        bas: `üst 10,5 cm (2 + 100 + 2 mm H kanatları), dış kanat dışarıda tam yaslanır; derinlik ${BAS_KANAT} cm; içte 3 cm açık yanak; dışta ${BAS_U} cm U yanak: 8 mm baş makas betopanı bu U’ya girer, betopan makasa dayanır; makas dış kanatla aynı hizada; ${ezmeY}, U yanağının ucunda ${fmt(YANAK_EZME * 10)} mm ezme; içteki aralığa silikonize mastik; sac 1 mm (Lokman, 25.10.2026; U dudağı ~${BAS_DUDAK} cm varsayım)`,
-        ic: sg.sirt ? `sırt ${fmt(sg.sirt)} cm (2 + 100 + 2 mm H kanatları + 1 mm), derinlik 3 cm, iki yanda 3 cm kulak, kulağın ucunda ${fmt(OM_EZME * 10)} mm ezme: öteki ölçüleri 60’lık omeganın; kapı üstlerinden ve H’lardan kesintisiz geçer; sac 1 mm (Lokman, 29.10.2026)`
-          : `6,5 cm açıklık (6 cm pano + iki yanda H sacı 2 + 2 mm), derinlik 3 cm, iki yanda 3 cm kulak, kulağın ucunda ${fmt(OM_EZME * 10)} mm ezme; kapı üstlerinden ve H’lardan kesintisiz geçer; sac 1 mm (Lokman, 25.10.2026)` }[sg.tur];
+      const kesit = { sacak: `üst 10,5 cm (2 + 100 + 2 mm H kanatları), dış kanat dışarıda tam yaslanır; içte 3 cm kanat + içe ${fmt(OMG_AYAK)} cm ayak; dışta 3 cm kanat, ucunda yukarı ve dışa eğik 2 cm dudak (kanatla 13°); ${ezmeY}, dudağın ucunda ${fmt(DUDAK_EZME * 10)} mm ezme; içteki aralıklara silikonize mastik; sac 1 mm (Lokman çizimi, 25.10.2026; ayak ve dudak sac malzeme dosyasından)`, duvar: `üst 10,5 cm (2 + 100 + 2 mm H kanatları), dış kanat dışarıda tam yaslanır; iki yanda 3 cm kanat, kanatların ucunda dışa 2,5 cm ayak (sac malzeme dosyası); ayağın ucunda ${fmt(OM_EZME * 10)} mm ezme (Lokman, 3.12.2026); içteki aralıklara silikonize mastik; sac 1 mm`,
+        bas: `üst 10,5 cm (2 + 100 + 2 mm H kanatları), dış kanat dışarıda tam yaslanır; derinlik ${BAS_KANAT} cm; içte 3 cm açık yanak, ucunda içe ${fmt(OMG_AYAK)} cm ayak; dışta U (dıştan ${fmt(D.sac.omega_uclari.bas_makas_u_mm)} mm, yanağı ${fmt(D.sac.omega_uclari.bas_makas_yanagi_mm)} mm): 8 mm baş makas betopanı bu U’ya girer, betopan makasa dayanır; makas dış kanatla aynı hizada; ${ezmeY}, U yanağının ucunda ${fmt(YANAK_EZME * 10)} mm ezme; içteki aralığa silikonize mastik; sac 1 mm (Lokman, 25.10.2026; ayak ve U sac malzeme dosyasından)`,
+        ic: sg.sirt ? `sırt ${fmt(sg.sirt)} cm (2 + 100 + 2 mm H kanatları + 1 mm), derinlik 3 cm, iki yanda ${fmt(OMG_AYAK)} cm kulak, kulağın ucunda ${fmt(OM_EZME * 10)} mm ezme: öteki ölçüleri 60’lık omeganın; kapı üstlerinden ve H’lardan kesintisiz geçer; sac 1 mm (Lokman, 29.10.2026)`
+          : `6,5 cm açıklık (6 cm pano + iki yanda H sacı 2 + 2 mm), derinlik 3 cm, iki yanda ${fmt(OMG_AYAK)} cm kulak, kulağın ucunda ${fmt(OM_EZME * 10)} mm ezme; kapı üstlerinden ve H’lardan kesintisiz geçer; sac 1 mm (Lokman, 25.10.2026)` }[sg.tur];
       const kod = sg.kart || KB('omega_' + sg.tur);   // iç duvar omegasının kartı modelden (OM-01; 100'lük iç duvarda OM-02, 100'lük duvar omegası)
       add(AD.omega, g, oo++ * 0.6, { kod, ad, satir: [['Bu parça', `${sg.yer} · L ${fmtc(a1 - a0)} cm`], ...(sg.hat ? [['Hat', sg.hat]] : []), ['Kesit', kesit], ['Liste', ls], ...(ic ? [['Kaynak', sg.sirt ? `Lokman, 30.10.2026: iç duvar üstü omegası 100’lük duvar omegasıdır; 29.10.2026: sırtı ${fmt(sg.sirt)} cm, öteki ölçüleri 60’lık omeganın` : 'Lokman, 25.10.2026: iç duvarların üstüne 60’lık omega']] : []), ...kartSat(kod)] });
     }
@@ -1647,8 +1651,8 @@ function basOmegaUcu(G, end) {   // kalkanın bu ucuna dik gelen baş makas omeg
   const { P, boyY } = ucPlan(G, end);
   const sg = D.omega_duvar.find(o => o.tur === 'bas' && (o.o === 'h') === boyY && [o.a0, o.a1].some(a => Math.abs(a - (boyY ? P[0] : P[1])) < 0.6));
   if (!sg) return null;
-  const uI = 5 + HS - OM100, uD = 5 + HS;   // omega bloğundaki gibi: iç ve dış kanadın iç yüzü; iç ayak 3 cm, dış U BAS_U
-  const s = [uI - 3, uD + 2 * SAC + BAS_U].map(x => (sg.perp + sg.out * x) / G.p).sort((a, b) => a - b);
+  const uI = 5 + HS - OM100, uD = 5 + HS;   // omega bloğundaki gibi: iç ve dış kanadın iç yüzü; iç ayak OMG_AYAK, dış U BAS_U
+  const s = [uI - OMG_AYAK, uD + 2 * SAC + BAS_U].map(x => (sg.perp + sg.out * x) / G.p).sort((a, b) => a - b);
   // omega kalkanın bu ucunda değilse (çıkıntılı cumbanın öteki ucundaki baş makas omegası) kapak çizilmez: saçak altı oraya kadar uzamaz
   if (Math.min(...s.map(v => Math.abs(v - G.uc[end]))) > 60) return null;
   return { s, alt: H - BAS_KANAT - SAC };

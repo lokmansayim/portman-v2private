@@ -2010,7 +2010,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
               " üstüne 100’lük saçak omegası, duvar boyunca (saçağa uzamaz; baş makas betopanında kesilir; sayısı gerçek listelerdeki "
               "gibi saçak boyundan); "
               "ön ve arka duvarın üstüne baş makas omegası, baş makasın boyunca saçak ucundan saçak ucuna (fabrikada hazırlanır: dışta baş makas "
-              "betopanının gireceği 1 cm U yanak)" +
+              f"betopanının gireceği U yanak; U dıştan {fmt(SS.parcalar()['omega_uclari']['deger']['bas_makas_u_mm'])} mm)" +
               ("; verandaların dış kirişlerine de baş makas omegası, veranda saçağının ucundan ucuna" if VR else "") +
               (f"; {GVK['e']} bakan gövde duvarlarına 100’lük duvar omegası" if GVK else "") +
               (f". 100’lük iç duvarların üstüne de 100’lük duvar omegası geçirilir (sırtı {fmt(SIRT)} cm, öteki ölçüleri 60’lık omeganın); kapı üstlerinden kesintisiz geçer." if SIRT else
@@ -2457,8 +2457,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         _kp["rows"] += [x for x in (LR("Kubbe üstü membran"), LR("Kubbe antrasit shingle")) if x]
     if _ks:
         _sa = next(x for x in adim if x.get("ad") == "Saçak sacı")
-        _sa["p"] += (f" Kubbenin saçağına da saçak sacı takın: {len(_ks)} yüzde {len(_ks)} parça. Biçimi ana çatının saçak sacıyla aynıdır; "
-                     f"saçak altı {fmtc(_ks[0]['sacak_payi_cm'])} cm'dir. Kubbede alın aşığı ve OSB'yi içine alır. Kıvrım OSB'nin üstüne yatar.")
+        _sa["p"] += (f" Kubbenin saçağına kubbe saçak sacı takın: {len(_ks)} yüzde {len(_ks)} parça. "
+                     f"Saçak altı {fmtc(_ks[0]['sacak_payi_cm'])} cm'dir. Kubbede alın aşığı ve OSB'yi içine alır. Kıvrım OSB'nin üstüne yatar.")
         _sa["rows"] += [x for x in (LR("Kubbe saçak sacı (antrasit)"),) if x]
     return {
         "kod": kod, "dis": [W, DY], "h": H, "N": N, "S": S, "zemin": [-12, W + 12, min([0] + [v["rect"][1] for v in VR] + [r[1] for r in VR_Z]) - 12, max([DY] + [v["rect"][3] for v in VR] + [r[3] for r in VR_Z]) + 12],
