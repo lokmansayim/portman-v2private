@@ -44,6 +44,7 @@ PENCERE_EN_SINIRI = tuple(_PK["en_cm"])         # (30, 999): üst sınır yok; p
 PENCERE_BOY_SINIRI = tuple(_PK["boy_cm"])       # (20, 240): üst kotu (200) geçen pencere döşemeden (eşik 0), üst kotu boyu kadar
 PENCERE_PANO_PAYI_CM = float(_PK["pano_payi_cm"])   # açıklık panodan en az 4 cm dar
 PENCERE_MODELLERI = frozenset(m["olcu"] for m in PENCERE_VT["modeller"])
+PENCERE_BOLMELERI = {m["olcu"]: m["bolmeler"] for m in PENCERE_VT["modeller"] if m.get("bolmeler")}   # İE-29: kayıtta bölmeleri yazılı model; görünüş (`dxf_out`) ve montaj rehberi (`araclar/paket/rehber/veri.py`) buradan okur (tek kaynak, D-28)
 KAPI_GENISLIK = {"ic_kapi": 82.0, "dis_kapi": 97.0, "gecis": 82.0}
 # İE-11 (PK-01 montaj paftası, 13.10.2026; yalnız `dizilim.pencere` / `dizilim.kapi` anahtarıyla):
 PENCERE_ORTALAMA_ESIGI_CM = MOD / 4.0   # oda ortası ızgara panosunun ortasından en çok ¼ pano kaçıyorsa ızgara kalır (paftada 6 pencerenin 4'ü), yoksa pencereli pano odaya ortalanır
