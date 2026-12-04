@@ -1364,7 +1364,7 @@ def test_her_aile_olculdu(olcum):
             "kasalı kapı panosu": KASALI_PANO.search, "100'lük kasalı kapı panosu": lambda ad: ad == "100'lük karkaslı + kasalı pano", "iç kapı kanadı": lambda ad: ad.startswith("Amerikan kapı"),
             "köşe direği": KOSE_ADI.search, "aşık": lambda ad: ad.startswith("Aşık (omega)"), "baş makas Z'si": lambda ad: ad == "Baş makas Z'si", "alın sacı": lambda ad: ad == "Alın sacı",
             "C kapama": lambda ad: ad == "C kapama", "saçak sacı": lambda ad: ad == "Saçak sacı",
-            "3'lü H": lambda ad: ad.startswith("3'lü H"), "tavan omegası": lambda ad: ad.startswith("60'lık tavan omegası")}
+            "3'lü H": lambda ad: ad.startswith("3'lü H"), "tavan omegası": TAVAN_OMEGASI_ADI.search}
     en_az = {"H": 13, "kulaklı H": 13, "100'lük duvar omegası": 12, "iç duvar üstü omegası": 12, "100'lük iç duvar üstü omegası": 2, "saçak omegası": 13,
              "baş makas omegası": 13, "alt çerçeve": 13, "çektirme U'su": 9, "120'lik pencere": 13,
              "ters mahya": 7, "metal tahta": 7, "trapez sac mahyası": 10, "kasalı kapı panosu": 13, "100'lük kasalı kapı panosu": 2, "iç kapı kanadı": 13,
