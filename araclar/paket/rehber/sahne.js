@@ -47,7 +47,7 @@ const OM_AYAK = D.sac.duvar_omegasi_100.ayak_mm / 10, OM_EZME = D.sac.duvar_omeg
 const CEKU_KANAT = D.sac.cektirme_usu.kanat_mm / 10, CEKU_EZME = D.sac.cektirme_usu.ezme_mm / 10, ALT_EZME = D.sac.alt_cerceve.ezme_mm / 10;
 // Kenar sacları (kural tablosu `bas_makas_zsi`, `alin_saci`, `c_kapama`, `sacak_saci`; sac malzeme dosyası; Lokman, 4.12.2026)
 const ZS = D.sac.bas_makas_zsi, ALS = D.sac.alin_saci, SCS = D.sac.sacak_saci, C_KANAT = D.sac.c_kapama.kanat_mm / 10;
-const ALIN_UST = ALS.ust_kanat_mm / 10, ALIN_UT = ALS.ust_tirnak_mm / 10, ALIN_UA = ALS.ust_tirnak_derece * Math.PI / 180;   // alın sacının üst kanadı, tırnağı ve açısı
+const ALIN_UST = ALS.ust_kanat_mm / 10, ALIN_UT = ALS.ust_tirnak_mm / 10, ALIN_UA = ALS.ust_tirnak_derece * Math.PI / 180, ALIN_UE = ALS.ust_tirnak_ezme_mm / 10;   // alın sacının üst kanadı, tırnağı, açısı ve tırnağın ucundaki ezme
 const ALIN_ORTER = ALIN_UST - SAC - ALIN_UT * Math.cos(ALIN_UA) + 0.1;   // üst kanat ve tırnağın örttüğü şerit, alnın iç yüzünden içeri (cm)
 const DUDAK_EZME = D.sac.omega_uclari.sacak_dudagi_ezme_mm / 10, YANAK_EZME = D.sac.omega_uclari.bas_makas_yanagi_ezme_mm / 10;
 const OMG_AYAK = D.sac.omega_uclari.ayak_mm / 10;   // saçak, baş makas ve 60'lık duvar omegasının ayağı (sac malzeme dosyasındaki çizim: 20 mm)
@@ -948,8 +948,8 @@ function rake(G, end, m, uzat = 0, komsu = false, ustDusey = false) {
     g.add(mesh(hex(c), m));
   };
   const lev = (o0, o1, p0, p1, x0 = -Ls / 2, x1 = Ls / 2) => parca([[o0, p0], [o1, p0], [o1, p1], [o0, p1]], x0, x1);
-  const egik = (o0, p0, o1, p1, x0 = -Ls / 2, x1 = Ls / 2) => {   // orta çizgisi (o0, p0) → (o1, p1), kalınlığı SAC
-    const l = Math.hypot(o1 - o0, p1 - p0), n = [-(p1 - p0) / l * SAC / 2, (o1 - o0) / l * SAC / 2];
+  const egik = (o0, p0, o1, p1, x0 = -Ls / 2, x1 = Ls / 2, t = SAC) => {   // orta çizgisi (o0, p0) → (o1, p1), kalınlığı t (yazılmazsa SAC)
+    const l = Math.hypot(o1 - o0, p1 - p0), n = [-(p1 - p0) / l * t / 2, (o1 - o0) / l * t / 2];
     parca([[o0 - n[0], p0 - n[1]], [o1 - n[0], p1 - n[1]], [o1 + n[0], p1 + n[1]], [o0 + n[0], p0 + n[1]]], x0, x1);
   };
   // Çatının üstündeki kısım (C kapamanın üst kanadı, alın sacının kıvrımı) yalnız çatı yüzünün üstünde: saçak ucundan başlayarak (x, o)
@@ -1719,9 +1719,17 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
   const sacZemin = hadve => o => TU1 + Math.max(0, ...hadve.map(r => RIBH * Math.min(1, (RIB_TABAN / 2 - Math.abs(o - r)) / (RIB_TABAN / 2 - RIB_UST / 2))));
   const tirnak = (ust, zemin, x0, x1) => {   // ust: üst kanadın üst yüzü
     const p0 = ust - SAC / 2, sigar = a => { const c = Math.cos(a), s = Math.sin(a);
-      for (let j = 0; j <= 60; j++) { const l = ALIN_UT * j / 60; if (p0 - l * s - SAC / 2 * c < zemin(ui - l * c + SAC / 2 * s) + (a > 1e-6 ? 0.02 : -1e-6)) return false; } return true; };
+      for (let j = 0; j <= 60; j++) { const l = ALIN_UT * j / 60, k = l >= ALIN_UT - ALIN_UE - 1e-9 ? SAC : SAC / 2;   // ucunda ezme: altı yarım sac daha kalın
+        if (p0 - l * s - k * c < zemin(ui - l * c + k * s) + (a > 1e-6 ? 0.02 : -1e-6)) return false; } return true; };
     let a = ua; while (a > 1e-6 && !sigar(a)) a = Math.max(0, a - Math.PI / 360);
+    // Tırnak düz yatıyorsa (hadvenin ya da mahyanın tepesinde) ucundaki ezme altındaki yüzeye girer: tırnak ezme yüzeye değene kadar yukarı
+    // açılır (en çok 3°; ezme yarım sac, 22 mm'de 1,5°). Değer, girmez (M-17; `test_62_kalkan_kenari_cakismasiz`).
+    if (a <= 1e-6 && !sigar(0)) { let b = 0; while (b > -Math.PI / 60 + 1e-9 && !sigar(b)) b -= Math.PI / 720; if (sigar(b)) a = b; }
     KU.egik(ui, p0, ui - ALIN_UT * Math.cos(a), p0 - ALIN_UT * Math.sin(a), x0, x1);
+    // Tırnağın ucunda ezme (kural tablosu `alin_saci.ust_tirnak_ezme_mm`; sac malzeme dosyası; Lokman, 4.12.2026 12:15): sac tırnağın altına
+    // katlanır (alından yana, aşağı). Yarım sac kalınlığında çizilir, tırnağın alt yüzüne yapışık.
+    const c = Math.cos(a), s = Math.sin(a), e = 3 * SAC / 4, l0 = ALIN_UT - ALIN_UE;
+    KU.egik(ui - l0 * c + e * s, p0 - l0 * s - e * c, ui - ALIN_UT * c + e * s, p0 - ALIN_UT * s - e * c, x0, x1, SAC / 2);
   };
   // Düz mahya bu kalkanda bitiyorsa mahyanın kanadı boyunca (tepeden KN − 1 cm) üst kıvrım mahyanın üstüne yatar, alın o kadar uzar;
   // hadveyi kavrayan iç kıvrım orada kesilir (mahya hadvenin üstünden alına kadar geçer). Alın sacının biçimi aynı (Lokman, 10.11.2026 21:01;
