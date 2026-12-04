@@ -234,7 +234,8 @@ def test_verandanin_sacaginda_sacak_saci(d, onceki):
     için çatı yüzü 1,24 cm dışarıdadır (`kay`): sac yerinden oynamaz, yalnız kıvrımının kotu o yüzden alınır. Sağ arka köşede arka
     saçağın sacıyla gönyeli birleşir: arka sacın alnı ve kıvrımı yerindedir, saçak altı ve tırnağı köşeye gelir (eskiden duvar
     köşesinde, 764,1'de biterdi). İki sacın bütün kesiti (tırnak, saçak altı, alın, kıvrım) köşede 45° kesilir (Lokman, 30 Kasım 2026
-    07:03 UTC). Ön saçak aynen."""
+    07:03 UTC). Ön saçak aynen. 4 Aralık 2026'dan beri kesitte kıvrımın ucundaki ezme de vardır (kural tablosu `sacak_saci`; sac
+    malzeme dosyası); o da köşede 45° kesilir: şablonun satırı üç gövdeyi (alın, kıvrım, ezme) birlikte keser."""
     on, arka, ver = d["sacak"]
     assert [e["ad"] for e in onceki["sacak"]] == [on["ad"], arka["ad"]] and on == onceki["sacak"][0]
     duvar_sag, duvar_arka = d["dis"]                                             # 763 × 835,75: sağ ve arka dış yüz
@@ -251,7 +252,7 @@ def test_verandanin_sacaginda_sacak_saci(d, onceki):
     assert "const AL = 30.2, zMax" in js and "PAY" not in js                     # sac kaymaz: tırnak ve alın ana çatıdaki yerinde
     assert "const sa = lb(SACAK_TIRNAK_X, AL, hs - SAC, hs, u0, u1, m);" in js
     assert "GZ.forEach(([zc, yon]) => { gonyele(sa, zc, yon, AL / 100); gonyele(tr, zc, yon, AL / 100); });" in js
-    assert "GZ.forEach(([zc, yon]) => { gonyele(al, zc, yon, AL / 100); gonyele(fl, zc, yon, AL / 100); });" in js
+    assert "GZ.forEach(([zc, yon]) => { [al, fl, ez].forEach(o => gonyele(o, zc, yon, AL / 100)); });" in js   # alın, kıvrım ve ezme
 
 
 def test_verandanin_deresi_standart_ve_surekli(d, onceki):
@@ -402,12 +403,19 @@ def test_veranda_makaslari_sacak_hizasinda_kesik(d, onceki):
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber denetimi: {iz.hazir()}")
 def test_verandada_tirnak_dudagin_icinde(d, onceki, tmp_path):
     """Lokman, 30 Kasım 2026 20:20:13 UTC, kesit eskizinde tırnağın dudağın içinde olduğu yere: "bu doğru". Verandanın saçağında
-    saçak omegasının dudağının içinden kirişe doğru bakılır (kirişin dış yüzünden 1 cm dışarıda, saçak altının 0,3–1,3 cm altında,
-    saçak boyunca): önce saçak sacının tırnağı görünür, omeganın kanadı değil. Ana çatıdaki kilit testinin (D-171,
-    `test_rehber_sacak_tirnagi.py`) verandadaki eşi. Eski yolda verandada saçak sacı yoktur: aynı bakış omegayı görür."""
+    saçak omegasının dudağının içinden kirişe doğru bakılır (tırnağın dış yüzü ile dudağın iç yüzünün ortasından, saçak boyunca):
+    önce saçak sacının tırnağı görünür, omeganın kanadı değil. Ana çatıdaki kilit testinin (D-171,
+    `test_rehber_sacak_tirnagi.py`) verandadaki eşi. Eski yolda verandada saçak sacı yoktur: aynı bakış omegayı görür.
+    4 Aralık 2026'ya kadar pencere sabitti (kirişin 1 cm dışı, saçak altının 0,3–1,3 cm altı): 3 cm'lik, 28° açık dudağın içindeydi.
+    Dudak şimdi 2 cm ve 13°'dir (kural tablosu `omega_uclari`; sac malzeme dosyası): 1 cm dışarısı dudağın dışında kalır. Pencere
+    ana çatıdaki testin hesabından alınır (`_kesit`, kural tablosundan); kural aynıdır. Gerekçe `docs/is_emirleri/BK-109.md`'de."""
     from araclar.paket.rehber import sayfa
-    js, (W, D), H = SAHNE.parent / "bakis.js", d["dis"], d["h"]
-    istek = {"bas": [(W + 1) / 100 - W / 200, (H - 1.3) / 100, D / 200 - 440 / 100], "u": [0, 0, -(820 - 440) / 100], "v": [0, 0.01, 0],
+    from test_rehber_sacak_tirnagi import _kesit
+    js, (W, D), H, K = SAHNE.parent / "bakis.js", d["dis"], d["h"], _kesit()
+    alt, ust = K["tirnak_alt"] - 0.05, K["ezme_alt"] + 0.05      # tırnağın alt ucunun 0,5 mm üstünden dudağın ezmesinin 0,5 mm altına
+    u = (K["tirnak_dis"] + K["dudak_ic"](alt)) / 2
+    assert ust < alt and K["tirnak_dis"] + 0.03 <= u <= K["dudak_ic"](alt) - 0.03, (K["tirnak_dis"], K["dudak_ic"](alt))
+    istek = {"bas": [(W + u) / 100 - W / 200, (H - alt) / 100, D / 200 - 440 / 100], "u": [0, 0, -(820 - 440) / 100], "v": [0, (alt - ust) / 100, 0],
              "nu": 40, "nv": 5, "yon": [-1, 0, 0], "dahil": r"^(100’lük saçak omegası · |Saçak sacı · )"}
     (tmp_path / "istek.json").write_text(json.dumps(istek, ensure_ascii=False), encoding="utf-8")
     ilk = {}
