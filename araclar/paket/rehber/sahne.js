@@ -181,6 +181,13 @@ function bp(x0, x1, y0, y1, h0, h1, m) {
   o.position.set(X((x0 + x1) / 2), (h0 + h1) / 200, Z((y0 + y1) / 2));
   return o;
 }
+// Paftadaki çokgen (cm) + yükseklik aralığı → gövde (plana açılı duran parça: kubbenin alt çerçevesi)
+function pp(P, h0, h1, m) {
+  const sh = new THREE.Shape(); P.forEach(([x, y], i) => i ? sh.lineTo(X(x), -Z(y)) : sh.moveTo(X(x), -Z(y))); sh.closePath();
+  const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: (h1 - h0) / 100, bevelEnabled: false }), m);
+  o.rotation.x = -Math.PI / 2; o.position.y = h0 / 100;
+  return o;
+}
 // Yerel çerçeve: yerel x = u yönü (plan), yerel z = (u.y, −u.x) yönü, y yukarı; O plan noktası (cm)
 function cerceve(r, ox, oy) { const g = new THREE.Group(); g.rotation.y = r; g.position.set(X(ox), 0, Z(oy)); return g; }
 function lb(s0, s1, h0, h1, z0, z1, m) {   // yerel kutu (cm)
@@ -378,15 +385,33 @@ if (KAGIT) {
 }
 
 /* 1 · Alt çerçeve */
+// Eksenli alt çerçeve (`o: 'e'`; kubbenin duvarlarının altı, `ek.kubbe_alt_cercevesi`; kural tablosu `kubbe_alt_cercevesi`): eksenin
+// yanında c0–c1 arası şerit (plan, cm). Uçları `kes` yarı düzlemleriyle kesilir: köşede açıortay (açılı kesim), düz duvarda açıklığın
+// kenarı ve duvarın iç yüzü.
+function altSerit(s, c0, c1) {
+  const [[ax, ay], [bx, by]] = s.eksen, L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux, E = 4 * s.t;
+  let P = [[ax - ux * E + nx * c0, ay - uy * E + ny * c0], [bx + ux * E + nx * c0, by + uy * E + ny * c0],
+    [bx + ux * E + nx * c1, by + uy * E + ny * c1], [ax - ux * E + nx * c1, ay - uy * E + ny * c1]];
+  s.kes.forEach(([kx, ky, kc]) => {
+    const Q = [];
+    P.forEach((p, j) => {
+      const q = P[(j + 1) % P.length], dp = kx * p[0] + ky * p[1] - kc, dq = kx * q[0] + ky * q[1] - kc;
+      if (dp >= 0) Q.push(p);
+      if (dp * dq < 0) { const t = dp / (dp - dq); Q.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    });
+    P = Q;
+  });
+  return P;
+}
 D.alt.forEach((s, i) => {
   const w = s.t + 0.6, a0 = s.a0 + 0.3, a1 = s.a1 - 0.3, m = mat('frame', AD.alt), o = new THREE.Group();
-  const seg = (c0, c1, h0, h1) => o.add(s.o === 'h' ? bp(a0, a1, c0, c1, h0, h1, m) : bp(c0, c1, a0, a1, h0, h1, m));
+  const seg = (c0, c1, h0, h1) => o.add(s.o === 'e' ? pp(altSerit(s, c0, c1), h0, h1, m) : s.o === 'h' ? bp(a0, a1, c0, c1, h0, h1, m) : bp(c0, c1, a0, a1, h0, h1, m));
   seg(s.perp - w / 2, s.perp + w / 2, 0, 0.16);
   seg(s.perp - w / 2, s.perp - w / 2 + 0.16, 0, 2.7);
   seg(s.perp + w / 2 - 0.16, s.perp + w / 2, 0, 2.7);
   // iki kanadın ucunda içe ezme (sac malzeme dosyası › Alt Çerçeve; `alt_cerceve`)
   seg(s.perp - w / 2 + 0.16, s.perp - w / 2 + 0.16 + SAC, 2.7 - ALT_EZME, 2.7); seg(s.perp + w / 2 - 0.16 - SAC, s.perp + w / 2 - 0.16, 2.7 - ALT_EZME, 2.7);
-  add(AD.alt, o, i, { kod: KB('alt_' + s.duvar), ad: s.duvar === 'dis' ? "100'lük alt çerçeve" : `${IC_KAL} alt çerçeve`, satir: [['Bu parça', `hat ${fmtc(s.a1 - s.a0)} cm`], ['Duvar', s.duvar === 'dis' ? 'dış' : 'iç'], ['Liste', M.alt_liste[s.duvar]], ...kartSat(KB('alt_' + s.duvar))] });
+  add(AD.alt, o, i, { kod: KB('alt_' + s.duvar), ad: s.duvar === 'dis' ? "100'lük alt çerçeve" : `${IC_KAL} alt çerçeve`, satir: [['Bu parça', `hat ${fmtc(s.a1 - s.a0)} cm` + (s.yer ? ` · ${s.yer}` : '')], ['Duvar', s.duvar === 'dis' ? 'dış' : 'iç'], ...(s.o === 'e' ? [['Kesim', 'uçları açılı kesilir (kubbenin köşeleri)']] : []), ['Liste', M.alt_liste[s.duvar]], ...kartSat(KB('alt_' + s.duvar))] });
 });
 
 /* Odalar: pano, H, köşe direği, çektirme U'su */
@@ -423,7 +448,7 @@ D.panels.forEach(p => {
     const d = kapiKanadi(p, o), cc = (c0 + c1) / 2, yn = d ? Math.sign(p.o === 'h' ? d.open[1] : d.open[0]) || 1 : 1;
     const t = KK_T, T = p.t, yari = kkYari(T), kd = KK.kademe_mm / 10, bn = KK.bini_mm / 10, dd = KK.dudak_mm / 10, uR = t - KK.kol_kisa_mm / 10, ez = T > 6 ? KK.ezme_100_mm / 10 : 0;
     // Kasa alt çerçevelerin çevresinde kesilir (kanat boyuna kadar): dönüş kanadın çevresinde, dudak kanadın üstünden; komşu duvarın alt çerçevesi de aynı.
-    const altK = 2.7, ALT_IZ = D.alt.map(s => { const g = s.t / 2 + 0.3; return s.o === p.o ? [s.a0 + 0.3, s.a1 - 0.3, s.perp - g, s.perp + g] : [s.perp - g, s.perp + g, s.a0 + 0.3, s.a1 - 0.3]; });
+    const altK = 2.7, ALT_IZ = D.alt.filter(s => s.o !== 'e').map(s => { const g = s.t / 2 + 0.3; return s.o === p.o ? [s.a0 + 0.3, s.a1 - 0.3, s.perp - g, s.perp + g] : [s.perp - g, s.perp + g, s.a0 + 0.3, s.a1 - 0.3]; });
     // [u0, u1, w0, w1, tür] · tür 1: kapı boşluğunun içi (kademe, bini, alın) · 0: pano ucunun arkası (kollar, dönüş, dudak, ezme)
     const K = [[0, t, yari - kd, yari, 1], [0, bn, yari - kd, yari - kd + t, 1], [bn - t, bn, -yari, yari - kd + t, 1],
       [uR, t, yari - t, yari, 0], [uR, bn, -yari, -yari + t, 0],

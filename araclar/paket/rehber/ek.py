@@ -634,6 +634,70 @@ def _pencere_boslugu(fr: dict) -> tuple[float, float, float, float]:
     return dik[1] + EN / 2, dik[-2] - EN / 2, yat[0] + EN / 2, yat[-1] - EN / 2
 
 
+def _kubbe_pano_yani(kb: dict, q: dict) -> str:
+    """Kubbe panosunun yeri, Lokman'ın adlarıyla (dışarıdan kubbeye bakışla): sağdaki açılı, karşıdaki, soldaki açılı."""
+    on = next(p for p in kb["panolar"] if p["tur"] == "on")
+    sag = (-on["disari"][1], on["disari"][0])                                  # dışarıdan kubbeye bakanın sağı (plan)
+    orta_ = lambda p: ((p["dis_kenar"][0][0] + p["dis_kenar"][1][0]) / 2, (p["dis_kenar"][0][1] + p["dis_kenar"][1][1]) / 2)   # noqa: E731
+    return ("karşıdaki" if q["tur"] == "on" else
+            "sağdaki açılı" if (orta_(q)[0] - orta_(on)[0]) * sag[0] + (orta_(q)[1] - orta_(on)[1]) * sag[1] > 0 else "soldaki açılı")
+
+
+def kubbe_alt_cercevesi(kb: dict) -> list[dict]:
+    """Kubbenin duvarlarının altındaki alt çerçeve (kural tablosu `kubbe_alt_cercevesi`). Lokman, 4 Aralık 2026 21:47:54 UTC: "1. Adım alt
+    çerçeve kubbenin altınada geliyor"; eskize 21:54:45 UTC: "evet doğru".
+
+    Her kubbe duvarının ekseninde bir parça. Komşu kubbe duvarıyla köşede açıortayda biter (açılı kesim); düz duvarda açıklığın kenarında
+    ve duvarın iç yüzünde biter. Oda ile kubbe arasındaki açıklıkta alt çerçeve yoktur. Dönen kayıtlar `veri.kur`'un `alt` listesine
+    girer: `o: "e"` (eksenli), `eksen` (plan, cm), `kes` (parçanın kaldığı yarı düzlemler: [nx, ny, c] → nx·x + ny·y ≥ c), `a1` hattın
+    boyu. Kesiti öteki alt çerçevelerle aynı sayılarla `sahne.js` › Alt çerçeve çizer."""
+    P = kb["panolar"]
+    on = next(q for q in P if q["tur"] == "on")
+    d = on["disari"]                                                           # düz duvarın dışarı yönü
+    tau = (-d[1], d[0])                                                        # düz duvar boyunca
+    x0, y0, x1, y1 = kb["taban"]
+    T = abs(d[0]) * (x1 - x0) + abs(d[1]) * (y1 - y0)                          # duvarın kalınlığı
+    M = ((x0 + x1) / 2, (y0 + y1) / 2)                                         # düz duvarın ekseninde, açıklığın ortası
+    nokta = lambda q: (q["dis_kenar"][0][0] - q["disari"][0] * T / 2, q["dis_kenar"][0][1] - q["disari"][1] * T / 2)   # noqa: E731  duvarın ekseninde bir nokta
+    yon = lambda q: (-q["disari"][1], q["disari"][0])                           # noqa: E731
+
+    def kesis(p, u, r, v):
+        det = u[0] * (-v[1]) - (-v[0]) * u[1]
+        if abs(det) < 1e-9:
+            raise ValueError("kubbenin alt çerçevesi: iki duvarın ekseni paralel, köşe bulunamadı")
+        t = ((r[0] - p[0]) * (-v[1]) - (-v[0]) * (r[1] - p[1])) / det
+        return (p[0] + u[0] * t, p[1] + u[1] * t)
+
+    hat = [(M, tau)] + [(nokta(q), yon(q)) for q in P] + [(M, tau)]
+    C = [kesis(*a, *b) for a, b in zip(hat, hat[1:])]                          # eksenlerin köşeleri: düz duvar, pano 0, pano 1, … düz duvar
+    uclar = [tau[0] * x0 + tau[1] * y0, tau[0] * x1 + tau[1] * y1]             # açıklığın iki kenarı (düz duvar boyunca)
+    out = []
+    for i, q in enumerate(P):
+        A, B = C[i], C[i + 1]
+        orta = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
+        kes = []
+        for uc, komsu in ((A, P[i - 1] if i else None), (B, P[i + 1] if i < len(P) - 1 else None)):
+            if komsu is None:                                                  # düz duvardaki uç: açıklığın kenarı ve duvarın iç yüzü
+                e = min(uclar, key=lambda v: abs(v - (tau[0] * uc[0] + tau[1] * uc[1])))   # noqa: B023
+                s = 1.0 if tau[0] * M[0] + tau[1] * M[1] >= e else -1.0
+                kes.append([s * tau[0], s * tau[1], s * e])
+                kes.append([d[0], d[1], d[0] * M[0] + d[1] * M[1] - T / 2])
+            else:                                                              # komşu kubbe duvarıyla köşe: açıortay
+                b = (q["disari"][0] + komsu["disari"][0], q["disari"][1] + komsu["disari"][1])
+                bl = math.hypot(*b)
+                if bl < 1e-6:
+                    raise ValueError("kubbenin alt çerçevesi: komşu iki duvar aynı doğruda ters yönde")
+                m = (-b[1] / bl, b[0] / bl)
+                if m[0] * (orta[0] - uc[0]) + m[1] * (orta[1] - uc[1]) < 0:
+                    m = (-m[0], -m[1])
+                kes.append([m[0], m[1], m[0] * uc[0] + m[1] * uc[1]])
+        out.append({"o": "e", "perp": 0, "t": round(T, 2), "a0": 0, "a1": round(math.dist(A, B), 1), "duvar": "dis",
+                    "eksen": [[round(A[0], 3), round(A[1], 3)], [round(B[0], 3), round(B[1], 3)]],
+                    "kes": [[round(k[0], 6), round(k[1], 6), round(k[2], 3)] for k in kes],
+                    "yer": f"kubbe, {_kubbe_pano_yani(kb, q)} duvarın altı"})
+    return out
+
+
 def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[tuple]]:
     """Kubbenin duvar parçaları, karkaslı pano olarak (BK-89, D-164). Lokman, 28 Kasım 2026 (UTC): 05:16:18 "… bunların hepsi kaplı gelir
     yani çıplak çelik bırakılmaz bunlara karkaslı pano denir …"; 05:16:56 "… kubbede duvar duvardır"; 05:18:47 "çelik karkasları aynı
@@ -664,8 +728,7 @@ def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[
     on = next(q for q in kb["panolar"] if q["tur"] == "on")
     sag = (-on["disari"][1], on["disari"][0])                                  # dışarıdan kubbeye bakanın sağı (plan)
     orta_ = lambda q: ((q["dis_kenar"][0][0] + q["dis_kenar"][1][0]) / 2, (q["dis_kenar"][0][1] + q["dis_kenar"][1][1]) / 2)   # noqa: E731
-    yan = lambda q: ("karşıdaki" if q["tur"] == "on" else                      # noqa: E731  Lokman'ın adlarıyla: sağdaki, karşıdaki, soldaki
-                     "sağdaki açılı" if (orta_(q)[0] - orta_(on)[0]) * sag[0] + (orta_(q)[1] - orta_(on)[1]) * sag[1] > 0 else "soldaki açılı")
+    yan = lambda q: _kubbe_pano_yani(kb, q)                                    # noqa: E731  Lokman'ın adlarıyla: sağdaki, karşıdaki, soldaki
     for i, q in enumerate(kb["panolar"]):
         fr = FR[duvar_ad[i]]
         (ax, ay), (bx, by) = q["dis_kenar"]

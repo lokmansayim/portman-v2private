@@ -835,6 +835,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         for a0, a1 in cikar(birlestir(ar), kes):
             alt.append({"o": "h" if yon == "x" else "v", "perp": _r(c), "t": _r(t), "a0": _r(a0), "a1": _r(a1), "duvar": tur})
             alt_m[tur] += (a1 - a0) / 100
+    for kb_a in HZ.get("kubbeler") or []:                    # kubbenin duvarlarının altı (kural tablosu `kubbe_alt_cercevesi`; Lokman, 4.12.2026 21:47:54 UTC)
+        ka_ = EKM.kubbe_alt_cercevesi(kb_a)
+        i_ = next((i for i, s_ in enumerate(alt) if s_["duvar"] != "dis"), len(alt))      # dış duvarın parçalarının ardına
+        alt[i_:i_] = ka_
+        alt_m["dis"] += sum(s_["a1"] - s_["a0"] for s_ in ka_) / 100
     alt_m = {k: round(v, 2) for k, v in alt_m.items()}
 
     # ---------- verandalar ----------

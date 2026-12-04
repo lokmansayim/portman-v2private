@@ -51,11 +51,12 @@ ALIN_PAYI = 0.2       # cm: çapraz cumba yolunda çatı yüzü alın çizgisind
 BORU_DUVAR_PAYI = 8.0  # cm: duvardan inen borunun ekseni duvar yüzünden en çok bu kadar açıkta (çizimde 4 cm)
 ALT_KANAT = 2.7       # cm: alt çerçevenin kanadı (kartta "kanat 27 mm"); kapı kasası alt çerçevenin çevresinde kesilir
 ALIN_SACAK_FARKI = 1.0  # cm: alın sacının saçak altı tırnaktan alına ölçülür; tırnak Z'ye oturur, Z duvarın 1,2 cm dışındadır, alın 0,2 cm dışarıdadır (`alin_saci.okuma`: 290 mm)
+ACILI_SAC = 0.03      # cm: uçları açılı kesilen şeritte (kubbenin altındaki alt çerçeve) köşe noktalarından ölçülen sac kalınlığı bu kadar sapar (0,16 yerine 0,18)
 EGIK_SAC = 0.02       # cm: çatı eğiminde duran şeritte köşe noktalarından ölçülen sac kalınlığı bu kadar sapar (0,1 yerine 0,111)
 
 OLCULEN = {"h_direk", "makas_kulagi", "duvar_omegasi_100", "omega_uclari", "cektirme_usu", "alt_cerceve", "pencere_kasasi", "kaplama_sacak",
            "kaplama_dizilimi", "kose_inisi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi", "kapi_kasasi",
-           "kose_diregi", "asik", "bas_makas_zsi", "alin_saci", "c_kapama", "sacak_saci", "kubbe_sacak_saci", "uclu_h", "tavan_omegasi_sacakta"}
+           "kose_diregi", "asik", "bas_makas_zsi", "alin_saci", "c_kapama", "sacak_saci", "kubbe_sacak_saci", "uclu_h", "tavan_omegasi_sacakta", "kubbe_alt_cercevesi"}
 OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "h_direk": {"govde_100_mm": "sac malzeme dosyasının ölçüsü; rehber gövdeyi duvar kalınlığınca çizer", "govde_60_mm": "aynı",
                 "kanat_mm": "sac malzeme dosyasının ölçüsü; rehber `yanak_cm` çizer (satırın notu)"},
@@ -628,10 +629,81 @@ def test_duvar_ustu_omegalari(olcum, i):
 @sahne
 @her_evde
 def test_alt_cerceve(olcum, i):
-    """`alt_cerceve`: iki kanadın ucunda içe `ezme_mm` ezme; 100'lük ve 60'lık alt çerçevede aynı."""
-    n, f = _profil(olcum(i), EV_ADI[i], lambda ad: ad.endswith("alt çerçeve"), "alt_cerceve", [("kanat ucunda ezme", OMEGA_SAC, P["alt_cerceve"]["deger"]["ezme_mm"] / 10, 2)])
+    """`alt_cerceve`: iki kanadın ucunda içe `ezme_mm` ezme; 100'lük ve 60'lık alt çerçevede aynı. Kubbenin altındaki parçanın uçları
+    açılı kesilir (`kubbe_alt_cercevesi`): orada ezme şeridin köşe noktalarından sayılır (düz profil ölçümü ortak boy ister)."""
+    olc, ezme = olcum(i), P["alt_cerceve"]["deger"]["ezme_mm"] / 10
+    duz = {**olc, "parcalar": [p for p in olc["parcalar"] if not _kubbe_alti(p)]}
+    n, f = _profil(duz, EV_ADI[i], lambda ad: ad.endswith("alt çerçeve"), "alt_cerceve", [("kanat ucunda ezme", OMEGA_SAC, ezme, 2)])
+    for p in olc["parcalar"]:
+        if _kubbe_alti(p):
+            n, c = n + 1, _serit_say(p, OMEGA_SAC, ezme)
+            if c != 2:
+                f.append(("alt_cerceve", EV_ADI[i], f"{p['ad']} ({p['bu']})", f"kanat ucunda ezme: 2 şerit, {_f(OMEGA_SAC)} × {_f(ezme)} cm", f"{c} şerit"))
     assert n, f"{EV_ADI[i]}: alt çerçeve ölçülmedi"
     assert not f, _rapor(f)
+
+
+def _kubbe_alti(p: dict) -> bool:
+    """Kubbenin duvarının altındaki alt çerçeve parçası (kimlik kartındaki yeri: "kubbe, … duvarın altı")."""
+    return p["ad"].endswith("alt çerçeve") and "kubbe" in (p.get("bu") or "")
+
+
+@sahne
+def test_kubbe_alt_cercevesi_63_m2(olcum):
+    """`kubbe_alt_cercevesi` (Lokman, 4.12.2026 21:47:54 UTC: "1. Adım alt çerçeve kubbenin altınada geliyor"): 63 m² evde (kubbeli tek ev)
+    kubbenin üç duvarının altında 100'lük alt çerçeve vardır. Her kubbe panosunun karkası bir parçanın eksenindedir. Komşu iki parça köşede
+    buluşur ve açıortaydan kesilir (üst üste binmez). Oda ile kubbe arasındaki açıklıkta alt çerçeve yoktur; ana duvarın alt çerçevesi
+    açıklığın iki yanında kubbenin parçasına bir pano kalınlığından yakın biter. Çizilen parça ana duvarın alt çerçevesiyle aynı adımda ve
+    aynı kesittedir (taban, 2 kanat, 2 ezme)."""
+    i = next(k for k, e in enumerate(EVLER) if e.get("kod") == "TK-11")
+    o = olcum(i)
+    d = o["veri"]
+    kub = [s for s in d["alt"] if s["o"] == "e"]
+    assert len(kub) == 3, f"kubbenin altında 3 parça; çıkan {len(kub)}"
+    assert all(s["t"] == 10 and s["duvar"] == "dis" for s in kub), "kubbenin altındaki alt çerçeve 100'lük"
+
+    def birim(s):
+        (ax, ay), (bx, by) = s["eksen"]
+        boy = math.hypot(bx - ax, by - ay)
+        return (bx - ax) / boy, (by - ay) / boy, boy
+
+    def uzerinde(s, x, y) -> bool:
+        ux, uy, boy = birim(s)
+        t, n = (x - s["eksen"][0][0]) * ux + (y - s["eksen"][0][1]) * uy, (x - s["eksen"][0][0]) * uy - (y - s["eksen"][0][1]) * ux
+        return abs(n) <= 0.05 and -0.05 <= t <= boy + 0.05
+
+    panolar = [e for e in d["ek"] if e["ad"].startswith("Karkaslı özel pencere panosu") and "kubbe" in e["ad"]]
+    assert len(panolar) == 3
+    alti = []
+    for e in panolar:
+        hangi = [k for k, s in enumerate(kub) if all(uzerinde(s, c[0], c[1]) and uzerinde(s, c[3], c[4]) for c in e["cubuk"])]
+        assert len(hangi) == 1, f"{e['ad']}: karkası bir alt çerçevenin ekseninde değil ({hangi})"
+        alti.append(hangi[0])
+    assert sorted(alti) == [0, 1, 2], f"her kubbe duvarının altında bir parça; çıkan {alti}"
+    for a, b in zip(kub, kub[1:]):
+        C = a["eksen"][1]
+        assert all(abs(p - q) <= 0.01 for p, q in zip(C, b["eksen"][0])), "komşu iki parça köşede buluşmuyor"
+        n = (birim(a)[0] + birim(b)[0], birim(a)[1] + birim(b)[1])
+        n = (n[0] / math.hypot(*n), n[1] / math.hypot(*n))               # açıortay kesiminin normali
+        c = n[0] * C[0] + n[1] * C[1]
+        ka = [k for k in a["kes"] if abs(k[0] + n[0]) <= 1e-3 and abs(k[1] + n[1]) <= 1e-3 and abs(k[2] + c) <= 0.01]
+        kb = [k for k in b["kes"] if abs(k[0] - n[0]) <= 1e-3 and abs(k[1] - n[1]) <= 1e-3 and abs(k[2] - c) <= 0.01]
+        assert len(ka) == 1 and len(kb) == 1, f"köşede açıortay kesimi yok: {a['kes']} / {b['kes']}"
+    u0, u1 = kub[0]["eksen"][0], kub[-1]["eksen"][1]
+    hat = [s for s in d["alt"] if s["o"] in ("v", "h") and all(abs(s["perp"] - u[0 if s["o"] == "v" else 1]) <= 0.01 for u in (u0, u1))]
+    assert hat, "kubbenin iki ucu ana duvarın alt çerçevesinin ekseninde değil"
+    k = 1 if hat[0]["o"] == "v" else 0
+    lo, hi = sorted((u0[k], u1[k]))
+    assert not [s for s in hat if s["a1"] > lo + EPS and s["a0"] < hi - EPS], "oda ile kubbe arasındaki açıklıkta alt çerçeve var"
+    assert any(0 <= lo - s["a1"] <= kub[0]["t"] for s in hat) and any(0 <= s["a0"] - hi <= kub[0]["t"] for s in hat), "ana duvarın alt çerçevesi kubbenin parçasına bitişmiyor"
+    cizilen = [p for p in o["parcalar"] if _kubbe_alti(p)]
+    duz = next(p for p in o["parcalar"] if p["ad"] == "100'lük alt çerçeve" and not _kubbe_alti(p))
+    assert len(cizilen) == 3 and all(p["ad"] == "100'lük alt çerçeve" and p["adim"] == duz["adim"] and p["kod"] == duz["kod"] for p in cizilen), [(p["ad"], p["adim"]) for p in cizilen]
+    kesit = lambda p: sorted((g[10], g[9]) for g in p["govde"])   # noqa: E731  (en, kalınlık)
+    for p in cizilen:
+        assert len(p["govde"]) == len(duz["govde"]) == 5, f"{p['bu']}: {len(p['govde'])} gövde"
+        assert all(abs(x[0] - y[0]) <= EPS and abs(x[1] - y[1]) <= ACILI_SAC for x, y in zip(kesit(p), kesit(duz))), f"{p['bu']}: kesit {kesit(p)}; ana duvarda {kesit(duz)}"
+        assert _serit_say(p, OMEGA_SAC, P["alt_cerceve"]["deger"]["ezme_mm"] / 10) == 2, f"{p['bu']}: kanat ucunda 2 ezme yok"
 
 
 @sahne
