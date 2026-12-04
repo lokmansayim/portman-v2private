@@ -402,6 +402,6 @@ def test_kartlar(sahne):
     assert P[MASTIK] == [{"Bu parça": f"duvarla Z damlalık arasına sıkılır ({yuz})", "Liste": "Silikonize mastik · 9 adet (listedeki mastikten; ayrı satır yok)",
                           "Kaynak": "Lokman, 20.11.2026 12:53:18: araya mastik sıkılıyor"} for yuz in ("sağ cumba arka yüzü", "veranda çatısı yüzü")]
     ters = {"Görev": "iki yüzün birleştiği iç köşede (vadi) suyu saçağa indirir; kaplama bunun üstünde açıyla kesilir",
-            "Liste": "Ters mahya (dere içi) L 2800 · 1 adet; Metal tahta L 21 × 40 × 21 × 2800 · 2 adet"}
+            "Liste": "Ters mahya (dere içi) L 2800 · 1 adet; metal tahta L 21 × 40 × 21 × 2800 · 2 adet"}
     assert P[TERS] == [{"Bu parça": "sağ cumba arka yüzü · veranda çatısı yüzü ile birleştiği vadi hattı · 185 cm", **ters},
                        {"Bu parça": "veranda çatısı yüzü · sağ cumba arka yüzü ile birleştiği vadi hattı · 185 cm", **ters}]
