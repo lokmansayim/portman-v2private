@@ -608,8 +608,11 @@ def test_sablonun_olculeri_ek_parcada_ayni():
     Aynı sayı iki yerde durur (şablon JavaScript, ek parça Python); biri değişirse bu test kırılır."""
     from araclar.paket.rehber import ek as EKM
     js = SAHNE.read_text(encoding="utf-8")
-    m = re.search(r"const OMEGA_UP = thick\((\[\[.*?\]\]), SAC\);", js)
-    assert m and [tuple(q) for q in json.loads(m[1])] == EKM.ASIK_KESIT
+    # Aşığın kesiti iki yerde de kural tablosundan (`asik.kesit_mm`) aynı hesapla okunur (4 Aralık 2026'ya kadar iki yerde yazılı sayıydı).
+    from araclar.paket.rehber import sac_sozleri as SSM
+    assert "const ASIK_EKSEN = ASIK.kesit_mm.map(([x, y]) => [x / 10, SAC / 2 + y / 10 * (1 - SAC / ASIK_YUK)]);" in js
+    assert "const OMEGA_UP = thick(ASIK_EKSEN, SAC);" in js and "const ASIK = D.sac.asik, ASIK_YUK = ASIK.yukseklik_mm / 10" in js
+    assert EKM.ASIK_KESIT == SSM.asik_ekseni() and EKM.ASIK_KESIT[0][0] == -EKM.ASIK_KESIT[-1][0]
     m = re.search(r"const HEEL = 10, CH = 4\.5, TB = H \+ ([\d.]+), SAC = ([\d.]+);", js)
     assert m and (float(m[1]), float(m[2])) == (EKM.MAKAS_TABANI, EKM.SAC) and EKM.OMEGA_SAC == EKM.SAC
     m = re.search(r"const sl = lc\(uD \+ SAC / 2, H - ([\d.]+), uD \+ ([\d.]+), H - ([\d.]+), m, SAC,", js)

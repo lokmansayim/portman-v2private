@@ -30,7 +30,9 @@ const RIBH = KP.hadve, RIB_UST = KP.tepe, RIB_TABAN = KP.taban, RIB_KENAR = KP.k
 const YAL = KP.yalitim || 0;
 // OSB + nem bariyeri (İş Emri'nin opsiyonu, D-74; 63 m²): OSB aşıkların üstünde, nem bariyeri onun üstünde; kaplama o kadar yukarıda
 const OSB = D.kaplama.osb || null, OSBK = OSB ? OSB.kal + OSB.nem : 0;
-const AH = 3.0 + SAC, TM0 = AH + OSBK + 0.02, TM1 = TM0 + 0.1, TR0 = TM1 + 0.02, TR1 = TR0 + 0.05;   // kaplama 0,5 mm
+// Aşığın kesiti kural tablosundan (`asik`; sac malzeme dosyası › Omega Aşık). AH: aşığın üstü + saçak sacının kıvrımı (1 sac).
+const ASIK = D.sac.asik, ASIK_YUK = ASIK.yukseklik_mm / 10, ASIK_YAZI = `${ASIK.taban_mm} × ${ASIK.yukseklik_mm} mm, üst ${ASIK.ust_mm}, sac ${String(ASIK.sac_mm).replace('.', ',')} mm`;
+const AH = ASIK_YUK + SAC, TM0 = AH + OSBK + 0.02, TM1 = TM0 + 0.1, TR0 = TM1 + 0.02, TR1 = TR0 + 0.05;   // kaplama 0,5 mm
 const TU1 = YAL ? TR1 + YAL + 0.05 : TR1, PTOP = TU1 + RIBH + 0.1;   // TU1: hadvelerin tabanı (sandviçte üst sacın üstü)
 // Cephe fugası (62 m² paftası: fugalı duvar detayı): alttan 6 × 38 cm betopan + 2 cm fuga, üstte 10 cm bant; oluk 5 mm derin. Fugasız evde boş.
 const FUGA = D.fuga ? D.fuga.bant : [], FUGA_H = 2, FUGA_D = 0.5;
@@ -211,8 +213,9 @@ function thick(pts, t) {
   A.concat(B.reverse()).forEach(([u, v], i) => i ? sh.lineTo(u / 100, v / 100) : sh.moveTo(u / 100, v / 100));
   sh.closePath(); return sh;
 }
-// Aşık: taban 87, gövde dibi 50, üst 35, yükseklik 30 mm; kanatlar makasa oturur
-const OMEGA_UP = thick([[-4.35, 0.05], [-2.5, 0.05], [-1.75, 2.95], [1.75, 2.95], [2.5, 0.05], [4.35, 0.05]], SAC);
+// Aşık: kesit kural tablosundan (`asik.kesit_mm`: dosyadaki çizimin dış çizgisi, mm). Sacın ekseni: y, 1 mm'lik sacın yarısı kadar içeride.
+const ASIK_EKSEN = ASIK.kesit_mm.map(([x, y]) => [x / 10, SAC / 2 + y / 10 * (1 - SAC / ASIK_YUK)]);
+const OMEGA_UP = thick(ASIK_EKSEN, SAC);
 // Tavan omegası: genişlik 110, üst 65, yükseklik 35 mm; kanatlar makas alt başlığına, şapka aşağı
 const OMEGA_DN = thick([[-5.5, -0.05], [-3.25, -0.05], [-3.25, -3.45], [3.25, -3.45], [3.25, -0.05], [5.5, -0.05]], SAC);
 function omegaGeo(len, down) { return new THREE.ExtrudeGeometry(down ? OMEGA_DN : OMEGA_UP, { depth: len / 100, bevelEnabled: false }); }
@@ -1150,7 +1153,7 @@ let acO = parts.filter(p => p.step === AD.alcipan).reduce((a, p) => Math.max(a, 
       cuts.forEach(([u0, u1, p]) => {
         const t0 = bas[k] === 'max' ? iv[1] - u1 : iv[0] + u0, len = u1 - u0;
         const g = Y.grup(), o = mesh(ucKes(omegaGeo(len, false), t0, len, Math.abs(t0 - iv[0]) < 1e-6, Math.abs(t0 + len - iv[1]) < 1e-6), mat('asik', AD.asik)); o.position.set(sr / 100, 0, t0 / 100); g.add(o);
-        add(AD.asik, g, ao++ * 0.18, { kod: KB('asik'), ad: 'Aşık (omega)', satir: [['Bu parça', `${Y.ad}, ${r + 1}. sıra · paftada L ${fmtc(p)} cm`], ['Kesit', '87 × 30 mm, üst 35, sac 1 mm'], ['Sıra yeri', `saçaktan eğim boyunca ${fmtc(sr - (Y.hiza || 0))} cm`], ['Liste', M.asik_liste], ...kartSat(KB('asik'))] });
+        add(AD.asik, g, ao++ * 0.18, { kod: KB('asik'), ad: 'Aşık (omega)', satir: [['Bu parça', `${Y.ad}, ${r + 1}. sıra · paftada L ${fmtc(p)} cm`], ['Kesit', ASIK_YAZI], ['Sıra yeri', `saçaktan eğim boyunca ${fmtc(sr - (Y.hiza || 0))} cm`], ['Liste', M.asik_liste], ...kartSat(KB('asik'))] });
       });
     });
   });

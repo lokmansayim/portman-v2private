@@ -2078,7 +2078,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
               "Kalkan saçaklarında aşık uçları C kapamayla kapatılır.",
          "kamera": K([0, 3.2, 0], 0.95, 0.6, 17.5),
          "rows": [x for x in (LR("Aşık"), R("AS-01", "Aşık (ana çatı, kart modeli)", f"{sum(1 for n in IFC if n.startswith('ASIK'))} parça", "model"),
-                              I("Kesit", "87 × 30 mm, sac 1 mm"), R(None, "C kapama", f"{2 * len(kalkan)} kalkan kenarı", "model")) if x]},
+                              I("Kesit", SS.asik_kesiti(ust=False)), R(None, "C kapama", f"{2 * len(kalkan)} kalkan kenarı", "model")) if x]},
         *([{"ad": "OSB ve nem bariyeri", "t": "OSB ve nem bariyeri",
             "p": "Aşıkların üstüne 11 mm OSB levhalar (122 × 244 cm) serilip aşıklara vidalanır; levha ekleri aşığın üstüne gelir. "
                  "OSB'nin üstüne nem bariyeri serilir: rulo saçaktan mahyaya doğru açılır, alt kat üst katın altında kalır. "
@@ -2204,7 +2204,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                    f"{'sağ' if SAYIM['yerlesim']['baslangic'].get('x') == 'max' else 'sol'} uçtan tam boy (motorun kart modeli). "
                    "Kalkan saçaklarında aşık uçları C kapamayla kapatılır.")
         ak["rows"] = [x for x in (LR("Aşık"), R("AS-01", "Aşık (kart modeli)", f"{sum(1 for n in IFC if n.startswith('ASIK'))} parça", "model"),
-                                  I("Kesit", "87 × 30 mm, sac 1 mm"), R(None, "C kapama", f"{2 * len(kalkan)} kalkan kenarı", "model")) if x]
+                                  I("Kesit", SS.asik_kesiti(ust=False)), R(None, "C kapama", f"{2 * len(kalkan)} kalkan kenarı", "model")) if x]
         sa = AD_["Saçak sacı"]
         sa["p"] = sa["p"].replace("Saçaklar: ana çatının sol ve sağı", "Saçaklar: " + ", ".join(GC["hatlar"] + GC.get("mahal_hatlari", [])))
         de = AD_["Dere ve inişler"]
@@ -2323,7 +2323,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                    f"çatının aşıklarının üstüne biner. Parçalar dizilimin başladığı uçtan tam boy (motorun kart modeli). Kalkan saçaklarında aşık "
                    f"uçları C kapamayla kapatılır.")
         ak["rows"] = [x for x in (LR("Aşık"), R("AS-01", "Aşık (kart modeli)", f"{sum(1 for n in IFC if n.startswith('ASIK'))} parça", "model"),
-                                  I("Kesit", "87 × 30 mm, sac 1 mm"), R(None, "C kapama", f"{2 * len(kalkan)} kalkan kenarı", "model")) if x]
+                                  I("Kesit", SS.asik_kesiti(ust=False)), R(None, "C kapama", f"{2 * len(kalkan)} kalkan kenarı", "model")) if x]
         sa = AD_["Saçak sacı"]
         sa["p"] = sa["p"].replace("Saçaklar: ana çatının sol ve sağı", "Saçaklar: " + ", ".join(GC["hatlar"]) +
                                   ("; cumbanın yüzleri ana çatının üstünde derelerle ana çatıya iner" if CIK else

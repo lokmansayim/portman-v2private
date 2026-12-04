@@ -257,7 +257,7 @@ def veri() -> dict:
         {"ad": "Çatı izolasyonu", "t": a[8]["t"], "p": a[8]["p"], "kamera": K([450, 2.5, 300], 2.5, 0.95, 12.5, True),
          "extra": [R(None, "Çatı izolasyonu (Izocam-Knauf) 100 mm · 9,6 m² / paket", "7 paket", "liste"), I("Modelde", "{izo_n} şerit · ≈ {izo_m2} m²")]},
         {"ad": "Aşıklar", "t": a[9]["t"], "p": a[9]["p"], "kamera": K([0, 3.0, 0.6], 0.95, 0.6, 14),
-         "rows": [R(None, "Aşık (omega) L 4200", "43 adet", "liste"), I("Paftada", "57 parça · 154 m"), I("Kesit", "87 × 30 mm, sac 1 mm"),
+         "rows": [R(None, "Aşık (omega) L 4200", "43 adet", "liste"), I("Paftada", "57 parça · 154 m"), I("Kesit", SS.asik_kesiti(ust=False)),
                   R(None, "C kapama", "6 kalkan kenarı", "model")]},
         {"ad": "Saçak sacı", "t": a[10]["t"], "p": a[10]["p"], "kamera": K([740, 2.45, -20], 0.7, 0.16, 5.2, True),
          "rows": [R(None, "Saçak sacı (antrasit, 30’luk) 300 × 2500", "8 adet", "liste"), I("Menfezli", "3 adet"), I("Profil", "3 + 30 + 13 + 10 cm"), I("Sac", "1 mm")]},

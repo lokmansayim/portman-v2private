@@ -145,6 +145,14 @@
       "okuma": "Oturumun okuması, Lokman'ın sözü değil: (1) Eskiz 100'lük kesiti gösterdi; 60'lık duvarda dosyadaki 60'lık kesit uygulandı. (2) Sac modelde 1 mm alındı; dosyanın ölçüleri bununla tutar (kısa kol 37 − 1 + bini 15 = uzun kol 51). (3) Ezmenin boyu 8 mm okundu; dosyada ölçü yazısı yok. (4) Kanat modelde 30 mm kalın çizildi (kademe 32 mm). (5) Model panoyu anma kalınlığında çizer (100 ve 60 mm); dosyada pano boşluğu 98 ve 58 mm'dir. Bu yüzden modelde dönüş 100'lük duvarda 20,5 mm, 60'lık duvarda 19 mm çıkar. (6) Dosyada sac açılımı 270 × 2050 mm yazar; modelde dikme 2036 mm'dir (kapı boşluğu 2000 + 36). Üst parçanın yeri eskizde yoktu. (7) Kasa alt çerçevelerin çevresinde kesik çizildi (çakışma olmasın): dönüş kanadın çevresinde kesilir, dudak kanadın üstünden başlar; komşu duvarın alt çerçevesi kola değerse kol da kesilir. Dosyada bu kesim yok. (8) Eskizin 3. notu yanlıştı: 5,1 cm kasanın derinliğidir; kasa pano ucundan kapı boşluğuna 1,5 cm girer.",
       "kod": "araclar/paket/rehber/sahne.js › İç kapı kasası (kasaCiz), İç kapılar"
     },
+    "asik": {
+      "deger": {"taban_mm": 96, "yukseklik_mm": 35, "ust_mm": 35, "ayak_mm": 17, "sac_mm": 0.8, "kesit_mm": [[-48, 0], [-31, 0], [-29.2, 10.2], [-25.3, 15.3], [-24.3, 23.3], [-20.4, 28.4], [-18.7, 33], [-16, 35], [16, 35], [18.7, 33], [20.4, 28.4], [24.3, 23.3], [25.3, 15.3], [29.2, 10.2], [31, 0], [48, 0]]},
+      "durum": "lokman; kesit sac malzeme dosyasından",
+      "kaynak": "Lokman, 4 Aralık 2026 05:09:45 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPSCtiAr9ZGk7TBveR544EvL), kalan farklar tablosunun başlığına: \"geriye kalan tümünü mühendis çizimine uy\". Kesit sac malzeme dosyasından (SAC MALZEMELER.dxf › Omega Aşık: üst 35, yükseklik 35 mm; çizimde taban 96 mm; sac açılımı 0,8 × 135 × 3000 mm).",
+      "kural": "Aşık omega kesittir: taban 96 mm, yükseklik 35 mm, üst 35 mm. İki yanda 17 mm ayak makasa oturur. Yan yüzler kademelidir. Bütün evlerde ve kubbede aynı kesit çizilir. Çatının katmanları (OSB, kaplama, mahya, saçak sacının ve alın sacının alnı) aşığın üstünden ölçülür.",
+      "not": "4 Aralık 2026'ya kadar rehber aşığı 87 × 30 mm, yan yüzleri düz çizdi (Lokman'ın el çizimi). `kesit_mm` dosyadaki çizimin dış çizgisidir (x eksenden, y tabandan; mm). Dosyadaki kesitin üstündeki 2 küçük kıvrım (4 mm) çizilmez. Rehber sacı 1 mm kalınlıkta çizer; sacın kalınlığı 0,8 mm'dir.",
+      "kod": "araclar/paket/rehber/sahne.js › ASIK, AH, OMEGA_UP; araclar/paket/rehber/ek.py › ASIK_KESIT (kubbe aşığı); yazı araclar/paket/rehber/sac_sozleri.py › asik_kesiti"
+    },
     "kubbe_kaplamasi": {
       "durum": "lokman",
       "kaynak": "Lokman, 3 Aralık 2026 05:08:17 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPPB7WD6ixpzqTRJSZnKYaqG): \"kubbenin üstüne yaprak shingle döşemelisin yani kubbenin üstünde OSB + Membran + Yaprak Shingle olmalı\". 2 Aralık 2026 17:27:48 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP8UdoswrZy3vieAsvycoAKo): \"kubbenin üstünede damlalık geliyor\".",

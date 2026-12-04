@@ -953,10 +953,11 @@ def _kubbe_penceresi(g: dict) -> tuple[dict, dict]:
 # kalınlığı, kanadın panonun yüzünden açıklığı (binada H yanağının kalınlığı). Kubbe penceresi binanın penceresiyle aynı kasayı alır.
 PENCERE_KASA = {"binme": 2.5, "ic": 2.5, "kanat": 0.6, "yanak": 0.2}
 # Şablonun (`sahne.js`) ölçüleri; ikisinin aynı kaldığını `testler/paket/test_rehber_tk11_kubbe.py` denetler.
-ASIK_KESIT = [(-4.35, 0.05), (-2.5, 0.05), (-1.75, 2.95), (1.75, 2.95), (2.5, 0.05), (4.35, 0.05)]   # cm: aşığın kesiti, sacın ekseni (› OMEGA_UP: 87 × 30 mm, üst 35)
+ASIK_YAZI = SS.asik_kesiti()   # kart yazısı: "96 × 35 mm, üst 35, sac 0,8 mm"
+ASIK_KESIT = SS.asik_ekseni()   # cm: aşığın kesiti, sacın ekseni (kural tablosu `asik`; `sahne.js` › ASIK_EKSEN, OMEGA_UP ile aynı)
 OMEGA_DUDAK = ((0.05, -3.0), (1.3, -0.6))          # cm: saçak omegasının dudağı, sacın ekseni: (dış kanadın iç yüzünden dışa, duvar üstünden) (› Duvar üstü omegaları, `sacak`)
 MAKAS_TABANI, SAC = 0.25, 0.1                      # cm: makasın tabanı duvar üstünün üstünde (› TB = H + 0,25); saçak sacı 1 mm (› SAC)
-KUBBE_KATMAN = {"asik": 3.0, "osb": 1.1, "membran": 0.05, "shingle": 0.4}    # cm, yüzeye dik: aşık 30 mm, OSB 11 mm (D-54), membran ve shingle gösterim kalınlığı
+KUBBE_KATMAN = {"asik": SS.parcalar()["asik"]["deger"]["yukseklik_mm"] / 10, "osb": 1.1, "membran": 0.05, "shingle": 0.4}    # cm, yüzeye dik: aşığın yüksekliği kural tablosundan (`asik`), OSB 11 mm (D-54), membran ve shingle gösterim kalınlığı
 
 
 def kubbe_sacak_payi(olcu: str | None) -> float:
@@ -1151,7 +1152,7 @@ def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
             P["asik"].append({"adim": "asik", "sira": 300, "ad": "Aşık (omega) · kubbe", "kod": None, "mat": "asik", "mesh": M, "sirali": "sonda",
                         "kubbe_asik": {"yuz": k, "sira": sira, "aralik_cm": aralik},
                         "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz, {sira + 1}. sıra"],
-                                  ["Kesit", "87 × 30 mm, üst 35, sac 1 mm"],
+                                  ["Kesit", ASIK_YAZI],
                                   ["Sıra yeri", "saçakta; dış kulağı makasın ucuyla sıfır" if s_ == 0 else f"saçaktan eğim boyunca {s_:g} cm yukarıda"],
                                   ["Oturma", "kubbe makaslarının üstüne vidalanır"],
                                   ["Liste", ls("Aşık")]]})

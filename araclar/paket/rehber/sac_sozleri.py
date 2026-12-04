@@ -22,6 +22,20 @@ def parcalar() -> dict:
     return json.loads(KURAL.read_text(encoding="utf-8"))["parcalar"]
 
 
+def asik_kesiti(ust: bool = True) -> str:
+    """Aşığın kesit yazısı (kural tablosu `asik`): "96 × 35 mm, üst 35, sac 0,8 mm"."""
+    a = parcalar()["asik"]["deger"]
+    return (f"{a['taban_mm']:g} × {a['yukseklik_mm']:g} mm" + (f", üst {a['ust_mm']:g}" if ust else "")
+            + f", sac {a['sac_mm']:g} mm".replace(".", ","))
+
+
+def asik_ekseni() -> list:
+    """Aşığın kesiti, sacın ekseni (cm): `sahne.js` › ASIK_EKSEN ile aynı hesap (1 mm'lik sacın yarısı kadar içeride)."""
+    a, sac = parcalar()["asik"]["deger"], 0.1
+    yuk = a["yukseklik_mm"] / 10
+    return [(x / 10, sac / 2 + y / 10 * (1 - sac / yuk)) for x, y in a["kesit_mm"]]
+
+
 def kose_yakin() -> float:
     """Köşeye yakın inişin eşiği (cm): duvarın ucundan en çok bu kadar içerideki iniş köşe direğinin hizasına alınır (`kose_inisi.yakin_cm`)."""
     return parcalar()["kose_inisi"]["deger"]["yakin_cm"]
