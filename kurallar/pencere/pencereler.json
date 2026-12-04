@@ -101,7 +101,22 @@
   {
    "olcu": "180x180",
    "tur": "pencere",
-   "kaynak": "Güncel Şablon 2024 ölçü etiketleri (Pencere varyasyonları envanteri (İE-22, 28 Ekim 2026; Drive PENCERE_VARYASYONLARI.md)), 29 yazı; AP-18 paftası"
+   "kaynak": "Güncel Şablon 2024 ölçü etiketleri (Pencere varyasyonları envanteri (İE-22, 28 Ekim 2026; Drive PENCERE_VARYASYONLARI.md)), 29 yazı; AP-18 paftası. Bölmeler: Lokman, 4 Aralık 2026 05:15:40 UTC \"pecerelerde 3-4 kere söylememe rağmen hep 2 kanat çiziyorsun bu kural nerede varsa değiştir\"; 05:19:31 UTC, iki seçenekli görselde \"sabit 60 + açılır orta kanat 60 + sabit 60\" seçeneğine \"bu doğru\" (54 m² Kerimoğlu evindeki düzen, 1 Aralık 2026 14:05:59 \"Onaylıyorum\"). İş Emri açıklığa kendi bölmelerini yazarsa o geçerlidir (85 m² katalog evi r06: 46 + 88 + 46).",
+   "bolmeler": [
+    {
+     "tur": "sabit",
+     "en_cm": 60
+    },
+    {
+     "tur": "kanat",
+     "mentese": "sol",
+     "en_cm": 60
+    },
+    {
+     "tur": "sabit",
+     "en_cm": 60
+    }
+   ]
   },
   {
    "olcu": "170x180",

@@ -17,6 +17,7 @@
   "teknik": "PACKAGE CONTENTS AND TECHNICAL SPECIFICATIONS",
   "kapsam_disi": "EXCLUDED FROM SCOPE (BUYER'S RESPONSIBILITY)",
   "banka": "BANK DETAILS",
+  "gereksinimler": "BUYER'S DESIGN REQUIREMENTS",
   "notlar": "NOTES",
   "imza": "APPROVAL"
  },
@@ -58,6 +59,21 @@
  },
  "alan_sqft": true,
  "fiyat_aciklamasi": "The unit price is the sale price of the package described in section 04. Delivery and payment terms are in section 03. Area is the gross floor area of the building.",
+ "gereksinim_tablosu": {
+  "basliklar": [
+   "No",
+   "Your requirement",
+   "What the kit supplies",
+   "Status"
+  ],
+  "genislikler_nk": [
+   22,
+   150,
+   240,
+   88
+  ]
+ },
+ "gereksinim_kaynagi": "Hacı Kulu teklif thread'inin isteği (3 Aralık 2026): müşteri fiyatı kabul etti, 15 maddelik şart listesinin sözleşmeye girmesini istedi (Lokman'ın 3 Aralık 2026 15:40:21 UTC mesajı). Satırlar girdiden gelir (gereksinimler); sütun adları PF'deki requirements_table_r01_TASLAK.md'den.",
  "kapsam_disi": [
   "Foundation, excavation and landscaping.",
   "Screed and floor finishes (parquet, tiles, ceramics).",
@@ -66,7 +82,7 @@
   "Kitchen cabinets."
  ],
  "kapsam_disi_kaynagi": "Standart formun 05'i (form.json › kapsam_disi), İngilizceye çevrildi. Girdi kendi kapsam_disi listesini verirse bu liste yerine o yazılır.",
- "bolumler_aciklamasi": "Numara koddan sırayla (01, 02, …); notlar ve imza yalnız girdide varsa.",
+ "bolumler_aciklamasi": "Numara koddan sırayla (01, 02, …); gereksinimler, notlar ve imza yalnız girdide varsa (gereksinimler 06'dan sonra, notlardan önce).",
  "istege_bagli_kosullar": [
   "Offer validity"
  ],

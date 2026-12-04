@@ -180,3 +180,44 @@ def test_sigmayan_form_bolum_sinirinda_ikinci_sayfa(tmp_path):
     assert ikinci.startswith(tuple(f"{k:02d} " for k in range(2, 9)))  # ikinci sayfa bir bölüm başlığıyla başlar
     assert "QUOTATION AND SALES CONFIRMATION FORM" not in ikinci
     assert "08 APPROVAL" in ikinci
+
+
+# Alıcının tasarım şartları (Hacı Kulu teklif thread'inin isteği, 3 Aralık 2026; Lokman'ın 15:40:21 UTC mesajı). Hakem: şartsız girdide
+# form değişmez. İzler bu bölüm eklenmeden önceki main'in (aa5d1838) `sayfa_html`'inden alındı.
+ONCEKI_IZLER = {"sade": "e7356afb0bbc2f755fba6b406c79a746150e42165619b7a3a089c3cb0ef8b56f",
+                "notlu_imzali": "10a93eafddc6d114ea35b20bdeb9744641d14a9958014e235129414aca295ca1"}
+
+
+def test_gereksinimsiz_form_aynen():
+    import hashlib
+    form = T.form_oku()
+    for ad, G in (("sade", girdi()), ("notlu_imzali", {**girdi(), "notlar": [["A.", "b"]], "imza": True})):
+        for g in (G, {**G, "gereksinimler": []}):
+            html = T.sayfa_html(T.hazirla(g), form, "23.11.2026", False)
+            assert hashlib.sha256(html.encode()).hexdigest() == ONCEKI_IZLER[ad], ad
+
+
+def test_gereksinimler_notlardan_once_numarali(tmp_path):
+    G = {**girdi(), "imza": True, "notlar": [["Quality.", "Licensed products."]],
+         "gereksinimler": [["Roof snow load 50 psf", "Frame design by a US PE to this load", "Pending PE design"],
+                           ["Steel yield 33 ksi minimum", "S350GD+Z180, yield 350 MPa", "Meets"]]}
+    form = T.form_oku()
+    n, s = metin(T.pdf_yaz(T.hazirla(G), tmp_path / "g.pdf", tarih="03.12.2026"))
+    baslik = f"07 {form['bolumler']['gereksinimler']}"
+    assert baslik == "07 BUYER'S DESIGN REQUIREMENTS" and baslik in s
+    assert s.index("06 BANK DETAILS") < s.index(baslik) < s.index("08 NOTES") < s.index("09 APPROVAL")
+    assert " ".join(form["gereksinim_tablosu"]["basliklar"]) in s
+    assert "1 Roof snow load 50 psf Frame design by a US PE to this load Pending PE design" in s
+    assert "2 Steel yield 33 ksi minimum S350GD+Z180, yield 350 MPa Meets" in s
+
+
+def test_gereksinim_eksik_ve_bozuk():
+    G = {**girdi(), "gereksinimler": [["R-49 roof", "acik", "acik"]]}
+    with pytest.raises(ValueError, match="gereksinimler.1.karsilama"):
+        T.hazirla(G)
+    D = T.hazirla(G, taslak=True)
+    assert D["eksik"] == ["gereksinimler.1.karsilama", "gereksinimler.1.durum"]
+    assert T.form_oku()["eksik_yazisi"] in T.sayfa_html(D, T.form_oku(), "03.12.2026", False)
+    for bozuk in ([["Şart", "Karşılama"]], [["", "a", "b"]], [["acik", "a", "b"]], "metin"):
+        with pytest.raises(ValueError, match="gereksinimler"):
+            T.hazirla({**girdi(), "gereksinimler": bozuk})

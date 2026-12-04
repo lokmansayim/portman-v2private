@@ -79,7 +79,7 @@ VASISTAS_BLOK = ("on-vasistas", 60.0, 40.0, 3.0)        # ad, doğal en, boy, ka
 SURGULU_BLOK = ("on-surgulu", 120.0, 180.0, 3.0)          # ad, doğal en, boy, kasa payı
 # İE-29 (Lokman, 4 Kasım 2026 05:17): pencere veri tabanında bölmeleri yazılı pencere görünüşte bölmeleriyle (`Cizici._bolmeli_blok`); öteki
 # ölçüler eskisi gibi kaynak ön pencere bloğu (TK-01, TK-02 ve M-07 evlerinin çizimi değişmez: onlarda bölmeli ölçü yok).
-PENCERE_BOLMELERI = {m["olcu"]: m["bolmeler"] for m in G.PENCERE_VT["modeller"] if m.get("bolmeler")}
+PENCERE_BOLMELERI = G.PENCERE_BOLMELERI
 # D-31 madde 14 (Lokman, 29 Ekim 2026 13:14: "görünüşlerdeki sadece ön görünüşde ve sağ görünüşde kodları göster diğerlerinden sil"): düşey
 # kot ölçüleri (duvar, tepe, pencere eşiği ve lentosu) yalnız ön ve sağ görünüşte; arka ve solda yatay ölçüler kalır.
 KOT_GORUNUSLERI = ("on", "sag")
