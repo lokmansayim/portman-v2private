@@ -500,14 +500,19 @@ D.hs.forEach(h => {
     if (a1 > a) plate(Math.max(a0, a), a1, ...c(0, HS));
     if (a0 < a) { plate(a0, Math.min(a1, a), ...c(HS - hg, HS)); plate(a0, Math.min(a0 + EZ, a1, a), ...c(0, HS - hg)); }
   };
-  [[perp - h.t / 2, -1], [perp + h.t / 2, 1]].forEach(([f, side]) => {
-    if (h.stub && side === sgn) {              // 3'lü H: iç duvarın girdiği yüzde boşluk + iç duvarın iki yüzünde sırt kadar kol
-      const gap = h.stub_t / 2, s0 = f, s1 = f + side * fl;
-      const c = side < 0 ? [f - HS, f] : [f, f + HS];
-      plate(a - fl, a - gap, ...c); plate(a + gap, a + fl, ...c);
-      [a - gap - HS, a + gap].forEach(x0 => g.add(h.o === 'h' ? bp(x0, x0 + HS, Math.min(s0, s1), Math.max(s0, s1), 0, H, m) : bp(Math.min(s0, s1), Math.max(s0, s1), x0, x0 + HS, 0, H, m)));
-    } else kanat(a - fl, a + fl, f, side);
-  });
+  [[perp - h.t / 2, -1], [perp + h.t / 2, 1]].forEach(([f, side]) => kanat(a - fl, a + fl, f, side));   // kanat duvarın iki yüzünde (3'lü H'da da: standart H)
+  const UB = D.sac.uclu_h.bosluk_cm;
+  if (h.stub) {
+    /* 3'lü H = standart H + çektirme U'su (kural tablosu `uclu_h`; Lokman, 4.12.2026 14:43:07 UTC: "3'lü H standart 100'lük H ile 60'lık çektirme
+       U'sunun birleşiminden oluşuyor … H'ın tam orta noktasına kaynak yapılıyor"; 14:43:21 UTC: "şu sırta"). U üçüncü duvarın kalınlığındadır.
+       Sırtı H'ın o duvara bakan sırtına, tam ortaya kaynaklıdır; kanatları üçüncü duvarın iki yüzündedir, ucunda içe ezme (`cektirme_usu`).
+       U'nun boyu H'dan kısadır: altta ve üstte `bosluk_cm` (250 cm duvarda 244 cm). */
+    const hw = h.stub_t / 2, b0 = perp + sgn * (h.t / 2 + HS), k1 = b0 + sgn * CEKU_KANAT;
+    const up = (a0, a1, c0, c1) => { const [n0, n1] = [Math.min(c0, c1), Math.max(c0, c1)]; g.add(h.o === 'h' ? bp(a0, a1, n0, n1, UB, H - UB, m) : bp(n0, n1, a0, a1, UB, H - UB, m)); };
+    up(a - hw - SAC, a + hw + SAC, b0, b0 + sgn * SAC);                                 // sırt: H'ın sırtında, tam ortada
+    up(a - hw - SAC, a - hw, b0, k1); up(a + hw, a + hw + SAC, b0, k1);                 // kanatlar: üçüncü duvarın iki yüzünde
+    up(a - hw, a - hw + SAC, k1 - sgn * CEKU_EZME, k1); up(a + hw - SAC, a + hw, k1 - sgn * CEKU_EZME, k1);   // kanat ucunda içe ezme
+  }
   // gövde: iki panonun arasında, duvar kalınlığınca (sac malzeme dosyası › H Direk: 100'lükte 98, 60'lıkta 58 mm; Lokman, 3.12.2026: "H'lar mühendis çizimleri PDF'deki gibi değil")
   plate(a - hg / 2, a + hg / 2, perp - h.t / 2, perp + h.t / 2);
   const kulakli = /kulakli/.test(h.tur);
@@ -531,7 +536,8 @@ D.hs.forEach(h => {
     g.add(bp(a - 7, a + 7, Math.min(c0, c1), Math.max(c0, c1), H - 16, H, m));
   }
   const yer = { dubelli_kulakli: 'dış duvar, makasa denk gelen ek', dubelli: 'dış duvar, makasa denk gelmeyen ek', standart: 'iç duvar eki', uclu_dubelli_kulakli: 'dış duvar T’si, makasa denk', uclu_dubelli: 'dış duvar T’si', uclu_standart: 'iç duvar T’si', ozel_c: 'ön duvar eki; veranda kirişi buna bağlanır (paftada C)' }[h.tur];
-  add(s, g, h.order, { kod: h.card, ad: kart(h.card, h.ad), satir: [['Bu parça', yer], ...(kulakli ? [['Kulak', 'H’nın üstüne kaynaklı U; makas iki kolun tam arasına girer (Lokman, 3.12.2026)']] : []), ['Oda', roomName(h.room)], ...(h.card ? kartSat(h.card) : [['Liste', h.liste || M.ozel_h_liste]])] });
+  add(s, g, h.order, { kod: h.card, ad: kart(h.card, h.ad), satir: [['Bu parça', yer], ...(kulakli ? [['Kulak', 'H’nın üstüne kaynaklı U; makas iki kolun tam arasına girer (Lokman, 3.12.2026)']] : []),
+    ...(h.stub ? [['Yapı', `standart H ve sırtına, tam ortaya kaynaklı ${fmtc(h.stub_t)} cm’lik çektirme U’su; U ${fmtc(H - 2 * UB)} cm, üstte ve altta ${fmtc(UB)} cm boşluk (Lokman, 4.12.2026)`]] : []), ['Oda', roomName(h.room)], ...(h.card ? kartSat(h.card) : [['Liste', h.liste || M.ozel_h_liste]])] });
   if (dis) {   // çelik dübel: dübelli H'ların dibinde, dış yüzde
     const f0 = perp + out * h.t / 2, md = mat('dubel', s), d = new THREE.Group();
     const rng = (u0, u1) => [Math.min(perp + out * u0, perp + out * u1), Math.max(perp + out * u0, perp + out * u1)];
