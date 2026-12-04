@@ -36,6 +36,19 @@ def asik_ekseni() -> list:
     return [(x / 10, sac / 2 + y / 10 * (1 - sac / yuk)) for x, y in a["kesit_mm"]]
 
 
+def alin_metni() -> dict:
+    """Alın sacının kart yazıları (kural tablosu `alin_saci`): 62 m² ve öteki evler aynı yazıyı okur."""
+    a = parcalar()["alin_saci"]["deger"]
+    t, uk, ut = _s(a["tirnak_mm"] / 10), _s(a["ust_kanat_mm"] / 10), _s(a["ust_tirnak_mm"] / 10)
+    return {
+        "alin": ("{h} cm: saçak altından kaplamanın kenar hadvesinin üstüne; saçak altının altına inmez; kenar boyunca tek biçim; "
+                 "köşede ucu derenin biçiminde kesilir; ayrı alt uç parçası yok (sac malzeme dosyası; Lokman, 4.12.2026)"),
+        "kaynak": "sac malzeme dosyasındaki kesit, saçak 30 cm (Lokman, 4.12.2026); yeri Lokman çizimleri (24.10.2026, 9.11.2026)",
+        "profil": (f"tırnak {t} (baş makas Z'sine) → saçak altı (duvardan alına {a['sacak_cm']:g}) → alın → üst kanat {uk} "
+                   f"(kenar hadvesinin üstünde) → tırnak {ut} (aşağı, {a['ust_tirnak_derece']:g}°)"),
+    }
+
+
 def kose_yakin() -> float:
     """Köşeye yakın inişin eşiği (cm): duvarın ucundan en çok bu kadar içerideki iniş köşe direğinin hizasına alınır (`kose_inisi.yakin_cm`)."""
     return parcalar()["kose_inisi"]["deger"]["yakin_cm"]

@@ -199,11 +199,9 @@ def veri() -> dict:
                       "liste": "(ANTRASİT) TERS MAHYA L 2800 · 4 adet",
                       **SS.tahta_metni("Metal tahta (listede: ters mahya kenar kutusu) · 8 adet", False)},
         "alin": {"ad": "Alın sacı",
-                 "alin": "{h} cm: trapezin kenar hadvesinden saçak altının 6 cm altına; abkantta tek biçim, 250 ve 280 boyda aynı; köşede derenin ucunu örter, ucu derenin biçiminde kesilir; ayrı alt uç parçası yok (Lokman, 26.10.2026; 9.11.2026)",
-                 "kaynak": "Lokman çizimleri (24.10.2026)",
-                 "profil": "tırnak 3 (baş makas Z'sine) → saçak altı 30 → alın → hadve üstünden kıvrım → hadveyi kavrayan kıvrım",
+                 **SS.alin_metni(),   # alın, kaynak, profil: kural tablosu `alin_saci` (Lokman, 4.12.2026)
                  "uc": "saçak altı kolu makasın topuğuna dayanır, orada kesilir; alın yüzü derenin ucunu örter, ucu derenin biçiminde kesilir (Lokman, 26.10.2026; 9.11.2026)",
-                 "proje": "alın {h} cm: kenar hadvesinden saçak altının 6 cm altına, kenar boyunca tek biçim; köşede ucu derenin biçiminde kesilir (Lokman, 26.10.2026; 9.11.2026; PK-01’de sandviç panelle 13 cm)",
+                 "proje": "alın {h} cm: saçak altından kenar hadvesinin üstüne, kenar boyunca tek biçim; köşede ucu derenin biçiminde kesilir (Lokman, 4.12.2026)",
                  "liste": "( ANTRASİT) ALIN SACI (30'LUK) 300 × 2500 · 10 adet"},
         "dere": {"ad": "Galvaniz eksiz oluk (dere)", "kesit": "K profil, 15 × 11,4 cm (38’lik açınım), boyalı antrasit",
                  "pafta": "Makas ve dere planı: 4 hat, 16,4 m",

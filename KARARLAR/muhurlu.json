@@ -1229,8 +1229,13 @@
      "iz": "733a0bafb224d0cb"
     }
    ],
-   "durum": "mühürlü",
-   "gecmis": []
+   "durum": "açık",
+   "gecmis": [],
+   "acilis": {
+    "tarih": "2026-12-04T05:37Z",
+    "soz": "\"bunu 30 olacak şeklide çiz\" (4 Aralık 2026 05:08:50 UTC, kalan farklar tablosunun alın sacı satırına); \"geriye kalan tümünü mühendis çizimine uy\" (05:09:45 UTC, tablonun başlığına; baş makas Z'si satırı tablodaydı)",
+    "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPAcLfqVS2z7eT7SjGzLtAyT, cmsg_01UAFvcnfVuTR1wfFux5fQPPSCtiAr9ZGk7TBveR544EvL"
+   }
   },
   {
    "kod": "M-18",

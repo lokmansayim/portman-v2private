@@ -153,6 +153,41 @@
       "not": "4 Aralık 2026'ya kadar rehber aşığı 87 × 30 mm, yan yüzleri düz çizdi (Lokman'ın el çizimi). `kesit_mm` dosyadaki çizimin dış çizgisidir (x eksenden, y tabandan; mm). Dosyadaki kesitin üstündeki 2 küçük kıvrım (4 mm) çizilmez. Rehber sacı 1 mm kalınlıkta çizer; sacın kalınlığı 0,8 mm'dir.",
       "kod": "araclar/paket/rehber/sahne.js › ASIK, AH, OMEGA_UP; araclar/paket/rehber/ek.py › ASIK_KESIT (kubbe aşığı); yazı araclar/paket/rehber/sac_sozleri.py › asik_kesiti"
     },
+    "bas_makas_zsi": {
+      "deger": {"ust_mm": 40, "govde_mm": 70, "tirnak_mm": 20, "tirnak_govdeyle_derece": 49, "sac_mm": 0.5},
+      "durum": "lokman; kesit sac malzeme dosyasından",
+      "kaynak": "Lokman, 4 Aralık 2026 05:09:45 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPSCtiAr9ZGk7TBveR544EvL), kalan farklar tablosunun başlığına: \"geriye kalan tümünü mühendis çizimine uy\". Tablonun 6. satırı baş makas Z'siydi (mühürlü, M-17). Kesit sac malzeme dosyasından (SAC MALZEMELER.dxf › Baş Makas Z si: 40 / 70 / 20 mm; L 2800, K 0,5). Tırnağın açısı çizimden ölçüldü: yataydan 41°, gövdeyle 49°.",
+      "kural": "Baş makas Z'si: üst kanat 40 mm (makasın ve betopanın üstünde), gövde 70 mm (betopanın dış yüzünde), tırnak 20 mm, gövdeyle 49°, dışa ve yukarı; sac 0,5 mm. Alın sacının tırnağı Z'nin gövdesi boyunca iner, alt ucu Z'nin tırnağına değer.",
+      "not": "4 Aralık 2026'ya kadar tırnak 30 mm, gövdeyle 30°, sac 1 mm çizildi (Lokman, 9 Kasım 2026, D-73, M-17). Rehber sacı 1 mm kalınlıkta çizer.",
+      "kod": "araclar/paket/rehber/sahne.js › Z_UST, Z_GOVDE, Z_TIRNAK, Z_ACI (Kalkanlar)"
+    },
+    "alin_saci": {
+      "deger": {"tirnak_mm": 20, "sacak_cm": 30, "alin_mm": 120, "alin_payi_mm": 15, "ust_kanat_mm": 125, "ust_tirnak_mm": 30, "ust_tirnak_derece": 135, "sac_mm": 0.5},
+      "durum": "lokman; kesit sac malzeme dosyasından",
+      "kaynak": "Lokman, 4 Aralık 2026 05:08:50 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPAcLfqVS2z7eT7SjGzLtAyT), kalan farklar tablosunun alın sacı satırına: \"bunu 30 olacak şeklide çiz\"; 05:09:45 UTC (…SCtiAr9ZGk7TBveR544EvL), tablonun başlığına: \"geriye kalan tümünü mühendis çizimine uy\". Kesit sac malzeme dosyasından (SAC MALZEMELER.dxf › 280'lik Alın Sacı: 20 / 280 / 120 / 125 / 30 mm).",
+      "kural": "Alın sacı: tırnak 20 mm aşağı, baş makas Z'sinin gövdesi boyunca. Saçak altı evin saçağı kadar: duvarın dış yüzünden alına 30 cm. Alın saçak altından kaplamanın üstüne çıkar; saçak altının altına inmez. Üst kanat 125 mm, kaplamanın üstünde içeri döner. Üst kanadın ucunda 30 mm tırnak 135° ile aşağı iner. Köşede alnın ucu derenin biçiminde kesilir (Lokman, 9 Kasım 2026).",
+      "okuma": "Oturumun okuması (Lokman'a 4 Aralık 2026'da eskizle söylendi): \"30\" saçağın ölçüsüdür; öteki ölçüler dosyadaki 280'lik kesitten alındı (dosyada 250'lik kesit de var: 16 / 250 / 130 / 105 / 20). Alnın yüksekliği çatının katmanından çıkar (`alin_mm` dosyadaki ölçüdür; rehberdeki alın bundan en çok `alin_payi_mm` ayrılır): trapez sacda 114 mm, OSB'li çatıda 126 mm, sandviç panelde yalıtım kadar fazla (M-06). Sacın saçak altı tırnaktan alına 290 mm ölçülür: tırnak Z'ye oturur, Z betopanın dışındadır (duvarın 12 mm dışında).",
+      "not": "4 Aralık 2026'ya kadar tırnak 30 mm çizildi; alın saçak altının 6 cm altına iniyordu; üst kıvrım kenar hadvesini kavrıyordu (Lokman, 9 Kasım 2026, D-73, M-17). Dosyada üst tırnağın ucundaki ezmenin ölçüsü yazılı değildir; çizilmez.",
+      "kod": "araclar/paket/rehber/sahne.js › ALIN_TIRNAK, ALIN_ALT, ALIN_UST, ALIN_UT (Alın sacı)"
+    },
+    "c_kapama": {
+      "deger": {"govde_mm": 80, "govde_payi_mm": 6, "kanat_mm": 25, "sac_mm": 0.8},
+      "durum": "lokman; kesit sac malzeme dosyasından",
+      "kaynak": "Lokman, 4 Aralık 2026 05:09:45 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPSCtiAr9ZGk7TBveR544EvL), kalan farklar tablosunun başlığına: \"geriye kalan tümünü mühendis çizimine uy\". Kesit sac malzeme dosyasından (SAC MALZEMELER.dxf › Aşık Kapama U su: gövde 80, kanat 25 mm; sac açılımı 0,80 × 125 × 2500 mm).",
+      "kural": "C kapama (dosyada: aşık kapama U'su) kalkan saçağında aşık uçlarını kapatır: gövde aşık uçlarının önünde, üst kanat aşıkların üstünde, alt kanat alın sacının saçak altının üstünde. Kanatlar 25 mm.",
+      "okuma": "İki adın aynı parça olduğu oturumun okumasıdır (Lokman'a 3 Aralık 2026'da tabloda söylendi). Gövdenin boyu çatıdan çıkar: aşığın üstünden alın sacının saçak altına (`govde_mm` dosyadaki ölçüdür; rehberdeki gövde bundan en çok `govde_payi_mm` ayrılır).",
+      "not": "4 Aralık 2026'ya kadar gövde 67 mm, kanat 20 mm çizildi (Lokman'ın çizimi, 24 Ekim 2026).",
+      "kod": "araclar/paket/rehber/sahne.js › C_KANAT (Omega aşıklar + C kapama)"
+    },
+    "sacak_saci": {
+      "deger": {"tirnak_mm": 20, "sacak_cm": 30, "alin_mm": 140, "alin_payi_mm": 10, "kivrim_mm": 70, "ezme_mm": 10, "sac_mm": 0.5},
+      "durum": "lokman; kesit sac malzeme dosyasından",
+      "kaynak": "Lokman, 4 Aralık 2026 05:09:03 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP1bfuvJ2VkrWXFYo7XM5Har), kalan farklar tablosunun saçak sacı satırına: \"saçak sacında çizime uy ama 30 cm olacak\". Kesit sac malzeme dosyasından (SAC MALZEMELER.dxf › 280'lik Saçak Sacı: 20 / 280 / 140 / 70 / 10 mm; sac açılımı 0,50 × 500 × 2800 mm).",
+      "kural": "Saçak sacı: tırnak 20 mm aşağı, saçak omegasının dudağının içinde. Saçak altı tırnaktan alına 30 cm. Alın saçak altından son aşığın üstüne çıkar. Kıvrım 70 mm, son aşığın üstünde, kaplamanın altında. Kıvrımın ucunda 10 mm ezme vardır: sac kendi altına katlanır.",
+      "okuma": "Oturumun okuması (Lokman'a 4 Aralık 2026'da eskizle söylendi): \"30 cm\" saçak altıdır; öteki ölçüler dosyadaki 280'lik kesitten alındı (dosyada 250'lik kesit de var: 16 / 250 / 130 / 70). Alnın yüksekliği çatıdan çıkar (`alin_mm` dosyadaki ölçüdür; rehberdeki alın bundan en çok `alin_payi_mm` ayrılır): 35 mm'lik aşıkla 138 mm.",
+      "not": "4 Aralık 2026'ya kadar tırnak 30 mm, kıvrım 100 mm çizildi; ezme yoktu. Rehber kıvrımı ve ezmeyi 0,5 mm kalınlıkta çizer; ikisi birlikte 1 mm tutar.",
+      "kod": "araclar/paket/rehber/sahne.js › SACAK_TIRNAK, SACAK_KIVRIM, SACAK_EZME (Saçak sacı)"
+    },
     "kubbe_kaplamasi": {
       "durum": "lokman",
       "kaynak": "Lokman, 3 Aralık 2026 05:08:17 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPPB7WD6ixpzqTRJSZnKYaqG): \"kubbenin üstüne yaprak shingle döşemelisin yani kubbenin üstünde OSB + Membran + Yaprak Shingle olmalı\". 2 Aralık 2026 17:27:48 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP8UdoswrZy3vieAsvycoAKo): \"kubbenin üstünede damlalık geliyor\".",
