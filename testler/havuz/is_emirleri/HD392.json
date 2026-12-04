@@ -1,0 +1,355 @@
+{
+ "is_emri_no": "HDD-HD-392",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "HD-392",
+   "ad": "Arşiv HD-392"
+  },
+  "musteri_adi": "HD-392",
+  "metin": "İE-43: HD-392 montaj paftasından okundu (plan_geometri v1). Pafta düzeltilmedi; farklar uyarılarda."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 10.0
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 888.5,
+   "y": 835.75
+  },
+  "referans_model": "HD-392",
+  "grid": {
+   "x_pano": 7.0,
+   "y_pano": 6.5
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "kapi_yeri": "ortada",
+   "dis_pano_dayanagi": [
+    {
+     "y": 201.25,
+     "aralik_cm": [
+      196.25,
+      323.75
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 444.25
+    },
+    {
+     "x": 601.125,
+     "aralik_cm": [
+      569.75,
+      883.5
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 642.5
+    },
+    {
+     "x": 67.75,
+     "aralik_cm": [
+      5.0,
+      193.25
+     ],
+     "cephe": "on"
+    },
+    {
+     "x": 256.0,
+     "aralik_cm": [
+      193.25,
+      444.25
+     ],
+     "cephe": "on"
+    },
+    {
+     "x": 444.25,
+     "aralik_cm": [
+      381.5,
+      569.75
+     ],
+     "cephe": "arka"
+    },
+    {
+     "y": 449.25,
+     "aralik_cm": [
+      323.75,
+      825.75
+     ],
+     "cephe": "sol"
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": [
+    196.25,
+    642.5
+   ],
+   "x_yardimci": [
+    601.125,
+    852.125
+   ],
+   "y_yardimci": [
+    201.25
+   ]
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "ODA",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     5.0,
+     10.0,
+     381.5,
+     196.25
+    ],
+    [
+     5.0,
+     196.25,
+     444.25,
+     323.75
+    ]
+   ]
+  },
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5.0,
+     323.75,
+     444.25,
+     825.75
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     381.5,
+     10.0,
+     569.75,
+     196.25
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "tur": "antre_hol",
+   "konum_cm": [
+    [
+     444.25,
+     196.25,
+     569.75,
+     642.5
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_cm": [
+    [
+     569.75,
+     386.5,
+     883.5,
+     642.5
+    ]
+   ]
+  },
+  {
+   "ad": "ODA 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     569.75,
+     10.0,
+     883.5,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     444.25,
+     642.5,
+     883.5,
+     825.75
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "ODA 2"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "MUTFAK"
+   ]
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "ODA",
+   "duvar": "sol",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "arka",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "ODA 2",
+   "duvar": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "SALON"
+   ]
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "sol",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON",
+   "duvar": "on"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "HOL"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "ODA"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "WC"
+   ]
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "MUTFAK",
+   "duvar": "on",
+   "bolmeler": [
+    {
+     "tur": "sabit",
+     "en_cm": 60
+    },
+    {
+     "tur": "kanat",
+     "mentese": "sol",
+     "en_cm": 60
+    },
+    {
+     "tur": "sabit",
+     "en_cm": 60
+    }
+   ]
+  }
+ ],
+ "cati": {
+  "tip": "besik_cumba",
+  "egim_yuzde": 32.9,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y",
+  "cumbalar": [
+   {
+    "cephe": "on",
+    "bas_cm": 0,
+    "bit_cm": 449.25,
+    "cikinti_cm": 0
+   }
+  ]
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan"
+  ]
+ },
+ "varsayimlar": [
+  "Girinti 0.08 m² (gövde kutusunun kenarında duvarsız bölge, paftada kolon ya da kesik çizgi yok).",
+  "Girinti 0.04 m² (gövde kutusunun kenarında duvarsız bölge, paftada kolon ya da kesik çizgi yok).",
+  "MUTFAK: gövdenin içinde açık mahal (paftada kolon); 1 dikme yazıldı.",
+  "Girinti 0.07 m² (gövde kutusunun kenarında duvarsız bölge, paftada kolon ya da kesik çizgi yok).",
+  "İç duvar kalınlıkları karışık {10.0: 9, 6.0: 1}; çoğunluk 10 cm yazıldı.",
+  "Çatı beşik, %32,9, saçak 30, topuk 10 (paftanın planında eğim yok; prefabrik standardı).",
+  "İş Emri paftadan elle kuruldu: okuyucu MUTFAK ile VERANDA arasındaki duvarı ve 180/180 pencerenin yerini okuyamadı (D-205 › Bilinen farklar).",
+  "Çatı elle: çapraz cumba (besik_cumba), cumba ön cephede 0–449,25 cm, çıkıntı 0; okuyucunun 'Çatı beşik' satırının yerine. Paftada çatı çizimi yok (Lokman 4 Aralık 2026 05:14:05 UTC 'buda çapraz cumbalı çatı'; 12:11:23 UTC 'onaylıyorum'; D-205).",
+  "180/180 pencere üç bölmeli: sabit 60 + açılır 60 + sabit 60 (D-203).",
+  "Kat planı: Lokman kartı 4 Aralık 2026 05:13:09 UTC."
+ ],
+ "dikmeler": [
+  [
+   878.5,
+   0.0
+  ]
+ ]
+}

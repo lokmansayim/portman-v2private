@@ -88,7 +88,7 @@ def test_tarama_butun_is_emirleri():
     """Depodaki bütün prefabrik İş Emri'leri: aynı yönde ikinci açık kenarı olan veranda yalnız 76 m² ve 80 m² 3+1'de (kör ölçümün AP-25'i
     aynı İş Emri) ve disk arşivinin 110 ve 120 m²'sinde (PA-49, PA-50; D-134, İE-43 PR-8: ana çatının örttüğü ön verandanın iki yanı) ve 67 m²'nin
     dörtomuz seçeneğinde (PA-51-K, D-179: ana çatı verandayı da örter) ve 97 m²'nin tek beşik
-    seçeneğinde (PA-55-B, D-180).
+    seçeneğinde (PA-55-B, D-180) ve disk arşivinin 84 m²'sinde (PA-65; D-205, İE-43 PR-12: girintili gövdede ön sol verandanın iki yanı açık).
     Öteki evlerin kenar listesi aynı kalır (yönde tek kenar bugünkü yol)."""
     bulunan = []
     for y in _prefabrik_girdiler() + [KOK / "testler" / "motor" / "veri" / "D127_veranda_76m2.json"]:
