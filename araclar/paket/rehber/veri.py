@@ -469,6 +469,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     # onaylı parçalarıyla çizilir (D-133); kot ve kirişler Motor'un çatı tanımından
     VPN = ([m for m in HZ["cati_serit"].get("mahal_catilari", []) if m.get("tip") == "tek_yon"]
            if (HZ.get("cati_serit") or {}).get("tip") == "besik_cumba" else [])
+    # BK-112: dikdörtgen gövde, mahya y yönünde (makaslar x'e paralel), çatı tanımı ana çatı + paralel cumba (71 m² 2+1: salonun
+    # önünde cumba, verandada tek eğimli panel). Çatı girintili gövdenin koduyla x ↔ y aynasında kurulur (`girinti.py`, `eksen.py`)
+    PCU = (TIP == "besik" and cati.get("makas_ekseni", "x") == "x" and not GIR and not CAP
+           and any(q.get("rol") != "ana" for q in (HZ.get("cati_serit") or {}).get("parcalar", [])))
+    if PCU:
+        VPN = [m for m in HZ["cati_serit"].get("mahal_catilari", []) if m.get("tip") == "tek_yon"]
+        HZ["govde"] = HZ.get("govde") or [[0, 0], [HZ["bina"]["W"], 0], [HZ["bina"]["W"], HZ["bina"]["H"]], [0, HZ["bina"]["H"]]]
+        GIR = True
     MAHAL_AD = {m["ad"] for m in (HZ.get("cati_serit") or {}).get("mahal_catilari", [])}
     OSB_VAR = "osb" in kucuk(((ie.get("ozellikler") or {}).get("Çatı Kaplaması") or ""))    # OSB + nem bariyeri + trapez sac (D-74 opsiyonu)             # İE-17 PR-2 köşe kırması (AP-24, 63 m²): mahalin kendi çatısı; ana çatı yine tek şerit
     DUZ = (TIP == "besik" and cati.get("makas_ekseni", "x") == "y" and not (GIR or CAP) and (not HZ.get("cati_serit") or MAH)
@@ -919,26 +927,28 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         """BK-106: gömme verandanın tek eğimli paneli, sundurma panelinin kaydıyla (`sahne.js` › D.sundurma). Motor'un düzlemi panelin
         üstüdür; kirişler ve kolon panelin kalınlığı kadar aşağıda (`cati_serit` › panel_kalinligi)."""
         pl, KAL = m["duzlem"]["plan"], m.get("panel_kalinligi", 0.0)
-        if not KAL:
-            raise Desteklenmiyor("veranda paneli: rehber duvar üstünün altına alınmış paneli kurar (`duvar_alti_cm`)")
+        UST = m["ust_kot"]
+        if not KAL:                                                   # BK-113: `duvar_alti_cm` yazmayan evde kirişler duvar üstü kotunda (Motor'un
+            KAL = CS.PANEL_KALINLIGI_CM                               # düzlemi kirişlerin üstü; Lokman, kart 5 Aralık 2026 21:38:02 UTC: "Taşmasın,
+            UST = m["ust_kot"] + KAL                                  # 63 m2 evdeki gibi"); panel kirişlerin üstüne oturur
         x0, x1 = min(q[0] for q in pl), max(q[0] for q in pl)
         y0, y1 = min(q[1] for q in pl), max(q[1] for q in pl)
         duvar_yani = [abs(x0 - m["kutu"][0]) < 0.6, abs(x1 - m["kutu"][2]) < 0.6]   # saçaksız yan duvara dayanır: kapama duvar panosunun H
         x0, x1 = x0 + (0.5 if duvar_yani[0] else 0), x1 - (0.5 if duvar_yani[1] else 0)   # kanadının dışında
         on = m["yuksek_yan"] == "arka"                                # yüksek yan arkada: panel öne iner
         yw, yo = (y1, y0) if on else (y0, y1)
-        alt_kot = m["alt_kot"]
+        alt_kot = m["alt_kot"] + UST - m["ust_kot"]
         if RH.get("panel_sacagi") == "bina_hizasi":                   # BK-108: panel saçak kadar taşmaz, yanda ve önde bina hizasında biter
             kx0, ky0, kx1, ky1 = m["kutu"]                            # (Lokman, 2 Aralık 2026 17:18:15 ve 17:18:46 UTC); yalnız rehberde
             x0, x1 = (x0 if duvar_yani[0] else max(x0, kx0)), (x1 if duvar_yani[1] else min(x1, kx1))
             yo = max(yo, ky0) if on else min(yo, ky1)
-            alt_kot = m["ust_kot"] - m["egim"] * abs(yw - yo)
+            alt_kot = UST - m["egim"] * abs(yw - yo)
         D_ = abs(yw - yo)
         yan = []
         for i, b in enumerate(sorted(egik, key=lambda b: b["rect"][0])):
             r_ = b["rect"]
             L_ = abs(r_[3] - r_[1]) - 10.0                             # duvardan dış kirişin iç yüzüne
-            yan.append({"x0": _r(r_[0]), "x1": _r(r_[2]), "L": _r(L_), "ust_duvar": _r(m["ust_kot"] - KAL), "ust_dis": _r(m["ust_kot"] - KAL - m["egim"] * L_),
+            yan.append({"x0": _r(r_[0]), "x1": _r(r_[2]), "L": _r(L_), "ust_duvar": _r(UST - KAL), "ust_dis": _r(UST - KAL - m["egim"] * L_),
                         "bu": f"{ad} · {'sol' if (r_[0] + r_[2]) / 2 < (x0 + x1) / 2 else 'sağ'} yan kiriş · L {LU.mm(L_)}: duvardan ön kirişin iç yüzüne, "
                               f"panelin altında eğimli; üstü duvarda {fmtc(m['ust_kot'] - KAL)} cm, ön kirişte {fmtc(m['ust_kot'] - KAL - m['egim'] * L_)} cm",
                         "liste": ls("Kutu profil (kiriş)", f"L {LU.mm(abs(r_[3] - r_[1]) - 10.0)}")})
@@ -956,7 +966,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         damla, damla_ls = dizi("Damlalık", 280, (x1 if duvar_yani[1] else m["kutu"][2]) - x0)   # damlalık duvar boyunca; saçakta duvar yok
         sacak_, sacak_ls = dizi("Özel büküm saçak sacı", 250, x1 - x0)
         kr = m["kirisler"][0]
-        return {"ad": ad, "x0": _r(x0), "x1": _r(x1), "yw": _r(yw), "yo": _r(yo), "out": -1 if on else 1, "ust": _r(m["ust_kot"]),
+        return {"ad": ad, "x0": _r(x0), "x1": _r(x1), "yw": _r(yw), "yo": _r(yo), "out": -1 if on else 1, "ust": _r(UST),
                 "alt_uc": _r(alt_kot), "egim": m["egim"], "kal": KAL,
                 "sac": [[_r(x0 + i * 100.0), _r(min(x1, x0 + (i + 1) * 100.0))] for i in range(n_sac)], "sac_L": _r((D_ + 5) * math.sqrt(1 + m["egim"] ** 2)),
                 "damla": damla, "sacak": sacak_,
@@ -1120,9 +1130,15 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     if GIR and not CAP:                           # İE-24: girintili gövde; çatı çizimdeki çatıdan (ana çatı + cumbalar, `girinti.py`); çapraz
         if VR:                                    # cumbanın L gövdesi (İE-15 K6, TK-04 r07) aşağıda `capraz.py`'de
             raise Desteklenmiyor("girintili gövdede gövdeden taşan veranda; rehber ikisini birlikte kurmuyor")
-        GC = girinti.cati(HZ, kurallari_oku()["ortak"], IFC, ifc_parcalar(kart / f"{kart_kodu}_model.ifc", r"^ASIK_\d+$"), H, SC, TAN, COS,
-                          SAYIM["yerlesim"]["baslangic"], ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, frozenset(EK_ATLA), mahal_yuz=bool(UM),
+        _hz, _ifc, _bas = HZ, IFC, SAYIM["yerlesim"]["baslangic"]
+        if PCU:
+            from . import eksen
+            _hz, _pl, _ifc, _bas = eksen.cevir_girdi(HZ, plan, IFC, _bas)
+        GC = girinti.cati(_hz, kurallari_oku()["ortak"], _ifc, ifc_parcalar(kart / f"{kart_kodu}_model.ifc", r"^ASIK_\d+$"), H, SC, TAN, COS,
+                          _bas, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, frozenset(EK_ATLA), mahal_yuz=bool(UM),
                           mahal_kay=MKAY, mahal_sacak=MAHAL_SACAK, birlesim=BIRLESIM)
+        if PCU:
+            GC = eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"], girinti=True)
         RF, makas, omega_duvar, tepe = GC["RF"], GC["makas"], GC["omega_duvar"], GC["tepe"]
         n_ma04 = sum(k["adet"] for k in SAYIM["kartlar"] if k["kod"] == "MA-04")      # cumba makasının kartı (MA-04) kart modelinden
         if n_ma04 != sum(m["aile"] == "cumba" for m in makas):
@@ -2145,7 +2161,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                   LR("Sundurma kapama"), I("Silikonize mastik", "duvarla damlalık arasına (listedeki mastikten)")) if x]}] if TPV else
            [{"ad": "Veranda paneli", "t": "Veranda paneli, sac ve damlalık",
             "p": f"Veranda panelini ana çatıdan sonra takın. Paneli (8 cm C profil) duvara, ön kirişe ve yan kirişe oturtun. Panelin üstü duvarda "
-                 f"{fmtc(su['ust'])} cm'dir; bu, duvar üstünün {fmtc(H - su['ust'])} cm altıdır. Panel öne %{fmt(su['egim'] * 100)} iner; saçak ucunda üstü "
+                 f"{fmtc(su['ust'])} cm'dir; bu, duvar üstünün {fmtc(abs(H - su['ust']))} cm {'altıdır' if su['ust'] <= H else 'üstüdür'}. Panel öne %{fmt(su['egim'] * 100)} iner; saçak ucunda üstü "
                  f"{fmtc(su['alt_uc'])} cm'dir. Panelin üstüne {len(su['sac'])} {'sandviç panel' if su.get('kaplama') == 'sandvic' else 'trapez sac'} serin (L {fmtc(su['sac_L'])} cm). Z damlalığı duvara vidalayın. "
                  + ("Damlalığın 125 mm kolunu panelin üstüne bindirin. Duvardaki kolu saçağa kadar çıkarın. " if su.get("damla_bicim") else "Damlalığın alt kolunu sacın üstüne bindirin. ")
                  + ("Panelin ön kenarına dereyi asın; inişi veranda kolonundan indirin. " if RH.get("panel_deresi") else "") +
@@ -2174,13 +2190,16 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         g0 = AD_["Genel bakış"]
         if DUZ:
             g0["p"] = g0["p"].replace("Beşik çatı %", "Beşik çatı, mahyası uzun kenar boyunca, %")
+        elif PCU:                                 # BK-112: gövde dikdörtgen; cumba ana çatının önünde, aynı yönde
+            g0["p"] = g0["p"].replace("Beşik çatı %", f"Beşik çatı (ana çatı ve {len(cumbalar)} cumba) %")
         else:
             g0["p"] = g0["p"].replace(f"gövde {fmtc(W)} × {fmtc(DY)} cm", f"girintili gövde (dış ölçü {fmtc(W)} × {fmtc(DY)} cm)").replace(
                 "Beşik çatı %", f"Beşik çatı (ana çatı ve {len(cumbalar)} cumba) %")
         om = AD_["Saçak, duvar ve baş makas omegası"]
         om["p"] = om["p"].replace("Sol ve sağ duvarın (saçak duvarları)", "Saçak duvarlarının (" + ", ".join(GC["hatlar"]) + ")").replace(
             "ön ve arka duvarın üstüne baş makas omegası", "her baş makasın altına (" + ", ".join(k_["ad"] for k_ in kalkan) +
-            ") baş makas omegası" + ("" if DUZ else "; ana çatının kalkan hattı girintide dış duvarın, cumbanın altında iç duvarın üstünden geçer"))
+            ") baş makas omegası" + ("" if DUZ else "; ana çatının kalkan hattı cumbanın altında iç duvarın üstünden geçer" if PCU else
+                                    "; ana çatının kalkan hattı girintide dış duvarın, cumbanın altında iç duvarın üstünden geçer"))
         mk = AD_["Ana çatı makasları"]
         mk["ad"] = mk["t"] = "Ana çatı makasları" if DUZ else "Ana çatı ve cumba makasları"
         mk["p"] = (f"Ana çatı: {len(mk_ad[ana_q['ad']])} makas ({aralik_(ana_q['ad'])}); iki uçta baş makas, arada orta makas. Açıklık {fmtc(AA)} cm "
@@ -2212,15 +2231,18 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                        " Makasın alt başlığı duvarın üstündeki omegaya oturur. Yer ve sayı çatı tanımından (çizim, liste ve 3B modelle aynı).")
             mk["extra"] += [x for x in (LR("Kısa makas"), LR("Çapraz makas (kırma)")) if x] + [I("Üretim dosyası", f"{len(uad)} çerçeve: " + ", ".join(uad))]
         ka = AD_["Baş makas betopanı ve Z"]
+        _YON = ("ön", "arka", "sol", "sağ") if PCU else ("sol", "sağ", "ön", "arka")   # BK-112: aynalı çatıda kalkanlar önde ve arkada
         ka["p"] = (f"{len(kalkan)} kalkan var: " + ", ".join(k_["ad"] for k_ in kalkan) + ". " + ka["p"].split(". ", 1)[1].split(" Üstüne baş makas")[0] +
                    " Üstüne baş makas Z’si gelir; alın sacının tırnağı buna girer." + ZM +
-                   "".join(f" {kucuk(q['ad']).capitalize()} {'sol' if sol_ else 'sağ'} kalkanının {'arka' if 'B' in kp else 'ön'} ucu cumbanın çatısıyla aynı "
+                   "".join(f" {kucuk(q['ad']).capitalize()} {_YON[0] if sol_ else _YON[1]} kalkanının {_YON[3] if 'B' in kp else _YON[2]} ucu cumbanın çatısıyla aynı "
                            "düzleme iner: alın ve Z orada cumbanın mahyasından başlar." for q, sol_, kp in GC["ucu"]) +
                    "".join(f" {k_['ad'].split(' (')[0].capitalize()}nın önünde cumbanın iç uçtaki makası durur. Makasın önde durduğu yere betopan takmayın. "
                            "Betopanı cumba çatısının üstünde kalan yere takın." for k_ in kalkan if k_.get("onde")))
-        ka["kamera"] = K([ana_q["a"][0], 3.0, DY / 2], -0.9, 0.3, 16, True)
+        if not PCU:
+            ka["kamera"] = K([ana_q["a"][0], 3.0, DY / 2], -0.9, 0.3, 16, True)
         iz_ = AD_["Çatı izolasyonu"]
-        iz_["p"] = iz_["p"].replace("rulo sol duvarın üstünden başlar, açılarak sağ duvara kadar serilir", "rulo ön duvarın üstünden başlar, açılarak arka duvara "
+        iz_["p"] = iz_["p"].replace("rulo sol duvarın üstünden başlar, açılarak sağ duvara kadar serilir", "rulo sol duvarın üstünden başlar, açılarak sağ duvara "
+                                    "kadar serilir; cumbalarda da makas aralıklarına (iç uçta ana çatının duvarına kadar)") if PCU else iz_["p"].replace("rulo sol duvarın üstünden başlar, açılarak sağ duvara kadar serilir", "rulo ön duvarın üstünden başlar, açılarak arka duvara "
                                     "kadar serilir" + ("" if DUZ else "; cumbalarda da makas aralıklarına (iç uçta ana çatının duvarına kadar)"))
         n_sira = sum(len(a_["sira"]) for a_ in asik.values())
         ak = AD_["Aşıklar"]
@@ -2229,7 +2251,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                     else "her yüzde saçaktan 60 cm arayla")
         ak["p"] = (f"Aşıklar kitabın çok düzlemli çatı kuralıyla makasların üst başlıklarına vidalanır: {asik_bas}, {len(asik)} yüzde "
                    f"{n_sira} sıra; sıranın boyu yüzün o yükseklikteki genişliği." + ("" if DUZ else " Aynı düzlemdeki ana çatı ve cumba yüzünde sıra tek parça devam eder;") + " Parçalar "
-                   f"{'sağ' if SAYIM['yerlesim']['baslangic'].get('x') == 'max' else 'sol'} uçtan tam boy (motorun kart modeli). "
+                   f"{(_YON[1] if SAYIM['yerlesim']['baslangic'].get('y') == 'max' else _YON[0]) if PCU else 'sağ' if SAYIM['yerlesim']['baslangic'].get('x') == 'max' else 'sol'} uçtan tam boy (motorun kart modeli). "
                    "Kalkan saçaklarında aşık uçları C kapamayla kapatılır.")
         ak["rows"] = [x for x in (LR("Aşık"), R("AS-01", "Aşık (kart modeli)", f"{sum(1 for n in IFC if n.startswith('ASIK'))} parça", "model"),
                                   I("Kesit", SS.asik_kesiti(ust=False)), R(None, "C kapama", f"{2 * len(kalkan)} kalkan kenarı", "model")) if x]
@@ -2434,7 +2456,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                  "Yapım ayrıntıları (pano katmanları, köşe direği, omegalar, saçak ve alın sacı, Z, C kapama, dere, iniş) 62 m² rehberindeki Lokman çizimlerinden; "
                  "bu projede aynı sistem varsayıldı. Motorun modelinde olmayanlar kuraldan yerleştirildi ve kartlarında yazar: yavru makasların yeri, " + ("asma tavanın H’ı ve gözleri, " if ASMA else "") + "kalkan betopanının dizilimi, çatı kaplamasının levhaları."),
     }
-    if GIR and not DUZ:
+    if GIR and not (DUZ or PCU):
         kabuk["spec"][0] = f"girintili, dış ölçü {fmtc(W)} × {fmtc(DY)} cm"
     if TPV:
         kabuk["spec"][5] = "veranda · sundurma paneli"

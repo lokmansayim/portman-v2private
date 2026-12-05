@@ -1,0 +1,457 @@
+{
+ "is_emri_no": "HDD-HD-004",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "HD-004",
+   "ad": "Arşiv HD-004"
+  },
+  "musteri_adi": "HD-004",
+  "metin": "İE-43: HD-004 montaj paftasından okundu (plan_geometri v1). Pafta düzeltilmedi; farklar uyarılarda."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 280,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6.0
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 763.0,
+   "y": 898.5
+  },
+  "referans_model": "HD-004",
+  "grid": {
+   "x_pano": 6.0,
+   "y_pano": 7.0
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "kapi_yeri": "ortada",
+   "dis_pano_dayanagi": [
+    {
+     "y": 637.5,
+     "aralik_cm": [
+      637.5,
+      763.0
+     ],
+     "cephe": "sol"
+    },
+    {
+     "y": 72.75,
+     "aralik_cm": [
+      10.0,
+      512.0
+     ],
+     "cephe": "sag"
+    },
+    {
+     "x": 505.0,
+     "aralik_cm": [
+      505.0,
+      758.0
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 449.25
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [
+    505.0
+   ],
+   "y": []
+  },
+  "kose_kaynagi": "pafta"
+ },
+ "mahaller": [
+  {
+   "ad": "YATAK ODASI 1",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     5.0,
+     10.0,
+     381.5,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     381.5,
+     10.0,
+     758.0,
+     261.0
+    ],
+    [
+     505.0,
+     261.0,
+     758.0,
+     323.75
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "tur": "antre_hol",
+   "konum_cm": [
+    [
+     381.5,
+     261.0,
+     505.0,
+     449.25
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     505.0,
+     323.75,
+     758.0,
+     449.25
+    ]
+   ]
+  },
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5.0,
+     386.5,
+     381.5,
+     888.5
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_cm": [
+    [
+     381.5,
+     449.25,
+     758.0,
+     763.0
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     381.5,
+     763.0,
+     758.0,
+     888.5
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [
+  {
+   "arasi": [
+    "HOL",
+    "MUTFAK"
+   ]
+  },
+  {
+   "arasi": [
+    "SALON",
+    "MUTFAK"
+   ],
+   "parca_cm": {
+    "x": 381.5,
+    "y": [
+     449.25,
+     637.5
+    ]
+   }
+  }
+ ],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 1",
+   "duvar": "sol",
+   "_pafta": [
+    135.5,
+    261.0
+   ],
+   "_hat": [
+    "x",
+    5.0,
+    5.0
+   ],
+   "_kaynak": "blok",
+   "_oda_ortasi": true
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 2",
+   "duvar": "sag",
+   "_pafta": [
+    72.75,
+    198.25
+   ],
+   "_hat": [
+    "x",
+    758.0,
+    758.0
+   ],
+   "_kaynak": "blok",
+   "pano": 0,
+   "_aday": 2
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "sag",
+   "_pafta": [
+    323.75,
+    449.25
+   ],
+   "_hat": [
+    "x",
+    758.0,
+    758.0
+   ],
+   "_kaynak": "blok",
+   "_oda_ortasi": true
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 1"
+   ],
+   "_pafta": [
+    261.0,
+    386.5
+   ],
+   "_hat": [
+    "x",
+    381.5,
+    381.5
+   ],
+   "_kaynak": "blok"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "WC"
+   ],
+   "_pafta": [
+    346.53,
+    420.67
+   ],
+   "_hat": [
+    "x",
+    505.0,
+    505.0
+   ],
+   "_kaynak": "yay"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 2"
+   ],
+   "_pafta": [
+    408.58,
+    482.72
+   ],
+   "_hat": [
+    "y",
+    261.0,
+    261.0
+   ],
+   "_kaynak": "yay"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "sol",
+   "_pafta": [
+    512.0,
+    637.5
+   ],
+   "_hat": [
+    "x",
+    5.0,
+    5.0
+   ],
+   "_kaynak": "el",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "MUTFAK",
+   "duvar": "sag",
+   "_pafta": [
+    512.0,
+    637.5
+   ],
+   "_hat": [
+    "x",
+    758.0,
+    758.0
+   ],
+   "_kaynak": "el"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "SALON",
+   "duvar": "on",
+   "_pafta": [
+    67.75,
+    318.75
+   ],
+   "_hat": [
+    "y",
+    888.5,
+    888.5
+   ],
+   "_kaynak": "el"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "MUTFAK"
+   ],
+   "_pafta": [
+    386.5,
+    512.0
+   ],
+   "_hat": [
+    "y",
+    763.0,
+    763.0
+   ],
+   "_kaynak": "el",
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "MUTFAK",
+   "duvar": "on",
+   "_pafta": [
+    512.0,
+    758.0
+   ],
+   "_hat": [
+    "y",
+    763.0,
+    763.0
+   ],
+   "_kaynak": "el",
+   "pano": 1
+  }
+ ],
+ "cati": {
+  "tip": "besik",
+  "egim_yuzde": 32.9,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "x",
+  "mahal_catilari": [
+   {
+    "mahal": "VERANDA",
+    "tip": "tek_yon",
+    "egim_yuzde": 10,
+    "yuksek_yan": "arka",
+    "sacak_cm": 0
+   }
+  ]
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan"
+  ]
+ },
+ "varsayimlar": [
+  "HOL: gövdenin içinde açık mahal (paftada kesik çizgi); 0 dikme yazıldı.",
+  "VERANDA: çatısı paftanın planında yok; İş Emri'ne yazılmadı (Motor ana çatının eğimiyle beşik alır, uyarıyla).",
+  "İç duvar kalınlıkları karışık {6.0: 7, 10.0: 2}; çoğunluk 6 cm yazıldı.",
+  "Çatı beşik, %32,9, saçak 30, topuk 10 (paftanın planında eğim yok; prefabrik standardı).",
+  "Pano dizilimi paftadan: sol hattında y 637.5'dan 125,5; sag hattında y 72.75'dan 125,5; 449.25 hattında x 505'dan 125,5 (dizilim.dis_pano_dayanagi)."
+ ],
+ "_uyarilar": [
+  "köşe düzeni paftadan: kısa kenar y (ölçüye göre x olurdu; 763 × 898.5)",
+  "bölge 1: birden çok oda yazısı ['HOL', 'MUTFAK', 'SALON', 'VERANDA'] (aradaki duvar okunamadı)",
+  "açıklık yazısı duvara yakın değil: [180, 180] (641, 790)",
+  "açıklık yazısı duvara yakın değil: [180, 180] (193, 954)",
+  "açıklığın iki yanı okunamadı: celik_kapi CXVZF y=763.0 386.5–512.0 → ('HOL', 'HOL')",
+  "açıklığın iki yanı okunamadı: pencere BFGNBFGN x=5.0 512.0–637.5 → (None, 'HOL')",
+  "açıklığın iki yanı okunamadı: pencere BFGNBFGN x=758.0 512.0–637.5 → ('HOL', None)"
+ ],
+ "rehber": {
+  "oda_sirasi": [
+   "YATAK ODASI 1",
+   "YATAK ODASI 2",
+   "WC",
+   "MUTFAK",
+   "SALON"
+  ],
+  "adimsiz_oda": [
+   "HOL"
+  ],
+  "kose_inisi": "kose_diregi",
+  "panel_ustu_inis": "ic_kose",
+  "panel_deresi": "standart",
+  "panel_damlaligi": "sacaga_kadar",
+  "panel_yan_damlaligi": "duvar_yani",
+  "panel_sacagi": "bina_hizasi",
+  "adim": {
+   "veranda": {
+    "kamera": {
+     "t": [
+      1.5,
+      1.2,
+      3.0
+     ],
+     "az": 0.6,
+     "el": 0.5,
+     "d": 9
+    }
+   }
+  }
+ }
+}
