@@ -2458,7 +2458,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             "kalkan betopanının dizilimi, çatı kaplamasının levhaları.",
             "kalkan betopanının dizilimi; yavru makasın uçları derenin 10 cm üstünde biter (gösterim, 62 m² rehberindeki ara makas gibi).")
     # Karkaslı kubbenin çatısı katman katman, kendi adımlarında (BK-95, D-176; `ek._kubbe_catisi`): adım yazıları ve satırları
-    _ka, _ks, _km = ([e.pop(k_) for e in EK if k_ in e] for k_ in ("kubbe_asik", "kubbe_sacak_saci", "kubbe_makas"))
+    _ka, _ks, _km = ([e.pop(k_) for e in EK if k_ in e] for k_ in ("kubbe_asik", "kubbeli_kapama", "kubbe_makas"))
     if any(m_["kesilen_cubuk"] for m_ in _km):                                 # Lokman, 28 Kasım 2026 20:58:49 UTC: makas düz uçlu çıkar, montajcı sahada açılı keser
         _mk = next(x for x in adim if x.get("ad", "").endswith("makasları"))
         _mk["p"] = "DİKKAT: Kubbe makasının saçak hizasını geçen ucunu spiralle açılı kesin. " + _mk["p"]   # uyarı adımın başında (D-70 madde 13; salonun adımındaki saha kesimi gibi)
@@ -2480,18 +2480,20 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         _AD["Aşıklar"]["p"] += (f" Kubbenin makaslarının üstüne de aşık vidalayın: {_yuz} yüzde {len(_ka)} sıra. Her yüzde ilk sıra saçakta, "
                                 f"sonraki sıra {fmtc(_ka[0]['aralik_cm'])} cm yukarıda.")
         _AD["Aşıklar"]["rows"].append(R(None, "Aşık · kubbe", f"{len(_ka)} sıra", "model"))
-        # Sıra (eskiz r10; Lokman, 28 Kasım 2026 20:59:35 UTC "… alnı OSB yide içine almalı", 21:13:46 "evet böyle olsun"): aşık, OSB,
-        # saçak sacı, membran, shingle. Kubbenin membranı bu yüzden OSB adımında değil, kaplama adımında serilir.
-        _AD["OSB ve nem bariyeri"]["p"] += " Kubbenin aşıklarının üstüne de OSB vidalayın. Kubbenin membranı saçak sacından sonra serilir."
+        # Sıra (Lokman, 4 Aralık 2026 22:04:10 UTC: "kubbeli kapama önce her zamanki gibi aşığın üstüne geliyor onun üstünede OSB geliyor
+        # sonra ziftli membran sonra yaprak desen shingle"): aşık, kubbeli kapama, OSB, membran, shingle. Kapama aşık adımında, aşıklardan
+        # sonra takılır; kubbenin membranı ve shingle'ı kaplama adımındadır. 5 Aralık 2026'ya kadar OSB'den sonra kubbe saçak sacı vardı.
+        if _ks:
+            _AD["Aşıklar"]["p"] += (f" Sonra kubbenin saçağına kubbeli kapama takın: {len(_ks)} yüzde {len(_ks)} parça. "
+                                    f"Kapama saçaktaki aşığın üstüne oturur. Saçak altı {fmtc(_ks[0]['sacak_payi_cm'])} cm'dir. "
+                                    "Yükleme listesinde bu parçanın adı kubbe saçak sacıdır.")
+            _AD["Aşıklar"]["rows"] += [x for x in (R(None, "Kubbeli kapama", f"{len(_ks)} parça", "model"), LR("Kubbe saçak sacı (antrasit)")) if x]
+        _AD["OSB ve nem bariyeri"]["p"] += (" Kubbede OSB'yi aşıkların ve kubbeli kapamanın üstüne vidalayın. Kubbenin membranı kaplama adımında serilir."
+                                            if _ks else " Kubbenin aşıklarının üstüne de OSB vidalayın. Kubbenin membranı kaplama adımında serilir.")
         _AD["OSB ve nem bariyeri"]["rows"] += [x for x in (LR("Kubbe OSB 11 mm"),) if x]
         _kp = next(x for x in adim if x.get("ad", "").endswith(" ve mahya"))
-        _kp["p"] += " Kubbede önce OSB'nin ve saçak sacının üstüne membran serin. Sonra kubbeyi yaprak shingle ile kaplayın."
+        _kp["p"] += " Kubbede önce OSB'nin üstüne membran serin. Sonra kubbeyi yaprak shingle ile kaplayın."
         _kp["rows"] += [x for x in (LR("Kubbe üstü membran"), LR("Kubbe antrasit shingle")) if x]
-    if _ks:
-        _sa = next(x for x in adim if x.get("ad") == "Saçak sacı")
-        _sa["p"] += (f" Kubbenin saçağına kubbe saçak sacı takın: {len(_ks)} yüzde {len(_ks)} parça. "
-                     f"Saçak altı {fmtc(_ks[0]['sacak_payi_cm'])} cm'dir. Kubbede alın aşığı ve OSB'yi içine alır. Kıvrım OSB'nin üstüne yatar.")
-        _sa["rows"] += [x for x in (LR("Kubbe saçak sacı (antrasit)"),) if x]
     return {
         "kod": kod, "dis": [W, DY], "h": H, "N": N, "S": S, "zemin": [-12, W + 12, min([0] + [v["rect"][1] for v in VR] + [r[1] for r in VR_Z]) - 12, max([DY] + [v["rect"][3] for v in VR] + [r[3] for r in VR_Z]) + 12],
         "renk": {"pvc": 0xF1F1EE} if pvc_beyaz else {}, "R": RF, "sacak": sacak, "kalkan": kalkan, "yuz": yuz, "asik": {"yuzler": asik}, "kaplama": dict(kaplama, **({"osb": {"kal": 1.1, "nem": 0.05}} if OSB_VAR else {})), "ek": EK,

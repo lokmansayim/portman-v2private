@@ -333,18 +333,28 @@ def test_kubbe_pencereleri_son_adimda(d, ek):
 
 def test_kubbe_penceresinin_kanadi_acilir(ek, kb):
     """Kural tablosu `kubbe_penceresi` (Lokman, 4 Aralık 2026 21:57:18 UTC: "son adımda kubbenin öndeki pencere hareket etmiyor yani diğer
-    pencereler gibi açılıp kapanmıyor"): kubbenin üç penceresinde açılır kanat ayrı tanımlıdır: çerçevenin 4 gövdesi ve camın 1 gövdesi.
-    Menteşe kanadın bir kenarındadır; kanat içe döner (serbest ucu binanın içine yaklaşır). Geniş pencerede (105/170) öteki cam sabittir.
-    Sahne kanadı menteşede döndürür ve parçaya öteki pencerelerin `ackapa` hareketini verir."""
+    pencereler gibi açılıp kapanmıyor"; 5 Aralık 2026 08:26:03 UTC: "kubbenin sağdaki ve soldaki pencereleri sabit ortadaki pencere açılıp
+    kapanıyor"). Karşıdaki pencerede (105/170) açılır kanat ayrı tanımlıdır: çerçevenin 4 gövdesi ve camın 1 gövdesi; öteki cam sabittir.
+    Menteşe kanadın bir kenarındadır; kanat içe döner (serbest ucu binanın içine yaklaşır). Sahne kanadı menteşede döndürür ve parçaya
+    öteki pencerelerin `ackapa` hareketini verir. Sağdaki ve soldaki pencereler (59/170) sabit camdır: kanat yok, kanat çerçevesi yok
+    (çerçeve 12 gövde: kör kasa 4, kasanın kanadı 4, kasanın gövdesi 4), tek cam kör kasanın içini doldurur, hareket yok.
+    5 Aralık 2026'ya kadar bu test üç pencerede de açılır kanat bekliyordu (`docs/is_emirleri/BK-109.md`)."""
     import math
     pen = ek["PVC pencere"]
-    assert len(pen) == 3
+    assert [e["ad"] for e in pen] == ["PVC pencere 59/170 (kubbe)", "PVC pencere 105/170 (kubbe)", "PVC pencere 59/170 (kubbe)"]
+    assert ["kanat" in e for e in pen] == [False, True, False]
     ic = (kb["taban"][0] - 100, (kb["taban"][1] + kb["taban"][3]) / 2)          # binanın içinde bir nokta (`ek.py`: kb_ic)
     for e in pen:
+        if "kanat" not in e:                                                    # sabit cam
+            assert len(e["mesh"]["v"]) // 24 == 12 and len(e["cam"]["v"]) // 24 == 1 and dict(e["satir"])["Kanat"] == "sabit cam; açılmaz"
+            zs, zc = e["mesh"]["v"][2::3], e["cam"]["v"][2::3]
+            assert (round(min(zc) - min(zs), 2), round(max(zs) - max(zc), 2)) == (7.5, 7.5)   # cam kör kasanın içinde: kasanın binmesi 2,5 + kör kasa 5
+            continue
         kn = e["kanat"]
+        assert dict(e["satir"])["Kanat"] == "bir yanı açılır kanat, öteki yanı sabit cam"
         assert kn["mesh"][1] - kn["mesh"][0] == 4 and kn["cam"] == [0, 1] and kn["yon"] in (1, -1), kn
         assert kn["mesh"][1] == len(e["mesh"]["v"]) // 24 and len(e["mesh"]["f"]) == 36 * (len(e["mesh"]["v"]) // 24)
-        assert len(e["cam"]["v"]) // 24 == (2 if "105/170" in e["ad"] else 1)    # geniş pencerede ikinci cam sabit
+        assert len(e["cam"]["v"]) // 24 == 2                                    # geniş pencerede ikinci cam sabit
         v = e["mesh"]["v"][kn["mesh"][0] * 24:kn["mesh"][1] * 24]
         xs, ys = v[0::3], v[1::3]
         mx, my = kn["mentese"]
@@ -358,6 +368,7 @@ def test_kubbe_penceresinin_kanadi_acilir(ek, kb):
         assert math.hypot(yeni[0] - ic[0], yeni[1] - ic[1]) < math.hypot(uzak[0] - ic[0], uzak[1] - ic[1]) - 5, f"{e['ad']}: kanat içe dönmüyor"
     sahne = SAHNE.read_text(encoding="utf-8")
     assert "anim = { ackapa: [{ el: v, tip: 'don', max: 1.2 * e.kanat.yon }] };" in sahne and "}, anim);" in sahne
+    assert "if (e.kanat) {" in sahne                                           # kanadı olmayan (sabit) pencereye hareket verilmez
 
 
 def test_kubbe_parcalari_sirayla_gelir(d, ek):
@@ -609,14 +620,16 @@ def test_kubbe_sacak_saci_ana_catininki(d, ek, kb):
     assert sa["rows"][-1] == [None, "Kubbe saçak sacı (antrasit) 170 × 1500", "3 adet", "liste"]
 
 
-def test_sacak_kurali_baska_yon_yazarsa_kubbe_cizilmez(tmp_path, monkeypatch):
-    """Kubbe saçak sacının kesiti kural tablosundan okunur (`kurallar/rehber/sac_parcalari.json › kubbe_sacak_saci`; Lokman, 4 Aralık 2026
-    05:09:45 UTC: "geriye kalan tümünü mühendis çizimine uy"). Tırnağının yönü yerleşim kuralından (`sacak_saci_yerlesimi › tirnak`: aşağı).
-    Kayıtta tırnak yoksa ya da yönü başkaysa kubbe çizilmez: açık hata (K21; kendi yerleşimini uydurmaz). 4 Aralık 2026'ya kadar kesit ana
-    çatınınkiydi ve tırnağın boyu da (3 cm) yerleşim kuralından denetleniyordu; boy artık tablonun satırındadır (`docs/is_emirleri/BK-109.md`)."""
+def test_kapama_kurali_baska_yon_yazarsa_kubbe_cizilmez(tmp_path, monkeypatch):
+    """Kubbeli kapamanın kesiti kural tablosundan okunur (`kurallar/rehber/sac_parcalari.json › kubbeli_kapama`; Lokman, 4 Aralık 2026
+    22:00:15 UTC: "kubbeli kapama doğru zaman içinde üretim bu parçayı saçak sacına çevirmiş sen yine orjinal halini rehbere sok sadece 150
+    olan kısmı 170 yapacaksın"; eskize 5 Aralık 2026 08:24:01 UTC "onaylıyorum"). Tırnağının yönü yerleşim kuralından
+    (`sacak_saci_yerlesimi › tirnak`: aşağı). Kayıtta tırnak yoksa ya da yönü başkaysa kubbe çizilmez: açık hata (K21; kendi yerleşimini
+    uydurmaz). 5 Aralık 2026'ya kadar bu test kubbe saçak sacının kesitini sınıyordu (`test_sacak_kurali_baska_yon_yazarsa_kubbe_cizilmez`,
+    `_sacak_kurali`; `docs/is_emirleri/BK-109.md`)."""
     from araclar.paket.rehber import ek as EKM
     from araclar.paket.rehber import sac_sozleri
-    ks = sac_sozleri.parcalar()["kubbe_sacak_saci"]["deger"]
+    ks = sac_sozleri.parcalar()["kubbeli_kapama"]["deger"]
     asil = json.loads(EKM.YERLESIM.read_text(encoding="utf-8"))
     yol = tmp_path / "prefabrik.json"
     monkeypatch.setattr(EKM, "YERLESIM", yol)
@@ -629,12 +642,13 @@ def test_sacak_kurali_baska_yon_yazarsa_kubbe_cizilmez(tmp_path, monkeypatch):
         yol.write_text(json.dumps(K, ensure_ascii=False), encoding="utf-8")
 
     yaz({"yon": "asagi", "yer": "saçak omegasının dış kanadının dış yüzü, dudağın içi"})
-    assert EKM._sacak_kurali() == {"tirnak": ks["tirnak_mm"] / 10, "alin": ks["alin_mm"] / 10, "alin_payi": ks["alin_payi_mm"] / 10,
-                                   "kivrim": ks["kivrim_mm"] / 10, "ezme": ks["ezme_mm"] / 10}
+    assert EKM._kapama_kurali() == {"tirnak": ks["tirnak_mm"] / 10, "alin": ks["alin_mm"] / 10, "alin_payi": ks["alin_payi_mm"] / 10,
+                                    "ust": ks["ust_mm"] / 10, "kivrim": ks["kivrim_mm"] / 10, "aci": ks["kivrim_derece"], "uc": ks["uc_mm"] / 10,
+                                    "sac": ks["sac_mm"]}
     for tirnak in (None, {"yon": "yatay"}, {"yer": "saçak omegasının dış kanadının dış yüzü, dudağın içi"}):
         yaz(tirnak)
-        with pytest.raises(ValueError, match="kubbenin saçak sacı aşağı tırnakla çizilir"):
-            EKM._sacak_kurali()
+        with pytest.raises(ValueError, match="kubbeli kapama aşağı tırnakla çizilir"):
+            EKM._kapama_kurali()
 
 
 def test_sablonun_olculeri_ek_parcada_ayni():

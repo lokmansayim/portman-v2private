@@ -57,7 +57,7 @@ EGIK_SAC = 0.02       # cm: çatı eğiminde duran şeritte köşe noktalarında
 
 OLCULEN = {"h_direk", "makas_kulagi", "duvar_omegasi_100", "omega_uclari", "cektirme_usu", "alt_cerceve", "pencere_kasasi", "kaplama_sacak",
            "kaplama_dizilimi", "kose_inisi", "ters_mahya", "metal_tahta", "trapez_mahya", "kubbe_kose_diregi", "kubbe_kose_kapamasi", "kapi_kasasi",
-           "kose_diregi", "asik", "bas_makas_zsi", "alin_saci", "c_kapama", "sacak_saci", "kubbe_sacak_saci", "uclu_h", "tavan_omegasi_sacakta", "kubbe_alt_cercevesi", "betopan_cumba_makasi"}
+           "kose_diregi", "asik", "bas_makas_zsi", "alin_saci", "c_kapama", "sacak_saci", "kubbeli_kapama", "uclu_h", "tavan_omegasi_sacakta", "kubbe_alt_cercevesi", "betopan_cumba_makasi"}
 OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "h_direk": {"govde_100_mm": "sac malzeme dosyasının ölçüsü; rehber gövdeyi duvar kalınlığınca çizer", "govde_60_mm": "aynı",
                 "kanat_mm": "sac malzeme dosyasının ölçüsü; rehber `yanak_cm` çizer (satırın notu)"},
@@ -76,7 +76,7 @@ OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
                   "sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm çizer"},
     "c_kapama": {"sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm çizer"},
     "sacak_saci": {"sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm, kıvrımı ve ezmeyi 0,5 mm çizer (satırın notu)"},
-    "kubbe_sacak_saci": {"sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm, kıvrımı ve ezmeyi 0,5 mm çizer"},
+    "kubbeli_kapama": {"sac_mm": "sacın gerçek kalınlığı; rehber sacı 1 mm çizer (kartın \"Sac\" satırı bu sayıyı yazar)"},
     "kose_inisi": {"yakin_cm": "eşik oturumun okuması; test köşe direği ile eşik arasının boş olduğunu sınar, eşiğin kendisini sınamaz (13 evde uçtan 30 ile 33 cm arasında iniş yok)"},
 }
 M21 = "testler/paket/test_m21_tk11_kubbe.py"
@@ -299,31 +299,78 @@ def _dik_uzaklik(p, a, b) -> float:
     return math.hypot(*c) / math.hypot(*ab)
 
 
-def test_kubbe_sacak_saci_63_m2():
-    """`kubbe_sacak_saci` (Lokman, 4.12.2026 05:09:45 UTC: "geriye kalan tümünü mühendis çizimine uy"): 63 m² evin kubbe saçak sacı (3 parça)
-    beş şerittir: tırnak `tirnak_mm` aşağı, saçak altı, alın (`alin_mm`, en çok `alin_payi_mm` ayrılır), tepeye doğru kıvrım `kivrim_mm`,
-    kıvrımın ucunda ve altında `ezme_mm` ezme. Parça tek ağdır; ölçüm rehber verisinden (`ek.py`'nin gövde sırası)."""
+def test_kubbeli_kapama_63_m2():
+    """`kubbeli_kapama` (Lokman, 4.12.2026 UTC: 22:00:15 "kubbeli kapama doğru zaman içinde üretim bu parçayı saçak sacına çevirmiş sen yine
+    orjinal halini rehbere sok sadece 150 olan kısmı 170 yapacaksın"; 22:03:07 "bu kıvrımın olduğu yere OSB biniyor"; 22:04:10 "kubbeli
+    kapama önce her zamanki gibi aşığın üstüne geliyor onun üstünede OSB geliyor sonra ziftli membran sonra yaprak desen shingle"; eskize
+    5.12.2026 08:24:01 UTC "onaylıyorum"). 63 m² evin kubbeli kapaması (3 parça) altı şerittir: tırnak `tirnak_mm` aşağı, saçak altı
+    (kubbenin saçağı: 17 cm), alın (`alin_mm`, en çok `alin_payi_mm` ayrılır), saçaktaki aşığın üstünde üst şerit `ust_mm`, kıvrım
+    `kivrim_mm` (yüzeyden `kivrim_derece` aşağı), uç `uc_mm` (yüzeye geri çıkar). Kapama aşık adımındadır, aşıklardan sonra, OSB'den önce.
+    OSB üst şeridin üstüne oturur. Kubbe saçak sacı çizilmez. Parça tek ağdır; ölçüm rehber verisinden (`ek.py`'nin gövde sırası).
+    5 Aralık 2026'ya kadar bu test kubbe saçak sacını ölçüyordu (`test_kubbe_sacak_saci_63_m2`; `docs/is_emirleri/BK-109.md`)."""
     i = next(k for k, e in enumerate(EVLER) if e.get("kod") == "TK-11")
-    ks, tol = P["kubbe_sacak_saci"]["deger"], 0.02
-    saclar = [e for e in _veri(i)["ek"] if e["ad"] == "Kubbe saçak sacı (antrasit)"]
-    assert len(saclar) == 3
+    D = _veri(i)
+    ks, tol, sacak = P["kubbeli_kapama"]["deger"], 0.02, 17.0   # saçak: Lokman, 28.11.2026 14:09:43 UTC: "… ana makaslarda saçak 30 kubbede 17 cm"
+    ek = D["ek"]
+    assert not [e["ad"] for e in ek if e["ad"].startswith("Kubbe saçak sacı")], "kubbe saçak sacı çizilmez; yerine kubbeli kapama"
+    yer_ = lambda ad: [k for k, e in enumerate(ek) if e["ad"] == ad]   # noqa: E731
+    asik, kap, osb = yer_("Aşık (omega) · kubbe"), yer_("Kubbeli kapama"), yer_("OSB 11 mm · kubbe")
+    assert len(kap) == 3 and len(osb) == 3 and asik
+    assert {ek[k]["adim"] for k in kap} == {D["S"]["asik"]} and max(asik) < min(kap) and max(kap) < min(osb), "sıra: aşık, kubbeli kapama, OSB"
+    govdeler = lambda e: [[tuple(e["mesh"]["v"][k + 3 * j:k + 3 * j + 3]) for j in range(8)] for k in range(0, len(e["mesh"]["v"]), 24)]   # noqa: E731
     yuk = lambda g: max(n[2] for n in g) - min(n[2] for n in g)   # noqa: E731
-    for sira, e in enumerate(saclar, 1):
-        v, yer = e["mesh"]["v"], f"{sira}. kubbe saçak sacı"
-        govde = [[tuple(v[k + 3 * j:k + 3 * j + 3]) for j in range(8)] for k in range(0, len(v), 24)]
-        assert len(govde) == 5, f"{yer}: 5 şerit (tırnak, saçak altı, alın, kıvrım, ezme); çıkan {len(govde)}"
-        tirnak, alt, alin, kivrim, ezme = govde
+
+    def duzlem(a, b, c):
+        """`a`, `b`, `c`'den geçen düzleme işaretli uzaklık (yukarı artı)."""
+        u, w = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
+        n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+        boy = math.hypot(*n) * (1 if n[2] > 0 else -1)
+        return lambda p: sum(n[k] * (p[k] - a[k]) for k in range(3)) / boy
+
+    for sira, k in enumerate(kap, 1):
+        e, yer = ek[k], f"{sira}. kubbeli kapama"
+        govde = govdeler(e)
+        assert len(govde) == 6, f"{yer}: 6 şerit (tırnak, saçak altı, alın, üst, kıvrım, uç); çıkan {len(govde)}"
+        tirnak, alt, alin, ust, kivrim, uc = govde
+        v, f = e["mesh"]["v"], e["mesh"]["f"]                                    # sahne tek yüzlü malzeme kullanır: her şeridin yüzleri dışa bakar (işaretli hacim artı)
+        nk = [v[j:j + 3] for j in range(0, len(v), 3)]
+        hacim = [sum(a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])
+                     for a, b, c in ((nk[f[j]], nk[f[j + 1]], nk[f[j + 2]]) for j in range(36 * g, 36 * g + 36, 3))) / 6 for g in range(6)]
+        assert len(f) == 6 * 36 and all(h > 0 for h in hacim), f"{yer}: bir şeridin yüzleri içe bakıyor (hacimler {[round(h, 2) for h in hacim]})"
         assert abs(yuk(tirnak) - ks["tirnak_mm"] / 10) <= tol, f"{yer}: tırnak {_f(ks['tirnak_mm'] / 10)} cm; çıkan {yuk(tirnak):.2f}"
-        assert abs(yuk(alt) - OMEGA_SAC) <= tol and min(n[2] for n in alt) >= max(n[2] for n in tirnak) - OMEGA_SAC - tol, f"{yer}: saçak altı tırnağın üst ucunda değil"
+        assert abs(yuk(alt) - OMEGA_SAC) <= tol and abs(max(n[2] for n in alt) - max(n[2] for n in tirnak)) <= tol, f"{yer}: saçak altı tırnağın üst ucunda değil"
+        en_alt = _dik_uzaklik(alt[3], alt[0], alt[1])
+        assert abs(en_alt - sacak) <= tol, f"{yer}: saçak altı {_f(sacak)} cm; çıkan {en_alt:.2f}"
+        assert abs(min(n[2] for n in alin) - min(n[2] for n in alt)) <= tol, f"{yer}: alın saçak altının ucundan başlamıyor"
         assert abs(yuk(alin) - ks["alin_mm"] / 10) <= ks["alin_payi_mm"] / 10 + tol, f"{yer}: alın {_f(ks['alin_mm'] / 10)} ± {_f(ks['alin_payi_mm'] / 10)} cm; çıkan {yuk(alin):.2f}"
         assert f"bu yüzde {yuk(alin):.1f} cm".replace(".", ",") in next(t for b_, t in e["satir"] if b_ == "Alın"), f"{yer}: kartın alın yazısı ölçüyle tutmuyor"
-        en_k, en_e = _dik_uzaklik(kivrim[3], kivrim[0], kivrim[1]), _dik_uzaklik(ezme[0], ezme[3], ezme[2])   # şeridin eni: saçak kenarına dik, eğim boyunca
+        assert abs(max(n[2] for n in alin) - max(ust[4][2], ust[5][2])) <= tol, f"{yer}: üst şerit alnın üst ucundan başlamıyor"
+        en_u = _dik_uzaklik(ust[7], ust[4], ust[5])                              # şeridin eni: saçak kenarına dik, eğim boyunca
+        assert abs(en_u - ks["ust_mm"] / 10) <= tol, f"{yer}: üst şerit {_f(ks['ust_mm'] / 10)} cm; çıkan {en_u:.2f}"
+        ustu, alti = duzlem(ust[4], ust[5], ust[7]), duzlem(ust[0], ust[1], ust[3])   # üst şeridin üst ve alt yüzünün düzlemi
+        degen = [a for a in asik if abs(max(alti(n) for g in govdeler(ek[a]) for n in g)) <= tol]
+        assert degen, f"{yer}: üst şerit aşığın üstüne oturmuyor"
+        vo = ek[osb[sira - 1]]["mesh"]["v"]                                      # aynı yüzün OSB'si: alt yüzünün saçak köşeleri üst şeridin üst yüzünün köşeleridir
+        assert all(min(math.dist(n, vo[j:j + 3]) for j in range(0, len(vo), 3)) <= tol for n in (ust[4], ust[5])), f"{yer}: OSB üst şeridin üstüne oturmuyor"
+        assert abs(min(vo[2::3]) - ust[4][2]) <= tol, f"{yer}: OSB'nin en alt noktası üst şeridin üst yüzünde değil"
+        assert math.dist(kivrim[4], ust[7]) <= tol and math.dist(kivrim[5], ust[6]) <= tol, f"{yer}: kıvrım üst şeridin ucunda değil"
+        en_k = _dik_uzaklik(kivrim[7], kivrim[4], kivrim[5])
         assert abs(en_k - ks["kivrim_mm"] / 10) <= tol, f"{yer}: kıvrım {_f(ks['kivrim_mm'] / 10)} cm; çıkan {en_k:.2f}"
-        assert abs(en_e - ks["ezme_mm"] / 10) <= tol, f"{yer}: ezme {_f(ks['ezme_mm'] / 10)} cm; çıkan {en_e:.2f}"
-        assert math.dist(ezme[6], kivrim[2]) <= tol and math.dist(ezme[7], kivrim[3]) <= tol, f"{yer}: ezme kıvrımın ucunda ve altında değil"
-        profil = next(t for b, t in e["satir"] if b == "Profil")
-        for yazi in (f"tırnak {_f(ks['tirnak_mm'] / 10)} →", f"kıvrım {_f(ks['kivrim_mm'] / 10)} →", f"ezme {_f(ks['ezme_mm'] / 10)} "):
-            assert yazi in profil, (yazi, profil)
+        dip = ks["kivrim_mm"] / 10 * math.sin(math.radians(ks["kivrim_derece"]))
+        assert abs(ustu(kivrim[7]) + dip) <= tol, f"{yer}: kıvrım yüzeyden {ks['kivrim_derece']}° aşağı inmiyor ({_f(dip)} cm); çıkan {-ustu(kivrim[7]):.2f}"
+        assert math.dist(uc[4], kivrim[7]) <= tol and math.dist(uc[5], kivrim[6]) <= tol, f"{yer}: uç kıvrımın ucunda değil"
+        en_c = _dik_uzaklik(uc[7], uc[4], uc[5])
+        assert abs(en_c - ks["uc_mm"] / 10) <= tol, f"{yer}: uç {_f(ks['uc_mm'] / 10)} cm; çıkan {en_c:.2f}"
+        assert abs(ustu(uc[7])) <= tol, f"{yer}: uç yüzeye (OSB'nin altına) geri çıkmıyor; çıkan {ustu(uc[7]):.2f}"
+        kart = dict(e["satir"])
+        for yazi in (f"tırnak {_f(ks['tirnak_mm'] / 10)} →", f"saçak altı {_f(sacak)} →", f"aşığın üstünde {_f(ks['ust_mm'] / 10)} →",
+                     f"kıvrım {_f(ks['kivrim_mm'] / 10)} →", f"uç {_f(ks['uc_mm'] / 10)} "):
+            assert yazi in kart["Profil"], (yazi, kart["Profil"])
+        assert kart["Sac"] == f"{_f(ks['sac_mm'])} mm" and kart["Sıra"] == "aşıktan sonra, OSB'den önce takılır", kart
+        assert kart["Liste"].startswith("Kubbe saçak sacı (antrasit)"), kart["Liste"]   # yükleme listesi mühürlü: satırın adı değişmedi
+    adim = {a["ad"]: a for a in D["adimlar"] if a.get("ad")}
+    assert "kubbeli kapama takın: 3 yüzde 3 parça." in adim["Aşıklar"]["p"] and "ubbe" not in adim["Saçak sacı"]["p"]
+    assert " Kubbede OSB'yi aşıkların ve kubbeli kapamanın üstüne vidalayın." in adim["OSB ve nem bariyeri"]["p"]
 
 
 # ---------------------------------------------------------------------------------------------------------------- sahne ölçümü
