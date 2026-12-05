@@ -30,7 +30,7 @@ def test_paralel_cumbali_cati_kurulur(tmp_path):
     assert b["N"] == 20
     metin = html.read_text(encoding="utf-8")
     for s in ("ön cumba ön kalkanı (MKS01)", "ana çatı ön kalkanı (MKS02)", "ana çatı arka kalkanı (MKS08)",
-              "Saçaklar: ana çatı ve ön cumba sol, ön cumba sağ, ana çatı sağ", "duvar üstünün 8 cm üstüdür", "Yatak odası 1"):
+              "Saçaklar: ana çatı ve ön cumba sol, ön cumba sağ, ana çatı sağ", "duvar üstünün 20 cm altıdır", "Yatak odası 1"):
         assert s in metin, s
     for s in ("girintili", "sol cumba ön", "ana çatı sol kalkanı", "ana çatı sağ kalkanı"):
         assert s not in metin, s
