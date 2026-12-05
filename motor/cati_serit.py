@@ -89,7 +89,7 @@ from __future__ import annotations
 
 import math
 
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 from . import geometry as G
@@ -135,7 +135,8 @@ def cati_izi(plan: G.Plan, ie: dict | None = None):
     ve dikmesi kutusunu büyütmeyen mahal izi değiştirmez (TK-03). Kendi çatısı olan açık mahal (`cati.mahal_catilari`, AP-09) izden çıkar:
     ana çatı onu örtmez."""
     g = G.govde_cokgeni(plan)
-    kendi = {m["mahal"]: m for m in (mahal_catilari(plan, ie) if ie else [])}
+    kendi_l = mahal_catilari(plan, ie) if ie else []
+    kendi = {m["mahal"]: m for m in kendi_l}
     ekler = []
     for m in plan.mahaller.values():
         if not m.acik or m.poly is None or m.poly.is_empty or m.ad in kendi:
@@ -144,7 +145,9 @@ def cati_izi(plan: G.Plan, ie: dict | None = None):
         if dk:
             ekler.append(box(*unary_union([m.poly, *dk]).bounds))
     u = unary_union([g, *ekler]) if ekler else g
-    if kendi:
+    if kendi and any("iz" in m for m in kendi_l):                       # BK-115 (D-209): köşe panelinin kolları kendi ayak iziyle (L mahal)
+        u = u.difference(unary_union([Polygon(m["iz"]) if "iz" in m else box(*m["kutu"]) for m in kendi_l]))
+    elif kendi:
         u = u.difference(unary_union([box(*m["kutu"]) for m in kendi.values()]))
     if not ekler and not kendi:
         return g
@@ -153,7 +156,9 @@ def cati_izi(plan: G.Plan, ie: dict | None = None):
 
 
 MAKAS_KALINLIGI = 8.0      # cm · D-156: makas çerçevesi üstten 8 cm (çubuğun sırtı 80 mm, makas düzlemine dik; `araclar/uretim/makas.py` PROFIL)
-MAHAL_CATI_ALANLARI = {"mahal", "tip", "egim_yuzde", "yuksek_yan", "sacak_cm", "yuz_egimi_yuzde", "kisa_makas_yerleri_cm", "duvar_alti_cm"}
+MAHAL_CATI_ALANLARI = {"mahal", "tip", "egim_yuzde", "yuksek_yan", "sacak_cm", "yuz_egimi_yuzde", "kisa_makas_yerleri_cm", "duvar_alti_cm",
+                       "kollar"}
+KOSE_KOL_ALANLARI = {"yuksek_yan"}         # BK-115 (D-209): köşe panelinin kolu
 DUVAR_ALTI_SINIRI_CM = 50.0      # BK-106 (D-198): panelin üstü duvarda duvar üstünün en çok bu kadar altında (teras panelinin sınırı, D-133)
 PANEL_KALINLIGI_CM = 8.0      # tek eğimli panelin kalınlığı (8 cm C; D-52, UP-01)
 KIRIS_CM = 10.0      # mahal çatısının kirişi 10 × 10 (dikme gibi; `veranda.KIRIS_CM`)
@@ -181,6 +186,9 @@ def ic_makas_denetle(plan: G.Plan, ie: dict) -> None:
     duz_besik = c.get("tip", "besik") == "besik" and not (plan.girintili or mahal_catilari_var(ie))
     if c.get("cumba_ic_makasi") is not None and duz_besik:
         raise PrefabrikCatiHatasi("cati.cumba_ic_makasi yalnız girintili gövdenin paralel cumbasında; bu çatıda cumba yok (yok sayılmaz)")
+    if c.get("capraz_cumbalar") is not None and duz_besik:     # BK-115 (D-209): çapraz cumba girintili gövdenin beşiğinde (gövde çıkıntılı)
+        raise PrefabrikCatiHatasi("cati.capraz_cumbalar yalnız girintili gövdenin beşiğinde yazılır (gövde cumbanın çıkıntısıyla girintili "
+                                  "olur; yok sayılmaz)")
     if c.get("asik_siralari") is not None and duz_besik:      # D-158: düz beşikte sıralar zaten mahyadan (karar C); anahtar orada anlamsız
         raise PrefabrikCatiHatasi("cati.asik_siralari yalnız çok yüzlü çatıda (girintili gövde ya da mahal çatısı) yazılır; düz beşikte "
                                   "aşık sıraları zaten mahyadan sayılır (karar C; yok sayılmaz)")
@@ -226,6 +234,11 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
     for g, (x0, y0, x1, y1) in zip(lst, kutular):
         ad = g["mahal"]
         tip = g.get("tip")
+        if "kollar" in g and tip != "kose_paneli":
+            raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): kollar yalnız köşe panelinde (kose_paneli) yazılır")
+        if tip == "kose_paneli":                                           # BK-115 (D-209): köşeyi dönen veranda paneli (L mahal)
+            out += _kose_paneli(g, acik[ad].poly, kapali, plan, H0)
+            continue
         if tip not in ("tek_yon", "kirma"):
             raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): tek_yon (tek eğimli panel çatı) ya da kirma (ana çatının köşe kırması) çizilir; "
                                       f"'{tip}' yok")
@@ -325,6 +338,144 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
                 kolon.append((*d, H0 if kapali.intersection(box(*d)).area > 1e-6 else round(ust(d) - pk - K, 4)))
         out.append({"ad": dz["ad"], "mahal": ad, "tip": "tek_yon", "kutu": (x0, y0, x1, y1), "yuksek_yan": yan, "duzlem": dz, "egim": eg,
                     "sacak": s, "ust_kot": ust_d, "alt_kot": round(alt, 4), "kolonlar": kolon, "kirisler": kiris, "egik_kirisler": egik,
+                    **({"duvar_alti": float(da), "panel_kalinligi": pk} if "duvar_alti_cm" in g else {})})
+    return out
+
+
+def _kose_paneli(g: dict, poly, kapali, plan: G.Plan, H0: float) -> list[dict]:
+    """BK-115 (D-209; Lokman, kartlar 5 Aralık 2026 21:53:23 UTC "Evet, eskiz doğru" ve 21:55:41 UTC "Evet, bu hakemle yaz"; Yakup Toyran
+    101 m² evi, 2020 montaj paftası "VERANDA PANELLERİ"): köşeyi dönen (L biçimli) açık mahalin tek eğimli panel çatısı. `cati.mahal_catilari`
+    girişi {`mahal`, `tip` kose_paneli, `egim_yuzde` (ilk kolun eğimi), `kollar` [{`yuksek_yan`}, {`yuksek_yan`}], `duvar_alti_cm`
+    isteğe bağlı}. Her kol tek eğimli paneldir (`tek_yon`'un aynısı: yüksek kenarı dayandığı duvarda, alçak kenarı dış yanda, kirişi alçak
+    kenarda); iki kol köşede çapraz birleşir: birleşim çizgisi mahalin iç köşesinden (iki duvarın buluştuğu köşe) dış köşesine (iki alçak
+    kenarın buluştuğu köşe) gider. İki kolun alçak kenarı aynı kottadır (kiriş ve kolon tek kotta); ikinci kolun eğimi bundan çıkar
+    (yüksekliği aynı, derinliği farklı). Dönen: kol başına bir `tek_yon` girişi (`kose`: öteki kolun adı ve birleşim çizgisi; `iz`: kolun
+    plandaki ayak izi, `cati_izi` bunu çıkarır). Saçak bu sürümde yok (kiriş dış yüzde biter). Mahal L değilse, kollar dik iki yan değilse
+    ya da bir kolun yüksek yanı duvara dayanmıyorsa çatı çizilmez (K21)."""
+    from shapely.geometry.polygon import orient
+    from shapely.ops import split
+    from .veranda import kot
+    ad = g["mahal"]
+    kollar = g.get("kollar")
+    if not isinstance(kollar, list) or len(kollar) != 2 or not all(isinstance(k_, dict) for k_ in kollar):
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): kollar iki girişli liste olur ([{{yuksek_yan}}, {{yuksek_yan}}])")
+    for k_ in kollar:
+        fazla = sorted(set(k_) - KOSE_KOL_ALANLARI)
+        if fazla:
+            raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): kolda tanınmayan alan: {', '.join(fazla)} (yok sayılmaz)")
+        if k_.get("yuksek_yan") not in _YAN_YON:
+            raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): kolun yuksek_yan'ı on, arka, sol ya da sag olur: {k_.get('yuksek_yan')}")
+    yanlar = [k_["yuksek_yan"] for k_ in kollar]
+    if (yanlar[0] in ("on", "arka")) == (yanlar[1] in ("on", "arka")):
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): iki kolun yüksek yanı birbirine dik olur ({', '.join(yanlar)} yazılmış)")
+    if float(g.get("sacak_cm", 0)) != 0:
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): saçak bu sürümde yok (sacak_cm yazılmaz)")
+    if g.get("egim_yuzde") is None:
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): ilk kolun eğimi yazılır (`egim_yuzde`; varsayılan yok)")
+    eg1 = float(g["egim_yuzde"]) / 100.0
+    if not 0 < eg1 < 1:
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): eğim %{g['egim_yuzde']} olmaz")
+    da = g.get("duvar_alti_cm", 0.0)
+    if "duvar_alti_cm" in g and (isinstance(da, bool) or not isinstance(da, (int, float)) or not 0 < da <= DUVAR_ALTI_SINIRI_CM):
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): duvar_alti_cm 0'dan büyük, en çok {DUVAR_ALTI_SINIRI_CM:g} olur: {da!r}")
+    ust_d = H0 - float(da)
+    pk = PANEL_KALINLIGI_CM if "duvar_alti_cm" in g else 0.0
+    x0, y0, x1, y1 = poly.bounds
+    dikey = next(y_ for y_ in yanlar if y_ in ("sol", "sag"))         # yüksek yanı x'e dik olan kol (duvarı x = sabit)
+    yatay = next(y_ for y_ in yanlar if y_ in ("on", "arka"))
+    O = (x1 if dikey == "sol" else x0, y0 if yatay == "arka" else y1)  # dış köşe: iki alçak kenarın buluştuğu köşe
+    pl = list(orient(poly, 1.0).exterior.coords)[:-1]
+    reflex = []
+    for i, (bx, by) in enumerate(pl):
+        ax, ay = pl[i - 1]
+        cx, cy = pl[(i + 1) % len(pl)]
+        if (bx - ax) * (cy - by) - (by - ay) * (cx - bx) < -1e-9:       # saat yönünde dönüş: iç köşe (mahalin içine girinti)
+            reflex.append((bx, by))
+    if not reflex:
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): mahal L değil (iç köşesi yok); tek eğimli panel yazılır")
+    R = min(reflex, key=lambda q: math.hypot(q[0] - O[0], q[1] - O[1]))   # iç köşe: iki kolun duvarlarının buluştuğu köşe
+    d1 = abs(R[1] - O[1]) if yanlar[0] in ("on", "arka") else abs(R[0] - O[0])   # ilk kolun derinliği (duvardan alçak kenara)
+    d2 = abs(R[0] - O[0]) if yanlar[0] in ("on", "arka") else abs(R[1] - O[1])
+    if d1 <= TOL or d2 <= TOL:
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): iç köşe ({R[0]:g}, {R[1]:g}) dış köşeyle ({O[0]:g}, {O[1]:g}) aynı hizada")
+    alt = ust_d - d1 * eg1
+    egimler = [eg1, (ust_d - alt) / d2]                               # iki kolun alçak kenarı aynı kotta
+    if not 0 < egimler[1] < 1:
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): ikinci kolun eğimi %{egimler[1] * 100:.1f} olur; panel kurulmaz")
+    ux, uy = O[0] - R[0], O[1] - R[1]
+    n_ = math.hypot(ux, uy)
+    ux, uy = ux / n_, uy / n_
+    hat = LineString([(R[0] - ux, R[1] - uy), (O[0] + ux, O[1] + uy)])
+    parcalar = [p_ for p_ in getattr(split(poly, hat), "geoms", []) if p_.area > 1.0]
+    if len(parcalar) != 2:
+        raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): iç köşeden dış köşeye çizgi mahali {len(parcalar)} parçaya böldü (2 beklenir)")
+
+    def kolun(p_, yan):                                               # parça bu kolun mu: kolun duvarı parçanın yüksek yanında
+        bx0, by0, bx1, by1 = p_.bounds
+        return {"sol": abs(bx0 - R[0]) < TOL, "sag": abs(bx1 - R[0]) < TOL, "arka": abs(by1 - R[1]) < TOL, "on": abs(by0 - R[1]) < TOL}[yan]
+    K = KIRIS_CM
+    adlar = [f"{ad} çatısı {i + 1}" for i in range(2)]
+    out = []
+    kol_parca: dict[int, object] = {}
+    for i, yan in enumerate(yanlar):
+        p_ = next((p_ for p_ in parcalar if kolun(p_, yan) and all(p_ is not q for q in kol_parca.values())), None)
+        if p_ is None:
+            raise PrefabrikCatiHatasi(f"köşe paneli ({ad}): {i + 1}. kolun ({yan}) yüksek yanı iç köşenin duvarında değil")
+        kol_parca[i] = p_
+    for i, yan in enumerate(yanlar):
+        p_ = kol_parca[i]
+        ux_, uy_ = _YAN_YON[yan]
+        sacak = {"x": O[0]} if yan in ("sol", "sag") else {"y": O[1]}
+        coords = [[round(x, 4), round(y, 4)] for x, y in orient(p_, 1.0).exterior.coords[:-1]]
+        dz = {"ad": adlar[i], "plan": coords, "yukari": [ux_, uy_], "egim": egimler[i], "sacak_kotu": alt, "sacak": sacak,
+              "ust_yapi": "cati_paneli"}
+        bx0, by0, bx1, by1 = p_.bounds
+        kot_ust = round(alt - pk, 4)
+        if yan in ("on", "arka"):                                     # alçak kenarın kirişi kolun boyunca; köşedeki kolon ilk kolda
+            ky = (O[1], O[1] + K) if O[1] == y0 else (O[1] - K, O[1])
+            kiris = [(bx0, ky[0], bx1, ky[1], kot_ust - K, kot_ust)]
+        else:
+            kx = (O[0] - K, O[0]) if O[0] == x1 else (O[0], O[0] + K)
+            kiris = [(kx[0], by0, kx[1], by1, kot_ust - K, kot_ust)]
+        if i == 1:                                                    # köşede iki kiriş üst üste binmez: ikinci kol köşeden kiriş eni geride başlar
+            k0 = kiris[0]
+            if yan in ("sol", "sag"):
+                kiris = [(k0[0], k0[1] + K, k0[2], k0[3], k0[4], k0[5]) if O[1] == by0 else (k0[0], k0[1], k0[2], k0[3] - K, k0[4], k0[5])]
+            else:
+                kiris = [(k0[0] + K, k0[1], k0[2], k0[3], k0[4], k0[5]) if O[0] == bx0 else (k0[0], k0[1], k0[2] - K, k0[3], k0[4], k0[5])]
+        egik = []                                                     # eğim boyunca açık yan (mahalin dış çizgisinde, kapalı gövdeye bitişik değil)
+        for (ax, ay), (cx, cy) in zip(coords, coords[1:] + coords[:1]):
+            boyunca = abs(ax - cx) < TOL if yan in ("on", "arka") else abs(ay - cy) < TOL
+            if not boyunca or math.hypot(cx - ax, cy - ay) < TOL:
+                continue
+            kenar = LineString([(ax, ay), (cx, cy)])
+            if hat.distance(Point(ax, ay)) < TOL and hat.distance(Point(cx, cy)) < TOL:
+                continue                                              # birleşim çizgisi
+            serit_ = kenar.buffer(1.0, cap_style=2).difference(poly)
+            if kapali.intersection(serit_).area > 0.01 * serit_.area or not poly.exterior.buffer(TOL).contains(kenar):
+                continue
+            if yan in ("on", "arka"):
+                xe = ax
+                egik.append((xe, min(ay, cy), xe + K, max(ay, cy)) if abs(xe - bx0) < TOL else (xe - K, min(ay, cy), xe, max(ay, cy)))
+            else:
+                ye = ay
+                egik.append((min(ax, cx), ye, max(ax, cx), ye + K) if abs(ye - by0) < TOL else (min(ax, cx), ye - K, max(ax, cx), ye))
+        ust = lambda r: min(kot(dz, x, y) for x in (r[0], r[2]) for y in (r[1], r[3]))   # noqa: E731
+        kolon = []
+        for d in plan.dikmeler:
+            if box(*d).distance(poly) >= 0.5:
+                continue
+            orta = Point((d[0] + d[2]) / 2, (d[1] + d[3]) / 2)
+            sahip = next((j for j, y_ in enumerate(yanlar) if j in kol_parca and kol_parca[j].buffer(0.5).contains(orta)), None)
+            if sahip is None:                                             # mahalin dışındaki dikme: en yakın kola
+                sahip = min(kol_parca, key=lambda j: kol_parca[j].distance(orta))
+            if sahip != i:
+                continue
+            kolon.append((*d, H0 if kapali.intersection(box(*d)).area > 1e-6 else round(ust(d) - pk - K, 4)))
+        out.append({"ad": adlar[i], "mahal": ad, "tip": "tek_yon", "kutu": (bx0, by0, bx1, by1), "yuksek_yan": yan, "duzlem": dz,
+                    "egim": egimler[i], "sacak": 0.0, "ust_kot": ust_d, "alt_kot": round(alt, 4), "kolonlar": kolon, "kirisler": kiris,
+                    "egik_kirisler": egik, "iz": coords,
+                    "kose": {"oteki": adlar[1 - i], "hat": [[round(R[0], 4), round(R[1], 4)], [round(O[0], 4), round(O[1], 4)]]},
                     **({"duvar_alti": float(da), "panel_kalinligi": pk} if "duvar_alti_cm" in g else {})})
     return out
 
@@ -684,6 +835,107 @@ def _yan_yana(plan: G.Plan, ie: dict, sr: list, k: int, eksen: str, P, K):
     return yeni, k, {k + 1: 0, k + 2: 1}, bol, h_b
 
 
+CAPRAZ_ALANLARI = {"cephe", "bas_cm", "bit_cm", "cikinti_cm"}       # BK-115 (D-209): `cati.capraz_cumbalar` girişi
+
+
+def _capraz_cumba_girdisi(c: dict, iz, P, K, eksen: str) -> dict:
+    """BK-115 (D-209; Yakup Toyran 101 m², 2020 makas planı: salonun önünde 1 no'lu cumba, makas 562 × 2, kubbeli): girintili gövdenin
+    beşiğinde ana çatının saçak yüzüne dik çapraz cumba. `cati.capraz_cumbalar` [{`cephe` (ana çatının saçak cephesi: mahya x boyuncaysa
+    on | arka, y boyuncaysa sol | sag), `bas_cm`–`bit_cm` (cephe boyunca dış yüzden, gerçek çerçevede: on / arka x, sol / sag y),
+    `cikinti_cm` (gövdenin o cepheden ana çatının saçak duvarının dış yüzüne kadar çıkıntısı)}]. Dönen kanonik eksenlerde (a mahya boyunca,
+    b makas boyunca) cumbanın dikdörtgeni: {cephe, sig (+1: b'nin küçük yanı), a [bas, bit], b [küçük, büyük], dis (kalkan duvarının dış
+    yüzü), ic (ana çatının saçak duvarının dış yüzü)}. Bu sürümde tek çapraz cumba; yazılan dikdörtgen gövdenin içinde, o bantta gövdenin
+    en dışında olur (K21)."""
+    lst = c["capraz_cumbalar"]
+    if not isinstance(lst, list) or len(lst) != 1 or not isinstance(lst[0], dict):
+        raise PrefabrikCatiHatasi("cati.capraz_cumbalar tek girişli liste olur (bu sürümde bir çapraz cumba; yok sayılmaz)")
+    u = lst[0]
+    fazla = sorted(set(u) - CAPRAZ_ALANLARI)
+    if fazla:
+        raise PrefabrikCatiHatasi(f"çapraz cumbada tanınmayan alan: {', '.join(fazla)} (yok sayılmaz)")
+    eksik = sorted(CAPRAZ_ALANLARI - set(u))
+    if eksik:
+        raise PrefabrikCatiHatasi(f"çapraz cumbada eksik alan: {', '.join(eksik)}")
+    yanlar = ("on", "arka") if eksen == "y" else ("sol", "sag")
+    if u["cephe"] not in yanlar:
+        raise PrefabrikCatiHatasi(f"çapraz cumba ana çatının saçak cephesinde olur ({' ya da '.join(yanlar)}; {u['cephe']!r} yazılmış)")
+    sayi = lambda q: isinstance(q, (int, float)) and not isinstance(q, bool) and math.isfinite(q)      # noqa: E731
+    if not all(sayi(u[a]) for a in ("bas_cm", "bit_cm", "cikinti_cm")):
+        raise PrefabrikCatiHatasi(f"çapraz cumbanın bas_cm, bit_cm ve cikinti_cm'si sayı olur: {u}")
+    bas, bit, cik = float(u["bas_cm"]), float(u["bit_cm"]), float(u["cikinti_cm"])
+    if not (0 <= bas < bit) or cik <= 0:
+        raise PrefabrikCatiHatasi(f"çapraz cumba: 0 ≤ bas < bit ve çıkıntı > 0 olur ({bas:g}, {bit:g}, {cik:g})")
+    sig = 1 if u["cephe"] == yanlar[0] else -1
+    ka = [K(x, y) for x, y in iz.exterior.coords]
+    bmin, bmax = min(q[1] for q in ka) - 1, max(q[1] for q in ka) + 1
+    bant = iz.intersection(box(*P(bas, bmin), *P(bit, bmax)))
+    if bant.is_empty:
+        raise PrefabrikCatiHatasi(f"çapraz cumba {bas:g}–{bit:g}: gövdenin dışında")
+    bb = [K(x, y)[1] for g_ in getattr(bant, "geoms", [bant]) if g_.geom_type == "Polygon" for x, y in g_.exterior.coords]
+    dis = min(bb) if sig == 1 else max(bb)
+    b_ = sorted([dis, dis + sig * cik])
+    r = box(*P(bas, b_[0]), *P(bit, b_[1]))
+    if abs(iz.intersection(r).area - r.area) > 1.0:
+        raise PrefabrikCatiHatasi(f"çapraz cumba: dikdörtgeni ({bas:g}–{bit:g}, çıkıntı {cik:g}) gövdenin içinde değil; çatı çizilmez")
+    return {"cephe": u["cephe"], "sig": sig, "a": [bas, bit], "b": b_, "dis": dis, "ic": dis + sig * cik}
+
+
+def _capraz_cumba_kur(cc: dict, sk: list, ham: list, parcalar: list, ana_adi: str, yuz_adi: tuple, P, eksen: str, s: float,
+                      eg: float, zs: float, top: float, h: float) -> dict:
+    """BK-115 (D-209): çapraz cumbanın iki yüzü, ana çatının yüzündeki V oyuğu (iki vadi), makasları ve kalkanı. Cumba ana çatıya dik küçük
+    beşiktir (genel motorun çapraz cumbası gibi, `cati_uretici.uret` "cumba"): eğim, saçak ve saçak kotu ana çatınınki; kalkanı dış uçta
+    (saçaklı), iki yüzü ana çatının saçak yüzüyle vadide buluşur, mahyası vadilerin birleştiği yerde biter (ana çatının mahyasının altında
+    kalmalı; kalmıyorsa çatı çizilmez). Makaslar dış uçtaki kalkan duvarının ekseninden 125,5 arayla, ana çatının saçak duvarının eksenine
+    kadar (2020 makas planı: 562 × 2, kalkan duvarında ve ana çatının saçak duvarı hizasında); ana çatının üstünde cumba makası yok (ana
+    çatının makasları cumbanın altından geçer). `ham`'daki ana yüzü keser, cumbanın yüzlerini `ham`'a, parçasını `parcalar`'a ekler;
+    dönen cumbanın kalkanı."""
+    a0, a1, b0, b1 = sk
+    bas, bit = cc["a"]
+    sig = cc["sig"]
+    yuz_b = b0 if sig == 1 else b1                                   # ana çatının cumbaya bakan saçak duvarının dış yüzü
+    if abs(cc["ic"] - yuz_b) > TOL:
+        raise PrefabrikCatiHatasi(f"çapraz cumba ana çatının saçak duvarına dayanmıyor (cumbanın iç ucu {cc['ic']:g}, ana çatının duvarı "
+                                  f"{yuz_b:g}); çatı çizilmez")
+    if bas < a0 - TOL or bit > a1 + TOL:
+        raise PrefabrikCatiHatasi(f"çapraz cumba ({bas:g}–{bit:g}) ana çatının boyunun ({a0:g}–{a1:g}) dışına taşıyor; çatı çizilmez")
+    w, am, bm = bit - bas, (bas + bit) / 2, (b0 + b1) / 2
+    eave = yuz_b - sig * s
+    b_r = yuz_b + sig * w / 2                                         # vadilerin birleştiği yer (cumbanın mahyasının iç ucu)
+    if (b_r - bm) * sig >= -TOL:
+        raise PrefabrikCatiHatasi(f"çapraz cumbanın mahyası ({b_r:g}) ana çatının mahyasına ({bm:g}) ulaşıyor; çatı çizilmez")
+    b_out = cc["dis"] - sig * s
+    ana_yuz = f"{ana_adi} {yuz_adi[0 if sig == 1 else 1]}"
+    d = next(d for d in ham if d["ad"] == ana_yuz)
+    g_ = Polygon(d["plan"]).difference(Polygon([P(bas - s, eave), P(am, b_r), P(bit + s, eave)]))
+    if g_.geom_type != "Polygon":
+        raise PrefabrikCatiHatasi("çapraz cumba: ana çatının yüzü cumbanın oyuğuyla iki parçaya bölünüyor; çatı çizilmez")
+    d["plan"] = [[round(x, 4), round(y, 4)] for x, y in g_.simplify(TOL).exterior.coords[:-1]]
+    cad = {"on": "ön", "arka": "arka", "sol": "sol", "sag": "sağ"}[cc["cephe"]] + " çapraz cumba"
+    yan_ad = ("sol", "sağ") if eksen == "y" else ("ön", "arka")
+    yuk = (lambda sg: [sg, 0]) if eksen == "y" else (lambda sg: [0, sg])          # noqa: E731
+    sac = (lambda v: {"x": v}) if eksen == "y" else (lambda v: {"y": v})          # noqa: E731
+    yuzler = ((yan_ad[0], [P(bas - s, b_out), P(am, b_out), P(am, b_r), P(bas - s, eave)], 1, bas - s),
+              (yan_ad[1], [P(am, b_out), P(bit + s, b_out), P(bit + s, eave), P(am, b_r)], -1, bit + s))
+    for nm, pl, yk, sv in yuzler:
+        ham.append({"ad": f"{cad} {nm}", "serit": -1, "plan": [[round(x, 4), round(y, 4)] for x, y in pl], "yukari": yuk(yk), "egim": eg,
+                    "sacak_kotu": zs, "sacak": sac(sv)})
+    ilk, son = cc["dis"] + sig * h, yuz_b + sig * h                   # kalkan duvarının ekseni → ana çatının saçak duvarının ekseni
+    n = int(math.floor(abs(son - ilk) / MOD + 1e-9))
+    yer = [ilk + sig * i * MOD for i in range(n + 1)]
+    if abs(yer[-1] - son) > TOL:
+        yer.append(son)
+    egik = (w / 2 + s) * math.sqrt(1 + eg * eg)
+    parcalar.append({"ad": cad, "rol": "capraz", "cephe": cc["cephe"], "a": sorted([cc["dis"], yuz_b]), "b": [bas, bit],
+                     "aciklik_cm": round(w, 2), "boy_cm": round(abs(yuz_b - cc["dis"]), 2),
+                     "mahya": [list(P(am, b_out)), list(P(am, b_r))], "mahya_kotu": round(zs + eg * (w / 2 + s), 2),
+                     "makas_ust_boy_cm": round(egik, 2), "makas_yuksekligi_cm": round(top + eg * (w / 2 + s), 2),
+                     "makaslar": [{"konum": round(v, 2), "rol": "bas" if i == 0 else "orta"} for i, v in enumerate(yer)],
+                     "makas_yeri": f"kalkan duvarının ekseninden {MOD:g} arayla ana çatının saçak duvarının eksenine", "komsu": ana_adi})
+    ic = {("y", 1): "kuzey", ("y", -1): "guney", ("x", 1): "dogu", ("x", -1): "bati"}[(eksen, sig)]
+    return {"ad": f"{cad} kalkanı", "eksen": "y" if eksen == "y" else "x", "konum": cc["dis"], "ic": ic,
+            "ust": [f"{cad} {yan_ad[0]}", f"{cad} {yan_ad[1]}"], "aralik": [bas, bit]}
+
+
 def tanim(plan: G.Plan, ie: dict) -> dict:
     """Girintili gövdenin çatısı → `sunum.cati_tanimi`'nin beşik biçimi (`tip`, `sacak`, `topuk`, `duvar_ustu`, `duzlemler`) ve ek olarak
     `kalkanlar` (`cati_genel.cati_kur`, görünüşte örtü), `parcalar` (şerit başına ana ya da cumba: açıklık, boy, mahya, makaslar) ve
@@ -700,9 +952,18 @@ def tanim(plan: G.Plan, ie: dict) -> dict:
     zs = H0 + top
     P, _K, eksen = _eksen(ie)
     h = next(d.h for d in plan.duvarlar if d.tur == "dis")
-    sr = seritler(cati_izi(plan, ie), ie)
+    iz = cati_izi(plan, ie)
+    capraz = _capraz_cumba_girdisi(c, iz, P, _K, eksen) if c.get("capraz_cumbalar") is not None else None   # BK-115 (D-209)
+    if capraz is not None:
+        iz = iz.difference(box(*P(capraz["a"][0], capraz["b"][0]), *P(capraz["a"][1], capraz["b"][1])))
+        if iz.geom_type != "Polygon":
+            raise PrefabrikCatiHatasi("çapraz cumba: cumbanın dikdörtgeni çıkınca gövde tek parça kalmıyor; çatı çizilmez")
+        iz = Polygon(iz.exterior.coords).simplify(TOL)
+    sr = seritler(iz, ie)
     k = max(range(len(sr)), key=lambda i: (round(sr[i][3] - sr[i][2], 2), round(sr[i][1] - sr[i][0], 2), -i))
     ikiz, bol = {}, None                                                # İE-29 (AP-12): yan yana iki cumba
+    if capraz is not None and c.get("yan_yana_cumbalar") is not None:
+        raise PrefabrikCatiHatasi("çapraz cumba yan yana cumbalarla birlikte bu sürümde yok")
     if c.get("yan_yana_cumbalar") is not None:
         sr, k, ikiz, bol, _h_b = _yan_yana(plan, ie, sr, k, eksen, P, _K)
     asik_sira = c.get("asik_siralari")                                  # D-158: aşık sıraları mahyadan (yalnız yazılırsa)
@@ -786,6 +1047,10 @@ def tanim(plan: G.Plan, ie: dict) -> dict:
                          "makas_yeri": "pano ekleri" if duzenli else "eşit aralık",
                          "komsu": None if i == k else adlar[i + 1 if i < k else i - 1]})
 
+    capraz_kalkan = None
+    if capraz is not None:                                              # BK-115 (D-209): ana çatının saçak yüzüne dik çapraz cumba
+        capraz_kalkan = _capraz_cumba_kur(capraz, sr[k], ham, parcalar, adlar[k], yuz_adi, P, eksen, s, eg, zs, top, h)
+
     # aynı düzlemdeki bitişik yüzler birleşir (ön saçak tek hat)
     gruplar: list[dict] = []
     for d in sorted(ham, key=lambda d: d["serit"] != k):                 # ana çatının yüzleri önce: birleşen düzlem onun adını alır
@@ -845,6 +1110,8 @@ def tanim(plan: G.Plan, ie: dict) -> dict:
             for r0, r1 in ((b0, lo), (hi, b1)):
                 if r1 - r0 > TOL:
                     kalkanlar.append({"ad": f"{ad} ({r0:g}–{r1:g})", **temel, "aralik": [r0, r1]})
+    if capraz_kalkan is not None:
+        kalkanlar.append(capraz_kalkan)
     ozel = []
     if ikiz:                                                            # iç yüzün bölme eksenindeki kenarının, ötekinin iç yüzüne değmeyen
         ic = {i: ad_of[f"{adlar[i]} {yuz_adi[1 - ikiz[i]]}"] for i in ikiz}  # kısmı (kısa cumbanın önünde) derenin devamıdır: iki yüz
@@ -867,7 +1134,7 @@ def tanim(plan: G.Plan, ie: dict) -> dict:
         for m in (m for m in mc if m["tip"] == "kirma"):                 # İE-17 PR-2 (AP-03): köşe kırması ana çatının parçası
             hatlar += _kirma(m, duzlemler, kalkanlar, ana_iz)
         _mahal_cati_denetle([m for m in mc if m["tip"] != "kirma"], duzlemler)
-    return {"tip": "besik", "tip_adi": "beşik: ana çatı + paralel cumba", "sacak": s, "topuk": top, "duvar_ustu": H0, "duzlemler": duzlemler,
+    return {"tip": "besik", "tip_adi": "beşik: ana çatı + paralel cumba" + (" + çapraz cumba" if capraz is not None else ""), "sacak": s, "topuk": top, "duvar_ustu": H0, "duzlemler": duzlemler,
             "kalkanlar": kalkanlar, "parcalar": parcalar, "uyarilar": uyarilar, **({"mahal_catilari": mc} if mc else {}),
             **({"kenar_ozel": ozel} if ozel else {}),
             **({"hatlar": hatlar} if hatlar else {}),
