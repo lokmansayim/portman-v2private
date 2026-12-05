@@ -655,6 +655,16 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
       { kod: 'V-02', ad: kart('V-02'), satir: [['Bu parça', k.bu], ['Liste', k.liste], ...kartSat('V-02')] });
   });
   // panel: 8 cm, C profil çerçeve (gösterim: dolu kesit)
+  // `su.iskelet` (BK-113; Lokman, 5 Aralık 2026 22:03:06 UTC): panel çelik iskelet olarak makas adımında takılır. Çubuklar eğim yönünde,
+  // eksenden eksene 60 cm; 120 cm'de bir yatay ara parça (Lokman, 1 Aralık 2026 20:41, 20:42 UTC); gösterim: 4 cm genişlikte dolu kesit.
+  if (su.iskelet) {
+    const g = new THREE.Group(), mi = mat('truss', AD.makas), CW = 4, kes = (d0, d1) => [[yy(d0), ust(d0)], [yy(d1), ust(d1)], [yy(d1), ust(d1) - su.kal], [yy(d0), ust(d0) - su.kal]];
+    const xs = []; for (let x = su.x0; x < su.x1 - CW - 1; x += 60) xs.push(x); xs.push(su.x1 - CW);
+    xs.forEach(x => g.add(profilX(kes(DD, D_), x, x + CW, mi)));
+    const ds = [DD]; for (let d = 120; d < D_ - CW - 1; d += 120) ds.push(d - CW / 2); ds.push(D_ - CW);
+    ds.forEach(d => g.add(profilX(kes(d, d + CW), su.x0, su.x1, mi)));
+    add(AD.makas, g, 900, { kod: null, ad: 'Veranda paneli iskeleti (8 cm C)', satir: [['Bu parça', `${su.ad} · ${fmtc(su.x1 - su.x0)} × ${fmtc(D_)} cm, 8 cm C profilden çelik iskelet`], ['Çubuklar', `eğim yönünde ${xs.length} çubuk, eksenden eksene 60 cm; ${ds.length - 2} yatay ara parça`], ['Oturma', `duvarda üstü ${fmtc(su.ust)} cm, dış kirişte ${fmtc(su.alt_uc)} cm; eğim %${fmt(su.egim * 100, 0)}`], ['Liste', LS.panel], ['Ne zaman', 'makaslarla birlikte gelir, makaslardan sonra takılır']] });
+  } else
   add(st, profilX([[yy(DD), ust(DD)], [yy(D_), ust(D_)], [yy(D_), ust(D_) - su.kal], [yy(DD), ust(DD) - su.kal]], su.x0, su.x1, mat('frame', st)), o++,
     { kod: null, ad: 'Sundurma paneli (8 cm C)', satir: [['Bu parça', `${su.ad} · ${fmtc(su.x1 - su.x0)} × ${fmtc(D_)} cm, 8 cm C profilden panel`], ['Oturma', `duvarda üstü ${fmtc(su.ust)} cm, dış kirişte ${fmtc(su.alt_uc)} cm; eğim %${fmt(su.egim * 100, 0)}`], ['Liste', LS.panel], ['Kaynak', 'Lokman, 20.11.2026 07:54:25: panel sırt kalınlığı 8 cm, ana çatıdan 20 cm aşağıda, %5']] });
   // trapez sac: 100 cm kapatır; levha panelin ucundan 5 cm taşar; hadveler eğim boyunca (gösterim: 20 cm arayla)
