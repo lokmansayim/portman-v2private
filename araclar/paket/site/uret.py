@@ -169,8 +169,13 @@ def sabit_kopya(eski: dict[str, bytes], klasor: str, site: Path, kart: str, ne: 
     return len(kopya)
 
 
+def yayindaki(k: dict) -> dict:
+    """Kayıtta `"yayinda": false` olan rehber siteye girmez (sayfası üretilmez, açılışta kartı olmaz); satırı ve testleri kayıtta kalır."""
+    return {**k, 'rehberler': [r for r in k['rehberler'] if r.get('yayinda', True)]}
+
+
 def kur(cikti: Path, npm: Path, esbuild: str, kapak: bool = True, onceki: Path | None = None) -> dict:
-    k = kayit()
+    k = yayindaki(kayit())
     eski = sabit_dosyalar(k, onceki)
     oyunlar = k.get('oyunlar', [])
     oyun_rehberi = {o['rehber'] for o in oyunlar}
