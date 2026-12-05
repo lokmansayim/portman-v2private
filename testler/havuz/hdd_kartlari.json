@@ -1,6 +1,6 @@
 {
  "aciklama": "Disk arşivinin (İE-43, D-99) Parti 1 ve Parti 2 evlerinin proje kartı: montaj paftasının yazılarından okunan yapı alanları (`araclar/hdd_turev/pafta_kart.py`), `proje_kartlari.json` biçiminde. Ad yok; `kart_sha256` mühürdeki DWG'nin SHA-256'sı (`testler/hdd/muhur.csv`). 2019–2020 bantlı şablonda dış kapının yazısı olmadığı için dış ve iç kapı ayrılmaz, toplam `kapi_adedi` (hakem toplamı kıyaslar). Okuyucunun bulamadığı alan `varsayim`'da yazılı.",
- "kaynak": "Disk arşivi Parti 1 (PR #239 okuyucusu, PR #245 düzeltmesi); Parti 2 (İE-43 PR-7, D-132; PR-8, D-134); Parti 3 (İE-43 PR-11, D-202)",
+ "kaynak": "Disk arşivi Parti 1 (PR #239 okuyucusu, PR #245 düzeltmesi); Parti 2 (İE-43 PR-7, D-132; PR-8, D-134); Parti 3 (İE-43 PR-11, D-202); Parti 3 (İE-43 PR-12, D-205)",
  "evler": {
   "HD-252": {
    "dis_olcu_cm": [
@@ -736,6 +736,195 @@
    },
    "varsayim": [
     "Çatı: paftada makas planı yok; çatı kesiti beşik (710,25 cm kenarda, tepe 125 cm), ana çatı verandayı örter. Kayıtta beşik %32,9, saçak 30 cm (Lokman kartı 3 Aralık 2026 20:43:25 UTC, D-202)."
+   ]
+  },
+  "HD-433": {
+   "dis_olcu_cm": [
+    1014.0,
+    898.5
+   ],
+   "brut_oturum_m2": 91.11,
+   "baslik_m2": 91.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/100": 3,
+    "180/180": 2,
+    "60/40": 2
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 7,
+   "veranda_adedi": 1,
+   "kart_sha256": "0a9b53af8f86a187068986ff45c69a7e41d9257a40ac1874a678a35c055d3000",
+   "kaynak": {
+    "dosya": "HD-433;1",
+    "plan_sirasi": 79,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     948.5
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-12)"
+   },
+   "varsayim": [
+    "Dış ölçü: okuyucu 1014 × 948,5 cm okudu; 948,5 cm çatı kesitinin ölçüsü (saçaklı), gövde 898,5 cm. Kartta gövde, saçak ölçüsü ayrı alanda (elle).",
+    "Brüt oturum gövde kutusundan (1014 × 898,5 cm); veranda gövdenin içinde.",
+    "Çatı: Lokman kartı 3 Aralık 2026 21:27:09 UTC; kayıtta çapraz cumba, %32,9, saçak 30 cm (D-205)."
+   ]
+  },
+  "HD-480": {
+   "dis_olcu_cm": [
+    773.0,
+    825.75
+   ],
+   "brut_oturum_m2": 73.19,
+   "baslik_m2": 74.0,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "180/180": 2,
+    "120/120": 2,
+    "60/40": 1,
+    "105/170": 1,
+    "59/170": 2
+   },
+   "dis_kapi_adedi": 2,
+   "ic_kapi_adedi": 5,
+   "kapi_adedi": 7,
+   "veranda_adedi": 1,
+   "kart_sha256": "6e682cca22d7e5f23dfa2cae4f6e6489b31bd4cd90bd168794903a396406da60",
+   "kaynak": {
+    "dosya": "HD-480;15",
+    "plan_sirasi": 0,
+    "sablon": "cerceveli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "elle, paftadan (İE-43 PR-12)"
+   },
+   "varsayim": [
+    "Kart paftadan elle: okuyucu bu DWG'nin kat planında oda, açıklık ve dış ölçüyü okuyamadı (D-205 › Bilinen farklar).",
+    "Dış ölçü gövde (773 × 825,75 cm); veranda öne 250 cm taşar. Brüt oturum gövde + taşan veranda + kubbe (1,13 m²), Motor'un ölçümü.",
+    "Pencereler: 180/180 2, 120/120 2, 60/40 vasistas 1; kubbe pencereleri 105/170 1 ve 59/170 2. Kapı 7: dış 2 (giriş ve dışarıdan girilen WC), iç 5.",
+    "Çatı: Lokman kartı 4 Aralık 2026 05:12:57 UTC; kayıtta beşik, %32,9, saçak 30 cm (D-205)."
+   ]
+  },
+  "HD-392": {
+   "dis_olcu_cm": [
+    888.5,
+    835.75
+   ],
+   "brut_oturum_m2": 74.26,
+   "baslik_m2": 75.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "180/180": 1,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 6,
+   "veranda_adedi": 1,
+   "kart_sha256": "687dd4ccd6e356e26c661e3e1b9c9c0dbdbda57e8c66536168f273ed50c74d5b",
+   "kaynak": {
+    "dosya": "HD-392;19",
+    "plan_sirasi": 74,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-12)"
+   },
+   "varsayim": [
+    "Brüt oturum gövde kutusundan (888,5 × 835,75 cm); veranda gövdenin içinde.",
+    "Çatı: paftada çatı çizimi yok. Kayıtta çapraz cumba, %32,9, saçak 30 cm (Lokman 4 Aralık 2026 05:14:05 UTC 'buda çapraz cumbalı çatı', 12:11:23 UTC 'onaylıyorum'; D-205)."
+   ]
+  },
+  "HD-469": {
+   "dis_olcu_cm": [
+    951.25,
+    835.75
+   ],
+   "brut_oturum_m2": 79.5,
+   "baslik_m2": 80.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/100": 1,
+    "120/180": 3,
+    "180/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 6,
+   "veranda_adedi": 1,
+   "kart_sha256": "ac2862222c9dd77b24cc74419c2bfb230afe2bbdda4a71185e6fb98491279613",
+   "kaynak": {
+    "dosya": "HD-469;12",
+    "plan_sirasi": 56,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     891.75
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-12)"
+   },
+   "varsayim": [
+    "Dış ölçü: okuyucu 951,25 × 891,75 cm okudu; 891,75 cm çatı kesitinin ölçüsü (saçaklı), gövde 835,75 cm. Kartta gövde, saçak ölçüsü ayrı alanda (elle).",
+    "Brüt oturum gövde kutusundan (951,25 × 835,75 cm); veranda gövdenin içinde.",
+    "Çatı: pafta yan kesit 891,75 cm tepe 134 cm, salonun ön kalkanı 503,25 cm tepe 75 cm. Kayıtta çapraz cumba, %32,9, saçak 30 cm (Lokman kartı 4 Aralık 2026 21:32:41 UTC; D-205).",
+    "Kapı: bantlı şablonda dış ve iç kapı ayrılmaz, toplam yazılır (6). Bu paftada 'ÇELİK' yazısı var: dış 1, iç 5."
+   ]
+  },
+  "HD-144": {
+   "dis_olcu_cm": [
+    825.75,
+    1108.5
+   ],
+   "brut_oturum_m2": 83.53,
+   "baslik_m2": 84.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 6,
+   "veranda_adedi": 1,
+   "kart_sha256": "49b17d8c202894a8e64a25fe995c9e4fd92ab73fbbc0be4f1628f4d1ed83a5e7",
+   "kaynak": {
+    "dosya": "HD-144;4",
+    "plan_sirasi": 80,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-12)"
+   },
+   "varsayim": [
+    "Brüt oturum: gövde kutusu 91,53 m² eksi sağ öndeki girinti (elle; paftanın başlığı 84 m²). Veranda gövdenin içinde.",
+    "Çatı: pafta yan kesit 948,5 cm tepe 156 cm, veranda üstünde dik kalkan 497,25 cm tepe 82 cm. Kayıtta makas yönü paftanın tersi: makas ekseni x, kalkanlar ön ve arkada (Lokman 4 Aralık 2026 05:17:08 UTC 'makas yönlerini bunun tam tersi yap'; kart 05:19:55 UTC; D-205)."
    ]
   }
  }
