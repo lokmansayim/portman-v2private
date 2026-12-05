@@ -7,7 +7,7 @@
   "soz_saati": "Lokman, 3 Aralık 2026 21:32:30 UTC",
   "eskiz_onayi": "Lokman, 3 Aralık 2026 21:41:10 UTC: \"Doğru\"",
   "hakem_onayi": "Lokman, 4 Aralık 2026 05:20:27 UTC, kart \"İkonlu listenin doğruluğunu bu üç ölçüyle denetleyeyim mi?\" → \"Evet, bu üç ölçüyle\"",
-  "durum": "onaylı (eskiz); ikon kütüphanesi BK-109 main'e girince üretilir",
+  "durum": "onaylı (eskiz); ikon kütüphanesi 5 Aralık 2026'da main'in 63 m² rehberinden üretildi; hedef Lokman'ın onayıyla dondurulur",
   "kod": "motor/liste_ikon.py, araclar/liste_ikon/",
   "test": "testler/liste_ikon/test_liste_ikon.py"
  },
@@ -224,8 +224,8 @@
    "parca": "OSB 11 mm · kubbe",
    "tur": "gorunus"
   },
-  "kubbe_sacak_saci_antrasit": {
-   "parca": "Kubbe saçak sacı (antrasit)",
+  "kubbeli_kapama": {
+   "parca": "Kubbeli kapama",
    "tur": "kesit"
   },
   "membran_kubbe": {
@@ -286,7 +286,7 @@
   "60'lık alt çerçeve": "60_lik_alt_cerceve",
   "Kubbe üstü H": "kubbe_ustu_h_100_100_500",
   "Özel açılı köşe direği + kapaması": "ozel_acili_kose_diregi_kapamasi",
-  "Kubbe saçak sacı (antrasit)": "kubbe_sacak_saci_antrasit",
+  "Kubbe saçak sacı (antrasit)": "kubbeli_kapama",
   "Prefabrik çelik kapı (SAĞ)": "prefabrik_celik_kapi",
   "Amerikan kapı (80'lik kanat) (SAĞ)": "amerikan_kapi_80_lik_kanat",
   "PVC pencere | 105/170": "pvc_pencere_105_170_kubbe",
@@ -307,7 +307,7 @@
   "Trapez sac": "trapez_sac",
   "Trapez sac mahyası": "trapez_sac_mahyasi",
   "Ters mahya (dere içi)": "ters_mahya_dere_ici",
-  "Ters mahya kenar kutusu": "metal_tahta",
+  "Metal tahta": "metal_tahta",
   "Kırma mahyası (metal kiremit mahyası, çapraz eğim)": "duz_mahya_kirma_hatti",
   "OSB 11 mm (çatı)": "osb_11_mm",
   "Nem bariyeri": "nem_bariyeri",
