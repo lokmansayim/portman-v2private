@@ -147,8 +147,14 @@ HDD10_EVLERI = {                                                                
     "PA57": ("HD-012", "testler/havuz/is_emirleri/HD012.json", "2+1", 73.0),     # Parti 1'in 52 m²'si (brüt 73,09; paftanın başlığı 74)
     "PA58": ("HD-055", "testler/havuz/is_emirleri/HD055.json", "2+1", 60.0),     # Parti 1'in 55 m²'si (brüt 59,81; başlık 55 gövde)
 }
+KARAR_HDD11 = "D-202"
+DHDD11 = (KOK / "KARARLAR" / f"{KARAR_HDD11}.md").read_text(encoding="utf-8")
+HDD11_EVLERI = {                                                                   # disk arşivi Parti 3'ün ilk iki evi (İE-43 PR-11)
+    "PA59": ("HD-130", "testler/havuz/is_emirleri/HD130.json", "3+1", 66.0),     # 65 m² 3+1 (brüt 65,66; paftanın başlığı 65); giriş nişi
+    "PA60": ("HD-471", "testler/havuz/is_emirleri/HD471.json", "2+1", 68.0),     # 67 m² 2+1 (brüt 67,56; başlık 67); gövdenin içinde veranda
+}
 HAVUZ_EVLERI = {**EVLER, **STANDART_HAL, **SILME_HAL, **UCLU_H_HAL, **TEK_PANO_HAL, **HDD_EVLERI, **HDD2_EVLERI, **HDD3_EVLERI, **HDD4_EVLERI,
-                **HDD5_EVLERI, **HDD6_EVLERI, **HDD7_EVLERI, **HDD8_EVLERI, **HDD9_EVLERI, **HDD10_EVLERI}
+                **HDD5_EVLERI, **HDD6_EVLERI, **HDD7_EVLERI, **HDD8_EVLERI, **HDD9_EVLERI, **HDD10_EVLERI, **HDD11_EVLERI}
 # D-92 › Havuz evlerine uygulama: 95 m²'nin (PA-10) tek özel pano anahtarlı kaydı 15 Kasım 21:56:57 kartıyla PA-38'e geçti (TEK_PANO_HAL);
 # PA-10 asıl hâline döndü (D-87, kör İş Emri). Ayrıntı test_havuz_tek_pano.py.
 D92 = (KOK / "KARARLAR" / "D-92.md").read_text(encoding="utf-8")
@@ -177,6 +183,8 @@ def _kayit_kaynagi(kod: str) -> tuple[str, str, str]:
         return HDD9_EVLERI[kod][1], KARAR_HDD9, DHDD9
     if kod in HDD10_EVLERI:
         return HDD10_EVLERI[kod][1], KARAR_HDD10, DHDD10
+    if kod in HDD11_EVLERI:
+        return HDD11_EVLERI[kod][1], KARAR_HDD11, DHDD11
     if kod in TEK_PANO_HAL:
         return TEK_PANO_HAL[kod][1], "D-92", D92
     if kod in UCLU_H_YENI:
@@ -421,8 +429,8 @@ SETLER = {
     (40, "1+1"): ["PA29", "PA39"],                                                    # D-91 kısalt (39,61 m²); PA-39: disk arşivinin 37 m²'si (D-111)
     (45, "1+1"): ["PA27", "PA40", "PA45", "PA28"],                                    # eski hâl ve en yakın standart (D-91); PA-40, PA-45: disk arşivinin 45 m²'leri (D-111, D-132)
     (60, "2+1"): ["PA01", "PA14", "PA18", "PA58", "PA25", "PA31", "PA41", "PA36", "PA56", "PA02", "PA09", "PA20"],  # PA-31 silinmiş hâl (59 m²); PA-36 geniş hâl (62 m²); PA-41 disk arşivi (59 m², D-111); PA-56 disk arşivi 58 m² standart hâli (57 m², D-175); PA-58 disk arşivi köşe verandalı 55 m² (brüt 60, D-184) dördüncü
-    (65, "2+1"): ["PA02", "PA09", "PA20", "PA51", "PA36", "PA25", "PA32", "PA35", "PA53", "PA01"],  # PA-51 disk arşivinin 67 m²'si (D-165) dördüncü; PA-36 (62 m²) beşinci; PA-53 (70 m², D-170) dokuzuncu, PA-03 düştü; liste 10
-    (71, "2+1"): ["PA26", "PA03", "PA15", "PA32", "PA35", "PA53", "PA57", "PA47", "PA51", "PA24", "PA02"],  # PA-35: 71 m²'nin üçlü H'lı hâli (69 m²); PA-53 disk arşivi (70 m², D-170) altıncı; PA-57 disk arşivi köşe verandalı 52 m² (brüt 73, D-184); PA-47 disk arşivi (74 m², D-132); PA-51 disk arşivi (67 m², D-165); PA-04, PA-34, PA-20, PA-09 10 sınırıyla düştü
+    (65, "2+1"): ["PA02", "PA09", "PA20", "PA51", "PA36", "PA60", "PA25", "PA32", "PA35", "PA53"],  # PA-60 disk arşivi Parti 3'ün 67 m²'si (brüt 68, D-202) altıncı, PA-01 10 sınırıyla düştü; PA-51 disk arşivinin 67 m²'si (D-165) dördüncü; PA-36 (62 m²) beşinci; PA-53 (70 m², D-170) dokuzuncu, PA-03 düştü; liste 10
+    (71, "2+1"): ["PA26", "PA03", "PA15", "PA32", "PA35", "PA53", "PA57", "PA47", "PA60", "PA51", "PA24"],  # PA-60 disk arşivi Parti 3 (brüt 68, D-202) dokuzuncu, PA-24 on birinci, PA-02 düştü; PA-35: 71 m²'nin üçlü H'lı hâli (69 m²); PA-53 disk arşivi (70 m², D-170) altıncı; PA-57 disk arşivi köşe verandalı 52 m² (brüt 73, D-184); PA-47 disk arşivi (74 m², D-132); PA-51 disk arşivi (67 m², D-165); PA-04, PA-34, PA-20, PA-09 10 sınırıyla düştü
     (77, "2+1"): ["PA24", "PA04", "PA34", "PA16", "PA47", "PA48", "PA57", "PA05", "PA26", "PA03", "PA15"],  # PA-34: 77 m²'nin büyüyen hâli (D-92); PA-47, PA-48 disk arşivi (D-132); PA-57 köşe verandalı 52 m² (73 m², D-184); PA-19 10 sınırıyla düştü
     (80, "2+1"): ["PA16", "PA48", "PA04", "PA05", "PA34", "PA24", "PA19", "PA47", "PA06", "PA57"],  # PA-48 disk arşivinin 80 m²'si, PA-47 74 m² (D-132); PA-57 73 m² (D-184)
     (75, "2+1"): ["PA47", "PA24", "PA57", "PA04", "PA34", "PA26", "PA03", "PA15", "PA16", "PA48", "PA32"],  # PA-47 disk arşivinin 76 m² başlıklı evi (74 m², D-132); PA-57 köşe verandalı 52 m² (73 m², D-184)
@@ -619,7 +627,8 @@ def test_koddan_secim_celik_havuz(tmp_path):
 # "veranda" yerine o adı yazar. Ad, planın odaları içinde `veranda_m2`'ye eşit tek alandan okunur; toplamda (KT-12) "veranda" kalır.
 ACIK_ALAN_KART = '"Kendi adıyla yazılsın"'
 ACIK_ALAN = {"PA27": "sundurma", "KT11": "sundurma", "KT09": "giriş",
-             "PA28": "sundurma", "PA29": "sundurma"}                              # PA-28, PA-29: aynı evin standart hâlleri (D-91)
+             "PA28": "sundurma", "PA29": "sundurma",                              # PA-28, PA-29: aynı evin standart hâlleri (D-91)
+             "PA59": "giriş"}                                                     # PA-59: disk arşivi 65 m² 3+1'in giriş nişi (D-202)
 
 
 def test_acik_alan_kendi_adiyla():

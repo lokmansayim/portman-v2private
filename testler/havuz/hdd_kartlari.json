@@ -1,6 +1,6 @@
 {
  "aciklama": "Disk arşivinin (İE-43, D-99) Parti 1 ve Parti 2 evlerinin proje kartı: montaj paftasının yazılarından okunan yapı alanları (`araclar/hdd_turev/pafta_kart.py`), `proje_kartlari.json` biçiminde. Ad yok; `kart_sha256` mühürdeki DWG'nin SHA-256'sı (`testler/hdd/muhur.csv`). 2019–2020 bantlı şablonda dış kapının yazısı olmadığı için dış ve iç kapı ayrılmaz, toplam `kapi_adedi` (hakem toplamı kıyaslar). Okuyucunun bulamadığı alan `varsayim`'da yazılı.",
- "kaynak": "Disk arşivi Parti 1 (PR #239 okuyucusu, PR #245 düzeltmesi); Parti 2 (İE-43 PR-7, D-132; PR-8, D-134)",
+ "kaynak": "Disk arşivi Parti 1 (PR #239 okuyucusu, PR #245 düzeltmesi); Parti 2 (İE-43 PR-7, D-132; PR-8, D-134); Parti 3 (İE-43 PR-11, D-202)",
  "evler": {
   "HD-252": {
    "dis_olcu_cm": [
@@ -665,6 +665,77 @@
     "Dış ölçü gövdeyle 763 × 710,25 cm; veranda köşe nişinden öne 125 cm taşar (449,25 × 125 cm; M-18): brüt 59,81 m², paftanın başlığı 55 m² (gövde).",
     "Çerçeveli şablon, ama planda dış kapının \"Çelik\" yazısı yok (yalnız teknik tabloda \"Çelik Standart\"): okuyucu dış ve iç kapıyı ayırmaz, toplam 4 (kapı yayı).",
     "Plan ve çatı BK-40 İş Emri'si (`testler/motor/veri/BK40_55m2.json`): ön onay çizimi kartı 16 Kasım 2026 07:02:39 \"Doğru, ölçüler kalsın\"; çatı kartı 08:05:51 \"52/55 öneri doğru, 67 böyle\" (ana beşik + köşe verandasının cumbası), çatılı çizim 08:39:21 \"Doğru\"; cumba makasları D-182 (r02, kart 29 Kasım 2026 10:55:51)."
+   ]
+  },
+  "HD-130": {
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "brut_oturum_m2": 65.66,
+   "baslik_m2": 65.0,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 5,
+   "veranda_adedi": 1,
+   "kart_sha256": "318ce94e6f98a51fde21477f34f210e7a2159394ae45fd99c5615f7143665ac7",
+   "kaynak": {
+    "dosya": "HD-130;4",
+    "plan_sirasi": 76,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     697.5
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-11)"
+   },
+   "varsayim": [
+    "Çatı: paftada makas planı yok; çatı kesiti beşik (697,5 cm, tepe 115 cm). Kayıtta beşik %32,9, saçak 30 cm (Lokman kartı 3 Aralık 2026 20:42:39 UTC, D-202).",
+    "Giriş nişi: paftada yazısı GİRİŞ, 0,85 m², çatının altında açık mahal. Okuyucu açık mahal saymadı (0 okudu); kartta veranda_adedi 1 (elle, paftadan; hakem açık mahal sayısını kıyaslar)."
+   ]
+  },
+  "HD-471": {
+   "dis_olcu_cm": [
+    710.25,
+    951.25
+   ],
+   "brut_oturum_m2": 67.56,
+   "baslik_m2": 67.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 5,
+   "veranda_adedi": 1,
+   "kart_sha256": "b3b6133a70f454c90e311c7857163ecebc11584ef068b67aa385e5edde85e578",
+   "kaynak": {
+    "dosya": "HD-471;13",
+    "plan_sirasi": 62,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "araclar/hdd_turev/pafta_kart.py (İE-43 PR-11)"
+   },
+   "varsayim": [
+    "Çatı: paftada makas planı yok; çatı kesiti beşik (710,25 cm kenarda, tepe 125 cm), ana çatı verandayı örter. Kayıtta beşik %32,9, saçak 30 cm (Lokman kartı 3 Aralık 2026 20:43:25 UTC, D-202)."
    ]
   }
  }

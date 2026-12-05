@@ -100,7 +100,7 @@ def hesapla() -> dict:
             "aday": len(aday),
         },
         "havuzda": havuz,
-        "partide": dict(sorted(secilen.items())),
+        "partide": {k: v for k, v in sorted(secilen.items()) if durum[k] == "partide"},     # havuza giren ev yalnız `havuzda`
         "elendi": dict(sorted(elenen.items())),
         "aday": aday,
         "kalan": dict(sorted(kalan_sinif.items())),
