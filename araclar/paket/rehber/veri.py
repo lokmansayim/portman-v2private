@@ -933,7 +933,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             UST = m["ust_kot"] + KAL                                  # 63 m2 evdeki gibi"); panel kirişlerin üstüne oturur
         x0, x1 = min(q[0] for q in pl), max(q[0] for q in pl)
         y0, y1 = min(q[1] for q in pl), max(q[1] for q in pl)
-        duvar_yani = [abs(x0 - m["kutu"][0]) < 0.6, abs(x1 - m["kutu"][2]) < 0.6]   # saçaksız yan duvara dayanır: kapama duvar panosunun H
+        duvar_yani = [abs(x0 - m["kutu"][0]) < 0.6 and m["kutu"][0] > 0.6,      # BK-113: binanın dış kenarındaki yan açıktır, orada duvar yok
+                      abs(x1 - m["kutu"][2]) < 0.6 and m["kutu"][2] < W - 0.6]   # saçaksız yan duvara dayanır: kapama duvar panosunun H
         x0, x1 = x0 + (0.5 if duvar_yani[0] else 0), x1 - (0.5 if duvar_yani[1] else 0)   # kanadının dışında
         on = m["yuksek_yan"] == "arka"                                # yüksek yan arkada: panel öne iner
         yw, yo = (y1, y0) if on else (y0, y1)
