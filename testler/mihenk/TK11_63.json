@@ -1,0 +1,39 @@
+{
+ "sema": 1,
+ "ev": "63 m² tek ev (TK-11)",
+ "aciklama": "Tek kat prefabriğin mihenk taşı (BK-112, D-207). Bir evin beş çıktısı tek kayıtta: kat planı, çatı ve görünüşler (ön onay A4), yükleme listesi, teklif, montaj rehberi. Her çıktının hedefi ve testi kendi yerindedir; bu kayıt onları sayılarıyla bağlar. Çelik bu kaydın dışındadır.",
+ "karar": "D-207",
+ "lokman": [
+  {"tarih": "2026-12-05 10:31:55", "soz": "63 m² mihenk taşı yap yani insanlık gibi düşün yeni bir evre her şey var", "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXihyk4nLdKZop43enLBEJc"},
+  {"tarih": "2026-12-05 10:36:00", "soz": "tüm testler bunun üzerine kurulsun yani artık P6001 i kaldır sadece bu olacak 63 m² her şeyi bunun üstünü kur bir yazılım gibi düşün", "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPCbd6cmAqF7Bx1o6BegtJyu"},
+  {"tarih": "2026-12-05 10:37:17", "soz": "yalnız çelik kısmına şimdilik karışma çelik tarafına geçince buradan yardım alacağız yani 63 m² den alacağımız bazı detaylar var mesala kubbe gibi ama şimdilik çelik konstrüksiyon için bir şey yapma sadece tek kat prefabrik tarafını mühürlüyoruz", "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP5ehRMhUXei4rtuHe9thLo5"},
+  {"tarih": "2026-12-05 21:07:16", "soz": "kart \"'P6001'i kaldır' sözünü nasıl okuyayım?\" → \"A: Hakemden çıkar, katalogda kalsın\"", "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTqB5y2QuDpEDzpzo8E9cqQ"}
+ ],
+ "girdi": {
+  "rehber_ve_zincir": "araclar/paket/girdi/TK11_r02_rehber.json",
+  "teklif": "testler/teklif_formu/TK11_r02/is_emri.json"
+ },
+ "hedefler": {
+  "on_onay_cizimi": {
+   "komut": "python3 testler/referans/dogrula.py (denetim/kos.py › mihenk_63)",
+   "hakem": "en yeni referans klasöründeki DXF ve PDF içerik izi; teklif formunun 2. sayfası aynı çizimdir",
+   "pano": 41, "kose": 9, "dis_olcu_cm": [763.0, 835.75], "ayak_izi_fark_cm2": 0.0
+  },
+  "yukleme_listesi": {
+   "komut": "python -m motor.prefabrik_liste <İş Emri> <çıktı>",
+   "hakem": "en yeni referans klasöründeki liste izi (mihenk_63 › liste_izi); iki girdinin listesi kalem, ölçü ve adette aynıdır",
+   "satir": 136, "kural_yok": 0
+  },
+  "teklif": {
+   "hedef": "testler/teklif_formu/TK11_r02/TK11_r02_beklenen.json",
+   "test": "testler/test_teklif_formu_tk11_r02.py",
+   "taban": 363686.37, "kar_orani": 0.25, "toplam": 454607.96, "sayfa": 2
+  },
+  "montaj_rehberi": {
+   "hedef": "testler/paket/rehber_tk11_63_onayli/iz.json",
+   "test": "testler/paket/test_rehber_tk11_onayli.py",
+   "muhur": "M-22", "adim": 20, "parca": 468
+  }
+ },
+ "zincirden_cikanlar": ["motor_altin_6x8", "motor_altin_yan_6x8p5_bom", "motor_p6001", "cikarici_p6001_altin"]
+}
