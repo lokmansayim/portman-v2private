@@ -8,12 +8,18 @@ gibi". 15:59 önce/sonra eskizine kart: "Doğru, böyle yap".
 evde (TK-04 r08) `bakis.js` ile: saçak sacının kıvrımının üstünden aşağı paralel ışınlar, yalnız aşıklar ve saçak sacları sayılır (kaplama
 yokmuş gibi). İlk çarpılan parça hep saçak sacıdır; aynı ışınların hepsi aşığa da çarpar (kıvrım aşığın üstündedir, yanında değil).
 Eski kodda arka saçakta 1.900 ışının 855'inde ilk çarpılan aşıktı.
+
+4 Aralık 2026 (Lokman, 05:09:03 UTC: "saçak sacında çizime uy ama 30 cm olacak"; 05:09:45 UTC: "geriye kalan tümünü mühendis çizimine
+uy"): kıvrım 10 cm yerine 7 cm, aşık 87 mm yerine 96 mm geniştir (kural tablosu `kurallar/rehber/sac_parcalari.json › sacak_saci`, `asik`).
+Kural aynıdır: kıvrım son aşığın üstündedir. Kıvrım artık aşığın bütün enini örtmez; ışın penceresi eski boya göre sabitti, şimdi kıvrımın
+boyundan hesaplanır (`_kivrim_ici`). Gerekçe `docs/is_emirleri/BK-109.md`'de.
 Node, Playwright ve three.js 0.160.0 (`THREE_DIR`) ister; yoksa atlanır, CI'da kurulur (`dogrulama.yml`).
 """
 from __future__ import annotations
 
 import copy
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -42,7 +48,7 @@ def sayfa(tmp_path_factory):
     L = PL.is_emrinden(copy.deepcopy(ie))["satirlar"]
     d = veri.kur(copy.deepcopy(ie), kart, "TK04", L, "TK-04")
     G.lento_ayarla({})                                   # lento modül durumudur (BK-23): öteki testlere sızmaz
-    yield {"html": S.yaz(d, kart / "TK-04.html").resolve(), "dis": d["dis"], "tmp": kart}
+    yield {"html": S.yaz(d, kart / "TK-04.html").resolve(), "dis": d["dis"], "tmp": kart, "tan": d["R"]["AN"]["tan"]}
 
 
 def _bak(sayfa, ad, istek):
@@ -55,11 +61,22 @@ def _bak(sayfa, ad, istek):
     return d
 
 
-# Pencereler duvarın dış yüzünden 22–29,8 cm dışarıda (kıvrım 20,7–30,2 cm, aşık 21,6–30,8 cm), saçak boyunca; 3 m yükseklikten aşağı.
+ALIN = 30.2   # cm: saçak sacının alnının dış yüzü, duvarın dış yüzünden (`sahne.js`: AL)
+
+
+def _kivrim_ici(tan: float) -> float:
+    """Pencerenin iç kenarı (cm, duvarın dış yüzünden): kıvrımın makasa bakan ucunun 0,45 cm dışı. Kıvrımın boyu kural tablosundan
+    (`sacak_saci.kivrim_mm`); planda boy × cos(eğim) kadar yer tutar (7 cm, %33 eğim: kıvrım 23,55–30,2 cm, pencere 24,0–29,8 cm)."""
+    from araclar.paket.rehber import sac_sozleri
+    kivrim = sac_sozleri.parcalar()["sacak_saci"]["deger"]["kivrim_mm"] / 10
+    return round(ALIN - kivrim * math.cos(math.atan(tan)) + 0.45, 2)
+
+
+# Pencereler duvarın dış yüzünden `_kivrim_ici` ile 29,8 cm arasında (kıvrımın üstü), saçak boyunca; 3 m yükseklikten aşağı.
 # Arka saçak: ana çatının arka duvarı. Ön saçak: cumbanın sağında ana çatının ön duvarı, cumbanın 37,5 cm gerisinde.
 SACAKLAR = {
-    "arka": lambda X, Z, dis: ([X(-25), 3.0, Z(dis[1] + 22)], [X(dis[0] + 25) - X(-25), 0, 0], [0, 0, Z(dis[1] + 29.8) - Z(dis[1] + 22)], 95),
-    "on": lambda X, Z, dis: ([X(424.4), 3.0, Z(37.5 - 22)], [X(914.4) - X(424.4), 0, 0], [0, 0, Z(37.5 - 29.8) - Z(37.5 - 22)], 50),
+    "arka": lambda X, Z, dis, ic: ([X(-25), 3.0, Z(dis[1] + ic)], [X(dis[0] + 25) - X(-25), 0, 0], [0, 0, Z(dis[1] + 29.8) - Z(dis[1] + ic)], 95),
+    "on": lambda X, Z, dis, ic: ([X(424.4), 3.0, Z(37.5 - ic)], [X(914.4) - X(424.4), 0, 0], [0, 0, Z(37.5 - 29.8) - Z(37.5 - ic)], 50),
 }
 
 
@@ -67,7 +84,9 @@ SACAKLAR = {
 def test_kivrim_son_asigin_ustunde(sayfa, yer):
     X = lambda x: x / 100 - sayfa["dis"][0] / 200    # plan (cm) → dünya (m), sahne.js'teki gibi
     Z = lambda y: sayfa["dis"][1] / 200 - y / 100
-    bas, u, v, nu = SACAKLAR[yer](X, Z, sayfa["dis"])
+    ic = _kivrim_ici(sayfa["tan"])
+    assert 20 < ic < 29, ic                              # pencere kıvrımın üstünde kalır, boş değildir
+    bas, u, v, nu = SACAKLAR[yer](X, Z, sayfa["dis"], ic)
     istek = {"bas": bas, "u": u, "v": v, "nu": nu, "nv": 20, "yon": [0, -1, 0]}
     iki = _bak(sayfa, f"{yer}_iki", {**istek, "dahil": IKI})
     asik = _bak(sayfa, f"{yer}_asik", {**istek, "dahil": ASIK})
