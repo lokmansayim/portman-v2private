@@ -1673,6 +1673,83 @@
      "iz": "1e86f2358c684bfc"
     }
    ]
+  },
+  {
+   "kod": "M-23",
+   "konu": "Mihenk taşı: tek kat prefabriğin referans evi 63 m² ev (TK-11)",
+   "kural": "Tek kat prefabriğin mihenk taşı 63 m² evdir (TK-11). Referans zincirinin prefabrik adımı bu evdir (denetim/kos.py › mihenk_63; girdi araclar/paket/girdi/TK11_r02_rehber.json): Motor planı 41 pano, dış ölçü 763 × 835,75 cm; ön onay çiziminin DXF ve PDF izi en yeni referans klasöründe; yükleme listesi 136 satır. Teklif r02: malzeme 363.686,37 TL, kâr %25, 454.607,96 TL, 2 sayfa (hedef testler/teklif_formu/TK11_r02/TK11_r02_beklenen.json). Montaj rehberi 468 parça, 20 adım (M-22). Beş çıktıyı bağlayan kayıt testler/mihenk/TK11_63.json, test testler/test_mihenk_63.py. 6×8, Yan Verandalı ve P6001 referans zincirine geri girmez; dosyaları durur, P6001 katalog modeli canlıda çizilir. Tek kat prefabrikte yeni iş önce bu evin hedeflerini geçer; fark Lokman'a tabloyla gösterilir (D-183 madde 7). Çelik bu mühürde değil. Rehberin içeriği M-22'de, kubbe M-21'de.",
+   "kararlar": [
+    "D-207",
+    "D-154",
+    "D-200"
+   ],
+   "pr": [],
+   "lokman": [
+    {
+     "tarih": "2026-12-05 10:31",
+     "soz": "63 m² mihenk taşı yap yani insanlık gibi düşün yeni bir evre her şey var",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXihyk4nLdKZop43enLBEJc"
+    },
+    {
+     "tarih": "2026-12-05 10:36",
+     "soz": "tüm testler bunun üzerine kurulsun yani artık P6001 i kaldır sadece bu olacak 63 m² her şeyi bunun üstünü kur bir yazılım gibi düşün",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPCbd6cmAqF7Bx1o6BegtJyu"
+    },
+    {
+     "tarih": "2026-12-05 10:37",
+     "soz": "yalnız çelik kısmına şimdilik karışma çelik tarafına geçince buradan yardım alacağız yani 63 m² den alacağımız bazı detaylar var mesala kubbe gibi ama şimdilik çelik konstrüksiyon için bir şey yapma sadece tek kat prefabrik tarafını mühürlüyoruz",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP5ehRMhUXei4rtuHe9thLo5"
+    },
+    {
+     "tarih": "2026-12-05 21:07",
+     "soz": "kart \"'P6001'i kaldır' sözünü nasıl okuyayım?\" → \"A: Hakemden çıkar, katalogda kalsın\"",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTqB5y2QuDpEDzpzo8E9cqQ"
+    }
+   ],
+   "durum": "mühürlü",
+   "gecmis": [],
+   "kilitler": [
+    {
+     "yer": "testler/mihenk/TK11_63.json",
+     "iz": "c4d4a5e5c2676c56"
+    },
+    {
+     "yer": "testler/test_mihenk_63.py",
+     "iz": "889b6c742de9a5c4"
+    },
+    {
+     "yer": "denetim/kos.py::MIHENK_63",
+     "iz": "57ee7ff05f24cb16"
+    },
+    {
+     "yer": "denetim/kos.py::mihenk_63",
+     "iz": "a7189eea7c741aa3"
+    },
+    {
+     "yer": "testler/referans/dogrula.py::SAYILAR",
+     "iz": "92cc01c1ea210076"
+    },
+    {
+     "yer": "testler/referans/dogrula.py::HIZLI",
+     "iz": "31e2d6276eb8a890"
+    },
+    {
+     "yer": "{son_referans}/dxf_parmak_izleri.txt@mihenk_63",
+     "iz": "ee582043a6018dff"
+    },
+    {
+     "yer": "{son_referans}/pdf_parmak_izleri.txt@mihenk_63",
+     "iz": "8e60341be29a3283"
+    },
+    {
+     "yer": "testler/teklif_formu/TK11_r02/TK11_r02_beklenen.json",
+     "iz": "7fc8b5cf890ccb09"
+    },
+    {
+     "yer": "testler/teklif_formu/TK11_r02/is_emri.json",
+     "iz": "10750b1d9789849c"
+    }
+   ]
   }
  ]
 }

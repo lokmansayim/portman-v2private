@@ -50,6 +50,14 @@ okur; `GEREKCE.md` özetini taşıyorsa dosya da olmalıdır (silinirse "REFERAN
 secenekler, bayi) eklendi; güncel set `kurallar/liste/kurallar.json` girdi sayılmaz (altın adımlar 0.19 pimiyle koşar, kural değişince
 referans değişmez). Üretim zamanı `TEST_SABIT_ZAMAN` ile sabit (şablon paftasındaki tarih de). Perspektifler altın değildir (VTK; sunucuda `[3b]`).
 
+## 5 Aralık 2026 (BK-112, D-207) · mihenk taşı 63 m² ev
+
+`2026-12-05/` klasöründen beri tek kat prefabriğin referans evi 63 m² evdir (TK-11). `kos.py`'nin prefabrik adımı `mihenk_63`'tür:
+girdi `araclar/paket/girdi/TK11_r02_rehber.json`; Motor planı (41 pano, 763 × 835,75 cm; DXF ve PDF izi), BOM sayımı, yükleme listesi
+(136 satır; satırların izi). 6×8, Yan Verandalı ve P6001 adımları (`motor_altin_6x8`, `motor_altin_yan_6x8p5_bom`, `motor_p6001`,
+`cikarici_p6001_altin`) zincirden çıktı; eski klasörler kayıt olarak durur, İş Emri dosyaları silinmedi. `--hizli` koşu yalnız `mihenk_63`
+ve `genel_c8801` çıktılarını karşılaştırır. Aşağıdaki tablo 28 Eylül 2026 kaydıdır. Evin beş çıktısının kaydı `testler/mihenk/TK11_63.json`.
+
 ## Dondurulan sonuç
 
 | Adım | Sonuç |
