@@ -137,7 +137,7 @@ def test_kesitler_rehber_modeliyle_ayni(tmp_path):
         html = str(next((tmp_path / "paket").rglob("*rehber*.html")))
     K = liste_ikon.kural()
     kayit = json.loads((liste_ikon.KLASOR / "kesitler.json").read_text(encoding="utf-8"))["kesitler"]
-    H = uret.ham(Path(html), K)
+    H = uret.ham(Path(html), K, yalniz_kesit=True)             # kesit geometriden ölçülür; CI'da ekran kartı yoktur, görünüş çizilmez
     esik = K["olcu"]["kesit_esigi_cm"]
     assert set(kayit) == {ad for ad, t in K["ikonlar"].items() if t["tur"] == "kesit"}
     for ad, k in kayit.items():

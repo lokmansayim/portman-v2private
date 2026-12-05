@@ -28,13 +28,14 @@ CIZGI = (25, 35, 60, 255)      # kesit çizgisinin rengi
 KAT = 4                        # kesit önce bu kat büyük çizilir, sonra küçültülür (kenar yumuşatma)
 
 
-def ham(html: Path, kural: dict) -> dict:
-    """`kesit.js`'i koşar; döner: {ad: {e, seg | png}}. Hata varsa RuntimeError."""
+def ham(html: Path, kural: dict, yalniz_kesit: bool = False) -> dict:
+    """`kesit.js`'i koşar; döner: {ad: {e, seg | png}}. Hata varsa RuntimeError. `yalniz_kesit`: görünüşler çizilmez (ekran kartı
+    istemez; test kesitleri böyle yeniden ölçer)."""
     if not os.environ.get("THREE_DIR"):
         raise RuntimeError("THREE_DIR yok (three@0.160.0 klasörü)")
     with tempfile.TemporaryDirectory() as t:
         istek, out = Path(t) / "istek.json", Path(t) / "ham.json"
-        istek.write_text(json.dumps({"yer": kural["olcu"]["kesit_yeri"], "px": 4 * kural["olcu"]["ikon_px"], "ikonlar": kural["ikonlar"]}), encoding="utf-8")
+        istek.write_text(json.dumps({"yer": kural["olcu"]["kesit_yeri"], "px": 4 * kural["olcu"]["ikon_px"], "ikonlar": {ad: v for ad, v in kural["ikonlar"].items() if v["tur"] == "kesit" or not yalniz_kesit}}), encoding="utf-8")
         r = subprocess.run(["node", str(Path(__file__).with_name("kesit.js")), str(html.resolve()), str(out), str(istek)], capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError(f"kesit.js: {r.stderr[-2000:]}")

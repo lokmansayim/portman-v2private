@@ -22,7 +22,8 @@ const fs = require('fs');
   await p.waitForTimeout(4000);                                  // parçalar yerine otursun
   const sonuc = await p.evaluate(istek => {
     const M = window.__montaj, THREE = M.THREE, PX = istek.px || 384, v = new THREE.Vector3(), ikonlar = {}, eksik = [];
-    const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(PX, PX, false); R.setClearColor(0, 0);
+    let R = null;                                                // çizici yalnız görünüş istenirse kurulur: kesit geometriden ölçülür, ekran kartı istemez
+    const cizici = () => { if (!R) { R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(PX, PX, false); R.setClearColor(0, 0); } return R; };
     const gorunur = (m, kok) => { for (let o = m; o && o !== kok.parent; o = o.parent) if (!o.visible) return false; return true; };
     for (const [ad, t] of Object.entries(istek.ikonlar)) {
       let obj = null, enb = -1;
@@ -82,7 +83,7 @@ const fs = require('fs');
         const h = Math.max(cx[1] - cx[0], cy[1] - cy[0]) * 0.54, ox = (cx[0] + cx[1]) / 2, oy = (cy[0] + cy[1]) / 2;
         cam.left = ox - h; cam.right = ox + h; cam.top = oy + h; cam.bottom = oy - h; cam.updateProjectionMatrix();
         isik.position.copy(cam.position).add(new THREE.Vector3(3, 8, 2));
-        R.render(sc, cam);
+        cizici().render(sc, cam);
         ikonlar[ad] = { e: e.map(cm), png: R.domElement.toDataURL('image/png').split(',')[1] };
       }
     }
