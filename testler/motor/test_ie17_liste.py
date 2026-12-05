@@ -91,19 +91,19 @@ def test_ap22_capraz_cumba(listeler, catilar):
     assert _makaslar(L)["Makas (baş) · ana çatı"] == 2 and _makaslar(L)["Makas (orta) · ana çatı"] == 7
     assert _makaslar(L)["Yavru makas · cumba"] == 3
     assert catilar["AP22"]["cumba"]["dere_ici_m"] == [4.608, 4.608]
-    assert _adet(L, "Ters mahya (dere içi)") == 4 and _adet(L, "Ters mahya kenar kutusu") == 8
+    assert _adet(L, "Ters mahya (dere içi)") == 4 and _adet(L, "Metal tahta") == 8
 
 
 def test_ap03_kose_kirmasi(listeler, catilar):
     """AP-03: verandanın köşe kırması ana çatının yüzü; 4 kısa makas ve kırmada 1 çapraz makas. Toplam 12 makas; gerçek liste 13, fark
-    cumbanın iç ucundaki makas (Lokman 2 Kasım 16:50: konmasın). Dere içi (cumbayla) 1 ters mahya + 2 kenar kutusu, kırma hattı 1 kırma
+    cumbanın iç ucundaki makas (Lokman 2 Kasım 16:50: konmasın). Dere içi (cumbayla) 1 ters mahya + 2 metal tahta, kırma hattı 1 kırma
     mahyası (gerçek listeyle aynı). Kırmanın ana çatının kalkan saçağı altında süren ucu alın sayılmaz."""
     L = listeler["AP03"]
     assert _makaslar(L) == {"Makas (baş) · ana çatı": 2, "Makas (orta) · ana çatı": 4, "Cumba makası · sağ cumba": 1,
                             "Kısa makas · VERANDA çatısı": 4, "Çapraz makas (kırma) · VERANDA çatısı": 1}
     v = catilar["AP03"]["VERANDA çatısı"]
     assert v["alin_kenarlari_m"] == [] and v["dere_ici_m"] == [2.258] and v["kirma_m"] == [1.822]
-    assert _adet(L, "Ters mahya (dere içi)") == 1 and _adet(L, "Ters mahya kenar kutusu") == 2
+    assert _adet(L, "Ters mahya (dere içi)") == 1 and _adet(L, "Metal tahta") == 2
     assert _adet(L, "Kırma mahyası (metal kiremit mahyası, çapraz eğim)") == 1
     assert catilar["AP03"]["sağ cumba"]["sacak_hatlari_m"] == []         # cumbanın saçağını verandanın deresi keser
 

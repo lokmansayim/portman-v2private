@@ -19,7 +19,7 @@ from motor.genel import cati_genel, excel_liste, girdi_genel, yapi, yukleme  # n
 PROJELER = KOK / "testler" / "celik" / "projeler"
 K20 = json.loads((KOK / "kurallar" / "liste" / "kurallar.json").read_text(encoding="utf-8"))
 K19 = json.loads((KOK / "kurallar" / "liste" / "setler" / "0.19.json").read_text(encoding="utf-8"))
-ADLAR = {"Ters mahya kenar kutusu": "Metal tahta", "Tekli anahtar": "Tekli anahtar takım", "Çiftli anahtar": "Çiftli anahtar takım",
+ADLAR = {"Tekli anahtar": "Tekli anahtar takım", "Çiftli anahtar": "Çiftli anahtar takım",
          "Tekli priz": "Tekli priz takım", "Çiftli priz": "Çiftli priz takım", "Uydu prizi": "Uydu prizi takım",
          "NYM kablo (3 × 2,5)": "NYM kablo 3 × 2,5", "NYM kablo (2 × 1,5)": "NYM kablo 2 × 1,5",
          "W otomat (sigorta)": "W otomat sigorta 16 A", "Kaçak akım rölesi": "Kaçak akım rölesi ikili"}
@@ -80,6 +80,11 @@ def test_liste_adlari_2026(cp06):
         s20, s19 = _satir(L20, kalem), _satir(L19, kalem)
         assert s20 and s20["liste_adi"] == ad and s20["adet"] == s19["adet"], kalem
         assert "liste_adi" not in s19, kalem
+    # BK-111, D-204 (Lokman, 4 Aralık 2026 14:06:40 UTC): "Metal tahta" artık satırın kendi adı (`ters_mahya_kenar_kutusu.deger.ad`), yazılan ad
+    # değil; adı yazmayan 0.19 eski adı yazar. Adet aynı.
+    m20, m19 = _satir(L20, "Metal tahta"), _satir(L19, "Ters mahya kenar kutusu")
+    assert m20 and m19 and m20["adet"] == m19["adet"] and "liste_adi" not in m20
+    assert _satir(L20, "Ters mahya kenar kutusu") is None and _satir(L19, "Metal tahta") is None
 
 
 def test_renk_adin_basinda(cp06, tmp_path):

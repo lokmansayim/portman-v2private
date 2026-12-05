@@ -122,8 +122,8 @@ def vadi_kenari(kap_ad: str) -> str:
             f"{_s(m['trapez_tasma_cm'])} cm taşar. Vidayı metal tahtaya atın; ters mahyanın içine vida atmayın.")
 
 
-# Yükleme listesindeki "Ters mahya kenar kutusu" satırı rehberde her yerde bu adla geçer; "(listede: …)" eki yok
-# (Lokman, 2 Aralık 2026 20:33:19 UTC; 4 Aralık 2026 14:06:40 UTC: "… 'Ters mahya kenar kutusu' 'Metal Tahta' olarak geçiyor").
+# Ters mahyanın kenarına gelen parça rehberde her yerde bu adla geçer; yükleme listesindeki satırın adı da budur (BK-111, D-204).
+# Eski ad ve "(listede: …)" eki hiçbir yazıda yok (Lokman, 2 Aralık 2026 20:33:19 UTC; 4 Aralık 2026 14:06:40 UTC).
 TAHTA_AD = "metal tahta"
 
 

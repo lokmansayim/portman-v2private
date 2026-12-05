@@ -297,7 +297,7 @@ def test_oneri_gosterimi(tmp_path):
         K[k].update({"fiyat": None, "kaynak": None, "durum": "kaynakta yok", "onay": False})
     del d["hatlar"]["prefabrik"]["makas_kurali"]
     del K["Trapez vida 5,5 × 25 (aşık ve omega) | adet"]                     # r07
-    del K["Ters mahya (dere içi) | L 2800"], K["Ters mahya kenar kutusu | L 21 × 40 × 21 × 2800"]   # r08
+    del K["Ters mahya (dere içi) | L 2800"], K["Metal tahta | L 21 × 40 × 21 × 2800"]   # r08
     K["Özel pencere karkası (120×180) (100'lük çektirme U'su + 100'lük H geçen) | 1200 × 1800"].update(
         {"fiyat": None, "kaynak": None, "kaynak_satir": None, "durum": "kaynakta yok", "onay": False})                  # r09
     for L in (3860, 2610, 1255):

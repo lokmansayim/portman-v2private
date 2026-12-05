@@ -1369,7 +1369,8 @@
    "kural": "Bayi tekliflerinin hedef örneği bugünkü hâliyle: İş Emri is_emri/TK09_r04.json (43,69 m² brüt · 40,63 m² net, 29 pano, P8501 gibi çapraz cumba, veranda kirişi ön yüzden 37,5 cm içeride); 20 Kasım 2026 12:03 CRM'i, Kasım istisnası, ters tavan ve önerilerle yükleme listesi 105 satır (102 fiyatlı), taban 219.729,25 TL; kâr %25, bayi birim fiyatı 274.661,56 TL, KDV yok (D-136). Bayiye giden mühürlü dosyalar SON_HALI'de (MUHUR.md, SHA256SUMS.txt). Teklif formunun D-77 düzeni ve A4 çizim düzeni bu mühürde değil (A4 M-02'de).",
    "kararlar": [
     "D-142",
-    "D-147"
+    "D-147",
+    "D-204"
    ],
    "pr": [],
    "lokman": [
@@ -1406,7 +1407,7 @@
     },
     {
      "yer": "testler/mihenk/TK09_r04_beklenen.json",
-     "iz": "137d68bcfd23ac42"
+     "iz": "416d7bb1358ea7ec"
     },
     {
      "yer": "testler/mihenk/crm_20261120-120347.json",
@@ -1425,6 +1426,13 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPWNgyDoDgBooxqcVUfcX93S",
      "kapanis": "2026-11-23T11:18Z",
      "karar": "D-147"
+    },
+    {
+     "tarih": "2026-12-04T21:29:40Z",
+     "soz": "Onaylıyorum",
+     "mesaj": "kart cmsg_01UAFvcnfVuTR1wfFux5fQPPEMxJyLzfuPLtasCT9SjJty: 'Onaylayın: dört hedef örnekte ad Metal tahta diye yeniden dondurulsun mu?'",
+     "kapanis": "2026-12-04T21:30Z",
+     "karar": "D-204"
     }
    ]
   },

@@ -118,7 +118,7 @@ def test_rehber_adimlari(tk04):
     assert ad[i + 1:i + 3] == ["Ters mahya", "Trapez sac ve mahya"] and d["S"]["tersmahya"] == i + 1
     assert "Ana çatı ve cumba makasları" in ad and d["cati_adim"] == list(range(d["S"]["makas"], d["S"]["alin"] + 1))
     tm = d["adimlar"][i + 1]
-    assert [r[1:3] for r in tm["rows"]] == [["Ters mahya (dere içi) L 2800", "3 adet"], ["Ters mahya kenar kutusu L 21 × 40 × 21 × 2800", "6 adet"]]
+    assert [r[1:3] for r in tm["rows"]] == [["Ters mahya (dere içi) L 2800", "3 adet"], ["Metal tahta L 21 × 40 × 21 × 2800", "6 adet"]]
     assert d["kabuk"]["spec"][3].startswith("beşik + çapraz cumba %33")
     kp = d["adimlar"][i + 2]
     assert [r[1:3] for r in kp["rows"] if r[3:] == ["liste"]] == [["Trapez sac · ana çatı L 4900", "20 adet"], ["Trapez sac · cumba L 2410", "6 adet"],

@@ -250,7 +250,7 @@ def test_adimlar_ve_yazilar(d, secimsiz, kurulum):
     assert [g for g in d["genel"] if g in secimsiz["genel"]] == secimsiz["genel"]
     # satırların adedi listeden
     adet = lambda on: sum(s["adet"] or 0 for s in kurulum["satirlar"] if s["kalem"].startswith(on))   # noqa: E731
-    assert (adet("Ters mahya (dere içi)"), adet("Ters mahya kenar kutusu"), adet("Kırma mahyası"), adet("Özel mahya (geniş)")) == (1, 2, 1, 2)
+    assert (adet("Ters mahya (dere içi)"), adet("Metal tahta"), adet("Kırma mahyası"), adet("Özel mahya (geniş)")) == (1, 2, 1, 2)
     assert not [s for s in kurulum["satirlar"] if "amlalık" in s["kalem"]]
 
 

@@ -1,0 +1,82 @@
+{
+ "kod": "PA61",
+ "gosterim": "PA-61",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA61.json",
+ "gorsel": "adaylar/PA61.png",
+ "referans_model": "PA-61",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 91.0,
+ "kapali_m2": 78.3,
+ "veranda_m2": 12.85,
+ "ozet": {
+  "grid": {
+   "x_pano": 8.0,
+   "y_pano": 7.0
+  },
+  "dis_olcu_cm": [
+   1014.0,
+   898.5
+  ],
+  "brut_m2": 91.11,
+  "pano": 51,
+  "pencere": 7,
+  "kapi": 7,
+  "odalar": {
+   "Y.ODASI": 13.76,
+   "SALON": 24.6,
+   "WC": 2.96,
+   "HOL": 8.22,
+   "BANYO": 4.52,
+   "VERANDA": 12.85,
+   "Y.ODASI 2": 11.42,
+   "MUTFAK": 7.43
+  }
+ },
+ "kaynak": {
+  "metin": "HD-433 montaj paftasından İş Emri (İE-43, disk arşivi Parti 3; D-99 madde 2 gereği ad yok). Havuz: D-205 (Lokman kartları 3 Aralık 2026 21:19:27 ve 21:27:09 UTC). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD433.json",
+  "ayna": null,
+  "karar": "D-205",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-433",
+   "kart_sha256": "0a9b53af8f86a187068986ff45c69a7e41d9257a40ac1874a678a35c055d3000",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     1014.0,
+     898.5
+    ],
+    "acikla_olcu_cm": [
+     1014.0,
+     898.5
+    ],
+    "brut_m2": 91.11,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x100": 3,
+     "180x180": 2,
+     "60x40": 2
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 6,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-02: Pencere SALON 180x180: panodan geniş pencere oda ortasına alınmadı; ızgara panosunda kaldı",
+    "HD-02: Pencere MUTFAK 180x180: panodan geniş pencere oda ortasına alınmadı; ızgara panosunda kaldı",
+    "HD-06: [\"makas yeri (cumba): yavru makas AP-06'nın kuralıyla kurulamadı (cumba mahyasının altında ana makas var); D-47'nin yerinde\"]"
+   ]
+  }
+ },
+ "not": "91 m² 2+1; gövdenin içinde veranda; çapraz cumba"
+}

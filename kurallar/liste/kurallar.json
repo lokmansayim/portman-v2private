@@ -799,12 +799,13 @@
   },
   "ters_mahya_kenar_kutusu": {
     "deger": {
+      "ad": "Metal tahta",
       "ters_mahya_basina": 2,
       "boyut": "L 21 × 40 × 21 × 2800",
       "varsayilan": true
     },
     "durum": "lokman",
-    "kaynak": "Kör test projesinin (KT-01; 98,7 m², tek kat çelik) Eylül 2026 tarihli gerçek yükleme listesi; liste 6 Ekim 2026'da, kendi listemiz depoya dondurulduktan sonra açıldı: 'ters mahya kenar kutuları' 4 adet (ters mahya 2). Excel motoru da ters mahya × 2 hesaplıyor (`motorda_olup_listede_olmayanlar`); 2025 tarihli 105 m² cumbalı listede kalem yoktu. Uygulama: ters mahya adedi × 2. Varsayılan değil: 2025 tarihli cumbalı listede kalem olmadığı için yalnız `--sablon 2026` ile hesaplanır (`sablon_2026.ters_mahya_kenar_kutusu`); Lokman'a soruldu. Lokman, 7 Ekim 2026 07:45 (C1 f): \"Ters mahya cumba şekline bağlı iki çatı eğiminin birleşitiği vadi dere oradan hesaplanıyor\". Lokman, 7 Ekim 2026 08:02 (kenar kutusu listeye girsin mi sorusuna): \"evet girsin bu tarz cumbalı çatılarda olmazsa olmazdır her cumbalı çatı için aynı değil\". Uygulama: ters mahyası (vadisi) olan her çatıda yazılır; adet çatıya göre değişir: ters mahya adedi × 2 (Excel motorundaki ve Eylül 2026 listesindeki formül). Artık varsayılan hesaptadır.",
+    "kaynak": "Kör test projesinin (KT-01; 98,7 m², tek kat çelik) Eylül 2026 tarihli gerçek yükleme listesi; liste 6 Ekim 2026'da, kendi listemiz depoya dondurulduktan sonra açıldı: 'ters mahya kenar kutuları' 4 adet (ters mahya 2). Excel motoru da ters mahya × 2 hesaplıyor (`motorda_olup_listede_olmayanlar`); 2025 tarihli 105 m² cumbalı listede kalem yoktu. Uygulama: ters mahya adedi × 2. Varsayılan değil: 2025 tarihli cumbalı listede kalem olmadığı için yalnız `--sablon 2026` ile hesaplanır (`sablon_2026.ters_mahya_kenar_kutusu`); Lokman'a soruldu. Lokman, 7 Ekim 2026 07:45 (C1 f): \"Ters mahya cumba şekline bağlı iki çatı eğiminin birleşitiği vadi dere oradan hesaplanıyor\". Lokman, 7 Ekim 2026 08:02 (kenar kutusu listeye girsin mi sorusuna): \"evet girsin bu tarz cumbalı çatılarda olmazsa olmazdır her cumbalı çatı için aynı değil\". Uygulama: ters mahyası (vadisi) olan her çatıda yazılır; adet çatıya göre değişir: ters mahya adedi × 2 (Excel motorundaki ve Eylül 2026 listesindeki formül). Artık varsayılan hesaptadır. AD (BK-111, D-204): satırın adı `deger.ad`dan yazılır (`motor/genel/yukleme.py`); prefabrik liste kitabın sabit setini okuduğu için aynı adı kendi dosyasından alır (`kurallar/liste/prefabrik.json › metal_tahta_adi`). Fiyatlı liste, teklif ve montaj rehberi adı listeden okur. Lokman, 27 Ekim 2026 10:33 (C1.9): listedeki adı \"Metal tahta\". Lokman, 2 Aralık 2026 20:33:19 UTC: \"ters mahya kenar kutusu bundan sonra metal tahta olacak onuda ters mahyaya geçiriyoruz\". Lokman, 4 Aralık 2026 14:06:40 UTC: \"lütfen rica ediyorum artık şunu değiştir 'Ters mahya kenar kutusu' 'Metal Tahta' olarak geçiyor\". Kural anahtarı (`ters_mahya_kenar_kutusu`) ve dondurulmuş setler (0.12–0.19) aynen: adı yazmayan eski set eski adı yazar (D-07). `urun_adlari.degistir`deki çift kalktı (ad artık satırın kendisinde). Test `testler/test_bk111_metal_tahta.py`.",
     "satir_notu": "cumbalı çatılarda olmazsa olmaz (Lokman, 7 Ekim 08:02); adet ters mahyaya bağlı: ters mahya × 2 (Excel motoru ve Eylül 2026 listesi)"
   },
   "bas_makas_z": {
@@ -1022,10 +1023,6 @@
         [
           "Boardex",
           "OUTWEAR Dış Cephe Levhası"
-        ],
-        [
-          "Ters mahya kenar kutusu",
-          "Metal tahta"
         ],
         [
           "Tekli anahtar",

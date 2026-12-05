@@ -1,0 +1,80 @@
+{
+ "kod": "PA65",
+ "gosterim": "PA-65",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA65.json",
+ "gorsel": "adaylar/PA65.png",
+ "referans_model": "PA-65",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 84.0,
+ "kapali_m2": 68.7,
+ "veranda_m2": 14.84,
+ "ozet": {
+  "grid": {
+   "x_pano": 6.5,
+   "y_pano": 9.0
+  },
+  "dis_olcu_cm": [
+   825.75,
+   1108.5
+  ],
+  "brut_m2": 83.53,
+  "pano": 49,
+  "pencere": 6,
+  "kapi": 6,
+  "odalar": {
+   "Y.ODASI": 11.42,
+   "MUTFAK": 11.42,
+   "WC": 4.52,
+   "HOL": 5.96,
+   "Y.ODASI 2": 12.17,
+   "SALON": 18.36,
+   "VERANDA": 14.84
+  }
+ },
+ "kaynak": {
+  "metin": "HD-144 montaj paftasından İş Emri (İE-43, disk arşivi Parti 3; D-99 madde 2 gereği ad yok). Havuz: D-205 (Lokman kartı 4 Aralık 2026 05:19:55 UTC). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD144.json",
+  "ayna": null,
+  "karar": "D-205",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-144",
+   "kart_sha256": "49b17d8c202894a8e64a25fe995c9e4fd92ab73fbbc0be4f1628f4d1ed83a5e7",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     825.75,
+     1108.5
+    ],
+    "acikla_olcu_cm": [
+     825.75,
+     1108.5
+    ],
+    "brut_m2": 83.53,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 3,
+     "120x180": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 5,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-02: Köşe paftadan (yapi.kose_kaynagi: pafta): makas x'i geçiyor ama ön ve arka duvar köşeden geçiyor; İE-17 köşe kuralının istisnası (AP-15)",
+    "HD-06: ['makas yeri (ön cumba): saçak duvarlarının pano ekleri makasları 125,5 arayla vermiyor; eşit aralıklı 2 makas']"
+   ]
+  }
+ },
+ "not": "84 m² 2+1; girintili gövde, gövdenin içinde veranda; beşik, makas ekseni x"
+}
