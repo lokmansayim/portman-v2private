@@ -52,7 +52,7 @@ REF = Path(__file__).resolve().parent
 sys.path.insert(0, str(REF))
 from parmak_izi import genel_ozet, ozet  # noqa: E402
 
-HIZLI = {"altin_6x8", "altin_yan", "p6001"}  # --hizli koşuda üretilen çıktılar (+ çıkarıcı P6001; genel motor: yalnız genel_c8801)
+HIZLI = {"mihenk_63"}  # --hizli koşuda üretilen çıktılar (BK-112, D-207: 63 m² ev; genel motor: yalnız genel_c8801)
 GIRDI_KALIPLARI = ["is_emri/*.json", "ref_katalog/*", "ref_yan/*", "kanal/ref_*", "beyin/veri/*.json",
                    # İE-08: genel motorun girdileri (model tanımları, dondurulmuş kural setleri, çizim seti, seçenekler, bayi örneği);
                    # güncel set kurallar/liste/kurallar.json girdi sayılmaz: altın adımlar setler/0.19.json pimiyle koşar
@@ -61,11 +61,12 @@ GIRDI_KALIPLARI = ["is_emri/*.json", "ref_katalog/*", "ref_yan/*", "kanal/ref_*"
                    "ref_prefabrik/**/*"]
 REF_AD = re.compile(r"\d{4}-\d{2}-\d{2}[a-z]?")  # referans klasörü: tarih, aynı gün ikincisi için sonda bir harf
 KOK_DISI = {".git", "cikti", "deneme", "testler", "venv", "SHA256SUMS", "KARARLAR", "DURUM.md"}  # kökte v1.1.1 dışı
+# BK-112, D-207 (Lokman, 5 Aralık 2026): tek kat prefabriğin referans evi 63 m² evdir (kos.py › mihenk_63). 2026-11-20'ye kadarki
+# referansların adımları (motor_altin_6x8, motor_altin_yan_6x8p5_bom, motor_p6001, cikarici_p6001_altin) o klasörlerde kayıt olarak durur.
 SAYILAR = {
-    "motor_altin_6x8": ["pano", "kose", "aciklik", "ucluH", "ayak_izi_fark_cm2", "altin", "dis_olcu"],
-    "motor_altin_yan_6x8p5_bom": ["pano", "kose", "aciklik", "ucluH", "ayak_izi_fark_cm2", "altin", "dis_olcu"],
-    "motor_p6001": ["pano", "kose", "aciklik", "ucluH", "ayak_izi_fark_cm2", "dis_olcu", "dis_olcu_ok"],
+    "mihenk_63": ["pano", "kose", "aciklik", "ucluH", "ayak_izi_fark_cm2", "dis_olcu", "dis_olcu_ok", "liste_satir", "liste_kural_yok", "liste_izi"],
 }
+ESKI_ADIMLAR = ("motor_altin_6x8", "motor_altin_yan_6x8p5_bom", "motor_p6001", "cikarici_p6001_altin")
 LISTE_SINIRI = 12
 SABIT_ZAMAN = 1767225600          # 2026-01-01 00:00:00 UTC; referans koşularında üretim zamanı
 KARARLAR = KOK / "KARARLAR"
@@ -290,7 +291,7 @@ def referans_farki(eski: dict, yeni: dict) -> tuple[list[str], list[str]]:
     e16, y16 = (ea.get("cikarici_16_plan") or {}).get("planlar") or {}, (ya.get("cikarici_16_plan") or {}).get("planlar") or {}
     kaldir += [f"katalog planı Motor doğrulamasında geriledi: {k}" for k in sorted(e16)
                if e16[k].get("motor_passed") and not (y16.get(k) or {}).get("motor_passed")]
-    for a in [*SAYILAR, "cikarici_p6001_altin", "cikarici_16_plan", "sir_taramasi", "beyin_harness", "genel_c8801", "genel_matris"]:
+    for a in [*SAYILAR, *ESKI_ADIMLAR, "cikarici_16_plan", "sir_taramasi", "beyin_harness", "genel_c8801", "genel_matris"]:
         if a in ea and a in ya and (say(ea, a) != say(ya, a) or (ea[a].get("bom_sayim") != ya[a].get("bom_sayim"))):
             degis.append(f"{a}: sayılar değişti")
     return kaldir, degis
@@ -368,13 +369,11 @@ def karsilastir(R: dict, bilgi: list[str], hizli: bool) -> int:
         yaz("beyin_harness", bool(yb) and yb.get("uyumlu") == yb.get("toplam") and (yb.get("toplam") or 0) >= rb["toplam"],
             f"{yb.get('uyumlu')}/{yb.get('toplam')} (referans {rb['toplam']} vaka)")
         for adim, alanlar in SAYILAR.items():
+            if adim not in ra:                       # D-207'den önceki referans (--referans ile): adım orada yok, durum satırı yukarıda
+                continue
             ys, rs = say(adim), ra[adim]["sayilar"]
             yaz(f"{adim}: sayılar", bool(ys) and all(ys.get(k) == rs.get(k) for k in alanlar), f"pano {ys.get('pano')}, dış ölçü {ys.get('dis_olcu')}")
             yaz(f"{adim}: BOM sayımı", (ya.get(adim) or {}).get("bom_sayim") == ra[adim].get("bom_sayim"))
-        ys, rs = say("cikarici_p6001_altin"), ra["cikarici_p6001_altin"]["sayilar"]
-        alan3 = ("grid_esit", "mahal_esit", "aciklik_esit")
-        yaz("cikarici_p6001_altin: sayılar", bool(ys) and {k: ys.get(k) for k in alan3} == {k: rs.get(k) for k in alan3},
-            f"mahal {ys.get('mahal_esit')}, açıklık {ys.get('aciklik_esit')}")
         # Sır taraması: beklenmeyen bulgu sayısı (bulgu − bilinen sahte test sabitleri) referanstaki gibi 0 olmalı. Ham sayı
         # karşılaştırılmaz: kanal/tests'e sahte sabitli yeni bir test dosyası eklemek ham sayıyı artırır ama sır değildir.
         bek = lambda s: (s.get("bulgu") or 0) - (s.get("beklenen_sahte") or 0)
@@ -394,7 +393,7 @@ def karsilastir(R: dict, bilgi: list[str], hizli: bool) -> int:
             plan = lambda d: {k: (v.get("cikis_kodu"), v.get("motor_passed")) for k, v in (d.get("planlar") or {}).items()}
             yaz("cikarici_16_plan: plan plan", plan(ys) == plan(rs))
         for tur, ref_d in (("DXF", ref_pi), ("PDF", ref_pdf)):
-            beklenen = [k for k in ref_d if not hizli or k.split("/")[2] in HIZLI or k.startswith("cikti/denetim/cikarici/P6001/")]
+            beklenen = [k for k in ref_d if not hizli or k.split("/")[2] in HIZLI]
             eksik = [k for k in beklenen if not (W / k).exists()]
             fark = [k for k in beklenen if (W / k).exists() and _ozet_guvenli(W / k) != ref_d[k]]
             ek = f"{len(beklenen) - len(eksik)}/{len(beklenen)} dosya"
