@@ -1835,6 +1835,10 @@ D.dere.hatlar.forEach((h, i) => {
   // `gonye` (BK-99, D-187; Lokman, 29.11.2026: "dere sürekli olmalı"): komşu dereyle köşede buluşan uç 45° kesilir, kapak takılmaz; dere köşeyi döner
   const GZ = (h.gonye || []).map(u => S.zOf(h[u]) / 100);
   GZ.forEach(zc => gonyele(k, zc, Math.abs(zc - z1 / 100) < 1e-6 ? 1 : -1, 0));
+  // `gonye_ic`: iç köşede buluşan uç (Lokman, 5.12.2026 21:30:54 UTC): dıştaki nokta o kadar kısalır, iki dere köşegende birleşir
+  const GI = (h.gonye_ic || []).map(u => S.zOf(h[u]) / 100);
+  GI.forEach(zc => gonyele(k, zc, Math.abs(zc - z1 / 100) < 1e-6 ? -1 : 1, 0));
+  GZ.push(...GI);
   const kap = new THREE.Shape(); DERE_K.slice(0, 10).forEach(([u, v], j) => j ? kap.lineTo((u + SAC + 0.03) / 100, v / 100) : kap.moveTo((u + SAC + 0.03) / 100, v / 100)); kap.closePath();
   // kapaklar derenin içinde: dışı alın sacına değer (Lokman, 9.11.2026: "çakışma olmasın tam değme olsun")
   [z0 / 100, z1 / 100 - 0.001].filter(zz => !GZ.some(zc => Math.abs(zz - zc) < 0.002)).forEach(zz => { const c = mesh(new THREE.ExtrudeGeometry(kap, { depth: 0.001, bevelEnabled: false }), m); c.position.set(0, DA / 100, zz); g.add(c); });

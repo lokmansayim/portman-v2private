@@ -138,6 +138,13 @@
       "kural": "Trapez sacın dizilimi. (1) Mahyada buluşan yüzlerin levhaları aynı kalkandan başlar; hadveler mahyada karşılaşır. (2) Önden arkaya dizilen yüzde levhalar ön uçtan başlar. (3) Dizilim alın sacı takılan kalkanda biterse son levha kesilir; çıkan parça son levhanın üstüne, kalkan kenarına konur; hadvesi alın sacının altında kalır; alın sacı üstten vidalanır. (4) İkinci yöntem yalnız adım yazısındadır: son levha hadvesiz biterse sac 3-4 cm uzun kesilir, ucu alın sacının içine yukarı kıvrılır; çizimde bu uç düz çizilir. Sandviç panelde ve tek kat panelde dizilim değişmez (söz trapez sac için).",
       "kod": "araclar/paket/rehber/veri.py › _mahyada_hizala, serit.faz, serit.uc_hadve; araclar/paket/rehber/sahne.js › dizi, Kaplama (çıkan parça); yazı araclar/paket/rehber/sac_sozleri.py › dizilim, CIKAN_MONTAJ; 62 m² testler/paket/rehber62/donustur.py"
     },
+    "dere_kosesi": {
+      "durum": "lokman",
+      "kaynak": "Lokman, 5 Aralık 2026 21:30:54 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPQzT1s1drwtTb7U1pyumirT; 53 m² evin 20. adım resminde cumbanın iç köşesine iğneli yorum): \"dereleri 63 m² de dış da birleştirdiğin gibi içtede birleştirmen gerekiyor 45 lik açı ile\". Önce ve sonra resmine (`ic_kose_dere_once_sonra_TASLAK_20261205.png`) Lokman, 5 Aralık 2026 21:44:29 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPWFDT3KPb9LWEg9vtGM3GQA): \"doğru\". Dış köşe: Lokman, 30 Kasım 2026 07:03:41 UTC, hakem sözü 5 (D-186, D-187).",
+      "kural": "Dik buluşan iki derenin ucu 45° kesilir; iki dere köşede uç uca birleşir, biri ötekinin içine girmez. Dış köşede de iç köşede de aynıdır. Kesilen uca kapak takılmaz. Her rehberde aynıdır; eve özel anahtar yoktur.",
+      "okuma": "Oturumun okuması (söz değil): iç köşe, iki derenin ucunun aynı noktada buluştuğu ve her derenin ötekinin dış yanında kaldığı köşedir (eşik 0,5 cm). 62 m² evde cumbanın sağ deresi ön derenin 15,2 cm gerisinde biter; uçlar buluşmaz, köşe bu satırın dışında kalır (bilinen açık, D-186).",
+      "kod": "araclar/paket/rehber/veri.py › dere hatları (`gonye`, `gonye_ic`); araclar/paket/rehber/girinti.py; araclar/paket/rehber/sahne.js › Dere (gonyele)"
+    },
     "kose_inisi": {
       "deger": {"yakin_cm": 30.0},
       "durum": "lokman",
