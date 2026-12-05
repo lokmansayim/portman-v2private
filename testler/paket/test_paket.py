@@ -247,7 +247,9 @@ def test_acik_mahal_tavani(paketler, kod):
     """Lokman, 31 Ekim 2026 19:23 ("verandayı yeşil alçıpan ile ters tavan yap"): ana çatının altındaki açık mahalin (AP-19 gömme verandası,
     TK-01 nişi) tavanı ters tavan, yeşil alçıpan; odaların tavanı asma olsa da. Alan mahal eksi kolon ve kirişler, omega yönü kart modelinden.
     Taşan verandada da (İE-24, pano 73.5): kart modeli tavan omegasını yavru makasların altına, kolon ve kirişlerin arasına koyar (TK-01
-    önde 6, arkada 4 hat); rehber alçıpanı altına serer, "kart modelinde yok" notu kalktı."""
+    önde 6, arkada 4 hat); rehber alçıpanı altına serer, "kart modelinde yok" notu kalktı.
+    D-200 (kural `tavan_omegasi_sacakta`; Lokman, 4 Aralık 2026 14:44:47 UTC "100'lük sacak sacının geldiği yere 60'lık omega gelmez"): saçak
+    omegasının geldiği yerdeki hat rehberde çizilmez; TK-01'de önde 5, arkada 3 hat kalır (kart modeli ve liste aynen 6 ve 4)."""
     kok, _, _ = paketler
     d = _rehber_verisi(kok / "prefabrik" / kod / f"{kod}_montaj_rehberi.html")
     assert d["tavan"]["tip"] == "asma" and d["tavan"]["acik"] == ACIK_TAVAN[kod][0]
@@ -258,7 +260,9 @@ def test_acik_mahal_tavani(paketler, kod):
     om = next(a for a in d["adimlar"] if a.get("ad") == "Tavan omegaları ve H’lar")["p"]
     assert ("Ön veranda ve arka veranda tavanı ters tavan: tavan omegaları yavru makasların altında" in om) == (kod == "TK-01")
     v = [o for o in d["omega"] if o["oda"] == "veranda" and (o["bas"] < 0 or o["son"] > 888.5)]   # taşan verandaların omegası (kart modelinden)
-    assert len(v) == (10 if kod == "TK-01" else 0) and all(o["yon"] == "y" for o in v)
+    assert len(v) == (8 if kod == "TK-01" else 0) and all(o["yon"] == "y" for o in v)
+    assert (sum(o["bas"] < 0 for o in v), sum(o["son"] > 888.5 for o in v)) == ((5, 3) if kod == "TK-01" else (0, 0))
+    assert ("Saçak omegasının geldiği yere tavan omegası gelmez" in om) == (kod == "TK-01")
 
 
 def test_sacak_omegasi_z_ve_veranda_asigi_kart_modelinden(paketler):
@@ -317,11 +321,16 @@ def test_baslikta_brut_ve_net(paketler):
 def test_rehber_izi(paketler, tmp_path, kod):
     """Sayfa hatasız açılır; sahnedeki parçalar kart başına sağlamayla aynı (AP-19'da 24 Ekim rehberiyle birebir). Açık mahalin tavanı yeşil
     alçıpan levhalar, omegalara dik (AP-19: 324 × 190 → 2 × 2; TK-01 nişi: 115,5 × 115,5 → 1, ön veranda 366 × 171 → 2 × 2, arka veranda
-    241 × 120 → 1)."""
+    241 × 120 → 1). D-200 (kural `tavan_omegasi_sacakta`): TK-01'de saçak omegasının geldiği yerdeki 2 tavan omegası (ön ve arka verandada
+    birer hat) rehberde çizilmez; kart modelinin sağlaması 40, sahne 38 parçadır."""
     kok, _, _ = paketler
     z = iz.al(kok / "prefabrik" / kod / f"{kod}_montaj_rehberi.html", tmp_path / "iz.json")
     assert z["hatalar"] == []
-    assert dict(Counter(x["kod"] for x in z["parts"] if x["kod"] and x["kod"] in SAGLAMA[kod]["kartlar"])) == SAGLAMA[kod]["kartlar"]
+    beklenen = dict(SAGLAMA[kod]["kartlar"])
+    if kod == "TK-01":
+        assert beklenen["OM-01"] == 40
+        beklenen["OM-01"] -= 2
+    assert dict(Counter(x["kod"] for x in z["parts"] if x["kod"] and x["kod"] in SAGLAMA[kod]["kartlar"])) == beklenen
     tav = [x for x in z["parts"] if x["ad"].endswith(" tavanı · yeşil alçıpan (ters tavan)")]
     assert len(tav) == ACIK_TAVAN[kod][1] and all(x["s"] == tav[0]["s"] for x in tav)
 

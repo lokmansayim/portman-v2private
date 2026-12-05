@@ -26,7 +26,8 @@ HAVUZ = sorted(p for p in (KOK / "is_emri" / "adaylar").glob("PA*.json"))
 TK03 = KOK / "testler" / "motor" / "veri" / "TK03.json"
 # 88 m²'nin üç iç T'si: Motor'un planı panonun ortasında olmayan eksiz iç T'ye 3'lü H koyuyor, liste orada çektirme U'su sayıyor. BK-38'in
 # açığı (`geometry.ortadaki_h`: "TK-03'ün üç yeri Lokman'ın sözünde yok, dokunulmaz"); bu iş dokunmadı.
-IC_T_ACIK = {"TK03": (1, 4)}
+# 67 m² 2+1 (PA-60; D-202): aynı açık, bir yerde (x 449,25 · y 190,25). Lokman, 3 Aralık 2026 21:42:16 UTC, kart: "Bilinen açık olarak kabul".
+IC_T_ACIK = {"TK03": (1, 4), "PA60": (3, 4)}
 
 
 def _oku(p: Path) -> dict:

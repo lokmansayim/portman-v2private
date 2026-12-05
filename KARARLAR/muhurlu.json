@@ -1165,12 +1165,14 @@
   {
    "kod": "M-17",
    "konu": "Montaj rehberinde baş makas Z'si ve alın sacı",
-   "kural": "Montaj rehberi baş makas Z'sini Lokman'ın ölçüsüyle çizer: üst kanat 4 cm (makasın ve betopanın üstünde), gövde 7 cm (betopanın dış yüzünde), tırnak 3 cm, gövdeyle 30°, dışa ve yukarı; sac 1 mm. Alın sacının 3 cm tırnağı Z'nin gövdesi boyunca iner, alt ucu Z'nin tırnağının iç yüzüne değer. Alın sacı abkantta tek biçimde bükülür, 250 ve 280 boyda aynı: alın kenar boyunca saçak altının 6 cm altına iner. Saçak sacıyla birleştiği köşede alın derenin ucunu örter, alının ucu derenin biçiminde kesilir; sıradan montajcının 5 cm bükme yolu çizilmez. Kalkan kenarında Z, alın sacı ve C kapama başka parçanın içine girmez, yüzleri değer (62 m² hedef örneğinde çakışma 0; araclar/paket/rehber/cakisma.js). Veranda ya da cumba çatısının ana kalkana değdiği köşe açık konudur (D-73 › Açık kalan). Kart modelinin (IFC) Z kesiti bu mühürde değil.",
+   "kural": "Montaj rehberi baş makas Z'sini ve alın sacını sac malzeme dosyasındaki kesitle çizer (kurallar/rehber/sac_parcalari.json › bas_makas_zsi, alin_saci; Lokman, 4 Aralık 2026). Baş makas Z'si: üst kanat 4 cm (makasın ve betopanın üstünde), gövde 7 cm (betopanın dış yüzünde), tırnak 2 cm, gövdeyle 49°, dışa ve yukarı; sac 0,5 mm. Alın sacının 2 cm tırnağı Z'nin gövdesi boyunca iner, alt ucu Z'nin tırnağının iç yüzüne değer. Alın sacı abkantta tek biçimde bükülür, 250 ve 280 boyda aynı: saçak altı evin saçağı kadardır (30 cm); alın 12 cm, saçak altından kaplamanın kenar hadvesinin üstüne çıkar, saçak altının altına inmez; üst kanat 12,5 cm, hadvenin üstünden geçer; ucunda 3 cm üst tırnak 135° ile aşağı iner, tırnağın ucunda 8 mm ezme vardır; sac 0,5 mm. Saçak sacıyla birleştiği köşede alın derenin ucunu örter, alının ucu derenin biçiminde kesilir (Lokman, 9 Kasım 2026, D-73). Kalkan kenarında Z, alın sacı ve C kapama başka parçanın içine girmez, yüzleri değer (62 m² hedef örneğinde çakışma 0; araclar/paket/rehber/cakisma.js). Veranda ya da cumba çatısının ana kalkana değdiği köşe açık konudur (D-73 › Açık kalan). Kart modelinin (IFC) Z kesiti bu mühürde değil.",
    "kararlar": [
-    "D-73"
+    "D-73",
+    "D-200"
    ],
    "pr": [
-    149
+    149,
+    360
    ],
    "lokman": [
     {
@@ -1201,28 +1203,43 @@
      "tarih": "2026-11-10 16:58",
      "soz": "Karar kartı \"Baş makas Z'si ve alın sacını şimdi mühürleyelim mi?\" → \"Evet, mühürle\"",
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPEWtbgqV7HKud3mLyuPEJAV"
+    },
+    {
+     "tarih": "2026-12-04 05:08",
+     "soz": "bunu 30 olacak şeklide çiz",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPAcLfqVS2z7eT7SjGzLtAyT"
+    },
+    {
+     "tarih": "2026-12-04 05:09",
+     "soz": "geriye kalan tümünü mühendis çizimine uy",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPSCtiAr9ZGk7TBveR544EvL"
+    },
+    {
+     "tarih": "2026-12-05 09:20",
+     "soz": "hepsini onaylıyorum mühürle",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq"
     }
    ],
    "kilitler": [
     {
      "yer": "araclar/paket/rehber/sahne.js@^const (Z_UST|ALIN_ALT|DERE_K) ",
-     "iz": "385b405d50f1a816"
+     "iz": "b20b781966f1886f"
     },
     {
      "yer": "kurallar/yerlesim/prefabrik.json#kurallar.bas_makas_z_yerlesimi.kural",
-     "iz": "ebd5f43144360357"
+     "iz": "40b1ad68cc5826c1"
     },
     {
      "yer": "kurallar/yerlesim/prefabrik.json#kurallar.alin_saci_yerlesimi.kural",
-     "iz": "5445961b5e2c5cdd"
+     "iz": "332cfb9e7817fb72"
     },
     {
      "yer": "kurallar/urun/kartlar.json#kartlar[kod=CK-03].olcu",
-     "iz": "e2ff6cb3708031cb"
+     "iz": "f100acb84bcae55c"
     },
     {
      "yer": "kurallar/urun/kartlar.json#kartlar[kod=CK-04].olcu",
-     "iz": "5c2f21395d8f0d96"
+     "iz": "d52c5577cd2694ce"
     },
     {
      "yer": "testler/paket/test_rehber_cakisma.py",
@@ -1230,7 +1247,15 @@
     }
    ],
    "durum": "mühürlü",
-   "gecmis": []
+   "gecmis": [
+    {
+     "tarih": "2026-12-04T05:37Z",
+     "soz": "\"bunu 30 olacak şeklide çiz\" (4 Aralık 2026 05:08:50 UTC, kalan farklar tablosunun alın sacı satırına); \"geriye kalan tümünü mühendis çizimine uy\" (05:09:45 UTC, tablonun başlığına; baş makas Z'si satırı tablodaydı)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPAcLfqVS2z7eT7SjGzLtAyT, cmsg_01UAFvcnfVuTR1wfFux5fQPPSCtiAr9ZGk7TBveR544EvL",
+     "kapanis": "2026-12-05T10:01Z",
+     "karar": "D-200"
+    }
+   ]
   },
   {
    "kod": "M-18",
@@ -1364,7 +1389,8 @@
    "kural": "Bayi tekliflerinin hedef örneği bugünkü hâliyle: İş Emri is_emri/TK09_r04.json (43,69 m² brüt · 40,63 m² net, 29 pano, P8501 gibi çapraz cumba, veranda kirişi ön yüzden 37,5 cm içeride); 20 Kasım 2026 12:03 CRM'i, Kasım istisnası, ters tavan ve önerilerle yükleme listesi 105 satır (102 fiyatlı), taban 219.729,25 TL; kâr %25, bayi birim fiyatı 274.661,56 TL, KDV yok (D-136). Bayiye giden mühürlü dosyalar SON_HALI'de (MUHUR.md, SHA256SUMS.txt). Teklif formunun D-77 düzeni ve A4 çizim düzeni bu mühürde değil (A4 M-02'de).",
    "kararlar": [
     "D-142",
-    "D-147"
+    "D-147",
+    "D-204"
    ],
    "pr": [],
    "lokman": [
@@ -1401,7 +1427,7 @@
     },
     {
      "yer": "testler/mihenk/TK09_r04_beklenen.json",
-     "iz": "137d68bcfd23ac42"
+     "iz": "416d7bb1358ea7ec"
     },
     {
      "yer": "testler/mihenk/crm_20261120-120347.json",
@@ -1420,45 +1446,233 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPWNgyDoDgBooxqcVUfcX93S",
      "kapanis": "2026-11-23T11:18Z",
      "karar": "D-147"
+    },
+    {
+     "tarih": "2026-12-04T21:29:40Z",
+     "soz": "Onaylıyorum",
+     "mesaj": "kart cmsg_01UAFvcnfVuTR1wfFux5fQPPEMxJyLzfuPLtasCT9SjJty: 'Onaylayın: dört hedef örnekte ad Metal tahta diye yeniden dondurulsun mu?'",
+     "kapanis": "2026-12-04T21:30Z",
+     "karar": "D-204"
     }
    ]
   },
   {
    "kod": "M-21",
    "konu": "63 m² tek evin montaj rehberinde kubbe (TK-11)",
-   "kural": "63 m² tek evin (TK-11) montaj rehberinde kubbe, Lokman'ın 29 Kasım 2026'da onayladığı hâliyle: 38 parça (3 karkaslı pencere panosu, üstteki 50 cm'lik pano, 4 özel açılı köşe direği, 2 kubbe üstü H, 3 kubbe saçak omegası, kubbe tavan alçıpanı, 3 kubbe makası, 3 PVC pencere, 6 aşık, 3 OSB, 3 saçak sacı, 3 membran, 3 shingle); her parçanın adı, adımı, adımdaki sırası, yazısı ve ölçüsü. Kubbenin kuralları D-164 ve D-176'da: karkaslı pano dizilim sırasıyla, pencereler son adımda, çatı katman katman (makas, aşık, OSB, saçak sacı, membran ve shingle), saçak 17 cm, makas ucu sahada kesik, alın aşığı ve OSB'yi içine alır. Onaylanan rehberden (main 07be6e25) tek fark: 3 kubbe makası üretim makaslarından sonra sırayla gelir (D-181). Hedef örnek testler/paket/rehber_tk11_kubbe/hedef.json (rehber verisi: yazılar birebir, koordinatlar 0,011 cm içinde), test testler/paket/test_m21_tk11_kubbe.py; girdi araclar/paket/girdi/TK11_r02_rehber.json (rehber.kubbe: karkasli_pano) ve onaylı üretim dosyası (izi hedefte). Rehberin öteki yerleri (odalar, ana çatı, veranda, adım sayısı, bakış açısı), yükleme listesi ve teklif bu mühürde değil.",
+   "kural": "63 m² tek evin (TK-11) montaj rehberinde kubbe, Lokman'ın 5 Aralık 2026'da rehberin bütünüyle onayladığı hâliyle: 38 parça (3 karkaslı pencere panosu, üstteki 50 cm'lik pano, 4 özel açılı köşe direği, 2 kubbe üstü H, 3 kubbe saçak omegası, kubbe tavan alçıpanı, 3 kubbe makası, 3 PVC pencere, 6 aşık, 3 kubbeli kapama, 3 OSB, 3 membran, 3 yaprak shingle); her parçanın adı, adımı, adımdaki sırası, yazısı ve ölçüsü. Kubbenin kuralları D-164, D-176 ve D-200'de ve kural tablosunun kubbe satırlarında (kurallar/rehber/sac_parcalari.json): karkaslı pano dizilim sırasıyla; pencereler son adımda, iki yan pencere (59/170) sabit cam, ortadaki (105/170) açılır kanatlı; çatı katman katman (makas, aşık, kubbeli kapama, OSB, membran, yaprak shingle); saçak 17 cm, makas ucu sahada kesik. Kubbe saçak sacı çizilmez; yerine kubbeli kapama gelir (aşık adımında, aşıklardan sonra; OSB kapamanın üstünde). Yükleme listesinde satırın adı \"Kubbe saçak sacı (antrasit)\" kalır. Köşe direği kapamasıyla, saçak omegası ezmeli ayak ve dudakla, aşık sac malzeme dosyasındaki kesitle çizilir. 3 kubbe makası üretim makaslarından sonra sırayla gelir (D-181). Önceki hedefe (29 Kasım 2026, D-181) göre 32 parça değişti, 6 parça aynıdır. Hedef örnek testler/paket/rehber_tk11_kubbe/hedef.json (rehber verisi: yazılar birebir, koordinatlar 0,011 cm içinde), test testler/paket/test_m21_tk11_kubbe.py; girdi araclar/paket/girdi/TK11_r02_rehber.json (rehber.kubbe: karkasli_pano) ve onaylı üretim dosyası (izi hedefte). Kubbenin altındaki 3 alt çerçeve, kubbe çatısının düz duvar kenarındaki Z damlalık ve mastik ile rehberin öteki yerleri (odalar, ana çatı, veranda, adım sayısı, bakış açısı) bütün rehberin mühründedir (M-22). Yükleme listesi ve teklif bu mühürde değil.",
    "kararlar": [
     "D-164",
     "D-176",
-    "D-181"
+    "D-181",
+    "D-200"
    ],
    "pr": [
     327,
     336,
-    341
+    341,
+    360
    ],
    "lokman": [
     {
      "tarih": "2026-11-29 09:47",
      "soz": "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle",
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPNoyaHyjZuPByt4EewJKYLn"
+    },
+    {
+     "tarih": "2026-12-03 21:31",
+     "soz": "kubbe saçak omegasına ezme eklensin tekde herşeyiyle 63 m² doğru yapalım mühürlensin",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLUQzB4oAKyqTQbBFV629ca"
+    },
+    {
+     "tarih": "2026-12-04 22:00",
+     "soz": "kubbeli kapama doğru zaman içinde üretim bu parçayı saçak sacına çevirmiş sen yine orjinal halini rehbere sok sadece 150 olan kısmı 170 yapacaksın",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPDS7WWKNDJpMB2WVmHYu7Vr"
+    },
+    {
+     "tarih": "2026-12-05 08:26",
+     "soz": "kubbenin sağdaki ve soldaki pencereleri sabit ortadaki pencere açılıp kapanıyor",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLfPLer67EP536wZTHtmpag"
+    },
+    {
+     "tarih": "2026-12-05 09:20",
+     "soz": "hepsini onaylıyorum mühürle",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_kubbe/hedef.json",
-     "iz": "9877f743d484ffe0"
+     "iz": "02440c96966b3b39"
     },
     {
      "yer": "testler/paket/test_m21_tk11_kubbe.py",
-     "iz": "8e2ab9fb01b48b31"
+     "iz": "92a8d7bcacf3b0c6"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json#rehber.kubbe",
      "iz": "df1b815fbc22a3d8"
     }
    ],
-   "durum": "mühürlü"
+   "durum": "mühürlü",
+   "gecmis": [
+    {
+     "tarih": "2026-12-05T09:56Z",
+     "soz": "\"kubbe saçak omegasına ezme eklensin tekde herşeyiyle 63 m² doğru yapalım mühürlensin\" (3 Aralık 2026 21:31:07 UTC, proje sohbeti); \"hepsini onaylıyorum mühürle\" (5 Aralık 2026 09:20:15 UTC, on dördüncü taslağın bütününe)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLUQzB4oAKyqTQbBFV629ca, cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq",
+     "kapanis": "2026-12-05T10:01Z",
+     "karar": "D-200"
+    }
+   ]
+  },
+  {
+   "kod": "M-22",
+   "konu": "Mihenk taşı: 63 m² tek evin montaj rehberi (TK-11)",
+   "kural": "63 m² tek evin (TK-11) montaj rehberi bütünüyle, Lokman'ın 5 Aralık 2026'da onayladığı hâliyle (on dördüncü taslak): 468 parça, 20 adım ve bitmiş bina; her parçanın adımı, sırası, adı, kart yazısı, hareketi ve geometrisinin izi; adımların başlığı ve yazısı. Komut: python -m araclar.paket TK-11 <çıktı> --is-emri araclar/paket/girdi/TK11_r02_rehber.json --tavan ters. Sac parçaları tek kural tablosundan çizilir (kurallar/rehber/sac_parcalari.json); kesitte esas mühendis çizimidir (sac malzeme dosyası). Lokman'ın sayı verdiği yerler onun sözüyle kalır: saçak 30 cm, omega ayağının ezmesi 5 mm, kubbe saçak altı 17 cm. Tablonun 23 satırının sayıları (deger) kilitlidir: durumu Lokman'ın sözü ya da sac malzeme dosyası olan satırlar. Durumunda varsayım yazan satırlar hakem değildir ve kilitli değildir. Rehber kodunu, kural tablosunu ya da kubbeyi değiştiren her iş önce bu hedefi ve 13 evde koşan kural testini (testler/paket/test_bk109_sac_parcalari.py) geçer; fark Lokman'a tabloyla gösterilir (D-183 madde 7). Hedef örnek testler/paket/rehber_tk11_63_onayli/iz.json, test testler/paket/test_rehber_tk11_onayli.py; girdi araclar/paket/girdi/TK11_r02_rehber.json. Kubbenin 38 parçası ayrıca M-21'de, baş makas Z'si ve alın sacı M-17'de mühürlüdür. Yükleme listesi, teklif ve öteki evlerin rehberleri bu mühürde değil; rehber sitesine kurulum ayrı onaydır.",
+   "kararlar": [
+    "D-200"
+   ],
+   "pr": [
+    360
+   ],
+   "lokman": [
+    {
+     "tarih": "2026-12-02 21:19",
+     "soz": "bunların hepsini mühürle ve kayıt altına kodla tekrar tekrar uğraşmayalım bir yeri doğru yaptık mı üstüne koya koya gidelim her seferinde 2-3 önce düzelttiğimiz iş bir daha karşımıza çıkmasın"
+    },
+    {
+     "tarih": "2026-12-03 20:48",
+     "soz": "özellikle burada seninle çalıştığımız 63 m² bizim prefabrik modelleri içinde neredeyse tüm malzemelerin kullanıldığı uç bir model o yüzden burada yaptığımız tüm işi mühürle burası bir mihenk taşı",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP8GaTVCbvFMNyc4BXDF7sTS"
+    },
+    {
+     "tarih": "2026-12-03 20:49",
+     "soz": "bundan sonra yapacağımız her düzeltme bunun üzerine kurulsun tekrardan geçmişten biryer bozulmasın",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRQRMh76v4EUaxcFxmrHFZV"
+    },
+    {
+     "tarih": "2026-12-04 12:15",
+     "soz": "çizimde mühendisler nasıl çizmiş ise öyle yap ben daha önceden bu çizimleri yaptırmamıştım şimdi dahada netleşti o yüzden mühendis çizimlerini mühürleyeceğiz",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPKyZBt4pvBwJ9hwc5W9FcCk"
+    },
+    {
+     "tarih": "2026-12-04 21:31",
+     "soz": "tabiki önce mühürle",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRDACuc6xWoJtmf8qFrHbwy"
+    },
+    {
+     "tarih": "2026-12-05 09:20",
+     "soz": "hepsini onaylıyorum mühürle",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq"
+    }
+   ],
+   "durum": "mühürlü",
+   "gecmis": [],
+   "kilitler": [
+    {
+     "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
+     "iz": "74f91d0c585d5461"
+    },
+    {
+     "yer": "testler/paket/test_rehber_tk11_onayli.py",
+     "iz": "e2585a2716ca7be5"
+    },
+    {
+     "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
+     "iz": "36001a713ef7f10f"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
+     "iz": "c955c86fd0a254b5"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.metal_tahta.deger",
+     "iz": "53dcb8b18e83e4f7"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.kubbe_damlaligi.deger",
+     "iz": "6b73d138536425ac"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.trapez_mahya.deger",
+     "iz": "fb0c95b02b2f3d2e"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.kaplama_sacak.deger",
+     "iz": "2c65959031ba1601"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.h_direk.deger",
+     "iz": "f48ba4f0651c3e67"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.cektirme_usu.deger",
+     "iz": "a2d2d97acf6f7fd1"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.uclu_h.deger",
+     "iz": "c24422be8f4b244d"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.alt_cerceve.deger",
+     "iz": "c0b324d65f025aa3"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.omega_uclari.deger",
+     "iz": "9849ada6e9b97853"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.tavan_omegasi_sacakta.deger",
+     "iz": "eb9c39aac32a52d4"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.duvar_omegasi_100.deger",
+     "iz": "234f49a15a5b8b7e"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.kaplama_dizilimi.deger",
+     "iz": "8befb3ab8b5dda2e"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.kose_inisi.deger",
+     "iz": "aee57ef47610d20a"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.pencere_kasasi.deger",
+     "iz": "dcca30ddbc3fb42e"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.kapi_kasasi.deger",
+     "iz": "f517d74f39043ce8"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.kose_diregi.deger",
+     "iz": "be2bad866e650355"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.asik.deger",
+     "iz": "7cc359ac5f6f8d4a"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.bas_makas_zsi.deger",
+     "iz": "86f1391f8398a961"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.alin_saci.deger",
+     "iz": "29f9e48d7605f658"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.c_kapama.deger",
+     "iz": "bc5063aa2016197c"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.sacak_saci.deger",
+     "iz": "a32f7cee4ec8779a"
+    },
+    {
+     "yer": "kurallar/rehber/sac_parcalari.json#parcalar.kubbeli_kapama.deger",
+     "iz": "1e86f2358c684bfc"
+    }
+   ]
   }
  ]
 }

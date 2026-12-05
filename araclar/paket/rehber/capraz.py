@@ -25,6 +25,8 @@ from collections import defaultdict
 
 from shapely.geometry import LineString, Polygon, box
 
+from . import sac_sozleri as SS
+
 BAS = 3.7                   # baş makasın konumu: duvarın dış yüzünden (şablon: dış yüzü omeganın dış kanadıyla aynı hizada)
 ARA_PAY = 10.0              # ara makasın ucu: cumbanın üst başlığı ana makasın üst başlığından bu kadar yüksekte (62 m²: ≈ 10 cm)
 ARA_YUZ = 4.0               # ara makasın alt başlığı ana yüzün alçak kenarında (62 m²: konumdan 4 cm saçağa doğru)
@@ -280,8 +282,12 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
                 ad = f"cumba {'sol' if dz['yukari'][0] > 0 else 'sağ'} yüz"
                 parca_ad = [cu["ad"]]
             hadve_ar[f"H{k}"] = (lo, hi)
+            e_ = 0 if eksen == "x" else 1
             Y = {"ad": ad, "E": E, "d": d_, "R": R, "poly": [[_r(x), _r(y)] for x, y in Q], "eksen": eksen, "hadve": f"H{k}",
-                 "_bas": bas_v, "_son": son_v, "_parcalar": parca_ad}
+                 "_bas": bas_v, "_son": son_v, "_parcalar": parca_ad,
+                 # yüzün alın sacı takılan kalkan kenarları (dizilim eksenine dik, görünen alın; alın sacının yüzü): son levhadan çıkan parça (BK-109)
+                 "_alin": sorted({round(Q[j][e_], 2) for j in range(len(Q0)) if abs(Q0[j][e_] - Q0[(j + 1) % len(Q0)][e_]) < 0.01
+                                  and pay(Q0[j], Q0[(j + 1) % len(Q0)]) == 0.2})}
             if dere:
                 Y["dere"], Y["dere_yan"] = dere, dyan
             if kk is not None and xs is not None:                    # aşığın yüzü: karkasın bu parçası (cumbanın altı dahil)
@@ -403,17 +409,18 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": ax,
                             "kose": kose_mu})
             continue
-        uclar = [(abs(rc - w0), w0 + 17, "duvar") for w0, _w1 in duvar] + [(abs(rc - w1), w1 - 17, "duvar") for _w0, w1 in duvar] + \
-                [(abs(rc - kx), kx, "kolon") for kx, _r_ in kol]
+        uclar = [(abs(rc - w0), w0 + 17, "duvar", (w0, 1)) for w0, _w1 in duvar] + [(abs(rc - w1), w1 - 17, "duvar", (w1, -1)) for _w0, w1 in duvar] + \
+                [(abs(rc - kx), kx, "kolon", None) for kx, _r_ in kol]
         if not uclar:
             raise Desteklenmiyor(f"kart modelinin inişi {n}: {h['ad']} saçağının altında duvar ya da kolon yok")
-        _d, s, tur = min(uclar)
+        _d, s, tur, duvar_ucu = min(uclar, key=lambda u: u[:3])
         if tur == "kolon":
             uc_s = h["a0"] if abs(rc - h["a0"]) < abs(rc - h["a1"]) else h["a1"]     # dere hattın inişe yakın ucunda biter (r07'de sol uçta
             inisler.append({"hat": h["ad"], "s": _r(uc_s), "yuz": _r(h["yd"]), "duvar": "veranda kolonu", "sw": _r(s)})   # salon duvarının kolonu:
             # cumba ile verandanın köşesinde tek iniş, köşenin iç tarafında; cumbanın kısa yan saçağının deresi buraya akar, Lokman 12:51)
         else:
-            inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının ucundaki duvar köşesi", "dis": ax, "kose": True})
+            inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının ucundaki duvar köşesi", "dis": ax, "kose": True,
+                            "_uc": duvar_ucu})
 
     if kose_inisi:
         # `rehber.kose_inisi: "kose_diregi"`: duvarın ucundaki iniş köşe direğinin üstünde iner: boru evin köşesinde, ağzı borunun
@@ -430,11 +437,19 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             kt = next(k for n, k in sorted(IFC.items()) if n.startswith("INIS"))
             yar = min(kt[3] - kt[0], kt[4] - kt[1]) / 2
             kose_, yon = min(uclar_, key=lambda u: abs(u[0] - i_["s"]))
-            if abs(kose_ - i_["s"]) > 30:
-                continue                                    # köşede değil (pencereden kaçan iniş): yerinde kalır
+            if abs(kose_ - i_["s"]) > SS.kose_yakin():
+                if not i_.get("_uc"):
+                    continue                                # köşede değil (pencereden kaçan iniş): yerinde kalır
+                # Dere duvarın dışında kalır (gömme verandanın üstündeki saçak): iniş duvarın ucuna gider. O uç gövdenin köşesi değildir ama
+                # köşe direği oradadır; boru köşe direğinin hizasında iner, ağız derenin ucunda kalır (BK-109; aynı söz: "her zaman")
+                b_ = _r(i_["_uc"][0] + i_["_uc"][1] * yar)
+                i_.update({"s": b_, "boru": b_, "direk": True, "duvar": f"duvarın ucundaki köşe direği ({h['ad']} saçağının ucu)"})
+                continue
             s = _r(min(max(kose_ + yon * yar, h["a0"] + yar + 0.5), h["a1"] - yar - 0.5))
-            i_.update({"s": s, "boru": s, "agiz": s, "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
+            i_.update({"s": s, "boru": s, "agiz": s, "direk": True, "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
 
+    for i_ in inisler:
+        i_.pop("_uc", None)
     tepe = (b1 - b0) / 2 * TAN + SC * TAN
     aralik = sorted({round(q - p_, 1) for p_, q in zip([m["konum"] for m in ana["makaslar"]], [m["konum"] for m in ana["makaslar"]][1:])})
     return {"RF": RF, "makas": makas, "MAD": dict(MAD), "omega_duvar": omega_duvar, "sacak": sacak, "kalkan": kalkan, "yuz": yuz,

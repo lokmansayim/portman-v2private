@@ -1,0 +1,84 @@
+{
+ "kod": "PA63",
+ "gosterim": "PA-63",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA63.json",
+ "gorsel": "adaylar/PA63.png",
+ "referans_model": "PA-63",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 74.0,
+ "kapali_m2": 66.0,
+ "veranda_m2": 8.27,
+ "ozet": {
+  "grid": {
+   "x_pano": 7.0,
+   "y_pano": 6.5
+  },
+  "dis_olcu_cm": [
+   888.5,
+   835.75
+  ],
+  "brut_m2": 74.26,
+  "pano": 52,
+  "pencere": 7,
+  "kapi": 6,
+  "odalar": {
+   "ODA": 12.05,
+   "SALON": 21.33,
+   "WC": 3.23,
+   "HOL": 5.04,
+   "MUTFAK": 7.47,
+   "ODA 2": 11.28,
+   "VERANDA": 8.27
+  }
+ },
+ "kaynak": {
+  "metin": "HD-392 montaj paftasından İş Emri (İE-43, disk arşivi Parti 3; D-99 madde 2 gereği ad yok). Havuz: D-205 (Lokman kartı 4 Aralık 2026 05:13:09 UTC; çatı sözü 05:14:05 ve 12:11:23 UTC). Asıl uygulanmış proje: D-103.",
+  "dosya": "testler/havuz/is_emirleri/HD392.json",
+  "ayna": null,
+  "karar": "D-205",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-392",
+   "kart_sha256": "687dd4ccd6e356e26c661e3e1b9c9c0dbdbda57e8c66536168f273ed50c74d5b",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     888.5,
+     835.75
+    ],
+    "acikla_olcu_cm": [
+     888.5,
+     835.75
+    ],
+    "brut_m2": 74.26,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 3,
+     "120x180": 2,
+     "180x180": 1,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 5,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-02: Pencere MUTFAK 180x180: panodan geniş pencere oda ortasına alınmadı; ızgara panosunda kaldı",
+    "HD-02: Pencere SALON: aynı duvardaki 2 pencere duvara eşit aralıkla dağıtıldı (İş Emri'ndeki sırayla)",
+    "HD-12: Saçak duvarında pano eki x = 601.125 cm makas aksı ızgarasının dışında (67.75 ± 62,75k); makas aksı kaymaz (D-121)",
+    "HD-12: Saçak duvarında pano eki x = 852.125 cm makas aksı ızgarasının dışında (67.75 ± 62,75k); makas aksı kaymaz (D-121)",
+    "HD-06: ['makas yeri (ana çatı): saçak duvarının pano ekleri düzensiz (9 makas, listede 8; aralıklar 125.5, 125.5, 125.5, 62.75, 125.5, 62.75, 125.5, 125.5); eşit aralıklı 8 makas']"
+   ]
+  }
+ },
+ "not": "75 m² 2+1; gövdenin içinde veranda; çapraz cumba"
+}

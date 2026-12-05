@@ -33,6 +33,10 @@ import math
 import re
 from pathlib import Path
 
+from shapely.geometry import Polygon, box
+
+from . import sac_sozleri as SS
+
 KOK = Path(__file__).resolve().parents[3]
 URETIM = KOK / "araclar" / "uretim" / "veri" / "kubbe.json"
 MAKAS_KAYDI = Path(__file__).with_name("uretim_makaslari.json")
@@ -421,7 +425,14 @@ def _cerceve_cubuklari(fr: dict, A, B, z0: float, nrm, merkez: bool = True) -> l
 
 
 KAPLAMA, OMEGA_SAC = 0.8, 0.1                      # cm: karkaslı panonun iki yüzünde 8 mm fibercement (Lokman, 28.11.2026); omega sacı 1 mm
+H_GOVDE = SS.parcalar()["h_direk"]["deger"]["govde_sac_cm"]   # cm: H'nın gövdesi 1 mm sac, iki panonun arasında (kural tablosu `h_direk`; `sahne.js` › D.hs)
 H_SIRT, H_KANAT = 2.5, 0.2                         # cm: H'nın görünen sırtı ekin iki yanına 2,5, kanat 2 mm (`sahne.js` › D.hs çizimindeki `fl`, `HS`)
+H_EZME = SS.parcalar()["h_direk"]["deger"]["ezme_mm"] / 10    # cm: H'nın tek kat kanadının ucundaki ezme (kural tablosu `h_direk`; `sahne.js` › D.hs `kanat`)
+# cm: saçak omegasının uç ezmeleri (kural tablosu `duvar_omegasi_100`, `omega_uclari`; `sahne.js` › OM_EZME, DUDAK_EZME). Kubbe saçak omegası da aynı.
+OMEGA_AYAK_EZME = SS.parcalar()["duvar_omegasi_100"]["deger"]["ezme_mm"] / 10
+OMEGA_DUDAK_EZME = SS.parcalar()["omega_uclari"]["deger"]["sacak_dudagi_ezme_mm"] / 10
+OMEGA_AYAK = SS.parcalar()["omega_uclari"]["deger"]["ayak_mm"] / 10             # cm: saçak omegasının içteki ayağı (`sahne.js` › OMG_AYAK)
+OMEGA_DUDAK_BOY = SS.parcalar()["omega_uclari"]["deger"]["sacak_dudagi_mm"] / 10   # cm: saçak omegasının dudağının boyu (kart yazısı)
 PENCERE_PAYI = 1.0                                 # cm: İş Emri'ndeki kubbe penceresi ile üretim karkasının boşluğu arasında izin verilen fark
 
 
@@ -436,6 +447,79 @@ def _prizma(M: dict, q, z0: float, z1: float) -> None:
             M["v"] += [round(x, 2), round(y, 2), round(z, 2)]
     for a, b, c, d in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
         M["f"] += [n0 + a, n0 + b, n0 + c, n0 + a, n0 + c, n0 + d]
+
+
+def _serit(M: dict, hat, uzak, t: float, z0: float, z1: float, bosluk: float = 0.0) -> None:
+    """Bükülmüş sac şerit: plan çizgisi `hat` (noktalar) boyunca, `t` kalınlığında, `uzak` noktasından uzağa doğru kalınlaşır; z0–z1.
+    Bükümlerde gönyeli (komşu iki kenarın ötelenmiş doğruları kesiştirilir). `bosluk`: şeridin iç yüzü çizgiden bu kadar uzakta başlar
+    (altında başka bir sac varsa)."""
+    nrm = []
+    for (ax, ay), (bx, by) in zip(hat, hat[1:]):
+        d = math.hypot(bx - ax, by - ay)
+        nx, ny = -(by - ay) / d, (bx - ax) / d
+        if ((ax + bx) / 2 - uzak[0]) * nx + ((ay + by) / 2 - uzak[1]) * ny < 0:
+            nx, ny = -nx, -ny
+        nrm.append((nx, ny))
+    def otele(e: float) -> list:
+        o = [(hat[0][0] + nrm[0][0] * e, hat[0][1] + nrm[0][1] * e)]
+        for i in range(1, len(hat) - 1):
+            (n0x, n0y), (n1x, n1y) = nrm[i - 1], nrm[i]
+            k = 1 + n0x * n1x + n0y * n1y                                       # aynı doğru üstündeyse 2; gönye: p + e (n0 + n1) / (1 + n0·n1)
+            o.append((hat[i][0] + e * (n0x + n1x) / k, hat[i][1] + e * (n0y + n1y) / k))
+        return o + [(hat[-1][0] + nrm[-1][0] * e, hat[-1][1] + nrm[-1][1] * e)]
+    ic, dis = (otele(bosluk) if bosluk else list(hat)), otele(bosluk + t)
+    for i in range(len(hat) - 1):
+        _prizma(M, [ic[i], ic[i + 1], dis[i + 1], dis[i]], z0, z1)
+
+
+def _kose_noktalari(q) -> tuple:
+    """Özel açılı köşe direğinin taban çokgeninden (dört köşe, sırasız) S, A, C, B: S iki pano ucunun ortak köşesi, S–A ve S–B pano
+    uçları (duvar kalınlığında), A–C ve B–C panoların yüz hizası (C'de kesişir)."""
+    cx, cy = sum(p[0] for p in q) / 4, sum(p[1] for p in q) / 4
+    q = sorted(q, key=lambda p: math.atan2(p[1] - cy, p[0] - cx))
+    kenar = lambda i: math.hypot(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1])   # noqa: E731
+    s = max(range(4), key=lambda i: kenar(i) + kenar((i - 1) % 4))             # S: iki pano ucunun ortak köşesi (iki uzun kenar)
+    return q[s], q[(s + 1) % 4], q[(s + 2) % 4], q[(s + 3) % 4]
+
+
+def kose_diregi_govdesi(M: dict, q, olcu: dict, z0: float, z1: float) -> None:
+    """Özel açılı köşe direğinin gövdesi (Lokman, 3 Aralık 2026 08:40:20 UTC: "açılı köyenin içi boş şöyle düşün 2 tane çektirme
+    U'sunu açılı bir çekilde arkaya küçük 2 lama koyarak birbirine kaynatıyoruz"). İki çektirme U'su: her biri bir panonun ucunu sarar
+    (taban pano ucunda, kanatlar panonun iki yüzünde; kanat ucunda içe ezme, sac malzeme dosyası › Çektirme U'su). İki tabanın arası
+    boştur. Lamalar iki U'nun açık yandaki köşelerini (A, B) birleştirir. Ölçüler kural tablosundan (`kubbe_kose_diregi`)."""
+    S, A, C, B = _kose_noktalari(q)
+    sac, kan, ez = olcu["u_sac_cm"], olcu["u_kanat_cm"], olcu["u_ezme_cm"]
+    def birim(p, r):                                                            # r'den p'ye birim vektör
+        d = math.hypot(p[0] - r[0], p[1] - r[1])
+        return ((p[0] - r[0]) / d, (p[1] - r[1]) / d)
+    for U in (A, B):                                                            # U: bu panonun, S'nin karşısındaki köşesi
+        d1, nS, nU = birim(U, C), birim(S, U), birim(U, S)                      # pano boyunca köşeden uzağa; iki yüzden dışa
+        P = lambda p, n, k, e: (p[0] + n[0] * e + d1[0] * k, p[1] + n[1] * e + d1[1] * k)   # noqa: E731
+        pano = ((S[0] + U[0]) / 2 + d1[0] * kan, (S[1] + U[1]) / 2 + d1[1] * kan)
+        # kanat panonun yüzünden bir sac kalınlığı dışarıdadır: arası kanadın ucundaki ezmeyle dolar (H'nın tek kat kanadı gibi)
+        _serit(M, [P(S, nS, kan, sac), P(S, nS, 0, sac), P(U, nU, 0, sac), P(U, nU, kan, sac)], pano, sac, z0, z1)
+        for p, n in ((S, nS), (U, nU)):
+            _prizma(M, [P(p, n, kan - ez, 0), P(p, n, kan, 0), P(p, n, kan, sac), P(p, n, kan - ez, sac)], z0, z1)
+    en, uc = olcu["lama_en_cm"], olcu["lama_uctan_cm"]
+    for zl in (z0 + uc, z1 - uc - en)[:olcu["lama_adet"]]:
+        _serit(M, [A, B], C, olcu["lama_sac_cm"], zl, zl + en)
+
+
+def kose_kapamalari(q, ic, binis: float, t: float) -> list[tuple[list, tuple, bool]]:
+    """Özel açılı köşe direğinin iki kapaması (Lokman, 3 Aralık 2026 07:12:45 UTC: "kubbe panolarında iç kapama ve dış kapamalar var
+    … açılı köye direğini içten ve dıştan kapatıyor"). `q`: direğin taban çokgeni (dört köşe, sırasız). İki kenarı pano uçlarıdır
+    (duvar kalınlığında; ortak köşeleri S), öteki iki kenar panoların yüz hizasıdır (C'de kesişir). Bir kapama açık yanı A → C → B
+    boyunca örter, öteki S köşesini; ikisi de iki panonun yüzüne `binis` kadar biner (H'nın yanağı gibi). `ic`: binanın içinde bir
+    nokta (hangi kapamanın iç kapama olduğu ondan). Dönen: [(plan çizgisi, kalınlığın uzaklaştığı nokta, iç kapama mı)]."""
+    S, A, C, B = _kose_noktalari(q)
+    def ote(p, r):                                                              # p'den, r'den uzaklaşan yönde `binis` kadar
+        d = math.hypot(p[0] - r[0], p[1] - r[1])
+        return (p[0] + (p[0] - r[0]) / d * binis, p[1] + (p[1] - r[1]) / d * binis)
+    A1, B1 = ote(A, C), ote(B, C)
+    S1, S2 = (S[0] + A1[0] - A[0], S[1] + A1[1] - A[1]), (S[0] + B1[0] - B[0], S[1] + B1[1] - B[1])
+    uz = lambda p: math.hypot(p[0] - ic[0], p[1] - ic[1])                       # noqa: E731
+    acik_icte = uz(C) < uz(S)
+    return [([A1, A, C, B, B1], S, acik_icte), ([S1, S, S2], C, not acik_icte)]
 
 
 def _govde(M: dict, alt, ust) -> None:
@@ -550,6 +634,70 @@ def _pencere_boslugu(fr: dict) -> tuple[float, float, float, float]:
     return dik[1] + EN / 2, dik[-2] - EN / 2, yat[0] + EN / 2, yat[-1] - EN / 2
 
 
+def _kubbe_pano_yani(kb: dict, q: dict) -> str:
+    """Kubbe panosunun yeri, Lokman'ın adlarıyla (dışarıdan kubbeye bakışla): sağdaki açılı, karşıdaki, soldaki açılı."""
+    on = next(p for p in kb["panolar"] if p["tur"] == "on")
+    sag = (-on["disari"][1], on["disari"][0])                                  # dışarıdan kubbeye bakanın sağı (plan)
+    orta_ = lambda p: ((p["dis_kenar"][0][0] + p["dis_kenar"][1][0]) / 2, (p["dis_kenar"][0][1] + p["dis_kenar"][1][1]) / 2)   # noqa: E731
+    return ("karşıdaki" if q["tur"] == "on" else
+            "sağdaki açılı" if (orta_(q)[0] - orta_(on)[0]) * sag[0] + (orta_(q)[1] - orta_(on)[1]) * sag[1] > 0 else "soldaki açılı")
+
+
+def kubbe_alt_cercevesi(kb: dict) -> list[dict]:
+    """Kubbenin duvarlarının altındaki alt çerçeve (kural tablosu `kubbe_alt_cercevesi`). Lokman, 4 Aralık 2026 21:47:54 UTC: "1. Adım alt
+    çerçeve kubbenin altınada geliyor"; eskize 21:54:45 UTC: "evet doğru".
+
+    Her kubbe duvarının ekseninde bir parça. Komşu kubbe duvarıyla köşede açıortayda biter (açılı kesim); düz duvarda açıklığın kenarında
+    ve duvarın iç yüzünde biter. Oda ile kubbe arasındaki açıklıkta alt çerçeve yoktur. Dönen kayıtlar `veri.kur`'un `alt` listesine
+    girer: `o: "e"` (eksenli), `eksen` (plan, cm), `kes` (parçanın kaldığı yarı düzlemler: [nx, ny, c] → nx·x + ny·y ≥ c), `a1` hattın
+    boyu. Kesiti öteki alt çerçevelerle aynı sayılarla `sahne.js` › Alt çerçeve çizer."""
+    P = kb["panolar"]
+    on = next(q for q in P if q["tur"] == "on")
+    d = on["disari"]                                                           # düz duvarın dışarı yönü
+    tau = (-d[1], d[0])                                                        # düz duvar boyunca
+    x0, y0, x1, y1 = kb["taban"]
+    T = abs(d[0]) * (x1 - x0) + abs(d[1]) * (y1 - y0)                          # duvarın kalınlığı
+    M = ((x0 + x1) / 2, (y0 + y1) / 2)                                         # düz duvarın ekseninde, açıklığın ortası
+    nokta = lambda q: (q["dis_kenar"][0][0] - q["disari"][0] * T / 2, q["dis_kenar"][0][1] - q["disari"][1] * T / 2)   # noqa: E731  duvarın ekseninde bir nokta
+    yon = lambda q: (-q["disari"][1], q["disari"][0])                           # noqa: E731
+
+    def kesis(p, u, r, v):
+        det = u[0] * (-v[1]) - (-v[0]) * u[1]
+        if abs(det) < 1e-9:
+            raise ValueError("kubbenin alt çerçevesi: iki duvarın ekseni paralel, köşe bulunamadı")
+        t = ((r[0] - p[0]) * (-v[1]) - (-v[0]) * (r[1] - p[1])) / det
+        return (p[0] + u[0] * t, p[1] + u[1] * t)
+
+    hat = [(M, tau)] + [(nokta(q), yon(q)) for q in P] + [(M, tau)]
+    C = [kesis(*a, *b) for a, b in zip(hat, hat[1:])]                          # eksenlerin köşeleri: düz duvar, pano 0, pano 1, … düz duvar
+    uclar = [tau[0] * x0 + tau[1] * y0, tau[0] * x1 + tau[1] * y1]             # açıklığın iki kenarı (düz duvar boyunca)
+    out = []
+    for i, q in enumerate(P):
+        A, B = C[i], C[i + 1]
+        orta = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
+        kes = []
+        for uc, komsu in ((A, P[i - 1] if i else None), (B, P[i + 1] if i < len(P) - 1 else None)):
+            if komsu is None:                                                  # düz duvardaki uç: açıklığın kenarı ve duvarın iç yüzü
+                e = min(uclar, key=lambda v: abs(v - (tau[0] * uc[0] + tau[1] * uc[1])))   # noqa: B023
+                s = 1.0 if tau[0] * M[0] + tau[1] * M[1] >= e else -1.0
+                kes.append([s * tau[0], s * tau[1], s * e])
+                kes.append([d[0], d[1], d[0] * M[0] + d[1] * M[1] - T / 2])
+            else:                                                              # komşu kubbe duvarıyla köşe: açıortay
+                b = (q["disari"][0] + komsu["disari"][0], q["disari"][1] + komsu["disari"][1])
+                bl = math.hypot(*b)
+                if bl < 1e-6:
+                    raise ValueError("kubbenin alt çerçevesi: komşu iki duvar aynı doğruda ters yönde")
+                m = (-b[1] / bl, b[0] / bl)
+                if m[0] * (orta[0] - uc[0]) + m[1] * (orta[1] - uc[1]) < 0:
+                    m = (-m[0], -m[1])
+                kes.append([m[0], m[1], m[0] * uc[0] + m[1] * uc[1]])
+        out.append({"o": "e", "perp": 0, "t": round(T, 2), "a0": 0, "a1": round(math.dist(A, B), 1), "duvar": "dis",
+                    "eksen": [[round(A[0], 3), round(A[1], 3)], [round(B[0], 3), round(B[1], 3)]],
+                    "kes": [[round(k[0], 6), round(k[1], 6), round(k[2], 3)] for k in kes],
+                    "yer": f"kubbe, {_kubbe_pano_yani(kb, q)} duvarın altı"})
+    return out
+
+
 def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[tuple]]:
     """Kubbenin duvar parçaları, karkaslı pano olarak (BK-89, D-164). Lokman, 28 Kasım 2026 (UTC): 05:16:18 "… bunların hepsi kaplı gelir
     yani çıplak çelik bırakılmaz bunlara karkaslı pano denir …"; 05:16:56 "… kubbede duvar duvardır"; 05:18:47 "çelik karkasları aynı
@@ -580,8 +728,7 @@ def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[
     on = next(q for q in kb["panolar"] if q["tur"] == "on")
     sag = (-on["disari"][1], on["disari"][0])                                  # dışarıdan kubbeye bakanın sağı (plan)
     orta_ = lambda q: ((q["dis_kenar"][0][0] + q["dis_kenar"][1][0]) / 2, (q["dis_kenar"][0][1] + q["dis_kenar"][1][1]) / 2)   # noqa: E731
-    yan = lambda q: ("karşıdaki" if q["tur"] == "on" else                      # noqa: E731  Lokman'ın adlarıyla: sağdaki, karşıdaki, soldaki
-                     "sağdaki açılı" if (orta_(q)[0] - orta_(on)[0]) * sag[0] + (orta_(q)[1] - orta_(on)[1]) * sag[1] > 0 else "soldaki açılı")
+    yan = lambda q: _kubbe_pano_yani(kb, q)                                    # noqa: E731  Lokman'ın adlarıyla: sağdaki, karşıdaki, soldaki
     for i, q in enumerate(kb["panolar"]):
         fr = FR[duvar_ad[i]]
         (ax, ay), (bx, by) = q["dis_kenar"]
@@ -608,7 +755,7 @@ def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[
             _prizma(M, dort(b0 + kay, b1 + kay), s1, Hk)
         orta = [round(D(L / 2)[0] - dx * T / 2, 2), round(D(L / 2)[1] - dy * T / 2, 2)]
         pen_yeri.append((s0, orta, {"bas": D(b0 + kay), "u": (ux, uy), "d": (dx, dy), "T": T, "en": b1 - b0, "z0": s0, "z1": s1,
-                                    "yan": yan(q)}))
+                                    "yan": yan(q), "acilir": q["tur"] == "on"}))
         pen = q["pencere"].replace("x", "/")
         ek.append({"adim": "kubbe_duvar", "sira": i, "ad": f"Karkaslı özel pencere panosu ({pen}) · kubbe, {yan(q)}",
                    "kod": None, "mat": "steel", "cubuk": _cerceve_cubuklari(fr, A, (A[0] + ux, A[1] + uy), 0.0, [dx, dy, 0], merkez=False),
@@ -616,7 +763,7 @@ def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[
                    "satir": [["Bu parça", f"karkaslı pano · {fr['dosya'].removesuffix('.csv')} · karkas {tam(gx1 - gx0)} × {tam(gy1 - gy0)} mm"],
                              ["Yer", f"kubbede, dışarıdan bakınca {yan(q)} pano"],
                              ["Yapı", "çelik karkas, iki yüzünde 8 mm fibercement"],
-                             ["Açıklık", f"pencere {pen}" + ("" if q["tur"] == "on" else " · tek kanat") + f" · alt kenar {mm(s0 / 10)} cm"],
+                             ["Açıklık", f"pencere {pen}" + ("" if q["tur"] == "on" else " · sabit cam") + f" · alt kenar {mm(s0 / 10)} cm"],
                              ["Liste", ls(f"Karkaslı özel pencere panosu ({pen})")],
                              ["Kaynak", "karkas orijinal üretim çiziminden (FrameBuilder); yer motorun kubbesinden"]]})
     # üstteki 50 cm'lik pano: düz duvarda kubbenin tabanının üstünde. Kubbe panoları ve açılı köşe direkleri 203 cm, pano 50 cm (253):
@@ -647,13 +794,17 @@ def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[
     # kubbe üstü H: üstteki panonun iki ucunda, H gibi (ekin iki yanına sırt, iki yüzde kanat)
     for anahtar, yj in (("h0", y0), ("h2", y1)):
         Mh = {"v": [], "f": []}
-        for a, b in ((x0 - H_KANAT, x0), (x1, x1 + H_KANAT)):
-            _prizma(Mh, [(a, yj - H_SIRT), (b, yj - H_SIRT), (b, yj + H_SIRT), (a, yj + H_SIRT)], z_bant, Hd)
+        for f, yon in ((x0, -1), (x1, 1)):                                      # kanat: ekin bir yanında çift kat, öteki yanında tek kat + uçta ezme
+            for u0, u1, b0, b1 in ((0, H_KANAT, yj, yj + H_SIRT), (H_KANAT - H_GOVDE, H_KANAT, yj - H_SIRT, yj),
+                                   (0, H_KANAT - H_GOVDE, yj - H_SIRT, yj - H_SIRT + H_EZME)):
+                a, b = sorted((f + yon * u0, f + yon * u1))
+                _prizma(Mh, [(a, b0), (b, b0), (b, b1), (a, b1)], z_bant, Hd)
+        _prizma(Mh, [(x0, yj - H_GOVDE / 2), (x1, yj - H_GOVDE / 2), (x1, yj + H_GOVDE / 2), (x0, yj + H_GOVDE / 2)], z_bant, Hd)   # gövde: panoların arasında
         ek.append({"adim": "kubbe_duvar", "sira": 3, "ad": "Kubbe üstü H 100 × 100 × 500", "kod": None, "mat": "steel", "mesh": Mh,
                    "kubbe_anahtar": anahtar, "merkez": [xm, yj],
                    "satir": [["Bu parça", f"üstteki {mm((gy1 - gy0) / 10)} cm'lik panonun ucunda; H gibi kullanılır"], ["Liste", ls("Kubbe üstü H")]]})
     # kubbe saçak omegası: üç kubbe panosunun üstünde, kubbe saçağı buna oturur. Kesit evin saçak omegasının ölçüleriyle (`sahne.js` ›
-    # omega_duvar, `sacak`): üst duvar kalınlığınca, iki yanda 3 cm kanat, içte 3 cm ayak (tavan alçıpanı ayağa alttan gelir); dış
+    # omega_duvar, `sacak`): üst duvar kalınlığınca, iki yanda 3 cm kanat, içte `OMEGA_AYAK` ayak (tavan alçıpanı ayağa alttan gelir); dış
     # kanadın ucunda yukarı ve dışa eğik dudak (`OMEGA_DUDAK`; saçak sacının tırnağı dudağın içine iner: Lokman'ın 28 Kasım 2026
     # 15:38:25 UTC çizimi, kart 16:05:32 "Doğru; uç alınla aynı hizada"). Uçları düz duvarın dış yüzünde biter; köşelerde gönyeli.
     Od, Oi = [tuple(p) for p in kb["dis"]], [tuple(p) for p in kb["ic"]]
@@ -664,16 +815,25 @@ def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[
     for j, q in enumerate(kb["panolar"]):
         Mo = {"v": [], "f": []}
         for t0, t1, za, zb in ((-OMEGA_SAC, T + OMEGA_SAC, Hk, Hk + OMEGA_SAC), (-OMEGA_SAC, 0.0, Hk - 3, Hk),
-                               (T, T + OMEGA_SAC, Hk - 3, Hk), (T, T + 3, Hk - 3 - OMEGA_SAC, Hk - 3)):
+                               (T, T + OMEGA_SAC, Hk - 3, Hk), (T, T + OMEGA_AYAK, Hk - 3 - OMEGA_SAC, Hk - 3)):
             _prizma(Mo, [Pn(j, t0), Pn(j + 1, t0), Pn(j + 1, t1), Pn(j, t1)], za, zb)
         (d0, h0), (d1, h1) = OMEGA_DUDAK                                        # dudak: sacın ekseni (dışa, yukarı), kalınlığı eksene dik
         boy = math.hypot(d1 - d0, h1 - h0)
         nd, nh = -(h1 - h0) / boy * OMEGA_SAC / 2, (d1 - d0) / boy * OMEGA_SAC / 2
         kesit = [(d0 - nd, h0 - nh), (d1 - nd, h1 - nh), (d1 + nd, h1 + nh), (d0 + nd, h0 + nh)]
         _govde(Mo, *([(*Pn(u, -d_), Hk + h_) for d_, h_ in kesit] for u in (j, j + 1)))
+        # ezmeler (`omega_uclari`; Lokman, 3.12.2026 21:31:07 UTC: "kubbe saçak omegasına ezme eklensin"): evin saçak omegasındaki gibi
+        # ayağın ucunda üstte; dudağın ucunda içte (uç içe ve geri kıvrılır, dudağın iç yüzüne yatar)
+        _prizma(Mo, [Pn(j, T + OMEGA_AYAK - OMEGA_AYAK_EZME), Pn(j + 1, T + OMEGA_AYAK - OMEGA_AYAK_EZME), Pn(j + 1, T + OMEGA_AYAK), Pn(j, T + OMEGA_AYAK)],
+                Hk - 3, Hk - 3 + OMEGA_SAC)
+        ud, uh = (d1 - d0) / boy, (h1 - h0) / boy
+        e0, e1 = (d1 - ud * OMEGA_DUDAK_EZME + 2 * nd, h1 - uh * OMEGA_DUDAK_EZME + 2 * nh), (d1 + 2 * nd, h1 + 2 * nh)   # dudağın iç yüzünde (duvara bakan yüz)
+        ezme = [(e0[0] - nd, e0[1] - nh), (e1[0] - nd, e1[1] - nh), (e1[0] + nd, e1[1] + nh), (e0[0] + nd, e0[1] + nh)]
+        _govde(Mo, *([(*Pn(u, -d_), Hk + h_) for d_, h_ in ezme] for u in (j, j + 1)))
         ek.append({"adim": "omega", "sira": 200 + j, "ad": "Saçak omegası · kubbe", "kod": None, "mat": "frame", "mesh": Mo,
                    "satir": [["Bu parça", f"kubbede {yan(q)} panonun üstünde; kubbe saçağı buna oturur"],
-                             ["Kesit", f"üst {mm(T / 10)} cm, iki yanda 3 cm kanat, içte 3 cm ayak; dış kanadın ucunda yukarı ve dışa eğik dudak; sac 1 mm"],
+                             ["Kesit", f"üst {mm(T / 10)} cm, iki yanda 3 cm kanat, içte {OMEGA_AYAK:g} cm ayak; dış kanadın ucunda yukarı ve dışa eğik {OMEGA_DUDAK_BOY:g} cm dudak; "
+                                       f"ayağın ucunda {OMEGA_AYAK_EZME * 10:g} mm ezme, dudağın ucunda {OMEGA_DUDAK_EZME * 10:g} mm ezme; sac 1 mm"],
                              ["Liste", ls("Kubbe saçak omegası")]]})
     # kubbe tavanı: alttan alçıpan, üstteki panonun alt kenarında (saçak omegasının iç ayağının altı)
     Ma = {"v": [], "f": []}
@@ -761,13 +921,23 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
     OZ = ifc_ozellik(ifc_yolu, r"^(CATI_KUBBE_\d+_\d+|PENCERE_.*" + (r"|KUBBE_\d+_KOSE_DIREGI_\d+" if karkasli else "") + r")$")
     pen = {n for n in OZ if n.startswith("PENCERE_") and _kubbede(ifc_yolu, n, kb)}
     kd = sorted(n for n in OZ if "_KOSE_DIREGI_" in n)
+    KK, CU = SS.parcalar()["kubbe_kose_kapamasi"]["deger"], SS.parcalar()["cektirme_usu"]["deger"]
+    KD = {**SS.parcalar()["kubbe_kose_diregi"]["deger"], "u_kanat_cm": CU["kanat_mm"] / 10, "u_ezme_cm": CU["ezme_mm"] / 10}   # U'nun kanadı ve ezmesi çektirme U'sunun
+    kb_ic = (kb["taban"][0] - 100, (kb["taban"][1] + kb["taban"][3]) / 2)       # binanın içinde bir nokta: kubbe duvarının 1 m içerisi
     U = ifc_ucgen(ifc_yolu, pen | {n for n in OZ if n.startswith("CATI_KUBBE")} | set(kd))
     for n in kd:                                                                # özel açılı köşe direği + kapaması: panoların arasında (1, 2) ve düz duvarın ucunda (3, 4)
         xs, ys = U[n]["v"][0::3], U[n]["v"][1::3]
         arada = int(n.rsplit("_", 1)[1]) <= len(kb["panolar"]) - 1
-        ek.append({"adim": "kubbe_duvar", "sira": 3, "ad": "Özel açılı köşe direği + kapaması", "kod": None, "mat": "post", "mesh": U[n],
+        # direk iki pano ucunun arasında: açılı iki çektirme U'su, içi boş (kart modelinin dolu kaması yalnız yeri verir). İç kapama ve dış
+        # kapama onu içten ve dıştan kapatır, iki panonun yüzüne H'nın yanağı gibi biner; U'nun kanadının ve ezmesinin üstünde durur.
+        Md, zs, taban = {"v": [], "f": []}, U[n]["v"][2::3], sorted(set(zip(xs, ys)))
+        kose_diregi_govdesi(Md, taban, KD, min(zs), max(zs))
+        for hat, uzak, _ic in kose_kapamalari(taban, kb_ic, KK["binis_cm"], H_KANAT):
+            _serit(Md, hat, uzak, H_KANAT, min(zs), max(zs), bosluk=2 * KD["u_sac_cm"])
+        ek.append({"adim": "kubbe_duvar", "sira": 3, "ad": "Özel açılı köşe direği + kapaması", "kod": None, "mat": "post", "mesh": Md,
                    "kubbe_anahtar": f"direk{int(n.rsplit('_', 1)[1])}", "merkez": [round(sum(xs) / len(xs), 2), round(sum(ys) / len(ys), 2)],
                    "satir": [["Bu parça", ("iki kubbe panosunun arasında" if arada else "açılı pano ile düz duvarın arasında") + "; H gibi kullanılır"],
+                             ["Yapı", SS.kose_diregi_yapisi(KD["lama_adet"])], ["Kapama", SS.kose_kapamasi(KK["binis_cm"])],
                              ["Boy", f"{max(U[n]['v'][2::3]) - min(U[n]['v'][2::3]):g} cm; sahada kesilmez".replace(".", ",")],
                              ["Liste", ls("Özel açılı köşe direği")], ["Kaynak", "kart modeli (yer motorun kubbesinden)"]]})
     for n in sorted(pen):
@@ -778,21 +948,24 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
             cx, cy = sum(U[n]["v"][0::3]) / len(zs), sum(U[n]["v"][1::3]) / len(zs)
             ip = min(range(len(PEN_YERI)), key=lambda i: math.hypot(PEN_YERI[i][1][0] - cx, PEN_YERI[i][1][1] - cy))
             alt, _, gm = PEN_YERI[ip]
-            cerceve, cam = _kubbe_penceresi(gm)
+            cerceve, cam, kanat = _kubbe_penceresi(gm)
             # Lokman, 28 Kasım 2026 14:09:43 UTC: "pencereler aynen diğer pencereler ile birlikte takılır" → "Kapı ve pencereler" adımında,
             # o adımın parçalarından sonra (`sirali: "sonda"`); yaşama alanı adımında karkasın boşluğu açık durur. `kubbe_pano`: pencerenin
             # panosu; `veri.kur` pencereleri panoların dizilim sırasına koyar ve anahtarı veriden çıkarır.
-            e.update(adim="dograma", sirali="sonda", mesh=cerceve, cam=cam, kubbe_pano=ip,
+            # Lokman, 5 Aralık 2026 08:26:03 UTC: "kubbenin sağdaki ve soldaki pencereleri sabit ortadaki pencere açılıp kapanıyor" →
+            # yalnız karşıdaki pencerenin kanadı vardır ve hareket eder (`kanat`); yan pencereler sabit camdır.
+            e.update(adim="dograma", sirali="sonda", mesh=cerceve, cam=cam, kubbe_pano=ip, **({"kanat": kanat} if kanat else {}),
                      satir=[["Bu parça", f"{n} · alt kenar {alt:g} cm".replace(".", ",")],
                             ["Yer", f"kubbede, dışarıdan bakınca {gm['yan']} panonun boşluğunda"],
-                            ["Kaynak", "ölçü üretim karkasının boşluğundan; çerçeve ve cam öteki pencereler gibi"]])
+                            ["Kanat", "bir yanı açılır kanat, öteki yanı sabit cam" if kanat else "sabit cam; açılmaz"],
+                            ["Kaynak", "ölçü üretim karkasının boşluğundan; kasa, çerçeve ve cam binanın pencereleriyle aynı (Lokman, 3.12.2026)"]])
         ek.append(e)
     if karkasli:
         esler = sorted(e["kubbe_pano"] for e in ek if "kubbe_pano" in e)        # her boşluğa bir pencere: eksik ya da çift pencereyle rehber kurulmaz
         if esler != list(range(len(PEN_YERI))):
             raise ValueError(f"kubbe pencereleri karkasın boşluklarıyla eşleşmiyor: {len(PEN_YERI)} boşluk, kart modelinde {len(esler)} kubbe penceresi "
                              f"(eşleşen panolar: {esler})")
-        return ek + _kubbe_catisi(kb, ls, CO), {n for n in pen}
+        return ek + _kubbe_catisi(kb, ls, CO) + _kubbe_damlaligi(kb, ls, CO, HZ["bina"]["duvar_h"]), {n for n in pen}
     for n in sorted(x for x in U if x.startswith("CATI_KUBBE")):
         ek.append({"adim": "kaplama", "sira": 400, "ad": "Kubbe çatısı (OSB + membran + shingle)", "kod": None, "mat": "roof", "mesh": U[n],
                    "satir": [["Bu parça", n], ["Liste", f"{ls('Kubbe OSB 11 mm')}; {ls('Kubbe üstü membran')}; {ls('Kubbe antrasit shingle')}"],
@@ -804,7 +977,21 @@ def _kubbe_penceresi(g: dict) -> tuple[dict, dict]:
     """Karkaslı kubbenin penceresi, öteki pencereler gibi çerçeve ve camla (Lokman, 28 Kasım 2026 10:42:51 UTC: "pencereleride
     kaplamışsın yav karkaslı panolar ile pencere boşluğu bırakılmış panolar arasında dışardan bakan bir göz olarak söylüyorum hiç bir
     fark yok"). Ölçüler şablonun pencere çizimindeki gibi (`sahne.js` › pencereler): kasa 5 cm, derinlik 7 cm, kanat çerçevesi 4 cm;
-    100 cm'den genişte orta kayıt, bir yanı açılır kanat, öteki yanı sabit cam. Yer ve ölçü karkasın boşluğundan (`g`). Dönen: (çerçeve, cam)."""
+    100 cm'den genişte orta kayıt, bir yanı açılır kanat, öteki yanı sabit cam. Yer ve ölçü karkasın boşluğundan (`g`). Dönen: (çerçeve, cam,
+    kanat); sabit pencerede kanat `None`.
+
+    Açılır kanat binanın pencereleri gibi açılıp kapanır (Lokman, 4 Aralık 2026 21:57:18 UTC: "son adımda kubbenin öndeki pencere hareket
+    etmiyor yani diğer pencereler gibi açılıp kapanmıyor"). Yan pencereler sabittir (Lokman, 5 Aralık 2026 08:26:03 UTC: "kubbenin sağdaki
+    ve soldaki pencereleri sabit ortadaki pencere açılıp kapanıyor"; `g["acilir"]` yalnız karşıdaki pencerede doğru): sabit pencere binanın
+    sabit camı gibi çizilir, kanat çerçevesi yoktur, cam kasaya oturur (mühendisin pencere tablosunda 59/170 sabit;
+    `kurallar/rehber/sac_parcalari.json › kubbe_penceresi`). `kanat`: çerçevenin ve camın kanada ait gövdeleri (gövde sırası aralığı),
+    menteşenin plandaki yeri (dış kayıtta, duvarın ortasından 3,85 cm içeride; `sahne.js` › pencereler) ve dönüş yönü (içe). Çerçevenin
+    ve camın kendisi değişmez; `sahne.js` kanadın gövdelerini menteşede döndürür.
+
+    BK-109 (Lokman, 3 Aralık 2026 05:09:50 UTC: "kubbenin pencereleri binanın pencerelerinden farklı gibi aynı pencereleri kullanacaksın";
+    05:11:06 UTC: "kubbenin pencereleride binanın pencereleri ile aynı olacak"): binanın penceresindeki dıştan binili kasa kubbede de var
+    (`PENCERE_KASA`; `sahne.js` › pencere kasası): kasanın kanadı boşluğun çevresine dıştan `binme` kadar biner, panonun dış yüzünde durur;
+    gövdesi kör kasayı örter. Ölçü yine karkasın boşluğundan; kasa boşluktan taşan kısımdır."""
     (ox, oy), (ux, uy), (dx, dy), T, en, z0, z1 = g["bas"], g["u"], g["d"], g["T"], g["en"], g["z0"], g["z1"]
     c, f, dpt, kf = T / 2, 5.0, 3.5, 4.0
     P = lambda s_, t: (ox + ux * s_ - dx * t, oy + uy * s_ - dy * t)            # noqa: E731
@@ -814,13 +1001,25 @@ def _kubbe_penceresi(g: dict) -> tuple[dict, dict]:
     kutu(F, en - f, en, c - dpt, c + dpt, z0, z1)
     kutu(F, f, en - f, c - dpt, c + dpt, z1 - f, z1)
     kutu(F, f, en - f, c - dpt, c + dpt, z0, z0 + f)
+    BN, IC, ka = PENCERE_KASA["binme"], PENCERE_KASA["ic"], -(PENCERE_KASA["yanak"] + PENCERE_KASA["kanat"])   # t = 0 panonun dış yüzü; eksi dışarı
+    kutu(F, -BN, IC, ka, 0, z0 - BN, z1 + BN)                                    # kasanın kanadı: iki yan, üst, alt
+    kutu(F, en - IC, en + BN, ka, 0, z0 - BN, z1 + BN)
+    kutu(F, IC, en - IC, ka, 0, z1 - IC, z1 + BN)
+    kutu(F, IC, en - IC, ka, 0, z0 - BN, z0 + IC)
+    kutu(F, 0, IC, 0, c - dpt, z0, z1)                                           # kasanın gövdesi: kör kasadan panonun dış yüzüne
+    kutu(F, en - IC, en, 0, c - dpt, z0, z1)
+    kutu(F, IC, en - IC, 0, c - dpt, z1 - IC, z1)
+    kutu(F, IC, en - IC, 0, c - dpt, z0, z0 + IC)
     am, i0, i1 = en / 2, z0 + f, z1 - f
-    genis = en > 100
+    genis, kanat = en > 100, None
     if genis:
         kutu(F, am - 3, am + 3, c - dpt + 0.5, c + dpt - 0.5, i0, i1)
     for j, (b0, b1) in enumerate([(f, am - 3), (am + 3, en - f)] if genis else [(f, en - f)]):
-        if j == 0:                                                              # açılır kanat: kanat çerçevesi ve camı
+        if j == 0 and g["acilir"]:                                              # açılır kanat: kanat çerçevesi ve camı
             d = c + 0.6
+            mx, my = P(b0, c + 3.85)
+            kanat = {"mesh": [len(F["v"]) // 24, len(F["v"]) // 24 + 4], "cam": [len(C["v"]) // 24, len(C["v"]) // 24 + 1],
+                     "mentese": [round(mx, 2), round(my, 2)], "yon": 1 if uy * dx - ux * dy > 0 else -1}
             kutu(F, b0, b0 + kf, d - 3.25, d + 3.25, i0, i1)
             kutu(F, b1 - kf, b1, d - 3.25, d + 3.25, i0, i1)
             kutu(F, b0 + kf, b1 - kf, d - 3.25, d + 3.25, i1 - kf, i1)
@@ -828,14 +1027,21 @@ def _kubbe_penceresi(g: dict) -> tuple[dict, dict]:
             kutu(C, b0 + kf, b1 - kf, d - 0.3, d + 0.3, i0 + kf, i1 - kf)
         else:                                                                   # sabit cam
             kutu(C, b0, b1, c - 0.3, c + 0.3, i0, i1)
-    return F, C
+    return F, C, kanat
 
 
+# Pencere kasası (cm; `sahne.js` › pencere kasası: BN, IC, PT, HS): boşluğun çevresine dıştan binme, boşluğun içindeki genişlik, kanadın
+# kalınlığı, kanadın panonun yüzünden açıklığı (binada H yanağının kalınlığı). Kubbe penceresi binanın penceresiyle aynı kasayı alır.
+PENCERE_KASA = {"binme": 2.5, "ic": 2.5, "kanat": 0.6, "yanak": 0.2}
 # Şablonun (`sahne.js`) ölçüleri; ikisinin aynı kaldığını `testler/paket/test_rehber_tk11_kubbe.py` denetler.
-ASIK_KESIT = [(-4.35, 0.05), (-2.5, 0.05), (-1.75, 2.95), (1.75, 2.95), (2.5, 0.05), (4.35, 0.05)]   # cm: aşığın kesiti, sacın ekseni (› OMEGA_UP: 87 × 30 mm, üst 35)
-OMEGA_DUDAK = ((0.05, -3.0), (1.3, -0.6))          # cm: saçak omegasının dudağı, sacın ekseni: (dış kanadın iç yüzünden dışa, duvar üstünden) (› Duvar üstü omegaları, `sacak`)
+ASIK_YAZI = SS.asik_kesiti()   # kart yazısı: "96 × 35 mm, üst 35, sac 0,8 mm"
+ASIK_KESIT = SS.asik_ekseni()   # cm: aşığın kesiti, sacın ekseni (kural tablosu `asik`; `sahne.js` › ASIK_EKSEN, OMEGA_UP ile aynı)
+# cm: saçak omegasının dudağı, sacın ekseni: (dış kanadın iç yüzünden dışa, duvar üstünden) (› Duvar üstü omegaları, `sacak`). Ucu kural
+# tablosundan (`omega_uclari`: dışa 4,65 mm, yukarı 19,45 mm; sac malzeme dosyasındaki çizim). 4 Aralık 2026'ya kadar (1,3; −0,6).
+_DUDAK = SS.parcalar()["omega_uclari"]["deger"]
+OMEGA_DUDAK = ((0.05, -3.0), (round(0.05 + _DUDAK["sacak_dudagi_disa_mm"] / 10, 3), round(-3.0 + _DUDAK["sacak_dudagi_yukari_mm"] / 10, 3)))
 MAKAS_TABANI, SAC = 0.25, 0.1                      # cm: makasın tabanı duvar üstünün üstünde (› TB = H + 0,25); saçak sacı 1 mm (› SAC)
-KUBBE_KATMAN = {"asik": 3.0, "osb": 1.1, "membran": 0.05, "shingle": 0.4}    # cm, yüzeye dik: aşık 30 mm, OSB 11 mm (D-54), membran ve shingle gösterim kalınlığı
+KUBBE_KATMAN = {"asik": SS.parcalar()["asik"]["deger"]["yukseklik_mm"] / 10, "osb": 1.1, "membran": 0.05, "shingle": 0.4}    # cm, yüzeye dik: aşığın yüksekliği kural tablosundan (`asik`), OSB 11 mm (D-54), membran ve shingle gösterim kalınlığı
 
 
 def kubbe_sacak_payi(olcu: str | None) -> float:
@@ -847,20 +1053,27 @@ def kubbe_sacak_payi(olcu: str | None) -> float:
     return float(m[1].replace(",", ".")) / 10
 
 
-def _sacak_kurali() -> dict:
-    """Saçak sacının kesiti (cm: tırnak, alın, kıvrım), kural kaydından (`kurallar/yerlesim/prefabrik.json`): kesit `kenar_gosterim ›
-    kesit_cm › sacak_saci`, tırnağın yönü ve yeri `sacak_saci_yerlesimi › tirnak` (Lokman'ın 28 Kasım 2026 15:38:25 UTC çizimi, kart
-    16:05:32: tırnak aşağı, saçak omegasının dış kanadının dış yüzünde, dudağın içinde). Kubbenin saçak sacı ana çatınınkidir (Lokman,
-    13:59:19 "ana çatıda kulandığın saçak sacını kullanacaksın böyle bir sac yok"); kural başka bir yön yazarsa kubbe çizilmez."""
-    K = json.loads(YERLESIM.read_text(encoding="utf-8"))["kurallar"]
-    kesit = K["kenar_gosterim"]["kesit_cm"]["deger"]["sacak_saci"]
-    tirnak = (K["sacak_saci_yerlesimi"].get("tirnak") or {}).get("deger") or {}
-    if tirnak.get("yon") != "asagi" or tirnak.get("boy_cm") != kesit["tirnak"]:
-        raise ValueError(f"saçak sacının tırnağı kuralda {tirnak or 'yazılı değil'}; kubbenin saçak sacı aşağı {kesit['tirnak']:g} cm tırnakla çizilir")
-    return kesit
+def _kapama_kurali() -> dict:
+    """Kubbeli kapamanın kesiti (cm: tırnak, alın, alın payı, üst, kıvrım, uç; kıvrımın açısı derece), kural tablosundan
+    (`kurallar/rehber/sac_parcalari.json › kubbeli_kapama`: sac malzeme dosyasındaki Kubbeli Kapama; Lokman, 4 Aralık 2026 22:00:15 UTC:
+    "kubbeli kapama doğru zaman içinde üretim bu parçayı saçak sacına çevirmiş sen yine orjinal halini rehbere sok sadece 150 olan kısmı
+    170 yapacaksın"). Tırnağın yönü ve yeri `kurallar/yerlesim/prefabrik.json › sacak_saci_yerlesimi › tirnak` (Lokman'ın 28 Kasım 2026
+    15:38:25 UTC çizimi, kart 16:05:32: tırnak aşağı, saçak omegasının dış kanadının dış yüzünde, dudağın içinde); kural başka bir yön
+    yazarsa kubbe çizilmez. 5 Aralık 2026'ya kadar kubbenin saçağında kubbe saçak sacı çizildi (tırnak 16, alın 125, kıvrım 65, ezme
+    15 mm; kıvrım OSB'nin üstündeydi)."""
+    d = SS.parcalar()["kubbeli_kapama"]["deger"]
+    tirnak = (json.loads(YERLESIM.read_text(encoding="utf-8"))["kurallar"]["sacak_saci_yerlesimi"].get("tirnak") or {}).get("deger") or {}
+    if tirnak.get("yon") != "asagi":
+        raise ValueError(f"saçak sacının tırnağı kuralda {tirnak or 'yazılı değil'}; kubbeli kapama aşağı tırnakla çizilir")
+    return {"tirnak": d["tirnak_mm"] / 10, "alin": d["alin_mm"] / 10, "alin_payi": d["alin_payi_mm"] / 10, "ust": d["ust_mm"] / 10,
+            "kivrim": d["kivrim_mm"] / 10, "aci": d["kivrim_derece"], "uc": d["uc_mm"] / 10, "sac": d["sac_mm"]}
 
 
-KUBBE_ALIN_PAYI = 0.6                              # cm: kubbede alın OSB'nin üstünde biter (12,5–12,7); ana çatının sacında alın 13 (kural). Fark bundan büyükse çizilmez
+# Yaprak shingle'ın gösterim ölçüleri (cm; varsayım, üretici kataloğundan alınmadı): yaprak adımı (şeritte 3 yaprak), görünen sıra yüksekliği,
+# yapraklar arasındaki boşluk, yaprağın üst bandında zeminin (gölge) göründüğü pay, ilk sıranın saçaktan sarkma payı (sıra yüksekliğinin oranı).
+KUBBE_YAPRAK = {"adim": 33.3, "sira": 13.3, "bosluk": 0.8, "golge": 0.22, "sarkma": 1.0}
+# cm: kubbede alın yapıdan çıkar (saçak altından aşığın üstüne); dosyadaki kesitin alnından (`kubbeli_kapama.alin_mm`) fark bundan büyükse çizilmez
+KUBBE_ALIN_PAYI = SS.parcalar()["kubbeli_kapama"]["deger"]["alin_payi_mm"] / 10
 KESIM_NOTU = "saçak hizasını geçen uç sahada spiralle açılı kesilir"
 
 
@@ -970,23 +1183,28 @@ def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
     levhası düz duvardaki makasın üstünü de örter (düz duvarın dış yüzüne kadar dar üçgen).
     - Aşık: her yüzde saçakta bir sıra (dış kulağı makasın ucuyla sıfır), sonra liste kuralının aralığıyla (`asik › aralik_m`), tepe
       hariç (liste üretecinin kubbe kuralı, `prefabrik_liste.kubbe_asigi_cm`); sıranın uçları yüzün kenarlarında biter.
-    - OSB 11 mm aşığın üstünde: her yüzde bir levha.
-    - Saçak sacı ana çatınınki (`_sacak_kurali`): tırnak aşağı, saçak omegasının dış kanadının dış yüzünde, dudağın içinde; saçak altı
-      tırnaktan alına; alın çatının ucunda yukarı, aşığı ve OSB'yi içine alır; kıvrım OSB'nin üstünde, tepeye doğru. OSB'den sonra takılır.
-    - Membran kıvrımın ve OSB'nin üstünde, shingle membranın üstünde: kaplama adımında, her yüzde birer levha."""
+    - Kubbeli kapama (`_kapama_kurali`; kesit sac malzeme dosyasından, saçak altı kubbenin saçağı kadar). Lokman, 4 Aralık 2026 (UTC):
+      22:00:15 "… sen yine orjinal halini rehbere sok sadece 150 olan kısmı 170 yapacaksın"; 22:03:07 (15'lik kıvrıma) "bu kıvrımın
+      olduğu yere OSB biniyor"; 22:04:10 "kubbeli kapama önce her zamanki gibi aşığın üstüne geliyor onun üstünede OSB geliyor sonra
+      ziftli membran sonra yaprak desen shingle"; eskize 5 Aralık 2026 08:24:01 UTC "onaylıyorum". Tırnak aşağı, saçak omegasının dış
+      kanadının dış yüzünde, dudağın içinde; saçak altı tırnaktan alına; alın çatının ucunda yukarı, aşığın üstüne kadar; üst şerit
+      saçaktaki aşığın üstünde, tepeye doğru; ucunda kıvrım (yüzeyden aşağı) ve uç (yüzeye geri çıkar). Aşıktan sonra, OSB'den önce takılır.
+    - OSB 11 mm kapamanın ve aşığın üstünde (aşığın üstünden bir sac kalınlığı yukarıda): her yüzde bir levha.
+    - Membran OSB'nin üstünde, shingle membranın üstünde: kaplama adımında, her yüzde birer levha."""
     from motor.prefabrik_liste import _ortak, kurallari_oku
     aralik = _ortak(kurallari_oku()["ortak"], "asik", "aralik_m") * 100
-    SC, K = _sacak_kurali(), KUBBE_KATMAN
+    SC, K = _kapama_kurali(), KUBBE_KATMAN
     U, T, Tw, ze, za, sacak_payi = CO["uc"], CO["tepe"], CO["duvar_tepe"], CO["ze"], CO["za"], CO["sacak_payi"]
     D_ = [tuple(q) for q in kb["dis"]]
     dis = lambda j, d: (D_[j][0] + (U[j][0] - D_[j][0]) * d / sacak_payi, D_[j][1] + (U[j][1] - D_[j][1]) * d / sacak_payi)   # noqa: E731  duvarın dış yüzünden d dışarıda, köşe doğrusunda
     hs = kb["duvar_cm"] + MAKAS_TABANI - 0.05                                   # saçak altının üst yüzü (`sahne.js` › hs = TB − 0,05)
     t0 = OMEGA_SAC                                                              # tırnağın iç yüzü: saçak omegasının dış kanadının dış yüzü
-    h_osb = K["asik"]                                                           # OSB aşığın üstünde
-    h_kiv = h_osb + K["osb"] + SAC                                              # kıvrımın üst yüzü: kıvrım OSB'nin üstünde
-    # Her parça kendi adımında, o adımın öteki parçalarından sonra düşer (`sirali: "sonda"`); adımın içinde yüz yüz. Sıra: aşık, OSB,
-    # saçak sacı, membran, shingle (eskiz r10).
-    P = {a: [] for a in ("asik", "osb", "sacak", "membran", "shingle")}
+    h_kap = K["asik"] + SAC                                                     # kapamanın üst şeridinin üst yüzü: şerit aşığın üstünde
+    h_osb = h_kap                                                               # OSB kapamanın üstünde
+    h_kiv = h_osb + K["osb"]                                                    # OSB'nin üst yüzü: membran OSB'nin üstünde
+    # Her parça kendi adımında, o adımın öteki parçalarından sonra düşer (`sirali: "sonda"`); adımın içinde yüz yüz. Sıra: aşık,
+    # kubbeli kapama, OSB, membran, shingle (Lokman, 4 Aralık 2026 22:04:10 UTC). Kapama aşık adımında, aşıklardan sonra.
+    P = {a: [] for a in ("asik", "kapama", "osb", "membran", "shingle")}
     adlar = _kubbe_yuz_adlari(kb)
     for k in range(len(U) - 1):
         Sa, Sb = U[k], U[k + 1]
@@ -1027,45 +1245,209 @@ def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
             P["asik"].append({"adim": "asik", "sira": 300, "ad": "Aşık (omega) · kubbe", "kod": None, "mat": "asik", "mesh": M, "sirali": "sonda",
                         "kubbe_asik": {"yuz": k, "sira": sira, "aralik_cm": aralik},
                         "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz, {sira + 1}. sıra"],
-                                  ["Kesit", "87 × 30 mm, üst 35, sac 1 mm"],
+                                  ["Kesit", ASIK_YAZI],
                                   ["Sıra yeri", "saçakta; dış kulağı makasın ucuyla sıfır" if s_ == 0 else f"saçaktan eğim boyunca {s_:g} cm yukarıda"],
                                   ["Oturma", "kubbe makaslarının üstüne vidalanır"],
                                   ["Liste", ls("Aşık")]]})
             sira += 1
             s_ += aralik
-        P["osb"].append({"adim": "osb", "sira": 300, "ad": "OSB 11 mm · kubbe", "kod": None, "mat": "osb", "mesh": levha(h_osb, h_osb + K["osb"]), "sirali": "sonda",
-                    "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz · 11 mm OSB"], ["Oturma", "kubbe aşıklarının üstüne vidalanır"],
+        P["osb"].append({"adim": "osb", "sira": 300, "ad": "OSB 11 mm · kubbe", "kod": None, "mat": "osb", "mesh": levha(h_osb, h_kiv), "sirali": "sonda",
+                    "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz · 11 mm OSB"], ["Oturma", "kubbe aşıklarının ve kubbeli kapamanın üstüne vidalanır"],
                               ["Liste", ls("Kubbe OSB 11 mm")]]})
-        # saçak sacı: tırnak (aşağı) → saçak altı → alın (çatının ucunda, yukarı; aşığı ve OSB'yi içine alır) → kıvrım (OSB'nin üstünde)
-        zt = ze + h_kiv / cos                                                   # alnın üstü: kıvrımın üst yüzü, çatının ucunun düşeyinde
+        # kubbeli kapama: tırnak (aşağı) → saçak altı → alın (çatının ucunda, yukarı; aşığın üstüne kadar) → üst (saçaktaki aşığın üstünde,
+        # OSB'nin altında) → kıvrım (yüzeyden aşağı) → uç (yüzeye geri çıkar; OSB kıvrımın üstüne biner)
+        zt = ze + h_kap / cos                                                   # alnın üstü: üst şeridin üst yüzü, çatının ucunun düşeyinde
         alin = zt - (hs - SAC)
-        if abs(alin - SC["alin"]) > KUBBE_ALIN_PAYI:
-            raise ValueError(f"kubbe saçak sacının alnı {alin:.2f} cm çıkıyor; kuralın alnı {SC['alin']:g} cm (makasın ucu, makas tabanı, aşık ya da OSB değişmiş)")
+        if abs(alin - SC["alin"]) > SC["alin_payi"]:
+            raise ValueError(f"kubbeli kapamanın alnı {alin:.2f} cm çıkıyor; kuralın alnı {SC['alin']:g} cm, payı {SC['alin_payi']:g} cm "
+                             "(makasın ucu, makas tabanı ya da aşık değişmiş)")
         halka = lambda d, z: [(*dis(k, d), z), (*dis(k + 1, d), z)]             # noqa: E731,B023  yüz boyunca, duvardan d dışarıda, z kotunda iki nokta
         serit = lambda d0, d1, z0, z1: (halka(d0, z0) + halka(d1, z0)[::-1], halka(d0, z1) + halka(d1, z1)[::-1])   # noqa: E731
-        SS = {"v": [], "f": []}
-        _govde(SS, *serit(t0, t0 + SAC, hs - SC["tirnak"], hs))                 # tırnak
-        _govde(SS, *serit(t0, sacak_payi + SAC, hs - SAC, hs))                  # saçak altı
-        _govde(SS, *serit(sacak_payi, sacak_payi + SAC, hs - SAC, zt))          # alın
-        l1 = SC["kivrim"] / egik
-        _govde(SS, *([ustte(A, l, hh) for A, l in ((Sa, 0.0), (Sb, 0.0), (Sb, l1), (Sa, l1))] for hh in (h_kiv - SAC, h_kiv)))   # kıvrım
-        P["sacak"].append({"adim": "sacak", "sira": 300, "ad": "Kubbe saçak sacı (antrasit)", "kod": None, "mat": "trim", "mesh": SS, "sirali": "sonda",
-                    "kubbe_sacak_saci": {"yuz": k, "sacak_payi_cm": sacak_payi, "alin_cm": round(alin, 2)},
+        Ms = {"v": [], "f": []}
+        _govde(Ms, *serit(t0, t0 + SAC, hs - SC["tirnak"], hs))                 # tırnak
+        _govde(Ms, *serit(t0, sacak_payi + SAC, hs - SAC, hs))                  # saçak altı
+        _govde(Ms, *serit(sacak_payi, sacak_payi + SAC, hs - SAC, zt))          # alın
+        _govde(Ms, *([ustte(A, l, hh) for A, l in ((Sa, 0.0), (Sb, 0.0), (Sb, SC["ust"] / egik), (Sa, SC["ust"] / egik))] for hh in (h_kap - SAC, h_kap)))   # üst
+        # kıvrım ve uç yüzeye dik ölçüyle kurulur: eğim boyunca yer n (çatının ucundan, yüzeye dik izdüşüm), yüzeye dik h. `dik` aynı
+        # noktayı `ustte` ile verir (uçlar komşu yüzle köşe doğrusunun düşey düzleminde buluşur): n = l × eğik boy + h × eğim.
+        egim = (za - ze) / yatay
+        dik = lambda A, n, h: ustte(A, (n - h * egim) / egik, h)                # noqa: E731,B023
+        dip = SC["kivrim"] * math.sin(math.radians(SC["aci"]))                  # kıvrımın ucu yüzeyden bu kadar aşağıda
+        n1 = SC["ust"] + h_kap * egim
+        n2 = n1 + SC["kivrim"] * math.cos(math.radians(SC["aci"]))
+        n3 = n2 + math.sqrt(SC["uc"] ** 2 - dip ** 2)
+        for (na, ha), (nb, hb) in (((n1, h_kap), (n2, h_kap - dip)), ((n2, h_kap - dip), (n3, h_kap))):   # kıvrım, uç
+            _govde(Ms, *([dik(A, n, hh - dh) for A, n, hh in ((Sa, na, ha), (Sb, na, ha), (Sb, nb, hb), (Sa, nb, hb))] for dh in (SAC, 0.0)))
+        c_ = lambda v: f"{v:g}".replace(".", ",")                               # noqa: E731
+        P["kapama"].append({"adim": "asik", "sira": 300, "ad": "Kubbeli kapama", "kod": None, "mat": "trim", "mesh": Ms, "sirali": "sonda",
+                    "kubbeli_kapama": {"yuz": k, "sacak_payi_cm": sacak_payi, "alin_cm": round(alin, 2)},
                     "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz"],
-                              ["Profil", f"ana çatının saçak sacı: tırnak {SC['tirnak']:g} → saçak altı {sacak_payi:g} → alın {SC['alin']:g} → "
-                                         f"tepeye doğru kıvrım {SC['kivrim']:g}"],
+                              ["Profil", f"tırnak {c_(SC['tirnak'])} → saçak altı {c_(sacak_payi)} → alın → aşığın üstünde {c_(SC['ust'])} → kıvrım {c_(SC['kivrim'])} → "
+                                         f"uç {c_(SC['uc'])} (cm; kesit sac malzeme dosyasından, saçak altı kubbenin saçağı kadar)"],
+                              ["Sac", f"{c_(SC['sac'])} mm"],
                               ["Tırnak", "aşağı kıvrılır; saçak omegasının dış kanadının dış yüzünde, dudağın içinde"],
-                              ["Alın", f"aşığı ve OSB'yi içine alır; bu yüzde {alin:.1f} cm (sacın alnı {SC['alin']:g} cm)".replace(".", ",")],
-                              ["Kıvrım", "OSB'nin üstüne yatar; membran ve shingle kıvrımı örter"],
-                              ["Sıra", "OSB'den sonra, membrandan önce takılır"],
-                              ["Liste", ls("Kubbe saçak sacı (antrasit)")]]})
+                              ["Alın", f"saçak altından aşığın üstüne çıkar; bu yüzde {alin:.1f} cm (dosyadaki kesitte {SC['alin']:g} cm)".replace(".", ",")],
+                              ["Üst", "saçaktaki aşığın üstüne oturur; OSB bu şeridin ve ucundaki kıvrımın üstüne biner"],
+                              ["Sıra", "aşıktan sonra, OSB'den önce takılır"],
+                              ["Liste", ls("Kubbe saçak sacı (antrasit)")],
+                              ["Not", "yükleme listesinde bu parçanın adı kubbe saçak sacıdır"]]})
         P["membran"].append({"adim": "kaplama", "sira": 300, "ad": "Membran · kubbe", "kod": None, "mat": "nem", "mesh": levha(h_kiv, h_kiv + K["membran"]), "sirali": "sonda",
-                    "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz · OSB'nin ve saçak sacının kıvrımının üstünde"], ["Liste", ls("Kubbe üstü membran")]]})
+                    "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz · OSB'nin üstünde"], ["Liste", ls("Kubbe üstü membran")]]})
         h = h_kiv + K["membran"]
-        P["shingle"].append({"adim": "kaplama", "sira": 300, "ad": "Shingle (antrasit) · kubbe", "kod": None, "mat": "roof", "mesh": levha(h, h + K["shingle"]),
-                    "sirali": "sonda",
-                    "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz · membranın üstünde"], ["Liste", ls("Kubbe antrasit shingle")]]})
+        # Yaprak shingle (BK-109; Lokman, 3 Aralık 2026 05:08:17 UTC, üç ürün fotoğrafıyla: "kubbenin üstüne yaprak shingle döşemelisin yani
+        # kubbenin üstünde OSB + Membran + Yaprak Shingle olmalı"): altıgen yapraklar sıra sıra, her sıra yarım yaprak kaydırılır. Zemin
+        # levhası (koyu) membranın üstünde, yapraklar onun üstünde; yaprakların arası ve üst bandı zemini gösterir (fotoğraflardaki gölge).
+        # Yüzün kendi düzleminde (u saçak boyunca, s eğim boyunca) kurulur; yaprak yüzün kenarında kesilir.
+        Y_ = KUBBE_YAPRAK
+        uv = lambda q: ((q[0] - Sa[0]) * ex + (q[1] - Sa[1]) * ey, ((q[0] - Sa[0]) * gx + (q[1] - Sa[1]) * gy) / cos)   # noqa: E731,B023  plan → (u, s)
+        p3 = lambda u, s, hh: (Sa[0] + ex * u + gx * s * cos, Sa[1] + ey * u + gy * s * cos, ze + s * (za - ze) / egik + hh / cos)   # noqa: E731,B023
+        cokgen = Polygon([uv(Sa), uv(Sb), uv(T)])
+        hz, hy = h + K["shingle"] / 2, h + K["shingle"]                         # zemin levhası kalınlığın yarısı, yapraklar öteki yarısı
+        YP, p_, e_, bo = {"v": [], "f": []}, Y_["adim"], Y_["sira"], Y_["bosluk"]
+        if duvar_ucu:                                                           # düz duvardaki makasın üstündeki dar üçgen: kendi düzleminde, desensiz
+            _govde(YP, *([ustte(duvar_ucu, 0.0, hh), ustte(Sa, 1.0, hh), (Tw[0], Tw[1], za + hh / cos)] for hh in (hz, hy)))
+        u0, u1, s1 = cokgen.bounds[0], cokgen.bounds[2], cokgen.bounds[3]
+        for r in range(int(s1 // e_) + 2):                                      # sıra r: yaprağın alt kenarı s = r × e_; tek sıralar yarım adım kayık
+            n0 = math.floor((u0 - (p_ / 2 if r % 2 else 0)) / p_) - 1
+            for n in range(n0, int((u1 - u0) // p_) + n0 + 4):
+                uc, sb = n * p_ + (p_ / 2 if r % 2 else 0), r * e_ - e_ * Y_["sarkma"]
+                # altıgen: alt düz kenar adımın üçte biri, en geniş yer bir sıra yukarıda, üst düz kenar iki sıra yukarıda (bal peteği)
+                alti = Polygon([(uc - p_ / 6, sb), (uc + p_ / 6, sb), (uc + p_ / 3, sb + e_), (uc + p_ / 6, sb + 2 * e_), (uc - p_ / 6, sb + 2 * e_),
+                                (uc - p_ / 3, sb + e_)]).buffer(-bo / 2, join_style=2)
+                gor = alti.intersection(box(u0 - 1, sb, u1 + 1, sb + 2 * e_ * (1 - Y_["golge"]))).intersection(cokgen)   # üst bant gölgede: zemin görünür
+                for parca in getattr(gor, "geoms", [gor]):
+                    if parca.geom_type == "Polygon" and parca.area > 1.0:
+                        halka = list(parca.exterior.coords)[:-1]
+                        _govde(YP, [p3(u_, s_, hz) for u_, s_ in halka], [p3(u_, s_, hy) for u_, s_ in halka])
+        P["shingle"].append({"adim": "kaplama", "sira": 300, "ad": "Yaprak shingle (antrasit) · kubbe", "kod": None, "mat": "shingle", "mesh": YP,
+                    "zemin": levha(h, hz), "zemin_mat": "golge", "sirali": "sonda",
+                    "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz · membranın üstünde"],
+                              ["Desen", "altıgen yaprak; her sıra yarım yaprak kaydırılır (Lokman, 3.12.2026). Yaprak ölçüsü gösterimdir (varsayım)"],
+                              ["Liste", ls("Kubbe antrasit shingle")]]})
     return [e for a in P for e in P[a]]
+
+
+def _kubbe_damlaligi(kb: dict, ls, CO: dict, Hd: float) -> list[dict]:
+    """Kubbe damlalığı (BK-109, D-200; `kurallar/rehber/sac_parcalari.json › kubbe_damlaligi`). Lokman, 2 Aralık 2026 UTC: 17:27:48 "kubbenin
+    üstünede damlalık geliyor"; 20:04:08 "kısa kenarını duvar uzun kenarını kubbenin çatısını doğru uzat"; 21:11:34 "bu doğru"; 21:12:17
+    "yanlış olmasın koyduğun damlalık (özel mahya geniş olan) doğru". Kubbe çatısının düz duvara değdiği iki eğik hat boyunca damlalık
+    (açılım 10 / 40 / 125 / 25 mm; 130°, 90°, 135°) ve mastik. 40 mm'lik kol duvarda (üst ucundaki 10 mm'lik dudak duvara yaslanır),
+    125 mm'lik kol çatının üstünde duvardan dışarı, ucundaki 25 mm'lik dudak 45° aşağı. Kesit düşey (duvara dik) düzlemde.
+    Duvardaki kol baş makas omegasının altında kalır (üst boşluk 1,2 cm): tepeye doğru kısalır. 125'lik kol saçak hizasında açıyla kesilir."""
+    c45, c50, s50, T_ = math.sqrt(0.5), math.cos(math.radians(50)), math.sin(math.radians(50)), 0.1
+    U, T2, Tw, ze, za, (ox, oy) = CO["uc"], CO["tepe"], CO["duvar_tepe"], CO["ze"], CO["za"], CO["disari"]
+    K = KUBBE_KATMAN
+    h_ust = K["asik"] + K["osb"] + SAC + K["membran"] + K["shingle"]          # shingle'ın üst yüzü, yüzeye dik
+    z_sinir = Hd - 3.1 - 1.2 - T_ / 2                                           # baş makas omegasının dış kanadının altı − üst boşluk
+    _k = json.loads((KOK / "kurallar" / "rehber" / "sac_parcalari.json").read_text(encoding="utf-8"))["parcalar"]["kubbe_damlaligi"]["deger"]
+    KOL_D, KOL_C, DUDAK_D, DUDAK_C = _k["duvar_kolu_cm"], _k["cati_kolu_cm"], _k["duvar_dudagi_cm"], _k["cati_dudagi_cm"]   # cm
+    mm = lambda v: f"{v * 10:.0f}"                                              # noqa: E731
+    YZ = H_KANAT + 0.02                                                         # duvarın yüzü: kubbe üstü H'nın kanadı duvardan 2 mm çıkar
+    d0 = YZ + 0.1 + DUDAK_D * s50                                               # duvardaki kol duvardan bu kadar açıkta; dudağın ucu duvarda
+    d1 = d0 + KOL_C
+    # çatının üst yüzü (shingle): yüzlerin ve düz duvardaki makasın üstündeki dar üçgenlerin alt zarfı
+    yuzler = []
+    for k in range(len(U) - 1):
+        Sa, Sb = U[k], U[k + 1]
+        tb = math.dist(Sa, Sb)
+        ex, ey = (Sb[0] - Sa[0]) / tb, (Sb[1] - Sa[1]) / tb
+        gx, gy = -ey, ex
+        if gx * (T2[0] - Sa[0]) + gy * (T2[1] - Sa[1]) < 0:
+            gx, gy = -gx, -gy
+        yatay = (T2[0] - Sa[0]) * gx + (T2[1] - Sa[1]) * gy
+        cos = yatay / math.hypot(yatay, za - ze)
+        yuzler.append((Sa, (gx, gy), yatay, cos))
+    hk = h_ust / min(y_[3] for y_ in yuzler)                                    # katmanların düşey kalınlığı, en dik yüzünki: kırma hattında dik yüzün
+    out = []                                                                    # katmanı ötekinin üstünde kalır; damlalık ona da girmesin
+    for j, (ka, kf) in enumerate(((0, 0), (len(U) - 1, len(U) - 2))):
+        Sa = U[ka]
+        Lh = math.dist(Sa, Tw)
+        wx, wy = (Tw[0] - Sa[0]) / Lh, (Tw[1] - Sa[1]) / Lh                    # duvar boyunca, saçaktan tepeye (yatay)
+        taban = lambda vh: ze + hk + (za - ze) * vh / Lh              # noqa: E731,B023  duvar dibinde çatının üstü
+        def ustu(vh, d):                                                        # noqa: B023  (vh, d) noktasında çatının üstü
+            px, py = Sa[0] + vh * wx + d * ox, Sa[1] + vh * wy + d * oy         # noqa: B023
+            zs = [taban(vh)]                                                    # noqa: B023
+            for (S0, (gx, gy), yatay, cos) in yuzler:
+                zs.append(ze + hk + (za - ze) * ((px - S0[0]) * gx + (py - S0[1]) * gy) / yatay)
+            return min(zs)
+        # saçak hizası: yüzün saçak kenarı duvardan vh'de ne kadar açıkta
+        Sb = U[1] if ka == 0 else U[len(U) - 2]
+        ew, en = (Sb[0] - Sa[0]) * wx + (Sb[1] - Sa[1]) * wy, (Sb[0] - Sa[0]) * ox + (Sb[1] - Sa[1]) * oy
+        sacak = (lambda vh: vh * en / ew) if ew > 1e-6 else (lambda vh: 1e9)    # noqa: E731,B023
+        P3 = lambda vh, d, z: (Sa[0] + vh * wx + d * ox, Sa[1] + vh * wy + d * oy, z)   # noqa: E731,B023
+        dtip = d1 + DUDAK_C * c45
+        def kesit(vh):                                                          # noqa: B023
+            zb = max(taban(vh) + T_ / 2 + 0.02, ustu(vh, dtip) + DUDAK_C * c45 + T_ / 2 + 0.02)   # noqa: B023  kol duvar dibinde çatıya oturur; dudak çatıya girmez
+            ust = min(zb + KOL_D, z_sinir)
+            dis = max(d0, min(d1, sacak(vh)))                                   # noqa: B023
+            return {"zb": zb, "ust": ust, "tam": ust >= zb + KOL_D - 1e-9, "dis": dis, "genis": dis >= d1 - 1e-9,
+                    "bosluk": zb - DUDAK_C * c45 - T_ / 2 - ustu(vh, dtip)}     # noqa: B023
+        vf = d1 * ew / en if ew > 1e-6 else 0.0                                 # 125'lik kolun tam genişliğe ulaştığı yer
+        f = lambda vh: z_sinir - (kesit(vh)["zb"] + KOL_D)                      # noqa: E731
+        vt = Lh
+        if f(Lh) < 0:                                                           # duvardaki kolun tam sığdığı son yer (ikiye bölerek)
+            a, b = 0.0, Lh
+            for _ in range(50):
+                m = (a + b) / 2
+                a, b = (m, b) if f(m) >= 0 else (a, m)
+            vt = a
+        # kırık yerleri: dudağın altındaki çatı yüzünün değiştiği ve dudağın kolu çatıdan kaldırdığı yerler. Kesit bu noktalarda da alınır;
+        # yoksa iki kesit arasında düz giden dudak çatının kırma hattında shingle'ın içine girer
+        def kirik(olc):                                                         # noqa: B023  olc(vh) → sıra no; değiştiği yerler (ikiye bölerek)
+            out_, N_ = [], 240
+            for q in range(N_):
+                a_, b_ = Lh * q / N_, Lh * (q + 1) / N_                         # noqa: B023
+                if olc(a_) == olc(b_):
+                    continue
+                for _ in range(40):
+                    m_ = (a_ + b_) / 2
+                    a_, b_ = (m_, b_) if olc(m_) == olc(a_) else (a_, m_)
+                out_.append(round((a_ + b_) / 2, 4))
+            return out_
+        def alt_yuz(vh):                                                        # noqa: B023  dudağın ucunun altındaki yüz
+            px, py = Sa[0] + vh * wx + dtip * ox, Sa[1] + vh * wy + dtip * oy   # noqa: B023
+            zs = [taban(vh)] + [ze + hk + (za - ze) * ((px - S0[0]) * gx + (py - S0[1]) * gy) / yatay for (S0, (gx, gy), yatay, cos) in yuzler]   # noqa: B023
+            return zs.index(min(zs))
+        oturan = lambda vh: taban(vh) >= ustu(vh, dtip) + DUDAK_C * c45        # noqa: E731,B023  kol duvar dibinde mi oturuyor, dudak mı kaldırıyor
+        ist = sorted({0.0, Lh, round(vf, 4), round(vt, 4), *kirik(alt_yuz), *kirik(oturan), *[Lh * q / 24 for q in range(1, 24)]})
+        ist = [v for v in ist if 0 <= v <= Lh]
+
+        def dort(vh, p, q):                                                     # noqa: B023  kesitin bir kolu (orta çizgi p→q), sac kalınlığında dörtgen
+            bx, bz = q[0] - p[0], q[1] - p[1]
+            bl = math.hypot(bx, bz) or 1.0
+            nx, nz = -bz / bl * T_ / 2, bx / bl * T_ / 2
+            return [P3(vh, p[0] - nx, p[1] - nz), P3(vh, q[0] - nx, q[1] - nz), P3(vh, q[0] + nx, q[1] + nz), P3(vh, p[0] + nx, p[1] + nz)]   # noqa: B023
+        M = {"v": [], "f": []}
+        for v0, v1 in zip(ist, ist[1:]):
+            k0, k1 = kesit(v0), kesit(v1)
+            _govde(M, dort(v0, (d0, k0["ust"]), (d0, k0["zb"])), dort(v1, (d0, k1["ust"]), (d0, k1["zb"])))                 # duvardaki kol
+            if v1 <= vt + 1e-6:                                                                                               # duvardaki dudak (tam kesitte)
+                _govde(M, dort(v0, (d0 - DUDAK_D * s50, k0["ust"] + DUDAK_D * c50), (d0, k0["ust"])),
+                       dort(v1, (d0 - DUDAK_D * s50, k1["ust"] + DUDAK_D * c50), (d0, k1["ust"])))
+            if k1["dis"] > d0 + 0.3:                                                                                         # çatıdaki kol (saçakta açıyla kesik)
+                _govde(M, dort(v0, (d0, k0["zb"]), (max(k0["dis"], d0 + 0.05), k0["zb"])), dort(v1, (d0, k1["zb"]), (k1["dis"], k1["zb"])))
+            if v0 >= vf - 1e-6:                                                                                               # çatıdaki dudak (tam genişlikte)
+                _govde(M, dort(v0, (d1, k0["zb"]), (dtip, k0["zb"] - DUDAK_C * c45)), dort(v1, (d1, k1["zb"]), (dtip, k1["zb"] - DUDAK_C * c45)))
+        L = math.hypot(Lh, za - ze)
+        yuz = "soldaki" if j == 0 else "sağdaki"
+        out.append({"adim": "kaplama", "sira": 310 + j, "ad": "Z damlalık", "kod": None, "mat": "damla", "mesh": M, "sirali": "sonda",
+                    "satir": [["Bu parça", f"kubbe çatısı, {yuz} yüz · düz duvar boyunca {L:.0f} cm"],
+                              ["Kesit", f"{mm(DUDAK_D)} / {mm(KOL_D)} / {mm(KOL_C)} / {mm(DUDAK_C)} mm; açılar 130°, 90°, 135° (sac açılım dosyası)"],
+                              ["Yön", f"{mm(KOL_D)} mm'lik kısa kol duvarda, {mm(KOL_C)} mm'lik uzun kol kubbe çatısının üstünde (Lokman, 2.12.2026)"],
+                              ["Montaj", "duvardaki kolun üst dudağı duvara yaslanır, damlalık vidayla sıkıştırılır; çatıdaki kolun dudağı shingle'a iner"],
+                              ["Görev", "duvardan süzülen suyu kubbe çatısının üstüne akıtır"],
+                              ["Kesim", f"saçak hizasında {mm(KOL_C)} mm'lik kol açıyla kesilir (ilk {vf:.0f} cm); tepeye doğru duvardaki kol baş makas omegasının altında kısalır (son {Lh - vt:.0f} cm)"],
+                              ["Liste", ls("Özel mahya")]]})
+        Mm = {"v": [], "f": []}
+        for v0, v1 in zip(ist, ist[1:]):
+            if v1 > vt + 1e-6:
+                break
+            k0, k1 = kesit(v0), kesit(v1)
+            _govde(Mm, [P3(v0, YZ, k0["ust"] - 1.6), P3(v0, d0 - T_ / 2 - 0.02, k0["ust"] - 1.6), P3(v0, d0 - T_ / 2 - 0.02, k0["ust"] - 0.2), P3(v0, YZ, k0["ust"] - 0.2)],
+                   [P3(v1, YZ, k1["ust"] - 1.6), P3(v1, d0 - T_ / 2 - 0.02, k1["ust"] - 1.6), P3(v1, d0 - T_ / 2 - 0.02, k1["ust"] - 0.2), P3(v1, YZ, k1["ust"] - 0.2)])
+        out.append({"adim": "kaplama", "sira": 320 + j, "ad": "Silikonize mastik", "kod": None, "mat": "dubel", "mesh": Mm, "sirali": "sonda",
+                    "satir": [["Bu parça", f"duvarla Z damlalık arasına sıkılır (kubbe çatısı, {yuz} yüz)"]]})
+    return out
 
 
 def _kubbe_yuz_adlari(kb: dict) -> list[str]:

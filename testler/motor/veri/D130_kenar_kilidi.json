@@ -1126,6 +1126,70 @@
    ]
   ]
  },
+ "is_emri/adaylar/PA60.json": {
+  "VERANDA": [
+   [
+    381.5,
+    1
+   ],
+   [
+    313.75,
+    1
+   ]
+  ]
+ },
+ "is_emri/adaylar/PA61.json": {
+  "VERANDA": [
+   [
+    502.0,
+    1
+   ],
+   [
+    256.0,
+    1
+   ]
+  ]
+ },
+ "is_emri/adaylar/PA63.json": {
+  "VERANDA": [
+   [
+    439.25,
+    1
+   ],
+   [
+    188.25,
+    1
+   ]
+  ]
+ },
+ "is_emri/adaylar/PA64.json": {
+  "VERANDA": [
+   [
+    502.0,
+    1
+   ],
+   [
+    188.25,
+    1
+   ]
+  ]
+ },
+ "is_emri/adaylar/PA65.json": {
+  "VERANDA": [
+   [
+    444.25,
+    1
+   ],
+   [
+    335.5,
+    1
+   ],
+   [
+    210.0,
+    1
+   ]
+  ]
+ },
  "is_emri/adaylar/TEST01.json": {
   "VERANDA": [
    [

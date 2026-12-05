@@ -900,7 +900,7 @@
      "onay": true,
      "not": "r08: cumbalı prefabrik çatının satırı (çıkıntısız çapraz cumba, D-47; TK-04 r04). 87 m² listesinde ters mahya yok; Haziran listesinden birebir, çelikteki Ters mahya | L 2800 ile aynı kaynak satırı ve fiyat (r02)."
     },
-    "Ters mahya kenar kutusu | L 21 × 40 × 21 × 2800": {
+    "Metal tahta | L 21 × 40 × 21 × 2800": {
      "fiyat": 100,
      "birim": "adet",
      "kaynak": "PATRON",
@@ -3413,7 +3413,7 @@
      "onay": true,
      "not": "CTKB ters mahya fiyatsız.; Onay: Patron'un 27 Ekim 22:00 kararı ('son listeler') çelikte de genel kaynak (r02)"
     },
-    "Ters mahya kenar kutusu | L 21 × 40 × 21 × 2800": {
+    "Metal tahta | L 21 × 40 × 21 × 2800": {
      "fiyat": null,
      "birim": "adet",
      "kaynak": null,

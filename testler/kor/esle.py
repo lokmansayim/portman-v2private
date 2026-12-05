@@ -415,8 +415,12 @@ def kapi_denetle(bizim: list[dict], gruplar: list[dict], tutan: dict) -> tuple[s
         return None, "belirsiz ölçü (aynı yazı, farklı sayılar): " + ", ".join(belirsiz)
     secilen = bizim_secimi(bizim, gruplar, tutan)
     kalan = list(secilen)
+    # BK-111 (D-204): Motor bir satırın adını değiştirdiyse sözlük grubu bunu beyan eder (`bizim_ad_degisti`: kayıttaki ad, bugünkü ad);
+    # kayıt kıyas anındaki adı taşır, kapı o satırı bugünkü adıyla da tanır. Adet ve ölçü denetimi aynen.
+    yeni_ad = {ad(e_): ad(y_) for e_, y_ in (grup or {}).get("bizim_ad_degisti") or []}
     for k in tutan["bizim"]:
-        e = next((s for s in kalan if ad(s["kalem"]) == ad(k["kalem"]) and ayni_olcu(s["olcu"], k["olcu"], grup)), None)
+        adlar = {ad(k["kalem"]), yeni_ad.get(ad(k["kalem"]), ad(k["kalem"]))}
+        e = next((s for s in kalan if ad(s["kalem"]) in adlar and ayni_olcu(s["olcu"], k["olcu"], grup)), None)
         if e is None:
             return None, f"satır yok: {k['kalem']} · {k['olcu']}"
         kalan.remove(e)

@@ -87,7 +87,12 @@ def _t_orta_yerleri(plan) -> list[tuple[float, float]]:
 
 # Kapsam dışı (D-105): listenin çektirme U'su saydığı ama T'nin panonun ortasında olmadığı yerler; çizimdeki H kalır (Lokman'ın sözünde yok).
 # TK-03 (87 m²): kapılı panoda uca 11,85; 125,5'lik panoda 73,95 / 51,55; 62,75'lik panoda uca 11,85.
-BILINEN = {"testler/motor/veri/TK03.json": [(548.5, 349.45), (831.95, 349.45), (1009.0, 349.45)]}
+# 67 m² 2+1 (PA-60 = HD-471; D-202): paftada T 127,5–253 panosunun tam ortasında, Motor panoyu akstan dizer (130,5–256), orta 3 cm kayık
+# (pay 1,5 cm). Lokman, 3 Aralık 2026 21:42:16 UTC, kart "67 m2 evde bir iç duvar birleşimindeki fark nasıl ele alınsın?": "Bilinen açık
+# olarak kabul". Düzeltmesi ayrı Motor bakımında.
+_PA60_T = [(449.25, 761.0)]
+BILINEN = {"testler/motor/veri/TK03.json": [(548.5, 349.45), (831.95, 349.45), (1009.0, 349.45)],
+           "is_emri/adaylar/PA60.json": _PA60_T, "testler/havuz/is_emirleri/HD471.json": _PA60_T}
 
 
 def _hs(plan) -> list[tuple[float, float]]:

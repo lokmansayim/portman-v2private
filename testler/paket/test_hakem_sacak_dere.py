@@ -45,6 +45,11 @@ def test_liste_rehber_sitesini_kapsar():
 
 
 def test_saçak_omegası_dudagi():
-    """Saçak sacının 3 cm kulağı omeganın 3 cm, 30° yukarı kıvrık dudağına girer (Lokman 30 Kasım 07:03:41, madde 3). Eşik boyda 0,5 cm."""
+    """Saçak sacının tırnağı saçak omegasının yukarı kıvrık dudağının içine iner (Lokman 30 Kasım 07:03:41, madde 3). Eşik boyda 0,5 cm.
+    BK-109, D-200: dudak mühendis çizimindeki gibi 2 cm'dir (Lokman, 4 Aralık 2026 05:09:45 UTC "geriye kalan tümünü mühendis çizimine uy";
+    sac malzeme dosyası; 4 Aralık'a kadar 3 cm, 30° çizildi). Boy kural tablosundan okunur (`kurallar/rehber/sac_parcalari.json ›
+    omega_uclari.sacak_dudagi_mm`; açısı ve ezmesi `test_bk109_sac_parcalari.py`'de ölçülür)."""
+    from araclar.paket.rehber import sac_sozleri as SS
+    boy = SS.parcalar()["omega_uclari"]["deger"]["sacak_dudagi_mm"] / 10
     d = H.dudak()
-    assert abs(d["boy"] - 3) <= 0.5, d
+    assert boy == 2.0 and abs(d["boy"] - boy) <= 0.5, d

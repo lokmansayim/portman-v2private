@@ -16,6 +16,15 @@ Girdi `araclar/paket/girdi/TK11_r02_cati.json`: onaylı teklifin İş Emri (r02)
 Rehberin bütünü (BK-85, D-160): `testler/paket/rehber_tk11_63/iz.json`, onaylanan sayfanın izi. Lokman, 27 Kasım 2026 21:42:26 UTC, kart
 "Soru 18: 63 m2 evin montaj rehberi bu çatıyla son hâli olsun mu?": "A: Onaylıyorum". `test_rehberin_butunu_onayli_ornek` komutun
 çıkardığı sayfanın izini bu dosyayla kıyaslar.
+
+BK-109 (D-200; Lokman, 2, 3, 4 ve 5 Aralık 2026 UTC; bugünkü girdinin rehberine onay 4 Aralık 2026 14:02:48 UTC "onaylıyorum" ve
+5 Aralık 2026 09:20:15 UTC "hepsini onaylıyorum mühürle"). Aynı kod bu girdinin rehberini de çizer; iki hedef yeniden alındı (gerekçe
+`docs/is_emirleri/BK-109.md` › "Değişen test vakaları"):
+- Çatı hedefi: veranda çatısının levhaları ön uçtan arkaya dizilir (3 Aralık 05:19:28 "… trapez sacları aynı taraftan başlayıp özellikle
+  ön cepheden başlaman gerekiyor arkaya doğru dizmelisin …"; `kurallar/rehber/sac_parcalari.json › kaplama_dizilimi`). Öteki sayılar aynı.
+- Rehberin bütünü: `rehber_tk11_63/iz.json` yeniden alındı (dökümü `rehber_tk11_63/README.md` › Yeniden alınışlar). 429 → 430 parça:
+  kubbenin altında 3 alt çerçeve (+3), saçak omegasının yanındaki 2 tavan omegası (−2), cumba makasının önündeki 2 betopan parçası (−2),
+  trapez sacın dizilimi (+2).
 """
 from __future__ import annotations
 
@@ -190,12 +199,13 @@ def test_kalkan_betopani_makasin_gectigi_yerde_kesilir(d):
 
 def test_veranda_catisi_sablonun_yuzu(d):
     """Köşe kırması şablonun yüzü: aşık sıraları kart modelinden (4 sıra), levha boyu listeden; kart modelinin aşık ve kaplama üçgeni
-    çizilmez. Dere ve iniş kart modelinden, rehberin kotunda (kart modeli 9,75 cm yukarıda çizer)."""
+    çizilmez. Dere ve iniş kart modelinden, rehberin kotunda (kart modeli 9,75 cm yukarıda çizer). Levhalar ön uçtan (vadi köşesi,
+    326,83) arkaya dizilir (Lokman, 3.12.2026 05:19:28; BK-109'a kadar arka uçtan öne)."""
     Y, R, V = d["yuz"]["M1"], d["R"]["V1"], HEDEF["veranda_yuzu"]
     assert Y["R"] == "V1" and R == V["R"] == {"L": 0, "R": 311.28, "M": 155.64, "tan": 0.2}
     # yüz üretim makaslarıyla birlikte 1,24 cm saçağa doğru (Motor'un saçak çizgisi 793): aşık makasın üst başlığına oturur
     assert Y["ad"] == "veranda çatısı yüzü" and Y["eksen"] == "y" and Y["d"] == [-1, 0] and Y["E"] == V["E"] == [794.24, 0]
-    assert Y["serit"] == V["serit"] == {"ad": "L 1690 (veranda çatısı)", "bas": 865.75, "son": 326.83, "yon": -1}
+    assert Y["serit"] == V["serit"] == {"ad": "L 1690 (veranda çatısı)", "bas": 326.83, "son": 865.75, "yon": 1}
     assert Y["poly"] == V["poly"] == [[638.6, 771.08], [795.54, 866.54], [795.54, 422.29], [638.6, 326.83]]   # yüksek kenar kalkan betopanında
     assert not [e for e in d["ek"] if e["ad"] in ("Aşık (omega)", "Trapez sac")]
     dere = [e for e in d["ek"] if e["ad"] == "Metal dere"]
@@ -283,7 +293,7 @@ def test_rehberin_butunu_onayli_ornek(tmp_path):
     montaj rehberi bu çatıyla son hâli olsun mu?": "A: Onaylıyorum"). Komut (`python -m araclar.paket TK-11 <çıktı> --is-emri
     araclar/paket/girdi/TK11_r02_cati.json --tavan ters`) sayfayı yazar; sayfanın izi (her parçanın adımı, sırası, kartı, yazısı ve
     köşeleri; adımların metni, satırları ve kamerası) onaylanan sayfanın iziyle aynıdır. İz yalnız Lokman'ın onayıyla yeniden alınır
-    (D-02; `testler/paket/rehber_tk11_63/README.md`)."""
+    (D-02; `testler/paket/rehber_tk11_63/README.md`; son yeniden alınış D-200, 5 Aralık 2026)."""
     from motor import geometry as G
     from araclar.paket import uret
     try:
@@ -296,7 +306,7 @@ def test_rehberin_butunu_onayli_ornek(tmp_path):
     a = json.loads(REHBER_IZI.read_text(encoding="utf-8"))
     b = iz.al(html, tmp_path / "iz.json")
     assert a["hatalar"] == [] and b["hatalar"] == []
-    assert (a["N"], a["parca"], len(a["adimlar"])) == (20, 429, 21)        # 20 adım ve bitmiş bina; 429 parça
+    assert (a["N"], a["parca"], len(a["adimlar"])) == (20, 430, 21)        # 20 adım ve bitmiş bina; 430 parça (D-200'e kadar 429)
     for k in ("N", "liste", "ilerleme", "parca"):
         assert a[k] == b[k], k
     fark = [(i, {k: (x[k], y.get(k)) for k in x if x[k] != y.get(k)}) for i, (x, y) in enumerate(zip(a["parts"], b["parts"])) if x != y]

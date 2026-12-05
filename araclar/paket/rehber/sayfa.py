@@ -29,11 +29,22 @@ def renk_tablosu() -> dict:
             "palet_metal": t["metal_parlakligi_en_cok"]}
 
 
+SAC = D.parents[2] / "kurallar" / "rehber" / "sac_parcalari.json"
+
+
+def sac_tablosu() -> dict:
+    """Sac parçalarının kesiti ve yeri (BK-109, D-200): bütün rehberler aynı tabloyu kullanır. Dönen alan sayfanın verisine eklenir:
+    `sac` {parça: {değerler (cm), kart yazıları}}. Değerler `kurallar/rehber/sac_parcalari.json`'dan; kırma hattındaki düz mahyanın
+    sayıları yerleşim kural dosyasındadır (`okunan`), veriye `veri.py` yazar."""
+    t = json.loads(SAC.read_text(encoding="utf-8"))
+    return {"sac": {ad: {**p["deger"], "kural": p["kural"]} for ad, p in t["parcalar"].items() if "deger" in p}}
+
+
 def metin(d: dict, gorseller: list | None = None, kagit: dict | None = None) -> str:
     """`gorseller`: galerinin [[src, başlık], …]'ı (`galeri.uret`; boşsa "Render görselleri" düğmesi görünmez). `kagit`: evin altına serilen
     ön onay sayfası (`kagit.kur`; yoksa temel plak görünür, İE-15 K6)."""
     k = d["kabuk"]
-    d = {**d, **renk_tablosu()}
+    d = {**d, **renk_tablosu(), **sac_tablosu()}
     s = (D / "kabuk.html").read_text(encoding="utf-8").replace("__SCRIPT__", (D / "sahne.js").read_text(encoding="utf-8"))
     s = s.replace("__DATA__", json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     gal = json.dumps(gorseller or [], ensure_ascii=False).replace("</", "<\\/")

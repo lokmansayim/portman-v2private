@@ -41,6 +41,21 @@ BK-100 (D-189, 1 Aralık 2026): girdiye bir seçim daha girdi, `cati_birlesimi` 
 damlalık, vadi hattında ters mahya; rehber 20 adım, 462 parça). Bu dosyanın vakaları BK-97 ve BK-99'un seçimleriyle (`REHBER`) kurar ve
 aynen durur: o seçimlerle rehber 30 Kasım'daki gibidir (19 adım, 454 parça). Girdinin bugünkü seçimleri `GIRDI_REHBER`'dedir. Birleşimli
 rehberin vakaları ve "öteki her şey aynı" kıyası `test_rehber_tk11_birlesim.py`'dedir.
+
+BK-109 (D-200; Lokman, 2, 4 ve 5 Aralık 2026 UTC; rehberin bütününe onay 4 Aralık 2026 14:02:48 UTC "onaylıyorum" ve 5 Aralık 2026
+09:20:15 UTC "hepsini onaylıyorum mühürle"). Bu dosyada 3 vaka yeni
+hâli bekler (gerekçe `docs/is_emirleri/BK-109.md` › "Değişen test vakaları"; sayılar `kurallar/rehber/sac_parcalari.json`):
+- 2 Aralık 17:29:22 "köşeye yakın dereleri her zaman köşe direği hizasında indir bu kuraldır bir daha bozulmasın": köşeye yakın iniş
+  duvar ucundan 17 cm'de değil, köşe direğinin hizasında (duvar ucundan 3 cm; `kose_inisi`).
+- `REHBER` seçimleriyle rehber 454 → 458 parça (girdinin seçimleriyle 462 → 467): kubbe çatısının düz duvar kenarında 2 Z damlalık ve
+  2 mastik (2 Aralık 17:27:48 "kubbenin üstünede damlalık geliyor"; +4); trapez sacın dizilimi (3 Aralık 05:19:28; mahya 10 → 9, kesim
+  parçası 5 → 6, son levhadan çıkan parça 0 → 2; +2); saçak omegasının yanındaki 2 tavan omegası çizilmez (4 Aralık 14:44:47; −2).
+  On dördüncü taslakta 458 → 459 (girdinin seçimleriyle 467 → 468): kubbenin altında 3 parça alt çerçeve (4 Aralık 21:47:54 "1. Adım
+  alt çerçeve kubbenin altınada geliyor"; +3); cumba makasının önde durduğu yerde 2 betopan parçası çizilmez (21:52:06 "ana makasın
+  önüne gelen cumba makasının olduğu yerde betopan kaplama yapmıyoruz"; −2); 3 kubbe saçak sacının yerine 3 kubbeli kapama (22:00:15;
+  eskize 5 Aralık 08:24:01 "onaylıyorum"; 0).
+- 4 Aralık 05:09:45 "geriye kalan tümünü mühendis çizimine uy": aşığın tabanı 96 mm (87 mm idi). Verandanın saçaktaki ve en üstteki aşık
+  sırası 0,45 cm içeride yazılır (4,44 → 4,89 cm; 152,88 → 152,43 cm); aşığın dış kenarı aynı yerdedir.
 """
 from __future__ import annotations
 
@@ -68,7 +83,16 @@ KAMERA = {"veranda": {"t": [0.2, 0.6, -0.2], "az": 2.15, "el": 0.62, "d": 14.5},
 REHBER = {"oda_sirasi": ODALAR[:-1], "adimsiz_oda": ["HOL"], "kubbe": "karkasli_pano", "makas": "sirayla", "mahal_sacagi": "standart",
           "adim": {"veranda": {"kamera": KAMERA["veranda"], "aralik": 0.8}, "kalkan": {"kamera": KAMERA["kalkan"]},
                    "dere": {"kamera": KAMERA["dere"]}}}
-GIRDI_REHBER = {**REHBER, "cati_birlesimi": "standart"}                    # girdinin bugünkü seçimleri (BK-100)
+# Lokman, 4 Aralık 2026 21:56:36 UTC (tavan omegaları adımının ekran görüntüsüyle): "omegaları dizerken bu açıdan göster"; 21:56:48 UTC:
+# "tüm adımların açılarını bir daha gözden geçir". Tavan omegaları adımı gönderdiği açıda (veranda köşesinden, yukarıdan); öteki yedi adımın
+# açısı oturumun gözden geçirmesidir (BK-109).
+KOSE = {"t": [0.2, 1.6, -0.2], "az": 2.3, "el": 0.62, "d": 14}
+KAMERA_109 = {"omega": KOSE, "makas": KOSE, "tomega": KOSE, "alcipan": KOSE, "izo": KOSE,
+              "sacak": {"t": [0.2, 1.6, -0.2], "az": 2.3, "el": 0.42, "d": 13},
+              "tersmahya": {"t": [3.2, 2.9, -0.4], "az": 2.0, "el": 0.85, "d": 8},
+              "alin": {"t": [0.2, 1.8, -0.2], "az": 2.3, "el": 0.45, "d": 14}}
+# girdinin bugünkü seçimleri (BK-100: çatı birleşimi; BK-109: sekiz adımın bakışı)
+GIRDI_REHBER = {**REHBER, "cati_birlesimi": "standart", "adim": {**REHBER["adim"], **{k: {"kamera": v} for k, v in KAMERA_109.items()}}}
 MAKASLAR = ["MK01", "MK02", "MK03", "MK04", "MK05", "MK14", "MK06",       # ana çatı: soldan sağa (iki uçta baş makas)
             "MK13", "MK07",                                               # sağ cumba
             "MK12", "MK11", "MK10", "MK08", "MK09",                       # verandanın kısa makasları, çapraz makas
@@ -110,8 +134,10 @@ def onceki(kurulum):
 
 
 def test_girdinin_rehber_secimleri(kurulum):
-    """Girdi BK-97 ve BK-99'un seçimlerini aynen taşır; BK-100'de yalnız `cati_birlesimi` eklendi."""
-    assert kurulum["ie"]["rehber"] == GIRDI_REHBER and {k: v for k, v in GIRDI_REHBER.items() if k != "cati_birlesimi"} == REHBER
+    """Girdi BK-97 ve BK-99'un seçimlerini aynen taşır; BK-100'de `cati_birlesimi`, BK-109'da sekiz adımın bakışı (`KAMERA_109`) eklendi."""
+    assert kurulum["ie"]["rehber"] == GIRDI_REHBER
+    assert {k: v for k, v in GIRDI_REHBER.items() if k not in ("cati_birlesimi", "adim")} == {k: v for k, v in REHBER.items() if k != "adim"}
+    assert {k: v for k, v in GIRDI_REHBER["adim"].items() if k not in KAMERA_109} == REHBER["adim"] and not set(KAMERA_109) & set(KAMERA)
 
 
 # ---------------------------------------------------------------- hol adımı (09:48:27)
@@ -182,6 +208,29 @@ def test_makaslar_sirayla(d, onceki):
     assert "aralik" not in d["adimlar"][d["S"]["makas"]]                            # aralık öteki rehberlerdeki gibi (şablonun 0,14 sn'si)
 
 
+# ---------------------------------------------------------------- sekiz adımın bakışı (4 Aralık 2026 21:56:36, 21:56:48 UTC)
+
+def test_sekiz_adimin_bakis_acisi(kurulum):
+    """Tavan omegaları adımı Lokman'ın gönderdiği açıdan açılır (veranda köşesinden, yukarıdan: `KOSE`). Gözden geçirmede saçak omegası,
+    makas, ters tavan alçıpanı ve çatı izolasyonu adımı aynı açıya; saçak sacı ve alın sacı adımı aynı köşeden daha alçak bakışa; ters mahya
+    adımı vadinin üstüne alındı. Öteki adımların bakışı, aralığı ve yazısı aynı. Bakış girdidedir: öteki evlerin açısı değişmez."""
+    once = kurulum["kur"]({**GIRDI_REHBER, "adim": REHBER["adim"]})
+    g = kurulum["kur"](GIRDI_REHBER)
+    S = g["S"]
+    assert S == once["S"] and len(g["adimlar"]) == len(once["adimlar"])
+    for k, kam in KAMERA_109.items():
+        assert g["adimlar"][S[k]]["kamera"] == kam and once["adimlar"][S[k]]["kamera"] != kam, k
+        yon = (math.cos(kam["el"]) * math.sin(kam["az"]), math.cos(kam["el"]) * math.cos(kam["az"]))
+        assert kam["t"][0] + yon[0] * kam["d"] > 0 and kam["t"][2] + yon[1] * kam["d"] < 0, k        # binanın sağ arkasından (sağ +x, arka −z)
+    assert g["adimlar"][S["tomega"]]["kamera"] == KOSE
+    degisen = {S[k] for k in KAMERA_109}
+    for i, (a, b) in enumerate(zip(g["adimlar"], once["adimlar"])):
+        if i in degisen:
+            assert {k: v for k, v in a.items() if k != "kamera"} == {k: v for k, v in b.items() if k != "kamera"}, i
+        else:
+            assert a == b, i
+
+
 # ---------------------------------------------------------------- bakış açısı ve tek tek gelen profiller (09:50:42, 09:54:12, 10:01:51–10:08:48)
 
 def test_uc_adimin_bakis_acisi(d, onceki):
@@ -234,7 +283,8 @@ def test_verandanin_sacaginda_sacak_saci(d, onceki):
     için çatı yüzü 1,24 cm dışarıdadır (`kay`): sac yerinden oynamaz, yalnız kıvrımının kotu o yüzden alınır. Sağ arka köşede arka
     saçağın sacıyla gönyeli birleşir: arka sacın alnı ve kıvrımı yerindedir, saçak altı ve tırnağı köşeye gelir (eskiden duvar
     köşesinde, 764,1'de biterdi). İki sacın bütün kesiti (tırnak, saçak altı, alın, kıvrım) köşede 45° kesilir (Lokman, 30 Kasım 2026
-    07:03 UTC). Ön saçak aynen."""
+    07:03 UTC). Ön saçak aynen. 4 Aralık 2026'dan beri kesitte kıvrımın ucundaki ezme de vardır (kural tablosu `sacak_saci`; sac
+    malzeme dosyası); o da köşede 45° kesilir: şablonun satırı üç gövdeyi (alın, kıvrım, ezme) birlikte keser."""
     on, arka, ver = d["sacak"]
     assert [e["ad"] for e in onceki["sacak"]] == [on["ad"], arka["ad"]] and on == onceki["sacak"][0]
     duvar_sag, duvar_arka = d["dis"]                                             # 763 × 835,75: sağ ve arka dış yüz
@@ -251,7 +301,7 @@ def test_verandanin_sacaginda_sacak_saci(d, onceki):
     assert "const AL = 30.2, zMax" in js and "PAY" not in js                     # sac kaymaz: tırnak ve alın ana çatıdaki yerinde
     assert "const sa = lb(SACAK_TIRNAK_X, AL, hs - SAC, hs, u0, u1, m);" in js
     assert "GZ.forEach(([zc, yon]) => { gonyele(sa, zc, yon, AL / 100); gonyele(tr, zc, yon, AL / 100); });" in js
-    assert "GZ.forEach(([zc, yon]) => { gonyele(al, zc, yon, AL / 100); gonyele(fl, zc, yon, AL / 100); });" in js
+    assert "GZ.forEach(([zc, yon]) => { [al, fl, ez].forEach(o => gonyele(o, zc, yon, AL / 100)); });" in js   # alın, kıvrım ve ezme
 
 
 def test_verandanin_deresi_standart_ve_surekli(d, onceki):
@@ -274,7 +324,9 @@ def test_verandanin_deresi_standart_ve_surekli(d, onceki):
     assert (arka["a1"], arka["kenar"]) == (ver["kenar"], ver["a1"])
     ins, eski = d["dere"]["inisler"], onceki["dere"]["inisler"]
     assert len(ins) == len(eski) == 4 and ins[:3] == eski[:3]
-    assert eski[3] == {"hat": "ana çatı arka", "s": 746, "yuz": 835.75, "duvar": "ana çatı arka saçağının altındaki duvar", "dis": 0, "kose": True}
+    # köşeye yakın iniş köşe direğinde (Lokman, 2.12.2026 17:29:22): 28 Kasım seçimleriyle de duvar ucundan 3 cm (17 cm idi)
+    assert eski[3] == {"hat": "ana çatı arka", "s": 760, "yuz": 835.75, "duvar": "evin köşesi (ana çatı arka saçağının altındaki duvarın ucu)",
+                       "dis": 0, "kose": True, "boru": 760, "agiz": 760, "direk": True}
     assert ins[3] == {"hat": "ana çatı arka", "s": kose_x, "yuz": 835.75, "duvar": "veranda kolonu (köşede)", "sw": 758}   # kolon 753–763
     assert [k["rect"] for v in d["verandalar"] for k in v["kolon"]] == [[753, 825.75, 763, 835.75]]
     p = d["adimlar"][S["dere"]]["p"]
@@ -332,17 +384,19 @@ def test_koseye_uzama_ayri_sac_parcasi_dogurmaz(kurulum, monkeypatch):
 
 
 def test_kose_inisi_yalniz_kosedeki_inisin_yerine(kurulum, monkeypatch):
-    """Köşe kolonuna alınan iniş, arka hattın köşe ucundaki iniştir (duvar ucundan 17 cm). O uçta iniş yoksa hattın başka inişi silinmez:
-    kolon inişi eklenir, ötekiler yerinde kalır."""
+    """Köşe kolonuna alınan iniş, arka hattın köşe ucundaki iniştir (köşe direğinin hizasında, duvar ucundan 3 cm; Lokman, 2.12.2026
+    17:29:22). O uçta iniş yoksa hattın başka inişi silinmez: kolon inişi eklenir, ötekiler yerinde kalır."""
     from araclar.paket.rehber import girinti
     asil = girinti._mahal_sacaklari
 
     def kosesiz(T, HZ, hatlar, sacak, dere_hat, inisler, *a, **k):
-        inisler[:] = [i for i in inisler if not (i["hat"] == "ana çatı arka" and i["s"] == 746)]     # kart modeli köşeye iniş vermemiş olsun
+        n = len(inisler)
+        inisler[:] = [i for i in inisler if not (i["hat"] == "ana çatı arka" and i["s"] == 760)]     # kart modeli köşeye iniş vermemiş olsun
+        assert len(inisler) == n - 1                                                                 # vaka gerçekten o inişi çıkardı
         return asil(T, HZ, hatlar, sacak, dere_hat, inisler, *a, **k)
     monkeypatch.setattr(girinti, "_mahal_sacaklari", kosesiz)
     ins = kurulum["kur"]()["dere"]["inisler"]
-    assert [(i["hat"], i["s"]) for i in ins] == [("ana çatı ve sağ cumba ön", 17), ("ana çatı ve sağ cumba ön", 746), ("ana çatı arka", 17),
+    assert [(i["hat"], i["s"]) for i in ins] == [("ana çatı ve sağ cumba ön", 3), ("ana çatı ve sağ cumba ön", 760), ("ana çatı arka", 3),
                                                  ("ana çatı arka", 793.2)]
 
 
@@ -402,12 +456,19 @@ def test_veranda_makaslari_sacak_hizasinda_kesik(d, onceki):
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber denetimi: {iz.hazir()}")
 def test_verandada_tirnak_dudagin_icinde(d, onceki, tmp_path):
     """Lokman, 30 Kasım 2026 20:20:13 UTC, kesit eskizinde tırnağın dudağın içinde olduğu yere: "bu doğru". Verandanın saçağında
-    saçak omegasının dudağının içinden kirişe doğru bakılır (kirişin dış yüzünden 1 cm dışarıda, saçak altının 0,3–1,3 cm altında,
-    saçak boyunca): önce saçak sacının tırnağı görünür, omeganın kanadı değil. Ana çatıdaki kilit testinin (D-171,
-    `test_rehber_sacak_tirnagi.py`) verandadaki eşi. Eski yolda verandada saçak sacı yoktur: aynı bakış omegayı görür."""
+    saçak omegasının dudağının içinden kirişe doğru bakılır (tırnağın dış yüzü ile dudağın iç yüzünün ortasından, saçak boyunca):
+    önce saçak sacının tırnağı görünür, omeganın kanadı değil. Ana çatıdaki kilit testinin (D-171,
+    `test_rehber_sacak_tirnagi.py`) verandadaki eşi. Eski yolda verandada saçak sacı yoktur: aynı bakış omegayı görür.
+    4 Aralık 2026'ya kadar pencere sabitti (kirişin 1 cm dışı, saçak altının 0,3–1,3 cm altı): 3 cm'lik, 28° açık dudağın içindeydi.
+    Dudak şimdi 2 cm ve 13°'dir (kural tablosu `omega_uclari`; sac malzeme dosyası): 1 cm dışarısı dudağın dışında kalır. Pencere
+    ana çatıdaki testin hesabından alınır (`_kesit`, kural tablosundan); kural aynıdır. Gerekçe `docs/is_emirleri/BK-109.md`'de."""
     from araclar.paket.rehber import sayfa
-    js, (W, D), H = SAHNE.parent / "bakis.js", d["dis"], d["h"]
-    istek = {"bas": [(W + 1) / 100 - W / 200, (H - 1.3) / 100, D / 200 - 440 / 100], "u": [0, 0, -(820 - 440) / 100], "v": [0, 0.01, 0],
+    from test_rehber_sacak_tirnagi import _kesit
+    js, (W, D), H, K = SAHNE.parent / "bakis.js", d["dis"], d["h"], _kesit()
+    alt, ust = K["tirnak_alt"] - 0.05, K["ezme_alt"] + 0.05      # tırnağın alt ucunun 0,5 mm üstünden dudağın ezmesinin 0,5 mm altına
+    u = (K["tirnak_dis"] + K["dudak_ic"](alt)) / 2
+    assert ust < alt and K["tirnak_dis"] + 0.03 <= u <= K["dudak_ic"](alt) - 0.03, (K["tirnak_dis"], K["dudak_ic"](alt))
+    istek = {"bas": [(W + u) / 100 - W / 200, (H - alt) / 100, D / 200 - 440 / 100], "u": [0, 0, -(820 - 440) / 100], "v": [0, (alt - ust) / 100, 0],
              "nu": 40, "nv": 5, "yon": [-1, 0, 0], "dahil": r"^(100’lük saçak omegası · |Saçak sacı · )"}
     (tmp_path / "istek.json").write_text(json.dumps(istek, ensure_ascii=False), encoding="utf-8")
     ilk = {}
@@ -443,16 +504,17 @@ def test_secimsiz_girdi_eski_yoldan(onceki):
 
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber denetimi: {iz.hazir()}")
 def test_sahnede_duzeltmeler(d, tmp_path):
-    """Sayfanın izi: hatasız, 19 adım, 454 parça. Oda sayacı 4 oda sayar. Üç adımın kamerası seçilen açıda (iz en-boy 1,6 ile bakar:
-    uzaklık `d`). Veranda adımında kolon, sağ yan kiriş, arka kiriş sırayla. Makas adımında 17 makas sırayla; verandanın 5 makasının
-    kartında "Saha kesimi" satırı. Verandanın aşıklarının kartı sıra yerini saçak çizgisinden yazar: saçaktaki sıra 4,44 cm (kart
-    modelindeki yer); üst sıralar makaslarla birlikte kayıktır, çizgiye 1,26 cm daha yakındır (38,58 → 37,32 cm). Saçak sacı adımında
+    """Sayfanın izi: hatasız, 19 adım, 459 parça (BK-109'a kadar 454; başlıktaki döküm). Oda sayacı 4 oda sayar. Üç adımın kamerası
+    seçilen açıda (iz en-boy 1,6 ile bakar: uzaklık `d`). Veranda adımında kolon, sağ yan kiriş, arka kiriş sırayla. Makas adımında
+    17 makas sırayla; verandanın 5 makasının kartında "Saha kesimi" satırı. Verandanın aşıklarının kartı sıra yerini saçak çizgisinden
+    yazar: saçaktaki sıra 4,89 cm (kart modelindeki 4,44 cm; aşığın tabanı 87 mm'den 96 mm'ye çıkınca uç sıralar 0,45 cm içeride);
+    üst sıralar makaslarla birlikte kayıktır, çizgiye 1,26 cm daha yakındır (38,58 → 37,32 cm). Saçak sacı adımında
     verandanın 2 sacı (250 + 194,45 cm) ana çatının orta parçalarıyla aynı ağda; kartına ayrı satır girmez. Dere adımında 3 hat ve
     4 iniş: köşede buluşan iki hattın birer kapağı var, ön hattın iki."""
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
     S = d["S"]
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 454, 20)
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 459, 20)
     assert [a["eyebrow"] for a in z["adimlar"][2:7]] == [f"Adım {i} / 19 · Oda {i - 1} / 4" for i in (2, 3, 4, 5)] + ["Adım 6 / 19"]
     assert "Hol" not in z["liste"] and not [a for a in z["adimlar"] if a["t"].startswith("Hol")]
     for k, kam in KAMERA.items():
@@ -473,7 +535,7 @@ def test_sahnede_duzeltmeler(d, tmp_path):
     assert kesim[9:14] == ["makasın ucu saçak hizasını en çok 1,2 cm geçer"] * 4 + ["makasın ucu saçak hizasını en çok 4,2 cm geçer"]
     asik = [p for p in z["parts"] if p["ad"] == "Aşık (omega)" and bu(p).startswith("veranda çatısı yüzü, ")]
     assert len(asik) == 8 and sorted({(bu(p).split(", ")[1].split(" · ")[0], dict(p["satir"])["Sıra yeri"]) for p in asik}) == \
-        [(f"{r}. sıra", f"saçaktan eğim boyunca {s} cm") for r, s in enumerate(("4,44", "37,32", "97,32", "152,88"), 1)]   # her sıra 2 parça
+        [(f"{r}. sıra", f"saçaktan eğim boyunca {s} cm") for r, s in enumerate(("4,89", "37,32", "97,32", "152,43"), 1)]   # her sıra 2 parça
     sac = [p for p in sirali(S["sacak"]) if p["ad"] == "Saçak sacı"]
     assert [bu(p) for p in sac[-2:]] == ["veranda çatısı saçağı · L 250 cm", "veranda çatısı saçağı · L 194,45 cm"] and len(sac) == 10
     assert not any("Bu çatıda" in dict(p["satir"]) for p in sac)                 # sac ana çatıdaki yerinde: kartına ayrı satır girmez

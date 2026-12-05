@@ -2,7 +2,7 @@
  "aciklama": "63 m² tek evin (TK-11) montaj rehberinde çatı birleşimi parçalarının yeri (BK-100, D-189): her parçanın adımı, kartının \"Bu parça\" satırı ve kutusu (plan cm: x0, x1, y0, y1; yükseklik cm: h0, h1). `araclar/paket/rehber/cakisma_birlesim.js` çıktısının `yerler` bölümü; kıyas `testler/paket/test_rehber_tk11_birlesim.py` (eşik `kurallar/yerlesim/prefabrik.json › kose_kirmasi_birlesimi.hakem.yer.esik_cm`).",
  "girdi": "araclar/paket/girdi/TK11_r02_rehber.json",
  "durum": "onayli",
- "kaynak": "Lokman'a 1 Aralık 2026 13:09 UTC'de önce/sonra resmiyle gösterilen yerler. Cevabı, 13:44:57 UTC: \"tebrik ederim artık canlıya alalım\" (açık onay sözü değil; çalışma kuralı 11). Rehber `main` `eb6f820f`'ten üretildi ve 15:37 UTC'de gösterildi; Lokman, 1 Aralık 2026 15:41:50 UTC: \"onaylıyorum\" (D-196). Bu yerler onaylanan rehberdeki yerlerdir (D-28 madde 2); rehberin bütününün hedefi `testler/paket/rehber_tk11_63_onayli/`.",
+ "kaynak": "Lokman'a 1 Aralık 2026 13:09 UTC'de önce/sonra resmiyle gösterilen yerler. Cevabı, 13:44:57 UTC: \"tebrik ederim artık canlıya alalım\" (açık onay sözü değil; çalışma kuralı 11). Rehber `main` `eb6f820f`'ten üretildi ve 15:37 UTC'de gösterildi; Lokman, 1 Aralık 2026 15:41:50 UTC: \"onaylıyorum\" (D-196). Bu yerler onaylanan rehberdeki yerlerdir (D-28 madde 2); rehberin bütününün hedefi `testler/paket/rehber_tk11_63_onayli/`. 4 Aralık 2026 (BK-109, D-200): ters mahya tek parça oldu; düz mahyanın kesiti sac açılım dosyasından geldi; aşık 35 mm olunca parçalar 5 mm yükseldi; kubbe çatısının düz duvar kenarındaki 2 Z damlalık ve 2 mastik eklendi (8 → 11 yer). Rehber Lokman'a 4 Aralık 2026 13:30 UTC'de gösterildi; Lokman, 4 Aralık 2026 14:02:48 UTC: \"onaylıyorum\". Rehberin son hâli (on dördüncü taslak) 5 Aralık 2026 09:11 UTC'de gösterildi; Lokman, 5 Aralık 2026 09:20:15 UTC: \"hepsini onaylıyorum mühürle\". Bu yerler on dördüncü taslaktaki yerlerdir.",
  "yerler": [
   {
    "ad": "Ters mahya (dere içi)",
@@ -10,24 +10,11 @@
    "bu": "sağ cumba arka yüzü · veranda çatısı yüzü ile birleştiği vadi hattı · 185 cm",
    "kutu": [
     638.62,
-    793.2,
-    304.11,
-    421.27,
-    264.83,
-    303.44
-   ]
-  },
-  {
-   "ad": "Ters mahya (dere içi)",
-   "adim": 17,
-   "bu": "veranda çatısı yüzü · sağ cumba arka yüzü ile birleştiği vadi hattı · 185 cm",
-   "kutu": [
-    639.46,
-    795.16,
-    327.81,
+    795.51,
+    304.26,
     447.16,
-    264.43,
-    295.66
+    264.92,
+    303.91
    ]
   },
   {
@@ -37,10 +24,10 @@
    "kutu": [
     668,
     794.3,
-    760.06,
+    763.09,
     867.05,
-    267.4,
-    295.95
+    267.93,
+    294.93
    ]
   },
   {
@@ -50,10 +37,10 @@
    "kutu": [
     638.68,
     645.17,
-    223.05,
+    222.96,
     326.72,
-    296.71,
-    340.7
+    296.65,
+    340.67
    ]
   },
   {
@@ -63,10 +50,10 @@
    "kutu": [
     638.62,
     640.42,
-    240.14,
+    240.05,
     326.72,
-    308.81,
-    338.04
+    308.74,
+    338
    ]
   },
   {
@@ -78,21 +65,21 @@
     645.17,
     326.83,
     606.83,
-    297.55,
-    312.65
+    298.06,
+    313.16
    ]
   },
   {
    "ad": "Z damlalık",
    "adim": 18,
-   "bu": "veranda çatısı yüzü · 2. parça · 125 cm, ana çatı sağ kalkanının duvarı boyunca; öncekinin üstüne 20 cm biner",
+   "bu": "veranda çatısı yüzü · 2. parça · 123 cm, ana çatı sağ kalkanının duvarı boyunca; öncekinin üstüne 20 cm biner",
    "kutu": [
     638.81,
     645.3,
     586.83,
-    711.61,
-    297.68,
-    312.78
+    710.06,
+    298.19,
+    313.29
    ]
   },
   {
@@ -103,9 +90,61 @@
     638.62,
     640.42,
     326.83,
-    679.67,
-    308.95,
-    309.85
+    678.12,
+    309.46,
+    310.36
+   ]
+  },
+  {
+   "ad": "Z damlalık",
+   "adim": 18,
+   "bu": "kubbe çatısı, soldaki yüz · düz duvar boyunca 152 cm",
+   "kutu": [
+    763.29,
+    778.39,
+    48.57,
+    198.11,
+    216.81,
+    246.33
+   ]
+  },
+  {
+   "ad": "Silikonize mastik",
+   "adim": 18,
+   "bu": "duvarla Z damlalık arasına sıkılır (kubbe çatısı, soldaki yüz)",
+   "kutu": [
+    763.22,
+    764.02,
+    48.57,
+    184.95,
+    219.26,
+    245.45
+   ]
+  },
+  {
+   "ad": "Z damlalık",
+   "adim": 18,
+   "bu": "kubbe çatısı, sağdaki yüz · düz duvar boyunca 152 cm",
+   "kutu": [
+    763.29,
+    778.39,
+    198.11,
+    347.65,
+    216.81,
+    246.33
+   ]
+  },
+  {
+   "ad": "Silikonize mastik",
+   "adim": 18,
+   "bu": "duvarla Z damlalık arasına sıkılır (kubbe çatısı, sağdaki yüz)",
+   "kutu": [
+    763.22,
+    764.02,
+    211.27,
+    347.65,
+    219.26,
+    245.45
    ]
   }
  ]

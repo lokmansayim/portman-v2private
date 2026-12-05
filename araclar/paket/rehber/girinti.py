@@ -21,6 +21,8 @@ from collections import defaultdict
 
 from shapely.geometry import LineString, Point, Polygon
 
+from . import sac_sozleri as SS
+
 BAS = 3.7                   # baş makasın konumu: duvarın dış yüzünden (şablon: dış yüzü omeganın dış kanadıyla aynı hizada)
 IC_UC = 0.3 + 0.8 + 4.0     # cumbanın iç ucundaki makasın (D-154) konumu, ana çatının kalkan duvarının dış yüzünden: betopanın duvardan
                             # payı + betopan 8 mm + makasın yarı sırtı (C 80). Motor'un ekseni duvar yüzü + 5; fark 1 mm, çakışma olmasın diye
@@ -496,7 +498,10 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         son_x = hi if abs(bas_x - lo) < abs(bas_x - hi) else lo
         yuz[k] = {"ad": f"{h['ad']} yüzü", "E": [0, _r(h["ys"])], "d": [0, h["ic"]], "R": anahtar[q["ad"]], "poly": [[_r(x), _r(y)] for x, y in Q],
                   "eksen": "x", "hadve": f"H{k}", "_bas": bas_x, "_son": son_x, "_parcalar": [q["ad"]] + [b.rsplit(" ", 1)[0] for b in (dz.get("birlesen") or [])
-                                                                                                  if not b.startswith(q["ad"] + " ")]}
+                                                                                                  if not b.startswith(q["ad"] + " ")],
+                  # yüzün alın sacı takılan kalkan kenarları (x; dizilim eksenine dik, görünen alın): son levhadan çıkan parça için (BK-109)
+                  "_alin": sorted({round(P[j][0], 2) for j in range(len(P)) if abs(P[j][0] - P[(j + 1) % len(P)][0]) < 0.01
+                                   and pay(P[j], P[(j + 1) % len(P)]) == 0.2})}
         if not _disbukey(Q):
             yuz[k]["icbukey"] = True
 
@@ -574,6 +579,13 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         s = min(max(xc, w0 + 17), w1 - 17)
         inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": 0,
                         "kose": bool(abs(s - xc) > 0.5 or s < w0 + 17.5 or s > w1 - 17.5)})
+        # Köşeye yakın iniş köşe direğinin hizasında iner (BK-109; Lokman, 2 Aralık 2026 17:29:22 UTC: "köşeye yakın dereleri her zaman
+        # köşe direği hizasında indir bu kuraldır bir daha bozulmasın"): boru evin köşesinde, ağzı borunun hizasında (53 m² evin onaylı yeri)
+        yar = min(kt[3] - kt[0], kt[4] - kt[1]) / 2
+        kose_ = w0 + yar if s - w0 <= SS.kose_yakin() else w1 - yar if w1 - s <= SS.kose_yakin() else None
+        if kose_ is not None:
+            inisler[-1].update({"s": _r(kose_), "boru": _r(kose_), "agiz": _r(kose_), "direk": True,
+                                "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
 
     if birlesim and not mahal_yuz:
         raise Desteklenmiyor("`rehber.cati_birlesimi` yalnız köşe kırmasının yüzü şablondan kurulan evde yazılır")
