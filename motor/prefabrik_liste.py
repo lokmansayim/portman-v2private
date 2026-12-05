@@ -22,7 +22,7 @@ kalemler aday sütunundadır.
 7.3'ten bilinen farklar (BK-12 PR-2; Lokman'ın 18 Ekim 19:22 kararları): orta iniş uzunluğa bağlı (Lokman, 13 Ekim 15:10), eşik kural kitabının
 9 m'si (`prefabrik.json › inis_orta`); 7.3'ün "her saçak hattına bir orta iniş" kuralı (R3) aday sütununda. Kural kitabıyla farklı on yedi kalemde
 kitap geçer: çatı kaplamasının kapatması ve panel boyu, sandviç ve tek kat panel kapaması, trapez sac mahyası, veranda tavanı, pencere alıcıya aitken
-vida ve mastik, ters mahya kenar kutusu, müdahale kapağı, NYM kablo, buat kasa, alçıpan vidasının levhaları, silikonize mastik, dayson, çatı panelli
+vida ve mastik, metal tahta (ters mahyanın kenarı), müdahale kapağı, NYM kablo, buat kasa, alçıpan vidasının levhaları, silikonize mastik, dayson, çatı panelli
 çatının kenarları ve duvar dibi (bu on yedi kalemde 7.3'ün değeri ya da yöntemi, kaldığı yerde aday sütununda).
 
 PK-07 hedef örnekle düzeltmeler (BK-12 PR-2c; Lokman, 20 Ekim 15:27 ve 19:45–19:50): PVC betopan H'ı her evde 7 (baş makaslarda
@@ -2485,7 +2485,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
              "PK-03 4 tuttu" + ("; AP-03 gerçek listesi 1 (ters mahya), kenar kutusu 2" if vadi_k else ""))
         tk = _ortak(k, "ters_mahya_kenar_kutusu")                  # kitap: cumbalı çatıda olmazsa olmaz (Lokman, 7 Ekim 08:02); 7.3'te yoktu
         if tk["varsayilan"]:
-            ekle("1006", "Ters mahya kenar kutusu", tk["boyut"], n_ters * tk["ters_mahya_basina"], "Kural kitabı",
+            ekle("1006", r("metal_tahta_adi"), tk["boyut"], n_ters * tk["ters_mahya_basina"], "Kural kitabı",
                  f"ters mahya {n_ters} × {tk['ters_mahya_basina']}", "Lokman, 7 Ekim 08:02 (Excel motoru ve Eylül 2026 listesi); 7.3'te yoktu")
     pkp = _ortak(k, "panel_kapamasi")                              # kitap: sandviçte var, tek kat panelde listeden çıktı (Lokman, 4 Ekim 16:18)
     if sandvic:

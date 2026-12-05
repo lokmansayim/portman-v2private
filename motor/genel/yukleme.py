@@ -778,11 +778,12 @@ def _hesapla(g: dict, k: dict) -> dict:
         ekle("Çatı kaplamaları", "Ters mahya", "L 2800", tavan(c["ters_mahya_m"] / (pm - bm)), c["ters_mahya_m"], birim="m",
              formul=f"cumbalı çatıda çatıların birleştiği vadi boyu ÷ (2,8 − {tr(bm)})", durum=mahya_durum, not_=mahya_notu)
         tk_ = kural_degeri("ters_mahya_kenar_kutusu") or {}
+        tk_ad = tk_.get("ad") or "Ters mahya kenar kutusu"   # BK-111, D-204: ad kitaptan ("Metal tahta"); adı yazmayan eski set (0.12–0.19) eski adla
         if tk_.get("varsayilan"):               # Lokman, 7 Ekim 2026 08:02: cumbalı çatılarda olmazsa olmaz; adet çatıya göre değişir (ters mahyaya bağlı)
-            ekle("Çatı kaplamaları", "Ters mahya kenar kutusu", tk_["boyut"], adet_of("Ters mahya") * tk_["ters_mahya_basina"], birim="",
+            ekle("Çatı kaplamaları", tk_ad, tk_["boyut"], adet_of("Ters mahya") * tk_["ters_mahya_basina"], birim="",
                  formul=f"ters mahya adedi × {tk_['ters_mahya_basina']}", durum=k["ters_mahya_kenar_kutusu"]["durum"], not_=k["ters_mahya_kenar_kutusu"].get("satir_notu"))
         elif sb.get("ters_mahya_kenar_kutusu"):   # Eylül 2026 listesi ve Excel motoru: ters mahyanın iki yanına kenar kutusu. 2025 listelerinde yok; soruldu
-            ekle("Çatı kaplamaları", "Ters mahya kenar kutusu", tk_["boyut"], adet_of("Ters mahya") * tk_["ters_mahya_basina"], birim="",
+            ekle("Çatı kaplamaları", tk_ad, tk_["boyut"], adet_of("Ters mahya") * tk_["ters_mahya_basina"], birim="",
                  formul=f"ters mahya adedi × {tk_['ters_mahya_basina']}", durum=SABLON,
                  not_="Eylül 2026 listesinde ve Excel motorunda var; 2025 tarihli cumbalı listede yoktu")
     # Aynı kenarlar, Eylül 2026 katmanıyla ve eski kural setleriyle. Eylül 2026 listesinde bu kenarda damlalık (L 2500) var; Lokman damlalığı listeden

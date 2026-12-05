@@ -58,7 +58,7 @@
   "fiyatsiz": [
    {
     "sira": 51,
-    "anahtar": "Ters mahya kenar kutusu | L 21 × 40 × 21 × 2800",
+    "anahtar": "Metal tahta | L 21 × 40 × 21 × 2800",
     "miktar": 4,
     "durum": "fiyat yok"
    }
@@ -631,7 +631,7 @@
    "kdv_orani": null
   },
   {
-   "kalem": "Ters mahya kenar kutusu",
+   "kalem": "Metal tahta",
    "olcu": "L 21 × 40 × 21 × 2800",
    "birim": "adet",
    "adet": 4,

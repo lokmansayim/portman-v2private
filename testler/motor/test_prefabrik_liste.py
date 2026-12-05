@@ -579,10 +579,10 @@ def test_kitaba_gecen_kalemler(pk01, N, kurallar):
     assert "dış ölçünün köşegeni" in _satir(bp, "NYM kablo 2 × 1,5")["formul"]
     assert _satir(b, "Acil müdahale kapağı")["adet"] == 1 and "Çatı müdahale kapağı" not in {s["kalem"] for s in b["satirlar"]}
     # ters100 (trapez, cumba): sac standart 100 cm kapatır, mahya da (D-50, M-11): L 1000, ⌈10,60 ÷ 1⌉ + ⌈2,10 ÷ 1⌉ = 11 + 3 (eski L 800
-    # ÷ 0,6 ile 22); ters mahya başına iki kenar kutusu. ters60: metal kiremit 100 cm kapatır
+    # ÷ 0,6 ile 22); ters mahya başına iki metal tahta. ters60: metal kiremit 100 cm kapatır
     t = V["ters100"]
     assert (_satir(t, "Trapez sac mahyası")["olcu"], _satir(t, "Trapez sac mahyası")["adet"]) == ("L 1000", 14)
-    kk = _satir(t, "Ters mahya kenar kutusu")
+    kk = _satir(t, "Metal tahta")
     assert (kk["olcu"], kk["adet"]) == ("L 21 × 40 × 21 × 2800", 2 * _satir(t, "Ters mahya (dere içi)")["adet"])
     assert _satir(V["ters60"], "Metal kiremit (100 cm kapatır) · ana çatı")["adet"] == 22
     # tekyon (tek kat panel, çatı panelli açık veranda): kapatma 1,0; tek kat panel kapaması yok; verandanın saçağında dere ve özel büküm saçak
