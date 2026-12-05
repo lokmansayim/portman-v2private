@@ -97,7 +97,8 @@ def renk_izi(tmp_path_factory):
 
 def test_63m2_adimda_yeni_parca_canli_onceki_soluk(renk_izi):
     """63 m² rehberde 8., 13., 18. ve 20. adım: adımın parçaları tablodaki renkte, önceki adımların tablodaki türleri soluk renkte.
-    Genel bakışta (0) bütün parçalar canlıdır."""
+    Genel bakışta (0) bütün parçalar canlıdır. D-200: kubbeli kapama aşık adımındadır (13. adım, aşıklardan sonra; Lokman, 5 Aralık 2026
+    08:24:01 UTC "onaylıyorum"); tabloda olmayan türdür (`trim`), gerçek rengindedir."""
     assert renk_izi["hatalar"] == [] and renk_izi["N"] == 20
     palet = {r["anahtar"]: r["renk"] for r in TABLO["renkler"]}
     gorulen = set()
@@ -110,7 +111,7 @@ def test_63m2_adimda_yeni_parca_canli_onceki_soluk(renk_izi):
                 canli = int(a) == 0 or int(s) == int(a)
                 assert h == (palet[k] if canli else _soluk(palet[k])), (a, s, k, h)
     assert gorulen == set(palet)                             # 63 m² rehberde tablonun 13 türü de vardır
-    assert renk_izi["adimlar"]["8"]["8"] == {"truss": "#f57c00"} and renk_izi["adimlar"]["13"]["13"] == {"asik": "#2e9e3a"}
+    assert renk_izi["adimlar"]["8"]["8"] == {"truss": "#f57c00"} and renk_izi["adimlar"]["13"]["13"] == {"asik": "#2e9e3a", "trim": "#474f57"}
     assert renk_izi["adimlar"]["18"]["18"]["damla"] == "#c8261e"
 
 

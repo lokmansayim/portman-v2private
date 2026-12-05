@@ -97,11 +97,12 @@ def test_onayli_damlalik_ayni(pa48, tmp_path):
     """Onaylı parça hedef olur (D-183 madde 4). Lokman, 20 Kasım 2026 23:16 "damlalığı onaylıyorum", 23:24 mastik "bu şekilde onaylıyorum"
     (`docs/durum/2026-11-21_0730_REHBER-80m2-sundurma.md`). BK-100'de damlalığın kesiti ortak işleve çıktı (`sahne.js › zDamlaKesit`;
     63 m² rehberde kalkan duvarının damlalığı aynı işlevle çizilir): bu evde üç Z damlalığın ve mastiğin izi (ağın köşeleri, 0,1 mm
-    yuvarlamayla) `main`'deki (`1d89e4c5`) izle aynı; sayfanın bütünü 511 parça."""
+    yuvarlamayla) `main`'deki (`1d89e4c5`) izle aynı; sayfanın bütünü 513 parça (D-200, Lokman'ın 5 Aralık 2026 10:31:22 UTC kartı "Evet,
+    yeni kurallarla dondur": son levhadan çıkan parça 2; önce 511)."""
     from araclar.paket.rehber import iz, sayfa
     d, _ = pa48
     z = iz.al(sayfa.yaz(d, tmp_path / "pa48.html"), tmp_path / "iz.json")
-    assert z["hatalar"] == [] and (z["N"], z["parca"]) == (20, 511)
+    assert z["hatalar"] == [] and (z["N"], z["parca"]) == (20, 513)
     onayli = sorted((p for p in z["parts"] if p["ad"] in ("Z damlalık", "Silikonize mastik")), key=lambda p: p["o"])
     assert [(p["ad"], p["s"], p["geo"], p["n"]) for p in onayli] == [
         ("Z damlalık", 19, "7a56fae9", 108), ("Z damlalık", 19, "1f12ddfd", 108), ("Z damlalık", 19, "1e6268d1", 108),
