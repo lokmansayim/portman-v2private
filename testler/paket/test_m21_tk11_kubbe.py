@@ -1,8 +1,19 @@
-"""BK-97 · D-181 · M-21 · 63 m² tek evin (TK-11) montaj rehberinde kubbe: kilit testi (hedef örnek `rehber_tk11_kubbe/hedef.json`).
+"""BK-97 · D-181 · BK-109 · D-200 · M-21 · 63 m² tek evin (TK-11) montaj rehberinde kubbe: kilit testi (hedef örnek
+`rehber_tk11_kubbe/hedef.json`).
 
 Lokman, 29 Kasım 2026 09:47:59 UTC, `main`'den (`07be6e25`) üretilen rehber için: "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi
-mühürle". Kubbe o rehberdeki hâliyle mühürlüdür (M-21, `KARARLAR/muhurlu.json`): 38 parçanın adı, adımı, sırası, yazısı ve ölçüsü.
-Kubbenin kuralları ve onların sözleri `KARARLAR/D-164.md` ve `KARARLAR/D-176.md`'de; parça parça testleri `test_rehber_tk11_kubbe.py`'de.
+mühürle". Kubbe o rehberdeki hâliyle mühürlendi (M-21, D-181; 38 parça).
+
+BK-109 (D-200). Lokman, 3 Aralık 2026 21:31:07 UTC: "kubbe saçak omegasına ezme eklensin tekde herşeyiyle 63 m² doğru yapalım mühürlensin". Mühür bu sözle açıldı. Sac parçaları sac malzeme dosyasındaki
+kesitlerle ve Lokman'ın 2, 3, 4 ve 5 Aralık sözleriyle çizildi (`kurallar/rehber/sac_parcalari.json`). Lokman rehberin bütününü onayladı:
+5 Aralık 2026 09:20:15 UTC "hepsini onaylıyorum mühürle". Kubbe bugünkü hâliyle mühürlüdür (M-21, `KARARLAR/muhurlu.json`): 38 parçanın adı, adımı, sırası,
+yazısı ve ölçüsü (32 parça değişti, 6 parça aynı; kubbe saçak sacının yerine kubbeli kapama, iki yan pencere sabit cam, kaplamanın adı
+yaprak shingle). Kubbenin altındaki 3 alt çerçeve, kubbe çatısının düz duvar kenarındaki 2 Z damlalık ve 2 mastik bu hedefte değildir
+(adlarında kubbe geçmez): alt çerçeve bütün rehberin hedefinde (`rehber_tk11_63_onayli/`), Z damlalık ve mastik ayrıca çatı birleşimi
+hedefinde (`rehber_tk11_birlesim/yerler.json`) durur. Önceki onay hedefte `onceki_onay` alanında durur. Değişen vakaların gerekçesi
+`docs/is_emirleri/BK-109.md`'de.
+Kubbenin kuralları ve onların sözleri `KARARLAR/D-164.md`, `KARARLAR/D-176.md` ve `KARARLAR/D-200.md`'de; parça parça testleri
+`test_rehber_tk11_kubbe.py`'de.
 
 - `test_hedef_onayli`: hedef örnek Lokman'ın sözüne, saatine ve kararına bağlı (D-28 madde 2).
 - `test_kubbe_hedefle_ayni`: evin rehber girdisinden (`araclar/paket/girdi/TK11_r02_rehber.json`) kurulan rehber verisinde kubbenin
@@ -103,10 +114,16 @@ def d(tmp_path_factory):
 
 
 def test_hedef_onayli(H):
-    assert H["sema"] == "portman.rehber_kubbe_hedef/1" and H["muhur"] == "M-21" and H["karar"] == "D-181"
-    assert (KOK / "KARARLAR" / "D-181.md").is_file()
-    assert H["onay"] == {"zaman": "2026-11-29T09:47:59Z", "soz": "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle",
-                         "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPNoyaHyjZuPByt4EewJKYLn"}
+    assert H["sema"] == "portman.rehber_kubbe_hedef/1" and H["muhur"] == "M-21" and H["karar"] == "D-200"
+    assert (KOK / "KARARLAR" / "D-200.md").is_file() and (KOK / "KARARLAR" / "D-181.md").is_file()
+    assert H["onay"] == {"zaman": "2026-12-05T09:20:15Z", "soz": "hepsini onaylıyorum mühürle",
+                         "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq"}
+    assert H["acilis"] == {"zaman": "2026-12-03T21:31:07Z", "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLUQzB4oAKyqTQbBFV629ca",
+                           "soz": "kubbe saçak omegasına ezme eklensin tekde herşeyiyle 63 m² doğru yapalım mühürlensin"}
+    o = H["onceki_onay"]                                           # 29 Kasım onayı kayıtta durur (D-181, 38 parça)
+    assert (o["zaman"], o["soz"], o["karar"], o["parca"]) == ("2026-11-29T09:47:59Z", "kubbeyi onaylıyorum ama rehberde eksikler var kubbeyi mühürle",
+                                                              "D-181", 38)
+    assert o["mesaj"] == "cmsg_01UAFvcnfVuTR1wfFux5fQPPNoyaHyjZuPByt4EewJKYLn"
     assert json.loads((KOK / H["girdi"]["is_emri"]).read_text(encoding="utf-8"))["rehber"]["kubbe"] == "karkasli_pano"
     assert H["parca"] == len(H["parcalar"]) == 38
 

@@ -679,7 +679,7 @@
      "esik_cm": 2
     },
     "kesit": {
-     "kiyas": "Lokman'ın ölçüleri: Z damlalık 10 / 40 / 125 / 25 mm (D-133); düz mahyanın kulağı 3 cm aşağı, 3 cm dışarı",
+     "kiyas": "Lokman'ın ölçüleri: Z damlalık 10 / 40 / 125 / 25 mm (D-133); düz mahyanın kanadı 21 cm, kulağı 15 mm aşağı, 20 mm dışarı, ucunda 10 mm ezme (sac açılım dosyası; 2 Aralık 2026, BK-109)",
      "olcu": "çizilen kesitin kolları, fark en çok",
      "esik_cm": 0.1
     },
@@ -690,7 +690,7 @@
     },
     "gerileme": {
      "kiyas": "kubbe hedefi (M-21), saçak ve dere hakemi (D-186), anahtarsız girdinin izi (D-160), teras panelli evin rehberi",
-     "olcu": "değişen parça sayısı (anahtarlı rehberde yeni 8 parça ve vadi hattında ucu kesilen 4 trapez sac dışında)",
+     "olcu": "değişen parça sayısı (anahtarlı rehberde birleşimin 9 parçası ve vadi kenarında metal tahtanın üstüne oturan 6 trapez sac parçası dışında)",
      "esik_adet": 0
     },
     "durum": "oneri",

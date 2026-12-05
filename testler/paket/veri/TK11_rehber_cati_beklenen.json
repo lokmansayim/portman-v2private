@@ -6,6 +6,13 @@
  "kapsam": "Montaj rehberinin çatısı: makasların yeri ve dayanağı, kalkan betopanının kesimleri, aşık sıraları, veranda çatısının yüzü. Rehberin bütünü Lokman'ın rehber onayıyla ayrıca dondurulur.",
  "onay": [
   {
+   "soru": "63 m² montaj rehberinin bütünü (bugünkü girdi `araclar/paket/girdi/TK11_r02_rehber.json`; 4 Aralık 2026 13:30 UTC raporu)",
+   "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPKMry725zRTMfUdwYpxCaZG",
+   "zaman": "2026-12-04T14:02:48Z",
+   "soz": "onaylıyorum",
+   "sonuc": "Veranda çatısının levhaları ön uçtan arkaya dizilir (`veranda_yuzu.serit`: baş 326,83, son 865,75; önce baş 865,75, son 326,83). Dayanak: Lokman, 3 Aralık 2026 05:19:28 UTC, trapez sacın dizilimi (`kurallar/rehber/sac_parcalari.json › kaplama_dizilimi`). Bu dosyadaki öteki sayılar aynı. Rehberin son hâline (on dördüncü taslak) onay: Lokman, 5 Aralık 2026 09:20:15 UTC, \"hepsini onaylıyorum mühürle\" (mesaj `cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq`). D-200."
+  },
+  {
    "soru": "Soru 6: 63 m2 evin montaj rehberinde çatı böyle olsun mu?",
    "kart": "cmsg_01UAFvcnfVuTR1wfFux5fQPP4mtq4rQrGB9JmveG6cx1Vb",
    "zaman": "2026-11-27T06:04:25Z",
@@ -324,9 +331,9 @@
   ],
   "serit": {
    "ad": "L 1690 (veranda çatısı)",
-   "bas": 865.75,
-   "son": 326.83,
-   "yon": -1
+   "bas": 326.83,
+   "son": 865.75,
+   "yon": 1
   },
   "R": {
    "L": 0,

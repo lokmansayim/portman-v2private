@@ -1,15 +1,20 @@
-"""63 m² tek evin (TK-11) montaj rehberinin bütünü onaylı hedef örnektir (BK-104, D-196; D-28 madde 2 ve 3, D-183 madde 4).
+"""63 m² tek evin (TK-11) montaj rehberinin bütünü onaylı hedef örnektir (BK-104, D-196; BK-109, D-200; D-28 madde 2 ve 3, D-183
+madde 4).
 
-Lokman, 1 Aralık 2026 15:41:50 UTC: "onaylıyorum". Soru (15:37:12 UTC): `main` `eb6f820f`'ten üretilen rehber; "Doğruysa "onaylıyorum"
-yazın." Rehber 20 adım ve bitmiş bina, 462 parçadır: kubbe (M-21), verandanın saçak sacı ve deresi (D-187), çatı birleşimleri (D-189).
+Lokman, 5 Aralık 2026 09:20:15 UTC: "hepsini onaylıyorum mühürle" (D-200; kayıt `rehber_tk11_63_onayli/README.md`). Rehber 20 adım ve bitmiş bina, 468 parçadır:
+sac parçaları sac malzeme dosyasındaki kesitlerle ve Lokman'ın 2, 3, 4 ve 5 Aralık 2026 sözleriyle (`kurallar/rehber/sac_parcalari.json`);
+kubbe (M-21; saçağında kubbeli kapama), verandanın saçak sacı ve deresi (D-187), çatı birleşimleri (D-189), metal tahta, kubbe çatısının
+Z damlalığı ve mastiği. Önceki onaylar: 4 Aralık 2026 14:02:48 UTC "onaylıyorum" (on birinci taslak, 469 parça); 1 Aralık 2026 15:41:50
+UTC "onaylıyorum" (D-196; `main` `eb6f820f`, 462 parça). Hedef D-02 ile yeniden alındı; gerekçe `docs/is_emirleri/BK-109.md` › "Değişen
+test vakaları" ve "5 Aralık 2026 sabah".
 
 Hakem:
 - Neyle: onaylanan sayfanın izi `rehber_tk11_63_onayli/iz.json` (kayıt aynı klasörde `README.md`).
 - Hangi ölçüyle: komutun çıkardığı sayfanın izi onaylanan sayfanın iziyle aynıdır (adım sayısı, liste, parça sayısı; her parçanın adımı,
   sırası, kartı, yazısı ve köşeleri; adımların metni, satırları ve kamerası). Eşik: fark 0.
 
-Girdi `araclar/paket/girdi/TK11_r02_rehber.json`. 27 Kasım'ın onaylı örneği (D-160; girdi `TK11_r02_cati.json`, 429 parça) ayrı hedeftir
-ve aynen durur (`test_rehber_tk11_63.py`). İz yalnız Lokman'ın onayıyla yeniden alınır (D-02).
+Girdi `araclar/paket/girdi/TK11_r02_rehber.json`. 27 Kasım'ın onaylı örneği (D-160; girdi `TK11_r02_cati.json`; D-200'den beri 430 parça,
+önce 429) ayrı hedeftir (`test_rehber_tk11_63.py`). İz yalnız Lokman'ın onayıyla yeniden alınır (D-02).
 """
 from __future__ import annotations
 
@@ -30,26 +35,33 @@ ESKI_HEDEF = Path(__file__).with_name("rehber_tk11_63") / "iz.json"          # D
 
 def test_kayit():
     """Hedef örneğin kaydı (D-28 madde 2): girdi, komut, onayın sözü ve saati, onaylanan dosyanın özeti. Onaylanan sayfa 20 adım ve
-    bitmiş bina, 462 parçadır; sayfa hatası yoktur."""
+    bitmiş bina, 468 parçadır; sayfa hatası yoktur. Önceki onaylar (D-196, 462 parça; 4 Aralık, 469 parça) kayıtta "Önceki onaylar"
+    satırında durur."""
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
-    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 462, 462, 21, [])
+    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 468, 468, 21, [])
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
-    for s in ('1 Aralık 2026 15:41:50 UTC', '"onaylıyorum"', "araclar/paket/girdi/TK11_r02_rehber.json", "--tavan ters", "eb6f820f",
-              "ff8e64586a66e6d1cb2e0aa9637b8931f30f06f1f4ccf8dca5c8eb3ce876878f", "D-196"):
+    for s in ('5 Aralık 2026 09:20:15 UTC', '"hepsini onaylıyorum mühürle"', 'cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq', "araclar/paket/girdi/TK11_r02_rehber.json",
+              "--tavan ters", "fba0c489", "dc137a8f6a88efaec64dc6b0369108666622bb30f8849e4c6e00c8c7d4638a36", "D-200",
+              '1 Aralık 2026 15:41:50 UTC', "eb6f820f", "D-196"):                       # son satır: önceki onay kayıtta durur
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
     assert ie["rehber"]["cati_birlesimi"] == "standart"
     eski = json.loads(ESKI_HEDEF.read_text(encoding="utf-8"))                # eski hedef ayrı dosyadır; bu hedef onun yerine geçmez
-    assert (eski["N"], eski["parca"]) == (20, 429)
+    assert (eski["N"], eski["parca"]) == (20, 430)                            # D-200'e kadar 429 (`rehber_tk11_63/README.md` › Yeniden alınışlar)
 
 
 def test_onayli_parcalar_hedefte():
-    """Onaylanan sayfada rehberin 28 Kasım–1 Aralık parçaları vardır: yeni adım "Ters mahya" (17. adım), kırma hattında düz mahya,
-    kalkan duvarı boyunca Z damlalık ve mastik (D-189)."""
+    """Onaylanan sayfada rehberin 28 Kasım–5 Aralık parçaları vardır: "Ters mahya" adımında (17. adım) tek parça ters mahya ve iki
+    metal tahta; kırma hattında düz mahya; kalkan duvarı boyunca ve kubbe çatısının düz duvar kenarında Z damlalık ve mastik (D-189;
+    Lokman, 2.12.2026 17:27:48, 20:33:19, 21:15:01; D-200). Kubbenin saçağında 3 kubbeli kapama, aşık adımında (13. adım); kubbe saçak
+    sacı yok (Lokman, 4.12.2026 22:00:15; eskize 5.12.2026 08:24:01 "onaylıyorum")."""
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
     ad = [p["ad"] for p in a["parts"]]
-    assert (ad.count("Ters mahya (dere içi)"), ad.count("Düz mahya (kırma hattı)"), ad.count("Z damlalık"), ad.count("Silikonize mastik")) == (2, 1, 3, 2)
-    assert {p["s"] for p in a["parts"] if p["ad"] == "Ters mahya (dere içi)"} == {17}
+    assert (ad.count("Ters mahya (dere içi)"), ad.count("Düz mahya (kırma hattı)"), ad.count("Z damlalık"), ad.count("Silikonize mastik")) == (1, 1, 5, 4)
+    assert ad.count("Metal tahta") == 2
+    assert {p["s"] for p in a["parts"] if p["ad"] in ("Ters mahya (dere içi)", "Metal tahta")} == {17}
+    assert (ad.count("Kubbeli kapama"), ad.count("Kubbe saçak sacı (antrasit)")) == (3, 0)
+    assert {p["s"] for p in a["parts"] if p["ad"] == "Kubbeli kapama"} == {13}
     assert {p["s"] for p in a["parts"] if p["ad"] in ("Düz mahya (kırma hattı)", "Z damlalık", "Silikonize mastik")} == {18}
     assert '<span>Ters mahya</span>' in a["liste"]
 
@@ -57,7 +69,7 @@ def test_onayli_parcalar_hedefte():
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber izi: {iz.hazir()}")
 def test_rehberin_butunu_onayli_ornek(tmp_path):
     """Komut (`python -m araclar.paket TK-11 <çıktı> --is-emri araclar/paket/girdi/TK11_r02_rehber.json --tavan ters`) sayfayı yazar;
-    sayfanın izi Lokman'ın onayladığı sayfanın iziyle aynıdır (1 Aralık 2026 15:41:50 UTC "onaylıyorum"; D-196)."""
+    sayfanın izi Lokman'ın onayladığı sayfanın iziyle aynıdır (5 Aralık 2026 09:20:15 UTC "hepsini onaylıyorum mühürle"; D-200)."""
     from motor import geometry as G
     from araclar.paket import uret
     try:

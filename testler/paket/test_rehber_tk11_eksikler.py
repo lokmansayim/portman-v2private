@@ -41,6 +41,21 @@ BK-100 (D-189, 1 Aralık 2026): girdiye bir seçim daha girdi, `cati_birlesimi` 
 damlalık, vadi hattında ters mahya; rehber 20 adım, 462 parça). Bu dosyanın vakaları BK-97 ve BK-99'un seçimleriyle (`REHBER`) kurar ve
 aynen durur: o seçimlerle rehber 30 Kasım'daki gibidir (19 adım, 454 parça). Girdinin bugünkü seçimleri `GIRDI_REHBER`'dedir. Birleşimli
 rehberin vakaları ve "öteki her şey aynı" kıyası `test_rehber_tk11_birlesim.py`'dedir.
+
+BK-109 (D-200; Lokman, 2, 4 ve 5 Aralık 2026 UTC; rehberin bütününe onay 4 Aralık 2026 14:02:48 UTC "onaylıyorum" ve 5 Aralık 2026
+09:20:15 UTC "hepsini onaylıyorum mühürle"). Bu dosyada 3 vaka yeni
+hâli bekler (gerekçe `docs/is_emirleri/BK-109.md` › "Değişen test vakaları"; sayılar `kurallar/rehber/sac_parcalari.json`):
+- 2 Aralık 17:29:22 "köşeye yakın dereleri her zaman köşe direği hizasında indir bu kuraldır bir daha bozulmasın": köşeye yakın iniş
+  duvar ucundan 17 cm'de değil, köşe direğinin hizasında (duvar ucundan 3 cm; `kose_inisi`).
+- `REHBER` seçimleriyle rehber 454 → 458 parça (girdinin seçimleriyle 462 → 467): kubbe çatısının düz duvar kenarında 2 Z damlalık ve
+  2 mastik (2 Aralık 17:27:48 "kubbenin üstünede damlalık geliyor"; +4); trapez sacın dizilimi (3 Aralık 05:19:28; mahya 10 → 9, kesim
+  parçası 5 → 6, son levhadan çıkan parça 0 → 2; +2); saçak omegasının yanındaki 2 tavan omegası çizilmez (4 Aralık 14:44:47; −2).
+  On dördüncü taslakta 458 → 459 (girdinin seçimleriyle 467 → 468): kubbenin altında 3 parça alt çerçeve (4 Aralık 21:47:54 "1. Adım
+  alt çerçeve kubbenin altınada geliyor"; +3); cumba makasının önde durduğu yerde 2 betopan parçası çizilmez (21:52:06 "ana makasın
+  önüne gelen cumba makasının olduğu yerde betopan kaplama yapmıyoruz"; −2); 3 kubbe saçak sacının yerine 3 kubbeli kapama (22:00:15;
+  eskize 5 Aralık 08:24:01 "onaylıyorum"; 0).
+- 4 Aralık 05:09:45 "geriye kalan tümünü mühendis çizimine uy": aşığın tabanı 96 mm (87 mm idi). Verandanın saçaktaki ve en üstteki aşık
+  sırası 0,45 cm içeride yazılır (4,44 → 4,89 cm; 152,88 → 152,43 cm); aşığın dış kenarı aynı yerdedir.
 """
 from __future__ import annotations
 
@@ -309,7 +324,9 @@ def test_verandanin_deresi_standart_ve_surekli(d, onceki):
     assert (arka["a1"], arka["kenar"]) == (ver["kenar"], ver["a1"])
     ins, eski = d["dere"]["inisler"], onceki["dere"]["inisler"]
     assert len(ins) == len(eski) == 4 and ins[:3] == eski[:3]
-    assert eski[3] == {"hat": "ana çatı arka", "s": 746, "yuz": 835.75, "duvar": "ana çatı arka saçağının altındaki duvar", "dis": 0, "kose": True}
+    # köşeye yakın iniş köşe direğinde (Lokman, 2.12.2026 17:29:22): 28 Kasım seçimleriyle de duvar ucundan 3 cm (17 cm idi)
+    assert eski[3] == {"hat": "ana çatı arka", "s": 760, "yuz": 835.75, "duvar": "evin köşesi (ana çatı arka saçağının altındaki duvarın ucu)",
+                       "dis": 0, "kose": True, "boru": 760, "agiz": 760, "direk": True}
     assert ins[3] == {"hat": "ana çatı arka", "s": kose_x, "yuz": 835.75, "duvar": "veranda kolonu (köşede)", "sw": 758}   # kolon 753–763
     assert [k["rect"] for v in d["verandalar"] for k in v["kolon"]] == [[753, 825.75, 763, 835.75]]
     p = d["adimlar"][S["dere"]]["p"]
@@ -367,17 +384,19 @@ def test_koseye_uzama_ayri_sac_parcasi_dogurmaz(kurulum, monkeypatch):
 
 
 def test_kose_inisi_yalniz_kosedeki_inisin_yerine(kurulum, monkeypatch):
-    """Köşe kolonuna alınan iniş, arka hattın köşe ucundaki iniştir (duvar ucundan 17 cm). O uçta iniş yoksa hattın başka inişi silinmez:
-    kolon inişi eklenir, ötekiler yerinde kalır."""
+    """Köşe kolonuna alınan iniş, arka hattın köşe ucundaki iniştir (köşe direğinin hizasında, duvar ucundan 3 cm; Lokman, 2.12.2026
+    17:29:22). O uçta iniş yoksa hattın başka inişi silinmez: kolon inişi eklenir, ötekiler yerinde kalır."""
     from araclar.paket.rehber import girinti
     asil = girinti._mahal_sacaklari
 
     def kosesiz(T, HZ, hatlar, sacak, dere_hat, inisler, *a, **k):
-        inisler[:] = [i for i in inisler if not (i["hat"] == "ana çatı arka" and i["s"] == 746)]     # kart modeli köşeye iniş vermemiş olsun
+        n = len(inisler)
+        inisler[:] = [i for i in inisler if not (i["hat"] == "ana çatı arka" and i["s"] == 760)]     # kart modeli köşeye iniş vermemiş olsun
+        assert len(inisler) == n - 1                                                                 # vaka gerçekten o inişi çıkardı
         return asil(T, HZ, hatlar, sacak, dere_hat, inisler, *a, **k)
     monkeypatch.setattr(girinti, "_mahal_sacaklari", kosesiz)
     ins = kurulum["kur"]()["dere"]["inisler"]
-    assert [(i["hat"], i["s"]) for i in ins] == [("ana çatı ve sağ cumba ön", 17), ("ana çatı ve sağ cumba ön", 746), ("ana çatı arka", 17),
+    assert [(i["hat"], i["s"]) for i in ins] == [("ana çatı ve sağ cumba ön", 3), ("ana çatı ve sağ cumba ön", 760), ("ana çatı arka", 3),
                                                  ("ana çatı arka", 793.2)]
 
 
@@ -485,16 +504,17 @@ def test_secimsiz_girdi_eski_yoldan(onceki):
 
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber denetimi: {iz.hazir()}")
 def test_sahnede_duzeltmeler(d, tmp_path):
-    """Sayfanın izi: hatasız, 19 adım, 454 parça. Oda sayacı 4 oda sayar. Üç adımın kamerası seçilen açıda (iz en-boy 1,6 ile bakar:
-    uzaklık `d`). Veranda adımında kolon, sağ yan kiriş, arka kiriş sırayla. Makas adımında 17 makas sırayla; verandanın 5 makasının
-    kartında "Saha kesimi" satırı. Verandanın aşıklarının kartı sıra yerini saçak çizgisinden yazar: saçaktaki sıra 4,44 cm (kart
-    modelindeki yer); üst sıralar makaslarla birlikte kayıktır, çizgiye 1,26 cm daha yakındır (38,58 → 37,32 cm). Saçak sacı adımında
+    """Sayfanın izi: hatasız, 19 adım, 459 parça (BK-109'a kadar 454; başlıktaki döküm). Oda sayacı 4 oda sayar. Üç adımın kamerası
+    seçilen açıda (iz en-boy 1,6 ile bakar: uzaklık `d`). Veranda adımında kolon, sağ yan kiriş, arka kiriş sırayla. Makas adımında
+    17 makas sırayla; verandanın 5 makasının kartında "Saha kesimi" satırı. Verandanın aşıklarının kartı sıra yerini saçak çizgisinden
+    yazar: saçaktaki sıra 4,89 cm (kart modelindeki 4,44 cm; aşığın tabanı 87 mm'den 96 mm'ye çıkınca uç sıralar 0,45 cm içeride);
+    üst sıralar makaslarla birlikte kayıktır, çizgiye 1,26 cm daha yakındır (38,58 → 37,32 cm). Saçak sacı adımında
     verandanın 2 sacı (250 + 194,45 cm) ana çatının orta parçalarıyla aynı ağda; kartına ayrı satır girmez. Dere adımında 3 hat ve
     4 iniş: köşede buluşan iki hattın birer kapağı var, ön hattın iki."""
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
     S = d["S"]
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 454, 20)
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 459, 20)
     assert [a["eyebrow"] for a in z["adimlar"][2:7]] == [f"Adım {i} / 19 · Oda {i - 1} / 4" for i in (2, 3, 4, 5)] + ["Adım 6 / 19"]
     assert "Hol" not in z["liste"] and not [a for a in z["adimlar"] if a["t"].startswith("Hol")]
     for k, kam in KAMERA.items():
@@ -515,7 +535,7 @@ def test_sahnede_duzeltmeler(d, tmp_path):
     assert kesim[9:14] == ["makasın ucu saçak hizasını en çok 1,2 cm geçer"] * 4 + ["makasın ucu saçak hizasını en çok 4,2 cm geçer"]
     asik = [p for p in z["parts"] if p["ad"] == "Aşık (omega)" and bu(p).startswith("veranda çatısı yüzü, ")]
     assert len(asik) == 8 and sorted({(bu(p).split(", ")[1].split(" · ")[0], dict(p["satir"])["Sıra yeri"]) for p in asik}) == \
-        [(f"{r}. sıra", f"saçaktan eğim boyunca {s} cm") for r, s in enumerate(("4,44", "37,32", "97,32", "152,88"), 1)]   # her sıra 2 parça
+        [(f"{r}. sıra", f"saçaktan eğim boyunca {s} cm") for r, s in enumerate(("4,89", "37,32", "97,32", "152,43"), 1)]   # her sıra 2 parça
     sac = [p for p in sirali(S["sacak"]) if p["ad"] == "Saçak sacı"]
     assert [bu(p) for p in sac[-2:]] == ["veranda çatısı saçağı · L 250 cm", "veranda çatısı saçağı · L 194,45 cm"] and len(sac) == 10
     assert not any("Bu çatıda" in dict(p["satir"]) for p in sac)                 # sac ana çatıdaki yerinde: kartına ayrı satır girmez
