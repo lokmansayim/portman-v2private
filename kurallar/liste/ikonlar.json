@@ -7,9 +7,10 @@
   "soz_saati": "Lokman, 3 Aralık 2026 21:32:30 UTC",
   "eskiz_onayi": "Lokman, 3 Aralık 2026 21:41:10 UTC: \"Doğru\"",
   "hakem_onayi": "Lokman, 4 Aralık 2026 05:20:27 UTC, kart \"İkonlu listenin doğruluğunu bu üç ölçüyle denetleyeyim mi?\" → \"Evet, bu üç ölçüyle\"",
-  "durum": "onaylı (eskiz); ikon kütüphanesi 5 Aralık 2026'da main'in 63 m² rehberinden üretildi; hedef Lokman'ın onayıyla dondurulur",
+  "durum": "onaylı (5 Aralık 2026; 63 m² ikonlu yükleme listesi ve fiyatlı liste); kütüphane main'in 63 m² rehberinden",
   "kod": "motor/liste_ikon.py, araclar/liste_ikon/",
-  "test": "testler/liste_ikon/test_liste_ikon.py"
+  "test": "testler/liste_ikon/test_liste_ikon.py",
+  "liste_onayi": "Lokman, 5 Aralık 2026 21:08:03 UTC, kart \"63 m² evin ikonlu listelerini onaylıyor musunuz?\" → \"Onaylıyorum\""
  },
  "olcu": {
   "kesit_esigi_cm": 0.011,
