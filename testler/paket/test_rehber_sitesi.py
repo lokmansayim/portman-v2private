@@ -252,12 +252,12 @@ def test_kayitta_oyun_sabit():
     """BK-104 (D-196): 63 m² rehber eklenirken canlıdaki oyun aynen kalır; kayıtta oyun sabittir ve nedeni yazar."""
     o = KAYIT["oyunlar"][0]
     assert o.get("sabit") is True and "Lokman'ın sözüyle" in o["aciklama"] and R[o["rehber"]].get("sabit") is True
-    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == ["63m2", "53m2"]
+    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == ["53m2"]
 
 
 def test_yayinda_olmayan_rehber_siteye_girmez():
     """5 Aralık 2026: yalnız mühürlü 63 m² kurulur; 53 m² kayıtta kalır, siteye girmez (`yayinda`: false)."""
-    assert [r["klasor"] for r in uret.yayindaki(KAYIT)["rehberler"] if not r.get("sabit")] == ["63m2"]
+    assert [r["klasor"] for r in uret.yayindaki(KAYIT)["rehberler"] if not r.get("sabit")] == []
     assert R["53m2"]["yayinda"] is False and "10:24:50" in R["53m2"]["bekleme"]
     k = {"rehberler": [{"klasor": "a"}, {"klasor": "b", "yayinda": False}, {"klasor": "c", "yayinda": True}], "mtime": 1}
     assert [r["klasor"] for r in uret.yayindaki(k)["rehberler"]] == ["a", "c"] and len(k["rehberler"]) == 3

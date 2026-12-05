@@ -8,7 +8,7 @@
   {"ad": "88 m² 3+1", "durum": "yayinda", "kod": "TK-03", "is_emri": "testler/motor/veri/TK03.json"},
   {"ad": "85 m² 2+1", "durum": "yayinda", "kod": "KP-85", "is_emri": "is_emri/P8501_r06.json"},
   {"ad": "80 m² 2+1 sundurmalı", "durum": "yayinda", "kod": "PA-48", "is_emri": "testler/havuz/is_emirleri/HD420.json"},
-  {"ad": "63 m² (Kapaklı)", "durum": "onayli", "kod": "TK-11", "is_emri": "araclar/paket/girdi/TK11_r02_rehber.json", "tavan": "ters"},
+  {"ad": "63 m² (Kapaklı)", "durum": "yayinda", "kod": "TK-11", "is_emri": "araclar/paket/girdi/TK11_r02_rehber.json", "tavan": "ters"},
   {"ad": "53 m² (Kerimoğlu)", "durum": "onayli", "kod": "TK-14", "is_emri": "araclar/paket/girdi/TK14_r12_rehber.json"},
   {"ad": "TK-05 r07", "durum": "onaysiz", "kod": "TK-05", "is_emri": "testler/motor/veri/TK05_r07.json"},
   {"ad": "AP-13", "durum": "onaysiz", "kod": "AP-13", "is_emri": "testler/kor/projeler/AP13/is_emri.json"},
