@@ -885,8 +885,9 @@ def _capraz_cumba_kur(cc: dict, sk: list, ham: list, parcalar: list, ana_adi: st
     """BK-115 (D-209): çapraz cumbanın iki yüzü, ana çatının yüzündeki V oyuğu (iki vadi), makasları ve kalkanı. Cumba ana çatıya dik küçük
     beşiktir (genel motorun çapraz cumbası gibi, `cati_uretici.uret` "cumba"): eğim, saçak ve saçak kotu ana çatınınki; kalkanı dış uçta
     (saçaklı), iki yüzü ana çatının saçak yüzüyle vadide buluşur, mahyası vadilerin birleştiği yerde biter (ana çatının mahyasının altında
-    kalmalı; kalmıyorsa çatı çizilmez). Makaslar dış uçtaki kalkan duvarının ekseninden 125,5 arayla, ana çatının saçak duvarının eksenine
-    kadar (2020 makas planı: 562 × 2, kalkan duvarında ve ana çatının saçak duvarı hizasında); ana çatının üstünde cumba makası yok (ana
+    kalmalı; kalmıyorsa çatı çizilmez). Makaslar dış uçtaki kalkan duvarının ekseninden 125,5 arayla, ana çatının saçak çizgisine
+    kadar: iç makas ana makasların ucunda durur, ana makaslar kesilmez (Lokman, 6 Aralık 2026 07:33:42 UTC: "cumba makasını ana makasın
+    ucuna koy ana makası kesmekten vaz geçtim"; kart 07:35:06 UTC. 2020 makas planı 562 × 2: sayı ve boy aynı, iç makas 30 cm dışarıda); ana çatının üstünde cumba makası yok (ana
     çatının makasları cumbanın altından geçer). `ham`'daki ana yüzü keser, cumbanın yüzlerini `ham`'a, parçasını `parcalar`'a ekler;
     dönen cumbanın kalkanı."""
     a0, a1, b0, b1 = sk
@@ -919,7 +920,8 @@ def _capraz_cumba_kur(cc: dict, sk: list, ham: list, parcalar: list, ana_adi: st
     for nm, pl, yk, sv in yuzler:
         ham.append({"ad": f"{cad} {nm}", "serit": -1, "plan": [[round(x, 4), round(y, 4)] for x, y in pl], "yukari": yuk(yk), "egim": eg,
                     "sacak_kotu": zs, "sacak": sac(sv)})
-    ilk, son = cc["dis"] + sig * h, yuz_b + sig * h                   # kalkan duvarının ekseni → ana çatının saçak duvarının ekseni
+    from .cati_capraz import yavru_kurali
+    ilk, son = cc["dis"] + sig * h, eave - sig * yavru_kurali()["kalinlik"] / 2                            # kalkan duvarının ekseni → ana çatının saçak çizgisi (ana makasların ucu)
     n = int(math.floor(abs(son - ilk) / MOD + 1e-9))
     yer = [ilk + sig * i * MOD for i in range(n + 1)]
     if abs(yer[-1] - son) > TOL:
@@ -930,7 +932,7 @@ def _capraz_cumba_kur(cc: dict, sk: list, ham: list, parcalar: list, ana_adi: st
                      "mahya": [list(P(am, b_out)), list(P(am, b_r))], "mahya_kotu": round(zs + eg * (w / 2 + s), 2),
                      "makas_ust_boy_cm": round(egik, 2), "makas_yuksekligi_cm": round(top + eg * (w / 2 + s), 2),
                      "makaslar": [{"konum": round(v, 2), "rol": "bas" if i == 0 else "orta"} for i, v in enumerate(yer)],
-                     "makas_yeri": f"kalkan duvarının ekseninden {MOD:g} arayla ana çatının saçak duvarının eksenine", "komsu": ana_adi})
+                     "makas_yeri": f"kalkan duvarının ekseninden {MOD:g} arayla ana çatının saçak çizgisine (ana makasların ucu)", "komsu": ana_adi})
     ic = {("y", 1): "kuzey", ("y", -1): "guney", ("x", 1): "dogu", ("x", -1): "bati"}[(eksen, sig)]
     return {"ad": f"{cad} kalkanı", "eksen": "y" if eksen == "y" else "x", "konum": cc["dis"], "ic": ic,
             "ust": [f"{cad} {yan_ad[0]}", f"{cad} {yan_ad[1]}"], "aralik": [bas, bit]}
