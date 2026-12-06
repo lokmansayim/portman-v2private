@@ -49,6 +49,7 @@ def test_olcu_yazisi_dxf_ile_ayni(cm, beklenen):
 @pytest.mark.parametrize("ev, en, boy", [
     ("is_emri/adaylar/PA36.json", "647,5", "951,25"),           # 60 m² 2+1 yeni hâl: kartın konusu
     ("is_emri/adaylar/PA22.json", "689,58", "1319,02"),          # iki ondalıklı iki ölçü
+    ("araclar/paket/girdi/TK11_r02_rehber.json", "763", "835,75"),   # mihenk taşı 63 m² ev (D-207)
     ("is_emri/YAN_VERANDALI_2plus1_6x8p5.json", "773", "1076,75"),   # anahtarsız İş Emri de (D-29 madde 6: Lokman'ın yorumundan düzeltme)
 ])
 def test_gorselde_dis_olcu_ve_baslik(ev, en, boy, tmp_path, monkeypatch):

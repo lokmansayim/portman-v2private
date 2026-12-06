@@ -110,7 +110,10 @@ def test_yedi_evde_yer_eskisiyle_ayni(yol, tmp_path):
     assert c["makas_y_cm"] == _esit(_boy(I.hazirla(copy.deepcopy(ie)))) and "uyari" not in c
 
 
-@pytest.mark.parametrize("yol", [PK01, YAN] + YEDI, ids=lambda p: p.stem)
+MIHENK_63 = KOK / "araclar" / "paket" / "girdi" / "TK11_r02_rehber.json"          # mihenk taşı 63 m² ev (D-207)
+
+
+@pytest.mark.parametrize("yol", [MIHENK_63, PK01, YAN] + YEDI, ids=lambda p: p.stem)
 def test_makas_sayisi_listeyle_ayni(yol, tmp_path):
     ie = _oku(yol)
     assert I.uret(ie, tmp_path / "ev.ifc")["cati"]["makas"] == PL.liste(PL.model_motor(ie))["girdi_ozeti"]["makas"]
