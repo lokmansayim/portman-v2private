@@ -706,9 +706,11 @@ function matKes(key, step, pl, ad) {
     // BK-116 PROTOTİP: iskelet orijinal üretim çerçevesinin çubuklarıyla (panel düzleminde dört köşe, cm). Dış kenar `O`'dan `u` boyunca,
     // eğim yukarı `v` boyunca; çubuk 4,5 cm en, 8 cm kalınlık.
     const c = su.cerceve, f = 1 / Math.sqrt(1 + c.egim * c.egim), g = new THREE.Group(), mi = mat('truss', AD.makas);
-    const W = ([px, py], dh) => [X(c.O[0] + c.u[0] * px + c.v[0] * py * f), (c.z0 + py * f * c.egim - dh) / 100, Z(c.O[1] + c.u[1] * px + c.v[1] * py * f)];
+    // Kalınlık panelin düzlemine dik (Lokman, 6 Aralık 2026 08:16:33 UTC: "sadece alt tarafları temas edecek üst tarafları ... açık kalıyor"):
+    // çerçevenin köşeleri ALT yüzdedir; üst yüz düzleme dik `su.kal` kadar yukarıda, eğimin aşağısına doğru kayar.
+    const W = ([px, py], t) => { const q = py * f - c.egim * t * f; return [X(c.O[0] + c.u[0] * px + c.v[0] * q), (c.z0 - su.kal + py * f * c.egim + t * f) / 100, Z(c.O[1] + c.u[1] * px + c.v[1] * q)]; };
     c.cubuklar.forEach(b => {
-      const v = [...b.k.map(p => W(p, 0)), ...b.k.map(p => W(p, su.kal))].flat();
+      const v = [...b.k.map(p => W(p, su.kal)), ...b.k.map(p => W(p, 0))].flat();
       const ix = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0];
       let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setIndex(ix);
       geo = geo.toNonIndexed(); geo.computeVertexNormals();
