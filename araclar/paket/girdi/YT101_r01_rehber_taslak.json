@@ -39,13 +39,31 @@
    "kose": "oda",
    "son_pano": "son_aks",
    "kapi_yeri": "ortada",
-   "genis_pencere": "oda_ortasi"
+   "genis_pencere": "oda_ortasi",
+   "dis_pano_dayanagi": [
+    {
+     "y": 675.0,
+     "aralik_cm": [
+      637.5,
+      763.0
+     ],
+     "cephe": "sag"
+    }
+   ],
+   "genis_pencere_eki": [
+    {
+     "yon": "y",
+     "eksen_cm": 5.0,
+     "ek_cm": 675.0
+    }
+   ]
   },
   "ek_akslar_cm": {
    "x": [
     441.25
    ],
    "y": [
+    675.0,
     763.0
    ]
   }
