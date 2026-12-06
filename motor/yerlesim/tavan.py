@@ -108,7 +108,14 @@ def hatlar(g: dict, K: dict, uyarilar: list | None = None, verandalar: list[dict
             for r0, r1 in _kesit(alan, adim, s):
                 out.append({"yer": yer, "eksen": adim, "s": round(s, 4), "r0": r0, "r1": r1, "mahal": oda["ad"], "not": ""})
     acik = [(v, "açık mahal") for v in g["acik"]] + [(v, "taşan veranda") for v in verandalar or []]
+    _kirma = {m.get("mahal") or m["ad"].replace(" çatısı", ""): m for m in (g.get("cati_serit") or {}).get("mahal_catilari", []) if m.get("tip") == "kirma"}
+    _adim0, _kosu0, _yon0 = adim, kosu, yon_s
     for v, not_ in acik:                                                # açık mahal: duvarın yüzünden kitabın aralığıyla (PK-01 veranda)
+        adim, kosu, yon_s = _adim0, _kosu0, _yon0
+        if v["ad"] in _kirma:                                         # PROTOTİP: kısa makaslara dik
+            kosu = "y" if _kirma[v["ad"]]["yuksek_yan"] in ("sol", "sag") else "x"
+            adim = "x" if kosu == "y" else "y"
+            yon_s = 1 if g["baslangic"][adim] == "min" else -1
         P = Polygon(v["poligon"])
         engel = [box(*e) for e in g["engeller"] if box(*e).intersects(P)]
         if engel:

@@ -1298,6 +1298,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         omega_duvar = [o for o in omega_duvar     # altında: duvar üstü kotunda omega parçası askıda kalır, çizilmez
                        if not (o["tur"] == "sacak" and o["o"] == "v" and _vk[0] - 0.6 < o["perp"] < _vk[2] + 0.6
                                and o["a0"] > _vk[1] - SC - 1 and o["a1"] < _vk[3] + 0.01)]
+    if GVK:                                       # PROTOTİP (Lokman 6 Aralık 07:03): verandaya bakan gövde duvarında baş makas omegası yok, yalnız 100'lük duvar omegası
+        for d_ in [o for o in omega_duvar if o["tur"] == "duvar"]:
+            for b_ in [o for o in omega_duvar if o["tur"] == "bas" and o["o"] == d_["o"] and abs(o["perp"] - d_["perp"]) < 8]:
+                if min(b_["a1"], d_["a1"]) - max(b_["a0"], d_["a0"]) > 1:
+                    if d_["a0"] > b_["a0"] + 1:
+                        b_["a1"] = min(b_["a1"], d_["a0"])
+                    else:
+                        b_["a0"] = max(b_["a0"], d_["a1"])
     OMP = []                                       # kart modelinin tavan omegası parçaları
     for p in SAYIM["yerlesim"]["parcalar"]:
         if not p["parca"].startswith("OMEGA"):
@@ -1768,6 +1776,16 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     # ---------- dere ve iniş ----------
     for h in dere_hat:
         h["a0"], h["a1"], h["pafta"] = _r(h["a0"]), _r(h["a1"]), _r(h["a1"] - h["a0"])
+    for _Y in yuz.values():                       # PROTOTİP: vadinin saçağa vardığı uçta dere 10 cm uzar (ters mahyanın suyu dereye dökülsün)
+        for _p in (_Y.get("dere") or []):
+            for h in dere_hat:
+                _i = 0 if h["yon"] == "x" else 1
+                if abs(_p[1 - _i] - h["kenar"]) > 2:
+                    continue
+                if abs(_p[_i] - h["a0"]) <= 2:
+                    h["a0"] = _r(h["a0"] - 10)
+                elif abs(_p[_i] - h["a1"]) <= 2:
+                    h["a1"] = _r(h["a1"] + 10)
     if GIR or CAP:                                # kart modelinin inişleri, saçağın altındaki duvarın ucunda (`girinti.py`, `capraz.py`)
         inisler = GC["inisler"]
         _gs = next((q for q in sundurma if q.get("gomme")), None)

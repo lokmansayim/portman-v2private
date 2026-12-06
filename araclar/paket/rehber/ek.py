@@ -1206,6 +1206,17 @@ def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
     # kubbeli kapama, OSB, membran, shingle (Lokman, 4 Aralık 2026 22:04:10 UTC). Kapama aşık adımında, aşıklardan sonra.
     P = {a: [] for a in ("asik", "kapama", "osb", "membran", "shingle")}
     adlar = _kubbe_yuz_adlari(kb)
+    def _egik(k):                                                               # PROTOTİP hata 3: sıralar bütün yüzlerde aynı kotta (en uzun eğik boya göre)
+        Sa, Sb = U[k], U[k + 1]
+        tb = math.dist(Sa, Sb)
+        return math.hypot(abs((T[0] - Sa[0]) * (Sb[1] - Sa[1]) / tb - (T[1] - Sa[1]) * (Sb[0] - Sa[0]) / tb), za - ze)
+    EG = max(_egik(k) for k in range(len(U) - 1))
+    def _cos(k):                                                                # PROTOTİP hata 4: kapamanın alnı ve üst şeridi bütün yüzlerde aynı kotta ve aynı köşe oranında
+        Sa, Sb = U[k], U[k + 1]
+        tb = math.dist(Sa, Sb)
+        return abs((T[0] - Sa[0]) * (Sb[1] - Sa[1]) / tb - (T[1] - Sa[1]) * (Sb[0] - Sa[0]) / tb) / _egik(k)
+    COSR = min(_cos(k) for k in range(len(U) - 1))
+    EGK = min(_egik(k) for k in range(len(U) - 1))                              # kapamanın üst şeridi: en kısa eğik boya göre (aşığı her yüzde örter)
     for k in range(len(U) - 1):
         Sa, Sb = U[k], U[k + 1]
         taban = math.dist(Sa, Sb)
@@ -1233,7 +1244,7 @@ def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
 
         s_, sira = 0.0, 0
         while s_ < egik - 1e-6:
-            lc = (-ASIK_KESIT[0][0] if s_ == 0 else s_) / egik                  # sıranın ekseni; saçaktaki sıranın dış kulağı çatının ucunda (makasın ucuyla sıfır)
+            lc = -ASIK_KESIT[0][0] / egik if s_ == 0 else s_ / EG                  # sıranın ekseni; saçaktaki sıranın dış kulağı çatının ucunda (makasın ucuyla sıfır)
             if lc + ASIK_KESIT[-1][0] / egik > 1:                               # kesitin üst kenarı tepeyi geçerse sıra çizilemez
                 raise ValueError(f"kubbe aşığının {sira + 1}. sırası tepeyi geçiyor: {adlar[k]} yüzün eğik boyu {egik:.1f} cm, sıra {s_:g} cm'de")
             M = {"v": [], "f": []}
@@ -1241,7 +1252,36 @@ def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
                 b = math.hypot(u1 - u0, h1 - h0)
                 nu, nh = -(h1 - h0) / b * SAC / 2, (u1 - u0) / b * SAC / 2
                 kol = [(u0 - nu, h0 - nh), (u1 - nu, h1 - nh), (u1 + nu, h1 + nh), (u0 + nu, h0 + nh)]
-                _govde(M, *([nokta(A, lc - u / egik, h) for u, h in kol] for A in (Sa, Sb)))
+                if s_ == 0:
+                    _govde(M, *([nokta(A, lc - u / egik, h) for u, h in kol] for A in (Sa, Sb)))
+                else:                                                           # PROTOTİP hata 3: birleşim kubbe makasının ekseninde (köşe doğrusundan 4 cm yan yüze), aşık makasın sırtına girmez (1,2 cm yukarıda); düz duvardaki uç duvara kadar
+                    def _kay(A, k=k):
+                        if duvar_ucu is not None and A == duvar_ucu:
+                            return (0.0, 0.0)
+                        B_ = U[0] if A == U[1] else U[-1]                        # yan yüzün düz duvardaki köşesi: kayma o yana
+                        dx, dy = T[0] - A[0], T[1] - A[1]
+                        n_ = math.hypot(dx, dy)
+                        px, py = -dy / n_, dx / n_
+                        if px * (B_[0] - A[0]) + py * (B_[1] - A[1]) < 0:
+                            px, py = -px, -py
+                        return (4.0 * px, 4.0 * py)
+                    def _uc(A):
+                        ox_, oy_ = _kay(A)
+                        return [(A[0] + ox_ + (lc - u / EG) * (T[0] - A[0]), A[1] + oy_ + (lc - u / EG) * (T[1] - A[1]), ze + (lc - u / EG) * (za - ze) + h / COSR + 2.2) for u, h in kol]
+                    Pa, Pb = _uc(Sa), _uc(Sb)
+                    if duvar_ucu is not None:                                   # düz duvardaki uç: aşık kendi doğrultusunda duvarın yüzüne kadar uzar
+                        W0, W1 = duvar_ucu, Tw
+                        wx, wy = W1[0] - W0[0], W1[1] - W0[1]
+                        def _uzat(pd, po):
+                            dx, dy = pd[0] - po[0], pd[1] - po[1]
+                            det = dx * wy - dy * wx
+                            t_ = ((W0[0] - po[0]) * wy - (W0[1] - po[1]) * wx) / det
+                            return (po[0] + t_ * dx, po[1] + t_ * dy, po[2] + t_ * (pd[2] - po[2]))
+                        if duvar_ucu == Sa:
+                            Pa = [_uzat(a_, b_) for a_, b_ in zip(Pa, Pb)]
+                        else:
+                            Pb = [_uzat(b_, a_) for a_, b_ in zip(Pa, Pb)]
+                    _govde(M, Pa, Pb)
             P["asik"].append({"adim": "asik", "sira": 300, "ad": "Aşık (omega) · kubbe", "kod": None, "mat": "asik", "mesh": M, "sirali": "sonda",
                         "kubbe_asik": {"yuz": k, "sira": sira, "aralik_cm": aralik},
                         "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz, {sira + 1}. sıra"],
@@ -1256,7 +1296,8 @@ def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
                               ["Liste", ls("Kubbe OSB 11 mm")]]})
         # kubbeli kapama: tırnak (aşağı) → saçak altı → alın (çatının ucunda, yukarı; aşığın üstüne kadar) → üst (saçaktaki aşığın üstünde,
         # OSB'nin altında) → kıvrım (yüzeyden aşağı) → uç (yüzeye geri çıkar; OSB kıvrımın üstüne biner)
-        zt = ze + h_kap / cos                                                   # alnın üstü: üst şeridin üst yüzü, çatının ucunun düşeyinde
+        ust2 = lambda A, l, h: (A[0] + l * (T[0] - A[0]), A[1] + l * (T[1] - A[1]), ze + l * (za - ze) + h / COSR)   # noqa: E731,B023
+        zt = ze + h_kap / COSR                                                  # alnın üstü: üst şeridin üst yüzü, çatının ucunun düşeyinde
         alin = zt - (hs - SAC)
         if abs(alin - SC["alin"]) > SC["alin_payi"]:
             raise ValueError(f"kubbeli kapamanın alnı {alin:.2f} cm çıkıyor; kuralın alnı {SC['alin']:g} cm, payı {SC['alin_payi']:g} cm "
@@ -1267,11 +1308,11 @@ def _kubbe_catisi(kb: dict, ls, CO: dict) -> list[dict]:
         _govde(Ms, *serit(t0, t0 + SAC, hs - SC["tirnak"], hs))                 # tırnak
         _govde(Ms, *serit(t0, sacak_payi + SAC, hs - SAC, hs))                  # saçak altı
         _govde(Ms, *serit(sacak_payi, sacak_payi + SAC, hs - SAC, zt))          # alın
-        _govde(Ms, *([ustte(A, l, hh) for A, l in ((Sa, 0.0), (Sb, 0.0), (Sb, SC["ust"] / egik), (Sa, SC["ust"] / egik))] for hh in (h_kap - SAC, h_kap)))   # üst
+        _govde(Ms, *([ust2(A, l, hh) for A, l in ((Sa, 0.0), (Sb, 0.0), (Sb, SC["ust"] / EGK), (Sa, SC["ust"] / EGK))] for hh in (h_kap - SAC, h_kap)))   # üst
         # kıvrım ve uç yüzeye dik ölçüyle kurulur: eğim boyunca yer n (çatının ucundan, yüzeye dik izdüşüm), yüzeye dik h. `dik` aynı
         # noktayı `ustte` ile verir (uçlar komşu yüzle köşe doğrusunun düşey düzleminde buluşur): n = l × eğik boy + h × eğim.
         egim = (za - ze) / yatay
-        dik = lambda A, n, h: ustte(A, (n - h * egim) / egik, h)                # noqa: E731,B023
+        dik = lambda A, n, h: ust2(A, (n - h * egim) / EGK, h)                # noqa: E731,B023
         dip = SC["kivrim"] * math.sin(math.radians(SC["aci"]))                  # kıvrımın ucu yüzeyden bu kadar aşağıda
         n1 = SC["ust"] + h_kap * egim
         n2 = n1 + SC["kivrim"] * math.cos(math.radians(SC["aci"]))

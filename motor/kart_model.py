@@ -166,6 +166,8 @@ def h_turleri(f: ifcopenshell.file, adaylar: list, kural: dict, makas_aralik_cm:
         cizgiler = sorted({round(c, 1) for y, c, h, u0, u1 in duvarlar
                            if y == yon and m["aralik"][0] <= c + h and c - h <= m["aralik"][1] and u0 <= m["konum"] <= u1})
         for c in cizgiler:
+            if any(k["eksen"] == yon and abs(k["konum"] - c) <= pay_cizgi for k in makaslar_):   # PROTOTİP: duvar boyunca giden makas
+                continue
             ustteki = [(e, xy) for e, xy in H if abs(xy[1 - yon] - c) <= pay_cizgi]
             if not ustteki:
                 continue
