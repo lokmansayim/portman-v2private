@@ -1776,7 +1776,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     # ---------- dere ve iniş ----------
     for h in dere_hat:
         h["a0"], h["a1"], h["pafta"] = _r(h["a0"]), _r(h["a1"]), _r(h["a1"] - h["a0"])
-    for _Y in yuz.values():                       # PROTOTİP: vadinin saçağa vardığı uçta dere 10 cm uzar (ters mahyanın suyu dereye dökülsün)
+    for _Y in yuz.values():                       # BK-117 (D-212): vadinin saçağa vardığı uçta dere 10 cm uzar (ters mahyanın suyu dereye dökülsün)
         for _p in (_Y.get("dere") or []):
             for h in dere_hat:
                 _i = 0 if h["yon"] == "x" else 1
@@ -1790,6 +1790,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                            and min(abs(k["a0"] - h["kenar"]), abs(k["a1"] - h["kenar"])) < 0.5 for k in dere_hat):
                         break
                     h[_u] = _r(h[_u] + _sg * 10)
+                    h.setdefault("vadi_uzama", {})[_u] = _sg * 10          # kalkanın köşe çözümü (`sahne.js › hizaliDere`) uzamamış ucu kıyaslar
                     break
     if GIR or CAP:                                # kart modelinin inişleri, saçağın altındaki duvarın ucunda (`girinti.py`, `capraz.py`)
         inisler = GC["inisler"]

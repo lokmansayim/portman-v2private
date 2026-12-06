@@ -296,7 +296,7 @@ const dogru = (f, s, t) => f[0] * s + f[1] * t + f[2];
 // Yüzün vadi kenarı: d = vadi hattından yüzün içine uzaklık (cm, yüz düzleminde). W ters mahyanın kanadı; metal tahta dI…dO arasında;
 // trapez sac dS'de biter (tahtadan vadiye `trapez_tasma_cm` taşar) ve dO'ya kadar tahtanın üstündedir (YUK kadar yukarıda), sonra dK'ya kadar
 // aşıkların üstüne iner. Kalkan duvarının dibinde (damlalığın altında) ve alın sacının altında sac yükselmez; tahta ve kenar kıvrımı oradan önce biter (gösterim).
-// PROTOTİP (08:27 kart): vadinin yükselen sac şeridinde (vadi çizgisinden dK'ya kadar) üstteki sac parçası (damlalık, alın sacının üst kanadı) YUK kadar yukarıda durur.
+// BK-117 (D-212) (08:27 kart): vadinin yükselen sac şeridinde (vadi çizgisinden dK'ya kadar) üstteki sac parçası (damlalık, alın sacının üst kanadı) YUK kadar yukarıda durur.
 // g: parçanın grubu; d0: şeridin başladığı uzaklık (alın sacında kesim çizgisi dS, damlalıkta 0); ek: ek kesme düzlemleri (asıl için kesişim, kopya için ayrı ayrı)
 function vadiDuzlem(Y, d) { const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], q[1] - p[1]); let n = [-(q[1] - p[1]) / el, (q[0] - p[0]) / el];
   const cen = Y.poly.reduce((a, v) => [a[0] + v[0] / Y.poly.length, a[1] + v[1] / Y.poly.length], [0, 0]); if ((cen[0] - p[0]) * n[0] + (cen[1] - p[1]) * n[1] < 0) n = [-n[0], -n[1]];
@@ -306,19 +306,20 @@ function matKopya(m) { const c = m.clone(); c.userData = { ...m.userData, canli:
 // mod yok: parça şeritte bütünüyle yukarı (damlalık); 'ust': asıl dS'den sonra durur, üstüne yükselmiş kopya (alın sacı); 'kes': yalnız açılı kesim (C kapama)
 function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; renderer.localClippingEnabled = true;
   // şerit: vadi çizgisinden d0…dK uzakta ve vadi parçasının boyunca (uçlardan 40 cm taşar); düzlemler sonsuz olduğundan dört yandan sınırlanır
-  const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / el, (q[1] - p[1]) / el], PAY = 40;
+  const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / el, (q[1] - p[1]) / el], SRT_UZ = 40;
   const boyu = (c, yon) => new THREE.Plane(new THREE.Vector3(yon * u[0], 0, -yon * u[1]), yon * (u[0] * D.dis[0] / 2 + u[1] * D.dis[1] / 2 - (p[0] * u[0] + p[1] * u[1] + c)) / 100);   // yon 1: c'den ötesi kalır
-  const ic = [vadiDuzlem(Y, VK.dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-PAY, 1), boyu(el + PAY, -1)];   // şeridin içi (kopya için)
-  const dis = [mod ? ic[1].clone().negate() : ic[0], vadiDuzlem(Y, -60), ic[2], ic[3]].map(pl => pl.clone().negate()), ms = []; g.traverse(o => { if (o.isMesh) ms.push(o); });   // asıl parça vadinin öte yanında 60 cm'ye kadar da kesilir
+  const ic = [vadiDuzlem(Y, VK.dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-SRT_UZ, 1), boyu(el + SRT_UZ, -1)];   // şeridin içi (kopya için)
+  // üst kanat ve tırnak (`ustKanat`) şeritte bütünüyle yukarı alınır: yükselen sac asıl parçanın içine girmez (M-17: değer, girmez)
+  const disOf = tam => [tam ? ic[0] : ic[1].clone().negate(), vadiDuzlem(Y, -60), ic[2], ic[3]].map(pl => pl.clone().negate()), dis = disOf(!mod), disK = disOf(true), ms = []; g.traverse(o => { if (o.isMesh) ms.push(o); });   // asıl parça vadinin öte yanında 60 cm'ye kadar da kesilir
   ms.forEach(o => { if (mod !== 'kes') { const c = o.clone(); c.material = matKopya(o.material); c.material.clippingPlanes = ic;
-    const w = new THREE.Group(); w.position.copy(new THREE.Vector3(0, VK.YUK / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w); }
-    o.material = matKopya(o.material); o.material.clippingPlanes = dis; o.material.clipIntersection = true; });   // asıl: yalnız şeridin içi kesilir
+    const w = new THREE.Group(); w.userData.vadiKopya = true; w.position.copy(new THREE.Vector3(0, VK.YUK / Y.R.cos / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w); }
+    o.material = matKopya(o.material); o.material.clippingPlanes = (mod === 'ust' && o.userData.ustKanat) ? disK : dis; o.material.clipIntersection = true; });   // asıl: yalnız şeridin içi kesilir
 }
 // Ucu bir vadinin ucuna dayanan kalkan kenarı: o vadinin, kalkanla aynı çatıdaki yüzleri (K: rake; ot: kalkan kenarının o'su).
 // Yalnız vadinin o ucu bir dereye dökülüyorsa (63 m² evde veranda deresi): iki kalkanın buluştuğu deresiz dış köşede alın sacı kesilmez.
-function kalkanVadisi(G, K, ot) { const uc = [K.plan(-K.Ls / 2, ot), K.plan(K.Ls / 2, ot)], yk = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const derede = v => ((D.dere || {}).hatlar || []).some(h => { if (h.alt !== undefined) return false; const e = h.yon === 'x' ? 1 : 0;
-    return Math.abs(v[e] - h.kenar) < 3 && v[1 - e] > Math.min(h.a0, h.a1) - 1 && v[1 - e] < Math.max(h.a0, h.a1) + 1; });
+function dereUcu(v) { return ((D.dere || {}).hatlar || []).some(h => { if (h.alt !== undefined) return false; const e = h.yon === 'x' ? 1 : 0;
+    return Math.abs(v[e] - h.kenar) < 3 && v[1 - e] > Math.min(h.a0, h.a1) - 1 && v[1 - e] < Math.max(h.a0, h.a1) + 1; }); }
+function kalkanVadisi(G, K, ot) { const uc = [K.plan(-K.Ls / 2, ot), K.plan(K.Ls / 2, ot)], yk = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), derede = dereUcu;
   return Object.values(YUZ).filter(Y => Y.dere && Y.R === G.R && vadiKenari(Y) && Y.dere.some(v => derede(v) && Math.min(yk(uc[0], v), yk(uc[1], v)) <= 5)); }
 function vadiKenari(Y) {
   if (Y.vk !== undefined) return Y.vk;
@@ -329,19 +330,22 @@ function vadiKenari(Y) {
   let nv = [-u[1], u[0]]; if ((cen[0] - p1[0]) * nv[0] + (cen[1] - p1[1]) * nv[1] < 0) nv = [-nv[0], -nv[1]];
   const dF = [nv[0], nv[1], -(nv[0] * p1[0] + nv[1] * p1[1])];
   const W = TMK.kanat_cm, dI = W - MT.icte_cm, dO = dI + MT.govde_cm, dS = dI - MT.trapez_tasma_cm, dK = dO + KV.yukselme_boyu_cm;
-  const B = AH + OSBK, UST = B + MT.kanat_cm, YUK = UST + 0.02 - TR0;
+  const B = AH + OSBK, UST = B + (OSBK ? SAC : 0) + MT.kanat_cm, YUK = UST + 0.02 - TR0;   // OSB'li çatıda saçak sacının kıvrımı kadar yukarıda (BK-117): iç kanat kısalmaz
   // yükselme payları: her biri s–t'de doğrusal; ≥ 1 tam yükselme, ≤ 0 yükselme yok. İlki vadiden uzaklaştıkça iniş; sonrakiler sınırlar
   const F = [[-dF[0] / (dK - dO), -dF[1] / (dK - dO), (dK - dF[2]) / (dK - dO)]];
-  if (Y.vadi_duvar) { const [xw, out] = Y.vadi_duvar, G = 1, BND = 12.7; F.push([out * Y.R.cos * Y.d[0] / G, out * Y.d[1] / G, (out * (Y.E[0] - xw) - BND) / G]); }   // PROTOTİP: sac damlalığın kolunun altında düz, hemen sonra tahtanın üstüne çıkar
+  if (Y.vadi_duvar) { const [xw, out] = Y.vadi_duvar, G = 1, BND = 12.7; F.push([out * Y.R.cos * Y.d[0] / G, out * Y.d[1] / G, (out * (Y.E[0] - xw) - BND) / G]); }   // BK-117 (D-212): sac damlalığın kolunun altında düz, hemen sonra tahtanın üstüne çıkar
   // Alın sacı takılan kalkanda (`Y.alin`) sac alın sacının altında yükselmez: üst kanadın ve tırnağın örttüğü şeridin sonuna (ALIN_ORTER; 4.12.2026'ya
   // kadar kenar hadvesinin iç tabanına) kadar düz kalır, sonra `gecis_cm`
   // içinde tahtanın üstüne çıkar; tahta ve kenar kıvrımı oradan önce biter (BK-109; M-17: kalkan kenarında parçalar değer, girmez).
   const nD = F.length;   // buraya kadarki sınırlar parçanın gerçek boyunu da kısaltır; alın sacı sınırı yalnız gösterimi (kart yazısındaki boy değişmez)
+  // BK-117 (D-212): vadinin dereye dökülen ucu bu kalkanın ucundaysa alın sacı sacın üstüne biner (sınır yok); öteki kalkanlarda sınır durur (M-17)
+  const FA = [];
   (Y.alin || []).forEach(v => {
     const tA = w => Y.eksen === 'y' ? Y.tOf(Y.E[0], w) : Y.tOf(w, Y.E[1]), tk = tA(v), sg = Math.sign(tA((Y.serit.bas + Y.serit.son) / 2) - tk) || 1, G = 1;
-    F.push([0, sg / G, (-sg * tk - Math.max(RIB_KENAR + RIB_TABAN / 2, ALIN_ORTER)) / G]);
+    if (Y.dere.some(p => dereUcu(p) && Math.abs(Y.yerel(p)[1] - tk) <= 10)) return;
+    FA.push([0, sg / G, (-sg * tk - Math.max(RIB_KENAR + RIB_TABAN / 2, ALIN_ORTER)) / G]);
   });
-  F.length = 1;   // PROTOTİP (Lokman 6 Aralık 08:27 kart): sac her yerde tahtanın üstüne çıkar; damlalık ve alın sacı üstüne biner
+  F.length = 1; FA.forEach(f => F.push(f));   // BK-117 (D-212) (Lokman 6 Aralık 08:27 kart): sac her yerde tahtanın üstüne çıkar; damlalık ve alın sacı üstüne biner
   const yuk = (s, t) => YUK * Math.min(1, Math.max(0, Math.min(...F.map(f => dogru(f, s, t)))));
   // kırım çizgileri: payın doğrusallığının bozulduğu yerler (her pay = 1, = 0; iki payın eşitliği)
   const kirim = [];
@@ -881,7 +885,7 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
     // `kay` (BK-99, D-187): çatısı üretim makaslarıyla saçağa kaymış köşe kırmasında da sac ana çatıdaki yerindedir (Lokman, 29.11.2026
     // 09:53 UTC: "birebir ana çatı sacak sacı ile aynı 30 cm"; 30.11.2026 20:20 UTC, tırnağın dudağın içinde olduğu kesite: "bu doğru").
     // Yüzün düzlemi `kay` kadar kayıktır; kıvrım yine son aşığın üstüne oturur, kotu o düzlemden alınır.
-    const KAY = e.kay || 0, ht = TB + HEEL + (KAY - 0.2) * e.R.tan + (AH + OSBK + (OSBK ? SAC : -SAC / 2)) / e.R.cos, dk = SAC / e.R.cos, CK = 0.2 + C_KANAT;   // PROTOTİP hata 6: OSB varsa kıvrım OSB'nin ve nem bariyerinin üstünde
+    const KAY = e.kay || 0, ht = TB + HEEL + (KAY - 0.2) * e.R.tan + (AH + OSBK + (OSBK ? SAC : -SAC / 2)) / e.R.cos, dk = SAC / e.R.cos, CK = 0.2 + C_KANAT;   // BK-117 (D-212) hata 6: OSB varsa kıvrım OSB'nin ve nem bariyerinin üstünde
     // `gonye`: hattın komşu saçakla köşede buluşan ucu; sacın bütün kesiti (tırnak, saçak altı, alın, kıvrım) orada 45° kesilir (Lokman,
     // 30.11.2026 07:03 UTC: "sağdaki saçak sacı ile veranda sacak sacı 45 derece zaviyeli kesilecek ve 90 derece olarak birleşecek").
     const AL = 30.2, zMax = Math.max(S.zOf(e.a0), S.zOf(e.a1)) / 100;
@@ -1167,11 +1171,12 @@ function ondeLevha(lo, hi, alt, yt, yar, ond) {
 {
   let bo = 0;
   KALKAN.forEach((G, gi) => {
-    // PROTOTİP (Lokman 6 Aralık 07:13): veranda makaslarının dayandığı yerde betopan makasların üstünde biter; tek tek yarık yerine boydan boya
+    // BK-117 (D-212) (Lokman 6 Aralık 07:13): veranda makaslarının dayandığı yerde betopan makasların üstünde biter; tek tek yarık yerine boydan boya
     if ((G.yarik || []).length) {
       const uc = [...G.parca, ...G.dolgu].flat(), s0 = Math.min(...uc), s1 = Math.max(...uc);
       const lo = Math.min(...G.yarik.map(y => y[0])), hi = Math.max(...G.yarik.map(y => y[1])), z = Math.max(...G.yarik.map(y => y[2]));
-      G.yarik = [s1 - hi < lo - s0 ? [lo, s1 + 1, z] : [s0 - 1, hi, z]];
+      const adlar = [...new Set(G.yarik.flatMap(y => String(y[3] || '').split(' + ')).filter(Boolean))].sort().join(' + ');
+      G.yarik = [s1 - hi < lo - s0 ? [lo, s1 + 1, z, adlar] : [s0 - 1, hi, z, adlar]];
     }
     [...G.parca.map(p => [p, false]), ...G.dolgu.map(p => [p, true])].forEach(([[a, b], dolgu]) => {
       const yt = s => (G.h(s) - 0.2) / 100;
@@ -1315,9 +1320,9 @@ let acO = parts.filter(p => p.step === AD.alcipan).reduce((a, p) => Math.max(a, 
       const ustte = q => { const v = aralik(Y.PA, 0, q); return !v || v[1] - v[0] < 20; };
       const sr = ASIK_KAY <= 0 ? sr0 : sr0 - ASIK_MODEL_YARI - (Y.hiza || 0) < 0.5 ? sr0 + ASIK_KAY : ustte(sr0 + ASIK_MODEL_YARI + 0.5) ? sr0 - ASIK_KAY : sr0;
       const iv = aralik(Y.PA, 0, sr); if (!iv || iv[1] - iv[0] < 20) return;
-      const VADI_TAM = ((D.birlesim && D.birlesim.vadi) || []).some(v => v.yuz[0] === k);   // PROTOTİP hata 5: cumbanın aşığı vadide kesilmez, karşı cumba makasına kadar gider
+      const VADI_TAM = ((D.birlesim && D.birlesim.vadi) || []).some(v => v.yuz[0] === k);   // BK-117 (D-212) hata 5: cumbanın aşığı vadide kesilmez, karşı cumba makasına kadar gider
       if (VADI_TAM) { iv[0] = Math.min(...Y.PA.map(q => q[1])); iv[1] = Math.max(...Y.PA.map(q => q[1])); }
-      // PROTOTİP hata 5b: vadinin öteki yüzünün (veranda) aşığı vadide bitmez, cumbanın ilk aşığının altına kadar uzar
+      // BK-117 (D-212) hata 5b: vadinin öteki yüzünün (veranda) aşığı vadide bitmez, cumbanın ilk aşığının altına kadar uzar
       const VD = null; let VUZ = null;   // 5b Lokman 6.12.2026 06:27:15 "bu yanlış": kapalı
       if (VD) { const C = YUZ[VD.yuz[0]], cy = rows[VD.yuz[0]].map(s => C.E[1] + s * C.R.cos * C.d[1]);
         const py = t => Y.E[1] + sr * Y.R.cos * Y.d[1] - t * Y.d[0], ya = py(iv[0]), yb = py(iv[1]);
@@ -1441,7 +1446,7 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
     if (!vadiler.has(ad)) vadiler.set(ad, []);
     vadiler.get(ad).push(Y);
   });
-  // PROTOTİP hata 8b (Lokman 6 Aralık 07:36): vadi derenin içine akar; ters mahya ve metal tahta saçakta trapez sac kadar dereye girer
+  // BK-117 (D-212) hata 8b (Lokman 6 Aralık 07:36): vadi derenin içine akar; ters mahya ve metal tahta saçakta trapez sac kadar dereye girer
   const PVof = Y => { if (Y.PK) return Y.PK; if (!SACAK_TAS) return Y.P; let ch = false;
     const Q = Y.poly.map(p => { for (const h of ((D.dere || {}).hatlar || [])) { if (h.alt !== undefined) continue; const e = h.yon === 'x' ? 1 : 0, b = 1 - e, l = Math.min(h.a0, h.a1), u_ = Math.max(h.a0, h.a1);
       if (Math.abs(p[e] - h.kenar) < 3 && p[b] > l - 1 && p[b] < u_ + 1) { const N = p.slice(); N[e] = h.kenar + h.out * SACAK_TAS; ch = true; return N; } } return p; });
@@ -1461,7 +1466,7 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
       const kat = (gr, d0, d1, n0, n1, m) => { const P = VK.tam(VK.bant(d0, d1, n1, PV)); if (P) gr.add(levha(P, n0, n1, m)); return P; };
       kat(g, W - ST, W, TM1, TM1 + KY, mt); kat(g, W - KI, W, TM1 + KY - ST, TM1 + KY, mt);               // kenar kıvrımı: yukarı, sonra içe
       const gt = Y.grup(), ms = mat('steel', AD.tersmahya);
-      const katT = (gr, d0, d1, n0, n1, m) => { const P = VK.bant(d0, d1, n1, PV); if (P) gr.add(levha(P, n0, n1, m)); return P; };   // PROTOTİP (duvarda damlalığın kolunun kenarında biter): tahta vadinin bütün boyunca
+      const katT = (gr, d0, d1, n0, n1, m) => { const P = VK.bant(d0, d1, n1, PV); if (P) gr.add(levha(P, n0, n1, m)); return P; };   // BK-117 (D-212) (duvarda damlalığın kolunun kenarında biter): tahta vadinin bütün boyunca
       const Pg = katT(gt, VK.dI, VK.dO, VK.UST - ST, VK.UST, ms);                                           // gövde (üstte)
       katT(gt, VK.dI, VK.dI + ST, TM1, VK.UST - ST, ms); katT(gt, VK.dO - ST, VK.dO, VK.B + 0.02, VK.UST - ST, ms);   // iç kanat ters mahyanın, dış kanat aşıkların üstünde
       const Pb = Pg;   // kart yazısındaki boy: alın sacının altındaki gösterim kısalması sayılmaz
@@ -1535,8 +1540,9 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
         const ribs = D.kaplama.hadve[Y.hadve].map(tAt);
         const levhalar = boylar.map(([v0, v1]) => [tAt(v0), tAt(v1)].sort((a, b) => a - b)).map(([t0, t1]) => [Math.max(t0, tm0), Math.min(t1, tm1)]);
         // mahyanın ucunda hadvesiz kalan parça (en çok RIB_KENAR) ayrı parça olmaz: komşu mahya vadi birleşimine kadar uzar (BK-109)
+        // BK-117 (D-212): alın sacının altına giren 6,3 cm de ayrı parça olmaz (90 m² evde arka veranda mahyası); komşu parça o kadar uzar
         levhalar.forEach((q, i) => { const n = levhalar[i + 1] && levhalar[i + 1][1] - levhalar[i + 1][0] > 1 ? levhalar[i + 1] : levhalar[i - 1];
-          if (q[1] - q[0] > 0 && q[1] - q[0] <= RIB_KENAR && n && n[1] - n[0] > 1) { n[0] = Math.min(n[0], q[0]); n[1] = Math.max(n[1], q[1]); q[1] = q[0]; } });
+          if (q[1] - q[0] > 0 && q[1] - q[0] <= Math.max(RIB_KENAR, 6.35) && n && n[1] - n[0] > 1) { n[0] = Math.min(n[0], q[0]); n[1] = Math.max(n[1], q[1]); q[1] = q[0]; } });
         const r0 = MHY.bukum_boyu_cm / th;
         KANAT.push({ e, Y, sM, th, ribs, levhalar, tm0, tm1, r0, alt: mh0, sY: sM + (mh0 - r0) * tn });
       });
@@ -1546,7 +1552,7 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
   // son levha enine kesilir, dere ve mahya hattında açıyla kesilir. Hadveler plan ekseni boyunca verideki yerlerde (D.kaplama.hadve).
   // BK-109: trapez sac mahyasının altında sac büküm yerinde biter. Vadi kenarında sac metal tahtanın üstüne oturur, tahtadan vadiye taşar
   // (`trapez_tasma_cm`) ve tahtanın yüksekliği kadar yükselir (`vadiKenari`); yükselme her noktada doğrusal olsun diye levha kırım çizgilerinde bölünür.
-  // PROTOTİP hata 10: kırma hattında buluşan yüzlerin sacı hattın uzantısında da kesilir (kalkan saçağının altındaki veranda sacı ana çatı sacının üstüne çıkmaz)
+  // BK-117 (D-212) hata 10: kırma hattında buluşan yüzlerin sacı hattın uzantısında da kesilir (kalkan saçağının altındaki veranda sacı ana çatı sacının üstüne çıkmaz)
   ((D.birlesim && D.birlesim.kirma) || []).forEach(kr => kr.yuz.forEach(k => { const Y = YUZ[k]; if (!Y) return; const a = Y.yerel(kr.p), b0 = Y.yerel(kr.q), sU = Math.max(...Y.P.map(q => q[0])); if (sU - a[0] < 5) return;
     const kU = (sU - a[0]) / (a[0] - b0[0]), tU = a[1] + (a[1] - b0[1]) * kU, b = [sU, tU + Math.sign(Y.P.reduce((t, q) => t + q[1] / Y.P.length, 0) - tU) * 20];
     let f = [-(b[1] - a[1]), b[0] - a[0], 0]; f[2] = -(f[0] * a[0] + f[1] * a[1]); const c = Y.P.reduce((t, q) => [t[0] + q[0] / Y.P.length, t[1] + q[1] / Y.P.length], [0, 0]);
@@ -1591,10 +1597,11 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y ===
           if (!vadide) return;
           // vadi kenarında hadvenin uçları parçanın kenarını (kırım çizgisi ya da kesim) noktası noktasına izler; her nokta kendi yerinde yükselir
           rb.updateMatrix(); rb.geometry.applyMatrix4(rb.matrix); rb.position.set(0, 0, 0); rb.rotation.set(0, 0, 0); rb.updateMatrix();
-          const p = rb.geometry.attributes.position, orta = (iv[0] + iv[1]) / 2;
+          // yükselmenin bittiği çizginin ötesindeki parça düz kalır (hadvenin eni boyunca en büyük pay oraya taşmaz; alın sacının üst kanadına girmez, M-17)
+          const p = rb.geometry.attributes.position, orta = (iv[0] + iv[1]) / 2, duz = P.every(q => VK.yuk(q[0], q[1]) < 1e-6);
           for (let i = 0; i < p.count; i++) {
             const t = p.getZ(i) * 100, uc = aralik(P, 1, kis(t)) || iv, s = p.getX(i) * 100 < orta ? uc[0] : uc[1];
-            p.setX(i, s / 100); p.setY(i, p.getY(i) + VK.yukEn(s, tc - RIB_TABAN / 2, tc + RIB_TABAN / 2) / 100);
+            p.setX(i, s / 100); p.setY(i, p.getY(i) + (duz ? 0 : VK.yukEn(s, tc - RIB_TABAN / 2, tc + RIB_TABAN / 2)) / 100);
           }
           p.needsUpdate = true; rb.geometry.computeVertexNormals(); rb.geometry.computeBoundingBox(); rb.geometry.computeBoundingSphere();
         });
@@ -1701,8 +1708,8 @@ if (D.birlesim) {
     const geo = new THREE.ExtrudeGeometry(thick(orta, MT), { depth: L0, bevelEnabled: false });
     // uç kesimleri: her köşe, plandaki kenarın düşey düzlemine kadar (üstte en büyük, altta en küçük); üst uç alın sacının 3 mm dışında
     const duzlem = ([a, b], pay) => { const m = new THREE.Vector3(-(Z(b[1]) - Z(a[1])), 0, X(b[0]) - X(a[0])).normalize(); const Q = V3(a[0], a[1], 0); if (pay) Q.addScaledVector(m, Math.sign(q0.clone().sub(Q).dot(m)) * pay / 100); return { m, Q }; };
-    const ust = kr.ust.map(k => duzlem(k, SAC + 0.2)), alt = kr.alt.map(k => { const D_ = duzlem(k, 0); D_.Q.addScaledVector(D_.m, -Math.sign(p0.clone().sub(D_.Q).dot(D_.m)) * (SACAK_TAS + 1.35) / 100); return D_; });   // PROTOTİP: alt uç trapez sacın dereye giren ucunun hizasında
-    kr.ust.slice(0, 1).forEach(([a_, b_]) => { const m = new THREE.Vector3(X(b_[0]) - X(a_[0]), 0, Z(b_[1]) - Z(a_[1])).normalize(); if (q0.clone().sub(p0).dot(m) < 0) m.negate(); ust.push({ m, Q: V3(kr.p[0], kr.p[1], 0) }); });   // PROTOTİP: üst uç kalkan köşesinin hizasında da kesilir (alın sacının yanında yukarı uzamaz)
+    const ust = kr.ust.map(k => duzlem(k, SAC + 0.2)), alt = kr.alt.map(k => { const D_ = duzlem(k, 0); D_.Q.addScaledVector(D_.m, -Math.sign(p0.clone().sub(D_.Q).dot(D_.m)) * (SACAK_TAS + 1.35) / 100); return D_; });   // BK-117 (D-212): alt uç trapez sacın dereye giren ucunun hizasında
+    kr.ust.slice(0, 1).forEach(([a_, b_]) => { const m = new THREE.Vector3(X(b_[0]) - X(a_[0]), 0, Z(b_[1]) - Z(a_[1])).normalize(); if (q0.clone().sub(p0).dot(m) < 0) m.negate(); ust.push({ m, Q: V3(kr.p[0], kr.p[1], 0) }); });   // BK-117 (D-212): üst uç kalkan köşesinin hizasında da kesilir (alın sacının yanında yukarı uzamaz)
     const boyda = (u, v, D_) => D_.Q.clone().sub(p0).addScaledVector(e1, -u).addScaledVector(e2, -v).dot(D_.m) / e3.dot(D_.m);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -1769,7 +1776,7 @@ if (D.birlesim) {
         g.add(o);
       }
       const kesik = Math.max(0, b - Math.max(a, Lf));
-      if (Y.dere) { scene.updateMatrixWorld(true); vadiBindir(Y, g, null); }   // PROTOTİP
+      if (Y.dere) { scene.updateMatrixWorld(true); vadiBindir(Y, g, null); }   // BK-117 (D-212)
       add(st, g, bo++, { kod: null, ad: 'Z damlalık', satir: [['Bu parça', `${Y.ad} · ${i + 1}. parça · ${fmtc(Math.round(b - a))} cm, ${dv.ad}nın duvarı boyunca${i ? `; öncekinin üstüne ${fmtc(DP.bindirme)} cm biner` : ''}`],
         ['Kesit', Z_DAMLA.kesit], ['Montaj', Z_DAMLA.montaj], ['Görev', Z_DAMLA.gorev], ...(kesik > 0.5 ? [['Kesim', `${BM.damla_kesim} (son ${fmtc(Math.round(kesik))} cm)`]] : []), ['Liste', BM.damla_liste]] });
     });
@@ -1827,7 +1834,7 @@ function ucPlan(G, end) {   // kalkan ucunun alın noktası, planda (cm)
 }
 function hizaliDere(G, end) {
   const { P, boyY } = ucPlan(G, end);
-  return D.dere.hatlar.some(h => (h.yon === 'y') === boyY && Math.abs(h.kenar - (boyY ? P[0] : P[1])) < 0.5 && [h.a0, h.a1].some(a => Math.abs(a - (boyY ? P[1] : P[0])) < 0.6));
+  return D.dere.hatlar.some(h => (h.yon === 'y') === boyY && Math.abs(h.kenar - (boyY ? P[0] : P[1])) < 0.5 && ['a0', 'a1'].some(u => Math.abs(h[u] - ((h.vadi_uzama || {})[u] || 0) - (boyY ? P[1] : P[0])) < 0.6));
 }
 function basOmegaUcu(G, end) {   // kalkanın bu ucuna dik gelen baş makas omegası: kesitinin s aralığı (iç ayaktan dış U'ya) ve altı
   const { P, boyY } = ucPlan(G, end);
@@ -1883,6 +1890,7 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
   if (hiz) alinUzun(G, end, KU, ot);                          // alın: köşede düz biter, derenin ucu açık
   else if (kose) alinYuzu(G, end, KU, ot);                        // alın: tek biçim; köşede derenin ucunu örter, ucu derenin biçiminde
   else KU.lev(ot, ot + SAC, ALIN_ALT, PTOP);                 // alın: tek biçim, saçak altından kenar hadvesinin üstüne
+  KU.w.traverse(o => { if (o.isMesh) o.userData.alinYuzu = true; });
   // Üst kanat ve tırnak (kural tablosu `alin_saci`; sac malzeme dosyası; Lokman, 4.12.2026): üst kanat alnın dışından 12,5 cm içeri döner, kenar
   // hadvesinin üstünden geçer; ucunda 3 cm tırnak 135° ile içeri ve aşağı iner, kaplamaya değmez. 4.12.2026'ya kadar kıvrım kenar
   // hadvesinde bitiyor, hadveyi kavrıyordu (Lokman, 9.11.2026).
@@ -1924,8 +1932,8 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
     KU.lev(ot, ot + SAC, PTOP, MAHYA_UST + SAC, m0, m1);        // alın mahyanın kalınlığı kadar uzar
     tirnak(MAHYA_UST + SAC, MAHYA_ZEMIN(hadveO((m0 + m1) / 2)), m0, m1);   // tırnak mahyanın üstünde
   }
-  // PROTOTİP (Lokman 6 Aralık 07:55, 08:27): alın sacının üst kanadı vadi boyunca trapez sacın kesim hizasında açılı kesilir; yükselen sacın üstünde YUK yukarıda durur
-  kalkanVadisi(G, KU, ot).forEach(Y => { KU.w.updateMatrixWorld(true); [KU.w, K.w].forEach(w => vadiBindir(Y, w, vadiKenari(Y).dS, 'ust')); });
+  // BK-117 (D-212) (Lokman 6 Aralık 07:55, 08:27): alın sacının üst kanadı vadi boyunca trapez sacın kesim hizasında açılı kesilir; yükselen sacın üstünde YUK yukarıda durur
+  kalkanVadisi(G, KU, ot).forEach(Y => { KU.w.updateMatrixWorld(true); KU.w.traverse(o => { if (o.isMesh && !o.userData.alinYuzu) o.userData.ustKanat = true; }); [KU.w, K.w].forEach(w => vadiBindir(Y, w, vadiKenari(Y).dS, 'ust')); });
   const nm = `${G.ad} · ${end === 'A' ? 'ön/sol' : 'arka/sağ'} yüz`;
   add(AD.alin, KU.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · alın ve üst kıvrımlar${hiz ? '; köşede düz biter, derenin ucu açık kalır' : kose ? '; köşede derenin ucunu örter, ucu derenin biçiminde kesilir' : ''}`], ['Alın', yaz(MA.alin, { h: ALIN_H })], ['Kaynak', MA.kaynak], ...kartSat(KB('alin'))] });
   add(AD.alin, K.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · L ${Math.round(K.Ls)} cm`], ['Profil', MA.profil], ['Uçta', MA.uc], ...(kap ? [['Köşede', `saçak altı baş makas omegasının arka yüzünde dik aşağı bükülür, omeganın altına iner (${fmt(kap.boy, 1)} cm); arkadan bakınca omega ve cumba makası görünmez (Lokman, 11.11.2026)`]] : []), ['Bu proje', yaz(MA.proje, { h: ALIN_H })], ['Liste', MA.liste], ...kartSat(KB('alin'))] });
@@ -2141,7 +2149,7 @@ if (OSB && AD.osb) {
   Object.values(YUZ).forEach(Y => {
     // mahyanın yuvarlak tepesinin altında OSB ve nem bariyeri, yayın katmana değdiği yerden 3 mm önce biter (BK-109)
     let YP = mahyaAlti(Y, [Y.P], q => { const h = q.alt - (AH + OSBK); return h >= q.r0 ? 1e9 : Math.sqrt(q.r0 * q.r0 - (q.r0 - h) * (q.r0 - h)) - 0.3; });
-    { const sA = Math.min(...Y.P.map(q => q[0])) + 2.75 / Y.R.cos; YP = YP.map(P => yariKirp(P, [1, 0, -sA])).filter(Boolean); }   // PROTOTİP hata 6: OSB saçakta alın sacının içinde biter
+    { const sA = Math.min(...Y.P.map(q => q[0])) + 2.75 / Y.R.cos; YP = YP.map(P => yariKirp(P, [1, 0, -sA])).filter(Boolean); }   // BK-117 (D-212) hata 6: OSB saçakta alın sacının içinde biter
     const g = Y.grup(); YP.forEach(P => g.add(levha(P, AH, AH + OSB.kal, mat('osb', AD.osb))));
     add(AD.osb, g, oo++ * 0.3, { kod: null, ad: 'OSB 11 mm', satir: [['Bu parça', `${Y.ad} · 11 mm OSB`], ['Oturma', 'aşıkların üstüne vidalanır'], ['Liste', M.osb_liste || '—']] });
     const h = Y.grup(); YP.forEach(P => h.add(levha(P, AH + OSB.kal, AH + OSBK, mat('nem', AD.osb))));
@@ -2194,6 +2202,12 @@ function ekCubuk(c, m) {
   if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim)); c.castShadow = false; g.add(c); }   // karkaslı kubbenin penceresinin camı (BK-95)
   if (e.zemin) g.add(ekMesh(e.zemin, mat(e.zemin_mat, e.adim)));   // yaprak shingle'ın yaprakların arasında görünen zemini (BK-109)
   (e.cubuk || []).forEach(c => g.add(ekCubuk(c, m)));
+  // BK-117 (D-212): kert. Kubbenin örtüsü ve damlalığı baş makas omegasının çıkıntısına geldiği yerde kertilir (Lokman, 6.12.2026 11:18:12 UTC:
+  // "tam makasa geldiği yeri kert spirel ile kesiliyormuş gibi düşün"): duvarın dış yüzünden e.kert.d cm'ye kadar ve e.kert.z kotundan yukarısı çizilmez.
+  if (e.kert) { renderer.localClippingEnabled = true;
+    const n = new THREE.Vector3(e.kert.o[0], 0, -e.kert.o[1]), p0 = new THREE.Vector3(X(e.kert.p[0]), 0, Z(e.kert.p[1]));
+    const kd = [new THREE.Plane(n, -n.dot(p0) - e.kert.d / 100), new THREE.Plane(new THREE.Vector3(0, -1, 0), e.kert.z / 100)];
+    g.traverse(o => { if (o.isMesh) { o.material = matKopya(o.material); o.material.clippingPlanes = kd; o.material.clipIntersection = true; } }); }
   if (e.osb && OSB && AD.osb) {   // mahalin çatısında OSB ve nem bariyeri, kaplama yüzünün altında
     const o = ekMesh(e.mesh, mat('osb', AD.osb)); o.position.y = -(OSBK + 0.1) / 100;
     add(AD.osb, o, 90, { kod: null, ad: 'OSB 11 mm ve nem bariyeri', satir: [['Bu parça', e.satir[0][1]], ['Liste', M.osb_liste || '—']] });
@@ -2441,111 +2455,13 @@ function tick() {
     camera.position.lerpVectors(tween.from, tween.to, e); controls.target.lerpVectors(tween.fromT, tween.toT, e);
     if (k >= 1) tween = null;
   }
-  suTick(t);
   if (selHelper) selHelper.update();
   if (controls) { controls.update(); yakinDuzlem(); }
   if (renderer) renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
-/* PROTOTİP · Su testi (Lokman, 6 Aralık 2026 07:37 UTC; kart 07:40 "Yağmur + akan su (son adımda)").
-   Bitmiş binanın üstten 1 cm'lik yükseklik haritası çıkarılır (gerçek geometri); damlalar yerçekimiyle en dik inişten akar.
-   Dereye giren su en yakın inişe gider. Çatıdan yere düşen su kırmızı işaretlenir. */
-const SU = { acik: false, H: null, n: 1600, P: null, st: [], ok: 0, yer: 0, kubbe: 0, gol: 0, isaret: null, kutu: null };
-function suHarita() {
-  const c = 0.01, x0 = X(-70), x1 = X(D.dis[0] + 110), z0 = Z(D.dis[1] + 80), z1 = Z(-80), W = Math.round((x1 - x0) / c), Hh = Math.round((z1 - z0) / c), yK = 8;
-  const cam = new THREE.OrthographicCamera(x0 - (x0 + x1) / 2, x1 - (x0 + x1) / 2, (z1 - z0) / 2, -(z1 - z0) / 2, 0.1, yK + 1);
-  cam.position.set((x0 + x1) / 2, yK, (z0 + z1) / 2); cam.up.set(0, 0, -1); cam.lookAt((x0 + x1) / 2, 0, (z0 + z1) / 2); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-  const rt = new THREE.WebGLRenderTarget(W, Hh, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-  const eski = scene.overrideMaterial, bg = scene.background;
-  scene.overrideMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); scene.background = null;
-  const gizli = []; scene.traverse(o => { if (o.visible && (o.isLine || o.isPoints || o.isSprite)) { o.visible = false; gizli.push(o); } });
-  const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
-  renderer.setRenderTarget(rt); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
-  gizli.forEach(o => { o.visible = true; }); scene.overrideMaterial = eski; scene.background = bg;
-  const px = new Uint8Array(W * Hh * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, Hh, px); rt.dispose();
-  const h = new Float32Array(W * Hh), k = 255 / 256;
-  for (let i = 0; i < W * Hh; i++) { const d = k * (px[4 * i] / 255 / 16777216 + px[4 * i + 1] / 255 / 65536 + px[4 * i + 2] / 255 / 256 + px[4 * i + 3] / 255); h[i] = yK - (0.1 + d * (yK + 1 - 0.1)); }
-  const al = (x, z) => { const i = Math.floor((x - x0) / c), j = Math.floor((z1 - z) / c); return i < 0 || j < 0 || i >= W || j >= Hh ? 0 : Math.max(0, h[j * W + i]); };
-  return { c, x0, x1, z0, z1, al };
-}
-function suKur() {
-  SU.H = suHarita();
-  { const B = new THREE.Box3(); parts.forEach(q => { const u = q.obj.userData.info; if (u && /kubbe/i.test(u.ad + ' ' + ((u.satir[0] || [])[1] || ''))) B.expandByObject(q.obj); });
-    if (!B.isEmpty()) D.kubbe_kutu = [(B.min.x + D.dis[0] / 200) * 100 - 15, (D.dis[1] / 200 - B.max.z) * 100 - 15, (B.max.x + D.dis[0] / 200) * 100 + 15, (D.dis[1] / 200 - B.min.z) * 100 + 15]; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SU.n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(SU.n * 3), 3));
-  SU.P = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.07, vertexColors: true, sizeAttenuation: true, depthTest: true })); SU.P.frustumCulled = false; scene.add(SU.P);
-  { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SU.n * 3), 3)); SU.P2 = new THREE.Points(g2, new THREE.PointsMaterial({ size: 0.16, color: 0x0a6cff, sizeAttenuation: true })); SU.P2.frustumCulled = false; scene.add(SU.P2); }
-  SU.isaret = new THREE.Group(); scene.add(SU.isaret);
-  const hat = (D.dere.hatlar || []).map(h => ({ ...h, e: h.yon === 'x' ? 1 : 0, l: Math.min(h.a0, h.a1), u: Math.max(h.a0, h.a1), p0: Math.min(h.kenar, h.kenar + h.out * 15.2), p1: Math.max(h.kenar, h.kenar + h.out * 15.2),
-    inis: D.dere.inisler.filter(p => p.hat === h.ad).map(p => p.agiz !== undefined ? p.agiz : p.s) }));
-  SU.hat = hat;
-  SU.kutu = document.createElement('div'); SU.kutu.className = 'hint glass'; SU.kutu.style.cssText = 'display:none;font-size:12px;line-height:1.5;text-align:right'; document.querySelector('.tools').appendChild(SU.kutu);
-  for (let i = 0; i < SU.n; i++) SU.st.push(suDogur({}, true));
-}
-function suDogur(s, ilk) {
-  const H = SU.H; s.x = X(-45) + Math.random() * (X(D.dis[0] + 85) - X(-45)); s.z = Z(D.dis[1] + 50) + Math.random() * (Z(-50) - Z(D.dis[1] + 50));
-  s.y = 4.6 + Math.random() * (ilk ? 4 : 0.6); s.m = 'yagmur'; s.dur = 0; s.hat = null; s.renk = 0; return s;
-}
-const suPlan = s => [(s.x + D.dis[0] / 200) * 100, (D.dis[1] / 200 - s.z) * 100];
-function suDerede(s) { const [x, y] = suPlan(s); return SU.hat.find(h => { const a = h.e ? x : y, p = h.e ? y : x; return a > h.l - 16 && a < h.u + 16 && p > h.p0 - 0.5 && p < h.p1 + 0.5; }); }
-function suIsaret(s, renk) { const k = Math.round(s.x * 12) + ':' + Math.round(s.z * 12); if (SU.isaret.userData[k] || SU.isaret.children.length > 400) return; SU.isaret.userData[k] = 1;
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshBasicMaterial({ color: renk })); m.position.set(s.x, s.y + 0.03, s.z); SU.isaret.add(m); }
-function suAdim(dt) {
-  const H = SU.H, pos = SU.P.geometry.attributes.position, col = SU.P.geometry.attributes.color, c = H.c;
-  SU.st.forEach((s, i) => {
-    for (let k = 0; k < 4; k++) {
-      const h = H.al(s.x, s.z);
-      if (s.m === 'yagmur' || s.m === 'dusme' || s.m === 'kubbe') {
-        s.y -= dt / 4 * (s.m === 'yagmur' ? 5 : 3);
-        if (s.y <= h) { s.y = h; if (h < 1.5) { if (s.m === 'dusme') SU.yer++; else if (s.m === 'kubbe') SU.kubbe++; suDogur(s); } else { s.m = 'akis'; s.dur = 0; } }
-        continue;
-      }
-      if (s.m === 'inis') { s.y -= dt / 4 * 3; if (s.y <= 0.05) { SU.ok++; suDogur(s); } continue; }
-      if (s.m === 'dere') {
-        const hh = s.hat, [x, y] = suPlan(s), a = hh.e ? x : y; let hedef = hh.inis.length ? hh.inis.reduce((b, v) => Math.abs(v - a) < Math.abs(b - a) ? v : b) : ((hh.gonye || [])[0] === 'a0' ? hh.a0 - 8 : hh.a1 + 8);
-        const d = hedef - a, adim = Math.min(Math.abs(d), 120 * dt / 4) * Math.sign(d);
-        if (hh.e) s.x += adim / 100; else s.z -= adim / 100;
-        s.y = Math.min(s.y, Math.max(H.al(s.x, s.z), s.y - 0.02));
-        if (Math.abs(d) < 1) { if (hh.inis.length) s.m = 'inis'; else { const o = SU.hat.find(q => q !== hh && q.inis.length && (q.gonye || []).length); if (o) { s.hat = o; } else { s.m = 'dusme'; s.renk = 1; suIsaret(s, 0xff2020); } } }
-        continue;
-      }
-      // akış: en dik iniş (±2 cm merkez fark)
-      const gx = H.al(s.x + 2 * c, s.z) - H.al(s.x - 2 * c, s.z), gz = H.al(s.x, s.z + 2 * c) - H.al(s.x, s.z - 2 * c), gl = Math.hypot(gx, gz);
-      const dh = suDerede(s);
-      if (dh && h < 2.75) { s.m = 'dere'; s.hat = dh; continue; }
-      if (gl < 1e-4) { s.dur++; s.x += (Math.random() - 0.5) * c; s.z += (Math.random() - 0.5) * c; if (s.dur > 400) { SU.gol++; suIsaret(s, 0xffc000); suDogur(s); } continue; }
-      const L = Math.min(c, 1.6 * dt / 4), nx = s.x - gx / gl * L, nz = s.z - gz / gl * L, nh = H.al(nx, nz);
-      if (nh > h + 0.004) { s.dur++; s.x += (Math.random() - 0.5) * c; s.z += (Math.random() - 0.5) * c; if (s.dur > 400) { SU.gol++; suIsaret(s, 0xffc000); suDogur(s); } continue; }
-      if (h - nh > 0.25) {   // kenardan düşüyor
-        const dd = suDerede({ x: nx, z: nz });
-        if (dd) { s.x = nx; s.z = nz; s.m = 'dere'; s.hat = dd; s.y = h; continue; }
-        if (nh < 1.5) { const [px_, py_] = suPlan({ x: nx, z: nz }); const kb = D.kubbe_kutu && px_ > D.kubbe_kutu[0] && px_ < D.kubbe_kutu[2] && py_ > D.kubbe_kutu[1] && py_ < D.kubbe_kutu[3];
-          s.y = h; suIsaret(s, kb ? 0xff9000 : 0xff2020); s.m = kb ? 'kubbe' : 'dusme'; s.renk = kb ? 2 : 1; }
-        else { s.m = 'yagmur'; s.renk = 0; s.y = h; }
-        s.x = nx; s.z = nz; continue;
-      }
-      s.x = nx; s.z = nz; s.y = nh; s.dur = 0;
-    }
-    pos.setXYZ(i, s.x, s.y + 0.06, s.z);
-    { const kalin = s.m === 'dere' || s.m === 'inis'; SU.P2.geometry.attributes.position.setXYZ(i, s.x, kalin ? s.y + 0.06 : -99, s.z); }
-    if (s.renk === 1) col.setXYZ(i, 1, 0.1, 0.1); else if (s.renk === 2) col.setXYZ(i, 1, 0.55, 0); else if (s.m === 'yagmur') col.setXYZ(i, 0.62, 0.8, 1); else col.setXYZ(i, 0, 0.75, 1);
-  });
-  pos.needsUpdate = true; col.needsUpdate = true; SU.P2.geometry.attributes.position.needsUpdate = true;
-  SU.kutu.innerHTML = `Su testi<br>inişe ulaşan: <b>${SU.ok}</b><br>yere düşen: <b style="color:#d01818">${SU.yer}</b><br>kubbe damlalığından: <b style="color:#c06a00">${SU.kubbe}</b><br>biriken: <b style="color:#a07800">${SU.gol}</b>`;
-}
-{
-  const b = document.createElement('button'); b.className = 'tog glass'; b.id = 'suTog'; b.type = 'button'; b.textContent = 'Su testi'; b.setAttribute('aria-pressed', 'false');
-  $('roofTog').insertAdjacentElement('afterend', b);
-  b.addEventListener('click', () => {
-    SU.acik = !SU.acik; b.setAttribute('aria-pressed', String(SU.acik));
-    if (SU.acik) { goTo(0, false); cutaway = false; applyVisibility(); if (!SU.P) suKur(); SU.P.visible = SU.P2.visible = SU.isaret.visible = true; SU.kutu.style.display = ''; }
-    else if (SU.P) { SU.P.visible = SU.P2.visible = SU.isaret.visible = false; SU.kutu.style.display = 'none'; }
-  });
-}
-let suT = 0;
-function suTick(t) { if (SU.acik && SU.P && cur === 0) { const dt = Math.min(0.05, suT ? t - suT : 0.016); suAdim(dt); } suT = t; }
 resize();
 goTo(0, false);
 flyTo(0, true);
 tick();
-window.__montaj = { SU, goTo, parts, STEPS, camera, THREE, controls, preset, N, serme: e => parts.forEach(p => p.anim && p.anim.serme && sermeAyarla(p.anim.serme, e)), ackapa: a => parts.forEach(p => p.anim && p.anim.ackapa && ackapaAyarla(p.anim.ackapa, a)), kamera: (p, t) => { tween = null; camera.position.set(...p); if (controls) { controls.target.set(...t); controls.update(); } } };
+window.__montaj = { goTo, parts, STEPS, camera, THREE, controls, preset, N, serme: e => parts.forEach(p => p.anim && p.anim.serme && sermeAyarla(p.anim.serme, e)), ackapa: a => parts.forEach(p => p.anim && p.anim.ackapa && ackapaAyarla(p.anim.ackapa, a)), kamera: (p, t) => { tween = null; camera.position.set(...p); if (controls) { controls.target.set(...t); controls.update(); } } };

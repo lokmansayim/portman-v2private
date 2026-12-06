@@ -297,7 +297,7 @@ def test_verandanin_sacaginda_sacak_saci(d, onceki):
     p = d["adimlar"][d["S"]["sacak"]]["p"]
     assert "Saçaklar: ana çatı ve sağ cumba ön, ana çatı arka, veranda çatısı. " in p
     js = SAHNE.read_text(encoding="utf-8")
-    assert "const KAY = e.kay || 0, ht = TB + HEEL + (KAY - 0.2) * e.R.tan + (AH - SAC / 2) / e.R.cos," in js   # yalnız kıvrımın kotu
+    assert "const KAY = e.kay || 0, ht = TB + HEEL + (KAY - 0.2) * e.R.tan + (AH + OSBK + (OSBK ? SAC : -SAC / 2)) / e.R.cos," in js   # yalnız kıvrımın kotu; BK-117 (D-212): OSB varsa OSB'nin üstünde
     assert "const AL = 30.2, zMax" in js and "PAY" not in js                     # sac kaymaz: tırnak ve alın ana çatıdaki yerinde
     assert "const sa = lb(SACAK_TIRNAK_X, AL, hs - SAC, hs, u0, u1, m);" in js
     assert "GZ.forEach(([zc, yon]) => { gonyele(sa, zc, yon, AL / 100); gonyele(tr, zc, yon, AL / 100); });" in js
@@ -514,7 +514,7 @@ def test_sahnede_duzeltmeler(d, tmp_path):
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
     S = d["S"]
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 459, 20)
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 455, 20)   # BK-117 (D-212): 459 → 455 (dökümü docs/is_emirleri/BK-117.md)
     assert [a["eyebrow"] for a in z["adimlar"][2:7]] == [f"Adım {i} / 19 · Oda {i - 1} / 4" for i in (2, 3, 4, 5)] + ["Adım 6 / 19"]
     assert "Hol" not in z["liste"] and not [a for a in z["adimlar"] if a["t"].startswith("Hol")]
     for k, kam in KAMERA.items():

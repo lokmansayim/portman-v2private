@@ -283,8 +283,9 @@ def test_sahnede_makaslar_ve_veranda(d, tmp_path):
     bet = [p for p in z["parts"] if p["s"] == S["kalkan"] and any(s[0] == "Kesim" for s in p["satir"])]
     kesim = sorted(dict(p["satir"])["Kesim"] for p in bet)                   # 4 kesim, 3 levhada (ilk levhada iki kesim)
     assert len(kesim) == 3 and all(k.endswith(": veranda makasının geçtiği yer") for k in kesim)
-    assert kesim[0].startswith("421,5–429,5 cm arası alttan 44,36 cm (MK12); 508,75–516,75 cm arası alttan 44,36 cm (MK11)")
-    assert kesim[2].startswith("758,75–776,5 cm arası alttan 44,36 cm (MK08 + MK09)")
+    # BK-117 (D-212) madde 12: betopan veranda boyunca kısa makasların üstünde biter; tek kesim boydan boya, 3 levhada
+    assert kesim[0].startswith("421,5–542,88 cm arası alttan 44,36 cm (MK08 + MK09 + MK10 + MK11 + MK12)")
+    assert kesim[2].startswith("667,88–792,88 cm arası alttan 44,36 cm (MK08 + MK09 + MK10 + MK11 + MK12)")
 
 
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber izi: {iz.hazir()}")

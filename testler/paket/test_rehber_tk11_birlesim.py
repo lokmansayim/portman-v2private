@@ -391,7 +391,7 @@ def test_k4_oteki_parcalar_ayni(d, secimsiz, sahne):
     bir parça fazla (458 → 459, 467 → 468): kubbenin altında 3 alt çerçeve, kalkanda 2 betopan parçası eksik; 3 kubbe saçak sacının
     yerine 3 kubbeli kapama."""
     z, z0, S, S0 = sahne["iz"], sahne["iz0"], d["S"], secimsiz["S"]
-    assert z["hatalar"] == [] == z0["hatalar"] and (z0["N"], z0["parca"], z["N"], z["parca"]) == (19, 459, 20, 468)
+    assert z["hatalar"] == [] == z0["hatalar"] and (z0["N"], z0["parca"], z["N"], z["parca"]) == (19, 455, 20, 464)   # BK-117 (D-212): 459 → 455, 468 → 464
     yeni_ad = {a for a, _ in YENI} | {METAL}                                              # Z damlalık ve mastik kubbede de var: ayrıca kıyaslanır
     kay = lambda s: s + (s > S0["dere"])                                                  # noqa: E731
     anahtar = lambda p: (p["ad"], p["kod"], json.dumps(p["satir"], ensure_ascii=False), tuple(p["anim"]))   # noqa: E731
@@ -431,7 +431,7 @@ def test_kartlar(sahne):
     P = {a: [dict(p["satir"]) for p in sorted(sahne["iz"]["parts"], key=lambda p: (p["s"], p["o"])) if p["ad"] == a]
          for a in {a for a, _ in YENI} | {METAL}}
     assert P[MAHYA] == [{
-        "Bu parça": "ana çatı arka yüzü ile veranda çatısı yüzü arasındaki kırma hattı · 150 cm",
+        "Bu parça": "ana çatı arka yüzü ile veranda çatısı yüzü arasındaki kırma hattı · 156 cm",   # BK-117 (D-212) hata 10: dere hizasına kadar
         "Kesit": "iki kanat, her biri 210 mm; kanadın ucunda kulak: 15 mm aşağı, 20 mm dışarı, ucunda 10 mm ezme (sac açılım dosyası; Lokman, "
                  "2.12.2026)",
         "Montaj": "kaplamadan sonra takılır; üst ucu ana çatının alın sacına dayanır, alt ucu saçak hizasında açıyla kesilir",
