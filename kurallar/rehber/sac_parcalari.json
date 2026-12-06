@@ -181,6 +181,22 @@
      "okuma": "Oturumun okuması (söz değil): (1) \"20. adımda\" 20 adımlı rehberin OSB adımıdır. (2) Levhanın uzun kenarı aşıklara diktir (eğim boyunca); komşu sütun yarım levha şaşırtmalıdır. (3) Nem bariyeri rulosunun eni 150 cm ve rulo yarıçapı (9 → 4 cm) varsayımdır; liste nem bariyerini m² ile yazar. (4) Levha sayısı çizimden çıkar, yükleme listesinin adedi (alan × 1,1 ÷ levha alanı) değişmedi. (5) En küçük parça eşiği (4 cm²) yalnız çizim artığını eler.",
      "kod": "araclar/paket/rehber/sahne.js › OSB ve nem bariyeri (`OSBY`, `serme2`)"
     },
+    "kubbe_bitum": {
+     "deger": {"surme_sn": 2.4, "firca_sirasi": 6},
+     "durum": "lokman",
+     "kaynak": "Lokman, 6 Aralık 2026 (UTC; D-213). 19:21:25 (cmsg_01UAFvcnfVuTR1wfFux5fQPPRss2onHQtCa4KYV8sjRi46): \"tamam olmuş onaylıyorum sadece kubbe OSB sinin üzerinede siyah ziftli membran serip üzerine yaprak shingle seriyoruz\"; 19:22:09 (cmsg_01UAFvcnfVuTR1wfFux5fQPPA9K7Jb8m2RPsG2AGRgT55q): \"fırça ile siyaha boya boşver burada da öyle bir hareket yapalım bitüm izolasyon sürüyoruz deriz\"; 19:53:26, karttan: \"Evet, doğru; dondur\".",
+     "kural": "Kubbe OSB'sinin üstündeki katman rehberde siyah bitüm izolasyondur: fırçayla sürülür gibi gelir (üç yüz sırayla), adı \"Bitüm izolasyon · kubbe\"; üstüne yaprak shingle gelir.",
+     "okuma": "Oturumun okuması (söz değil): sürme süresi (2,4 sn) ve fırçanın sıra sayısı (6) çizim ayarıdır. Yükleme listesindeki satırın adı (Kubbe üstü membran) değişmedi.",
+     "kod": "araclar/paket/rehber/ek.py › _kubbe_catisi (`surme`); sahne.js › surmeAyarla"
+    },
+    "celik_kapi": {
+     "deger": {"kasa_cm": 6.0, "bini_en_cm": 1.5, "bini_derinlik_cm": 2.0, "kanat_cm": 7.0, "mdf_cm": 0.8, "pervaz_cm": 7.0, "esik_cm": 2.0, "kilit_cm": 93.0, "tokmak_cm": 108.0, "ust_kilit_cm": 138.0, "durbun_cm": 152.0},
+     "durum": "varsayim",
+     "kaynak": "Lokman, 6 Aralık 2026 (UTC; D-213). 18:48:25: \"çelik kapıdan şikayetçiyim resim gibi duruyor derinlik falan yok https://enscelikkapi.com/ bu markayı kullanabiliriz kesitide yükledim\"; 19:05:01: \"evet işte bu ama daha fazla çelik kapıya benzesin dürbünü çift kilidi tokmağı falan olması gerekiyor\"; 19:09:57 (cmsg_01UAFvcnfVuTR1wfFux5fQPP8R1nAakLq3PeBgFwapKVmy; ikinci resme): \"onaylıyorum\"; 19:36:27 (cmsg_01UAFvcnfVuTR1wfFux5fQPPXxwBCEopZHZDDLyyWsywh4): \"çelik kapıyıda diğer sohbetten al sonra son kez ver\".",
+     "kural": "Prefabrik çelik dış kapı rehberde derinlikli çizilir: kasa, bini, kanat, iki yüzde pervaz, eşik; dışta sabit tokmak, ana kilit, üst kilit ve dürbün; içte kol ve iki mandal; kilit kenarında kilit aynası. Lokman'ın onayı görünüşedir. Şimdilik yalnız iş emrinde `rehber.surum: \"D-212\"` yazan evde (63 m²).",
+     "okuma": "ÖLÇÜLER VARSAYIMDIR (hakem değildir; D-183 madde 6): marka sayfası yalnız kasa sacını (2 mm) ve kanat sacını (1,5 mm) yazar. Sayılar çizimin kodundadır; gerçek ölçü gelince satır `lokman` olur, kod tabloyu okur.",
+     "kod": "araclar/paket/rehber/sahne.js › KAPI_DERIN"
+    },
     "kose_inisi": {
       "deger": {"yakin_cm": 30.0},
       "durum": "lokman",

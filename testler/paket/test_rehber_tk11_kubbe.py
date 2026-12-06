@@ -109,7 +109,7 @@ ODA_ADIMLARI, ADIMSIZ_ODA = ODA_SIRASI[:-1], ODA_SIRASI[-1:]                    
 PANO = "Karkaslı özel pencere panosu"
 UST, DIREK, H, OMEGA, ALCIPAN = ("Kubbe özel pano 100 × 2500 × 500 · karkaslı", "Özel açılı köşe direği + kapaması", "Kubbe üstü H 100 × 100 × 500",
                                  "Saçak omegası · kubbe", "Kubbe tavanı alçıpanı")
-ASIK, OSB, MEMBRAN = "Aşık (omega) · kubbe", "OSB 11 mm · kubbe", "Membran · kubbe"
+ASIK, OSB, MEMBRAN = "Aşık (omega) · kubbe", "OSB 11 mm · kubbe", "Bitüm izolasyon · kubbe"   # BK-118 (D-213; Lokman, 6 Aralık 2026 19:22:09 UTC): membranın yerine siyah bitüm izolasyon, fırçayla sürülür
 KAPAMA = "Kubbeli kapama"                           # kubbe saçak sacının yerine (Lokman, 4 Aralık 2026 22:00:15 UTC; eskize 5 Aralık 08:24:01 "onaylıyorum")
 KAPAMA_LISTE = "Kubbe saçak sacı (antrasit)"        # yükleme listesi mühürlü: satırın adı değişmedi; kart ve adım yazısı bunu söyler
 SHINGLE = "Yaprak shingle (antrasit) · kubbe"       # Lokman, 3 Aralık 2026 05:08:17 UTC (4 Aralık'a kadar "Shingle (antrasit) · kubbe")
@@ -595,7 +595,7 @@ def test_kubbe_catisi_katman_katman(d, ek, kb):
     assert not [e for e in d["ek"] if e["ad"].startswith("Kubbe çatısı")]
     assert Counter((e["ad"].split(" · K-MKS")[0], e["adim"]) for e in d["ek"] if e["ad"].startswith("Kubbe makası")) == {("Kubbe makası", S["makas"]): 3}
     assert [(ad, len(ek[ad]), {e["adim"] for e in ek[ad]}, {e["mat"] for e in ek[ad]}) for ad in (ASIK, OSB, MEMBRAN, SHINGLE)] == [
-        (ASIK, 6, {S["asik"]}, {"asik"}), (OSB, 3, {S["osb"]}, {"osb"}), (MEMBRAN, 3, {S["kaplama"]}, {"nem"}), (SHINGLE, 3, {S["kaplama"]}, {"shingle"})]
+        (ASIK, 6, {S["asik"]}, {"asik"}), (OSB, 3, {S["osb"]}, {"osb"}), (MEMBRAN, 3, {S["kaplama"]}, {"bitum"}), (SHINGLE, 3, {S["kaplama"]}, {"shingle"})]
     assert {e["zemin_mat"] for e in ek[SHINGLE]} == {"golge"}
     assert {dict(e["satir"])["Desen"] for e in ek[SHINGLE]} == {"altıgen yaprak; her sıra yarım yaprak kaydırılır (Lokman, 3.12.2026). Yaprak ölçüsü gösterimdir (varsayım)"}
     assert S["asik"] < S["osb"] < S["kaplama"]                                  # sıra: aşık ve kubbeli kapama, OSB, membran ve shingle
@@ -606,7 +606,7 @@ def test_kubbe_catisi_katman_katman(d, ek, kb):
     for ad, liste in ((ASIK, "Aşık L 4200 · 41 adet"), (OSB, "Kubbe OSB 11 mm 1220 × 2440 · 1 adet"), (MEMBRAN, "Kubbe üstü membran · 1 adet"),
                       (SHINGLE, "Kubbe antrasit shingle · 1 adet")):
         assert all(dict(e["satir"])["Liste"].startswith(liste) for e in ek[ad]), ad
-    assert {dict(e["satir"])["Bu parça"].split(" · ")[1] for e in ek[MEMBRAN]} == {"OSB'nin üstünde"}
+    assert {dict(e["satir"])["Bu parça"].split(" · ")[1] for e in ek[MEMBRAN]} == {"OSB'nin üstüne fırçayla sürülür, siyah"}   # BK-118 (D-213)
     assert {dict(e["satir"])["Oturma"] for e in ek[OSB]} == {"kubbe aşıklarının ve kubbeli kapamanın üstüne vidalanır"}
     # çatının ucu: duvarın dış yüzü + 17 (motorun saçağı 18,5); kotlar üretim makasından (motorun kubbesi 213 ve 238 yazar)
     assert (kb["sacak_kotu"], kb["tepe_kotu"], kb["duvar_cm"]) == (213.0, 238.0, 203.0)
@@ -674,11 +674,11 @@ def test_kubbe_catisi_katman_katman(d, ek, kb):
                                        "Saçak altı 17 cm'dir. Yükleme listesinde bu parçanın adı kubbe saçak sacıdır.")
     assert AD["Aşıklar"]["rows"][-3:] == [[None, "Aşık · kubbe", "6 sıra", "model"], [None, "Kubbeli kapama", "3 parça", "model"],
                                           [None, "Kubbe saçak sacı (antrasit) 170 × 1500", "3 adet", "liste"]]
-    assert AD["OSB ve nem bariyeri"]["p"].endswith(" Kubbede OSB'yi aşıkların ve kubbeli kapamanın üstüne vidalayın. Kubbenin membranı kaplama adımında serilir.")
+    assert AD["OSB ve nem bariyeri"]["p"].endswith(" Kubbede OSB'yi aşıkların ve kubbeli kapamanın üstüne vidalayın. Kubbenin bitüm izolasyonu kaplama adımında sürülür.")   # BK-118 (D-213)
     assert AD["OSB ve nem bariyeri"]["rows"][-1] == [None, "Kubbe OSB 11 mm 1220 × 2440", "1 adet", "liste"]
     assert not [r for r in AD["OSB ve nem bariyeri"]["rows"] if "membran" in str(r[1]).lower()]
     kap = next(a for a in d["adimlar"] if a.get("ad", "").endswith(" ve mahya"))
-    assert kap["p"].endswith(" Kubbede önce OSB'nin üstüne membran serin. Sonra kubbeyi yaprak shingle ile kaplayın.")
+    assert kap["p"].endswith(" Kubbede önce OSB'nin üstüne fırçayla siyah bitüm izolasyon sürün. Sonra kubbeyi yaprak shingle ile kaplayın.")
     assert kap["rows"][-2:] == [[None, "Kubbe üstü membran", "1 adet", "liste"], [None, "Kubbe antrasit shingle", "1 adet", "liste"]]
 
 
@@ -989,7 +989,7 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     aşık adımının listesindedir."""
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (20, 464, 21)   # BK-117 (D-212): 468 → 464
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (20, 510, 21)   # BK-118 (D-213): 464 → 510; BK-117 (D-212): 468 → 464
     S = d["S"]
     salon = next(r for r in d["rooms"] if r["ad"] == "Yaşama alanı")["step"]
     ad = lambda p: p["ad"]                                                      # noqa: E731
@@ -1002,8 +1002,8 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     assert z["adimlar"][salon]["p"].startswith("DİKKAT: Kubbenin üstündeki 50 cm'lik panonun iki alt köşesini sahada açılı kesin.")
     assert "Saçak omegası · kubbe" in z["adimlar"][S["omega"]]["satirlar"] and "3 parça" in z["adimlar"][S["omega"]]["satirlar"]
     assert "if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));" in SAHNE.read_text(encoding="utf-8")
-    assert Counter(p["s"] for p in z["parts"]) == {1: 20, 2: 30, 3: 13, 4: 21, 5: 44, 6: 3, 7: 31, 8: 17, 9: 28, 10: 41, 11: 35, 12: 7, 13: 63, 14: 11,
-                                                   15: 10, 16: 7, 17: 3, 18: 55, 19: 12, 20: 13}   # BK-117 (D-212): adım 7, 9, 10, 11, 18 (dökümü BK-117.md)
+    assert Counter(p["s"] for p in z["parts"]) == {1: 20, 2: 30, 3: 13, 4: 21, 5: 44, 6: 5, 7: 31, 8: 17, 9: 28, 10: 39, 11: 35, 12: 7, 13: 63, 14: 57,
+                                                   15: 10, 16: 7, 17: 3, 18: 55, 19: 12, 20: 13}   # BK-117 (D-212): adım 7, 9, 10, 11, 18 (dökümü BK-117.md); BK-118 (D-213): adım 6 (+2 kiriş), 10 (−2 tavan omegası), 14 (42 OSB levhası + 12 nem şeridi; dökümü BK-118.md)
     # kubbenin çatısı ve pencereleri: adımın öteki parçalarından sonra, ardışık sırayla
     for adim, adlar in ((S["asik"], [ASIK] * 6 + [KAPAMA] * 3), (S["kaplama"], [MEMBRAN] * 3 + [SHINGLE] * 3 + [DAMLA, MASTIK] * 2),
                         (S["dograma"], KUBBE_PENCERELERI)):
@@ -1012,7 +1012,10 @@ def test_sahnede_kubbe(d, ek, tmp_path):
         assert [ad(p) for p in son] == adlar, adim
         assert [p["o"] for p in son] == [ps[-len(adlar) - 1]["o"] + 1 + i for i in range(len(adlar))], adim
     osb = sorted((p for p in z["parts"] if p["s"] == S["osb"] and "kubbe" in ad(p)), key=lambda p: p["o"])
-    assert [(ad(p), p["o"]) for p in osb] == [(OSB, 0), (OSB, 1), (OSB, 2)]   # şablonun OSB'si sıralı oynatmada değil; membran bu adımda yok
+    # BK-118 (D-213; Lokman, 6 Aralık 2026 18:57:28 UTC): ana çatının OSB levhaları ve nem şeritleri artık sırayla gelir; kubbenin OSB'si
+    # onların ardından, ardışık sırada (önce: şablonun OSB'si sıralı oynatmada değildi, kubbenin OSB'si 0, 1, 2 idi). Membran bu adımda yok.
+    o0 = max(p["o"] for p in z["parts"] if p["s"] == S["osb"] and "kubbe" not in ad(p)) + 1
+    assert [(ad(p), p["o"]) for p in osb] == [(OSB, o0), (OSB, o0 + 1), (OSB, o0 + 2)]
     assert not [p for p in z["parts"] if ad(p).startswith("Kubbe saçak sacı")] and "ubbe" not in z["adimlar"][S["sacak"]]["satirlar"]
     for adim, satir in ((S["asik"], "Aşık · kubbe"), (S["asik"], KAPAMA), (S["asik"], KAPAMA_LISTE), (S["osb"], "Kubbe OSB 11 mm"),
                         (S["kaplama"], "Kubbe üstü membran"), (S["kaplama"], "Kubbe antrasit shingle")):

@@ -86,8 +86,9 @@ BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi"
                "damlalik_vadide": "testler/paket/test_bk118_damlalik_renk.py",   # BK-118, D-213: damlalık vadi yanında basamaksız
                "tavan_omegasi_duvar_omegasinda": "testler/paket/test_bk118_damlalik_renk.py",   # BK-118, D-213
                "ic_kiris": "testler/paket/test_bk118_damlalik_renk.py",                         # BK-118, D-213
-               "osb_dizilimi": "testler/paket/test_bk118_damlalik_renk.py"}                     # BK-118, D-213: OSB levha levha, nem bariyeri serilir
-HAKEM_DEGIL = {"kaplama_vadi"}
+               "osb_dizilimi": "testler/paket/test_bk118_damlalik_renk.py",                     # BK-118, D-213: OSB levha levha, nem bariyeri serilir
+               "kubbe_bitum": M21}                                                              # BK-118, D-213: kubbede bitüm izolasyon (M-21 hedefi)
+HAKEM_DEGIL = {"kaplama_vadi", "celik_kapi"}   # celik_kapi: görünüş onaylı, ölçüler varsayım (BK-118, D-213)
 OLCULMEYEN: set[str] = set()
 
 AD_SUZGECI = r"^H |^3'lü H|^Özel H|duvar omegası \(iç duvar üstü\)$|^100’lük duvar omegası$|^100’lük saçak omegası$|^Baş makas omegası$|alt çerçeve$|^Baş makas betopanı|^Cumba makası$|^Makas \(baş\)$|^Çektirme U'su|^PVC pencere 120/|^Metal dere$|^Galvaniz eksiz oluk \(dere\)$|^Trapez sac|^Metal tahta$|^Ters mahya|^İniş borusu|karkaslı \+ kasalı pano$|^Amerikan kapı|köşe direği \d+ × \d+$|^Özel köşe direği · A |^Aşık \(omega\)|^Baş makas Z'si$|^Alın sacı$|^C kapama$|^Saçak sacı$|^60'lık tavan omegası|^60'lık duvar omegası \(ters tavan\)$"

@@ -1420,7 +1420,7 @@ function ackapaAyarla(L, a) {   // a: 0 kapalı → 1 açık
     else m.el.position[m.ax] = m.p0 + m.max * a;
   });
 }
-const SURME_SN = 2.4;   // bir yüzün sürülme süresi (sn)
+const SURME_SN = (SACP && SACP.kubbe_bitum && SACP.kubbe_bitum.surme_sn) || 2.4;   // bir yüzün sürülme süresi (sn; kural tablosu `kubbe_bitum`)
 function surmeAyarla(S, e) {   // e: 0 → 1 sürülen oran; fırça saçaktan (E0–E1) tepeye (T) N sırada sağa sola gider
   S.ms.forEach(o => { o.material.transparent = e < 0.999; o.material.opacity = Math.min(1, 0.25 + 0.75 * e); });
   S.f.visible = e > 0 && e < 0.999;
@@ -2354,15 +2354,15 @@ function ekCubuk(c, m) {
     const f = new THREE.Group(); f.visible = false; f.userData.gecici = true; f.userData.firca = true; g.add(f);
     const kil = mesh(new THREE.BoxGeometry(0.22, 0.05, 0.06), mat('bitum', e.adim)), sap = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 10), mat('osb', e.adim));
     kil.position.y = 0.025; sap.position.set(0, 0.36, 0.3); sap.rotation.x = -0.75; f.add(kil, sap);
-    anim = { ...(anim || {}), surme: { ms, f, E0, E1, T, N: 6 } }; }
+    anim = { ...(anim || {}), surme: { ms, f, E0, E1, T, N: (SACP && SACP.kubbe_bitum && SACP.kubbe_bitum.firca_sirasi) || 6 } }; }
   // `sirali` ek parça adımın sıralı oynatmasına girer: sırası gelince düşer (BK-95, D-176; Lokman, 28.11.2026 10:44:41 UTC: "kubbenin 4
   // panosunuda aynı panel duvarlarını koyduğun gibi sıra sıra koyacaksın"); 'sonda' ise adımın sıralı oynatılan son parçasından sonra (kubbe penceresi,
   // kubbe çatısı); adımda sıralı oynatılan parça yoksa (ana çatının OSB'si böyledir) baştan, kendi aralarında sırayla.
   // `sirali` yazmayan ek parça eskisi gibi adımın başında görünür.
   const sira = e.sirali === 'sonda' ? byStep[e.adim].reduce((a, p) => Math.max(a, p.order), -1) + 1 : e.sira;
   add(e.adim, g, sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] }, anim);
-  if (e.sirali) { byStep[e.adim].push(parts[parts.length - 1]); timing[e.adim] = zamanla(byStep[e.adim], e.adim);
-    // sürülen parçadan sonraki parçalar sürme bitince gelir: gecikme `gec` (sn), sırayı değiştirmez
+  if (e.sirali) { byStep[e.adim].push(parts[parts.length - 1]); timing[e.adim] = zamanla(byStep[e.adim], e.adim); }
+  if (e.sirali) {   // BK-118: sürülen parçadan sonraki parçalar sürme bitince gelir: gecikme `gec` (sn), sırayı değiştirmez
     let gec = 0; [...byStep[e.adim]].sort((a, b) => a.order - b.order).forEach(p => { p.gec = gec; if (p.anim && p.anim.surme) gec += SURME_SN; }); timing[e.adim].total += gec; }
 });
 const DROP = D.adimlar.map(a => a.drop);   // parçanın düştüğü yükseklik (m); alçıpan gibi alttan gelenlerde eksi

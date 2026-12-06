@@ -268,7 +268,7 @@ def test_adimlar_ve_yazilar(d, secimsiz, kurulum):
     ek2 = (" Ana çatı sağ kalkanının duvarı boyunca Z damlalık takın (sağ cumba arka yüzü ve veranda çatısı yüzü). Üst kolu duvara yaslayın, "
            "alt kolu sacın üstüne bindirin. Duvarla damlalığın arasına silikonize mastik sıkın. Ana çatının saçağı alçaldığı yerde "
            "damlalığın 125 mm'lik kolunu açıyla kesin.")
-    kubbe = " Kubbede önce OSB'nin üstüne membran serin."                   # 5 Aralık 2026'ya kadar "OSB'nin ve saçak sacının üstüne" (kubbeli kapama OSB'nin altında)
+    kubbe = " Kubbede önce OSB'nin üstüne fırçayla siyah bitüm izolasyon sürün."   # BK-118 (D-213; Lokman, 6 Aralık 2026 19:22:09 UTC): önce "membran serin";                   # 5 Aralık 2026'ya kadar "OSB'nin ve saçak sacının üstüne" (kubbeli kapama OSB'nin altında)
     assert kubbe in kp0["p"] and kp["p"] == kp0["p"].replace(kubbe, ek0 + ek1 + ek2 + kubbe)
     yeni = [[None, "Kırma mahyası (metal kiremit mahyası, çapraz eğim) L 2800", "1 adet", "liste"],
             ["-", "Z damlalık", "listede satırı yok; bu kenar listede Özel mahya (geniş) L 2800 · 2 adet satırında"],
@@ -402,13 +402,13 @@ def test_k4_oteki_parcalar_ayni(d, secimsiz, sahne):
     bir parça fazla (458 → 459, 467 → 468): kubbenin altında 3 alt çerçeve, kalkanda 2 betopan parçası eksik; 3 kubbe saçak sacının
     yerine 3 kubbeli kapama."""
     z, z0, S, S0 = sahne["iz"], sahne["iz0"], d["S"], secimsiz["S"]
-    assert z["hatalar"] == [] == z0["hatalar"] and (z0["N"], z0["parca"], z["N"], z["parca"]) == (19, 455, 20, 464)   # BK-117 (D-212): 459 → 455, 468 → 464
+    assert z["hatalar"] == [] == z0["hatalar"] and (z0["N"], z0["parca"], z["N"], z["parca"]) == (19, 501, 20, 510)   # BK-118 (D-213): 455 → 501, 464 → 510 (OSB levhaları, nem şeritleri); BK-117 (D-212): 459 → 455, 468 → 464
     yeni_ad = {a for a, _ in YENI} | {METAL}                                              # Z damlalık ve mastik kubbede de var: ayrıca kıyaslanır
     kay = lambda s: s + (s > S0["dere"])                                                  # noqa: E731
     anahtar = lambda p: (p["ad"], p["kod"], json.dumps(p["satir"], ensure_ascii=False), tuple(p["anim"]))   # noqa: E731
     eski = sorted((p for p in z["parts"] if p["ad"] not in yeni_ad), key=lambda p: (p["s"], p["o"]))
     eski0 = sorted((p for p in z0["parts"] if p["ad"] not in yeni_ad), key=lambda p: (kay(p["s"]), p["o"]))
-    assert len(eski) == len(eski0) == 451   # BK-117 (D-212): 455 → 451 (tavan omegası −4, alçıpan +2, baş makas omegası −2, betopan −1, trapez mahya +1)
+    assert len(eski) == len(eski0) == 497   # BK-118 (D-213): 451 → 497 (+2 kiriş, −2 tavan omegası, OSB 4 → 42, nem bariyeri 4 → 12); BK-117 (D-212): 455 → 451 (tavan omegası −4, alçıpan +2, baş makas omegası −2, betopan −1, trapez mahya +1)
     # BK-117 (D-212): vadinin dereye döküldüğü uçta dere 10 cm uzar (Lokman 05:46:32 UTC); vadi yalnız seçimli rehberde vardır: kart yazısı farklı tek parça veranda deresi
     kart_farki = [(dict(p["satir"])["Bu parça"], dict(q["satir"])["Bu parça"]) for p, q in zip(eski, eski0) if (p["s"],) + anahtar(p) != (kay(q["s"]),) + anahtar(q)]
     assert kart_farki == [("veranda çatısı hat · 454,45 cm (paftada 444,45) · bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak",
@@ -433,7 +433,7 @@ def test_k4_oteki_parcalar_ayni(d, secimsiz, sahne):
     assert [p["ad"] for p in sorted((p for p in z["parts"] if p["s"] == S["tersmahya"]), key=lambda p: p["o"])] == [TERS, METAL, METAL]
     # kaplama adımında sıra: saclar, beşik mahyaları, düz mahya, damlalık ve mastik, en sonda kubbenin membranı, shingle'ı, damlalığı ve mastiği
     kp = [p["ad"] for p in sorted((p for p in z["parts"] if p["s"] == S["kaplama"]), key=lambda p: p["o"])]
-    assert kp[-16:] == ([MAHYA, DAMLA, MASTIK, DAMLA, DAMLA, MASTIK] + ["Membran · kubbe"] * 3 + ["Yaprak shingle (antrasit) · kubbe"] * 3
+    assert kp[-16:] == ([MAHYA, DAMLA, MASTIK, DAMLA, DAMLA, MASTIK] + ["Bitüm izolasyon · kubbe"] * 3 + ["Yaprak shingle (antrasit) · kubbe"] * 3
                         + [DAMLA, MASTIK] * 2)
     assert kp.index(MAHYA) > max(i for i, a in enumerate(kp) if a.startswith("Trapez sac"))
 

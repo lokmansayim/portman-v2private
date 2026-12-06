@@ -94,7 +94,7 @@ def test_kart_modeli_duzeltmeleri():
     say = lambda y: Counter(p["ad"] for p in json.loads((KOK / y).read_text(encoding="utf-8"))["parts"])   # noqa: E731
     yeni, eski = say("testler/paket/rehber_tk11_63_onayli/iz.json"), say("testler/paket/rehber_tk11_63/iz.json")
     KULAKLI, DUBELLI, OMEGA = "H 100 dübelli & kulaklı (dış pano eki)", "H 100 dübelli (dış pano eki)", "60'lık tavan omegası (ters tavan)"
-    assert (yeni[KULAKLI], yeni[DUBELLI], yeni[OMEGA]) == (9, 7, 41)
+    assert (yeni[KULAKLI], yeni[DUBELLI], yeni[OMEGA]) == (9, 7, 39)   # BK-118 (D-213; Lokman, 6 Aralık 2026 18:19:56 UTC): veranda duvarındaki 100'lük duvar omegasının izinde 2 tavan omegası yok (41 → 39)
     assert (eski[KULAKLI], eski[DUBELLI], eski[OMEGA]) == (12, 4, 45)
     K = json.loads((KOK / "kurallar/yerlesim/prefabrik.json").read_text(encoding="utf-8"))["kurallar"]
     assert K["h_turu"]["duvar_boyunca_makas"]["deger"] == "kulaksiz" and K["tavan_omegasi_yerlesimi"]["kose_kirmali_mahal"]["deger"] == "kisa_makasa_dik"

@@ -514,7 +514,7 @@ def test_sahnede_duzeltmeler(d, tmp_path):
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
     S = d["S"]
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 455, 20)   # BK-117 (D-212): 459 → 455 (dökümü docs/is_emirleri/BK-117.md)
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 501, 20)   # BK-118 (D-213): 455 → 501 (+2 kiriş, −2 tavan omegası, OSB 4 → 42, nem bariyeri 4 → 12; dökümü docs/is_emirleri/BK-118.md); BK-117 (D-212): 459 → 455 (dökümü docs/is_emirleri/BK-117.md)
     assert [a["eyebrow"] for a in z["adimlar"][2:7]] == [f"Adım {i} / 19 · Oda {i - 1} / 4" for i in (2, 3, 4, 5)] + ["Adım 6 / 19"]
     assert "Hol" not in z["liste"] and not [a for a in z["adimlar"] if a["t"].startswith("Hol")]
     for k, kam in KAMERA.items():
