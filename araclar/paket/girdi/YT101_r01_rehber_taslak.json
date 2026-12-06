@@ -376,6 +376,11 @@
   "panel_sacagi": "bina_hizasi",
   "panel_ustu_inis": "ic_kose",
   "panel_deresi": "standart",
-  "kubbe": "karkasli_pano"
+  "kubbe": "karkasli_pano",
+  "panel_iskeleti": "makas_adimi",
+  "panel_cerceveleri": {
+   "on": "YT101_veranda_panelleri/80-080C01.json",
+   "sag": "YT101_veranda_panelleri/80-080C02.json"
+  }
  }
 }

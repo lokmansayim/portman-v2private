@@ -88,7 +88,7 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",),      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
                       "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar", "kisa_kol_duvarda"), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
-                      "panel_iskeleti": ("makas_adimi",), "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",)}                              # BK-100, D-189; `kose_inisi` BK-108
+                      "panel_iskeleti": ("makas_adimi",), "panel_cerceveleri": None, "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",)}                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -1902,6 +1902,19 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             for q in sundurma:
                 if q.get("gomme"):
                     q["iskelet"] = True
+        if RH.get("panel_cerceveleri"):                    # BK-116 PROTOTİP (Lokman, 6 Aralık 2026 08:07:21 UTC: "doğrusu bu sen buna göre
+            _pc = RH["panel_cerceveleri"]                  # uydur"): köşe panelinin iskeleti orijinal üretim çerçevesinin çubuklarıyla çizilir.
+            if not VPK or RH.get("panel_iskeleti") != "makas_adimi":      # Çerçevenin dış kenarı kirişin dış kenarında, dış köşe ön köşede.
+                raise Desteklenmiyor("`rehber.panel_cerceveleri` yalnız köşe panelinde, `rehber.panel_iskeleti: \"makas_adimi\"` ile yazılır")
+            for _q, _k, _O, _u, _v in ((sundurma[0], "on", lambda q: [sundurma[1]["x0"], q["yo"]], [1, 0], [0, 1]),
+                                       (sundurma[2], "sag", lambda q: [q["kutu"][2], q["kutu"][1]], [0, 1], [-1, 0])):
+                _c = json.loads((KOK / "araclar" / "paket" / "girdi" / _pc[_k]).read_text(encoding="utf-8"))
+                _D = abs(_q["yw"] - _q["yo"]) if _k == "on" else _q["kutu"][2] - _q["kutu"][0]
+                _q["cerceve"] = {"ad": _c["ad"], "O": _O(_q), "u": _u, "v": _v, "z0": _r(_q["ust"] - _q["egim"] * _D), "egim": _q["egim"],
+                                 "en": _r(_c["kutu"]["en"] / 10), "boy": _r(_c["kutu"]["boy"] / 10),
+                                 "cubuklar": [{"no": c["no"], "L": _r(c["boy"] / 10, 1), "k": [[_r(x / 10), _r(y / 10)] for x, y in c["koseler"]]}
+                                              for c in _c["cubuklar"]]}
+            sundurma[1]["cerceve_yok"] = True                # kısa devam parçası ön çerçevenin içinde
         if RH.get("panel_kaplamasi") == "sandvic":
             if not SP:
                 raise Desteklenmiyor("`rehber.panel_kaplamasi: \"sandvic\"` yalnız ana çatısı sandviç panel olan evde yazılır")

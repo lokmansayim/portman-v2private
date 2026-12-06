@@ -701,7 +701,22 @@ function matKes(key, step, pl, ad) {
   }
   // `su.iskelet` (BK-113; Lokman, 5 Aralık 2026 22:03:06 UTC): panel çelik iskelet olarak makas adımında takılır. Çubuklar eğim yönünde,
   // eksenden eksene 60 cm; 120 cm'de bir yatay ara parça (Lokman, 1 Aralık 2026 20:41, 20:42 UTC); gösterim: 4 cm genişlikte dolu kesit.
-  if (su.iskelet) {
+  if (su.iskelet && su.cerceve_yok) { /* ön çerçevenin parçası (BK-116): ayrıca çizilmez */ }
+  else if (su.iskelet && su.cerceve) {
+    // BK-116 PROTOTİP: iskelet orijinal üretim çerçevesinin çubuklarıyla (panel düzleminde dört köşe, cm). Dış kenar `O`'dan `u` boyunca,
+    // eğim yukarı `v` boyunca; çubuk 4,5 cm en, 8 cm kalınlık.
+    const c = su.cerceve, f = 1 / Math.sqrt(1 + c.egim * c.egim), g = new THREE.Group(), mi = mat('truss', AD.makas);
+    const W = ([px, py], dh) => [X(c.O[0] + c.u[0] * px + c.v[0] * py * f), (c.z0 + py * f * c.egim - dh) / 100, Z(c.O[1] + c.u[1] * px + c.v[1] * py * f)];
+    c.cubuklar.forEach(b => {
+      const v = [...b.k.map(p => W(p, 0)), ...b.k.map(p => W(p, su.kal))].flat();
+      const ix = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0];
+      let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setIndex(ix);
+      geo = geo.toNonIndexed(); geo.computeVertexNormals();
+      const o = mesh(geo, mi); o.material = mi; g.add(o);
+    });
+    g.traverse(o => { if (o.isMesh) o.material.side = THREE.DoubleSide; });
+    add(AD.makas, g, 900 + (su.don ? 1 : 0), { kod: null, ad: 'Veranda paneli iskeleti (8 cm C)', satir: [['Bu parça', `${su.kol || su.ad} · çerçeve ${c.ad} · ${fmtc(c.en)} × ${fmtc(c.boy)} cm · ${c.cubuklar.length} çubuk (C 80 × 45 × 10 × 1,0 mm)`], ['Oturma', `dış kenar kirişin dış kenarında; eğim %${fmt(c.egim * 100, 1)}`], ['Liste', LS.panel], ['Ne zaman', 'makaslarla birlikte gelir, makaslardan sonra takılır'], ['Kaynak', 'orijinal üretim çerçevesi (taslak)']] });
+  } else if (su.iskelet) {
     const g = new THREE.Group(), mi = mt('truss', AD.makas), CW = 4, kes = (d0, d1) => [[yy(d0), ust(d0)], [yy(d1), ust(d1)], [yy(d1), ust(d1) - su.kal], [yy(d0), ust(d0) - su.kal]];
     const xs = []; for (let x = su.x0; x < su.x1 - CW - 1; x += 60) xs.push(x); xs.push(su.x1 - CW);
     xs.forEach(x => g.add(profilX(kes(DD, D_), x, x + CW, mi)));
