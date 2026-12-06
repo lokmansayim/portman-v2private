@@ -651,7 +651,7 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
   // üstü panelin altında. Duvar ucu H kanadının dışından başlar (kesişme yok).
   (su.yan || []).forEach((k, i) => {
     const ky = d => k.ust_duvar + (k.ust_dis - k.ust_duvar) * d / k.L;
-    add(AD.veranda, profilX([[yy(DD), ky(DD)], [yy(k.L), ky(k.L)], [yy(k.L), ky(k.L) - 10], [yy(DD), ky(DD) - 10]], k.x0, k.x1, mat('box', AD.veranda)), 50 + i,
+    add(AD.veranda, profilX([[yy(DD), ky(DD)], [yy(k.L), ky(k.L)], [yy(k.L), ky(k.L) - 10], [yy(DD), ky(DD) - 10]], k.x0, k.x1, mat('box', AD.veranda)), (D.adimlar[AD.veranda] || {}).aralik ? 2 + i : 50 + i,   // adımın kendi aralığı varsa (BK-113): kolon, ön kiriş, yan kiriş tek tek
       { kod: 'V-02', ad: kart('V-02'), satir: [['Bu parça', k.bu], ['Liste', k.liste], ...kartSat('V-02')] });
   });
   // panel: 8 cm, C profil çerçeve (gösterim: dolu kesit)

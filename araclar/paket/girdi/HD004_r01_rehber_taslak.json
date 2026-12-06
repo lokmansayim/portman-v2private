@@ -451,7 +451,8 @@
           "az": 0.6,
           "el": 0.5,
           "d": 9
-        }
+        },
+        "aralik": 0.8
       }
     },
     "panel_iskeleti": "makas_adimi"
