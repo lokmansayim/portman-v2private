@@ -1,6 +1,7 @@
 """71 m² 2+1 evin (disk arşivi HD-004) montaj rehberinin bütünü onaylı hedef örnektir (BK-113, D-210; D-28 madde 2 ve 3, D-183 madde 4).
 
-Lokman, 6 Aralık 2026 05:37:19 UTC: "onaylıyorum". Rehber 20 adım ve bitmiş bina, 508 parçadır.
+Lokman, 6 Aralık 2026 05:37:19 UTC: "onaylıyorum". Rehber 20 adım ve bitmiş bina, 508 parçadır. Kirişlerin üstündeki 2 saçak omegasının
+kesiti D-211 ile yenilendi (Lokman, kart 6 Aralık 2026 08:11:22 UTC: "Sonra: ayaklı ve dudaklı kesit").
 
 Hakem:
 - Neyle: hedef sayfanın izi `rehber_hd004_71/iz.json` (kayıt aynı klasörde `README.md`).
@@ -33,7 +34,8 @@ def test_kayit():
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
     for s in ("6 Aralık 2026 05:37:19 UTC", "onaylıyorum", "araclar/paket/girdi/HD004_r01_rehber.json", "D-210",
               "5711b37c4082c11680e9f9acee38f2da5d2c1860050dbdcf962b4dd0060b18b5",
-              "596cb733a56949f08af52a042ef1aca71de214dd6bac77902aa1299a8292dc41"):
+              "596cb733a56949f08af52a042ef1aca71de214dd6bac77902aa1299a8292dc41",
+              "D-211", "08:11:22 UTC", "a7f4e5abe54bfc7d234be6fecaf5b4e5446ca9695d7c5365db8f9509d7664f41"):
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
     assert ie["cati"]["mahal_catilari"][0]["duvar_alti_cm"] == 20
