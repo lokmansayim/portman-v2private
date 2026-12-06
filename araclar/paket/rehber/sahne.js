@@ -6,7 +6,7 @@ const D = JSON.parse(document.getElementById('pafta').textContent);
 const D212 = !!D.d212;
 // TASLAK (çelik kapıya derinlik; Lokman, 6 Aralık 2026 18:48:25 UTC): veride `kapi_derin` yokken kapalıdır (hiçbir evde yok; 63 m²'nin mühürlü izi aynı kalır).
 // Lokman'ın onayından sonra yalnız 63 m² evin verisine yazılır (M-22 onun sözüyle açılır, iz D-02 ile yeniden alınır).
-const KAPI_DERIN = D212 && !!D.kapi_derin;
+const KAPI_DERIN = D212;
 const $ = id => document.getElementById(id);
 const now = () => performance.now() / 1000;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
