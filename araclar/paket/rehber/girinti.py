@@ -419,12 +419,6 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         for m in makas:
             if m["aile"] != "ana" or not q["b"][0] - SC < m["konum"] < q["b"][1] + SC:
                 continue
-            if m["rol"] == "bas":                                       # PROTOTIP: baş makas tam boy kalır, cumbanın iç makası baş makasta biter
-                for c in (c for c in makas if c["R"] == anahtar[q["ad"]] and c["rol"] != "bas" and m["bas"] < c["konum"] < m["son"]):
-                    uc = "bas" if abs(c["bas"] - m["konum"]) < abs(c["son"] - m["konum"]) else "son"
-                    c[uc] = _r(m["konum"] + MAKAS_SIRT / 2 if uc == "bas" else m["konum"] - MAKAS_SIRT / 2)
-                    c["kesik_uc"] = uc
-                continue
             ic = [c["konum"] for c in makas if c["R"] == anahtar[q["ad"]] and m["bas"] < c["konum"] < m["son"]]
             if not ic:
                 continue

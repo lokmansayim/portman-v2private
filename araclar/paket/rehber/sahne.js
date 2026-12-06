@@ -733,13 +733,14 @@ function matKes(key, step, pl, ad) {
   // omegasının dudağının altına kadar çıkar, 25 mm üst kol duvara 45° yaslanır; 10 mm uç 50° aşağı kıvrık.
   const zUzun = k => {
     const e = k * (T_ + 0.03);
-    let tepe = H - 3 - 0.1, d0, uc, hb;
-    for (let n = 0; n < 2; n++) {                                    // `su.damla_duvar` (BK-116; Lokman, 6.12.2026 06:38:38 UTC): duvardaki kol o boyda (40 mm), saçağa çıkmaz
+    let tepe = H - 3 - 0.1, d0, uc, hb, ha;
+    for (let n = 0; n < 2; n++) {                                    // `su.damla_duvar` (BK-116; Lokman, 6.12.2026 06:38:38 UTC): duvardaki kol o boyda (40 mm), saçağa çıkmaz;
       d0 = Math.max(DD, dudak(tepe)) + 0.12 + 2.5 * Z_C45 + e; uc = d0 + 12.5 + 1 * Z_C50; hb = hadve(uc) + T_ / 2 + 0.02 + 1 * Z_S50 + e;
+      ha = su.damla_duvar ? hadve(d0) + T_ / 2 + 0.02 + 1 * Z_S50 + e : hb;   // 125 mm kol sacın eğiminde, hadvelerin üstüne tam biner (07:20:43 UTC: "tam bir binme olsun")
       if (!su.damla_duvar) break;
-      tepe = Math.min(H - 3 - 0.1, hb - e + su.damla_duvar + 2.5 * Z_C45);
+      tepe = Math.min(H - 3 - 0.1, ha - e + su.damla_duvar + 2.5 * Z_C45);
     }
-    return [[d0 - 2.5 * Z_C45, tepe + e], [d0, tepe + e - 2.5 * Z_C45], [d0, hb], [d0 + 12.5, hb], [uc, hb - 1 * Z_S50]];
+    return [[d0 - 2.5 * Z_C45, tepe + e], [d0, tepe + e - 2.5 * Z_C45], [d0, ha], [d0 + 12.5, hb], [uc, hb - 1 * Z_S50]];
   };
   const zKesit = k => zDamlaKesit(DD, T_, hadve, dudak, k);
   const uzun = su.damla_bicim === 'sacaga_kadar', zSec = k => uzun ? zUzun(k) : zKesit(k);
