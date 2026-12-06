@@ -745,6 +745,15 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             inisler[-1].update({"s": _r(kose_), "boru": _r(kose_), "agiz": _r(kose_), "direk": True,
                                 "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
 
+    if CAPZ:
+        # BK-116 (Lokman, 6 Aralık 2026 10:28:29 UTC: "binanın solunda cumba da gereksiz bir iniş var"): çapraz cumbanın kısa yan saçağında
+        # tek iniş kalır: evin köşesindeki (ana çatının saçaklarından en uzak olan); ana çatıya dayanan uçtaki iniş çizilmez.
+        _orta = sum(h_["ys"] for h_ in hatlar if not h_["dik"]) / max(1, sum(1 for h_ in hatlar if not h_["dik"]))
+        for h_ in [h_ for h_ in hatlar if h_["dik"]]:
+            _ih = [i_ for i_ in inisler if i_["hat"] == h_["ad"]]
+            if len(_ih) > 1:
+                _kal = max(_ih, key=lambda i_: abs(i_["s"] - _orta))
+                inisler = [i_ for i_ in inisler if i_["hat"] != h_["ad"] or i_ is _kal]
     if birlesim and not mahal_yuz:
         raise Desteklenmiyor("`rehber.cati_birlesimi` yalnız köşe kırmasının yüzü şablondan kurulan evde yazılır")
     bir = _birlesimler(T, ck0, yuz, YK, anahtar, Desteklenmiyor, _r) if birlesim else None

@@ -1978,6 +1978,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                              "kenar": _r(_k2["kutu"][2] + 0.3), "out": 1, "alt": _alt, "adim": "sundurma", "gonye": ["a0"]})
             inisler.append({"hat": f"{_k1['ad']} ön paneli", "s": _r((_r1[0] + _r1[2]) / 2), "yuz": _r(_r1[1]), "duvar": "veranda kolonu", "sw": _r((_r1[0] + _r1[2]) / 2)})
             inisler.append({"hat": f"{_k1['ad']} sağ paneli", "s": _r((_r2[1] + _r2[3]) / 2), "yuz": _r(_r2[2]), "duvar": "veranda kolonu", "sw": _r((_r2[1] + _r2[3]) / 2)})
+            # Lokman, 6 Aralık 2026 10:30:04 UTC: "verandanın tam köşeye de 1 tane iniş indir": dış köşe kolonunda üçüncü iniş (ön derenin ucunda)
+            _r3 = max((r_ for r_ in _kl if r_[1] < _k1["kutu"][1] + 0.6), key=lambda r_: r_[0])      # ön sağ (dış) köşe kolonu
+            inisler.append({"hat": f"{_k1['ad']} ön paneli", "s": _r((_r3[0] + _r3[2]) / 2), "yuz": _r(_r3[1]), "duvar": "veranda kolonu", "sw": _r((_r3[0] + _r3[2]) / 2)})
         if VPK:
             # Köşe panelinin çaprazında düz mahya (Lokman, 6 Aralık 2026 09:04:25 UTC: "mahyayı 63 m² den al açılı çatılarda hep aynı kapama
             # mahyayı kullanıyoruz"): kesit kırma mahyasının kural kaydından (`kose_kirmasi_birlesimi.kirma_mahyasi_kulak`, BK-109).
