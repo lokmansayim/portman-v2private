@@ -655,6 +655,23 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
       { kod: 'V-02', ad: kart('V-02'), satir: [['Bu parça', k.bu], ['Liste', k.liste], ...kartSat('V-02')] });
   });
   // panel: 8 cm, C profil çerçeve (gösterim: dolu kesit)
+  // `su.kiris_omega` (BK-113, `rehber.kiris_omegasi`; Lokman, 6 Aralık 2026 05:22:35 UTC): ön ve yan kirişin üstüne 100'lük saçak omegası,
+  // omega adımında. Gösterim: üst sırt 1 mm, iki yanda 3 cm kanat; kiriş 100 mm, omega kirişi sarar.
+  if (su.kiris_omega) {
+    const mo = mat('frame', AD.omega), KN = 3, e = 0.15;
+    const kart_ = (yer, L) => ({ kod: KB('omega_sacak'), ad: '100’lük saçak omegası', satir: [['Bu parça', `${yer} · L ${fmtc(L)} cm`], ['Yer', 'kirişin üstünde; panel omeganın üstüne oturur'], ['Liste', M.omega_liste.sacak]] });
+    (D.verandalar || []).forEach(v => v.kiris.forEach(k => {
+      const [kx0, ky0, kx1, ky1] = k.rect, h = k.h1, g = new THREE.Group();
+      g.add(bp(kx0, kx1, ky0 - e - SAC, ky1 + e + SAC, h, h + SAC, mo)); g.add(bp(kx0, kx1, ky0 - e - SAC, ky0 - e, h - KN, h, mo)); g.add(bp(kx0, kx1, ky1 + e, ky1 + e + SAC, h - KN, h, mo));
+      add(AD.omega, g, 60, kart_(`${su.ad} ön kirişi`, kx1 - kx0));
+    }));
+    (su.yan || []).forEach((k, i) => {
+      const ky = d => k.ust_duvar + (k.ust_dis - k.ust_duvar) * d / k.L, g = new THREE.Group();
+      const kes = (a, b_) => [[yy(DD), ky(DD) + a], [yy(k.L), ky(k.L) + a], [yy(k.L), ky(k.L) + b_], [yy(DD), ky(DD) + b_]];
+      g.add(profilX(kes(SAC, 0), k.x0 - e - SAC, k.x1 + e + SAC, mo)); g.add(profilX(kes(0, -KN), k.x0 - e - SAC, k.x0 - e, mo)); g.add(profilX(kes(0, -KN), k.x1 + e, k.x1 + e + SAC, mo));
+      add(AD.omega, g, 61 + i, kart_(`${su.ad} yan kirişi`, k.L));
+    });
+  }
   // `su.iskelet` (BK-113; Lokman, 5 Aralık 2026 22:03:06 UTC): panel çelik iskelet olarak makas adımında takılır. Çubuklar eğim yönünde,
   // eksenden eksene 60 cm; 120 cm'de bir yatay ara parça (Lokman, 1 Aralık 2026 20:41, 20:42 UTC); gösterim: 4 cm genişlikte dolu kesit.
   if (su.iskelet) {
