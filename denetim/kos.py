@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Portman — bağımsız denetçi koşumu. Temiz açılmış kaynak paketinde, elle dosya taşımadan çalışır (denetim bulgusu F04).
 
-    python3 denetim/kos.py            # hızlı: ortam, girdi hash'leri, Beyin harness, iki altın Motor testi (+BOM), P6001 çıkarıcı altın testi, sır taraması
+    python3 denetim/kos.py            # hızlı: ortam, girdi hash'leri, Beyin harness, mihenk taşı 63 m² (Motor planı + BOM + yükleme listesi), sır taraması
     python3 denetim/kos.py --planlar  # ek: 16 katalog planının tamamı (çıkarıcı + Motor), plan başına özet
 
 Çıktı: cikti/denetim/sonuc.json (her adım: durum, süre, sayılar, çıkış kodu) + ekrana özet. Ağ erişimi ve sır gerekmez; WhatsApp/LLM çağrısı yok.
@@ -43,7 +43,7 @@ def ortam() -> dict:
 
 
 def girdi_hashleri() -> dict:
-    dosyalar = ["is_emri/ALTIN_2plus1_6x8.json", "is_emri/YAN_VERANDALI_2plus1_6x8p5.json", "is_emri/P6001_2plus1_6x6.json",
+    dosyalar = [MIHENK_63,
                 "kanal/ref_source-6x8.dxf", "kanal/ref_h-connector.json", "ref_yan/yeni-2plus1-yan-verandali.dxf", "ref_yan/BOM_SAYIM_KAYDI.json",
                 "ref_katalog/P6001.dxf", "ref_katalog/TEK_KAT_PREFABRIK_PLANLARI.dxf",
                 "beyin/karar.py", "beyin/harness.py", "beyin/testler/mesajlar.json", "beyin/testler/cikarim_b.json",
@@ -83,6 +83,28 @@ def motor_altin(is_emri_yolu: str, hedef: str, beklenen: dict, ref_bom: str | No
     gecti = v.get("passed") is True and m.get("pdf") is not None and all(x is not False for x in (kontrol.get("bom_ref_ile_ayni"), kontrol.get("dis_olcu_ok")))
     return {"passed": gecti, "sayilar": {k: v_ for k, v_ in {**sayilar, **{k: kontrol[k] for k in ("bom_ref_ile_ayni", "bom_fark", "dis_olcu", "dis_olcu_ok") if k in kontrol}}.items()},
             "validation_keys": sorted(v.keys())[:40], "bom_sayim": sayim, "manifest": {k: m.get(k) for k in ("dxf_sha256", "pdf_sha256", "validation_passed", "duration_s")}}
+
+
+# ── BK-112 · mihenk taşı: 63 m² tek ev (TK-11) ─────────────────────────────────────────────────────────────────────────────────────
+# Lokman, 5 Aralık 2026 10:36:00 UTC: "tüm testler bunun üzerine kurulsun yani artık P6001 i kaldır sadece bu olacak 63 m²"; 21:07:16 UTC
+# kart "A: Hakemden çıkar, katalogda kalsın" (D-207). Tek kat prefabriğin referans evi 63 m² evdir; 6×8, Yan Verandalı ve P6001 adımları
+# (motor_altin_6x8, motor_altin_yan_6x8p5_bom, motor_p6001, cikarici_p6001_altin) bu zincirden çıktı. Dosyaları ve P6001 katalog modeli durur.
+# Girdi mühürlü rehberin girdisidir (M-22 kilidi); teklifin ve rehberin hedefleri pytest'tedir (testler/mihenk/TK11_63.json).
+MIHENK_63 = "araclar/paket/girdi/TK11_r02_rehber.json"
+
+
+def mihenk_63() -> dict:
+    """63 m² evin Motor planı (DXF + PDF izleri dogrula.py'de), BOM sayımı ve yükleme listesi (satır sayısı + satırların kanonik izi)."""
+    from motor import geometry as G, prefabrik_liste as PL
+    try:
+        r = motor_altin(MIHENK_63, "mihenk_63", {"dis_olcu": [763.0, 835.75]})
+        L = PL.is_emrinden(json.loads((ROOT / MIHENK_63).read_text(encoding="utf-8")))
+    finally:
+        G.lento_ayarla({})                                         # lento modül durumudur (BK-23): sonraki adımlara sızmaz
+    satirlar = json.dumps(L["satirlar"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    r["sayilar"].update(liste_satir=L["ozet"]["satir"], liste_kural_yok=L["ozet"]["kural_yok"], liste_izi=hashlib.sha256(satirlar.encode("utf-8")).hexdigest())
+    r["passed"] = r["passed"] and L["ozet"]["satir"] > 0 and L["ozet"]["kural_yok"] == 0
+    return r
 
 
 def cikarici_p6001() -> dict:
@@ -238,10 +260,7 @@ def main() -> int:
     adim(sonuc, "ortam", ortam)
     adim(sonuc, "girdi_hashleri", lambda: {"hashler": girdi_hashleri()})
     adim(sonuc, "beyin_harness", harness)
-    adim(sonuc, "motor_altin_6x8", lambda: motor_altin("is_emri/ALTIN_2plus1_6x8.json", "altin_6x8", {"dis_olcu": [773.0, 1014.0]}))
-    adim(sonuc, "motor_altin_yan_6x8p5_bom", lambda: motor_altin("is_emri/YAN_VERANDALI_2plus1_6x8p5.json", "altin_yan", {"dis_olcu": [773.0, 1076.75]}, "ref_yan/BOM_SAYIM_KAYDI.json"))
-    adim(sonuc, "motor_p6001", lambda: motor_altin("is_emri/P6001_2plus1_6x6.json", "p6001", {"dis_olcu": [773.0, 763.0]}))
-    adim(sonuc, "cikarici_p6001_altin", cikarici_p6001)
+    adim(sonuc, "mihenk_63", mihenk_63)                           # BK-112, D-207: tek kat prefabriğin referans evi (63 m², TK-11)
     if a.planlar:
         adim(sonuc, "cikarici_16_plan", planlar_16)
     adim(sonuc, "genel_c8801", genel_c8801)                       # İE-08: genel motor, Ç8801 @0.19 (her koşuda)
