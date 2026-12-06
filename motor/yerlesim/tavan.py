@@ -112,7 +112,7 @@ def hatlar(g: dict, K: dict, uyarilar: list | None = None, verandalar: list[dict
     _adim0, _kosu0, _yon0 = adim, kosu, yon_s
     for v, not_ in acik:                                                # açık mahal: duvarın yüzünden kitabın aralığıyla (PK-01 veranda)
         adim, kosu, yon_s = _adim0, _kosu0, _yon0
-        if v["ad"] in _kirma:                                         # BK-117 (D-212): kısa makaslara dik
+        if g.get("d212") and v["ad"] in _kirma:                                         # BK-117 (D-212): kısa makaslara dik
             kosu = "y" if _kirma[v["ad"]]["yuksek_yan"] in ("sol", "sag") else "x"
             adim = "x" if kosu == "y" else "y"
             yon_s = 1 if g["baslangic"][adim] == "min" else -1
