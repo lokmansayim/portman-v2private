@@ -9,13 +9,13 @@
   "kural": "Bütün montaj rehberleri bu tabloyu kullanır: aynı parça türü her rehberde aynı renktedir. Adımda takılan parçalar tablodaki renkte (canlı), önceki adımların parçaları soluk görünür. Genel bakışta bütün parçalar canlıdır. Tabloda olmayan tür (pano, alçıpan, trapez sac, saçak ve alın sacı, dere, PVC, cam, kapı) gerçek rengindedir. Z damlalığın kırmızısı değişmez; başka hiçbir tür kırmızı değildir.",
   "soluk": {"deger": 0.72, "aciklama": "Önceki adımların rengi bu oranda beyaza karışır (0: aynı renk, 1: beyaz).",
    "solmayan_adim": {
-    "adim": "kaplama",
+    "adim": "hepsi",
     "kosul": "iş emrinde `rehber.surum: \"D-212\"` (şimdilik yalnız 63 m² ev)",
     "durum": "lokman",
-    "kaynak": "Lokman, 6 Aralık 2026 UTC (D-213): 15:56:17 \"son adımda yani 20. adıma adım adım gelince çatı ve diğer materyaller renksiz kalıyor her adımda malzeme kendi rengini gösetiriyor\"; 15:57:39 \"19. adım ile başlıyor 18.adımda renkli\"; karttan 17:56:09 \"19 ve 20. adımda çatı renkli kalsın\" (soru: \"Son adımlarda çatı ve öteki parçalar hangi renkte görünsün?\").",
-    "kural": "Çatı kaplaması adımının parçaları (trapez sac, mahya, Z damlalık) sonraki adımlarda solmaz; öteki adımların parçaları bugünkü gibi solar.",
+    "kaynak": "Lokman, 6 Aralık 2026 UTC (D-213): 15:56:17 \"son adımda yani 20. adıma adım adım gelince çatı ve diğer materyaller renksiz kalıyor her adımda malzeme kendi rengini gösetiriyor\"; 15:57:39 \"19. adım ile başlıyor 18.adımda renkli\"; karttan 17:56:09 \"19 ve 20. adımda çatı renkli kalsın\" (soru: \"Son adımlarda çatı ve öteki parçalar hangi renkte görünsün?\"); 18:29:43 (cmsg_01UAFvcnfVuTR1wfFux5fQPPWEoKqYpvKBHkhTpCLeasZn): \"tüm malzemeler kendi renkleriyle kalsın mesala H'ları mor yapmışsın omegaları mavi makasları turuncu kendi renginde kalsın yine senin yapmış olduğun renk değişim güzel mesala 7. adımda tüm omegalar sıra sıra geliyor ve renk mordan maviye dönüyor bu akış muazzam güzel olmuş ama bir sonraki adıma geçince mesala 8. adım Çatı makasları mavi omegalar renksizleşiyor değiştiği en son renkte kalsın geçmiş adımdaki malzemeler yeniden renksizleşmesin\".",
+    "kural": "Geçmiş adımların parçaları solmaz: her parça kendi adımında aldığı renkte kalır. Adımın parçaları sırayla gelir; geliş parlaması aynen durur. Anahtarı yazmayan evde önceki adımlar bugünkü gibi solar.",
     "kod": "araclar/paket/rehber/sahne.js › tick döngüsü (`sol`)",
-    "test": "testler/paket/test_rehber_renk.py › test_63m2_adimda_yeni_parca_canli_onceki_soluk, test_63m2_tabloda_olmayan_tur_de_solar"
+    "test": "testler/paket/test_rehber_renk.py › test_63m2_gecmis_adim_solmaz, test_63m2_tabloda_olmayan_tur_de_solmaz; anahtarsız evde solma: test_butun_rehberler_ayni_tablo (soluk oranı), test_bk118_damlalik_renk.py"
    }
   },
   "metal_parlakligi_en_cok": 0.15,

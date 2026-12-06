@@ -526,8 +526,8 @@ def test_sahnede_duzeltmeler(d, tmp_path):
     sirali = lambda s: sorted((p for p in z["parts"] if p["s"] == s), key=lambda p: p["o"])              # noqa: E731
     bu = lambda p: dict(p["satir"]).get("Bu parça", "")                                                 # noqa: E731
     ver = sirali(S["veranda"])
-    assert [p["o"] for p in ver] == [0, 1, 2]
-    assert [bu(p).split(" · ")[1] for p in ver] == ["arka sağ köşe kolonu", "sağ yan kiriş", "arka kiriş"]
+    assert [p["o"] for p in ver] == [0, 1, 2, 3, 4]     # BK-118 (D-213; Lokman, 6 Aralık 2026 18:45:19 UTC): iç kirişler veranda kirişlerinin ardından
+    assert [bu(p).split(" · ")[1] for p in ver] == ["arka sağ köşe kolonu", "sağ yan kiriş", "arka kiriş", "tavan kirişi", "duvarsız sınırın kirişi"]
     mk = sirali(S["makas"])
     assert [p["o"] for p in mk] == list(range(17)) and [bu(p).split(" · ")[0] for p in mk] == MAKASLAR
     kesim = [dict(p["satir"]).get("Saha kesimi", "").split(". ")[0] for p in mk]

@@ -83,7 +83,10 @@ M21 = "testler/paket/test_m21_tk11_kubbe.py"
 BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi": M21, "kirma_mahyasi": "testler/paket/test_rehber_tk11_birlesim.py",
                "dere_kosesi": "testler/paket/test_bk114_ic_kose_dere.py",   # BK-114, D-208: köşede 45° kesim, hakem K3
                "vadi_ucu": "testler/paket/test_bk117_vadi_ucu.py",          # BK-117, D-212: vadi ucunda dere + 10 cm, hakem K2
-               "damlalik_vadide": "testler/paket/test_bk118_damlalik_renk.py"}   # BK-118, D-213: damlalık vadi yanında basamaksız
+               "damlalik_vadide": "testler/paket/test_bk118_damlalik_renk.py",   # BK-118, D-213: damlalık vadi yanında basamaksız
+               "tavan_omegasi_duvar_omegasinda": "testler/paket/test_bk118_damlalik_renk.py",   # BK-118, D-213
+               "ic_kiris": "testler/paket/test_bk118_damlalik_renk.py",                         # BK-118, D-213
+               "osb_dizilimi": "testler/paket/test_bk118_damlalik_renk.py"}                     # BK-118, D-213: OSB levha levha, nem bariyeri serilir
 HAKEM_DEGIL = {"kaplama_vadi"}
 OLCULMEYEN: set[str] = set()
 

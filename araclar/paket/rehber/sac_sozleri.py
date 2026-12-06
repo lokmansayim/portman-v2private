@@ -164,7 +164,7 @@ def eski_yazi_degisimleri() -> dict:
 TAVAN_OMEGASI_SACAKTA = "Saçak omegasının geldiği yere tavan omegası gelmez; tavanın kenarı saçak omegasının iç kulağına gelir."
 
 
-def tavan_omegasi_sacakta(omega: list, omega_duvar: list, yuvarla=lambda v: v) -> tuple[list, int]:
+def tavan_omegasi_sacakta(omega: list, omega_duvar: list, yuvarla=lambda v: v, turler=("sacak",)) -> tuple[list, int]:
     """Saçak omegasının geldiği yere 60'lık tavan omegası gelmez (kural tablosu `tavan_omegasi_sacakta`; Lokman, 4 Aralık 2026 14:44:47 UTC:
     "100'lük sacak sacının geldiği yere 60'lık omega gelmez zaten 100'lük saçak sacının iç tarafında kulak var"). Tavan omegası hattının saçak
     omegasının izine düşen kısmı çizilmez: tavanın kenarı saçak omegasının iç kulağına gelir. İz: omeganın sırtının yarısı + iç kulak. Taşan
@@ -174,7 +174,7 @@ def tavan_omegasi_sacakta(omega: list, omega_duvar: list, yuvarla=lambda v: v) -
     kisa = p["tavan_omegasi_sacakta"]["deger"]["kisa_parca_cm"]
     kalan, cikan = [], 0
     for o in omega:
-        ust = sorted((s_["a0"], s_["a1"]) for s_ in omega_duvar if s_["tur"] == "sacak" and (s_["o"] == "v") == (o["yon"] == "y")
+        ust = sorted((s_["a0"], s_["a1"]) for s_ in omega_duvar if s_["tur"] in turler and (s_["o"] == "v") == (o["yon"] == "y")
                      and abs(s_["perp"] - o["konum"]) <= iz and min(s_["a1"], o["son"]) - max(s_["a0"], o["bas"]) > 0)
         if not ust:
             kalan.append(o)

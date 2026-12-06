@@ -23,10 +23,11 @@ const ADLAR = ['Düz mahya (kırma hattı)', 'Z damlalık', 'Silikonize mastik',
     const M = window.__montaj, T3 = M.THREE; M.goTo(0, false);
     const ad = q => (q.obj.userData.info && q.obj.userData.info.ad) || '?';
     const sec = q => ADLAR.includes(ad(q)), L = [];
-    for (const q of M.parts) { q.obj.updateMatrixWorld(true); q.obj.traverse(o => { if (o.isMesh) { o.material.side = T3.DoubleSide; L.push({ o, q, box: new T3.Box3().setFromObject(o, true) }); } }); }
+    for (const q of M.parts) { q.obj.updateMatrixWorld(true); q.obj.traverse(o => { if (o.isMesh && !(o.parent && o.parent.userData.gecici)) { o.material.side = T3.DoubleSide; L.push({ o, q, box: new T3.Box3().setFromObject(o, true) }); } }); }
     const S = L.filter(e => sec(e.q)), dis = JSON.parse(document.getElementById('pafta').textContent).dis, r2 = v => Math.round(v * 100) / 100;
+    // serme rulosu (`gecici`, BK-118) parça değildir: animasyonda görünür, serme bitince kaybolur; çakışmaya ve kutuya girmez
     // kutu asıl parçayı ölçer: vadi şeridinde yükselen kopya (`vadiKopya`, BK-117) kutuya girmez
-    const asilKutu = obj => { const k = new T3.Box3(); obj.traverse(o => { if (o.isMesh && !(o.parent && o.parent.userData.vadiKopya)) k.union(new T3.Box3().setFromObject(o, true)); }); return k; };
+    const asilKutu = obj => { const k = new T3.Box3(); obj.traverse(o => { if (o.isMesh && !(o.parent && (o.parent.userData.vadiKopya || o.parent.userData.gecici))) k.union(new T3.Box3().setFromObject(o, true)); }); return k; };
     const yerler = M.parts.filter(sec).map(q => { const k = asilKutu(q.obj), i = q.obj.userData.info;
       const kesit = []; if (i.ad === ADLAR[0] && q.obj.isMesh) { const P = q.obj.geometry.attributes.position, g = new Set();
         for (let j = 0; j < P.count; j++) { const t = [Math.round(P.getX(j) * 1e5) / 1e3, Math.round(P.getY(j) * 1e5) / 1e3]; if (!g.has(t.join())) { g.add(t.join()); kesit.push(t); } } }

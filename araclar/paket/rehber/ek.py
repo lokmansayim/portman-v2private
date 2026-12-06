@@ -1375,8 +1375,10 @@ def _kubbe_catisi(kb: dict, ls, CO: dict, Hd: float | None = None) -> list[dict]
                               ["Sıra", "aşıktan sonra, OSB'den önce takılır"],
                               ["Liste", ls("Kubbe saçak sacı (antrasit)")],
                               ["Not", "yükleme listesinde bu parçanın adı kubbe saçak sacıdır"]]})
-        P["membran"].append({"adim": "kaplama", "sira": 300, "ad": "Membran · kubbe", "kod": None, "mat": "nem", "mesh": levha(h_kiv, h_kiv + K["membran"]), "sirali": "sonda", **({"kert": kert} if kert else {}),
-                    "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz · OSB'nin üstünde"], ["Liste", ls("Kubbe üstü membran")]]})
+        # BK-118 (D-213; Lokman, 6 Aralık 2026 19:21:25 UTC: "kubbe OSB sinin üzerinede siyah ziftli membran serip üzerine yaprak shingle
+        # seriyoruz"; 19:22:09 UTC: "fırça ile siyaha boya … bitüm izolasyon sürüyoruz deriz"): siyah, fırçayla sürülür (`surme`)
+        P["membran"].append({"adim": "kaplama", "sira": 300, "ad": "Bitüm izolasyon · kubbe", "kod": None, "mat": "bitum", "surme": True, "mesh": levha(h_kiv, h_kiv + K["membran"]), "sirali": "sonda", **({"kert": kert} if kert else {}),
+                    "satir": [["Bu parça", f"kubbe, {adlar[k]} yüz · OSB'nin üstüne fırçayla sürülür, siyah"], ["Sıra", "OSB'den sonra, yaprak shingle'dan önce"], ["Liste", ls("Kubbe üstü membran")]]})
         h = h_kiv + K["membran"]
         # Yaprak shingle (BK-109; Lokman, 3 Aralık 2026 05:08:17 UTC, üç ürün fotoğrafıyla: "kubbenin üstüne yaprak shingle döşemelisin yani
         # kubbenin üstünde OSB + Membran + Yaprak Shingle olmalı"): altıgen yapraklar sıra sıra, her sıra yarım yaprak kaydırılır. Zemin

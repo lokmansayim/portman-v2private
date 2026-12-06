@@ -6,7 +6,7 @@ resimdeki gibi mi olsun?": "Onaylıyorum, resimdeki gibi".
 Hakem:
 - Neyle: `kurallar/rehber/renkler.json` (Lokman'ın onayladığı resmin tablosu) ve komutun çıkardığı sayfa.
 - Hangi ölçüyle: (1) aynı parça türü her rehberde tablodaki renktedir; (2) her adımda yalnız o adımın parçaları canlıdır, önceki
-  adımların parçaları soluktur; (3) Z damlalığın kırmızısı aynıdır ve başka tür kırmızı değildir; (4) parçaların yeri ve sayısı
+  adımların parçaları soluktur (63 m² evde solmaz: BK-118, D-213; Lokman, 6 Aralık 2026 18:29:43 UTC); (3) Z damlalığın kırmızısı aynıdır ve başka tür kırmızı değildir; (4) parçaların yeri ve sayısı
   değişmez (63 m² rehberin izi `test_rehber_tk11_63.py` ve onaylı hedefte aynen). Eşik: fark 0.
 
 Tarayıcı testleri Node, Playwright ve three.js 0.160.0 (`THREE_DIR`) ister; yoksa atlanır, CI'da "kalan" işinde koşar.
@@ -95,13 +95,11 @@ def renk_izi(tmp_path_factory):
     return json.loads((k / "renk.json").read_text(encoding="utf-8"))
 
 
-KAPLAMA_ADIMI = 18   # 63 m² evde çatı kaplaması adımı: parçaları sonraki adımlarda solmaz (BK-118, D-213)
-
-
-def test_63m2_adimda_yeni_parca_canli_onceki_soluk(renk_izi):
-    """63 m² rehberde 8., 13., 18. ve 20. adım: adımın parçaları tablodaki renkte, önceki adımların tablodaki türleri soluk renkte.
-    Çatı kaplaması adımının (18) parçaları 20. adımda da canlıdır (BK-118, D-213).
-    Genel bakışta (0) bütün parçalar canlıdır. D-200: kubbeli kapama aşık adımındadır (13. adım, aşıklardan sonra; Lokman, 5 Aralık 2026
+def test_63m2_gecmis_adim_solmaz(renk_izi):
+    """63 m² rehberde (`rehber.surum: "D-212"`) 8., 13., 18. ve 20. adım: adımın parçaları da geçmiş adımların parçaları da tablodaki
+    renktedir; geçmiş adım solmaz (BK-118, D-213; Lokman, 6 Aralık 2026 18:29:43 UTC: "geçmiş adımdaki malzemeler yeniden
+    renksizleşmesin"). 6 Aralık 2026'ya kadar önceki adımların parçaları soluktu (D-197); anahtarı yazmayan evde hâlâ öyledir. Gerekçe
+    `docs/is_emirleri/BK-118.md`. Genel bakışta (0) bütün parçalar canlıdır. D-200: kubbeli kapama aşık adımındadır (13. adım, aşıklardan sonra; Lokman, 5 Aralık 2026
     08:24:01 UTC "onaylıyorum"); tabloda olmayan türdür (`trim`), gerçek rengindedir."""
     assert renk_izi["hatalar"] == [] and renk_izi["N"] == 20
     palet = {r["anahtar"]: r["renk"] for r in TABLO["renkler"]}
@@ -112,18 +110,16 @@ def test_63m2_adimda_yeni_parca_canli_onceki_soluk(renk_izi):
                 if k not in palet:
                     continue
                 gorulen.add(k)
-                canli = int(a) == 0 or int(s) == int(a) or int(s) == KAPLAMA_ADIMI
-                assert h == (palet[k] if canli else _soluk(palet[k])), (a, s, k, h)
+                assert h == palet[k] != _soluk(palet[k]), (a, s, k, h)
     assert gorulen == set(palet)                             # 63 m² rehberde tablonun 13 türü de vardır
     assert renk_izi["adimlar"]["8"]["8"] == {"truss": "#f57c00"} and renk_izi["adimlar"]["13"]["13"] == {"asik": "#2e9e3a", "trim": "#474f57"}
     assert renk_izi["adimlar"]["18"]["18"]["damla"] == "#c8261e"
 
 
-def test_63m2_tabloda_olmayan_tur_de_solar(renk_izi):
-    """Tabloda olmayan tür (kubbeli kapama, trapez sac) gerçek rengindedir; önceki adımda kaldığında o da solar (adımda canlı, sonra soluk).
-    63 m² evde (`rehber.surum: "D-212"`) çatı kaplaması adımının parçaları (trapez sac, mahya, Z damlalık) sonraki adımlarda solmaz
-    (BK-118, D-213; Lokman, karttan 6 Aralık 2026 17:56:09 UTC: "19 ve 20. adımda çatı renkli kalsın"). 6 Aralık 2026'ya kadar 20. adımda
-    trapez sac ve damlalık da soluktu; gerekçe `docs/is_emirleri/BK-118.md`."""
+def test_63m2_tabloda_olmayan_tur_de_solmaz(renk_izi):
+    """Tabloda olmayan tür (kubbeli kapama, trapez sac) gerçek rengindedir; 63 m² evde (`rehber.surum: "D-212"`) sonraki adımlarda o da
+    solmaz (BK-118, D-213; Lokman, karttan 6 Aralık 2026 17:56:09 UTC: "19 ve 20. adımda çatı renkli kalsın"; 18:29:43 UTC: "değiştiği
+    en son renkte kalsın"). 6 Aralık 2026'ya kadar önceki adımda kalan tür soluktu; gerekçe `docs/is_emirleri/BK-118.md`."""
     a18, a20 = renk_izi["adimlar"]["18"]["18"], renk_izi["adimlar"]["20"]["18"]
     assert a18["roof"] == "#4b535b" and a20["roof"] == a18["roof"] and a20["damla"] == "#c8261e"
-    assert renk_izi["adimlar"]["13"]["13"]["trim"] == "#474f57" and renk_izi["adimlar"]["18"]["13"]["trim"] != "#474f57"   # öteki adımlar solar
+    assert renk_izi["adimlar"]["13"]["13"]["trim"] == "#474f57" and renk_izi["adimlar"]["18"]["13"]["trim"] == "#474f57"   # geçmiş adım solmaz

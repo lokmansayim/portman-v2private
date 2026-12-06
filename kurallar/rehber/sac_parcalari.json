@@ -159,6 +159,28 @@
      "okuma": "Oturumun okuması (söz değil): \"kırılma\" damlalığın 1,9 cm'lik basamağıdır; vadide damlalığın cumba çatısının eğiminden veranda çatısına geçtiği bükülme durur. Damlalık hadvenin eni kadar (8 cm) erken yükselir; hadve eni boyunca en büyük yükselmeyle kalkar.",
      "kod": "araclar/paket/rehber/sahne.js › `vadiBindir` (mod yok: düz kopya ve eğik kopya, `HDV`)"
     },
+    "tavan_omegasi_duvar_omegasinda": {
+     "durum": "lokman",
+     "kaynak": "Lokman, 6 Aralık 2026 18:19:56 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP1XxHfWeikSyEsQsbPx5Ar5; 63 m² rehberin 10. adımının ekran resmiyle; D-213): \"veranda dış duvarının yani 100'lük dış duvar omegasının üstünü tekrardan 60'lık omega geliyor bak resimde görünüyor turkuaz rengi olan sonradan geldi sadece kulağı çıkmış büyük ihtimalle iç içe geçmiş bir omega\". Kuralın kendisi: `tavan_omegasi_sacakta` (Lokman, 4 Aralık 2026 14:44:47 UTC).",
+     "kural": "100'lük duvar omegasının geldiği yere 60'lık tavan omegası gelmez. Açık mahale (veranda) bakan dış duvarın yüzündeki tavan omegası hattı duvar omegasının izine düşer; rehber o hattı çizmez. Tavanın kenarı duvar omegasının kulağına gelir. Şimdilik yalnız iş emrinde `rehber.surum: \"D-212\"` yazan evde (63 m²) uygulanır.",
+     "okuma": "Oturumun okuması (söz değil): (1) iz ölçüsü ve kısa parça eşiği `tavan_omegasi_sacakta` satırındakiyle aynıdır. (2) İç duvarın yüzündeki tavan omegaları (60'lık duvar omegasıyla üst üste, 63 m²'de 3 parça) aynen çizilir; Lokman'a söylendi, sözü yok. (3) Kart modeli ve yükleme listesi değişmedi.",
+     "kod": "araclar/paket/rehber/veri.py › `SS.tavan_omegasi_sacakta(..., turler=(\"duvar\",))` (D212)"
+    },
+    "ic_kiris": {
+     "durum": "lokman",
+     "kaynak": "Lokman, 6 Aralık 2026 18:20:55 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPA1j4mruZY9GkWNpHKAqxsH; 1. adımın ekran resmiyle, kat planındaki kırmızı kesik çerçeveye; D-213): \"yaşam alanın tam ortasında profil var onuda göstermemiz lazım önemli bir detay\". `28_yasama_alani_kirisleri_TASLAK.png` resmine iki iğne: 18:40:34 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPHEPm22Zg83dtLG1tVei7G9; kısa sınır kirişine) \"bu profili duvarın sıfırına al\"; 18:40:51 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPQEUBp44dc4yRskg7h3NBNn; tavan kirişine) \"bu doğru\". 18:45:19 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPKb4uWCNuAnbALtxq2suqCh): \"veranda profillerini koyarken yaşam alanı profillerinide koy omega ile aynı anda koyma 6. adımda veranda paneli ile beraber koy\". Kirişlerin kuralı: D-107 (tavan kirişi), D-140 (planda kesik kırmızı çerçeve), liste kuralı (duvarsız sınırın kirişi).",
+     "kural": "Yükleme listesinde ve ön onay planında olan iç kirişler rehberde de görünür: tavan kirişi ve iki oda arasındaki duvarsız sınırın kirişi. Kesit 100 × 100, üstü duvar üstü kotunda; veranda kolon ve kirişleri adımında gelir. Yer ve boy listenin ve planın okuduğu işlevlerden (`tavan_kirisi.bul`, `prefabrik_liste.ic_kiris_hatlari`). Sınır kirişi devam ettiği duvarın sıfırındadır: kirişin yüzü duvarın yüzüyle hizalıdır. Tavan omegası kirişin yüzünde biter. Şimdilik yalnız iş emrinde `rehber.surum: \"D-212\"` yazan evde (63 m²) uygulanır.",
+     "okuma": "Oturumun okuması (söz değil): (1) \"profil\" planda kesik kırmızı çerçeveyle gösterilen iki kiriştir. (2) Rehber kirişi yüzden yüze çizer; tavan kirişinin duvarın içine giren 10 cm'lik uçları ve sınır kirişinin aks arası boyu yalnız kimlik kartındaki liste boyunda görünür. (3) \"Duvarın sıfırı\" duvarın yaşama alanına bakan yüzüdür; kiriş (10 cm) 6 cm'lik duvarın hol yüzünden 4 cm taşar. Ön onay planındaki kesik kırmızı çerçeve sınır çizgisine ortalıdır (D-140), rehberdeki kirişten 5 cm kayıktır; Motor ve plan değişmedi.",
+     "kod": "araclar/paket/rehber/veri.py › `IC_KIRIS` (`D.ic_kirisler`); araclar/paket/rehber/sahne.js › `D.ic_kirisler`"
+    },
+    "osb_dizilimi": {
+     "deger": {"levha_en_cm": 122.0, "levha_boy_cm": 244.0, "nem_rulo_en_cm": 150.0, "rulo_r0_cm": 9.0, "rulo_r1_cm": 4.0, "en_kucuk_parca_cm2": 4.0},
+     "durum": "lokman",
+     "kaynak": "Lokman, 6 Aralık 2026 18:57:28 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPRgn6aqZjEykvUvhmKFvTd8; D-213): \"20.adımda OSB leride kubbe OSB leri gibi 122 *244 cm ölçekli sıra sıra koyar mısın ayrıca nem bariyerinide çatı izolasyonu gibi serer misin?\"",
+     "kural": "Ana çatının OSB'si rehberde 122 × 244 cm levhalarla, sırayla gelir. Nem bariyeri çatı izolasyonu gibi rulodan serilir: şeritler saçağa paralel, ilk şerit saçakta. Şimdilik yalnız iş emrinde `rehber.surum: \"D-212\"` yazan evde (63 m²) uygulanır.",
+     "okuma": "Oturumun okuması (söz değil): (1) \"20. adımda\" 20 adımlı rehberin OSB adımıdır. (2) Levhanın uzun kenarı aşıklara diktir (eğim boyunca); komşu sütun yarım levha şaşırtmalıdır. (3) Nem bariyeri rulosunun eni 150 cm ve rulo yarıçapı (9 → 4 cm) varsayımdır; liste nem bariyerini m² ile yazar. (4) Levha sayısı çizimden çıkar, yükleme listesinin adedi (alan × 1,1 ÷ levha alanı) değişmedi. (5) En küçük parça eşiği (4 cm²) yalnız çizim artığını eler.",
+     "kod": "araclar/paket/rehber/sahne.js › OSB ve nem bariyeri (`OSBY`, `serme2`)"
+    },
     "kose_inisi": {
       "deger": {"yakin_cm": 30.0},
       "durum": "lokman",
