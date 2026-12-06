@@ -237,7 +237,8 @@ def test_cephe_acik_mahale_bakan_duvar(cephe, dayanakli):
 
 def test_dis_normal_gorunusle_ayni():
     """Dayanağın cephesi görünüşlerin cephesiyle aynı kuraldan: açık mahalli planlarda her dış duvarda `_dis_normal` = `disari_yon`."""
-    for yol in (P6001, TK02, KOK / "testler" / "motor" / "veri" / "TK03.json", KOK / "is_emri" / "YAN_VERANDALI_2plus1_6x8p5.json"):
+    for yol in (P6001, TK02, KOK / "testler" / "motor" / "veri" / "TK03.json", KOK / "is_emri" / "YAN_VERANDALI_2plus1_6x8p5.json",
+                KOK / "araclar" / "paket" / "girdi" / "TK11_r02_rehber.json"):          # mihenk taşı 63 m² ev (D-207, BK-112)
         p = G.kur(_oku(yol))
         assert all(G._dis_normal(d, p.mahaller) == G.disari_yon(p, d) for d in p.duvarlar if d.tur == "dis"), yol.name
 

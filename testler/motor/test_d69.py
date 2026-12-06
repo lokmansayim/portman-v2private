@@ -104,7 +104,7 @@ def test_depodaki_is_emirleri_kurala_uyar():
     karkaslı kaplama panosu, kubbe tabanı). Bugünkü sayılar: 61 İş Emri, 125,5'i aşan 34 pano, hepsi açıklıklı."""
     ies = _is_emirleri()
     adlar = {a for a, _ in ies}
-    for gerekli in ("is_emri/P6001_2plus1_6x6.json", "testler/motor/veri/TK01_r07.json", "testler/motor/veri/TK02.json",
+    for gerekli in ("araclar/paket/girdi/TK11_r02_rehber.json", "is_emri/P6001_2plus1_6x6.json", "testler/motor/veri/TK01_r07.json", "testler/motor/veri/TK02.json",
                     "testler/motor/veri/TK03.json", "testler/motor/veri/TK04_r08.json", "testler/motor/veri/TK05_r06.json",
                     "testler/kor/projeler/AP26/is_emri.json", "testler/motor/veri/PK01.json"):
         assert gerekli in adlar, gerekli
