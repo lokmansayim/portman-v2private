@@ -21,7 +21,10 @@ from collections import defaultdict
 
 from shapely.geometry import LineString, Point, Polygon
 
+from motor.cati_capraz import yavru_acikligi
+
 from . import sac_sozleri as SS
+from .capraz import ARA_PAY, ARA_YUZ
 
 BAS = 3.7                   # baş makasın konumu: duvarın dış yüzünden (şablon: dış yüzü omeganın dış kanadıyla aynı hizada)
 IC_UC = 0.3 + 0.8 + 4.0     # cumbanın iç ucundaki makasın (D-154) konumu, ana çatının kalkan duvarının dış yüzünden: betopanın duvardan
@@ -389,7 +392,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             elif m.get("ic_uc"):                                        # D-154: cumbanın iç ucundaki makas ana çatının kalkan betopanına dayanır
                 k = a0 + IC_UC if abs(k - a0) < abs(k - a1) else a1 - IC_UC
                 ic_uclar.add((_r(k), q["ad"]))
-            yer.append((k, q, m["rol"]))
+            yer.append((k, q, m["rol"], bool(m.get("ana_ustunde"))))
     yer.sort(key=lambda t: (t[1]["rol"] == "capraz", t[0]))             # çapraz cumbanın makasları (y boyunca dizili) sonda
     n_ifc = sum(1 for n in IFC if n.startswith("MAKAS"))
     n_mahal = sum(len(m.get("makaslar", [])) for m in T.get("mahal_catilari", []))
@@ -400,9 +403,23 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         return max(2, round((span - 77.8) / 64))
 
     makas, MAD = [], defaultdict(list)            # MAD: parça → makas adları
-    for i, (k, q, rol) in enumerate(yer):
+    for i, (k, q, rol, ustte) in enumerate(yer):
         (b0, b1), ad = q["b"], f"MKS{i + 1:02d}"
         MAD[q["ad"]].append(ad)
+        if ustte:                                   # çapraz cumbanın yavru makası (BK-116; Lokman, 6 Aralık 2026 07:43:13 UTC: "aynı kerimoğlu
+            u0, u1 = yavru_acikligi(T, q, k)        # 53 m² deki gibi yap"): ana makasların üstünde, `capraz.py`'nin ara makası gibi kurulur
+            d = ARA_PAY / TAN - ARA_YUZ
+            if u1 - u0 < 2 * d + 20:
+                raise Desteklenmiyor(f"cumbanın yavru makası ({k:g}): dereler arası {fmtc(u1 - u0)} cm, rehberin ara makası kurulamaz")
+            ic = 1.0 if abs(k - q["a"][1]) < abs(k - q["a"][0]) else -1.0          # cumbanın dış ucundan içeri
+            b_, s_ = u0 + d, u1 - d
+            makas.append({"ad": ad, "aile": "ara", "rol": "ara", "konum": _r(k), "bas": _r(b_), "son": _r(s_), "yuz": _r(k - ic * ARA_YUZ),
+                          "R": anahtar[q["ad"]], "zR": "AN", "yon": "x", "nps": 1 if s_ - b_ < 200 else 2, "cati": cati_yazi(q), "kod": "MA-04",
+                          "kart_ad": None, "dereler_arasi": [_r(u0), _r(u1)],
+                          "kaynak": f"yer çatı tanımından: ana çatının saçak duvarının dış yüzünden {fmtc(abs(k - q['a'][1 if ic > 0 else 0]))} cm içeride, "
+                                    f"ana makasların üstünde; dereler arası {fmtc(u1 - u0)} cm; uçları derenin 10 cm üstünde biter (gösterim); "
+                                    f"{ls('Cumba makası · ' + q['ad'])}"})
+            continue
         mk = {"ad": ad, "aile": "ana" if q["rol"] == "ana" else "cumba", "rol": rol, "konum": _r(k), "bas": _r(b0 - SC), "son": _r(b1 + SC),
               "R": anahtar[q["ad"]], "yon": "x" if q["rol"] == "capraz" else "y", "wl": [_r(b0 + 2.7), _r(b1 - 2.7)], "NB": nb(b1 - b0 + 2 * SC),
               "T0": 38.9, "cati": cati_yazi(q)}
@@ -415,7 +432,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
 
     def mks(q, x):
         """Parçanın x'e en yakın makasının adı."""
-        return min((m for m in makas if m["R"] == anahtar[q["ad"]]), key=lambda m: abs(m["konum"] - x))["ad"]
+        return min((m for m in makas if m["R"] == anahtar[q["ad"]] and m["aile"] != "ara"), key=lambda m: abs(m["konum"] - x))["ad"]
 
     # ---------- saçak hatları (her saçak kenarı: saçak sacı, dere, saçak omegası) ----------
     hatlar = []
@@ -451,7 +468,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
     # ---------- duvar üstü omegaları: baş makas omegası baş makasın boyunca saçaktan saçağa (D-32); saçak omegası kart modelinden (`veri.py`, D-39) ----------
     omega_duvar = []
     kalkan, ucu = [], []
-    for k, q, rol in yer:
+    for k, q, rol, _ in yer:
         if rol != "bas":
             continue
         if q["rol"] == "capraz":                                        # çapraz cumbanın kalkanı dış uçtaki duvarın üstünde (`capraz.py` gibi)
@@ -671,7 +688,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
     for q in (q for q in T["parcalar"] if q["rol"] == "capraz"):       # çapraz cumbanın çıkıntısının tavanı: cumba makaslarının arasında
         cz, (c0, c1) = CAPZ[q["ad"]], q["b"]                             # (`capraz.py` › çıkıntılı cumba, BK-106)
         ic_d = ana["b"][0] if cz["on"] else ana["b"][1]                 # ana çatının cumba tarafındaki duvarı
-        cm = sorted((m["konum"], m["ad"]) for m in makas if m["R"] == anahtar[q["ad"]] and (m["konum"] - ic_d) * cz["ic"] < 0)
+        cm = sorted((m["konum"], m["ad"]) for m in makas if m["R"] == anahtar[q["ad"]] and m["aile"] != "ara" and (m["konum"] - ic_d) * cz["ic"] < 0)
         uclar = sorted(cm + [(ic_d, None)])
         for (u, ua), (v, va) in zip(uclar, uclar[1:]):
             y0_, y1_ = (u + 4.2 if ua else u + 1), (v - 4.2 if va else v - 1)

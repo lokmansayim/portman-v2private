@@ -52,7 +52,7 @@ def test_rehber_kurulur_ve_sayim_listeyle_ayni(tmp_path):
     a = iz.al(html, tmp_path / "iz.json")
     assert a["hatalar"] == []
     ad = collections.Counter(p["ad"] for p in a["parts"])
-    assert (ad["Makas (baş)"], ad["Makas (orta)"], ad["Cumba makası"]) == (2, 8, 4)           # ana çatı 10, sağ cumba 2, çapraz cumba 2
+    assert (ad["Makas (baş)"], ad["Makas (orta)"], ad["Cumba makası"]) == (2, 8, 5)           # ana çatı 10, sağ cumba 2, çapraz cumba 2 + 1 yavru (Lokman, kart 6 Aralık 2026 07:42:46 UTC)
     assert sum(v for k, v in ad.items() if k.startswith("Kubbe makası")) == 3
     assert ad["Özel kutu profil (kolon) 100 × 100"] == 4
     assert ad["Kutu profil (kiriş) 100 × 100"] == 4                                           # ön kiriş 2 parça, sağ kiriş, sol yan kiriş

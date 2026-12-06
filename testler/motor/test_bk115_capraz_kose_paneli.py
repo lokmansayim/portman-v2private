@@ -32,7 +32,9 @@ def test_hakem_adetleri():
     assert _adet(s, r"^Makas \(baş\) · ana çatı") == 2
     assert _adet(s, r"^Makas \(orta\) · ana çatı") == 8
     assert _adet(s, r"^Cumba makası · sağ cumba") == 2
-    assert _adet(s, r"^Yavru makas · ön çapraz cumba") == 2
+    # 2 cumba makası + 1 yavru makas (Lokman, kart 6 Aralık 2026 07:42:46 UTC "Evet, yavru makas ekle"; 07:43:13 UTC "aynı kerimoğlu
+    # 53 m² deki gibi yap"; 07:43:17 UTC "aynı makası koysanda olur"): 53 m² evdeki gibi liste üçünü aynı boyla yazar. 2020 listesi 2.
+    assert _adet(s, r"^Yavru makas · ön çapraz cumba") == 3
     assert _adet(s, r"^Kubbe makası") == 3
     assert _adet(s, r"^Çatı paneli \(hafif çelik\) · VERANDA") == 2
     # Lokman, kart 6 Aralık 2026 05:12:54 UTC "4 kolon, saçak 30 cm": ön ortada ve sağ cumba köşesinde İş Emri `dikmeler`

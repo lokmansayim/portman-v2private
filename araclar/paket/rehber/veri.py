@@ -1259,8 +1259,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             GC = eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"], girinti=True)
         RF, makas, omega_duvar, tepe = GC["RF"], GC["makas"], GC["omega_duvar"], GC["tepe"]
         n_ma04 = sum(k["adet"] for k in SAYIM["kartlar"] if k["kod"] == "MA-04")      # cumba makasının kartı (MA-04) kart modelinden
-        if n_ma04 != sum(m["aile"] == "cumba" for m in makas):
-            raise Desteklenmiyor(f"kart modelinde {n_ma04} cumba makası (MA-04), çatı tanımında {sum(m['aile'] == 'cumba' for m in makas)}")
+        _n_cu = sum(m["aile"] in ("cumba", "ara") for m in makas)          # çapraz cumbanın yavru makası (aile "ara") da MA-04 (BK-116)
+        if n_ma04 != _n_cu:
+            raise Desteklenmiyor(f"kart modelinde {n_ma04} cumba makası (MA-04), çatı tanımında {_n_cu}")
         konum = alt_bas = [m["konum"] for m in makas if m["aile"] == "ana"]
         if UM:                                    # üretim makasları Motor'un yerinde (`ek.uretim_makaslari`); şablon makası çizilmez
             T_ = HZ["cati_serit"]
