@@ -59,7 +59,11 @@ def test_rehber_kurulur_ve_sayim_listeyle_ayni(tmp_path):
     # köşe paneli: 2 panel; birinci panel gövdenin öne çıkan duvarının önünde kısa parçasıyla sürer (çizimde 3 parça)
     metin = html.read_text(encoding="utf-8")
     su, _ = json.JSONDecoder().raw_decode(metin[metin.index('"sundurma":[') + len('"sundurma":'):])
-    assert ad["Sundurma paneli (8 cm C)"] == 3
+    # panel orijinal üretim çerçevesinin çubuklarıyla, makas adımında: ön 29 çubuk, sağ 17 çubuk (Lokman, 6 Aralık 2026 08:07:21 UTC
+    # "doğrusu bu sen buna göre uydur"; 08:25:47 UTC köşe ucuna "tamam doğru")
+    assert ad["Sundurma paneli (8 cm C)"] == 0 and ad["Veranda paneli iskeleti (8 cm C)"] == 2
+    assert [len(q["cerceve"]["cubuklar"]) for q in su if q.get("cerceve")] == [29, 17]
+    assert su[2]["cerceve"]["O"][0] == su[0]["cerceve"]["O"][0] + 761.0                         # sağ çerçeve ön çerçevenin dış köşedeki ucunda başlar
     assert len([q for q in su if not q.get("devam")]) == 2 and [bool(q.get("don")) for q in su] == [False, False, True]
     assert su[0]["kes"]["hat"] == su[2]["kes"]["hat"]                                          # iki kol aynı çapraz hatta birleşir
     assert abs(su[0]["alt_uc"] - su[2]["alt_uc"]) < 0.01                                       # saçak uçları aynı kotta
