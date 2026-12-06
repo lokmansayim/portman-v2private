@@ -52,7 +52,7 @@ def _yapraklar(x, yol=()):
 
 def test_kayit():
     kl = [r["klasor"] for r in KAYIT["rehberler"]]
-    assert len(kl) == len(set(kl)) == 9 and {"62m2", "80m2", "80m2-21"} <= set(kl)     # yayındaki yollar korunur
+    assert len(kl) == len(set(kl)) == 10 and {"62m2", "80m2", "80m2-21"} <= set(kl)     # yayındaki yollar korunur
     for r in KAYIT["rehberler"]:
         assert re.fullmatch(r"[a-z0-9-]+", r["klasor"]) and not re.search(r"\b(TK|AP|PK|PA|HD)-?\d", r["ad"]), r
         assert (KOK / (r.get("veri") or r["is_emri"])).exists(), r
@@ -66,10 +66,10 @@ def test_kayit():
 @pytest.fixture(scope="module")
 def sayfalar(tmp_path_factory):
     g = tmp_path_factory.mktemp("site")
-    return {k: uret.ham_sayfa(R[k], g / k).read_text(encoding="utf-8") for k in ("62m2", "80m2-21", "63m2", "53m2")}
+    return {k: uret.ham_sayfa(R[k], g / k).read_text(encoding="utf-8") for k in ("62m2", "80m2-21", "63m2", "53m2", "71m2")}
 
 
-@pytest.mark.parametrize("kl", ["62m2", "80m2-21", "63m2", "53m2"])
+@pytest.mark.parametrize("kl", ["62m2", "80m2-21", "63m2", "53m2", "71m2"])
 def test_veri_temiz_sahne_ayni(sayfalar, kl):
     from PIL import Image
     r = R[kl]
@@ -252,12 +252,12 @@ def test_kayitta_oyun_sabit():
     """BK-104 (D-196): 63 m² rehber eklenirken canlıdaki oyun aynen kalır; kayıtta oyun sabittir ve nedeni yazar."""
     o = KAYIT["oyunlar"][0]
     assert o.get("sabit") is True and "Lokman'ın sözüyle" in o["aciklama"] and R[o["rehber"]].get("sabit") is True
-    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == ["53m2"]
+    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == ["71m2"]
 
 
 def test_yayinda_olmayan_rehber_siteye_girmez():
     """`yayinda`: false olan rehber kayıtta kalır, siteye girmez. 53 m² 6 Aralık 2026'da açıldı (Lokman, kart 06:33:19 UTC)."""
-    assert [r["klasor"] for r in uret.yayindaki(KAYIT)["rehberler"] if not r.get("sabit")] == ["53m2"]
+    assert [r["klasor"] for r in uret.yayindaki(KAYIT)["rehberler"] if not r.get("sabit")] == ["71m2"]
     assert "yayinda" not in R["53m2"] and "06:33:19" in R["53m2"]["kaynak"]
     k = {"rehberler": [{"klasor": "a"}, {"klasor": "b", "yayinda": False}, {"klasor": "c", "yayinda": True}], "mtime": 1}
     assert [r["klasor"] for r in uret.yayindaki(k)["rehberler"]] == ["a", "c"] and len(k["rehberler"]) == 3
