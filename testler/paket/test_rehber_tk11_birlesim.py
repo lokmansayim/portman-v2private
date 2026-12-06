@@ -312,8 +312,9 @@ def test_k1_parcalar_yerinde(d, sahne):
     cm = lambda y: float(y["bu"].split(" · ")[-1].split(" cm")[0].replace(",", "."))                                              # noqa: E731
     # düz mahya
     (kr,), mh = B["kirma"], next(y for y in yer if y["ad"] == MAHYA)
-    assert abs(mh["kutu"][0] - kr["p"][0]) <= es and abs(mh["kutu"][1] - kr["q"][0]) <= es and abs(mh["kutu"][3] - kr["alt"][0][0][1]) <= es
-    assert abs(cm(mh) - boy3(kr["yuz"][1], kr["p"], kr["q"])) <= es
+    ALT_UC = 5.35   # cm, BK-117 (D-212) madde 10 (Lokman 06:17:17 UTC "onaylıyorum"): alt uç saçak köşesinde değil, trapez sacın dereye giren ucunun hizasında (taşma 4 + 1,35)
+    assert abs(mh["kutu"][0] - kr["p"][0]) <= es and abs(mh["kutu"][1] - (kr["q"][0] + ALT_UC)) <= es and abs(mh["kutu"][3] - (kr["alt"][0][0][1] + ALT_UC)) <= es
+    assert abs(cm(mh) - boy3(kr["yuz"][1], kr["p"], [kr["q"][0] + ALT_UC, kr["q"][1] + ALT_UC])) <= es   # 45° kırma hattı boyunca uzar: 150 → 156 cm
     # ters mahya tek parça (Lokman, 2.12.2026): kutusu iki yüzün vadi kenarının uçlarını içerir; boyu hattın eğimli boyu
     (tm,) = [y for y in yer if y["ad"] == TERS]
     x0, x1, y0, y1 = tm["kutu"][:4]
