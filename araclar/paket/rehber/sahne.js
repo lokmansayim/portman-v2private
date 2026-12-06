@@ -732,14 +732,19 @@ function matKes(key, step, pl, ad) {
   // 17:08:23 UTC, eskize: "bu doğru yalnız saçağa kadar dayanması lazım"): 125 mm kol sacın hadvelerinin üstüne biner; duvardaki kol saçak
   // omegasının dudağının altına kadar çıkar, 25 mm üst kol duvara 45° yaslanır; 10 mm uç 50° aşağı kıvrık.
   const zUzun = k => {
-    const e = k * (T_ + 0.03), tepe = H - 3 - 0.1, d0 = Math.max(DD, dudak(tepe)) + 0.12 + 2.5 * Z_C45 + e;
-    const uc = d0 + 12.5 + 1 * Z_C50, hb = hadve(uc) + T_ / 2 + 0.02 + 1 * Z_S50 + e;
+    const e = k * (T_ + 0.03);
+    let tepe = H - 3 - 0.1, d0, uc, hb;
+    for (let n = 0; n < 2; n++) {                                    // `su.damla_duvar` (BK-116; Lokman, 6.12.2026 06:38:38 UTC): duvardaki kol o boyda (40 mm), saçağa çıkmaz
+      d0 = Math.max(DD, dudak(tepe)) + 0.12 + 2.5 * Z_C45 + e; uc = d0 + 12.5 + 1 * Z_C50; hb = hadve(uc) + T_ / 2 + 0.02 + 1 * Z_S50 + e;
+      if (!su.damla_duvar) break;
+      tepe = Math.min(H - 3 - 0.1, hb - e + su.damla_duvar + 2.5 * Z_C45);
+    }
     return [[d0 - 2.5 * Z_C45, tepe + e], [d0, tepe + e - 2.5 * Z_C45], [d0, hb], [d0 + 12.5, hb], [uc, hb - 1 * Z_S50]];
   };
   const zKesit = k => zDamlaKesit(DD, T_, hadve, dudak, k);
   const uzun = su.damla_bicim === 'sacaga_kadar', zSec = k => uzun ? zUzun(k) : zKesit(k);
-  const zYazi = uzun ? { kesit: `10 / 125 / ${fmt((zUzun(0)[1][1] - zUzun(0)[2][1]) * 10, 0)} / 25 mm: 125 mm kol sacın üstünde, duvardaki kol saçağa kadar (Lokman, 2.12.2026)`,
-    montaj: 'üst kol saçağın altında duvara yaslanır, damlalık vidayla sıkıştırılır; 125 mm kol sacın üstüne biner' } : Z_DAMLA;
+  const zYazi = uzun ? { kesit: `10 / 125 / ${fmt((zUzun(0)[1][1] - zUzun(0)[2][1]) * 10, 0)} / 25 mm: 125 mm kol sacın üstünde, ${su.damla_duvar ? 'kısa kol duvarda (Lokman, 6.12.2026)' : 'duvardaki kol saçağa kadar (Lokman, 2.12.2026)'}`,
+    montaj: (su.damla_duvar ? 'kısa kol duvara yaslanır,' : 'üst kol saçağın altında duvara yaslanır,') + ' damlalık vidayla sıkıştırılır; 125 mm kol sacın üstüne biner' } : Z_DAMLA;
   const dk = zSec(0)[1][0];                                        // 125'lik kolun duvardan uzaklığı
   su.damla.forEach(([a, b], i) => {
     const zSh = thick(zSec(i % 2).map(([d, h]) => [-Z(yy(d)) * 100, h]), T_);

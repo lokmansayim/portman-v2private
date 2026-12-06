@@ -87,7 +87,7 @@ def icinde(pt, poly) -> bool:
 REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İş Emri › `rehber`: yalnız montaj rehberi okur (BK-89, D-164)
                       "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",),      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
                       "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
-                      "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar",), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
+                      "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar", "kisa_kol_duvarda"), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
                       "panel_iskeleti": ("makas_adimi",), "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",)}                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
@@ -1882,12 +1882,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         if any(RH.get(k_) for k_ in ("panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_iskeleti", "kiris_omegasi")):
             if not _gs:
                 raise Desteklenmiyor("`rehber.panel_…` anahtarları yalnız gömme verandası panelli evde yazılır")
-        if RH.get("panel_damlaligi") == "sacaga_kadar":
+        if RH.get("panel_damlaligi") in ("sacaga_kadar", "kisa_kol_duvarda"):
             for q in sundurma:
                 if q.get("gomme"):
                     q["damla_bicim"] = "sacaga_kadar"
+                    if RH["panel_damlaligi"] == "kisa_kol_duvarda":      # BK-116 (Lokman, 6 Aralık 2026 06:38:38 UTC: "damlalığın kısa kenarı duvara
+                        q["damla_duvar"] = 4.0                           # gelsin uzun kenarı saca gelsin"): duvardaki kol 40 mm, sacdaki kol 125 mm
         if RH.get("panel_yan_damlaligi") == "duvar_yani":
-            if RH.get("panel_damlaligi") != "sacaga_kadar":
+            if RH.get("panel_damlaligi") not in ("sacaga_kadar", "kisa_kol_duvarda"):
                 raise Desteklenmiyor("`rehber.panel_yan_damlaligi` yalnız `rehber.panel_damlaligi: \"sacaga_kadar\"` ile yazılır")
             for q in sundurma:
                 if q.get("gomme"):
@@ -2529,7 +2531,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                     f"kottadır: {fmtc(_k1['alt_uc'])} cm. İki panel köşede çapraz hatta birleşir. Ön panele {_k1.get('sac_no', 0) + len(_k1['sac'])}, "
                     f"sağ panele {len(_k2['sac'])} trapez sac serin (L {fmtc(_k1['sac_L'])} cm ve {fmtc(_k2['sac_L'])} cm). Köşede sacları çapraz "
                     "hatta kesin. Z damlalığı duvara vidalayın. "
-                    + ("Damlalığın 125 mm kolunu panelin üstüne bindirin. Duvardaki kolu saçağa kadar çıkarın. " if _k1.get("damla_bicim") else
+                    + ("Damlalığın 125 mm kolunu panelin üstüne bindirin. 40 mm kolunu duvara yaslayın. " if _k1.get("damla_duvar") else
+                       "Damlalığın 125 mm kolunu panelin üstüne bindirin. Duvardaki kolu saçağa kadar çıkarın. " if _k1.get("damla_bicim") else
                        "Damlalığın alt kolunu sacın üstüne bindirin. ") +
                     "Duvarla damlalığın arasına silikonize mastik sıkın. Saçak uçlarına özel büküm saçak sacı takın. Açık yanlara sundurma "
                     "kapama takın."
