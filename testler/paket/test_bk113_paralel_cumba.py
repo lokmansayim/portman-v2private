@@ -1,8 +1,8 @@
 """BK-113 · Rehber, dikdörtgen gövdede "ana çatı + paralel cumba" çatısını kurar (mahya y yönünde; 71 m² 2+1, disk arşivi HD-004).
 
 Çatı girintili gövdenin koduyla x ↔ y aynasında kurulur (`girinti.py`, `eksen.py`); verandanın tek eğimli paneli 54 m² evin onaylı
-parçalarıyla çizilir (BK-106, D-198). Bu test hedef örnek DEĞİLDİR: Lokman rehberi henüz onaylamadı (girdi taslaktır). Yalnız kod yolunun
-çalıştığını ve yön sözlerinin evin gerçek yönünde olduğunu denetler. Onaydan sonra hedef örnek ayrı testle dondurulur (D-183 madde 4).
+parçalarıyla çizilir (BK-106, D-198). Bu test kod yolunun çalıştığını ve yön sözlerinin evin gerçek yönünde olduğunu denetler. Hedef örnek ayrı testtedir
+(, D-210).
 """
 import json
 import sys
@@ -12,7 +12,7 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK))
 from araclar.paket.rehber import iz  # noqa: E402
 
-IE = KOK / "araclar" / "paket" / "girdi" / "HD004_r01_rehber_taslak.json"
+IE = KOK / "araclar" / "paket" / "girdi" / "HD004_r01_rehber.json"
 
 
 def test_paralel_cumbali_cati_kurulur(tmp_path):
