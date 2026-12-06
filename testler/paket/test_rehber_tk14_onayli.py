@@ -35,7 +35,9 @@ def test_kayit():
     for s in ("2 Aralık 2026 05:03:53 UTC", "hemen yayımlayalım", "Onaylıyorum, adı 53 m2 2+1", "araclar/paket/girdi/TK14_r12_rehber.json",
               "03e59180", "0bc89b11898b3be8a461f04b4c9d150711a256a5d4e0b60b48f4589c5c7df5ca", "D-199",
               "5 Aralık 2026 10:31:22 UTC", "Evet, yeni kurallarla dondur", "D-200",
-              "21c5a79b1366a49d587c39a313e552c3f29fc011e814563256ec7098399f144d"):
+              "21c5a79b1366a49d587c39a313e552c3f29fc011e814563256ec7098399f144d",
+              "6 Aralık 2026 05:15:43 UTC", "D-208",   # BK-114: iç köşede dere birleşimi; Lokman "onaylıyorum"
+              "00c917d986f9a23b2f7704ad6e3ba87b16a04f366175365895061d513976bf66"):
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
     assert ie["cati"]["veranda_panelleri"][0]["duvar_alti_cm"] == 20 and ie["cati"]["cumbalar"][0]["makas_yerleri_cm"] == [5, 130.5, 256, 346.5, 428.5]

@@ -1842,6 +1842,17 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                 hat_ad = f"{kucuk(v['ad'])} {'sol' if sol else 'sağ'}"
                 h = next(x for x in dere_hat if x["ad"] == hat_ad)
                 inisler.append({"hat": hat_ad, "s": h["a0"] if v["on"] else h["a1"], "yuz": _r(kol[0] if sol else kol[2]), "duvar": "veranda kolonu", "sw": _r(yc)})
+    # İç köşe gönyesi (Lokman, 5 Aralık 2026 21:30:54 UTC, 53 m² rehberde cumbanın iç köşesine: "dereleri 63 m² de dış da birleştirdiğin gibi
+    # içtede birleştirmen gerekiyor 45 lik açı ile"): dik iki dere iç köşede uç uca buluşuyorsa iki uç 45° kesilir, kapak takılmaz.
+    for h in dere_hat:
+        for u, v in (("a0", "a1"), ("a1", "a0")):
+            for k in dere_hat:
+                if k is h or k["yon"] == h["yon"] or "alt" in h or "alt" in k or u in h.get("gonye", []):
+                    continue
+                for ku, kv in (("a0", "a1"), ("a1", "a0")):
+                    if abs(h[u] - k["kenar"]) < 0.5 and abs(k[ku] - h["kenar"]) < 0.5 and (k[kv] - h["kenar"]) * h["out"] > 0 \
+                            and (h[v] - k["kenar"]) * k["out"] > 0:
+                        h["gonye_ic"] = sorted(set(h.get("gonye_ic", [])) | {u})
     for h in dere_hat:
         h.pop("veranda", None)
 

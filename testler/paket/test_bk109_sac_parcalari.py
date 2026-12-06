@@ -80,7 +80,8 @@ OLCULMEYEN_DEGER = {   # ölçülen satırların ölçülmeyen sayıları
     "kose_inisi": {"yakin_cm": "eşik oturumun okuması; test köşe direği ile eşik arasının boş olduğunu sınar, eşiğin kendisini sınamaz (13 evde uçtan 30 ile 33 cm arasında iniş yok)"},
 }
 M21 = "testler/paket/test_m21_tk11_kubbe.py"
-BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi": M21, "kirma_mahyasi": "testler/paket/test_rehber_tk11_birlesim.py"}
+BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi": M21, "kirma_mahyasi": "testler/paket/test_rehber_tk11_birlesim.py",
+               "dere_kosesi": "testler/paket/test_bk114_ic_kose_dere.py"}   # BK-114, D-208: köşede 45° kesim, hakem K3
 HAKEM_DEGIL = {"kaplama_vadi"}
 OLCULMEYEN: set[str] = set()
 

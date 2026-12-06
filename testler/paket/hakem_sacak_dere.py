@@ -12,7 +12,7 @@ Lokman'ın sözleri (UTC):
 Ölçüler (eşik 1 cm, Lokman'a 29 Kasım önerildi, 30 Kasım cevabıyla):
 - K1 eşleşme: ana çatıda ve verandada saçak sacı olan her kenarda dere, dere olan her kenarda saçak sacı. Kubbede sac var, dere yok.
 - K2 boy: saçak sacı ile dere aynı boy; iki uçta fark en çok 1 cm. Ucu dik bir dereye dayanıyorsa uç K3'e gider.
-- K3 köşe: dik birleşen iki dere 45° kesilir, biri ötekinin içine girmez (veride `gonye`).
+- K3 köşe: dik birleşen iki dere 45° kesilir, biri ötekinin içine girmez (veride dış köşede `gonye`, iç köşede `gonye_ic`; BK-114, D-208).
 - K1 panel: verandanın panelinin deresinde (`adim: sundurma`) derenin sacı panelin ön kenarındaki özel büküm saçak sacıdır; boyu
   dereyle K2'deki gibi kıyaslanır (Lokman, karar kartı 2 Aralık 2026 20:14:19 UTC, soru "Veranda deresinin üstündeki sac için hakem
   hangi kuralı uygulasın?": "Panelin saçak sacı yeter").
@@ -173,7 +173,7 @@ def bulgular(ev: dict, d: dict, satirlar: list[dict] | None) -> list[dict]:
             if cift in goruldu:
                 continue
             goruldu.add(cift)
-            if h.get("gonye") and k.get("gonye"):
+            if (h.get("gonye") and k.get("gonye")) or (h.get("gonye_ic") and k.get("gonye_ic")):
                 continue
             out.append(dict(kural="K3 köşe", ev=ad, yer=f"{h['ad']} ile {k['ad']} köşesi",
                             beklenen="iki dere 45° kesilir, 90° birleşir; biri ötekinin içine girmez",
