@@ -33,6 +33,7 @@ def test_girdi_rehber_anahtarlari():
     assert r["kubbe"] == "karkasli_pano"
     for k in ("kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_yan_damlaligi", "panel_sacagi"):   # 53 m² evin kuralları
         assert k in r, k
+    assert r["panel_damlaligi"] == "kisa_kol_duvarda"   # Lokman, 6 Aralık 2026 06:38:38 UTC; onay 07:30:05 UTC: 40 mm kol duvarda, 125 mm kol sacda
     mc = ie["cati"]["mahal_catilari"][0]
     assert (mc["tip"], mc["duvar_alti_cm"]) == ("kose_paneli", 20)
 
@@ -53,6 +54,13 @@ def test_rehber_kurulur_ve_sayim_listeyle_ayni(tmp_path):
     ad = collections.Counter(p["ad"] for p in a["parts"])
     assert (ad["Makas (baş)"], ad["Makas (orta)"], ad["Cumba makası"]) == (2, 8, 4)           # ana çatı 10, sağ cumba 2, çapraz cumba 2
     assert sum(v for k, v in ad.items() if k.startswith("Kubbe makası")) == 3
+    # Lokman, 6 Aralık 2026 06:58:09 UTC ("Aks bozulmasın diye bence ana makasları kes"; onay 07:10:44 UTC "evet doğru"): çapraz cumbanın iç
+    # makası aksında kalır; arkasındaki 5 ana makasın ön ucu cumba makasının arka yüzünde biter.
+    metin_ = html.read_text(encoding="utf-8")
+    mk, _ = json.JSONDecoder().raw_decode(metin_[metin_.index('"makas":[') + len('"makas":'):])
+    kesik = [m for m in mk if m.get("kesik_uc") and m["aile"] == "ana"]
+    ic = max(m["konum"] for m in mk if m["aile"] == "cumba" and m["yon"] == "x")
+    assert len(kesik) == 5 and all(abs(m[m["kesik_uc"]] - (ic + 4)) < 0.01 for m in kesik)
     assert ad["Özel kutu profil (kolon) 100 × 100"] == 4
     assert ad["Kutu profil (kiriş) 100 × 100"] == 4                                           # ön kiriş 2 parça, sağ kiriş, sol yan kiriş
     # köşe paneli: 2 panel; birinci panel gövdenin öne çıkan duvarının önünde kısa parçasıyla sürer (çizimde 3 parça)
