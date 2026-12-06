@@ -2843,6 +2843,7 @@ def xlsx(L: dict, yol: Path) -> None:
     ws.append(["Grup", "Kalem", "Ölçü", "Adet", "Birim", "Dayanak", "Formül", "Kaynak / not", "Pafta", "Pafta notu", "Aday", "Aday notu"])
     for c_ in ws[2]:
         c_.font = Font(bold=True, color="FFFFFF"); c_.fill = PatternFill("solid", fgColor="2F3B4C")
+    ikonlu = []                                             # İE-48: (sayfa satırı, kalem, ölçü)
     renk = {"Kural yok": "F2F2F2", "Liste kuralı": "FFF2CC", "Kural (uydurma)": "FCE4D6", "Kural (Portatifev)": "DDEBF7", TEK_KAYNAK: "FFC7CE"}
     for s in L["satirlar"]:
         ws.append([f"{s['grup']} {s['grup_adi']}", s["kalem"], s["olcu"], s["adet"], s["birim"], s["dayanak"], s["formul"], s["kaynak"], s["pafta"],
@@ -2851,11 +2852,14 @@ def xlsx(L: dict, yol: Path) -> None:
         if r:
             for c_ in ws[ws.max_row]:
                 c_.fill = PatternFill("solid", fgColor=r)
+        ikonlu.append((ws.max_row, s["kalem"], s["olcu"]))
     for i, w in enumerate([16, 46, 22, 7, 7, 18, 60, 50, 8, 50, 16, 50], 1):
         ws.column_dimensions[chr(64 + i)].width = w
     for row in ws.iter_rows(min_row=3):
         for c_ in row:
             c_.alignment = Alignment(vertical="top", wrap_text=True)
+    from motor import liste_ikon                            # İE-48: kalem hücresinin solunda kesit ikonu; hücreler aynı kalır
+    liste_ikon.sayfaya_ekle(ws, ikonlu, sutun=2)
     ws.freeze_panes = "C3"
     wb.save(yol)
 
