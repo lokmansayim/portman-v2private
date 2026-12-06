@@ -25,6 +25,7 @@
     "not": "Makas aralığının yarısı: bir duvar çizgisinde her makasa en çok bir H düşer. Çarpan K1'in seçimi; makas aralığı liste kurallarından okunur."
    },
    "cati_tipleri": ["besik", "besik_cumba"],
+   "duvar_boyunca_makas": {"deger": "kulaksiz", "durum": "lokman", "tarih": "2026-12-06", "kaynak": "Lokman, 6 Aralık 2026 05:40:23 UTC (canlı 63 m² rehberin ekran resmine): \"Makasın düz gittiği yerde makas kulağı var böyle bir şey yok\"; önce/sonra resmine 07:01:44 UTC: \"evet doğru süper\" (D-212 madde 1).", "not": "Duvarın üstünde, makasın geldiği yerde duvar boyunca giden bir makas varsa o duvardaki dış H kulaksızdır (dübelli). Kapsam: şimdilik yalnız İş Emri'nde `rehber.surum: \"D-212\"` yazan ev (63 m²; Lokman 11:51:57 UTC); öteki evlere ayrı işle yayılır. Kod `motor/kart_model.py › h_turleri(d212)`; test `testler/paket/test_bk117_vadi_ucu.py::test_kart_modeli_duzeltmeleri`."},
    "turler": {"denk": "dubelli_kulakli", "denk_degil": "dubelli"},
    "durum": "muhendis",
    "tarih": "2026-10-13",
@@ -56,6 +57,7 @@
     "tarih": "2026-10-30",
     "not": "Kesimde pay yok varsayımı: liste 100'lük duvar omegasını payısız böler (÷ 2,5; `duvar_omegasi_100_bolen_m`), 60'lık tavan omegasındaki 10 cm'lik pay bu üründe yazılı değil."
    },
+   "kose_kirmali_mahal": {"deger": "kisa_makasa_dik", "durum": "lokman", "tarih": "2026-12-06", "kaynak": "Lokman, 6 Aralık 2026 05:41:36 UTC (canlı 63 m² rehberin ekran resmine): \"veranda makaslarında omegaların yönü hatalı omegalar makasları dik keser\"; 07:31:42 UTC: \"omegaların yönü doğru üçüncü hata gerek yok gelmesin\" (D-212 madde 2).", "not": "Çatısı köşe kırması olan açık mahalde (veranda) tavan omegası kısa makaslara dik dizilir. Kapsam: şimdilik yalnız İş Emri'nde `rehber.surum: \"D-212\"` yazan ev (63 m²; Lokman 11:51:57 UTC); öteki evlere ayrı işle yayılır. Kod `motor/yerlesim/tavan.py › hatlar`, `motor/yerlesim/girdi.py › d212`; test `testler/paket/test_bk117_vadi_ucu.py::test_kart_modeli_duzeltmeleri`."},
    "tavan_turu": {
     "okunan": "İş Emri › ozellikler.Tavan",
     "not": "Liste üreteciyle aynı okuma (`motor/prefabrik_liste.py`): yazıda \"ters\" geçiyorsa ters tavan, değilse asma dizme (PK-01 \"Düz\" → asma)."

@@ -54,13 +54,16 @@ const fs = require('fs');
       const tek = yonler.every(y => { rc.set(q, y); return rc.intersectObject(m, false).length % 2 === 1; });
       m.material.side = yan; return tek;
     };
+    // BK-117 (D-212): kesme düzlemiyle kesilen yer parçanın değildir (vadi ucunda açıyla kesilen alın sacı, C kapama)
+    const gorunur = (m, q) => { const cp = m.material.clippingPlanes; if (!cp || !cp.length) return true;
+      const dis = cp.map(pl => pl.distanceToPoint(q) < 0); return m.material.clipIntersection ? !dis.every(Boolean) : !dis.some(Boolean); };
     const rapor = [];
     tum.filter(t => HEDEF.includes(t.ad)).forEach(t => {
       const kom = tum.filter(o => o !== t && o.kutu.intersectsBox(t.kutu));
       const say = {};
       let n = 0;
       const yer = {}, gi = new THREE.Matrix4(), lq = new THREE.Vector3();
-      t.m.forEach(m => { if (!kutuMu(m) && !k8Mu(m)) return; gi.copy(m.parent.matrixWorld).invert(); noktalar(m).forEach(q => { n++; kom.forEach(o => { if (!o.kutu.containsPoint(q)) return; if (o.m.some(om => icinde(om, q))) {
+      t.m.forEach(m => { if (!kutuMu(m) && !k8Mu(m)) return; gi.copy(m.parent.matrixWorld).invert(); noktalar(m).forEach(q => { if (!gorunur(m, q)) return; n++; kom.forEach(o => { if (!o.kutu.containsPoint(q)) return; if (o.m.some(om => gorunur(om, q) && icinde(om, q))) {
         const k = `${o.ad} · adım ${o.adim + 1} · ${o.bu}`; say[k] = (say[k] || 0) + 1;
         lq.copy(q).applyMatrix4(gi).multiplyScalar(100); const y = yer[k] || (yer[k] = [[1e9, -1e9], [1e9, -1e9], [1e9, -1e9]]);   // parçanın grubunda (cm): x eğik boyunca, y eğime dik, z dışa
         [lq.x, lq.y, lq.z].forEach((c, j) => { y[j][0] = Math.min(y[j][0], Math.round(c * 100) / 100); y[j][1] = Math.max(y[j][1], Math.round(c * 100) / 100); });

@@ -94,6 +94,18 @@ def bulgular(ev: dict, d: dict, satirlar: list[dict] | None) -> list[dict]:
                 and min(h["a1"], sac_araligi(s)[1]) > max(h["a0"], sac_araligi(s)[0])]
         return aday
 
+    VADI_UZAMA = 10.0   # cm (BK-117, D-212; Lokman, 6 Aralık 2026 05:46:32 UTC: "dereyi 10 cm kubbeye doğru sola doğru uzak")
+    vadi_uclari = [p for y in (d.get("yuz") or {}).values() for p in (y.get("dere") or [])]
+
+    def vadi_ucu(h, a_d, a_s):
+        """Derenin bu ucu bir vadinin ucundaysa dere sacdan 10 cm öteye uzar (ters mahyanın suyu dereye dökülür): beklenen sac ucu ± 10."""
+        if not d.get("d212"):                                   # şimdilik yalnız `rehber.surum: "D-212"` yazan evde (63 m²); öteki evlerde dere sac ucunda biter
+            return False
+        i = 0 if h["yon"] == "x" else 1
+        if not any(abs(p[1 - i] - h["kenar"]) <= 2 and abs(p[i] - a_s) <= 2 for p in vadi_uclari):
+            return False
+        return abs(abs(a_d - a_s) - VADI_UZAMA) <= ESIK and (min(h["a0"], h["a1"]) < a_s < max(h["a0"], h["a1"]))
+
     def dik_dere_ucu(h, a):
         """Hattın `a` ucu dik bir derenin çizgisine dayanıyor mu: o dere."""
         for k in hatlar:
@@ -115,7 +127,7 @@ def bulgular(ev: dict, d: dict, satirlar: list[dict] | None) -> list[dict]:
                 continue
             f0, f1 = su["x0"] + min(a for a, _ in su["sacak"]), su["x0"] + max(b for _, b in su["sacak"])
             for uc, a_d, a_s in (("başta", h["a0"], f0), ("sonda", h["a1"], f1)):
-                if abs(a_d - a_s) > ESIK:
+                if abs(a_d - a_s) > ESIK and not vadi_ucu(h, a_d, a_s):
                     out.append(dict(kural="K2 boy", ev=ad, yer=f"{h['ad']} ({uc})",
                                     beklenen=f"dere ucu sac ucuyla aynı (en çok {_f(ESIK)} cm)",
                                     cikan=f"dere {_f(a_d)}, sac {_f(a_s)}: fark {_f(abs(a_d - a_s))} cm"))
@@ -136,6 +148,8 @@ def bulgular(ev: dict, d: dict, satirlar: list[dict] | None) -> list[dict]:
             k = dik_dere_ucu(h, a_d)
             if k is not None:
                 continue   # köşe birleşimi: K3
+            if vadi_ucu(h, a_d, a_s):
+                continue   # vadi ucu: dere 10 cm uzar (kural tablosu `vadi_ucu`)
             out.append(dict(kural="K2 boy", ev=ad, yer=f"{h['ad']} ({uc})",
                             beklenen=f"dere ucu sac ucuyla aynı (en çok {_f(ESIK)} cm)",
                             cikan=f"dere {_f(a_d)}, sac {_f(a_s)}: fark {_f(fark)} cm"))

@@ -39,7 +39,7 @@ def _sahne_sayilari() -> dict:
     kam = re.search(r"new THREE\.PerspectiveCamera\(38, 1, ([\d.]+), ([\d.]+)\)", SAHNE)
     kon = re.search(r"minDistance: ([\d.]+), maxDistance: ([\d.]+)", SAHNE)
     yak = re.search(r"^const YAKIN = \{ en_az: ([\d.]+), oran: ([\d.]+) \};$", SAHNE, re.M)
-    kat = re.search(r"TM0 = AH \+ OSBK \+ ([\d.]+), TM1 = TM0 \+ ([\d.]+), TR0 = TM1 \+ ([\d.]+),", SAHNE)
+    kat = re.search(r"TM0 = AH \+ OSBK \+ (?:\(D212 && OSBK \? SAC : 0\) \+ )?([\d.]+), TM1 = TM0 \+ ([\d.]+), TR0 = TM1 \+ ([\d.]+),", SAHNE)
     assert kam and kon and yak and kat
     return {"yakin0": float(kam[1]), "uzak": float(kam[2]), "en_yakin": float(kon[1]), "en_uzak": float(kon[2]),
             "en_az": float(yak[1]), "oran": float(yak[2]), "aralik_mm": round(sum(float(x) for x in kat.groups()) * 10, 3)}

@@ -25,7 +25,9 @@ const ADLAR = ['Düz mahya (kırma hattı)', 'Z damlalık', 'Silikonize mastik',
     const sec = q => ADLAR.includes(ad(q)), L = [];
     for (const q of M.parts) { q.obj.updateMatrixWorld(true); q.obj.traverse(o => { if (o.isMesh) { o.material.side = T3.DoubleSide; L.push({ o, q, box: new T3.Box3().setFromObject(o, true) }); } }); }
     const S = L.filter(e => sec(e.q)), dis = JSON.parse(document.getElementById('pafta').textContent).dis, r2 = v => Math.round(v * 100) / 100;
-    const yerler = M.parts.filter(sec).map(q => { const k = new T3.Box3().setFromObject(q.obj, true), i = q.obj.userData.info;
+    // kutu asıl parçayı ölçer: vadi şeridinde yükselen kopya (`vadiKopya`, BK-117) kutuya girmez
+    const asilKutu = obj => { const k = new T3.Box3(); obj.traverse(o => { if (o.isMesh && !(o.parent && o.parent.userData.vadiKopya)) k.union(new T3.Box3().setFromObject(o, true)); }); return k; };
+    const yerler = M.parts.filter(sec).map(q => { const k = asilKutu(q.obj), i = q.obj.userData.info;
       const kesit = []; if (i.ad === ADLAR[0] && q.obj.isMesh) { const P = q.obj.geometry.attributes.position, g = new Set();
         for (let j = 0; j < P.count; j++) { const t = [Math.round(P.getX(j) * 1e5) / 1e3, Math.round(P.getY(j) * 1e5) / 1e3]; if (!g.has(t.join())) { g.add(t.join()); kesit.push(t); } } }
       return { ad: i.ad, adim: q.step, bu: (i.satir.find(t => t && t[0] === 'Bu parça') || [])[1] || '', ...(kesit.length ? { kesit } : {}),
@@ -37,11 +39,14 @@ const ADLAR = ['Düz mahya (kırma hattı)', 'Z damlalık', 'Silikonize mastik',
       const t = I ? I.array : [...Array(P.count).keys()];
       for (let k = 0; k < t.length; k += 3) for (const [i, j] of [[0,1],[1,2],[2,0]]) { const A = v[t[k+i]], B = v[t[k+j]], n = Math.max(1, Math.ceil(A.distanceTo(B) / 0.02)); for (let s = 0; s <= n; s++) out.push(A.clone().lerp(B, s / n)); }
       return out; };
+    // BK-117 (D-212): kesme düzlemiyle kesilen yer parçanın değildir (vadi kenarında sacın üstüne binen damlalık ve alın sacı)
+    const gorunur = (o, pt) => { const cp = o.material.clippingPlanes; if (!cp || !cp.length) return true;
+      const k = cp.map(pl => pl.distanceToPoint(pt) < 0); return o.material.clipIntersection ? !k.every(Boolean) : !k.some(Boolean); };
     const cakisma = {}, say = {};
     const bak = (a, c, yon) => { const ib = a.box.clone().intersect(c.box); if (ib.isEmpty()) return; const s = ib.getSize(new T3.Vector3()); if (Math.min(s.x, s.y, s.z) < 0.0005) return;
-      let n = 0, ilk = null; for (const pt of noktalar(a.o)) if (ib.containsPoint(pt) && icinde(pt, c.o)) { n++; ilk = ilk || pt; }
+      let n = 0, ilk = null; for (const pt of noktalar(a.o)) if (ib.containsPoint(pt) && gorunur(a.o, pt) && gorunur(c.o, pt) && icinde(pt, c.o)) { n++; ilk = ilk || pt; }
       if (n) { const k = `${ad(a.q)} → ${ad(c.q)}${yon}`; cakisma[k] = cakisma[k] || { nokta: 0, yer: [+(ilk.x * 100).toFixed(1), +(ilk.y * 100).toFixed(1), +(ilk.z * 100).toFixed(1)] }; cakisma[k].nokta += n; } };
-    for (const a of S) { say[ad(a.q)] = (say[ad(a.q)] || 0) + 1; for (const c of L) { if (c.q === a.q) continue; bak(a, c, ''); if (!sec(c.q)) bak(c, a, ' (ters)'); } }
+    for (const a of S) { if (!(a.o.parent && a.o.parent.userData.vadiKopya)) say[ad(a.q)] = (say[ad(a.q)] || 0) + 1; for (const c of L) { if (c.q === a.q) continue; bak(a, c, ''); if (!sec(c.q)) bak(c, a, ' (ters)'); } }
     return { parcalar: say, yerler, cakisma: Object.entries(cakisma).map(([k, v]) => ({ cift: k, ...v })) };
   }, ADLAR);
   fs.writeFileSync(out, JSON.stringify({ hatalar, ...sonuc }, null, 1));
