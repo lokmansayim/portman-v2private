@@ -2153,6 +2153,13 @@ D.doors.forEach((d, i) => {
         const e = sr(y, y + yon * CK.pervaz_t), w = CK.pervaz - 2;
         box(a0 - w, a0 + 2, ...e, 0, top + w, am); box(a1 - 2, a1 + w, ...e, 0, top + w, am); box(a0 + 2, a1 - 2, ...e, top - 2, top + w, am);
       });
+      const silindir = (hedef, al, d0, d1, h, r, m) => {   // ekseni duvara dik silindir (kol boynu, tokmak, barel, rozet, dürbün)
+        const o = mesh(new THREE.CylinderGeometry(r / 100, r / 100, Math.abs(d1 - d0) / 100, 28), m), dc = (d0 + d1) / 2, [px, py] = p.o === 'h' ? [al, dc] : [dc, al];
+        if (p.o === 'h') o.rotation.x = Math.PI / 2; else o.rotation.z = Math.PI / 2;
+        o.position.set(X(px), h / 100, Z(py)); o.castShadow = true;
+        if (hedef !== g) o.position.sub(hedef.position);
+        hedef.add(o);
+      };
       const L0 = K0 + CK.pay, L1 = K1 - CK.pay, H0 = CK.esik + CK.pay, H1 = KT - CK.pay, k0 = yo + ic * CK.bini_d, k1 = k0 + ic * CK.kanat;
       const v = mentese(sol ? L0 : L1, k1, 0);
       kutu(v, L0, L1, ...sr(k0 + ic * CK.mdf, k1 - ic * CK.mdf), H0, H1, km);                                                             // çelik gövde
@@ -2164,13 +2171,27 @@ D.doors.forEach((d, i) => {
           kutu(v, q0 + cw, q1 - cw, ...c1, p1 - cw, p1, cm); kutu(v, q0 + cw, q1 - cw, ...c1, p0, p0 + cw, cm);
           kutu(v, q0 + cw + 4, q1 - cw - 4, ...c2, p0 + cw + 4, p1 - cw - 4, am);
         });
-        const hx = sol ? L1 - 7 : L0 + 7, yn = sol ? -1 : 1;                                                                               // kol: menteşenin karşı yanında
-        kutu(v, hx - 2.2, hx + 2.2, ...sr(y, y + yon * 0.6), 92, 118, sm);                                                                 // rozet
-        kutu(v, hx - 1, hx + 1, ...sr(y + yon * 0.6, y + yon * 5), 108, 110, sm);                                                          // kolun boynu
-        kutu(v, ...sr(hx - yn * 1, hx + yn * 12), ...sr(y + yon * 3.4, y + yon * 5), 107.8, 110.2, sm);                                    // kol
-        kutu(v, hx - 1.3, hx + 1.3, ...sr(y + yon * 0.6, y + yon * 1.4), 96, 100, km);                                                     // silindir
-        if (yon === out) kutu(v, (L0 + L1) / 2 - 1.2, (L0 + L1) / 2 + 1.2, ...sr(y, y + yon * 0.7), 150, 152.4, sm);                       // dürbün
+        const hx = sol ? L1 - 7.5 : L0 + 7.5, yn = sol ? -1 : 1, dis = yon === out;                                                        // kilit yanı: menteşenin karşısı
+        kutu(v, hx - 2.6, hx + 2.6, ...sr(y, y + yon * 0.6), 86, 118, sm);                                                                 // ana kilidin aynası
+        if (dis) {                                                                                                                         // dışta sabit tokmak
+          silindir(v, hx, y + yon * 0.6, y + yon * 4.2, 108, 1.2, sm); silindir(v, hx, y + yon * 4.2, y + yon * 6.6, 108, 3.3, sm);
+        } else {                                                                                                                           // içte kol
+          silindir(v, hx, y + yon * 0.6, y + yon * 5, 108, 1.1, sm);
+          kutu(v, ...sr(hx - yn * 1.1, hx + yn * 13), ...sr(y + yon * 3.6, y + yon * 5.2), 106.9, 109.1, sm);
+        }
+        [[93, 0.6], [138, 0]].forEach(([h, taban]) => {                                                                                    // çift kilit: ana kilit ve üst kilit
+          if (!taban) silindir(v, hx, y, y + yon * 0.8, h, 3.2, sm);                                                                       // üst kilidin rozeti
+          silindir(v, hx, y + yon * taban, y + yon * 1.5, h, 1.5, km);                                                                     // silindir (barel)
+          if (!dis) kutu(v, hx - 0.5, hx + 0.5, ...sr(y + yon * 1.5, y + yon * 3.2), h - 2.2, h + 2.2, sm);                                // içte mandal
+        });
+        if (dis) { const dx = (L0 + L1) / 2; silindir(v, dx, y + yon * 0.9, y + yon * 2.7, 152, 2.1, sm); silindir(v, dx, y + yon * 2.7, y + yon * 2.9, 152, 1.3, km); }   // dürbün (kabartmanın üstünde)
+        else { const dx = (L0 + L1) / 2; silindir(v, dx, y + yon * 0.9, y + yon * 2.4, 152, 1.6, sm); }
       });
+      {                                                                                                                                    // kanadın kilit kenarı: kilit aynası ve dil yuvaları
+        const ex = sol ? L1 : L0, e = sr(ex, ex + (sol ? 1 : -1) * 0.2), kc = (k0 + k1) / 2;
+        kutu(v, ...e, kc - 1.4, kc + 1.4, 60, 160, sm);
+        [70, 93, 108, 138, 150].forEach(h => kutu(v, ...sr(ex, ex + (sol ? 1 : -1) * 0.25), kc - 0.8, kc + 0.8, h - 1.6, h + 1.6, km));
+      }
       const mx = sol ? L0 : L1;
       [22, 100, 176].forEach(h => kutu(v, mx - 1.1, mx + 1.1, ...sr(k1, k1 + ic * 2.2), h, h + 12, sm));                                   // menteşe
       add(AD.dograma, g, wo++, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
