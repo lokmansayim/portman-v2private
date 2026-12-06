@@ -108,7 +108,7 @@ def test_islak_hacim_ve_vasistas_yerinde():
     assert banyo_duvari(_anahtarli(kuru_120))[0] != banyo_duvari(copy.deepcopy(kuru_120))[0]
 
 
-@pytest.mark.parametrize("yol", ["is_emri/adaylar/PA06.json", "testler/motor/veri/TK01_r08.json", "is_emri/adaylar/PA39.json",
+@pytest.mark.parametrize("yol", ["araclar/paket/girdi/TK11_r02_rehber.json", "is_emri/adaylar/PA06.json", "testler/motor/veri/TK01_r08.json", "is_emri/adaylar/PA39.json",
                                  "testler/motor/veri/D121_60m2_is_emri.json", "is_emri/YAN_VERANDALI_2plus1_6x8p5.json"])
 def test_sacak_duvari_ve_ic_duvar_degismez(yol):
     """Kart 21:14:20 (Okuma 1): makasın oturduğu saçak duvarı ve iç duvarlar kuraldan etkilenmez; yalnız makasa dik dış duvar değişir."""

@@ -23,7 +23,7 @@ from shapely.ops import unary_union  # noqa: E402
 SUNUCU_YAZI_TIPI = {"font.family": ["sans-serif"], "font.sans-serif": ["DejaVu Sans"], "text.hinting": "default"}
 TASAN_EVLER = ["is_emri/adaylar/PA08.json", "is_emri/adaylar/PA33.json"]
 ANAHTARSIZ = ["is_emri/P6001_2plus1_6x6.json", "is_emri/ALTIN_2plus1_6x8.json", "is_emri/YAN_VERANDALI_2plus1_6x8p5.json"]
-SIGAN_EVLER = ["testler/motor/veri/TK01_r07.json", "testler/motor/veri/TK02.json", "is_emri/adaylar/PA30.json", "is_emri/adaylar/PA34.json"]
+SIGAN_EVLER = ["araclar/paket/girdi/TK11_r02_rehber.json", "testler/motor/veri/TK01_r07.json", "testler/motor/veri/TK02.json", "is_emri/adaylar/PA30.json", "is_emri/adaylar/PA34.json"]
 
 
 def _ie(yol: str) -> dict:
