@@ -905,6 +905,15 @@ D.makas.forEach((mk, i) => {
     ['Profil', M.makas_profil], ['Kaynak', mk.kaynak || M.makas_kaynak], ...kartSat(kod)] });
 });
 
+// Cumbanın iç ucundaki tek C (BK-113, `rehber.cumba_ic_ucu`; Lokman, 6 Aralık 2026 05:10:46 UTC): ana çatının baş makasının önünde, cumba
+// makasının üst başlığının çizgisinde; cumbanın aşıkları ona biner.
+(D.asik_c || []).forEach(c => {
+  const R = RF[c.R], m = mat('truss', AD.makas), g = new THREE.Group(), off = CH / 2 / R.cos, yt = s => ysR(R, s) - off;
+  g.add(lc(c.bas, yt(c.bas), R.M, yt(R.M), m)); g.add(lc(c.son, yt(c.son), R.M, yt(R.M), m));
+  const w = c.yon === 'y' ? cerceve(Math.PI / 2, c.konum, 0) : cerceve(0, 0, c.konum); w.add(g);
+  add(AD.makas, w, 800, { kod: null, ad: c.ad, satir: [['Bu parça', c.bu], ['Görev', 'cumbanın aşıkları bu C\'ye biner'], ['Betopan', 'C\'nin önde durduğu yerde baş makas betopanı yoktur'], ['Profil', M.makas_profil]] });
+});
+
 /* Çatı yüzleri: yerel s (eğim boyunca, makas ucundan), t (saçak boyunca), n (aşık oturma yüzünden dik). Yüzler veriden (D.yuz):
    E saçak noktası, d eğim yönü (plan), R çatı, poly plan çokgeni (62 m²'de dere hattında kırpılmış), dere hattı (varsa).
    Kalkanlardan önce kurulur: baş makas Z'sinin ucu da yandaki yüze göre kesilir (rake, komsu 'z'). */
@@ -1126,7 +1135,7 @@ function ondeLevha(lo, hi, alt, yt, yar, ond) {
         w.add(o);
       });
       if (!sekiller.length) return;   // levhanın tamamı cumba makasının arkasında kalır: parça yok (`betopan_cumba_makasi`)
-      const ondeSat = onde.length ? [['Cumba makası', 'bu kalkanın önünde cumbanın iç uçtaki makası durur; makasın önde durduğu yerde betopan yoktur, levha makasın üst başlığı boyunca kesilir']] : [];
+      const ondeSat = onde.length ? [D.asik_c ? ['Cumba aşık C\'si', 'bu kalkanın önünde cumbanın aşık C\'si durur; C\'nin önde durduğu yerde betopan yoktur, levha C boyunca kesilir'] : ['Cumba makası', 'bu kalkanın önünde cumbanın iç uçtaki makası durur; makasın önde durduğu yerde betopan yoktur, levha makasın üst başlığı boyunca kesilir']] : [];
       const yarSat = yar.length ? [['Kesim', yar.map(([c0, c1, z, ad]) => `${fmtc(Math.max(c0, Math.min(a, b)))}–${fmtc(Math.min(c1, Math.max(a, b)))} cm arası alttan ${fmtc(z - (H - BAS_KANAT))} cm (${ad})`).join('; ') + ': veranda makasının geçtiği yer']] : [];
       add(AD.kalkan, w, bo++ * 0.5, { kod: dolgu ? null : KB('betopan'), ad: dolgu ? 'Baş makas betopanı · makas ucu' : 'Baş makas betopanı', satir: dolgu ? [['Bu parça', `${fmtc(Math.abs(b - a))} cm · ${G.ad}, ${M.betopan.dolgu}`], ['Malzeme', '125 × 250 betopanların eğimle kesilen artanından'], ['Oturma', 'alt ucu baş makas omegasının dış U yanağında; 8 mm'], ...ondeSat, ['Kaynak', 'Lokman, 25.10.2026: makas uçlarına artan betopan döşenir']] : [['Bu parça', `${M.betopan.levha} · ${G.ad}`], ['Pafta', M.betopan.pafta], ['Oturma', 'makasa dayanır, alt ucu baş makas omegasının dış U yanağına girer; aralığa silikon mastik (Lokman, 25.10.2026)'], ['Not', 'fabrikada hazırlanır; eğimle kesilen artanı makas uçlarına döşenir'], ...ondeSat, ...yarSat, ...kartSat(KB('betopan'))] });
     });
