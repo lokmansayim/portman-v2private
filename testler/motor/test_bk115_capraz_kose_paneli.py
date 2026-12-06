@@ -2,7 +2,7 @@
 
 Hakem (Lokman, kart 5 Aralık 2026 21:55:41 UTC "Evet, bu hakemle yaz"): Yakup Toyran 101 m² (2020) onaylı kat planı
 (kart 21:36:35 "Evet, kat planı doğru"), onaylı çatı eskizi (kart 21:53:23 "Evet, eskiz doğru") ve 2020 yükleme listesi:
-ana makas 10, sağ cumba 2, çapraz cumba 2, kubbe 3, veranda paneli 2 (köşede çapraz birleşim).
+ana makas 10, sağ cumba 2, çapraz cumba 2, kubbe 3, veranda paneli 2 (köşede çapraz birleşim), kolon 4.
 Anahtarsız İş Emri aynen eski yoldan gider (referans zinciri ve mihenk taşı 63 m²).
 """
 import copy
@@ -35,6 +35,8 @@ def test_hakem_adetleri():
     assert _adet(s, r"^Yavru makas · ön çapraz cumba") == 2
     assert _adet(s, r"^Kubbe makası") == 3
     assert _adet(s, r"^Çatı paneli \(hafif çelik\) · VERANDA") == 2
+    # Lokman, kart 6 Aralık 2026 05:12:54 UTC "4 kolon, saçak 30 cm": ön ortada ve sağ cumba köşesinde İş Emri `dikmeler`
+    assert _adet(s, r"^Özel kutu profil \(kolon\)") == 4
 
 
 def test_kose_paneli_geometrisi():
