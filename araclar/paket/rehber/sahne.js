@@ -306,7 +306,7 @@ function vadiDuzlem(Y, d) { const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], 
 function matKopya(m) { const c = m.clone(); c.userData = { ...m.userData, canli: m.userData.canli.clone(), soluk: m.userData.soluk.clone() }; c.side = THREE.DoubleSide;
   const L = Object.values(stepMats).find(l => l.includes(m)); if (L) L.push(c); return c; }
 // mod yok: parça şeritte bütünüyle yukarı (damlalık); 'ust': asıl dS'den sonra durur, üstüne yükselmiş kopya (alın sacı); 'kes': yalnız açılı kesim (C kapama)
-function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; renderer.localClippingEnabled = true;
+function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; if (renderer) renderer.localClippingEnabled = true;
   // şerit: vadi çizgisinden d0…dK uzakta ve vadi parçasının boyunca (uçlardan 40 cm taşar); düzlemler sonsuz olduğundan dört yandan sınırlanır
   const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / el, (q[1] - p[1]) / el], SRT_UZ = 40;
   const boyu = (c, yon) => new THREE.Plane(new THREE.Vector3(yon * u[0], 0, -yon * u[1]), yon * (u[0] * D.dis[0] / 2 + u[1] * D.dis[1] / 2 - (p[0] * u[0] + p[1] * u[1] + c)) / 100);   // yon 1: c'den ötesi kalır
@@ -2206,7 +2206,7 @@ function ekCubuk(c, m) {
   (e.cubuk || []).forEach(c => g.add(ekCubuk(c, m)));
   // BK-117 (D-212): kert. Kubbenin örtüsü ve damlalığı baş makas omegasının çıkıntısına geldiği yerde kertilir (Lokman, 6.12.2026 11:18:12 UTC:
   // "tam makasa geldiği yeri kert spirel ile kesiliyormuş gibi düşün"): duvarın dış yüzünden e.kert.d cm'ye kadar ve e.kert.z kotundan yukarısı çizilmez.
-  if (e.kert) { renderer.localClippingEnabled = true;
+  if (e.kert) { if (renderer) renderer.localClippingEnabled = true;
     const n = new THREE.Vector3(e.kert.o[0], 0, -e.kert.o[1]), p0 = new THREE.Vector3(X(e.kert.p[0]), 0, Z(e.kert.p[1]));
     const kd = [new THREE.Plane(n, -n.dot(p0) - e.kert.d / 100), new THREE.Plane(new THREE.Vector3(0, -1, 0), e.kert.z / 100)];
     g.traverse(o => { if (o.isMesh) { o.material = matKopya(o.material); o.material.clippingPlanes = kd; o.material.clipIntersection = true; } }); }
