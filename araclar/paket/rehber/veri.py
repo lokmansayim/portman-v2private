@@ -1910,7 +1910,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                        (sundurma[2], "sag", lambda q: [q["kutu"][2], q["kutu"][1]], [0, 1], [-1, 0])):
                 _c = json.loads((KOK / "araclar" / "paket" / "girdi" / _pc[_k]).read_text(encoding="utf-8"))
                 _D = abs(_q["yw"] - _q["yo"]) if _k == "on" else _q["kutu"][2] - _q["kutu"][0]
-                _q["cerceve"] = {"ad": _c["ad"], "O": _O(_q), "u": _u, "v": _v, "z0": _r(_q["ust"] - _q["egim"] * _D), "egim": _q["egim"],
+                _f = 1 / math.sqrt(1 + _q["egim"] ** 2)
+                _kay = _pc.get("disari_cm", 0.0)                 # iki çerçeve birlikte öne kayar: ön çerçevenin üst kenarı duvarın dış yüzünde
+                _o = _O(_q); _o = [_o[0], _o[1] - _kay]
+                _z0 = _q["ust"] - _q["egim"] * _D - (_q["egim"] * _kay if _k == "on" else 0)
+                _q["cerceve"] = {"ad": _c["ad"], "O": _o, "u": _u, "v": _v, "z0": _r(_z0), "egim": _q["egim"],
                                  "en": _r(_c["kutu"]["en"] / 10), "boy": _r(_c["kutu"]["boy"] / 10),
                                  "cubuklar": [{"no": c["no"], "L": _r(c["boy"] / 10, 1), "k": [[_r(x / 10), _r(y / 10)] for x, y in c["koseler"]]}
                                               for c in _c["cubuklar"]]}
