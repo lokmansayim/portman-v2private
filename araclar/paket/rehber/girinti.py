@@ -499,6 +499,14 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             if abs(uc_y - uc[u]) > 0.5:
                 uc[u] = uc_y
                 kapali[u] = True
+        # BK-116 (sol ön köşe): kalkanın ucu çapraz cumbanın iç makasının üstüne geliyorsa kalkanın sacları (Z, C kapama, alın sacı) o makasın
+        # arka yüzünde biter; makasın 8 cm'lik ucunun içinden geçmez. Uç köşe sayılmaz (`altUc` yok: dere biçimli kesim yapılmaz).
+        for u in ("A", "B"):
+            for m_ in makas:
+                if m_.get("yon") == "x" and m_.get("aile") == "cumba" and m_["bas"] - 0.5 <= xa <= m_["son"] + 0.5 \
+                        and abs(m_["konum"] - uc[u]) <= 8.0 / 2 + 1.0:     # makasın sırtı 8 cm
+                    uc[u] = m_["konum"] + (1 if u == "A" else -1) * (8.0 / 2 + 0.3)
+                    kapali[u] = True
         p = -1 if sol else 1
         KA = {"ad": f"{kucuk(q['ad'])} {'sol' if sol else 'sağ'} kalkanı ({mks(q, k)})", "r": -PI / 2 if sol else PI / 2, "O": [_r(w), 0],
               "R": anahtar[q["ad"]], "p": p, "uc": {u: _r(p * y) for u, y in uc.items()}, "sm": _r(p * M), "duvar": {"A": _r(p * b0), "B": _r(p * b1)},
