@@ -425,6 +425,11 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             uc = "bas" if min(ic) - m["bas"] < m["son"] - max(ic) else "son"
             m[uc] = _r(max(ic) + MAKAS_SIRT / 2 if uc == "bas" else min(ic) - MAKAS_SIRT / 2)
             m["kesik_uc"] = uc
+            if m["rol"] == "bas":                                       # köşe: cumbanın iç makası da baş makasın iç yüzünde biter, kalkan duvarının dışına çıkmaz
+                for c in (c for c in makas if c["R"] == anahtar[q["ad"]] and c["konum"] in ic):   # (Lokman, 6 Aralık 2026 07:20:12 UTC, kalkandan çıkan uca iğneli)
+                    cu = "bas" if abs(c["bas"] - m["konum"]) < abs(c["son"] - m["konum"]) else "son"
+                    c[cu] = _r(m["konum"] + MAKAS_SIRT / 2 if cu == "bas" else m["konum"] - MAKAS_SIRT / 2)
+                    c["kesik_uc"] = cu
 
     def mks(q, x):
         """Parçanın x'e en yakın makasının adı."""
