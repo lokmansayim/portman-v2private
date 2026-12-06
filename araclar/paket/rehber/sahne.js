@@ -76,7 +76,7 @@ const BAS_DIS = HS + SAC;   // makasın dış yüzü = omeganın dış kanadın�
 /* ---------- Sahne ---------- */
 const vp = $('viewport');
 let renderer = null;
-try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.localClippingEnabled = !!(D.sundurma || []).some(q => q.kes); }
 catch (e) { vp.innerHTML = '<div class="nogl">Bu cihazda 3D görünüm açılamadı (WebGL kapalı). Adımlar ve adetler solda.</div>'; }
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xd8dfe4, 34, 85);
@@ -638,7 +638,34 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
   const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: (x1 - x0) / 100, bevelEnabled: false }), m);
   o.rotation.y = Math.PI / 2; o.position.x = X(x0); return o;
 }
+// BK-116: köşe panelinin çapraz birleşimi. Düşey kesme düzlemi `kes.hat` çizgisinden geçer; `kes.ic` noktasının yanı kalır.
+function kesDuzlemi(kes) {
+  const [[xa, ya], [xb, yb]] = kes.hat, a = new THREE.Vector3(X(xa), 0, Z(ya)), b = new THREE.Vector3(X(xb), 0, Z(yb));
+  const n = new THREE.Vector3(b.z - a.z, 0, a.x - b.x).normalize(), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, a);
+  if (pl.distanceToPoint(new THREE.Vector3(X(kes.ic[0]), 0, Z(kes.ic[1]))) < 0) pl.negate();
+  return pl;
+}
+function matKes(key, step, pl, ad) {
+  const id = key + '|' + step + '|kes|' + ad;
+  if (!matCache.has(id)) {
+    const m = new THREE.MeshStandardMaterial(BASE[key]); m.name = key; m.clippingPlanes = [pl]; m.clipShadows = true; m.side = THREE.DoubleSide;
+    m.emissive = HL.clone(); m.emissiveIntensity = 0;
+    m.userData.canli = m.color.clone(); m.userData.soluk = m.color.clone().lerp(new THREE.Color(0xffffff), D.soluk || 0);
+    matCache.set(id, m); stepMats[step].push(m);
+  }
+  return matCache.get(id);
+}
 (D.sundurma || []).forEach(su => {
+  // BK-116: köşeyi dönen veranda paneli. `su.don`: kol duvarı y boyunca; parçalar x boyunca kurulur, sonra düşey eksende döndürülür.
+  // `su.kes`: köşedeki çapraz birleşim; kolun parçaları bu hatta kesilir (malzemenin kesme düzlemi). Anahtarsız panel aynen çizilir.
+  const KES = su.kes ? kesDuzlemi(su.kes) : null, DON = su.don;
+  const mt = (key, step) => KES ? matKes(key, step, KES, su.kes.ad) : mat(key, step);
+  const ekle = (step, obj, order, info) => {
+    if (!DON) return add(step, obj, order, info);
+    const g = new THREE.Group(); g.add(obj); g.rotation.y = Math.PI / 2;
+    g.position.set((DON.xw + DON.yw) / 100 - D.dis[0] / 200 - D.dis[1] / 200, 0, D.dis[1] / 200 - D.dis[0] / 200 - DON.yc / 100);
+    return add(step, g, order, info);
+  };
   // Hiçbir parça başka bir parçanın içine girmez (Lokman, 20.11.2026 22:59: "hiç bir zaman kesişme olmasın"): duvar tarafındaki her parça
   // duvar panosunun H kanadının (2 mm) dışından başlar; sac panelin ve saçak sacının tırnağının üstüne, bindirmeli parçalar alttakinin üstüne biner.
   const st = AD.sundurma, out = su.out, D_ = Math.abs(su.yw - su.yo), DD = 0.2, T_ = 0.1, SB = 0.06, SL = SU_SL;
@@ -651,24 +678,24 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
   // üstü panelin altında. Duvar ucu H kanadının dışından başlar (kesişme yok).
   (su.yan || []).forEach((k, i) => {
     const ky = d => k.ust_duvar + (k.ust_dis - k.ust_duvar) * d / k.L;
-    add(AD.veranda, profilX([[yy(DD), ky(DD)], [yy(k.L), ky(k.L)], [yy(k.L), ky(k.L) - 10], [yy(DD), ky(DD) - 10]], k.x0, k.x1, mat('box', AD.veranda)), 50 + i,
+    ekle(AD.veranda, profilX([[yy(DD), ky(DD)], [yy(k.L), ky(k.L)], [yy(k.L), ky(k.L) - 10], [yy(DD), ky(DD) - 10]], k.x0, k.x1, mt('box', AD.veranda)), 50 + i,
       { kod: 'V-02', ad: kart('V-02'), satir: [['Bu parça', k.bu], ['Liste', k.liste], ...kartSat('V-02')] });
   });
   // panel: 8 cm, C profil çerçeve (gösterim: dolu kesit)
-  add(st, profilX([[yy(DD), ust(DD)], [yy(D_), ust(D_)], [yy(D_), ust(D_) - su.kal], [yy(DD), ust(DD) - su.kal]], su.x0, su.x1, mat('frame', st)), o++,
+  ekle(st, profilX([[yy(DD), ust(DD)], [yy(D_), ust(D_)], [yy(D_), ust(D_) - su.kal], [yy(DD), ust(DD) - su.kal]], su.x0, su.x1, mt('frame', st)), o++,
     { kod: null, ad: 'Sundurma paneli (8 cm C)', satir: [['Bu parça', `${su.ad} · ${fmtc(su.x1 - su.x0)} × ${fmtc(D_)} cm, 8 cm C profilden panel`], ['Oturma', `duvarda üstü ${fmtc(su.ust)} cm, dış kirişte ${fmtc(su.alt_uc)} cm; eğim %${fmt(su.egim * 100, 0)}`], ['Liste', LS.panel], ['Kaynak', 'Lokman, 20.11.2026 07:54:25: panel sırt kalınlığı 8 cm, ana çatıdan 20 cm aşağıda, %5']] });
   // trapez sac: 100 cm kapatır; levha panelin ucundan 5 cm taşar; hadveler eğim boyunca (gösterim: 20 cm arayla)
   // `su.kaplama: "sandvic"` (BK-108; Lokman, 2 Aralık 2026 17:09:03 UTC: "trapez sacıda sandviç panel yap"): alt sac, yalıtım, üst sac; hadve 25 cm'de bir
-  const ms = mat('roof', st), TS = D_ + 5, SV = su.kaplama === 'sandvic' ? SB + YAL : 0, sT = d => sacUst(d) + SV, ha = SV ? 25 : 20;
+  const ms = mt('roof', st), TS = D_ + 5, SV = su.kaplama === 'sandvic' ? SB + YAL : 0, sT = d => sacUst(d) + SV, ha = SV ? 25 : 20;
   su.sac.forEach(([a, b], i) => {
     const g = new THREE.Group();
     g.add(profilX([[yy(DD), sacUst(DD) + SB], [yy(TS), sacUst(TS) + SB], [yy(TS), sacUst(TS)], [yy(DD), sacUst(DD)]], a, b, ms));
     if (SV) {
-      g.add(profilX([[yy(DD), sT(DD)], [yy(TS), sT(TS)], [yy(TS), sacUst(TS) + SB], [yy(DD), sacUst(DD) + SB]], a, b, mat('kopuk', st)));
+      g.add(profilX([[yy(DD), sT(DD)], [yy(TS), sT(TS)], [yy(TS), sacUst(TS) + SB], [yy(DD), sacUst(DD) + SB]], a, b, mt('kopuk', st)));
       g.add(profilX([[yy(DD), sT(DD) + SB], [yy(TS), sT(TS) + SB], [yy(TS), sT(TS)], [yy(DD), sT(DD)]], a, b, ms));
     }
     for (let r = a + 2; r < b - 1; r += ha) g.add(profilX([[yy(DD), sT(DD) + RIBH], [yy(TS), sT(TS) + RIBH], [yy(TS), sT(TS) + SB + 0.01], [yy(DD), sT(DD) + SB + 0.01]], r - RIB_UST / 2, r + RIB_UST / 2, ms));
-    add(st, g, o++ * 0.6, { kod: null, ad: SV ? 'Sandviç panel (veranda)' : 'Trapez sac (sundurma)', satir: [['Bu parça', `${i + 1}. levha · ${fmtc(b - a)} cm${b - a < 99 ? ' (enine kesilir)' : ''} · L ${fmtc(su.sac_L)} cm`], ['Liste', LS.sac]] });
+    ekle(st, g, o++ * 0.6, { kod: null, ad: SV ? 'Sandviç panel (veranda)' : 'Trapez sac (sundurma)', satir: [['Bu parça', `${i + 1 + (su.sac_no || 0)}. levha · ${fmtc(b - a)} cm${b - a < 99 ? ' (enine kesilir)' : ''} · L ${fmtc(su.sac_L)} cm`], ['Liste', LS.sac]] });
   });
   // Z damlalık (kesit `zDamlaKesit`). Üst kolun ucu H kanadının ve saçak omegasının dış kanadındaki eğik dudağın (duvardan 0,25 → 1,5 cm,
   // saçak altının 3 → 0,6 cm altı) dışında kalır.
@@ -699,9 +726,9 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
       }
       zG.computeVertexNormals();
     }
-    const m_ = mesh(zG, mat('damla', st));
+    const m_ = mesh(zG, mt('damla', st));
     m_.rotation.y = Math.PI / 2; m_.position.x = X(su.x0 + a);
-    add(st, m_, o++ * 0.6 + 6, { kod: null, ad: 'Z damlalık', satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, duvar boyunca${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Kesit', zYazi.kesit], ['Montaj', zYazi.montaj], ['Görev', Z_DAMLA.gorev], ['Liste', LS.damla]] });
+    ekle(st, m_, o++ * 0.6 + 6, { kod: null, ad: 'Z damlalık', satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, duvar boyunca${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Kesit', zYazi.kesit], ['Montaj', zYazi.montaj], ['Görev', Z_DAMLA.gorev], ['Liste', LS.damla]] });
   });
   // Yan duvar damlalığı (BK-108; Lokman, 2 Aralık 2026 17:16:28 UTC: "verandanın solunada aynı aynı şekilde damlalık"): panelin duvara dayanan
   // yanında aynı kesit, panelin eğiminde; iç köşede arka damlalıkla 45° gönyeli birleşir (17:17:17 UTC), evin köşesine kadar. Kesit yan duvardan (x) ve hadve tepesinden.
@@ -714,25 +741,26 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
     for (let q = 0, P = yG.attributes.position; q < P.count; q++)    // iç köşede arka damlalıkla 45° gönye: yan duvardan d uzaktaki nokta arka duvardan d'de başlar
       if (P.getZ(q) < 1e-6) P.setZ(q, Math.abs(P.getX(q)) * Math.hypot(1, su.egim));
     yG.computeVertexNormals();
-    const m_ = mesh(yG, mat('damla', st));
+    const m_ = mesh(yG, mt('damla', st));
     m_.rotation.x = Math.atan(su.egim); m_.position.set(X(xw), (hadve(bas) + T_ / 2 + 0.02) / 100, Z(yy(bas)));
-    add(st, m_, o++ * 0.6 + 6.5, { kod: null, ad: 'Z damlalık', satir: [['Bu parça', `${i ? 'sağ' : 'sol'} yan duvar boyunca · ${fmtc(L)} cm, panelin eğiminde`], ['Kesit', zYazi.kesit], ['Montaj', 'üst kol yan duvara yaslanır, damlalık vidayla sıkıştırılır; 125 mm kol panelin üstüne biner'], ['Görev', Z_DAMLA.gorev], ['Liste', LS.damla]] });
+    ekle(st, m_, o++ * 0.6 + 6.5, { kod: null, ad: 'Z damlalık', satir: [['Bu parça', `${i ? 'sağ' : 'sol'} yan duvar boyunca · ${fmtc(L)} cm, panelin eğiminde`], ['Kesit', zYazi.kesit], ['Montaj', 'üst kol yan duvara yaslanır, damlalık vidayla sıkıştırılır; 125 mm kol panelin üstüne biner'], ['Görev', Z_DAMLA.gorev], ['Liste', LS.damla]] });
   });
   // mastik: duvarla damlalığın 125'lik kolu arasında, üst kolun altında
   const zk = zSec(0), mh = zk[1][1] - 1.9;
-  add(st, profilX([[yy(DD + 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh + 0.9], [yy(DD + 0.02), mh + 0.9]], su.x0, su.damla_x1 || su.x1, mat('dubel', st)), o++ * 0.6 + 7,
+  ekle(st, profilX([[yy(DD + 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh], [yy(dk - T_ / 2 - 0.02), mh + 0.9], [yy(DD + 0.02), mh + 0.9]], su.x0, su.damla_x1 || su.x1, mt('dubel', st)), o++ * 0.6 + 7,
     { kod: null, ad: 'Silikonize mastik', satir: [['Bu parça', Z_DAMLA.mastik_bu], ['Liste', `${LS.mastik} (listedeki mastikten; ayrı satır yok)`], ['Kaynak', Z_DAMLA.mastik_kaynak]] });
   // özel büküm saçak sacı: dış uçta panelin alnını örter (gösterim: alın + üstte sacın altına 3 cm tırnak); bindirmede üstteki parça dışarıda
   su.sacak.forEach(([a, b], i) => {
-    const k = i % 2, e = D_ + 0.02 + k * (T_ + 0.03), t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mat('trim', st);
+    const k = i % 2, e = D_ + 0.02 + k * (T_ + 0.03), t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
     g.add(profilX([[yy(e), ust(D_) - su.kal - 1], [yy(e + T_), ust(D_) - su.kal - 1], [yy(e + T_), ust(e + T_) + t0 + T_], [yy(e), ust(e) + t0 + T_]], su.x0 + a, su.x0 + b, m_));
     g.add(profilX([[yy(D_ - 3), ust(D_ - 3) + t0], [yy(e), ust(e) + t0], [yy(e), ust(e) + t0 + T_], [yy(D_ - 3), ust(D_ - 3) + t0 + T_]], su.x0 + a, su.x0 + b, m_));
-    add(st, g, o++ * 0.6 + 8, { kod: null, ad: 'Özel büküm saçak sacı (sundurma)', satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, dış uçta${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Biçim', 'panelin alnını örter, tırnağı sacın altına girer; ölçü gösterim'], ['Liste', LS.sacak]] });
+    ekle(st, g, o++ * 0.6 + 8, { kod: null, ad: 'Özel büküm saçak sacı (sundurma)', satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, dış uçta${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Biçim', 'panelin alnını örter, tırnağı sacın altına girer; ölçü gösterim'], ['Liste', LS.sacak]] });
   });
   // sundurma kapama: iki yanda panelin yan yüzünü örter
   [su.x0 - 0.2, su.x1 + 0.1].forEach((x, i) => {
+    if (su.kapama && !su.kapama[i]) return;
     const ka = (su.duvar_yani || [])[i] ? 0 : 1;   // duvara dayanan yanda (BK-106) kapamanın alt dudağı yok: altında ön kiriş var
-    add(st, profilX([[yy(DD), ust(DD) + 1 + SV], [yy(D_ + 0.2), ust(D_ + 0.2) + 1 + SV], [yy(D_ + 0.2), ust(D_) - su.kal - ka], [yy(DD), ust(DD) - su.kal - ka]], x, x + 0.1, mat('trim', st)), o++ * 0.6 + 9,
+    ekle(st, profilX([[yy(DD), ust(DD) + 1 + SV], [yy(D_ + 0.2), ust(D_ + 0.2) + 1 + SV], [yy(D_ + 0.2), ust(D_) - su.kal - ka], [yy(DD), ust(DD) - su.kal - ka]], x, x + 0.1, mt('trim', st)), o++ * 0.6 + 9,
       { kod: null, ad: 'Sundurma kapama', satir: [['Bu parça', `${i ? 'sağ' : 'sol'} yan · ${fmtc(D_)} cm`], ['Biçim', 'panelin yan yüzünü örter; ölçü gösterim'], ['Liste', LS.kapama]] });
   });
 });

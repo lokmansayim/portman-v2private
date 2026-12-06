@@ -1,0 +1,380 @@
+{
+ "is_emri_no": "YT-101-REHBER-TASLAK",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "YT101",
+   "ad": "İkranur"
+  },
+  "musteri_adi": "Yakup Toyran",
+  "metin": "Yakup Toyran 80 + 21 = 101 m² (2020 montaj paftası). Taslak; onaysız."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6.0
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 1202.25,
+   "y": 860.0
+  },
+  "referans_model": "YT-101",
+  "grid": {
+   "x_pano": 9.5,
+   "y_pano": 7
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "kapi_yeri": "ortada",
+   "genis_pencere": "oda_ortasi"
+  },
+  "ek_akslar_cm": {
+   "x": [
+    441.25
+   ],
+   "y": [
+    763.0
+   ]
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "YATAK ODASI 1",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     5,
+     10,
+     318.75,
+     261
+    ],
+    [
+     5,
+     261,
+     381.5,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     318.75,
+     10,
+     507,
+     261
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     507,
+     10,
+     883.5,
+     261
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 3",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     883.5,
+     10,
+     1197.25,
+     261
+    ],
+    [
+     820.75,
+     261,
+     1197.25,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "tur": "antre_hol",
+   "konum_cm": [
+    [
+     381.5,
+     261,
+     820.75,
+     386.5
+    ],
+    [
+     507,
+     386.5,
+     632.5,
+     637.5
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_cm": [
+    [
+     632.5,
+     386.5,
+     1071.75,
+     637.5
+    ]
+   ]
+  },
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5,
+     386.5,
+     507,
+     763
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     1071.75,
+     386.5,
+     1197.25,
+     637.5
+    ],
+    [
+     507,
+     637.5,
+     1197.25,
+     763
+    ],
+    [
+     441.25,
+     763,
+     1197.25,
+     850.0
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "HOL"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "WC"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 2"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 1"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 3"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "SALON"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "MUTFAK"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 2",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 3",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "YATAK ODASI 1",
+   "duvar": "sol"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "YATAK ODASI 3",
+   "duvar": "sag"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "SALON",
+   "duvar": "sol"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "MUTFAK",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x100",
+   "mahal": "MUTFAK",
+   "duvar": "sag"
+  }
+ ],
+ "cati": {
+  "tip": "besik",
+  "egim_yuzde": 32.9,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y",
+  "mahal_catilari": [
+   {
+    "mahal": "VERANDA",
+    "tip": "kose_paneli",
+    "egim_yuzde": 10,
+    "kollar": [
+     {
+      "yuksek_yan": "arka"
+     },
+     {
+      "yuksek_yan": "sol"
+     }
+    ],
+    "duvar_alti_cm": 20
+   }
+  ],
+  "capraz_cumbalar": [
+   {
+    "cephe": "on",
+    "bas_cm": 0,
+    "bit_cm": 512,
+    "cikinti_cm": 125.5
+   }
+  ],
+  "cumba_ic_makasi": true
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan"
+  ]
+ },
+ "varsayimlar": [
+  "SALON: gövdenin içinde açık mahal (paftada kesik çizgi); 0 dikme yazıldı.",
+  "VERANDA: paftada 3 kolon; İş Emri'ne ara_kolon: 1 yazıldı (D-109).",
+  "VERANDA: çatısı paftanın planında yok; İş Emri'ne yazılmadı (Motor ana çatının eğimiyle beşik alır, uyarıyla).",
+  "İç duvar kalınlıkları karışık {6.0: 11, 10.0: 5}; çoğunluk 6 cm yazıldı.",
+  "Çatı beşik, %32,9, saçak 30, topuk 10 (paftanın planında eğim yok; prefabrik standardı)."
+ ],
+ "kubbeler": [
+  {
+   "cephe": "on",
+   "mahal": "SALON",
+   "bas_cm": 130.5
+  }
+ ],
+ "girintiler": [
+  [
+   5,
+   763,
+   441.25,
+   850.0
+  ]
+ ],
+ "dikmeler": [
+  [
+   816.75,
+   0
+  ],
+  [
+   1192.25,
+   458.5
+  ]
+ ],
+ "rehber": {
+  "oda_sirasi": [
+   "YATAK ODASI 1",
+   "WC",
+   "YATAK ODASI 2",
+   "YATAK ODASI 3",
+   "HOL",
+   "MUTFAK",
+   "SALON"
+  ],
+  "makas": "sirayla",
+  "kose_inisi": "kose_diregi",
+  "panel_damlaligi": "sacaga_kadar",
+  "panel_yan_damlaligi": "duvar_yani",
+  "panel_sacagi": "bina_hizasi",
+  "panel_ustu_inis": "ic_kose",
+  "panel_deresi": "standart"
+ }
+}

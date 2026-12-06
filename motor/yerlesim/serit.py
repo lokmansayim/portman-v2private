@@ -65,6 +65,8 @@ def cerceveler(g: dict) -> dict[str, dict]:
             v0, v1 = a0 - s, a1 + s
         elif q.get("capraz"):                                         # İE-15 K6: çapraz cumbanın dış ucu saçaklı, iç ucu derelerin birleştiği yer
             v0, v1 = (a0 - s, a1) if abs(q["dis_uc"] - a0) < 0.5 else (a0, a1 + s)
+        elif q["rol"] == "capraz":                                    # BK-116: girintili gövdenin çapraz cumbası (`cati.capraz_cumbalar`, BK-115):
+            v0, v1 = (a0 - s, a1) if q["cephe"] in ("on", "sol") else (a0, a1 + s)   # dış ucu (cephesi) saçaklı, iç ucu vadilerin birleştiği yer
         elif a1 < ana["a"][0] + 0.5:                                  # cumba ana çatının solunda (önünde): iç ucu a1 (bir yanda iki cumbada dıştaki de)
             v0, v1 = a0 - s, a1
         else:

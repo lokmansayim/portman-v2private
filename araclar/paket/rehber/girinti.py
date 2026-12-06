@@ -334,8 +334,20 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
     if abs(float(T["sacak"]) - SC) > 0.01:
         raise Desteklenmiyor(f"çatı tanımının saçağı {T['sacak']}, İş Emri'nin {SC}")
     for q in T["parcalar"]:
-        if abs(q["mahya"][0][1] - q["mahya"][1][1]) > ESIK:
+        if q["rol"] != "capraz" and abs(q["mahya"][0][1] - q["mahya"][1][1]) > ESIK:
             raise Desteklenmiyor("girintili gövdede mahya y yönünde; rehber şimdilik mahyası x yönündeki ana çatı + cumba çatısını kurar")
+    # BK-116: girintili gövdenin çapraz cumbası (`cati.capraz_cumbalar`, BK-115, D-209): makasları x boyunca, mahyası y yönünde; şablonun
+    # çapraz cumba parçalarıyla (`capraz.py`: makas `yon: x`, yüz `eksen: y`, vadi hattında ters mahya) çizilir
+    CAPZ = {}
+    for q in (q for q in T["parcalar"] if q["rol"] == "capraz"):
+        if q.get("cephe") not in ("on", "arka") or abs(q["mahya"][0][0] - q["mahya"][1][0]) > ESIK:
+            raise Desteklenmiyor(f"{q['ad']}: rehber çapraz cumbayı ön ya da arka cephede, mahyası y yönünde kurar")
+        on_ = q["cephe"] == "on"
+        dis_ = q["a"][0] if on_ else q["a"][1]
+        CAPZ[q["ad"]] = {"on": on_, "ic": 1.0 if on_ else -1.0, "dis": dis_, "M": (q["b"][0] + q["b"][1]) / 2,
+                         "bir": max((q["mahya"][0][1], q["mahya"][1][1]), key=lambda y: abs(y - dis_))}
+    if len(CAPZ) > 1:
+        raise Desteklenmiyor(f"{len(CAPZ)} çapraz cumba; rehber birini kurar")
     govde = Polygon(HZ["govde"])
     ck = ck0 = cati_genel.cati_kur(T, kitap)
     # İE-17 PR-2 köşe kırması (AP-24, 63 m²): mahalin kendi çatısı ana çatının yüzlerinden ayrı kurulur (`mahal`); ana çatının o çatıyla
@@ -378,7 +390,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
                 k = a0 + IC_UC if abs(k - a0) < abs(k - a1) else a1 - IC_UC
                 ic_uclar.add((_r(k), q["ad"]))
             yer.append((k, q, m["rol"]))
-    yer.sort(key=lambda t: t[0])
+    yer.sort(key=lambda t: (t[1]["rol"] == "capraz", t[0]))             # çapraz cumbanın makasları (y boyunca dizili) sonda
     n_ifc = sum(1 for n in IFC if n.startswith("MAKAS"))
     n_mahal = sum(len(m.get("makaslar", [])) for m in T.get("mahal_catilari", []))
     if n_ifc != len(yer) + n_mahal:
@@ -392,7 +404,8 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         (b0, b1), ad = q["b"], f"MKS{i + 1:02d}"
         MAD[q["ad"]].append(ad)
         mk = {"ad": ad, "aile": "ana" if q["rol"] == "ana" else "cumba", "rol": rol, "konum": _r(k), "bas": _r(b0 - SC), "son": _r(b1 + SC),
-              "R": anahtar[q["ad"]], "yon": "y", "wl": [_r(b0 + 2.7), _r(b1 - 2.7)], "NB": nb(b1 - b0 + 2 * SC), "T0": 38.9, "cati": cati_yazi(q)}
+              "R": anahtar[q["ad"]], "yon": "x" if q["rol"] == "capraz" else "y", "wl": [_r(b0 + 2.7), _r(b1 - 2.7)], "NB": nb(b1 - b0 + 2 * SC),
+              "T0": 38.9, "cati": cati_yazi(q)}
         if (mk["konum"], q["ad"]) in ic_uclar:
             mk["ic_uc"] = True
         if q["rol"] != "ana":
@@ -408,12 +421,16 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
     hatlar = []
     for e in (e for e in ck["kenarlar"] if e["tur"] == "sacak"):
         dz = adli[e["duzlemler"][0]]
-        ic = 1 if dz["yukari"][1] > 0 else -1                           # içeri yön (y): ön yüzde +1
-        ys = e["p"][1]                                                  # saçak çizgisi
+        dik = abs(e["p"][1] - e["q"][1]) > ESIK                         # kenar y boyunca: çapraz cumbanın saçağı (BK-116)
+        if dik and (abs(e["p"][0] - e["q"][0]) > ESIK or parca_of(dz["ad"])["rol"] != "capraz"):
+            raise Desteklenmiyor(f"{dz['ad']}: saçak kenarı x yönünde değil")
+        ax = 1 if dik else 0                                            # hattın koştuğu eksen
+        ic = 1 if dz["yukari"][1 - ax] > 0 else -1                      # içeri yön (y; dik hatta x): ön yüzde +1
+        ys = e["p"][1 - ax]                                             # saçak çizgisi
         yd = ys + ic * SC                                               # duvarın dış yüzü
-        r0, r1 = sorted((e["p"][0], e["q"][0]))
-        kes = govde.intersection(LineString([(r0, yd + ic * 0.5), (r1, yd + ic * 0.5)]))
-        duvar = sorted([round(min(p[0] for p in s.coords), 2), round(max(p[0] for p in s.coords), 2)]
+        r0, r1 = sorted((e["p"][ax], e["q"][ax]))
+        kes = govde.intersection(LineString([(yd + ic * 0.5, r0), (yd + ic * 0.5, r1)] if dik else [(r0, yd + ic * 0.5), (r1, yd + ic * 0.5)]))
+        duvar = sorted([round(min(p[ax] for p in s.coords), 2), round(max(p[ax] for p in s.coords), 2)]
                        for s in getattr(kes, "geoms", [kes]) if not s.is_empty and s.length > 1.0)
         if not duvar:
             raise Desteklenmiyor(f"{dz['ad']} saçağının altında duvar yok")
@@ -422,20 +439,29 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         q = parca_of(dz["ad"])
         bir = [b for b in (dz.get("birlesen") or []) if not b.startswith(q["ad"] + " ")]
         ad = f"{q['ad']}{' ve ' + ', '.join(b.rsplit(' ', 1)[0] for b in bir) if bir else ''} {dz['ad'].rsplit(' ', 1)[1]}"
-        hatlar.append({"ad": ad, "dz": dz["ad"], "q": q, "ic": ic, "ys": ys, "yd": yd, "duvar": duvar,
+        hatlar.append({"ad": ad, "dz": dz["ad"], "q": q, "ic": ic, "ys": ys, "yd": yd, "duvar": duvar, "dik": dik,
                        "a0": r0 - 0.2 if bos0 else r0, "a1": r1 + 0.2 if bos1 else r1,
                        "t0": w0 - 1.1 if bos0 else r0, "t1": w1 + 1.1 if bos1 else r1})
-    hatlar.sort(key=lambda h: (h["ic"] < 0, h["ys"]))
+    hatlar.sort(key=lambda h: (h["dik"], h["ic"] < 0, h["ys"]))
 
-    sacak = [{"ad": f"{h['ad']} saçağı", "o": "h", "face": _r(h["yd"]), "out": -h["ic"], "a0": _r(h["a0"]), "a1": _r(h["a1"]), "f0": _r(h["a0"]),
+    sacak = [{"ad": f"{h['ad']} saçağı", "o": "v" if h["dik"] else "h", "face": _r(h["yd"]), "out": -h["ic"], "a0": _r(h["a0"]), "a1": _r(h["a1"]), "f0": _r(h["a0"]),
               "f1": _r(h["a1"]), "t0": _r(h["t0"]), "t1": _r(h["t1"]), "R": anahtar[h["q"]["ad"]]} for h in hatlar]
-    dere_hat = [{"ad": h["ad"], "yon": "x", "a0": h["a0"], "a1": h["a1"], "kenar": _r(h["ys"] - h["ic"] * 0.2), "out": -h["ic"]} for h in hatlar]
+    dere_hat = [{"ad": h["ad"], "yon": "y" if h["dik"] else "x", "a0": h["a0"], "a1": h["a1"], "kenar": _r(h["ys"] - h["ic"] * 0.2), "out": -h["ic"]} for h in hatlar]
 
     # ---------- duvar üstü omegaları: baş makas omegası baş makasın boyunca saçaktan saçağa (D-32); saçak omegası kart modelinden (`veri.py`, D-39) ----------
     omega_duvar = []
     kalkan, ucu = [], []
     for k, q, rol in yer:
         if rol != "bas":
+            continue
+        if q["rol"] == "capraz":                                        # çapraz cumbanın kalkanı dış uçtaki duvarın üstünde (`capraz.py` gibi)
+            cz, (c0, c1) = CAPZ[q["ad"]], q["b"]
+            p = 1 if cz["on"] else -1
+            omega_duvar.append({"tur": "bas", "o": "h", "perp": _r(cz["dis"] + cz["ic"] * 5), "a0": _r(c0 - SC), "a1": _r(c1 + SC),
+                                "out": -1 if cz["on"] else 1, "yer": f"{kucuk(q['ad'])} kalkan hattı ({mks(q, k)} altı)"})
+            kalkan.append({"ad": f"{kucuk(q['ad'])} kalkanı ({mks(q, k)})", "r": 0 if cz["on"] else PI, "O": [0, _r(cz["dis"])],
+                           "R": anahtar[q["ad"]], "p": p, "uc": {"A": _r(p * (c0 - SC)), "B": _r(p * (c1 + SC))}, "sm": _r(p * cz["M"]),
+                           "duvar": {"A": _r(p * c0), "B": _r(p * c1)}, "altUc": {"A": True, "B": True}})
             continue
         a0, a1 = q["a"]
         sol = abs(k - a0) < abs(k - a1)
@@ -482,12 +508,68 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             for pc in dd["parcalar"]:
                 ilk.setdefault(pc.yuz, _nokta(adli[pc.yuz], pc.u0, 0)[0])
     yuz, hadve_ar, YK = {}, {}, {}
+    YKS = {}                                                            # BK-116: düzlem → [(yüz, x aralığı)]; bölünen ve çapraz yüzlerin aşıkları
+
+    def vadi_hatti(dz_ad: str, cz: dict) -> list:
+        """Düzlemin çapraz cumbayla birleştiği vadi hattı: [saçak ucu, derelerin birleştiği yer] (`capraz.py` › `dere_`)."""
+        vs = [e for e in ck["kenarlar"] if e["tur"] == "vadi" and dz_ad in e["duzlemler"]]
+        if len(vs) != 1:
+            raise Desteklenmiyor(f"{dz_ad}: çapraz cumbayla {len(vs)} vadi hattı; bir beklenir")
+        return [list(p_) for p_ in sorted((vs[0]["p"], vs[0]["q"]), key=lambda t: abs(t[1] - cz["bir"]), reverse=True)]
+
     for i, dz in enumerate(ck["duzlemler"]):
         P = [tuple(p) for p in dz["plan"]]
-        Q = _ote(P, [pay(P[j], P[(j + 1) % len(P)]) for j in range(len(P))])
         q = parca_of(dz["ad"])
         k = f"Y{i + 1}"
         YK[dz["ad"]] = k
+        if q["rol"] == "capraz":                                        # çapraz cumbanın yüzü: şeritler y boyunca, dış uçtaki kalkandan
+            cz, (c0, c1), sol_ = CAPZ[q["ad"]], q["b"], dz["yukari"][0] > 0
+            Q = _ote(P, [pay(P[j], P[(j + 1) % len(P)]) for j in range(len(P))])
+            hadve_ar[f"H{k}"] = (min(p[1] for p in Q), max(p[1] for p in Q))
+            yan_ = "sol" if sol_ else "sağ"
+            yuz[k] = {"ad": f"{q['ad']} {yan_} yüzü", "E": [_r(c0 - SC if sol_ else c1 + SC), 0], "d": [1 if sol_ else -1, 0], "R": anahtar[q["ad"]],
+                      "poly": [[_r(x), _r(y)] for x, y in Q], "eksen": "y", "hadve": f"H{k}", "_bas": cz["dis"] - cz["ic"] * (SC + 0.2),
+                      "_son": cz["bir"], "_parcalar": [q["ad"]],
+                      "_alin": sorted({round(Q[j][1], 2) for j in range(len(P)) if abs(P[j][1] - P[(j + 1) % len(P)][1]) < 0.01
+                                       and pay(P[j], P[(j + 1) % len(P)]) == 0.2}),
+                      "dere": vadi_hatti(dz["ad"], cz), "dere_yan": yan_}
+            YKS[dz["ad"]] = [(k, None)]
+            continue
+        vq = [c for c in T["parcalar"] if c["rol"] == "capraz" and any(e["tur"] == "vadi" and dz["ad"] in e["duzlemler"] and
+                                                                         any(d_.startswith(c["ad"] + " ") for d_ in e["duzlemler"]) for e in ck["kenarlar"])]
+        if vq:                                                          # çapraz cumbanın oturduğu yüz: vadilerin birleştiği yerden ikiye
+            cz, pg = CAPZ[vq[0]["ad"]], Polygon(P)                      # (her parça dışbükey, tek vadi hattı; `capraz.py` › MFL, MFR)
+            bx = pg.bounds
+            vs = [e for e in ck["kenarlar"] if e["tur"] == "vadi" and dz["ad"] in e["duzlemler"]]
+            if len(vs) != 2:
+                raise Desteklenmiyor(f"{dz['ad']}: çapraz cumbayla {len(vs)} vadi hattı; iki beklenir")
+            h = next(h for h in hatlar if h["dz"] == dz["ad"])
+            Qd = _ote(P, [pay(P[j], P[(j + 1) % len(P)]) for j in range(len(P))])
+            bas_x = ilk.get(dz["ad"], bx[0])                            # dizilim yüzün hangi ucundan: o uçtaki kalkan kenarından (iki parçada
+            bas_x = (min if abs(bas_x - bx[0]) < abs(bas_x - bx[2]) else max)(p_[0] for p_ in Qd)   # aynı çizgiler; `capraz.py` gibi)
+            YKS[dz["ad"]] = []
+            for ek_, yan_, kutu_, xs in (("a", "solu", (bx[0] - 1, bx[1] - 1, cz["M"], bx[3] + 1), (-1e9, cz["M"])),
+                                         ("b", "sağı", (cz["M"], bx[1] - 1, bx[2] + 1, bx[3] + 1), (cz["M"], 1e9))):
+                from shapely.geometry import box
+                pp = pg.intersection(box(*kutu_))
+                Q0 = [tuple(round(v, 4) for v in c) for c in pp.exterior.coords[:-1]]
+                Q0 = [t for i_, t in enumerate(Q0) if math.hypot(t[0] - Q0[i_ - 1][0], t[1] - Q0[i_ - 1][1]) > 0.01]
+                Q = _ote(Q0, [pay(Q0[j], Q0[(j + 1) % len(Q0)]) for j in range(len(Q0))])
+                kk = k + ek_
+                lo, hi = min(p[0] for p in Q), max(p[0] for p in Q)
+                hadve_ar[f"H{kk}"] = (lo, hi)
+                ve = next(e for e in vs if (min(e["p"][0], e["q"][0]) < cz["M"] - 0.5) == (ek_ == "a"))
+                yuz[kk] = {"ad": f"{h['ad']} yüzü ({vq[0]['ad']} {yan_})", "E": [0, _r(h["ys"])], "d": [0, h["ic"]], "R": anahtar[q["ad"]],
+                           "poly": [[_r(x), _r(y)] for x, y in Q], "eksen": "x", "hadve": f"H{kk}", "_bas": bas_x,
+                           "_son": hi if abs(bas_x - bx[0]) < abs(bas_x - bx[2]) else lo, "_parcalar": [q["ad"]],
+                           "_alin": sorted({round(Q0[j][0], 2) for j in range(len(Q0)) if abs(Q0[j][0] - Q0[(j + 1) % len(Q0)][0]) < 0.01
+                                            and pay(Q0[j], Q0[(j + 1) % len(Q0)]) == 0.2}),
+                           "dere": [list(p_) for p_ in sorted((ve["p"], ve["q"]), key=lambda t: abs(t[1] - cz["bir"]), reverse=True)],
+                           "dere_yan": "sol" if ek_ == "a" else "sağ"}
+                YKS[dz["ad"]].append((kk, xs))
+            YK[dz["ad"]] = k + "a"
+            continue
+        Q = _ote(P, [pay(P[j], P[(j + 1) % len(P)]) for j in range(len(P))])
         lo, hi = min(p[0] for p in Q), max(p[0] for p in Q)
         hadve_ar[f"H{k}"] = (lo, hi)
         h = next((h for h in hatlar if h["dz"] == dz["ad"]), None)
@@ -507,6 +589,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
 
     # ---------- aşıklar (kart modelinden: yüz ve sıra) ----------
     sira, masik = defaultdict(list), defaultdict(list)
+    sira_c = defaultdict(lambda: defaultdict(list))                     # BK-116: yüz → sıra → [(a, b, merkez, gerçek boy, bölünen uç)]
     for n, kt in IFC.items():
         if n.startswith("ASIK"):
             ps = ASIK.get(n) or {}
@@ -522,6 +605,17 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
                 continue
             if ps.get("Cati") not in YK:
                 raise Desteklenmiyor(f"kart modelinin aşığı {n} çatının yüzlerinden birinde değil ({ps.get('Cati')})")
+            if ps["Cati"] in YKS:                                       # BK-116: çapraz cumbanın yüzü (sıra y boyunca) ve bölünen yüz
+                x0_, y0_, _z0, x1_, y1_, _z1 = kt                       # (parça bölme çizgisinde kırpılır; `capraz.py` gibi)
+                for kk, xs in YKS[ps["Cati"]]:
+                    if xs is None:
+                        sira_c[kk][int(ps["Sira"])].append((y0_, y1_, (x0_ + x1_) / 2, y1_ - y0_, None))
+                        continue
+                    a_, b_ = max(x0_, xs[0]), min(x1_, xs[1])
+                    if b_ - a_ > 0.5:
+                        uc_ = "min" if a_ > x0_ + 0.5 else "max" if b_ < x1_ - 0.5 else None
+                        sira_c[kk][int(ps["Sira"])].append((a_, b_, (y0_ + y1_) / 2, x1_ - x0_, uc_))
+                continue
             sira[(YK[ps["Cati"]], int(ps["Sira"]))].append(kt)
     sondan = baslangic.get("x") == "max"
     asik = {}
@@ -535,6 +629,20 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             pf.append([round(b[3] - b[0], 2) for b in ps])
         artan = (Y["d"][1] > 0) != sondan                               # yerel t x ile artıyor (ön yüz) ve dizilim küçük x'ten
         asik[k] = {"sira": sr, "pafta": pf, "bas": "min" if artan else "max"}
+    for k, rows_ in sira_c.items():                                     # BK-116 (`capraz.py` › aşıklar ile aynı kural)
+        Y = yuz[k]
+        dx_, dy_ = Y["d"]
+        ax = 1 if Y["eksen"] == "y" else 0                              # sıranın koştuğu eksen
+        bolunen = {t[4] for ps_ in rows_.values() for t in ps_} - {None}
+        if len(bolunen) > 1:
+            raise Desteklenmiyor(f"{Y['ad']}: aşık sırası bölme çizgisinde iki uçtan kesik")
+        sondan_ = (bolunen.pop() == "min") if bolunen else baslangic.get("y" if ax else "x", "min") == "max"
+        artan = (dy_ if ax == 0 else -dx_) > 0
+        sr, pf = [], []
+        for _s, ps_ in sorted(rows_.items()):
+            sr.append(round(abs(ps_[0][2] - Y["E"][1 - ax]) / COS, 2))
+            pf.append([round(L_, 2) for _a, _b, _c, L_, _u in sorted(ps_, key=lambda t: t[0], reverse=sondan_)])
+        asik[k] = {"sira": sr, "pafta": pf, "bas": ("max" if sondan_ else "min") if artan else ("min" if sondan_ else "max")}
 
     if mahal_yuz:
         _mahal_yuzleri(T, masik, RF, yuz, hadve_ar, asik, Desteklenmiyor, _r, kucuk, mahal_kay or {}, hizada=mahal_sacak)
@@ -542,19 +650,38 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
     # ---------- mahya ----------
     mahya = []
     for e in (e for e in ck["kenarlar"] if e["tur"] == "mahya"):
+        if abs(e["p"][0] - e["q"][0]) < ESIK and CAPZ:                  # çapraz cumbanın mahyası (y boyunca); aşağıda
+            continue
         y = e["p"][1]
         x0, x1 = sorted((e["p"][0], e["q"][0]))
         q = next(q for q in T["parcalar"] if abs(q["mahya"][0][1] - y) < 0.5 and min(x1, q["a"][1] + SC) - max(x0, q["a"][0] - SC) > 1)
         mahya.append({"R": anahtar[q["ad"]], "topR": anahtar[q["ad"]], "r": PI / 2, "O": [0, 0], "s0": _r(y), "z": [_r(x0 - 0.2), _r(x1 + 0.2)],
                       "ad": f"{kucuk(q['ad'])} mahyası"})
     mahya.sort(key=lambda m: m["z"][0])
+    for ad_, cz in CAPZ.items():
+        z_ = sorted((cz["dis"] - cz["ic"] * (SC + 0.2), cz["bir"]))
+        mahya.append({"R": anahtar[ad_], "topR": anahtar[ad_], "r": PI, "O": [_r(cz["M"]), 0], "s0": 0, "z": [_r(z_[0]), _r(z_[1])],
+                      "ad": f"{kucuk(ad_)} mahyası"})
 
     # ---------- izolasyon: her makas aralığına bir şerit, ön duvardan arka duvara ----------
     ana = next(q for q in T["parcalar"] if q["rol"] == "ana")
     serme = f"çatı kapanmadan önce, aşıkların arasından; rulo ön duvardan arka duvara açılır, {'asma ' if ASMA else 'ters '}tavanın üstüne serilir"
     izo = {"ana": {"yon": "y", "bas": _r(ana["b"][0] + 10), "L": _r(ana["b"][1] - ana["b"][0] - 20), "ad": "Çatı izolasyonu · 10 cm rulo cam yünü",
                    "serme": serme}, "ek": []}
-    for q in (q for q in T["parcalar"] if q["rol"] != "ana"):
+    for q in (q for q in T["parcalar"] if q["rol"] == "capraz"):       # çapraz cumbanın çıkıntısının tavanı: cumba makaslarının arasında
+        cz, (c0, c1) = CAPZ[q["ad"]], q["b"]                             # (`capraz.py` › çıkıntılı cumba, BK-106)
+        ic_d = ana["b"][0] if cz["on"] else ana["b"][1]                 # ana çatının cumba tarafındaki duvarı
+        cm = sorted((m["konum"], m["ad"]) for m in makas if m["R"] == anahtar[q["ad"]] and (m["konum"] - ic_d) * cz["ic"] < 0)
+        uclar = sorted(cm + [(ic_d, None)])
+        for (u, ua), (v, va) in zip(uclar, uclar[1:]):
+            y0_, y1_ = (u + 4.2 if ua else u + 1), (v - 4.2 if va else v - 1)
+            if y1_ - y0_ < 1:
+                continue
+            arasi = f"{ua}–{va} arası" if ua and va else f"{ua or va} ile ana çatının duvarı arası"
+            izo["ek"].append({"yon": "x", "x": _r(c0 + 10), "y0": _r(y0_), "y1": _r(y1_), "L": _r(c1 - c0 - 20),
+                              "ad": f"Çatı izolasyonu · 10 cm rulo cam yünü ({kucuk(q['ad'])})", "bu": f"{kucuk(q['ad'])} · {arasi} · {{w}} × {{L}} cm",
+                              "serme": serme.replace("ön duvardan arka duvara", "sol duvardan sağ duvara")})
+    for q in (q for q in T["parcalar"] if q["rol"] not in ("ana", "capraz")):
         a0, a1 = q["a"]
         ic_uc = a1 if a1 < ana["a"][0] + 0.5 else a0                   # cumbanın iç ucu ana çatıya (ya da iç komşu cumbaya) bakan uç
         ks = sorted((m["konum"], m["ad"]) for m in makas if m["R"] == anahtar[q["ad"]])
@@ -574,10 +701,16 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         if not n.startswith("INIS") or n in atla:                       # atla: mahalin çatısının inişleri (`ek.mahal`)
             continue
         xc, yc = (kt[0] + kt[3]) / 2, (kt[1] + kt[4]) / 2
-        h = min(hatlar, key=lambda h: abs(yc - h["ys"]) + (0 if h["a0"] - 10 <= xc <= h["a1"] + 10 else 1e4))
+        if CAPZ:                                                        # BK-116: dik hat da var; inişin hattı kart modelinin yazdığı düzlemin hattı
+            aday = [h for h in hatlar if h["dz"] == (ASIK.get(n) or {}).get("Cati")] or hatlar
+            h = min(aday, key=lambda h: abs((xc if h["dik"] else yc) - h["ys"]) +
+                    (0 if h["a0"] - 10 <= (yc if h["dik"] else xc) <= h["a1"] + 10 else 1e4))
+            xc = yc if h["dik"] else xc                                 # inişin hat boyunca yeri
+        else:
+            h = min(hatlar, key=lambda h: abs(yc - h["ys"]) + (0 if h["a0"] - 10 <= xc <= h["a1"] + 10 else 1e4))
         w0, w1 = min(h["duvar"], key=lambda w: 0 if w[0] <= xc <= w[1] else min(abs(xc - w[0]), abs(xc - w[1])))
         s = min(max(xc, w0 + 17), w1 - 17)
-        inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": 0,
+        inisler.append({"hat": h["ad"], "s": _r(s), "yuz": _r(h["yd"]), "duvar": f"{h['ad']} saçağının altındaki duvar", "dis": 1 if h["dik"] else 0,
                         "kose": bool(abs(s - xc) > 0.5 or s < w0 + 17.5 or s > w1 - 17.5)})
         # Köşeye yakın iniş köşe direğinin hizasında iner (BK-109; Lokman, 2 Aralık 2026 17:29:22 UTC: "köşeye yakın dereleri her zaman
         # köşe direği hizasında indir bu kuraldır bir daha bozulmasın"): boru evin köşesinde, ağzı borunun hizasında (53 m² evin onaylı yeri)
@@ -600,4 +733,6 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             "hadve_ar": hadve_ar, "asik": asik, "mahya": mahya, "izo": izo, "dere_hat": dere_hat, "inisler": inisler, "tepe": tepe,
             "aralik": aralik, "ucu": ucu, "hatlar": [h["ad"] for h in hatlar], "parcalar": T["parcalar"], "anahtar": anahtar,
             "mahal_hatlari": mahal_hat, "mahal_sacak_duzlemleri": mahal_duz, **({"birlesim": bir} if bir else {}),
-            "sacak_hatlari": [{"ad": h["ad"], "perp": _r(h["yd"] + h["ic"] * 5), "a0": _r(h["a0"]), "a1": _r(h["a1"])} for h in hatlar]}
+            "sacak_hatlari": [{"ad": h["ad"], "perp": _r(h["yd"] + h["ic"] * 5), "a0": _r(h["a0"]), "a1": _r(h["a1"]),
+                               **({"dik": True} if h["dik"] else {})} for h in hatlar],
+            **({"capraz": CAPZ} if CAPZ else {})}
