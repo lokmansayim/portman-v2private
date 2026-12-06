@@ -678,6 +678,10 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             ops.append(op)
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         probes = [(cx, y0 - 25), (cx, y1 + 25)] if o == "h" else [(x0 - 25, cy), (x1 + 25, cy)]
+        if not any(oda_bul(q) for q in probes):                  # BK-116 (Lokman, 6 Aralık 2026 10:26:06 UTC: "aradaki 1 tane duvarı atlıyor"):
+            ceyrek = [(x0 + (x1 - x0) * f_, cy_) for f_ in (0.25, 0.75) for cy_ in (y0 - 25, y1 + 25)] if o == "h" else \
+                     [(cx_, y0 + (y1 - y0) * f_) for f_ in (0.25, 0.75) for cx_ in (x0 - 25, x1 + 25)]
+            probes = ceyrek                                      # panonun ortasına iç duvar T ile giriyorsa orta nokta duvarın içine düşer; çeyrek noktalara bakılır
         oda = oda_sec(probes)
         k = {"id": f"P{pr['id']}", "rect": [_r(v) for v in pr["rect"]], "o": o, "t": _r(pr["kalinlik"]), "duvar": pr["tur"],
              "tur": "STD" if abs(pr["boy"] - 125.5) < 0.01 else "OZEL", "boy": _r(pr["boy"]), "card": KK.get(pr["kod"]),
