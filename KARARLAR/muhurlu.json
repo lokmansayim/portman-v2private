@@ -1554,7 +1554,8 @@
    "kural": "63 m² tek evin (TK-11) montaj rehberi bütünüyle, Lokman'ın 5 Aralık 2026'da onayladığı (on dördüncü taslak) ve 6 Aralık 2026'da canlıda gördüğü düzeltmelerle yeniden dondurduğu hâliyle (D-212; karttan 12:47:34 UTC \"Evet, yeniden dondur\"): 464 parça, 20 adım ve bitmiş bina; her parçanın adımı, sırası, adı, kart yazısı, hareketi ve geometrisinin izi; adımların başlığı ve yazısı. Komut: python -m araclar.paket TK-11 <çıktı> --is-emri araclar/paket/girdi/TK11_r02_rehber.json --tavan ters. Sac parçaları tek kural tablosundan çizilir (kurallar/rehber/sac_parcalari.json); kesitte esas mühendis çizimidir (sac malzeme dosyası). Lokman'ın sayı verdiği yerler onun sözüyle kalır: saçak 30 cm, omega ayağının ezmesi 5 mm, kubbe saçak altı 17 cm. Tablonun 23 satırının sayıları (deger) kilitlidir: durumu Lokman'ın sözü ya da sac malzeme dosyası olan satırlar. Durumunda varsayım yazan satırlar hakem değildir ve kilitli değildir. Rehber kodunu, kural tablosunu ya da kubbeyi değiştiren her iş önce bu hedefi ve 13 evde koşan kural testini (testler/paket/test_bk109_sac_parcalari.py) geçer; fark Lokman'a tabloyla gösterilir (D-183 madde 7). Hedef örnek testler/paket/rehber_tk11_63_onayli/iz.json, test testler/paket/test_rehber_tk11_onayli.py; girdi araclar/paket/girdi/TK11_r02_rehber.json. Kubbenin 38 parçası ayrıca M-21'de, baş makas Z'si ve alın sacı M-17'de mühürlüdür. Yükleme listesi, teklif ve öteki evlerin rehberleri bu mühürde değil; rehber sitesine kurulum ayrı onaydır.",
    "kararlar": [
     "D-200",
-    "D-212"
+    "D-212",
+    "D-213"
    ],
    "pr": [
     360
@@ -1598,16 +1599,23 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv",
      "kapanis": "2026-12-06T13:04Z",
      "karar": "D-212"
+    },
+    {
+     "tarih": "2026-12-06T18:12Z",
+     "soz": "Evet, aç ve yeniden dondur",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP2FRKW1a2r5vx95a3n1Fcea",
+     "kapanis": "2026-12-06T18:17Z",
+     "karar": "D-213"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "47207a02f79b7173"
+     "iz": "a7fe1cbfdb085138"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "7e53fca6e6d543c4"
+     "iz": "38bdad6d612e7b17"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",

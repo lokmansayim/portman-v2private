@@ -7,7 +7,17 @@
   "kod": "araclar/paket/rehber/sayfa.py › renk_tablosu; araclar/paket/rehber/sahne.js › BASE, mat, tick",
   "test": "testler/paket/test_rehber_renk.py",
   "kural": "Bütün montaj rehberleri bu tabloyu kullanır: aynı parça türü her rehberde aynı renktedir. Adımda takılan parçalar tablodaki renkte (canlı), önceki adımların parçaları soluk görünür. Genel bakışta bütün parçalar canlıdır. Tabloda olmayan tür (pano, alçıpan, trapez sac, saçak ve alın sacı, dere, PVC, cam, kapı) gerçek rengindedir. Z damlalığın kırmızısı değişmez; başka hiçbir tür kırmızı değildir.",
-  "soluk": {"deger": 0.72, "aciklama": "Önceki adımların rengi bu oranda beyaza karışır (0: aynı renk, 1: beyaz)."},
+  "soluk": {"deger": 0.72, "aciklama": "Önceki adımların rengi bu oranda beyaza karışır (0: aynı renk, 1: beyaz).",
+   "solmayan_adim": {
+    "adim": "kaplama",
+    "kosul": "iş emrinde `rehber.surum: \"D-212\"` (şimdilik yalnız 63 m² ev)",
+    "durum": "lokman",
+    "kaynak": "Lokman, 6 Aralık 2026 UTC (D-213): 15:56:17 \"son adımda yani 20. adıma adım adım gelince çatı ve diğer materyaller renksiz kalıyor her adımda malzeme kendi rengini gösetiriyor\"; 15:57:39 \"19. adım ile başlıyor 18.adımda renkli\"; karttan 17:56:09 \"19 ve 20. adımda çatı renkli kalsın\" (soru: \"Son adımlarda çatı ve öteki parçalar hangi renkte görünsün?\").",
+    "kural": "Çatı kaplaması adımının parçaları (trapez sac, mahya, Z damlalık) sonraki adımlarda solmaz; öteki adımların parçaları bugünkü gibi solar.",
+    "kod": "araclar/paket/rehber/sahne.js › tick döngüsü (`sol`)",
+    "test": "testler/paket/test_rehber_renk.py › test_63m2_adimda_yeni_parca_canli_onceki_soluk, test_63m2_tabloda_olmayan_tur_de_solar"
+   }
+  },
   "metal_parlakligi_en_cok": 0.15,
   "renkler": [
     {"anahtar": "frame",   "terim": "alt çerçeve, omega, baş makas Z'si", "renk": "#1565c0", "ad": "mavi"},

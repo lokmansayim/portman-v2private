@@ -310,11 +310,18 @@ function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; 
   // şerit: vadi çizgisinden d0…dK uzakta ve vadi parçasının boyunca (uçlardan 40 cm taşar); düzlemler sonsuz olduğundan dört yandan sınırlanır
   const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / el, (q[1] - p[1]) / el], SRT_UZ = 40;
   const boyu = (c, yon) => new THREE.Plane(new THREE.Vector3(yon * u[0], 0, -yon * u[1]), yon * (u[0] * D.dis[0] / 2 + u[1] * D.dis[1] / 2 - (p[0] * u[0] + p[1] * u[1] + c)) / 100);   // yon 1: c'den ötesi kalır
-  const ic = [vadiDuzlem(Y, VK.dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-SRT_UZ, 1), boyu(el + SRT_UZ, -1)];   // şeridin içi (kopya için)
+  const HDV = mod ? 0 : 8, dK = VK.dK + HDV, dO = VK.dO + HDV;   // damlalık hadvenin eni kadar erken yükselir: hadve eni boyunca en büyük yükselmeyle kalkar (`yukEn`)
+  const ic = [vadiDuzlem(Y, dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-SRT_UZ, 1), boyu(el + SRT_UZ, -1)];   // şeridin içi (kopya için)
   // üst kanat ve tırnak (`ustKanat`) şeritte bütünüyle yukarı alınır: yükselen sac asıl parçanın içine girmez (M-17: değer, girmez)
   const disOf = tam => [tam ? ic[0] : ic[1].clone().negate(), vadiDuzlem(Y, -60), ic[2], ic[3]].map(pl => pl.clone().negate()), dis = disOf(!mod), disK = disOf(true), ms = []; g.traverse(o => { if (o.isMesh) ms.push(o); });   // asıl parça vadinin öte yanında 60 cm'ye kadar da kesilir
   ms.forEach(o => { if (mod !== 'kes') { const c = o.clone(); c.material = matKopya(o.material); c.material.clippingPlanes = ic;
-    const w = new THREE.Group(); w.userData.vadiKopya = true; w.position.copy(new THREE.Vector3(0, VK.YUK / Y.R.cos / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w); }
+    const w = new THREE.Group(); w.userData.vadiKopya = true; w.position.copy(new THREE.Vector3(0, VK.YUK / Y.R.cos / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w);
+    if (!mod) {   // damlalık basamak yapmaz (Lokman 6.12.2026 15:55): sacın yükseldiği bantta (dO…dK) sacla birlikte eğimle çıkar; düz kopya dO'da biter
+      c.material.clippingPlanes = [vadiDuzlem(Y, dO).negate(), ic[1], ic[2], ic[3]];
+      const r = o.clone(); r.material = matKopya(o.material); r.material.clippingPlanes = [ic[0], vadiDuzlem(Y, dO), ic[2], ic[3]];
+      const pl = vadiDuzlem(Y, 0), A = VK.YUK / Y.R.cos / 100 / (dK - dO), P = o.parent.matrixWorld;
+      const S = new THREE.Matrix4().set(1, 0, 0, 0, -100 * A * pl.normal.x, 1, -100 * A * pl.normal.z, A * (dK - 100 * pl.constant), 0, 0, 1, 0, 0, 0, 0, 1);
+      const wr = new THREE.Group(); wr.userData.vadiKopya = true; wr.matrixAutoUpdate = false; wr.matrix.copy(P.clone().invert().multiply(S).multiply(P)); wr.add(r); o.parent.add(wr); } }
     o.material = matKopya(o.material); o.material.clippingPlanes = (mod === 'ust' && o.userData.ustKanat) ? disK : dis; o.material.clipIntersection = true; });   // asıl: yalnız şeridin içi kesilir
 }
 // Ucu bir vadinin ucuna dayanan kalkan kenarı: o vadinin, kalkanla aynı çatıdaki yüzleri (K: rake; ot: kalkan kenarının o'su).
@@ -2448,7 +2455,7 @@ function tick() {
     if (all) animating = false;
   }
   const glow = animating ? 1 : Math.max(0, 1 - (t - stepEnd) / 0.9);
-  for (let s = 1; s <= N; s++) { const v = s === cur ? (D.soluk ? 0 : 0.08) + 0.34 * glow : 0; const sol = D.soluk && cur > 0 && s < cur; for (const m of stepMats[s]) { m.emissiveIntensity = v; if (D.soluk) m.color.copy(sol ? m.userData.soluk : m.userData.canli); } }
+  for (let s = 1; s <= N; s++) { const v = s === cur ? (D.soluk ? 0 : 0.08) + 0.34 * glow : 0; const sol = D.soluk && cur > 0 && s < cur && !(D212 && s === AD.kaplama);   /* BK-117 (D-212) (Lokman kart 6.12.2026 17:56): çatı kaplaması adımının parçaları sonraki adımlarda solmaz */ for (const m of stepMats[s]) { m.emissiveIntensity = v; if (D.soluk) m.color.copy(sol ? m.userData.soluk : m.userData.canli); } }
   if (playing && !animating && t > stepEnd + 1.3) {
     if (cur < N) goTo(cur + 1); else { playing = false; if (controls) controls.autoRotate = true; updatePlay(); }
   }

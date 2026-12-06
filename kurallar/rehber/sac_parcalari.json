@@ -152,6 +152,13 @@
       "okuma": "Oturumun okuması (söz değil): alın sacı yalnız vadinin bir dereye döküldüğü uçta kesilir (ucu vadinin ucuna en çok 5 cm uzak kalkan); iki kalkanın buluştuğu deresiz dış köşede aynı kalır. Derenin 10 cm uzaması, ucu iç köşede dik bir dereyle buluşan derede uygulanmaz (`dere_kosesi` gönyesi korunur). 62 m² evin dere verisi kayıtlıdır; bu kural o evde ölçülmez.",
       "kod": "araclar/paket/rehber/veri.py › dere hatları (vadi ucu uzaması); araclar/paket/rehber/sahne.js › `dereUcu`, `kalkanVadisi`, `vadiKenari`, `vadiBindir`; testler/paket/hakem_sacak_dere.py › `VADI_UZAMA`"
     },
+    "damlalik_vadide": {
+     "durum": "lokman",
+     "kaynak": "Lokman, 6 Aralık 2026 15:55:14 UTC, 63 m² rehberin 18. adımının iki ekran resmiyle (D-213): \"veranda ve cumba üstündeki damlalıkta kırılma var\". Önce/sonra resmine (`23_damlalik_basamagi_once_sonra_TASLAK.png`) ve çatı rengi resmine cevap, 18:11:58 UTC: \"şuan doğru\"; karttan 18:12:19 UTC: \"Evet, aç ve yeniden dondur\".",
+     "kural": "Z damlalık, trapez sacın vadi yanında metal tahtanın üstüne çıktığı yerde basamak yapmaz: sacın yükseldiği bantta sacla birlikte eğimle yükselir, sonra sacın üstünde düz devam eder. Damlalık ile trapez sac değer, birbirine girmez. Şimdilik yalnız iş emrinde `rehber.surum: \"D-212\"` yazan evde (63 m²) uygulanır.",
+     "okuma": "Oturumun okuması (söz değil): \"kırılma\" damlalığın 1,9 cm'lik basamağıdır; vadide damlalığın cumba çatısının eğiminden veranda çatısına geçtiği bükülme durur. Damlalık hadvenin eni kadar (8 cm) erken yükselir; hadve eni boyunca en büyük yükselmeyle kalkar.",
+     "kod": "araclar/paket/rehber/sahne.js › `vadiBindir` (mod yok: düz kopya ve eğik kopya, `HDV`)"
+    },
     "kose_inisi": {
       "deger": {"yakin_cm": 30.0},
       "durum": "lokman",
