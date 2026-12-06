@@ -681,19 +681,32 @@ function profilX(pts, x0, x1, m) {   // pts: [[y, h], ...] (cm); x0…x1 boyunca
   });
   // panel: 8 cm, C profil çerçeve (gösterim: dolu kesit)
   // `su.kiris_omega` (BK-113, `rehber.kiris_omegasi`; Lokman, 6 Aralık 2026 05:22:35 UTC): ön ve yan kirişin üstüne 100'lük saçak omegası,
-  // omega adımında. Gösterim: üst sırt 1 mm, iki yanda 3 cm kanat; kiriş 100 mm, omega kirişi sarar.
+  // omega adımında. Kesit duvar üstündeki saçak omegasının kesitidir (kural tablosu `omega_uclari`; D-183 madde 7: onaylı parçanın kesiti):
+  // üst sırt, iki yanda 3 cm kanat, içte ayak, dışta eğik dudak, ayağın ve dudağın ucunda ezme. Kiriş 100 mm; omeganın içi `OM100`.
   if (su.kiris_omega) {
-    const mo = mat('frame', AD.omega), KN = 3, e = 0.15;
+    const mo = mat('frame', AD.omega);
     const kart_ = (yer, L) => ({ kod: KB('omega_sacak'), ad: '100’lük saçak omegası', satir: [['Bu parça', `${yer} · L ${fmtc(L)} cm`], ['Yer', 'kirişin üstünde; panel omeganın üstüne oturur'], ['Liste', M.omega_liste.sacak]] });
+    const kesit = (g, H, z0, z1) => {   // yerel x dışa, yerel z kiriş boyunca; H kirişin üstü
+      const uI = -OM100 / 2, uD = OM100 / 2, b = (u0, u1, h0, h1) => g.add(lb(u0, u1, h0, h1, z0, z1, mo)), cu = (o_) => { o_.position.z = (z0 + z1) / 200; g.add(o_); };
+      b(uI - SAC, uD + SAC, H, H + SAC); b(uI - SAC, uI, H - 3, H); b(uI - OMG_AYAK, uI, H - 3 - SAC, H - 3); b(uD, uD + SAC, H - 3, H);
+      const d0 = [uD + SAC / 2, H - 3], d1 = [uD + 0.515, H - 1.055];   // dudağın iki ucu: duvar üstündeki saçak omegasının sayıları
+      cu(lc(d0[0], d0[1], d1[0], d1[1], mo, SAC, Math.abs(z1 - z0)));
+      b(uI - OMG_AYAK, uI - OMG_AYAK + OM_EZME, H - 3, H - 3 + SAC);
+      const dl = Math.hypot(d1[0] - d0[0], d1[1] - d0[1]), du = [(d1[0] - d0[0]) / dl, (d1[1] - d0[1]) / dl], dn = [-du[1] * SAC, du[0] * SAC];
+      cu(lc(d1[0] - du[0] * DUDAK_EZME + dn[0], d1[1] - du[1] * DUDAK_EZME + dn[1], d1[0] + dn[0], d1[1] + dn[1], mo, SAC, Math.abs(z1 - z0)));
+    };
     (D.verandalar || []).forEach(v => v.kiris.forEach(k => {
-      const [kx0, ky0, kx1, ky1] = k.rect, h = k.h1, g = new THREE.Group();
-      g.add(bp(kx0, kx1, ky0 - e - SAC, ky1 + e + SAC, h, h + SAC, mo)); g.add(bp(kx0, kx1, ky0 - e - SAC, ky0 - e, h - KN, h, mo)); g.add(bp(kx0, kx1, ky1 + e, ky1 + e + SAC, h - KN, h, mo));
+      const [kx0, ky0, kx1, ky1] = k.rect, S = serit('h', (ky0 + ky1) / 2, out), g = S.yeni(), [z0, z1] = [S.zOf(kx0), S.zOf(kx1)].sort((p, q) => p - q);
+      kesit(g, k.h1, z0, z1);
       add(AD.omega, g, 60, kart_(`${su.ad} ön kirişi`, kx1 - kx0));
     }));
     (su.yan || []).forEach((k, i) => {
-      const ky = d => k.ust_duvar + (k.ust_dis - k.ust_duvar) * d / k.L, g = new THREE.Group();
-      const kes = (a, b_) => [[yy(DD), ky(DD) + a], [yy(k.L), ky(k.L) + a], [yy(k.L), ky(k.L) + b_], [yy(DD), ky(DD) + b_]];
-      g.add(profilX(kes(SAC, 0), k.x0 - e - SAC, k.x1 + e + SAC, mo)); g.add(profilX(kes(0, -KN), k.x0 - e - SAC, k.x0 - e, mo)); g.add(profilX(kes(0, -KN), k.x1 + e, k.x1 + e + SAC, mo));
+      // yan kiriş eğimlidir: kesit kirişin eğiminde yatık bir çerçevede kurulur (çerçevenin ortası kirişin üst çizgisinin ortasında)
+      const ky = d => k.ust_duvar + (k.ust_dis - k.ust_duvar) * d / k.L, cx = (k.x0 + k.x1) / 2, ox = cx < (su.x0 + su.x1) / 2 ? -1 : 1;
+      const S = serit('v', cx, ox), g = S.yeni(), gi = new THREE.Group();
+      const zA = S.zOf(yy(DD)), zB = S.zOf(yy(k.L)), zm = (zA + zB) / 2, hm = (ky(DD) + ky(k.L)) / 2, Ls = Math.hypot(zB - zA, ky(k.L) - ky(DD));
+      kesit(gi, 0, -Ls / 2, Ls / 2);
+      gi.rotation.x = Math.atan(-(ky(DD) - hm) / (zA - zm)); gi.position.set(0, hm / 100, zm / 100); g.add(gi);
       add(AD.omega, g, 61 + i, kart_(`${su.ad} yan kirişi`, k.L));
     });
   }
@@ -1165,7 +1178,7 @@ function ondeLevha(lo, hi, alt, yt, yar, ond) {
       const alt = (H - BAS_KANAT) / 100;   // alt ucu baş makas omegasının dış kanalında
       const w = cerceve(G.r, ...G.O);
       const yar = (G.yarik || []).filter(([c0, c1]) => c1 > Math.min(a, b) + 0.01 && c0 < Math.max(a, b) - 0.01);
-      const onde = (G.onde || []).filter(o => o.s[1] > Math.min(a, b) + 0.01 && o.s[0] < Math.max(a, b) - 0.01);   // önde duran cumba makası
+      const onde = (G.onde || []).concat(G.onde_c || []).filter(o => o.s[1] > Math.min(a, b) + 0.01 && o.s[0] < Math.max(a, b) - 0.01);   // önde duran cumba makası
       const sekiller = [];
       if (!yar.length && !onde.length) {
         const sh = new THREE.Shape();

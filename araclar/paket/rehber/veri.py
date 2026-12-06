@@ -1439,7 +1439,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                     raise Desteklenmiyor(f"`rehber.cumba_ic_ucu`: {mk_['ad']} cumbasının arkasındaki ana çatı kalkanı bulunamadı; yalnız öndeki cumbada kuruldu")
                 ASIK_C.append({"ad": "Cumba aşık C'si", "konum": _r(kk[0]["O"][1] - girinti.IC_UC), "bas": mk_["bas"], "son": mk_["son"], "R": mk_["R"],
                                "yon": "x", "bu": f"{kk[0]['ad']} önünde · {mk_['ad']} hizasında, L {fmtc(mk_['son'] - mk_['bas'])} cm"})
-                kk[0].setdefault("onde", []).append({"s": [mk_["bas"], mk_["son"]], "R": mk_["R"], "ad": "Cumba aşık C'si"})
+                kk[0].setdefault("onde_c", []).append({"s": [mk_["bas"], mk_["son"]], "R": mk_["R"], "ad": "Cumba aşık C'si"})
             if not ASIK_C:
                 raise Desteklenmiyor("`rehber.cumba_ic_ucu: \"tek_c\"` yalnız önde paralel cumbası olan evde yazılır")
         if GIR and UM:
@@ -2312,7 +2312,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                    "".join(f" {kucuk(q['ad']).capitalize()} {_YON[0] if sol_ else _YON[1]} kalkanının {_YON[3] if 'B' in kp else _YON[2]} ucu cumbanın çatısıyla aynı "
                            "düzleme iner: alın ve Z orada cumbanın mahyasından başlar." for q, sol_, kp in GC["ucu"]) +
                    "".join(f" {k_['ad'].split(' (')[0].capitalize()}nın önünde cumbanın {'aşık C’si' if ASIK_C else 'iç uçtaki makası'} durur. {'C’nin' if ASIK_C else 'Makasın'} önde durduğu yere betopan takmayın. "
-                           "Betopanı cumba çatısının üstünde kalan yere takın." for k_ in kalkan if k_.get("onde")))
+                           "Betopanı cumba çatısının üstünde kalan yere takın." for k_ in kalkan if k_.get("onde") or k_.get("onde_c")))
         if not PCU:
             ka["kamera"] = K([ana_q["a"][0], 3.0, DY / 2], -0.9, 0.3, 16, True)
         iz_ = AD_["Çatı izolasyonu"]
