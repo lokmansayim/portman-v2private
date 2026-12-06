@@ -1914,6 +1914,12 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                 _kay = _pc.get("disari_cm", 0.0)                 # iki çerçeve birlikte öne kayar: ön çerçevenin üst kenarı duvarın dış yüzünde
                 _o = _O(_q); _o = [_o[0], _o[1] - _kay]
                 _z0 = _q["ust"] - _q["egim"] * _D - (_q["egim"] * _kay if _k == "on" else 0)
+                if _k == "on":      # ön çerçevenin dış köşedeki alt ucu (çapraz çubuğun kesim başı): sağ çerçevenin başlangıcı tam buraya gelir
+                    _tx, _ty = max(((c["kesim_basi"] if c["kesim_basi"][0] > c["kesim_sonu"][0] else c["kesim_sonu"]) for c in _c["cubuklar"]),
+                                   key=lambda p_: (p_[0], -p_[1]))
+                    _tip = ([_o[0] + _tx / 10, _o[1] + _ty / 10 * _f], _z0 + _ty / 10 * _f * _q["egim"])
+                else:               # Lokman, 6 Aralık 2026 08:22:11 UTC: "alt uçları birbirlerine tam değerler"
+                    _o, _z0 = _tip
                 _q["cerceve"] = {"ad": _c["ad"], "O": _o, "u": _u, "v": _v, "z0": _r(_z0), "egim": _q["egim"],
                                  "en": _r(_c["kutu"]["en"] / 10), "boy": _r(_c["kutu"]["boy"] / 10),
                                  "cubuklar": [{"no": c["no"], "L": _r(c["boy"] / 10, 1), "k": [[_r(x / 10), _r(y / 10)] for x, y in c["koseler"]]}
