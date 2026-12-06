@@ -730,7 +730,8 @@ function matKes(key, step, pl, ad) {
       const o = mesh(geo, mi); o.material = mi; g.add(o);
     });
     g.traverse(o => { if (o.isMesh) o.material.side = THREE.DoubleSide; });
-    add(AD.makas, g, 900 + (su.don ? 1 : 0), { kod: null, ad: 'Veranda paneli iskeleti (8 cm C)', satir: [['Bu parça', `${su.kol || su.ad} · çerçeve ${c.ad} · ${fmtc(c.en)} × ${fmtc(c.boy)} cm · ${c.cubuklar.length} çubuk (C 80 × 45 × 10 × 1,0 mm)`], ['Oturma', `dış kenar kirişin dış kenarında; eğim %${fmt(c.egim * 100, 1)}`], ['Liste', LS.panel], ['Ne zaman', 'makaslarla birlikte gelir, makaslardan sonra takılır'], ['Kaynak', 'orijinal üretim çerçevesi (taslak)']] });
+    // sıra makasların ve kubbe makaslarının hemen ardından: adımın parçaları 63 m² rehberindeki gibi tek tek düşer (Lokman, 6 Aralık 2026 10:11:34 UTC)
+    add(AD.makas, g, D.makas.filter(q => !q.uretim).length + (D.ek || []).filter(q => q.adim === AD.makas && q.sirali).length + (su.don ? 1 : 0), { kod: null, ad: 'Veranda paneli iskeleti (8 cm C)', satir: [['Bu parça', `${su.kol || su.ad} · çerçeve ${c.ad} · ${fmtc(c.en)} × ${fmtc(c.boy)} cm · ${c.cubuklar.length} çubuk (C 80 × 45 × 10 × 1,0 mm)`], ['Oturma', `dış kenar kirişin dış kenarında; eğim %${fmt(c.egim * 100, 1)}`], ['Liste', LS.panel], ['Ne zaman', 'makaslarla birlikte gelir, makaslardan sonra takılır'], ['Kaynak', 'orijinal üretim çerçevesi (taslak)']] });
   } else if (su.iskelet) {
     const g = new THREE.Group(), mi = mt('truss', AD.makas), CW = 4, kes = (d0, d1) => [[yy(d0), ust(d0)], [yy(d1), ust(d1)], [yy(d1), ust(d1) - su.kal], [yy(d0), ust(d0) - su.kal]];
     const xs = []; for (let x = su.x0; x < su.x1 - CW - 1; x += 60) xs.push(x); xs.push(su.x1 - CW);

@@ -2707,8 +2707,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         mk_ = sorted((e for e in EK if e["adim"] == S["makas"]), key=lambda e: e["sira"])   # 09:49:27 UTC); sıra `ek.uretim_makaslari`'ndan:
         if not mk_ or any("sirali" in e for e in mk_):                                     # ana çatı, cumba, kısa ve çapraz, kubbe
             raise Desteklenmiyor("`rehber.makas: \"sirayla\"` yalnız makasları üretim çizimlerinden gelen evde yazılır")
-        for i_, e in enumerate(mk_):
-            e["sira"], e["sirali"] = i_, True
+        n_s = sum(1 for m_ in makas if not m_.get("uretim"))   # BK-116 (Lokman, 6 Aralık 2026 10:11:34 UTC: "makasları aynı 63 m² mühürlü
+        for i_, e in enumerate(mk_):                            # montaj rehberindeki gibi sırayla getir"): şablon makasları önce, üretim makasları ardından
+            e["sira"], e["sirali"] = n_s + i_, True
     genel = [
         {"grp": "Duvar panoları"}, {"pre": ["D-", "I-"], "adlar": []},
         {"grp": "Ekler, köşeler ve veranda"}, {"pre": ["H-", "B-", "V-"], "adlar": ["Çektirme"]},
