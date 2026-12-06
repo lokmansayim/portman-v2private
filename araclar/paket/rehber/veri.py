@@ -1298,7 +1298,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         omega_duvar = [o for o in omega_duvar     # altında: duvar üstü kotunda omega parçası askıda kalır, çizilmez
                        if not (o["tur"] == "sacak" and o["o"] == "v" and _vk[0] - 0.6 < o["perp"] < _vk[2] + 0.6
                                and o["a0"] > _vk[1] - SC - 1 and o["a1"] < _vk[3] + 0.01)]
-    if GVK and MAHAL_AD:                          # köşe kırmalı gömme veranda (Lokman 6 Aralık 07:03): verandaya bakan gövde duvarında baş makas omegası yok, yalnız 100'lük duvar omegası
+    if GVK and any(m.get("tip") == "kirma" for m in (HZ.get("cati_serit") or {}).get("mahal_catilari", [])):   # köşe kırmalı gömme veranda (Lokman 6 Aralık 07:03): verandaya bakan gövde duvarında baş makas omegası yok, yalnız 100'lük duvar omegası
         for d_ in [o for o in omega_duvar if o["tur"] == "duvar"]:
             for b_ in [o for o in omega_duvar if o["tur"] == "bas" and o["o"] == d_["o"] and abs(o["perp"] - d_["perp"]) < 8]:
                 if min(b_["a1"], d_["a1"]) - max(b_["a0"], d_["a0"]) > 1:
