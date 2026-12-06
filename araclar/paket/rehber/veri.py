@@ -98,6 +98,9 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
     ve teklif bu anahtarı okumaz; anahtarsız İş Emri'nin rehberi aynen kalır.
 
     - `oda_sirasi`: oda adımlarının sırası, evin kapalı odalarının ana adlarıyla, her biri bir kez (yazılmazsa `oda_sirasi()`).
+    - `surum: "D-212"` (BK-117; Lokman, 6 Aralık 2026 11:51:57 UTC: "şuan sadece 63 m² nini … aç diğerlerine daha sonra bakarız"): Lokman'ın
+      6 Aralık 2026 düzeltmeleri (D-212) yalnız bu anahtarı yazan evde açılır. Kart modeli de bu anahtarı okur (kulaksız H, veranda tavan
+      omegasının yönü; `motor/kart_model.py`, `motor/yerlesim/girdi.py`); yükleme listesi ve teklif okumaz.
     - `kubbe: "karkasli_pano"`: kubbenin parçaları karkaslı pano, odanın diziliminde art arda (`ek._kubbe_karkasli`).
     - `adimsiz_oda` (BK-97, D-181): kendi adımı olmayan odalar (duvarları önceki odalarla kurulan hol). `oda_sirasi` ile birlikte evin
       odalarını birer kez yazar; bu odaya düşen pano, H ya da direk varsa rehber kurulmaz.

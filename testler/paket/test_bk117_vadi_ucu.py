@@ -1,7 +1,7 @@
 """BK-117, D-212: vadinin dereye döküldüğü uç (kural tablosu `vadi_ucu`).
 
 Hakem: Lokman'ın 6 Aralık 2026 sözleri (D-212 tablosu, madde 7, 8 ve "Vadi ucu") ve onayladığı resimler (08j: 08:37:00 UTC "onaylıyorum
-bir sorun gözükmüyor"; öteki evler 14a–14d: 09:54:21 UTC "onaylıyorum"). Ölçü: vadinin bir dereye vardığı her uçta dere vadi ucundan
+bir sorun gözükmüyor"). Kapsam: şimdilik yalnız `rehber.surum: "D-212"` yazan ev (63 m²; Lokman 11:51:57 UTC). Ölçü: vadinin bir dereye vardığı her uçta dere vadi ucundan
 en az 10 cm öteye uzar (eşik 0,5 cm); ucu iç köşede dik bir dereyle buluşan dere uzamaz (D-208 gönyesi). Rehberli evlerin hepsinde koşar
 (D-183 madde 4). Çizimin kuralı uyguladığı yerler metin olarak denetlenir; parçaların son hâlini onaylı izler tutar.
 """
@@ -23,8 +23,6 @@ EVLER = H.evler()
 # Lokman'a 6 Aralık 2026'da resimle gösterilen evler: ev → vadi ucunda 10 cm uzayan dere hatları
 UZAYAN = {
     "TK-11": {"veranda çatısı"},
-    "TK-04": {"cumba sol yanı"},
-    "KP-85": {"cumba sol yanı"},
 }
 
 
@@ -42,6 +40,8 @@ def test_vadi_ucunda_dere_10_cm_uzar(ev):
     if ev.get("veri"):
         pytest.skip("verisi kayıtlı ev (62 m²): dere hattı koddan kurulmaz; bu evde kural ölçülmez (bilinmiyor)")
     d, _ = H.veri(ev)
+    if not d.get("d212"):
+        pytest.skip("kural şimdilik yalnız `rehber.surum: \"D-212\"` yazan evde (63 m²) açık (Lokman, 6 Aralık 2026 11:51:57 UTC); öteki evlere ayrı işle yayılır")
     hatlar = [h for h in d.get("dere", {}).get("hatlar", []) if "alt" not in h]
     for p in _vadi_uclari(d):
         for h in hatlar:
@@ -79,6 +79,6 @@ def test_sahne_vadi_ucu_kurallarini_uygular():
     assert "vadiBindir(Y, w, vadiKenari(Y).dS, 'ust')" in js                         # alın sacı trapez sacın kesim hizasında açılı kesik, üstte
     assert "vadiBindir(Y, K.w, vadiKenari(Y).dS, 'kes')" in js                       # C kapama aynı açıda kesik
     assert "vadiBindir(Y, g, null)" in js                                            # damlalık yükselen sacın üstünde
-    assert "F.length = 1;" in js                                                     # trapez sac vadinin bütün boyunca metal tahtanın üstünde
-    assert "const katT = (gr, d0, d1, n0, n1, m) => { const P = VK.bant(d0, d1, n1, PV);" in js   # metal tahta vadinin bütün boyunca
-    assert "const PV = (Y.alin && Y.alin.length) ? Y.P : PVof(Y);" in js             # alın sacı takılan yüzde ters mahya ve tahta kalkan kenarında biter
+    assert "if (D212) { F.length = 1;" in js                                                     # trapez sac vadinin bütün boyunca metal tahtanın üstünde
+    assert "const katT = !D212 ? kat : (gr, d0, d1, n0, n1, m) => { const P = VK.bant(d0, d1, n1, PV);" in js   # metal tahta vadinin bütün boyunca
+    assert "const PV = !D212 || (Y.alin && Y.alin.length) ? Y.P : PVof(Y);" in js             # alın sacı takılan yüzde ters mahya ve tahta kalkan kenarında biter

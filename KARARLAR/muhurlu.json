@@ -292,7 +292,7 @@
      "iz": "74e45aa70f67aacf"
     }
    ],
-   "durum": "mühürlü",
+   "durum": "açık",
    "gecmis": [
     {
      "tarih": "2026-11-05 07:15",
@@ -301,7 +301,12 @@
      "kapanis": "2026-11-05T10:47Z",
      "karar": "D-53"
     }
-   ]
+   ],
+   "acilis": {
+    "tarih": "2026-12-06T12:07Z",
+    "soz": "Evet, mühürleri aç ve başla",
+    "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv"
+   }
   },
   {
    "kod": "M-04",
@@ -1246,7 +1251,7 @@
      "iz": "733a0bafb224d0cb"
     }
    ],
-   "durum": "mühürlü",
+   "durum": "açık",
    "gecmis": [
     {
      "tarih": "2026-12-04T05:37Z",
@@ -1255,7 +1260,12 @@
      "kapanis": "2026-12-05T10:01Z",
      "karar": "D-200"
     }
-   ]
+   ],
+   "acilis": {
+    "tarih": "2026-12-06T12:07Z",
+    "soz": "Evet, mühürleri aç ve başla",
+    "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv"
+   }
   },
   {
    "kod": "M-18",
@@ -1513,7 +1523,7 @@
      "iz": "df1b815fbc22a3d8"
     }
    ],
-   "durum": "mühürlü",
+   "durum": "açık",
    "gecmis": [
     {
      "tarih": "2026-12-05T09:56Z",
@@ -1522,7 +1532,12 @@
      "kapanis": "2026-12-05T10:01Z",
      "karar": "D-200"
     }
-   ]
+   ],
+   "acilis": {
+    "tarih": "2026-12-06T12:07Z",
+    "soz": "Evet, mühürleri aç ve başla",
+    "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv"
+   }
   },
   {
    "kod": "M-22",
@@ -1565,7 +1580,7 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq"
     }
    ],
-   "durum": "mühürlü",
+   "durum": "açık",
    "gecmis": [],
    "kilitler": [
     {
@@ -1672,7 +1687,12 @@
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.kubbeli_kapama.deger",
      "iz": "1e86f2358c684bfc"
     }
-   ]
+   ],
+   "acilis": {
+    "tarih": "2026-12-06T12:07Z",
+    "soz": "Evet, mühürleri aç ve başla",
+    "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv"
+   }
   },
   {
    "kod": "M-23",

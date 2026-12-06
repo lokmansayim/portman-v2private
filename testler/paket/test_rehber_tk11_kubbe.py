@@ -179,7 +179,8 @@ def test_girdi_onayli_girdi_ve_rehber_anahtari():
     from araclar.paket import uret
     yeni, onceki = (json.loads(y.read_text(encoding="utf-8")) for y in (IE, IE_ONCEKI))
     rehber = yeni.pop("rehber")
-    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim"}
+    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim", "surum"}
+    assert rehber["surum"] == "D-212"   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu evde; kart modeli de bu anahtarı okur (kulaksız H, veranda tavan omegası)
     assert (rehber["oda_sirasi"], rehber["adimsiz_oda"], rehber["kubbe"]) == (ODA_ADIMLARI, ADIMSIZ_ODA, "karkasli_pano")
     assert yeni == onceki
     yeni = json.loads(IE.read_text(encoding="utf-8"))

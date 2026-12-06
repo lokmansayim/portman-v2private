@@ -1392,7 +1392,7 @@ def test_sacak_saci(olcum, i):
     sc, ev, farklar, n, s = P["sacak_saci"]["deger"], EV_ADI[i], [], 0, OMEGA_SAC
     # BK-117 (D-212; Lokman, 6 Aralık 2026 05:45:19 UTC "OSB'nin üstünde kalmalı"; 06:29:02 UTC "Evet doğrusu bu"): OSB'li çatıda kıvrım OSB'nin
     # ve nem bariyerinin üstündedir; alın o katmanların kalınlığı kadar yüksektir (alın sacındaki yalıtım gibi).
-    osb = olcum(i)["veri"]["kaplama"].get("osb") or {}
+    osb = (olcum(i)["veri"]["kaplama"].get("osb") or {}) if olcum(i)["veri"].get("d212") else {}   # şimdilik yalnız `rehber.surum: "D-212"` yazan evde (63 m²)
     alin_cm = sc["alin_mm"] / 10 + (osb.get("kal", 0) + osb.get("nem", 0) if osb else 0)
     for p in olcum(i)["parcalar"]:
         if p["ad"] != "Saçak sacı":

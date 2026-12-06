@@ -1524,7 +1524,7 @@ def _kubbe_damlaligi(kb: dict, ls, CO: dict, Hd: float) -> list[dict]:
                               ["Yön", f"{mm(KOL_D)} mm'lik kısa kol duvarda, {mm(KOL_C)} mm'lik uzun kol kubbe çatısının üstünde (Lokman, 2.12.2026)"],
                               ["Montaj", "duvardaki kolun üst dudağı duvara yaslanır, damlalık vidayla sıkıştırılır; çatıdaki kolun dudağı shingle'a iner"],
                               ["Görev", "duvardan süzülen suyu kubbe çatısının üstüne akıtır"],
-                              ["Kesim", f"saçak hizasında {mm(KOL_C)} mm'lik kol açıyla kesilir (ilk {vf:.0f} cm); tepeye doğru duvardaki kol makasa kadar çıkar, baş makas omegasının çıkıntısına geldiği yerde kertilir (son {Lh - vt:.0f} cm)"],
+                              ["Kesim", f"saçak hizasında {mm(KOL_C)} mm'lik kol açıyla kesilir (ilk {vf:.0f} cm); duvardaki kol tepeye, makasa kadar çıkar ve baş makas omegasının çıkıntısının üstüne biner; kolun dudağı çıkıntının yerinde kertilir (son {Lh - vt:.0f} cm)"],
                               ["Liste", ls("Özel mahya")]]})
         Mm = {"v": [], "f": []}
         for v0, v1 in zip(ist, ist[1:]):

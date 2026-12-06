@@ -99,6 +99,8 @@ def bulgular(ev: dict, d: dict, satirlar: list[dict] | None) -> list[dict]:
 
     def vadi_ucu(h, a_d, a_s):
         """Derenin bu ucu bir vadinin ucundaysa dere sacdan 10 cm öteye uzar (ters mahyanın suyu dereye dökülür): beklenen sac ucu ± 10."""
+        if not d.get("d212"):                                   # şimdilik yalnız `rehber.surum: "D-212"` yazan evde (63 m²); öteki evlerde dere sac ucunda biter
+            return False
         i = 0 if h["yon"] == "x" else 1
         if not any(abs(p[1 - i] - h["kenar"]) <= 2 and abs(p[i] - a_s) <= 2 for p in vadi_uclari):
             return False

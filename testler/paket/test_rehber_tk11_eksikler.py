@@ -80,7 +80,7 @@ ODALAR = ["YATAK ODASI 1", "BANYO", "YATAK ODASI 2", "YAŞAMA ALANI", "HOL"]
 KAMERA = {"veranda": {"t": [0.2, 0.6, -0.2], "az": 2.15, "el": 0.62, "d": 14.5},
           "kalkan": {"t": [0, 1.8, 0], "az": 2.1, "el": 0.4, "d": 14},
           "dere": {"t": [0, 1.4, 0], "az": 2.1, "el": 0.6, "d": 15.5}}
-REHBER = {"oda_sirasi": ODALAR[:-1], "adimsiz_oda": ["HOL"], "kubbe": "karkasli_pano", "makas": "sirayla", "mahal_sacagi": "standart",
+REHBER = {"surum": "D-212", "oda_sirasi": ODALAR[:-1], "adimsiz_oda": ["HOL"], "kubbe": "karkasli_pano", "makas": "sirayla", "mahal_sacagi": "standart",
           "adim": {"veranda": {"kamera": KAMERA["veranda"], "aralik": 0.8}, "kalkan": {"kamera": KAMERA["kalkan"]},
                    "dere": {"kamera": KAMERA["dere"]}}}
 # Lokman, 4 Aralık 2026 21:56:36 UTC (tavan omegaları adımının ekran görüntüsüyle): "omegaları dizerken bu açıdan göster"; 21:56:48 UTC:
@@ -130,7 +130,7 @@ def d(kurulum):
 @pytest.fixture(scope="module")
 def onceki(kurulum):
     """28 Kasım'ın (BK-95) seçimleriyle aynı ev: yalnız oda sırası ve kubbe. Bugünkü dört seçim yok."""
-    return kurulum["kur"]({"oda_sirasi": ODALAR, "kubbe": "karkasli_pano"})
+    return kurulum["kur"]({"surum": "D-212", "oda_sirasi": ODALAR, "kubbe": "karkasli_pano"})
 
 
 def test_girdinin_rehber_secimleri(kurulum):
@@ -297,7 +297,7 @@ def test_verandanin_sacaginda_sacak_saci(d, onceki):
     p = d["adimlar"][d["S"]["sacak"]]["p"]
     assert "Saçaklar: ana çatı ve sağ cumba ön, ana çatı arka, veranda çatısı. " in p
     js = SAHNE.read_text(encoding="utf-8")
-    assert "const KAY = e.kay || 0, ht = TB + HEEL + (KAY - 0.2) * e.R.tan + (AH + OSBK + (OSBK ? SAC : -SAC / 2)) / e.R.cos," in js   # yalnız kıvrımın kotu; BK-117 (D-212): OSB varsa OSB'nin üstünde
+    assert "const KAY = e.kay || 0, ht = TB + HEEL + (KAY - 0.2) * e.R.tan + (D212 && OSBK ? AH + OSBK + SAC : AH - SAC / 2) / e.R.cos," in js   # yalnız kıvrımın kotu; BK-117 (D-212): OSB varsa OSB'nin üstünde
     assert "const AL = 30.2, zMax" in js and "PAY" not in js                     # sac kaymaz: tırnak ve alın ana çatıdaki yerinde
     assert "const sa = lb(SACAK_TIRNAK_X, AL, hs - SAC, hs, u0, u1, m);" in js
     assert "GZ.forEach(([zc, yon]) => { gonyele(sa, zc, yon, AL / 100); gonyele(tr, zc, yon, AL / 100); });" in js
