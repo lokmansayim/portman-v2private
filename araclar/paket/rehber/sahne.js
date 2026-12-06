@@ -4,6 +4,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const D = JSON.parse(document.getElementById('pafta').textContent);
 // BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız İş Emri'nde `rehber.surum: "D-212"` yazan evde (63 m²) açılır; öteki evler aynen kalır.
 const D212 = !!D.d212;
+// TASLAK (çelik kapıya derinlik; Lokman, 6 Aralık 2026 18:48:25 UTC): veride `kapi_derin` yokken kapalıdır (hiçbir evde yok; 63 m²'nin mühürlü izi aynı kalır).
+// Lokman'ın onayından sonra yalnız 63 m² evin verisine yazılır (M-22 onun sözüyle açılır, iz D-02 ile yeniden alınır).
+const KAPI_DERIN = D212 && !!D.kapi_derin;
 const $ = id => document.getElementById(id);
 const now = () => performance.now() / 1000;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,6 +142,9 @@ const BASE = {
   pvc:      { color: 0x383e42, roughness: 0.4, metalness: 0.1 },      // antrasit gri PVC (RAL 7016; Lokman 26.10.2026)
   glass:    { color: 0x9cc3dc, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.38 },
   cdoor:    { color: 0x3e464e, roughness: 0.45, metalness: 0.35 },
+  ckapi_ahsap: { color: 0xb06a34, roughness: 0.6 },
+  ckapi_cita:  { color: 0x8a4c22, roughness: 0.6 },                // TASLAK: çelik kapının MDF paneli ve pervazı (kesit resmindeki ahşap)
+  ckapi_krom:  { color: 0xdfe3e6, roughness: 0.35, metalness: 0.3 },  // TASLAK: kol, rozet, eşik
   truss:    { color: 0xb3bcc3, roughness: 0.4, metalness: 0.6 },
   betopan:  { color: 0xc6c9c8, roughness: 0.9 },
   tomega:   { color: 0x9fb0bc, roughness: 0.4, metalness: 0.6 },
@@ -2081,8 +2087,11 @@ D.doors.forEach((d, i) => {
       add(AD.dograma, g, wo++, { kod: W.kod || null, ad: kart(W.kod || null, W.ad), satir: [['Bu parça', `boşluk 180 × 180 · pencere 178 × 178 (iki yanda 1’er cm pervaz payı) · eşik ${op.s} cm`], ['Bölme', '4 bölme: iki yanda sabit cam, ortada iki açılır kanat (çift açılım)'], ['Renk', M.pvc_renk], ['Pervaz', 'orta kayıttan, dıştan biner; içte pervaz matik'], ['Not', 'verilen ölçüler iç ölçüdür'], ['Oda', roomName(p.room)], ['Liste', W.liste], ['Kaynak', 'Lokman çizimi 180/180 (26.10.2026)']] }, { ackapa: hk });
       return;
     }
+    const DERIN = KAPI_DERIN && op.kind === 'door_ext';
+    if (!DERIN) {
     box(a0, a0 + f, c - dpt, c + dpt, sill, top, fm); box(a1 - f, a1, c - dpt, c + dpt, sill, top, fm);
     box(a0 + f, a1 - f, c - dpt, c + dpt, top - f, top, fm);
+    }
     if (op.kind === 'win') {
       box(a0 + f, a1 - f, c - dpt, c + dpt, sill, sill + f, fm);
       {   // Pencere kasası H dikmelerinin 2,5 cm yanağına dıştan biner (BK-109; Lokman, 2 Aralık 2026 17:33:13 UTC: "orta kayıttan dıştan binili
@@ -2130,6 +2139,41 @@ D.doors.forEach((d, i) => {
       });
       const kod = W.kod || null;
       add(AD.dograma, g, wo++, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
+    } else if (DERIN) {
+      // TASLAK: derinlikli çelik kapı. Kasa duvar kalınlığınca; dış yanda bini; kanat 7 cm (çelik gövde + iki yüzde MDF panel, kabartmalı);
+      // iki yüzde pervaz; eşik, kol, rozet, dürbün, 3 menteşe. Ölçüler kesit resminin oranından ve marka sayfasından; kural satırı değil.
+      const CK = { kasa: 6, bini: 1.5, bini_d: 2, kanat: 7, mdf: 0.8, pervaz: 7, pervaz_t: 1.2, esik: 2, pay: 0.3 };
+      const sr = (u, v) => [Math.min(u, v), Math.max(u, v)], sol = op.mentese === 'sol';
+      const yo = c + out * p.t / 2, yi = c + ic * p.t / 2, km = mat('cdoor', AD.dograma), am = mat('ckapi_ahsap', AD.dograma), sm = mat('ckapi_krom', AD.dograma), cm = mat('ckapi_cita', AD.dograma);
+      const dv = sr(yo, yi), bd = sr(yo, yo + ic * CK.bini_d), K0 = a0 + CK.kasa, K1 = a1 - CK.kasa, KT = top - CK.kasa;
+      box(a0, K0, ...dv, 0, top, km); box(K1, a1, ...dv, 0, top, km); box(K0, K1, ...dv, KT, top, km);                                   // kasa
+      box(K0, K0 + CK.bini, ...bd, CK.esik, KT, km); box(K1 - CK.bini, K1, ...bd, CK.esik, KT, km); box(K0 + CK.bini, K1 - CK.bini, ...bd, KT - CK.bini, KT, km);   // bini
+      box(K0, K1, ...dv, 0, CK.esik, sm);                                                                                                  // eşik
+      [[yo, out], [yi, ic]].forEach(([y, yon]) => {                                                                                        // pervaz: iki yüzde
+        const e = sr(y, y + yon * CK.pervaz_t), w = CK.pervaz - 2;
+        box(a0 - w, a0 + 2, ...e, 0, top + w, am); box(a1 - 2, a1 + w, ...e, 0, top + w, am); box(a0 + 2, a1 - 2, ...e, top - 2, top + w, am);
+      });
+      const L0 = K0 + CK.pay, L1 = K1 - CK.pay, H0 = CK.esik + CK.pay, H1 = KT - CK.pay, k0 = yo + ic * CK.bini_d, k1 = k0 + ic * CK.kanat;
+      const v = mentese(sol ? L0 : L1, k1, 0);
+      kutu(v, L0, L1, ...sr(k0 + ic * CK.mdf, k1 - ic * CK.mdf), H0, H1, km);                                                             // çelik gövde
+      [[k0, out], [k1, ic]].forEach(([y, yon]) => {
+        kutu(v, L0, L1, ...sr(y, y - yon * CK.mdf), H0, H1, am);                                                                           // MDF panel
+        [[H0 + 16, H0 + 78], [H0 + 96, H1 - 14]].forEach(([p0, p1]) => {                                                                   // iki kabartma
+          const q0 = L0 + 13, q1 = L1 - 13, cw = 4.5, c1 = sr(y, y + yon * 1.8), c2 = sr(y, y + yon * 0.9);
+          kutu(v, q0, q0 + cw, ...c1, p0, p1, cm); kutu(v, q1 - cw, q1, ...c1, p0, p1, cm);
+          kutu(v, q0 + cw, q1 - cw, ...c1, p1 - cw, p1, cm); kutu(v, q0 + cw, q1 - cw, ...c1, p0, p0 + cw, cm);
+          kutu(v, q0 + cw + 4, q1 - cw - 4, ...c2, p0 + cw + 4, p1 - cw - 4, am);
+        });
+        const hx = sol ? L1 - 7 : L0 + 7, yn = sol ? -1 : 1;                                                                               // kol: menteşenin karşı yanında
+        kutu(v, hx - 2.2, hx + 2.2, ...sr(y, y + yon * 0.6), 92, 118, sm);                                                                 // rozet
+        kutu(v, hx - 1, hx + 1, ...sr(y + yon * 0.6, y + yon * 5), 108, 110, sm);                                                          // kolun boynu
+        kutu(v, ...sr(hx - yn * 1, hx + yn * 12), ...sr(y + yon * 3.4, y + yon * 5), 107.8, 110.2, sm);                                    // kol
+        kutu(v, hx - 1.3, hx + 1.3, ...sr(y + yon * 0.6, y + yon * 1.4), 96, 100, km);                                                     // silindir
+        if (yon === out) kutu(v, (L0 + L1) / 2 - 1.2, (L0 + L1) / 2 + 1.2, ...sr(y, y + yon * 0.7), 150, 152.4, sm);                       // dürbün
+      });
+      const mx = sol ? L0 : L1;
+      [22, 100, 176].forEach(h => kutu(v, mx - 1.1, mx + 1.1, ...sr(k1, k1 + ic * 2.2), h, h + 12, sm));                                   // menteşe
+      add(AD.dograma, g, wo++, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
     } else {   // çelik dış kapı: içe açılır; menteşe verideki yanda (op.mentese; 62 m²: sağ), kol öbür yanda
       const sol = op.mentese === 'sol', v = mentese(sol ? a0 + f : a1 - f, c + ic * 2.25, 0);
       kutu(v, a0 + f, a1 - f, c - 2.25, c + 2.25, 0, top - f, mat('cdoor', AD.dograma));
