@@ -314,9 +314,12 @@ function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; 
     const w = new THREE.Group(); w.position.copy(new THREE.Vector3(0, VK.YUK / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w); }
     o.material = matKopya(o.material); o.material.clippingPlanes = dis; o.material.clipIntersection = true; });   // asıl: yalnız şeridin içi kesilir
 }
-// Ucu bir vadinin ucuna dayanan kalkan kenarı: o vadinin, kalkanla aynı çatıdaki yüzleri (K: rake; ot: kalkan kenarının o'su)
+// Ucu bir vadinin ucuna dayanan kalkan kenarı: o vadinin, kalkanla aynı çatıdaki yüzleri (K: rake; ot: kalkan kenarının o'su).
+// Yalnız vadinin o ucu bir dereye dökülüyorsa (63 m² evde veranda deresi): iki kalkanın buluştuğu deresiz dış köşede alın sacı kesilmez.
 function kalkanVadisi(G, K, ot) { const uc = [K.plan(-K.Ls / 2, ot), K.plan(K.Ls / 2, ot)], yk = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  return Object.values(YUZ).filter(Y => Y.dere && Y.R === G.R && vadiKenari(Y) && Math.min(...uc.map(e => Math.min(yk(e, Y.dere[0]), yk(e, Y.dere[1])))) <= 5); }
+  const derede = v => ((D.dere || {}).hatlar || []).some(h => { if (h.alt !== undefined) return false; const e = h.yon === 'x' ? 1 : 0;
+    return Math.abs(v[e] - h.kenar) < 3 && v[1 - e] > Math.min(h.a0, h.a1) - 1 && v[1 - e] < Math.max(h.a0, h.a1) + 1; });
+  return Object.values(YUZ).filter(Y => Y.dere && Y.R === G.R && vadiKenari(Y) && Y.dere.some(v => derede(v) && Math.min(yk(uc[0], v), yk(uc[1], v)) <= 5)); }
 function vadiKenari(Y) {
   if (Y.vk !== undefined) return Y.vk;
   if (!Y.dere || !SACP) return (Y.vk = null);
