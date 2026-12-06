@@ -72,6 +72,16 @@ VADI_SACI = ["sağ cumba arka yüzü · enine kesilmiş (32,5 cm), dere ya da ma
              "veranda çatısı yüzü · tam levha"]
 
 
+# BK-117 (D-212): vadiyle birlikte değişen parçalar. Cumbanın 1. sıra aşığı vadide kesilmez (madde 5); veranda deresi 10 cm uzar (madde 8);
+# veranda yüzünün üçüncü sac parçası da tahtanın üstüne çıkar (madde 7); vadinin dereye döküldüğü uçtaki kalkanın alın sacı açılı kesilir (vadi ucu).
+VADI_D212 = ["sağ cumba arka yüzü, 1. sıra · paftada L 90,02 cm",
+             "veranda çatısı hat · 454,45 cm (paftada 444,45) · bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak"] + VADI_SACI[:4] + [
+    "veranda çatısı yüzü · dere ya da mahya hattında açıyla kesilir", "veranda çatısı yüzü · tam levha",
+    "veranda çatısı yüzü · dere ya da mahya hattında açıyla kesilir",
+    "sağ cumba sağ kalkanı (MKS09) · arka/sağ yüz · alın ve üst kıvrımlar; köşede düz biter, derenin ucu açık kalır",
+    "sağ cumba sağ kalkanı (MKS09) · arka/sağ yüz · L 238 cm"]
+
+
 def _kural() -> dict:
     return json.loads(KURAL.read_text(encoding="utf-8"))["kurallar"]["kose_kirmasi_birlesimi"]
 
@@ -302,8 +312,9 @@ def test_k1_parcalar_yerinde(d, sahne):
     cm = lambda y: float(y["bu"].split(" · ")[-1].split(" cm")[0].replace(",", "."))                                              # noqa: E731
     # düz mahya
     (kr,), mh = B["kirma"], next(y for y in yer if y["ad"] == MAHYA)
-    assert abs(mh["kutu"][0] - kr["p"][0]) <= es and abs(mh["kutu"][1] - kr["q"][0]) <= es and abs(mh["kutu"][3] - kr["alt"][0][0][1]) <= es
-    assert abs(cm(mh) - boy3(kr["yuz"][1], kr["p"], kr["q"])) <= es
+    ALT_UC = 5.35   # cm, BK-117 (D-212) madde 10 (Lokman 06:17:17 UTC "onaylıyorum"): alt uç saçak köşesinde değil, trapez sacın dereye giren ucunun hizasında (taşma 4 + 1,35)
+    assert abs(mh["kutu"][0] - kr["p"][0]) <= es and abs(mh["kutu"][1] - (kr["q"][0] + ALT_UC)) <= es and abs(mh["kutu"][3] - (kr["alt"][0][0][1] + ALT_UC)) <= es
+    assert abs(cm(mh) - boy3(kr["yuz"][1], kr["p"], [kr["q"][0] + ALT_UC, kr["q"][1] + ALT_UC])) <= es   # 45° kırma hattı boyunca uzar: 150 → 156 cm
     # ters mahya tek parça (Lokman, 2.12.2026): kutusu iki yüzün vadi kenarının uçlarını içerir; boyu hattın eğimli boyu
     (tm,) = [y for y in yer if y["ad"] == TERS]
     x0, x1, y0, y1 = tm["kutu"][:4]
@@ -391,21 +402,24 @@ def test_k4_oteki_parcalar_ayni(d, secimsiz, sahne):
     bir parça fazla (458 → 459, 467 → 468): kubbenin altında 3 alt çerçeve, kalkanda 2 betopan parçası eksik; 3 kubbe saçak sacının
     yerine 3 kubbeli kapama."""
     z, z0, S, S0 = sahne["iz"], sahne["iz0"], d["S"], secimsiz["S"]
-    assert z["hatalar"] == [] == z0["hatalar"] and (z0["N"], z0["parca"], z["N"], z["parca"]) == (19, 459, 20, 468)
+    assert z["hatalar"] == [] == z0["hatalar"] and (z0["N"], z0["parca"], z["N"], z["parca"]) == (19, 455, 20, 464)   # BK-117 (D-212): 459 → 455, 468 → 464
     yeni_ad = {a for a, _ in YENI} | {METAL}                                              # Z damlalık ve mastik kubbede de var: ayrıca kıyaslanır
     kay = lambda s: s + (s > S0["dere"])                                                  # noqa: E731
     anahtar = lambda p: (p["ad"], p["kod"], json.dumps(p["satir"], ensure_ascii=False), tuple(p["anim"]))   # noqa: E731
     eski = sorted((p for p in z["parts"] if p["ad"] not in yeni_ad), key=lambda p: (p["s"], p["o"]))
     eski0 = sorted((p for p in z0["parts"] if p["ad"] not in yeni_ad), key=lambda p: (kay(p["s"]), p["o"]))
-    assert len(eski) == len(eski0) == 455
-    assert [(p["s"],) + anahtar(p) for p in eski] == [(kay(p["s"]),) + anahtar(p) for p in eski0]
+    assert len(eski) == len(eski0) == 451   # BK-117 (D-212): 455 → 451 (tavan omegası −4, alçıpan +2, baş makas omegası −2, betopan −1, trapez mahya +1)
+    # BK-117 (D-212): vadinin dereye döküldüğü uçta dere 10 cm uzar (Lokman 05:46:32 UTC); vadi yalnız seçimli rehberde vardır: kart yazısı farklı tek parça veranda deresi
+    kart_farki = [(dict(p["satir"])["Bu parça"], dict(q["satir"])["Bu parça"]) for p, q in zip(eski, eski0) if (p["s"],) + anahtar(p) != (kay(q["s"]),) + anahtar(q)]
+    assert kart_farki == [("veranda çatısı hat · 454,45 cm (paftada 444,45) · bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak",
+                           "veranda çatısı hat · 444,45 cm (paftada 444,45) · bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak")]
     assert Counter(p["ad"] for p in z0["parts"] if p["ad"] in yeni_ad) == Counter(a for a, _ in KUBBE)
     assert Counter(p["ad"] for p in z["parts"] if p["ad"] in yeni_ad) == Counter([a for a, _ in YENI + KUBBE] + [METAL] * 2)
     kubbe = lambda zz: sorted((anahtar(p), p["geo"], p["n"]) for p in zz["parts"]         # noqa: E731
                               if p["ad"] in (DAMLA, MASTIK) and "kubbe çatısı" in dict(p["satir"])["Bu parça"])
     assert kubbe(z) == kubbe(z0) and len(kubbe(z0)) == 4
     degisen = [dict(p["satir"])["Bu parça"] for p, q in zip(eski, eski0) if (p["geo"], p["n"]) != (q["geo"], q["n"])]
-    assert degisen == VADI_SACI and _kural()["hakem"]["gerileme"]["esik_adet"] == 0
+    assert degisen == VADI_D212 and _kural()["hakem"]["gerileme"]["esik_adet"] == 0
     # adımların sayfadaki yazısı: yeni adım ve kaplama adımı dışında aynı (adım sayacı 19 → 20)
     say = lambda t: t.replace("/ 20", "/ N").replace("/ 19", "/ N")                      # noqa: E731
     for i0, a0 in enumerate(z0["adimlar"]):
@@ -431,7 +445,7 @@ def test_kartlar(sahne):
     P = {a: [dict(p["satir"]) for p in sorted(sahne["iz"]["parts"], key=lambda p: (p["s"], p["o"])) if p["ad"] == a]
          for a in {a for a, _ in YENI} | {METAL}}
     assert P[MAHYA] == [{
-        "Bu parça": "ana çatı arka yüzü ile veranda çatısı yüzü arasındaki kırma hattı · 150 cm",
+        "Bu parça": "ana çatı arka yüzü ile veranda çatısı yüzü arasındaki kırma hattı · 156 cm",   # BK-117 (D-212) hata 10: dere hizasına kadar
         "Kesit": "iki kanat, her biri 210 mm; kanadın ucunda kulak: 15 mm aşağı, 20 mm dışarı, ucunda 10 mm ezme (sac açılım dosyası; Lokman, "
                  "2.12.2026)",
         "Montaj": "kaplamadan sonra takılır; üst ucu ana çatının alın sacına dayanır, alt ucu saçak hizasında açıyla kesilir",
@@ -447,13 +461,13 @@ def test_kartlar(sahne):
         {"Bu parça": "veranda çatısı yüzü · 1. parça · 280 cm, ana çatı sağ kalkanının duvarı boyunca", **ortak},
         {"Bu parça": "veranda çatısı yüzü · 2. parça · 123 cm, ana çatı sağ kalkanının duvarı boyunca; öncekinin üstüne 20 cm biner", **ortak,
          "Kesim": f"{kesim} (son 32 cm)"}] + [
-        {"Bu parça": f"kubbe çatısı, {yuz} yüz · düz duvar boyunca 152 cm",
+        {"Bu parça": f"kubbe çatısı, {yuz} yüz · düz duvar boyunca 153 cm",   # BK-117 (D-212): damlalık tepeye kadar (Lokman 11:18:12 UTC)
          "Kesit": "10 / 40 / 125 / 25 mm; açılar 130°, 90°, 135° (sac açılım dosyası)",
          "Yön": "40 mm'lik kısa kol duvarda, 125 mm'lik uzun kol kubbe çatısının üstünde (Lokman, 2.12.2026)",
          "Montaj": "duvardaki kolun üst dudağı duvara yaslanır, damlalık vidayla sıkıştırılır; çatıdaki kolun dudağı shingle'a iner",
          "Görev": "duvardan süzülen suyu kubbe çatısının üstüne akıtır",
-         "Kesim": "saçak hizasında 125 mm'lik kol açıyla kesilir (ilk 14 cm); tepeye doğru duvardaki kol baş makas omegasının altında kısalır "
-                  "(son 13 cm)",
+         "Kesim": "saçak hizasında 125 mm'lik kol açıyla kesilir (ilk 14 cm); duvardaki kol tepeye, makasa kadar çıkar ve baş makas omegasının çıkıntısının "
+                  "üstüne biner; kolun dudağı çıkıntının yerinde kertilir (son 31 cm)",
          "Liste": "Özel mahya (geniş) L 2800 · 2 adet"} for yuz in ("soldaki", "sağdaki")]
     assert P[MASTIK] == [{"Bu parça": f"duvarla Z damlalık arasına sıkılır ({yuz})", "Liste": "Silikonize mastik · 9 adet (listedeki mastikten; ayrı satır yok)",
                           "Kaynak": "Lokman, 20.11.2026 12:53:18: araya mastik sıkılıyor"} for yuz in ("sağ cumba arka yüzü", "veranda çatısı yüzü")] + [
@@ -470,5 +484,5 @@ def test_kartlar(sahne):
                        "Trapez sacın vidası metal tahtaya atılır",
              "Görev": "ince ters mahyanın kenarını güçlendirir; ters mahyanın içine vida atılmaz",
              "Liste": "Metal tahta L 21 × 40 × 21 × 2800 · 2 adet"}
-    assert P[METAL] == [{"Bu parça": "sağ cumba arka yüzü · ters mahyanın kenarı · 152 cm", **tahta},
-                        {"Bu parça": "veranda çatısı yüzü · ters mahyanın kenarı · 153 cm", **tahta}]
+    assert P[METAL] == [{"Bu parça": "sağ cumba arka yüzü · ters mahyanın kenarı · 184 cm", **tahta},   # BK-117 (D-212) madde 7: tahta vadinin bütün boyunca (Lokman 05:55:22 UTC "Metal tahtayı onaylıyorum")
+                        {"Bu parça": "veranda çatısı yüzü · ters mahyanın kenarı · 187 cm", **tahta}]

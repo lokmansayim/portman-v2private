@@ -179,7 +179,8 @@ def test_girdi_onayli_girdi_ve_rehber_anahtari():
     from araclar.paket import uret
     yeni, onceki = (json.loads(y.read_text(encoding="utf-8")) for y in (IE, IE_ONCEKI))
     rehber = yeni.pop("rehber")
-    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim"}
+    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim", "surum"}
+    assert rehber["surum"] == "D-212"   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu evde; kart modeli de bu anahtarı okur (kulaksız H, veranda tavan omegası)
     assert (rehber["oda_sirasi"], rehber["adimsiz_oda"], rehber["kubbe"]) == (ODA_ADIMLARI, ADIMSIZ_ODA, "karkasli_pano")
     assert yeni == onceki
     yeni = json.loads(IE.read_text(encoding="utf-8"))
@@ -619,6 +620,20 @@ def test_kubbe_catisi_katman_katman(d, ek, kb):
     assert K == {"asik": SS.parcalar()["asik"]["deger"]["yukseklik_mm"] / 10, "osb": 1.1, "membran": 0.05, "shingle": 0.4} and K["asik"] == 3.5
     alt = {OSB: K["asik"] + EKM.SAC, MEMBRAN: K["asik"] + EKM.SAC + K["osb"], SHINGLE: K["asik"] + EKM.SAC + K["osb"] + K["membran"]}   # OSB kapamanın üst şeridinin üstünde; membran OSB'nin üstünde
     kal = {OSB: K["osb"], MEMBRAN: K["membran"], SHINGLE: K["shingle"] / 2}     # yaprak shingle'da levha zemindir: kalınlığın yarısı
+    # BK-117 (D-212): ikinci sıra aşık makasın sırtının 1 cm üstünde (yüzeyden 2,2 cm; Lokman 6 Aralık 2026 11:10:01 UTC, 03d resmi; 11:17:11
+    # "aşıklar tamam"). Aşığın üstündeki katmanlar (kart 10:37:00 UTC "OSB aşığın üstüne otursun") saçakta kapamanın üstünde kalır, tepede
+    # `ortu` kadar yükselir. Örtü ve damlalık tepeye, makasa kadar çıkar; baş makas omegasının çıkıntısına geldiği yer kertilir (11:16:33
+    # "burayı makasa kadar çıkarman gerekiyor"; 11:18:12 "tam makasa geldiği yeri kert spirel ile kesiliyormuş gibi düşün").
+    assert EKM.KUBBE_ASIK_PAYI == 2.2
+    ortu = (EKM.KUBBE_ASIK_PAYI + 0.05) / (60.0 / 103.6 - 2.0 / egik)             # aşık aralığı 60 cm, en uzun eğik boy 103,6, en kısa `egik`
+    assert ortu == pytest.approx(4.08, abs=0.02)
+    zk = za + ortu
+    kert = {"p": [763.0, kb["tepe"][1]], "o": [1.0, 0.0], "d": 1.65, "z": 250.0 - 3.1 - 0.1}   # duvarın dış yüzünden 1,65 cm (omeganın çıkıntısı 1,6), omeganın altından yukarısı
+    kertli = [e for e in d["ek"] if "kert" in e]
+    assert sorted(e["ad"] for e in kertli) == sorted([OSB] * 3 + [MEMBRAN] * 3 + [SHINGLE] * 3 + ["Z damlalık"] * 2 + ["Silikonize mastik"] * 2)
+    for e in kertli:
+        assert e["kert"]["o"] == kert["o"] and (e["kert"]["d"], e["kert"]["z"]) == (kert["d"], kert["z"])
+        assert e["kert"]["p"] == pytest.approx(kert["p"], abs=0.011)
     for ad in (OSB, MEMBRAN, SHINGLE):
         for k, e in enumerate(ek[ad]):
             levha = e["zemin"] if ad == SHINGLE else e["mesh"]
@@ -630,23 +645,27 @@ def test_kubbe_catisi_katman_katman(d, ek, kb):
             assert sorted({(q[0], q[1]) for q in P if (q[0], q[1]) == pytest.approx(tepe, abs=0.011)}) != []                          # üçgenin ucu tepede
             if k == 1:                                                          # karşıdaki yüz: eğim 26,92 / 67,61
                 zs = sorted({q[2] for q in P})
-                assert zs == pytest.approx([ze + alt[ad] / cos, ze + (alt[ad] + kal[ad]) / cos, za + alt[ad] / cos, za + (alt[ad] + kal[ad]) / cos], abs=0.011)
+                assert zs == pytest.approx([ze + alt[ad] / cos, ze + (alt[ad] + kal[ad]) / cos, zk + alt[ad] / cos, zk + (alt[ad] + kal[ad]) / cos], abs=0.02)
     # yapraklar zeminin üstünde, yüzün içinde: karşıdaki yüzde tepeden saçak ucuna; en üst nokta tepede, kalınlığın tamamında
     yp = ek[SHINGLE][1]["mesh"]["v"]
     assert _hacim(ek[SHINGLE][1]["mesh"]) > 0 and min(yp[0::3]) >= tepe[0] - 0.011 and max(yp[0::3]) <= uc + 0.011
-    assert max(yp[2::3]) == pytest.approx(za + (alt[SHINGLE] + K["shingle"]) / cos, abs=0.011)
+    assert max(yp[2::3]) == pytest.approx(zk + (alt[SHINGLE] + K["shingle"]) / cos, abs=0.02)
     assert min(yp[2::3]) >= ze + (alt[SHINGLE] + K["shingle"] / 2) / cos - 0.011
     # aşık: saçaktaki sıranın dış kulağı çatının ucunda (makasın ucuyla sıfır); ikinci sıra eğim boyunca 60 cm yukarıda; sıranın uçları yüzün kenarlarında
     on1, on2 = ek[ASIK][2], ek[ASIK][3]
     assert _kutu(on1["mesh"])[3] == pytest.approx(uc + 0.1 * (za - ze) / egik, abs=0.011)   # dış kulağın dış kenarı çatının ucunda (1 mm sac, eğime dik)
     assert min(z for z in on1["mesh"]["v"][2::3]) == pytest.approx(ze, abs=0.011)           # aşık makasın üstüne oturur
     eksen2 = (_kutu(on2["mesh"])[0] + _kutu(on2["mesh"])[3]) / 2                # iki kulağın dış kenarlarının ortası
-    assert uc - eksen2 == pytest.approx(60.0 * yatay / egik, abs=0.05)          # sıranın ekseni saçaktan eğim boyunca 60 cm yukarıda
-    boy1, boy2 = (_kutu(e["mesh"])[4] - _kutu(e["mesh"])[1] for e in (on1, on2))
+    # BK-117 (D-212) hata 3: ikinci sıra bütün yüzlerde aynı kotta: en uzun yüzde (yan yüz, eğik boy 103,6 cm) saçaktan 60 cm yukarıda;
+    # karşıdaki yüzde aynı oranda (60 / 103,6). Uçlar kubbe makasının eksenine 4 cm kayar (köşe doğrusuna dik, yan yüze doğru).
     taban = (kb["dis"][2][1] - kb["dis"][1][1]) + 2 * 17.0 * math.tan(math.radians(22.5))
+    EG = 103.6                                                                  # yan yüzün eğik boyu (cm)
+    kay_x = 4.0 * (taban / 2) / math.hypot(yatay, taban / 2)
+    assert uc - eksen2 == pytest.approx(60.0 * yatay / EG + kay_x, abs=0.1)
+    boy1, boy2 = (_kutu(e["mesh"])[4] - _kutu(e["mesh"])[1] for e in (on1, on2))
     yari_en = -EKM.ASIK_KESIT[0][0]                                              # kesitin yarı eni (taban 96 mm: 4,8 cm)
     assert (len(EKM.ASIK_KESIT), yari_en, EKM.ASIK_YAZI) == (26, 4.8, "96 × 35 mm, üst 35, sac 0,8 mm")
-    assert boy1 == pytest.approx(taban, abs=0.05) and boy2 == pytest.approx(taban * (1 - (60.0 - yari_en) / egik), abs=0.6)
+    assert boy1 == pytest.approx(taban, abs=0.05) and boy2 == pytest.approx(taban * (1 - 60.0 / EG + yari_en / egik) + 2 * 4.0 * yatay / math.hypot(yatay, taban / 2), abs=0.6)
     assert all(_hacim(e["mesh"]) > 0 and len(e["mesh"]["v"]) == (len(EKM.ASIK_KESIT) - 1) * 8 * 3 for e in ek[ASIK])   # kesitin 25 kolu (2 oluk dahil), her biri sac kalınlığında
     # adım yazıları ve satırları
     AD = {a["ad"]: a for a in d["adimlar"] if "ad" in a}
@@ -695,7 +714,7 @@ def test_kubbeli_kapama(d, ek, kb):
                                                             "dosyasından, saçak altı kubbenin saçağı kadar)"}
     assert {dict(e["satir"])["Sac"] for e in ss} == {"0,5 mm"}
     assert {dict(e["satir"])["Tırnak"] for e in ss} == {"aşağı kıvrılır; saçak omegasının dış kanadının dış yüzünde, dudağın içinde"}
-    assert [dict(e["satir"])["Alın"] for e in ss] == [f"saçak altından aşığın üstüne çıkar; bu yüzde {a} cm (dosyadaki kesitte 12,5 cm)" for a in ("11,9", "12,0", "11,9")]
+    assert [dict(e["satir"])["Alın"] for e in ss] == [f"saçak altından aşığın üstüne çıkar; bu yüzde {a} cm (dosyadaki kesitte 12,5 cm)" for a in ("12,0", "12,0", "12,0")]   # BK-117 (D-212) hata 4: alın bütün yüzlerde aynı kotta
     assert {dict(e["satir"])["Üst"] for e in ss} == {"saçaktaki aşığın üstüne oturur; OSB bu şeridin ve ucundaki kıvrımın üstüne biner"}
     assert {dict(e["satir"])["Sıra"] for e in ss} == {"aşıktan sonra, OSB'den önce takılır"}
     assert {dict(e["satir"])["Liste"] for e in ss} == {f"{KAPAMA_LISTE} 170 × 1500 · 3 adet"}
@@ -741,7 +760,7 @@ def test_kubbeli_kapama(d, ek, kb):
             assert cikan == pytest.approx(beklenen, abs=0.011)
     assert math.hypot(n2 - n1, dip) == pytest.approx(SC["kivrim"]) and math.hypot(n3 - n2, dip) == pytest.approx(SC["uc"])
     alinlar = [max(e["mesh"]["v"][2 * 24 + 2:3 * 24:3]) - (hs - 0.1) for e in ss]
-    assert alinlar == pytest.approx([11.88, 12.02, 11.88], abs=0.011)           # yan yüzlerin eğimi az: alın 11,9
+    assert alinlar == pytest.approx([12.02, 12.02, 12.02], abs=0.011)           # BK-117 (D-212) hata 4: alın bütün yüzlerde aynı kotta (önce yan yüzlerde 11,88)
     assert all(abs(a - SC["alin"]) <= EKM.KUBBE_ALIN_PAYI for a in alinlar)     # dosyadaki alından (12,5) fark en çok 1 cm
     assert _hacim(on) > 0 and all(_hacim(e["mesh"]) > 0 for e in ss)
     # dudağın içinde: tırnağın dış yüzü (duvardan 0,2 cm) omeganın dudağının kökünden içeride; tırnak dudağın ucunun altına inmez
@@ -888,10 +907,13 @@ def test_kubbe_catisi_celisen_girdiyle_kurulmaz(kurulum, monkeypatch):
     ls = lambda ad: ad                                                          # noqa: E731
     FR = {f["cerceve"]: f for f in json.loads(URETIM.read_text(encoding="utf-8"))}
     CO = EKM._kubbe_cati_olcusu(HZ["kubbeler"][0], FR, 17.0)
-    ortak = LU._ortak                                                           # aralık 70 cm olsa: karşıdaki yüzde (eğik boy 72,8) 2. sıra tepeyi geçer
+    # BK-117 (D-212; Lokman, 6 Aralık 2026 05:43:32 UTC "ortadaki aşık aynı line üzerinde olmalı"): sıranın yeri bütün yüzlerde en uzun
+    # eğik boyun (103,6 cm) oranıyladır; aralık 100 cm olsa 2. sıra tepeyi geçer. 6 Aralık'a kadar her yüz kendi eğik boyuyla ölçülüyordu
+    # (aralık 70 cm, karşıdaki yüz 72,8 cm).
+    ortak = LU._ortak
     with monkeypatch.context() as mp:
-        mp.setattr(LU, "_ortak", lambda k, *a: 0.70 if a == ("asik", "aralik_m") else ortak(k, *a))
-        with pytest.raises(ValueError, match="kubbe aşığının 2. sırası tepeyi geçiyor: karşıdaki yüzün eğik boyu 72.8 cm, sıra 70 cm'de"):
+        mp.setattr(LU, "_ortak", lambda k, *a: 1.00 if a == ("asik", "aralik_m") else ortak(k, *a))
+        with pytest.raises(ValueError, match="kubbe aşığının 2. sırası tepeyi geçiyor: soldaki yüzün eğik boyu 103.6 cm, sıra 100 cm'de"):
             EKM._kubbe_catisi(HZ["kubbeler"][0], ls, CO)
     assert len(EKM._kubbe_catisi(HZ["kubbeler"][0], ls, CO)) == 6 + 3 + 3 + 3 + 3   # kuralın aralığıyla (60 cm) kurulur
 
@@ -967,7 +989,7 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     aşık adımının listesindedir."""
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (20, 468, 21)
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (20, 464, 21)   # BK-117 (D-212): 468 → 464
     S = d["S"]
     salon = next(r for r in d["rooms"] if r["ad"] == "Yaşama alanı")["step"]
     ad = lambda p: p["ad"]                                                      # noqa: E731
@@ -980,8 +1002,8 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     assert z["adimlar"][salon]["p"].startswith("DİKKAT: Kubbenin üstündeki 50 cm'lik panonun iki alt köşesini sahada açılı kesin.")
     assert "Saçak omegası · kubbe" in z["adimlar"][S["omega"]]["satirlar"] and "3 parça" in z["adimlar"][S["omega"]]["satirlar"]
     assert "if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));" in SAHNE.read_text(encoding="utf-8")
-    assert Counter(p["s"] for p in z["parts"]) == {1: 20, 2: 30, 3: 13, 4: 21, 5: 44, 6: 3, 7: 33, 8: 17, 9: 29, 10: 45, 11: 33, 12: 7, 13: 63, 14: 11,
-                                                   15: 10, 16: 7, 17: 3, 18: 54, 19: 12, 20: 13}
+    assert Counter(p["s"] for p in z["parts"]) == {1: 20, 2: 30, 3: 13, 4: 21, 5: 44, 6: 3, 7: 31, 8: 17, 9: 28, 10: 41, 11: 35, 12: 7, 13: 63, 14: 11,
+                                                   15: 10, 16: 7, 17: 3, 18: 55, 19: 12, 20: 13}   # BK-117 (D-212): adım 7, 9, 10, 11, 18 (dökümü BK-117.md)
     # kubbenin çatısı ve pencereleri: adımın öteki parçalarından sonra, ardışık sırayla
     for adim, adlar in ((S["asik"], [ASIK] * 6 + [KAPAMA] * 3), (S["kaplama"], [MEMBRAN] * 3 + [SHINGLE] * 3 + [DAMLA, MASTIK] * 2),
                         (S["dograma"], KUBBE_PENCERELERI)):

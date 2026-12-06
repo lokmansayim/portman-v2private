@@ -88,7 +88,8 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",),      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
                       "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar",), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
-                      "panel_iskeleti": ("makas_adimi",), "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",)}                              # BK-100, D-189; `kose_inisi` BK-108
+                      "panel_iskeleti": ("makas_adimi",), "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",),
+                      "surum": ("D-212",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -97,6 +98,9 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
     ve teklif bu anahtarı okumaz; anahtarsız İş Emri'nin rehberi aynen kalır.
 
     - `oda_sirasi`: oda adımlarının sırası, evin kapalı odalarının ana adlarıyla, her biri bir kez (yazılmazsa `oda_sirasi()`).
+    - `surum: "D-212"` (BK-117; Lokman, 6 Aralık 2026 11:51:57 UTC: "şuan sadece 63 m² nini … aç diğerlerine daha sonra bakarız"): Lokman'ın
+      6 Aralık 2026 düzeltmeleri (D-212) yalnız bu anahtarı yazan evde açılır. Kart modeli de bu anahtarı okur (kulaksız H, veranda tavan
+      omegasının yönü; `motor/kart_model.py`, `motor/yerlesim/girdi.py`); yükleme listesi ve teklif okumaz.
     - `kubbe: "karkasli_pano"`: kubbenin parçaları karkaslı pano, odanın diziliminde art arda (`ek._kubbe_karkasli`).
     - `adimsiz_oda` (BK-97, D-181): kendi adımı olmayan odalar (duvarları önceki odalarla kurulan hol). `oda_sirasi` ile birlikte evin
       odalarını birer kez yazar; bu odaya düşen pano, H ya da direk varsa rehber kurulmaz.
@@ -162,7 +166,7 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi", "panel_iskeleti", "cumba_ic_ucu", "kiris_omegasi"):
+    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi", "panel_iskeleti", "cumba_ic_ucu", "kiris_omegasi", "surum"):
         if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
             raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
@@ -575,6 +579,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     odalar = [dict(o, acik=False) for o in HZ["odalar"]]
     SIRA, BIRLES = oda_sirasi(odalar, SAYIM["yerlesim"]["baslangic"])
     RH = rehber_anahtarlari(ie, SIRA, bool(HZ.get("kubbeler")))                 # evin rehbere özgü seçimleri (BK-89, D-164)
+    D212 = RH.get("surum") == "D-212"                                           # BK-117 (D-212): yalnız bu evde açık düzeltmeler
     ADIMSIZ = list(RH.get("adimsiz_oda", []))  # kendi adımı olmayan odalar (BK-97, D-181): duvarları önceki odalarla kurulur
     if "oda_sirasi" in RH:
         SIRA = list(RH["oda_sirasi"])
@@ -1298,6 +1303,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         omega_duvar = [o for o in omega_duvar     # altında: duvar üstü kotunda omega parçası askıda kalır, çizilmez
                        if not (o["tur"] == "sacak" and o["o"] == "v" and _vk[0] - 0.6 < o["perp"] < _vk[2] + 0.6
                                and o["a0"] > _vk[1] - SC - 1 and o["a1"] < _vk[3] + 0.01)]
+    if D212 and GVK and any(m.get("tip") == "kirma" for m in (HZ.get("cati_serit") or {}).get("mahal_catilari", [])):   # köşe kırmalı gömme veranda (Lokman 6 Aralık 07:03): verandaya bakan gövde duvarında baş makas omegası yok, yalnız 100'lük duvar omegası
+        for d_ in [o for o in omega_duvar if o["tur"] == "duvar"]:
+            for b_ in [o for o in omega_duvar if o["tur"] == "bas" and o["o"] == d_["o"] and abs(o["perp"] - d_["perp"]) < 8]:
+                if min(b_["a1"], d_["a1"]) - max(b_["a0"], d_["a0"]) > 1:
+                    if d_["a0"] > b_["a0"] + 1:
+                        b_["a1"] = min(b_["a1"], d_["a0"])
+                    else:
+                        b_["a0"] = max(b_["a0"], d_["a1"])
     OMP = []                                       # kart modelinin tavan omegası parçaları
     for p in SAYIM["yerlesim"]["parcalar"]:
         if not p["parca"].startswith("OMEGA"):
@@ -1768,6 +1781,22 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     # ---------- dere ve iniş ----------
     for h in dere_hat:
         h["a0"], h["a1"], h["pafta"] = _r(h["a0"]), _r(h["a1"]), _r(h["a1"] - h["a0"])
+    for _Y in (yuz.values() if D212 else ()):     # BK-117 (D-212): vadinin saçağa vardığı uçta dere 10 cm uzar (ters mahyanın suyu dereye dökülsün)
+        for _p in (_Y.get("dere") or []):
+            for h in dere_hat:
+                _i = 0 if h["yon"] == "x" else 1
+                if abs(_p[1 - _i] - h["kenar"]) > 2:
+                    continue
+                for _u, _v, _sg in (("a0", "a1", -1), ("a1", "a0", 1)):
+                    if abs(_p[_i] - h[_u]) > 2:
+                        continue
+                    # uç iç köşede dik bir dereyle buluşuyorsa uzamaz: orada iki dere 45° birleşir (BK-114, D-208), su köşeye dökülür
+                    if any(k is not h and k["yon"] != h["yon"] and abs(h[_u] - k["kenar"]) < 0.5
+                           and min(abs(k["a0"] - h["kenar"]), abs(k["a1"] - h["kenar"])) < 0.5 for k in dere_hat):
+                        break
+                    h[_u] = _r(h[_u] + _sg * 10)
+                    h.setdefault("vadi_uzama", {})[_u] = _sg * 10          # kalkanın köşe çözümü (`sahne.js › hizaliDere`) uzamamış ucu kıyaslar
+                    break
     if GIR or CAP:                                # kart modelinin inişleri, saçağın altındaki duvarın ucunda (`girinti.py`, `capraz.py`)
         inisler = GC["inisler"]
         _gs = next((q for q in sundurma if q.get("gomme")), None)
@@ -2564,6 +2593,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         _kp["p"] += " Kubbede önce OSB'nin üstüne membran serin. Sonra kubbeyi yaprak shingle ile kaplayın."
         _kp["rows"] += [x for x in (LR("Kubbe üstü membran"), LR("Kubbe antrasit shingle")) if x]
     return {
+        **({"d212": True} if D212 else {}),
         "kod": kod, "dis": [W, DY], "h": H, "N": N, "S": S, "zemin": [-12, W + 12, min([0] + [v["rect"][1] for v in VR] + [r[1] for r in VR_Z]) - 12, max([DY] + [v["rect"][3] for v in VR] + [r[3] for r in VR_Z]) + 12],
         "renk": {"pvc": 0xF1F1EE} if pvc_beyaz else {}, "R": RF, "sacak": sacak, "kalkan": kalkan, "yuz": yuz, "asik": {"yuzler": asik}, "kaplama": dict(kaplama, **({"osb": {"kal": 1.1, "nem": 0.05}} if OSB_VAR else {})), "ek": EK,
         "izo": izo, "tavan": tavan, "verandalar": verandalar, "rooms": rooms, "panels": panels, "posts": posts, "ceku": ceku, "hs": hs, "alt": alt, "alt_m": alt_m,

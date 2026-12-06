@@ -32,7 +32,7 @@
   "montaj_rehberi": {
    "hedef": "testler/paket/rehber_tk11_63_onayli/iz.json",
    "test": "testler/paket/test_rehber_tk11_onayli.py",
-   "muhur": "M-22", "adim": 20, "parca": 468
+   "muhur": "M-22", "adim": 20, "parca": 464
   }
  },
  "zincirden_cikanlar": ["motor_altin_6x8", "motor_altin_yan_6x8p5_bom", "motor_p6001", "cikarici_p6001_altin"]

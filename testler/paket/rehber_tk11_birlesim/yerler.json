@@ -2,7 +2,7 @@
  "aciklama": "63 m² tek evin (TK-11) montaj rehberinde çatı birleşimi parçalarının yeri (BK-100, D-189): her parçanın adımı, kartının \"Bu parça\" satırı ve kutusu (plan cm: x0, x1, y0, y1; yükseklik cm: h0, h1). `araclar/paket/rehber/cakisma_birlesim.js` çıktısının `yerler` bölümü; kıyas `testler/paket/test_rehber_tk11_birlesim.py` (eşik `kurallar/yerlesim/prefabrik.json › kose_kirmasi_birlesimi.hakem.yer.esik_cm`).",
  "girdi": "araclar/paket/girdi/TK11_r02_rehber.json",
  "durum": "onayli",
- "kaynak": "Lokman'a 1 Aralık 2026 13:09 UTC'de önce/sonra resmiyle gösterilen yerler. Cevabı, 13:44:57 UTC: \"tebrik ederim artık canlıya alalım\" (açık onay sözü değil; çalışma kuralı 11). Rehber `main` `eb6f820f`'ten üretildi ve 15:37 UTC'de gösterildi; Lokman, 1 Aralık 2026 15:41:50 UTC: \"onaylıyorum\" (D-196). Bu yerler onaylanan rehberdeki yerlerdir (D-28 madde 2); rehberin bütününün hedefi `testler/paket/rehber_tk11_63_onayli/`. 4 Aralık 2026 (BK-109, D-200): ters mahya tek parça oldu; düz mahyanın kesiti sac açılım dosyasından geldi; aşık 35 mm olunca parçalar 5 mm yükseldi; kubbe çatısının düz duvar kenarındaki 2 Z damlalık ve 2 mastik eklendi (8 → 11 yer). Rehber Lokman'a 4 Aralık 2026 13:30 UTC'de gösterildi; Lokman, 4 Aralık 2026 14:02:48 UTC: \"onaylıyorum\". Rehberin son hâli (on dördüncü taslak) 5 Aralık 2026 09:11 UTC'de gösterildi; Lokman, 5 Aralık 2026 09:20:15 UTC: \"hepsini onaylıyorum mühürle\". Bu yerler on dördüncü taslaktaki yerlerdir.",
+ "kaynak": "Lokman'a 1 Aralık 2026 13:09 UTC'de önce/sonra resmiyle gösterilen yerler. Cevabı, 13:44:57 UTC: \"tebrik ederim artık canlıya alalım\" (açık onay sözü değil; çalışma kuralı 11). Rehber `main` `eb6f820f`'ten üretildi ve 15:37 UTC'de gösterildi; Lokman, 1 Aralık 2026 15:41:50 UTC: \"onaylıyorum\" (D-196). Bu yerler onaylanan rehberdeki yerlerdir (D-28 madde 2); rehberin bütününün hedefi `testler/paket/rehber_tk11_63_onayli/`. 4 Aralık 2026 (BK-109, D-200): ters mahya tek parça oldu; düz mahyanın kesiti sac açılım dosyasından geldi; aşık 35 mm olunca parçalar 5 mm yükseldi; kubbe çatısının düz duvar kenarındaki 2 Z damlalık ve 2 mastik eklendi (8 → 11 yer). Rehber Lokman'a 4 Aralık 2026 13:30 UTC'de gösterildi; Lokman, 4 Aralık 2026 14:02:48 UTC: \"onaylıyorum\". Rehberin son hâli (on dördüncü taslak) 5 Aralık 2026 09:11 UTC'de gösterildi; Lokman, 5 Aralık 2026 09:20:15 UTC: \"hepsini onaylıyorum mühürle\". Bu yerler on dördüncü taslaktaki yerlerdir. 6 Aralık 2026 (BK-117, D-212): Lokman'ın canlı rehberde gösterdiği düzeltmelerle yerler yeniden alındı (metal tahta vadinin bütün boyunca 184 / 187 cm; düz mahya 156 cm; kubbe damlalığı tepeye kadar 153 cm, duvar kolu omega çıkıntısının üstünde). Lokman, 6 Aralık 2026 12:47:34 UTC, karttan: \"Evet, yeniden dondur\" (soru: \"63 m2 rehberin hedefini bu son hâliyle yeniden dondurayım mı?\").",
  "yerler": [
   {
    "ad": "Ters mahya (dere içi)",
@@ -10,24 +10,98 @@
    "bu": "sağ cumba arka yüzü · veranda çatısı yüzü ile birleştiği vadi hattı · 185 cm",
    "kutu": [
     638.62,
-    795.51,
-    304.26,
-    447.16,
-    264.92,
-    303.91
+    797.45,
+    304.3,
+    448.33,
+    264.63,
+    305.24
    ]
   },
   {
    "ad": "Düz mahya (kırma hattı)",
    "adim": 18,
-   "bu": "ana çatı arka yüzü ile veranda çatısı yüzü arasındaki kırma hattı · 150 cm",
+   "bu": "ana çatı arka yüzü ile veranda çatısı yüzü arasındaki kırma hattı · 156 cm",
+   "kesit": [
+    [
+     21.665,
+     2.407
+    ],
+    [
+     21.692,
+     2.449
+    ],
+    [
+     22.719,
+     1.802
+    ],
+    [
+     -20.976,
+     6.043
+    ],
+    [
+     -20.957,
+     5.996
+    ],
+    [
+     -21.764,
+     5.661
+    ],
+    [
+     22.404,
+     1.942
+    ],
+    [
+     -22.098,
+     5.577
+    ],
+    [
+     20.604,
+     2.388
+    ],
+    [
+     -19.969,
+     5.845
+    ],
+    [
+     20.665,
+     2.423
+    ],
+    [
+     -19.914,
+     5.801
+    ],
+    [
+     21.004,
+     3.834
+    ],
+    [
+     -20.122,
+     7.337
+    ],
+    [
+     21.066,
+     3.869
+    ],
+    [
+     -20.067,
+     7.293
+    ],
+    [
+     0.794,
+     9.43
+    ],
+    [
+     0.798,
+     9.481
+    ]
+   ],
    "kutu": [
     668,
-    794.3,
-    763.09,
-    867.05,
-    267.93,
-    294.93
+    799.65,
+    788.98,
+    872.4,
+    266.27,
+    295.03
    ]
   },
   {
@@ -37,10 +111,10 @@
    "kutu": [
     638.68,
     645.17,
-    222.96,
+    223.12,
     326.72,
-    296.65,
-    340.67
+    296.76,
+    340.72
    ]
   },
   {
@@ -50,10 +124,10 @@
    "kutu": [
     638.62,
     640.42,
-    240.05,
+    240.21,
     326.72,
-    308.74,
-    338
+    308.85,
+    338.06
    ]
   },
   {
@@ -65,8 +139,8 @@
     645.17,
     326.83,
     606.83,
-    298.06,
-    313.16
+    298.17,
+    313.27
    ]
   },
   {
@@ -77,9 +151,9 @@
     638.81,
     645.3,
     586.83,
-    710.06,
-    298.19,
-    313.29
+    709.75,
+    298.3,
+    313.4
    ]
   },
   {
@@ -90,22 +164,22 @@
     638.62,
     640.42,
     326.83,
-    678.12,
-    309.46,
-    310.36
+    677.81,
+    309.56,
+    310.46
    ]
   },
   {
    "ad": "Z damlalık",
    "adim": 18,
-   "bu": "kubbe çatısı, soldaki yüz · düz duvar boyunca 152 cm",
+   "bu": "kubbe çatısı, soldaki yüz · düz duvar boyunca 153 cm",
    "kutu": [
-    763.29,
-    778.39,
+    763.95,
+    779.05,
     48.57,
     198.11,
-    216.81,
-    246.33
+    216.96,
+    252.69
    ]
   },
   {
@@ -114,24 +188,24 @@
    "bu": "duvarla Z damlalık arasına sıkılır (kubbe çatısı, soldaki yüz)",
    "kutu": [
     763.22,
-    764.02,
+    764.68,
     48.57,
-    184.95,
-    219.26,
-    245.45
+    198.11,
+    219.41,
+    251.81
    ]
   },
   {
    "ad": "Z damlalık",
    "adim": 18,
-   "bu": "kubbe çatısı, sağdaki yüz · düz duvar boyunca 152 cm",
+   "bu": "kubbe çatısı, sağdaki yüz · düz duvar boyunca 153 cm",
    "kutu": [
-    763.29,
-    778.39,
+    763.95,
+    779.05,
     198.11,
     347.65,
-    216.81,
-    246.33
+    216.96,
+    252.69
    ]
   },
   {
@@ -140,11 +214,11 @@
    "bu": "duvarla Z damlalık arasına sıkılır (kubbe çatısı, sağdaki yüz)",
    "kutu": [
     763.22,
-    764.02,
-    211.27,
+    764.68,
+    198.11,
     347.65,
-    219.26,
-    245.45
+    219.41,
+    251.81
    ]
   }
  ]

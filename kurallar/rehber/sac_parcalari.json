@@ -145,6 +145,13 @@
       "okuma": "Oturumun okuması (söz değil): iç köşe, iki derenin ucunun aynı noktada buluştuğu ve her derenin ötekinin dış yanında kaldığı köşedir (eşik 0,5 cm). 62 m² evde cumbanın sağ deresi ön derenin 15,2 cm gerisinde biter; uçlar buluşmaz, köşe bu satırın dışında kalır (bilinen açık, D-186).",
       "kod": "araclar/paket/rehber/veri.py › dere hatları (`gonye`, `gonye_ic`); araclar/paket/rehber/girinti.py; araclar/paket/rehber/sahne.js › Dere (gonyele)"
     },
+    "vadi_ucu": {
+      "durum": "lokman",
+      "kaynak": "Lokman, 6 Aralık 2026 UTC, canlı 63 m² rehberin ekran resimlerine ve önce/sonra resimlerine iğneli yorumlar (D-212): 05:46:32 \"su akarsa dereye değil yere akar dereyi 10 cm kubbeye doğru sola doğru uzak\"; 07:36:31 \"vadi derenin içine akmalı yani vadiyi dereye doğru uzat\"; 07:42:21 \"saçak sacının üstünde kalsın sacak sacı ters mahyanın altında kalsın yani vadi dere OSB nini üzerine binecek Trapez sacda ters mahya ve metal tahtanın üzerine binecek\"; 07:55:46 \"Alın sacıda Vadi boyunca trapez sac hizasında açılı kesilecek\"; 08:17:47 \"yine metal tahta ile iç içe geçme var bunları kural haline getir\"; 05:55:22 \"Metal tahtayı onaylıyorum\". Kapsam, 11:51:57 UTC: \"şuan sadece 63 m² nini en son yaptığımız güncellemelirini aç diğerlerine daha sonra bakarız\".",
+      "kural": "Vadinin saçağa vardığı ve bir dereye döküldüğü uçta dere vadiye doğru 10 cm uzar. Metal tahta vadinin bütün boyuncadır. Ters mahya ve metal tahta saçakta trapez sac kadar dereye girer. Sıra: OSB, saçak sacı, ters mahya ve metal tahta, trapez sac. O uçta kalkanın alın sacı ve C kapaması vadi boyunca trapez sac hizasında açılı kesilir; parçalar değer, birbirine girmez. Şimdilik yalnız iş emrinde `rehber.surum: \"D-212\"` yazan evde (63 m²) uygulanır; öteki evlere ayrı işle yayılır.",
+      "okuma": "Oturumun okuması (söz değil): alın sacı yalnız vadinin bir dereye döküldüğü uçta kesilir (ucu vadinin ucuna en çok 5 cm uzak kalkan); iki kalkanın buluştuğu deresiz dış köşede aynı kalır. Derenin 10 cm uzaması, ucu iç köşede dik bir dereyle buluşan derede uygulanmaz (`dere_kosesi` gönyesi korunur). 62 m² evin dere verisi kayıtlıdır; bu kural o evde ölçülmez.",
+      "kod": "araclar/paket/rehber/veri.py › dere hatları (vadi ucu uzaması); araclar/paket/rehber/sahne.js › `dereUcu`, `kalkanVadisi`, `vadiKenari`, `vadiBindir`; testler/paket/hakem_sacak_dere.py › `VADI_UZAMA`"
+    },
     "kose_inisi": {
       "deger": {"yakin_cm": 30.0},
       "durum": "lokman",
