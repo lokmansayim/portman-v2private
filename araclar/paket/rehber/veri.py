@@ -1968,12 +1968,29 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             _r1 = min((r_ for r_ in _kl if r_[1] < _k1["kutu"][1] + 0.6), key=lambda r_: r_[0])      # ön sol köşe kolonu
             _r2 = max((r_ for r_ in _kl if r_[2] > _k2["kutu"][2] - 0.6), key=lambda r_: r_[1])      # sağ kenarın arka kolonu
             _alt = _r(_k1["alt_uc"] - 0.5 - 11.4)
-            dere_hat.append({"ad": f"{_k1['ad']} ön paneli", "yon": "x", "a0": _kd["kutu"][0], "a1": _k1["kutu"][2], "pafta": _r(_k1["kutu"][2] - _kd["kutu"][0]),
-                             "kenar": _r(_k1["kutu"][1] - 0.3), "out": -1, "alt": _alt, "adim": "sundurma"})
-            dere_hat.append({"ad": f"{_k1['ad']} sağ paneli", "yon": "y", "a0": _k2["kutu"][1], "a1": _k2["kutu"][3], "pafta": _r(_k2["kutu"][3] - _k2["kutu"][1]),
-                             "kenar": _r(_k2["kutu"][2] + 0.3), "out": 1, "alt": _alt, "adim": "sundurma"})
+            dere_hat.append({"ad": f"{_k1['ad']} ön paneli", "yon": "x", "a0": _kd["kutu"][0], "a1": _r(_k2["kutu"][2] + 0.3), "pafta": _r(_k1["kutu"][2] - _kd["kutu"][0]),
+                             "kenar": _r(_k1["kutu"][1] - 0.3), "out": -1, "alt": _alt, "adim": "sundurma", "gonye": ["a1"]})
+            dere_hat.append({"ad": f"{_k1['ad']} sağ paneli", "yon": "y", "a0": _r(_k1["kutu"][1] - 0.3), "a1": _k2["kutu"][3], "pafta": _r(_k2["kutu"][3] - _k2["kutu"][1]),
+                             "kenar": _r(_k2["kutu"][2] + 0.3), "out": 1, "alt": _alt, "adim": "sundurma", "gonye": ["a0"]})
             inisler.append({"hat": f"{_k1['ad']} ön paneli", "s": _r((_r1[0] + _r1[2]) / 2), "yuz": _r(_r1[1]), "duvar": "veranda kolonu", "sw": _r((_r1[0] + _r1[2]) / 2)})
             inisler.append({"hat": f"{_k1['ad']} sağ paneli", "s": _r((_r2[1] + _r2[3]) / 2), "yuz": _r(_r2[2]), "duvar": "veranda kolonu", "sw": _r((_r2[1] + _r2[3]) / 2)})
+        if VPK:
+            # Köşe panelinin çaprazında düz mahya (Lokman, 6 Aralık 2026 09:04:25 UTC: "mahyayı 63 m² den al açılı çatılarda hep aynı kapama
+            # mahyayı kullanıyoruz"): kesit kırma mahyasının kural kaydından (`kose_kirmasi_birlesimi.kirma_mahyasi_kulak`, BK-109).
+            from motor import yerlesim as _YRm
+            _km = _YRm.degerler(json.loads((KOK / "kurallar" / "yerlesim" / "prefabrik.json").read_text(encoding="utf-8")),
+                                json.loads((KOK / _YRm.LISTE_DOSYASI).read_text(encoding="utf-8")))["kose_kirmasi_birlesimi"]["kirma_mahyasi_kulak"]
+            _m1, _, _m2 = sundurma
+            (_px, _py), (_qx, _qy) = _m1["kes"]["hat"]
+            _ts = _r(_m1["sac_L"] / (1 + _m1["egim"] ** 2) ** 0.5 - abs(_m1["yw"] - _m1["yo"]))     # sacın saçaktan taşması (yatay)
+            _dk = 13.0                                              # üst uç: duvar damlalığının 125 mm'lik kolunun bittiği yer
+            _m1["mahya"] = {"ad": "Düz mahya (kırma hattı)", "kanat": _km["kanat_cm"], "kulak": [_km["asagi_cm"], _km["disa_cm"]], "ezme": _km["ezme_cm"],
+                            "p": [_px, _py], "q": [_qx, _qy], "hp": _m1["ust"], "hq": _m1["alt_uc"], "d": [[0, 1], [-1, 0]], "egim": [_m1["egim"], _m2["egim"]],
+                            "ust": [[[_px - 50, _py - _dk], [_qx, _py - _dk]], [[_px + _dk, _py + 50], [_px + _dk, _qy]]],
+                            "alt": [[[_px, _qy - _ts], [_qx + 50, _qy - _ts]], [[_qx + _ts, _qy - 50], [_qx + _ts, _py]]],   # sacın saçak ucu
+                            "kesit": (f"iki kanat, her biri {fmtc(_km['kanat_cm'] * 10)} mm; kanadın ucunda kulak: {fmtc(_km['asagi_cm'] * 10)} mm aşağı, "
+                                      f"{fmtc(_km['disa_cm'] * 10)} mm dışarı, ucunda {fmtc(_km['ezme_cm'] * 10)} mm ezme (63 m² evdeki kırma mahyası)"),
+                            "liste": "listede satırı yok"}
         elif RH.get("panel_deresi") == "standart":
             _kl = [k_ for v_ in verandalar for k_ in v_["kolon"]]
             if len(_kl) != 1:
