@@ -78,30 +78,47 @@ class _Plan:
 
 
 def cevir_girdi(HZ: dict, plan, IFC: dict, baslangic: dict):
-    HZ2 = dict(HZ, cati_serit=cevir_tanim(HZ["cati_serit"]),
+    HZ2 = dict(HZ, **({"govde": [_n(p) for p in HZ["govde"]]} if HZ.get("govde") else {}), cati_serit=cevir_tanim(HZ["cati_serit"]),
                baglantilar=[dict(b, rect=_kutu(tuple(b["rect"]))) if "rect" in b else b for b in HZ.get("baglantilar", [])])
     IFC2 = {n: (k[1], k[0], k[2], k[4], k[3], k[5]) for n, k in IFC.items()}
     bas2 = {("y" if k == "x" else "x" if k == "y" else k): v for k, v in (baslangic or {}).items()}
     return HZ2, _Plan(plan), IFC2, bas2
 
 
-def cevir_cikti(GC: dict, PI: float, parcalar: list) -> dict:
-    """`capraz.cati`'nin aynalanmış çerçevedeki çıktısı → evin gerçek çerçevesi."""
+def cevir_cikti(GC: dict, PI: float, parcalar: list, girinti: bool = False) -> dict:
+    """`capraz.cati`'nin aynalanmış çerçevedeki çıktısı → evin gerçek çerçevesi. `girinti` (BK-112): çıktı `girinti.cati`'nin
+    (ana çatı + paralel cumba, mahya y yönünde): çapraz cumbaya özgü anahtarlar yoktur."""
+    soz_, ad_ = soz, soz
+    if girinti:                                   # parça adı ("ön cumba") ve düzlem adı ("ana çatı sol") evin gerçek yönündedir: çevrilmez;
+        adlar = sorted((q["ad"] for q in parcalar), key=len, reverse=True)   # yalnız aynalı çerçevede üretilen yön sözü çevrilir
+
+        def soz_(s):
+            if not isinstance(s, str):
+                return s
+            for i, a in enumerate(adlar):
+                s = s.replace(a, f"\x00{i}\x00")
+            s = soz(s)
+            for i, a in enumerate(adlar):
+                s = s.replace(f"\x00{i}\x00", a)
+            return s
+
+        def ad_(s):
+            return s
     y = {"x": "y", "y": "x"}
     o = {"h": "v", "v": "h"}
     for m in GC["makas"]:
         m["yon"] = y[m["yon"]]
         for k in ("cati", "kaynak"):
             if k in m:
-                m[k] = soz(m[k])
+                m[k] = ad_(m[k])
     for s in GC["sacak"]:
-        s["o"], s["ad"] = o[s["o"]], soz(s["ad"])
+        s["o"], s["ad"] = o[s["o"]], ad_(s["ad"])
         if "not" in s:
             s["not"] = soz(s["not"])
     for h in GC["dere_hat"]:
-        h["yon"], h["ad"] = y[h["yon"]], soz(h["ad"])
+        h["yon"], h["ad"] = y[h["yon"]], ad_(h["ad"])
     for w in GC["omega_duvar"]:
-        w["o"], w["yer"] = o[w["o"]], soz(w["yer"])
+        w["o"], w["yer"] = o[w["o"]], soz_(w["yer"])
     for k in GC["kalkan"]:
         k["r"] = -PI / 2 - k["r"]
         while k["r"] <= -PI + 1e-9:
@@ -111,7 +128,7 @@ def cevir_cikti(GC: dict, PI: float, parcalar: list) -> dict:
         for a in ("uc", "duvar"):
             k[a] = {u: -v for u, v in k[a].items()}
         k["sm"] = -k["sm"]
-        k["ad"] = soz(k["ad"])
+        k["ad"] = soz_(k["ad"])
     for Y in GC["yuz"].values():
         Y["E"], Y["d"] = _n(Y["E"]), _n(Y["d"])
         Y["poly"] = [_n(p) for p in Y["poly"]]
@@ -120,7 +137,7 @@ def cevir_cikti(GC: dict, PI: float, parcalar: list) -> dict:
         if "dere" in Y:
             Y["dere"] = [_n(p) for p in Y["dere"]]
             Y["dere_yan"] = soz(Y["dere_yan"])
-        Y["eksen"], Y["ad"] = y[Y["eksen"]], soz(Y["ad"])
+        Y["eksen"], Y["ad"] = y[Y["eksen"]], ad_(Y["ad"])
     for a in GC["asik"].values():
         a["bas"] = "max" if a["bas"] == "min" else "min"
     for m in GC["mahya"]:
@@ -134,16 +151,17 @@ def cevir_cikti(GC: dict, PI: float, parcalar: list) -> dict:
         izo["ek"][i] = ({"yon": "y", "y": e["x"], "x0": e["y0"], "x1": e["y1"]} if e["yon"] == "x" else {"yon": "x", "x": e["y"], "y0": e["x0"], "y1": e["x1"]}) | {
             "L": e["L"], "ad": e["ad"], "bu": e["bu"], "serme": soz(e["serme"])}
     for i in GC["inisler"]:
-        i["hat"], i["duvar"] = soz(i["hat"]), soz(i["duvar"])
+        i["hat"], i["duvar"] = ad_(i["hat"]), ad_(i["duvar"])
         if "dis" in i:
             i["dis"] = 1 - i["dis"]
-    GC["hatlar"] = [soz(h) for h in GC["hatlar"]]
+    GC["hatlar"] = [ad_(h) for h in GC["hatlar"]]
     for h in GC["sacak_hatlari"]:
-        h["ad"] = soz(h["ad"])
+        h["ad"] = ad_(h["ad"])
         h["dik"] = not h.get("dik", False)
-    GC["tepe_nokta"] = tuple(_n(list(GC["tepe_nokta"])))
     GC["parcalar"] = parcalar
-    GC["ana"] = next(q for q in parcalar if q["rol"] == "ana")
-    GC["cumba"] = next(q for q in parcalar if q["rol"] == "cumba")
+    if not girinti:
+        GC["tepe_nokta"] = tuple(_n(list(GC["tepe_nokta"])))
+        GC["ana"] = next(q for q in parcalar if q["rol"] == "ana")
+        GC["cumba"] = next(q for q in parcalar if q["rol"] == "cumba")
     GC["aynali"] = True
     return GC
