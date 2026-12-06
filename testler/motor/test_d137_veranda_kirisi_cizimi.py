@@ -42,6 +42,7 @@ IC_PROFILLER = {
     "is_emri/adaylar/PA17.json": [("D-137", (386.5, 225.0, 888.5, 225.0))],
     "testler/kor/projeler/AP18/is_emri.json": [("D-137", (386.5, 225.0, 888.5, 225.0))],
     "testler/motor/veri/BK64_PA17_kirma.json": [("D-137", (386.5, 225.0, 888.5, 225.0))],   # BK-64: aynı ev, kenar yöntemli kırma
+    "testler/motor/veri/YT101_bk115_is_emri.json": [("D-137", (441.25, 0.0, 441.25, 92.0))],   # BK-115: Yakup Toyran 101 m², salonun yanındaki 82 cm kiriş (2020 listesi 900 × 1)
     "is_emri/adaylar/PA21.json": [("D-137", (386.5, 0.0, 386.5, 60.0))],
     "testler/kor/projeler/AP25/is_emri.json": [("D-137", (386.5, 0.0, 386.5, 60.0))],
     # 84 m² 2+1 (PA-65 = HD-144; D-205, İE-43 PR-12): verandanın girintiye bakan sağ yanı (210 cm) listede kirişli (L 2000), çizimde profil
