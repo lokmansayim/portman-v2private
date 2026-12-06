@@ -20,7 +20,7 @@
   "olcu_kaynagi": "dis_olcu",
   "dis_olcu_cm": {
    "x": 1202.25,
-   "y": 860.0
+   "y": 873.5
   },
   "referans_model": "YT-101",
   "grid": {
@@ -173,7 +173,7 @@
      441.25,
      763,
      1197.25,
-     850.0
+     863.5
     ]
    ]
   }
@@ -346,7 +346,7 @@
    5,
    763,
    441.25,
-   850.0
+   863.5
   ]
  ],
  "dikmeler": [
@@ -381,7 +381,7 @@
   "panel_cerceveleri": {
    "on": "YT101_veranda_panelleri/80-080C01.json",
    "sag": "YT101_veranda_panelleri/80-080C02.json",
-   "disari_cm": 13.6
+   "disari_cm": 0.0
   }
  }
 }
