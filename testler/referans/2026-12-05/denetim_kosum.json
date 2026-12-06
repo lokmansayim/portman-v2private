@@ -1,0 +1,567 @@
+{
+ "basladi": "2026-12-05 21:12:59",
+ "adimlar": {
+  "ortam": {
+   "python": "3.11.18",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "ezdxf": "1.4.4",
+   "shapely": "2.2.0",
+   "pydantic": "2.14.1",
+   "numpy": "2.4.6",
+   "pymupdf": "(64-bit).",
+   "cwd": "/tmp/tmpy98e5gmw/is",
+   "utc": "2026-01-01T00:00:00Z",
+   "durum": "passed",
+   "sure_s": 0.3
+  },
+  "girdi_hashleri": {
+   "hashler": {
+    "araclar/paket/girdi/TK11_r02_rehber.json": "36001a713ef7f10f",
+    "kanal/ref_source-6x8.dxf": "22cc9304106725f5",
+    "kanal/ref_h-connector.json": "9cc058640cae5a05",
+    "ref_yan/yeni-2plus1-yan-verandali.dxf": "f1ad005637c60e34",
+    "ref_yan/BOM_SAYIM_KAYDI.json": "20f28818f99eb5e8",
+    "ref_katalog/P6001.dxf": "a3e131588bc712d0",
+    "ref_katalog/TEK_KAT_PREFABRIK_PLANLARI.dxf": "709dfe9409f09c69",
+    "beyin/karar.py": "9adc41c0a5686d15",
+    "beyin/harness.py": "40fa0c829c48127c",
+    "beyin/testler/mesajlar.json": "181cc07744fc68d0",
+    "beyin/testler/cikarim_b.json": "8a4dffc4a36793f5",
+    "motor/geometry.py": "1734d9e0e5934d41",
+    "motor/dxf_out.py": "1387c076553c033f",
+    "motor/validate.py": "516e13714ac081ae",
+    "motor/cikarici.py": "acab9e166ccc67a8",
+    "kanal/worker.py": "a8ced0453b39a6d7",
+    "kanal/api.php": "YOK",
+    "vps/agent.py": "7744887670cd66f9"
+   },
+   "durum": "passed",
+   "sure_s": 0.0
+  },
+  "beyin_harness": {
+   "passed": true,
+   "sayilar": {
+    "uyumlu": 22,
+    "toplam": 22
+   },
+   "durum": "passed",
+   "sure_s": 0.4
+  },
+  "mihenk_63": {
+   "passed": true,
+   "sayilar": {
+    "passed": true,
+    "pdf": "Portman_PM-TK11-63M2_r02.pdf",
+    "pano": 41,
+    "kose": 9,
+    "aciklik": {
+     "pencere": 6,
+     "kapi": 4
+    },
+    "ucluH": 2,
+    "ayak_izi_fark_cm2": 0.0,
+    "altin": null,
+    "dis_olcu": [
+     763.0,
+     835.75
+    ],
+    "dis_olcu_ok": true,
+    "liste_satir": 136,
+    "liste_kural_yok": 0,
+    "liste_izi": "fc70869a44f3c931d4d15bf1127f63aea3c6ff1461a06d77a29dbe3c63213052"
+   },
+   "validation_keys": [
+    "altin",
+    "bom_counts_from_file",
+    "corner_count",
+    "doors",
+    "errors",
+    "footprint_diff_cm2",
+    "h_connectors",
+    "openings",
+    "outer_cm",
+    "panel_count",
+    "panel_grid",
+    "passed",
+    "rooms_m2",
+    "saved_dxf_audit_errors",
+    "saved_dxf_audit_fixes",
+    "scope",
+    "units",
+    "wall_overlap",
+    "warnings",
+    "windows"
+   ],
+   "bom_sayim": {
+    "B01": 3,
+    "B02": 6,
+    "B03": 2,
+    "B04": 1,
+    "D01": 10,
+    "D02": 3,
+    "D03": 2,
+    "D04": 1,
+    "D06": 6,
+    "D08": 2,
+    "D09": 1,
+    "D10": 1,
+    "D11": 1,
+    "I01": 8,
+    "I04": 2,
+    "I05": 1,
+    "I06": 1,
+    "I09": 2,
+    "K01": 3,
+    "K03": 1,
+    "P01": 3,
+    "P02": 2,
+    "P03": 1,
+    "V04": 1,
+    "V05": 1
+   },
+   "manifest": {
+    "dxf_sha256": "c0d5adbc2956eb1551fdaaaac82470ed41320732074a158ffe76e8a6c09211e5",
+    "pdf_sha256": "e5c5a09b156353e08af790f39c8b4edbef45ca64744d3de7cb7d9dc9b66a2bb9",
+    "validation_passed": true,
+    "duration_s": 5.48
+   },
+   "durum": "passed",
+   "sure_s": 6.5
+  },
+  "cikarici_16_plan": {
+   "passed": true,
+   "sayilar": {
+    "motor_passed": 15,
+    "toplam": 16,
+    "kapisiz_plan": [
+     "P1051"
+    ]
+   },
+   "planlar": {
+    "P6001": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P6001_r01.pdf",
+     "pencere": 5,
+     "kapi": 4,
+     "mahal": 5,
+     "sure_s": 8.8,
+     "hata": null
+    },
+    "P6501": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P6501_r01.pdf",
+     "pencere": 5,
+     "kapi": 4,
+     "mahal": 6,
+     "sure_s": 8.2,
+     "hata": null
+    },
+    "P6701": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P6701_r01.pdf",
+     "pencere": 6,
+     "kapi": 4,
+     "mahal": 5,
+     "sure_s": 7.3,
+     "hata": null
+    },
+    "P7001": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P7001_r01.pdf",
+     "pencere": 2,
+     "kapi": 5,
+     "mahal": 7,
+     "sure_s": 8.5,
+     "hata": null
+    },
+    "P7401": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P7401_r01.pdf",
+     "pencere": 5,
+     "kapi": 4,
+     "mahal": 6,
+     "sure_s": 8.2,
+     "hata": null
+    },
+    "P7601": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P7601_r01.pdf",
+     "pencere": 8,
+     "kapi": 5,
+     "mahal": 6,
+     "sure_s": 9.0,
+     "hata": null
+    },
+    "P8201": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P8201_r01.pdf",
+     "pencere": 4,
+     "kapi": 4,
+     "mahal": 6,
+     "sure_s": 9.4,
+     "hata": null
+    },
+    "P8501": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P8501_r01.pdf",
+     "pencere": 6,
+     "kapi": 5,
+     "mahal": 8,
+     "sure_s": 9.6,
+     "hata": null
+    },
+    "P9201": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P9201_r01.pdf",
+     "pencere": 6,
+     "kapi": 5,
+     "mahal": 7,
+     "sure_s": 9.5,
+     "hata": null
+    },
+    "P9401": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P9401_r01.pdf",
+     "pencere": 7,
+     "kapi": 5,
+     "mahal": 6,
+     "sure_s": 8.9,
+     "hata": null
+    },
+    "P9501": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P9501_r01.pdf",
+     "pencere": 5,
+     "kapi": 3,
+     "mahal": 9,
+     "sure_s": 7.7,
+     "hata": null
+    },
+    "P9901": {
+     "cikis_kodu": 1,
+     "motor_passed": null,
+     "pdf": null,
+     "pencere": 8,
+     "kapi": 5,
+     "mahal": 7,
+     "sure_s": 3.6,
+     "hata": "otor/geometry.py\", line 834, in _kur\n    raise IsEmriHatasi(f\"Grid tamamen mahallere bölünmemiş; boş hücreler: {eksik[:8]}\")\nmotor.geometry.IsEmriHatasi: Grid tamamen mahallere bölünmemiş; boş hücreler: [(0.0, 0.0), (0.0, 0.5), (0.0, 1.0), (0.0, 1.5), (0.0, 2.0), (0.0, 2.5), (0.0, 8.0), (0.0, 8.5)]\n"
+    },
+    "P1051": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P1051_r01.pdf",
+     "pencere": 8,
+     "kapi": 0,
+     "mahal": 6,
+     "sure_s": 6.3,
+     "hata": null
+    },
+    "P1081": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P1081_r01.pdf",
+     "pencere": 6,
+     "kapi": 2,
+     "mahal": 6,
+     "sure_s": 7.0,
+     "hata": null
+    },
+    "P1121": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P1121_r01.pdf",
+     "pencere": 4,
+     "kapi": 6,
+     "mahal": 7,
+     "sure_s": 9.0,
+     "hata": null
+    },
+    "P3701": {
+     "cikis_kodu": 0,
+     "motor_passed": true,
+     "pdf": "Portman_PM-KATALOG-P3701_r01.pdf",
+     "pencere": 1,
+     "kapi": 4,
+     "mahal": 5,
+     "sure_s": 8.0,
+     "hata": null
+    }
+   },
+   "not": "motor_passed = kural doğrulaması; mimari doğruluk/insan kabulü değildir. kapisiz_plan: kaynakta kapı olup çıkarımda düşenler (rapor: P1051).",
+   "durum": "passed",
+   "sure_s": 129.1
+  },
+  "genel_c8801": {
+   "passed": true,
+   "sayilar": {
+    "liste_satir": 93,
+    "sema_hatasi": 0,
+    "ciktilar": "8/15",
+    "altin": "AYNI"
+   },
+   "izler": {
+    "plan_png_sha256": "dee7c72d54a5a1577cf75408e54ef5f55ac80dae83a7568b317e0d443ebcc4bb",
+    "yukleme_json_sha256": "0f39fe25f24bcb25f396e98efb536714b62e9706a6e7e5c7c2a260411fc0dacb",
+    "ifc_izi": "f9690fd6a0b8d6199af3f29e4d8a026fb84692cdf2946924482d7c203574c7ed"
+   },
+   "hata": null,
+   "not": "altın = modeller/altin.json (plan PNG, liste JSON, IFC izi); asıl referans testler/referans/ zinciri (D-02, D-08)",
+   "durum": "passed",
+   "sure_s": 6.5
+  },
+  "genel_matris": {
+   "passed": true,
+   "sayilar": {
+    "toplam": 25,
+    "gecen": 25,
+    "liste_satirlari": {
+     "0.19/C8801": 93,
+     "0.19/C8801K": 93,
+     "0.19/C8801L": 93,
+     "0.19/C8201": 90,
+     "0.19/KT01_A": 93,
+     "0.19/KT01_B": 93,
+     "0.19/KT02_A": 83,
+     "0.19/KT02_B": 83,
+     "0.19/KT03_A": 99,
+     "0.19/KT03_B": 99,
+     "0.12/C8201": 88,
+     "0.13/C8201": 89,
+     "0.13/KT01_A": 91,
+     "0.13/KT01_B": 92,
+     "0.14/C8201": 89,
+     "0.14/KT01_A": 91,
+     "0.14/KT01_B": 91,
+     "0.15/C8201": 89,
+     "0.15/KT02_A": 83,
+     "0.15/KT02_B": 83,
+     "0.16/C8201": 89,
+     "0.17/C8201": 89,
+     "0.17/KT03_A": 96,
+     "0.17/KT03_B": 96,
+     "0.18/C8201": 90
+    }
+   },
+   "birlesimler": {
+    "0.19/C8801": {
+     "passed": true,
+     "liste_satir": 93,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/C8801K": {
+     "passed": true,
+     "liste_satir": 93,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/C8801L": {
+     "passed": true,
+     "liste_satir": 93,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/C8201": {
+     "passed": true,
+     "liste_satir": 90,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/KT01_A": {
+     "passed": true,
+     "liste_satir": 93,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/KT01_B": {
+     "passed": true,
+     "liste_satir": 93,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/KT02_A": {
+     "passed": true,
+     "liste_satir": 83,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/KT02_B": {
+     "passed": true,
+     "liste_satir": 83,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/KT03_A": {
+     "passed": true,
+     "liste_satir": 99,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.19/KT03_B": {
+     "passed": true,
+     "liste_satir": 99,
+     "sema_hatasi": 0,
+     "ciktilar": "8/15",
+     "hata": null
+    },
+    "0.12/C8201": {
+     "passed": true,
+     "liste_satir": 88,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.13/C8201": {
+     "passed": true,
+     "liste_satir": 89,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.13/KT01_A": {
+     "passed": true,
+     "liste_satir": 91,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.13/KT01_B": {
+     "passed": true,
+     "liste_satir": 92,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.14/C8201": {
+     "passed": true,
+     "liste_satir": 89,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.14/KT01_A": {
+     "passed": true,
+     "liste_satir": 91,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.14/KT01_B": {
+     "passed": true,
+     "liste_satir": 91,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.15/C8201": {
+     "passed": true,
+     "liste_satir": 89,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.15/KT02_A": {
+     "passed": true,
+     "liste_satir": 83,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.15/KT02_B": {
+     "passed": true,
+     "liste_satir": 83,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.16/C8201": {
+     "passed": true,
+     "liste_satir": 89,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.17/C8201": {
+     "passed": true,
+     "liste_satir": 89,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.17/KT03_A": {
+     "passed": true,
+     "liste_satir": 96,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.17/KT03_B": {
+     "passed": true,
+     "liste_satir": 96,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    },
+    "0.18/C8201": {
+     "passed": true,
+     "liste_satir": 90,
+     "sema_hatasi": null,
+     "ciktilar": "2/2",
+     "hata": null
+    }
+   },
+   "not": "altın liste matrisi; bayt bayt izler dogrula.py'de (genel_parmak_izleri.txt). Eski setlerin listeleri 12 Ekim 2026'da o setin commit'indekiyle aynı doğrulandı",
+   "durum": "passed",
+   "sure_s": 79.0
+  },
+  "sir_taramasi": {
+   "passed": true,
+   "sayilar": {
+    "bulgu": 1,
+    "beklenen_sahte": 1
+   },
+   "bulgular": [
+    {
+     "dosya": "vps/kapi_d_dogrula.sh",
+     "satir": 25,
+     "ornek": "echo \"   rol: $(pgs -c \"SEL… rol… || ' login=' || rol… || ' sup…=' || rol… || ' cre…=' || rol… || ' cre…=' || rol… || ' "
+    }
+   ],
+   "not": "Beklenen: kanal/tests içindeki sahte numara/sır sabitleri, bu betik ve vps/kapi_d_dogrula.sh:25 (parola deseni yanlış pozitifi). Başka her bulgu incelenmeli.",
+   "durum": "passed",
+   "sure_s": 2.2
+  }
+ },
+ "bitti": "2026-12-05 21:16:43",
+ "ozet": {
+  "ortam": "passed",
+  "girdi_hashleri": "passed",
+  "beyin_harness": "passed",
+  "mihenk_63": "passed",
+  "cikarici_16_plan": "passed",
+  "genel_c8801": "passed",
+  "genel_matris": "passed",
+  "sir_taramasi": "passed"
+ }
+}

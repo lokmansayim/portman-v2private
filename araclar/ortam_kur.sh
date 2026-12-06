@@ -2,7 +2,7 @@
 # PORTMAN · yerel geliştirme ortamını tek komutla kurar (bulut çalışma alanı her oturumda boş başlar).
 #
 #   bash araclar/ortam_kur.sh              # sanal ortam + paketler + yerel Postgres + içe aktarma denetimi
-#   bash araclar/ortam_kur.sh --dogrula    # ayrıca: harness, bütün testler, P6001 altın testi (gerileme)
+#   bash araclar/ortam_kur.sh --dogrula    # ayrıca: harness, bütün testler, referans zinciri (63 m² mihenk taşı; gerileme)
 #
 # Yalnız bu makinede çalışır: ağ yalnız paket kurulumu için (pip, apt) kullanılır. Canlı sunucuya, LLM'e, WhatsApp'a
 # bağlanmaz; hiçbir veri paylaşmaz. Depodaki dosyaları değiştirmez (harness'in yazdıklarını geri alır).
