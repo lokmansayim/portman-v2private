@@ -166,7 +166,11 @@ def h_turleri(f: ifcopenshell.file, adaylar: list, kural: dict, makas_aralik_cm:
         cizgiler = sorted({round(c, 1) for y, c, h, u0, u1 in duvarlar
                            if y == yon and m["aralik"][0] <= c + h and c - h <= m["aralik"][1] and u0 <= m["konum"] <= u1})
         for c in cizgiler:
-            if d212 and any(k["eksen"] == yon and abs(k["konum"] - c) <= pay_cizgi for k in makaslar_):   # BK-117 (D-212): duvar boyunca giden makas
+            # BK-117 (D-212; Lokman, 6 Aralık 2026 05:40:23 UTC: "Makasın düz gittiği yerde makas kulağı var böyle bir şey yok"): duvarın
+            # üstünde, bu makasın geldiği yerde duvar boyunca giden bir makas varsa makas duvara değil o makasa bağlanır; H kulaksızdır
+            # (kural `h_turu.duvar_boyunca_makas`)
+            if d212 and any(k["eksen"] == yon and abs(k["konum"] - c) <= pay_cizgi
+                            and k["aralik"][0] - pay_cizgi <= m["konum"] <= k["aralik"][1] + pay_cizgi for k in makaslar_):
                 continue
             ustteki = [(e, xy) for e, xy in H if abs(xy[1 - yon] - c) <= pay_cizgi]
             if not ustteki:

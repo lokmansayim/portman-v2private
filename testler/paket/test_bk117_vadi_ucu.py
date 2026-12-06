@@ -82,3 +82,19 @@ def test_sahne_vadi_ucu_kurallarini_uygular():
     assert "if (D212) { F.length = 1;" in js                                                     # trapez sac vadinin bütün boyunca metal tahtanın üstünde
     assert "const katT = !D212 ? kat : (gr, d0, d1, n0, n1, m) => { const P = VK.bant(d0, d1, n1, PV);" in js   # metal tahta vadinin bütün boyunca
     assert "const PV = !D212 || (Y.alin && Y.alin.length) ? Y.P : PVof(Y);" in js             # alın sacı takılan yüzde ters mahya ve tahta kalkan kenarında biter
+
+
+def test_kart_modeli_duzeltmeleri():
+    """D-212 madde 1 ve 2 (kural satırları `kurallar/yerlesim/prefabrik.json › h_turu.duvar_boyunca_makas`, `tavan_omegasi_yerlesimi.
+    kose_kirmali_mahal`): 63 m² evin onaylı rehberinde verandaya bakan duvardaki 3 H kulaksızdır (kulaklı 12 → 9, kulaksız 4 → 7);
+    tavan omegası 41 parçadır (verandada kısa makaslara dik 4 parça; önce makaslara paralel 8 parça). Anahtarı yazmayan aynı evde
+    (27 Kasım'ın onaylı girdisi, D-160) sayılar eski hâlindedir: kural yalnız `rehber.surum: "D-212"` ile açılır."""
+    import json
+    from collections import Counter
+    say = lambda y: Counter(p["ad"] for p in json.loads((KOK / y).read_text(encoding="utf-8"))["parts"])   # noqa: E731
+    yeni, eski = say("testler/paket/rehber_tk11_63_onayli/iz.json"), say("testler/paket/rehber_tk11_63/iz.json")
+    KULAKLI, DUBELLI, OMEGA = "H 100 dübelli & kulaklı (dış pano eki)", "H 100 dübelli (dış pano eki)", "60'lık tavan omegası (ters tavan)"
+    assert (yeni[KULAKLI], yeni[DUBELLI], yeni[OMEGA]) == (9, 7, 41)
+    assert (eski[KULAKLI], eski[DUBELLI], eski[OMEGA]) == (12, 4, 45)
+    K = json.loads((KOK / "kurallar/yerlesim/prefabrik.json").read_text(encoding="utf-8"))["kurallar"]
+    assert K["h_turu"]["duvar_boyunca_makas"]["deger"] == "kulaksiz" and K["tavan_omegasi_yerlesimi"]["kose_kirmali_mahal"]["deger"] == "kisa_makasa_dik"
