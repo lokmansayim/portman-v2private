@@ -670,7 +670,14 @@ def test_duvar_ustu_omegalari(olcum, i):
         if p["ad"] != "100’lük saçak omegası":
             continue
         egik = [g for g in p["govde"] if _yakin(g[0], s) and _yakin(g[1], dudak) and g[7] - g[4] > 2 * s and min(g[6] - g[3], g[8] - g[5]) > 2 * s]
-        if len(egik) != 1 or not (_yakin(egik[0][7] - egik[0][4], yukari + s * disa / boy) and _yakin(min(egik[0][6] - egik[0][3], egik[0][8] - egik[0][5]), disa + s * yukari / boy)):
+        # eğimli yan kirişin üstündeki parça (BK-113, `rehber.kiris_omegasi`) kirişin eğiminde yatar: dudağın düşey uzanımı kesitin
+        # uzanımı × cos + parçanın boyu × sin olur; eğim veriden (`sundurma.yan`), düz parçada 0
+        aci = max((math.atan(abs(k["ust_duvar"] - k["ust_dis"]) / k["L"]) for su in olc["veri"].get("sundurma") or [] for k in su.get("yan") or []),
+                  default=0.0) if "yan kirişi" in (p["bu"] or "") else 0.0
+        dusey = lambda g: (yukari + s * disa / boy) * math.cos(aci) + g[2] * math.sin(aci)   # noqa: E731
+        if aci:                                           # yatık parçada ayak da düşeyde uzanır: eğik gövde yatayda dudağın eninden dardır
+            egik = [g for g in egik if min(g[6] - g[3], g[8] - g[5]) < dudak - 2 * s]
+        if len(egik) != 1 or not (_yakin(egik[0][7] - egik[0][4], dusey(egik[0])) and _yakin(min(egik[0][6] - egik[0][3], egik[0][8] - egik[0][5]), disa + s * yukari / boy)):
             f5.append(("omega_uclari", ev, f"{p['ad']} (adım {p['adim']})", f"dudağın ucu {_f(disa * 10)} mm dışarıda, {_f(yukari * 10)} mm yukarıda",
                        f"{len(egik)} eğik gövde; uzanım {[(round(min(g[6] - g[3], g[8] - g[5]), 3), round(g[7] - g[4], 3)) for g in egik]}"))
     assert not f1 + f2 + f3 + f4 + f5, _rapor(f1 + f2 + f3 + f4 + f5)
