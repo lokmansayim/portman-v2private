@@ -23,6 +23,7 @@ from shapely.geometry import LineString, Point, Polygon
 
 from . import sac_sozleri as SS
 
+MAKAS_SIRT = 8.0            # makasın sırtı (cm; Lokman, 6 Aralık 2026 06:31:20 UTC: "8 cm lik sırtında")
 BAS = 3.7                   # baş makasın konumu: duvarın dış yüzünden (şablon: dış yüzü omeganın dış kanadıyla aynı hizada)
 IC_UC = 0.3 + 0.8 + 4.0     # cumbanın iç ucundaki makasın (D-154) konumu, ana çatının kalkan duvarının dış yüzünden: betopanın duvardan
                             # payı + betopan 8 mm + makasın yarı sırtı (C 80). Motor'un ekseni duvar yüzü + 5; fark 1 mm, çakışma olmasın diye
@@ -412,6 +413,18 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             mk.update(kod="MA-04",                     # kartı kart modelinden (İE-24; sayısı `veri.py`'de kart modeliyle denetlenir)
                       kaynak=f"yer ve açıklık çatı tanımından (çizim, liste ve 3B modelle aynı); {ls('Cumba makası · ' + q['ad'])}")
         makas.append(mk)
+    # BK-116 (Lokman, 6 Aralık 2026 06:58:09 UTC: "Aks bozulmasın diye bence ana makasları kes"; kart 06:58:16 UTC): çapraz cumbanın ana
+    # çatının saçak duvarındaki makası yerinde kalır; arkasına gelen ana makasların o ucu cumba makasının arka yüzünde kesilir (saçak yok).
+    for q in (q for q in T["parcalar"] if q["rol"] == "capraz"):
+        for m in makas:
+            if m["aile"] != "ana" or not q["b"][0] - SC < m["konum"] < q["b"][1] + SC:
+                continue
+            ic = [c["konum"] for c in makas if c["R"] == anahtar[q["ad"]] and m["bas"] < c["konum"] < m["son"]]
+            if not ic:
+                continue
+            uc = "bas" if min(ic) - m["bas"] < m["son"] - max(ic) else "son"
+            m[uc] = _r(max(ic) + MAKAS_SIRT / 2 if uc == "bas" else min(ic) - MAKAS_SIRT / 2)
+            m["kesik_uc"] = uc
 
     def mks(q, x):
         """Parçanın x'e en yakın makasının adı."""
