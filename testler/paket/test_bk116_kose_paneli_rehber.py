@@ -30,6 +30,7 @@ def test_girdi_rehber_anahtarlari():
     r = ie["rehber"]
     assert r["oda_sirasi"] == ["YATAK ODASI 1", "WC", "YATAK ODASI 2", "YATAK ODASI 3", "HOL", "MUTFAK", "SALON"]
     assert {m["ad"] for m in ie["mahaller"]} >= set(r["oda_sirasi"]) and not any("Y.ODASI" in m["ad"] for m in ie["mahaller"])
+    assert r["kubbe"] == "karkasli_pano"
     for k in ("kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_yan_damlaligi", "panel_sacagi"):   # 53 m² evin kuralları
         assert k in r, k
     mc = ie["cati"]["mahal_catilari"][0]
@@ -61,4 +62,7 @@ def test_rehber_kurulur_ve_sayim_listeyle_ayni(tmp_path):
     assert len([q for q in su if not q.get("devam")]) == 2 and [bool(q.get("don")) for q in su] == [False, False, True]
     assert su[0]["kes"]["hat"] == su[2]["kes"]["hat"]                                          # iki kol aynı çapraz hatta birleşir
     assert abs(su[0]["alt_uc"] - su[2]["alt_uc"]) < 0.01                                       # saçak uçları aynı kotta
+    # kubbe ön cephede, 63 m² evin onaylı parçalarıyla (Lokman, kart 6 Aralık 2026 06:20:10 UTC "63 m2 kubbesini ön cepheye çevir")
+    assert (ad["Kubbeli kapama"], ad["Aşık (omega) · kubbe"], ad["OSB 11 mm · kubbe"], ad["Yaprak shingle (antrasit) · kubbe"]) == (3, 6, 3, 3)
+    assert sum(v for k, v in ad.items() if k.startswith("Karkaslı özel pencere panosu") and "kubbe" in k) == 3
     assert ad["Ters mahya (dere içi)"] >= 1                                                    # çapraz cumbanın vadisi

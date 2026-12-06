@@ -2120,7 +2120,10 @@ function ekCubuk(c, m) {
   // kubbe çatısı); adımda sıralı oynatılan parça yoksa (ana çatının OSB'si böyledir) baştan, kendi aralarında sırayla.
   // `sirali` yazmayan ek parça eskisi gibi adımın başında görünür.
   const sira = e.sirali === 'sonda' ? byStep[e.adim].reduce((a, p) => Math.max(a, p.order), -1) + 1 : e.sira;
-  add(e.adim, g, sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] }, anim);
+  // BK-116: ön cephedeki kubbe sanal eksende (düzlemde (x, y) → (−y, x)) kurulur; parça düşey eksende geri döner (`ek.py › _kubbe_saga`)
+  const gd = e.don ? new THREE.Group() : g;
+  if (e.don) { gd.add(g); gd.rotation.y = -Math.PI / 2; gd.position.set(D.dis[1] / 200 - D.dis[0] / 200, 0, D.dis[1] / 200 + D.dis[0] / 200); }
+  add(e.adim, gd, sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] }, anim);
   if (e.sirali) { byStep[e.adim].push(parts[parts.length - 1]); timing[e.adim] = zamanla(byStep[e.adim], e.adim); }
 });
 const DROP = D.adimlar.map(a => a.drop);   // parçanın düştüğü yükseklik (m); alçıpan gibi alttan gelenlerde eksi

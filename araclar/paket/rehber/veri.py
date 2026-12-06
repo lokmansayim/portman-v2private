@@ -621,9 +621,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     if KARKASLI_KUBBE and len(_kss) != 1:
         raise Desteklenmiyor(f"karkaslı kubbenin saçak payı yükleme listesindeki kubbe saçak sacı satırından okunur; listede {len(_kss)} ölçü var"
                              + (f": {', '.join(_kss)}" if _kss else ""))
-    if KARKASLI_KUBBE and not OSB_VAR:                                         # kubbenin OSB'si ve membranı o adımda gelir (`ek._kubbe_catisi`)
-        raise Desteklenmiyor("karkaslı kubbenin OSB'si ve membranı \"OSB ve nem bariyeri\" adımında gelir; bu evin ana çatısında OSB yok, adım kurulmuyor")
     _ek_k, _ = EKM.kubbe(HZ, kart / f"{kart_kodu}_model.ifc", ls, karkasli=KARKASLI_KUBBE, sacak_saci_olcusu=_kss[0] if _kss else None)
+    if KARKASLI_KUBBE and not OSB_VAR:                                         # BK-116: ana çatısında OSB olmayan evde (trapez sac) "OSB ve nem bariyeri"
+        for e_ in _ek_k:                                                       # adımı yok; kubbenin OSB'si ve membranı çatı kaplaması adımında gelir
+            if e_["adim"] == "osb":
+                e_["adim"] = "kaplama"
     EK += _ek_k
     if HZ.get("kubbeler"):                    # kubbenin duvarları kubbenin mahalinin (oda) adımında
         kb_ = HZ["kubbeler"][0]
@@ -2664,11 +2666,17 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                     f"Kapama saçaktaki aşığın üstüne oturur. Saçak altı {fmtc(_ks[0]['sacak_payi_cm'])} cm'dir. "
                                     "Yükleme listesinde bu parçanın adı kubbe saçak sacıdır.")
             _AD["Aşıklar"]["rows"] += [x for x in (R(None, "Kubbeli kapama", f"{len(_ks)} parça", "model"), LR("Kubbe saçak sacı (antrasit)")) if x]
-        _AD["OSB ve nem bariyeri"]["p"] += (" Kubbede OSB'yi aşıkların ve kubbeli kapamanın üstüne vidalayın. Kubbenin membranı kaplama adımında serilir."
-                                            if _ks else " Kubbenin aşıklarının üstüne de OSB vidalayın. Kubbenin membranı kaplama adımında serilir.")
-        _AD["OSB ve nem bariyeri"]["rows"] += [x for x in (LR("Kubbe OSB 11 mm"),) if x]
+        if OSB_VAR:
+            _AD["OSB ve nem bariyeri"]["p"] += (" Kubbede OSB'yi aşıkların ve kubbeli kapamanın üstüne vidalayın. Kubbenin membranı kaplama adımında serilir."
+                                                if _ks else " Kubbenin aşıklarının üstüne de OSB vidalayın. Kubbenin membranı kaplama adımında serilir.")
+            _AD["OSB ve nem bariyeri"]["rows"] += [x for x in (LR("Kubbe OSB 11 mm"),) if x]
         _kp = next(x for x in adim if x.get("ad", "").endswith(" ve mahya"))
-        _kp["p"] += " Kubbede önce OSB'nin üstüne membran serin. Sonra kubbeyi yaprak shingle ile kaplayın."
+        if not OSB_VAR:                             # BK-116: trapez sac çatılı evde kubbenin OSB'si de bu adımda
+            _kp["p"] += (" Kubbede önce OSB'yi aşıkların ve kubbeli kapamanın üstüne vidalayın." if _ks else " Kubbede önce aşıkların üstüne OSB vidalayın.")
+            _kp["rows"] += [x for x in (LR("Kubbe OSB 11 mm"),) if x]
+            _kp["p"] += " Sonra OSB'nin üstüne membran serin. Sonra kubbeyi yaprak shingle ile kaplayın."
+        else:
+            _kp["p"] += " Kubbede önce OSB'nin üstüne membran serin. Sonra kubbeyi yaprak shingle ile kaplayın."
         _kp["rows"] += [x for x in (LR("Kubbe üstü membran"), LR("Kubbe antrasit shingle")) if x]
     return {
         "kod": kod, "dis": [W, DY], "h": H, "N": N, "S": S, "zemin": [-12, W + 12, min([0] + [v["rect"][1] for v in VR] + [r[1] for r in VR_Z]) - 12, max([DY] + [v["rect"][3] for v in VR] + [r[3] for r in VR_Z]) + 12],
