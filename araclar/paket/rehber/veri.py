@@ -1782,10 +1782,15 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                 _i = 0 if h["yon"] == "x" else 1
                 if abs(_p[1 - _i] - h["kenar"]) > 2:
                     continue
-                if abs(_p[_i] - h["a0"]) <= 2:
-                    h["a0"] = _r(h["a0"] - 10)
-                elif abs(_p[_i] - h["a1"]) <= 2:
-                    h["a1"] = _r(h["a1"] + 10)
+                for _u, _v, _sg in (("a0", "a1", -1), ("a1", "a0", 1)):
+                    if abs(_p[_i] - h[_u]) > 2:
+                        continue
+                    # uç iç köşede dik bir dereyle buluşuyorsa uzamaz: orada iki dere 45° birleşir (BK-114, D-208), su köşeye dökülür
+                    if any(k is not h and k["yon"] != h["yon"] and abs(h[_u] - k["kenar"]) < 0.5
+                           and min(abs(k["a0"] - h["kenar"]), abs(k["a1"] - h["kenar"])) < 0.5 for k in dere_hat):
+                        break
+                    h[_u] = _r(h[_u] + _sg * 10)
+                    break
     if GIR or CAP:                                # kart modelinin inişleri, saçağın altındaki duvarın ucunda (`girinti.py`, `capraz.py`)
         inisler = GC["inisler"]
         _gs = next((q for q in sundurma if q.get("gomme")), None)

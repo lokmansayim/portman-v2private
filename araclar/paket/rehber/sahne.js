@@ -303,15 +303,20 @@ function vadiDuzlem(Y, d) { const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], 
   return new THREE.Plane(new THREE.Vector3(n[0], 0, -n[1]), (n[0] * D.dis[0] / 2 + n[1] * D.dis[1] / 2 - (p[0] * n[0] + p[1] * n[1] + d)) / 100); }   // vadiden d cm ve ötesi kalır
 function matKopya(m) { const c = m.clone(); c.userData = { ...m.userData, canli: m.userData.canli.clone(), soluk: m.userData.soluk.clone() }; c.side = THREE.DoubleSide;
   const L = Object.values(stepMats).find(l => l.includes(m)); if (L) L.push(c); return c; }
-function vadiBindir(Y, g, d0, asilEk, kopyaEk) { const VK = vadiKenari(Y); if (!VK) return; renderer.localClippingEnabled = true;
-  const pK = vadiDuzlem(Y, VK.dK), pKi = pK.clone().negate(), p0 = d0 === null ? null : vadiDuzlem(Y, d0), ms = []; g.traverse(o => { if (o.isMesh) ms.push(o); });
-  g.updateWorldMatrix(true, false); const up = new THREE.Vector3(0, VK.YUK / 100, 0).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()).invert());
-  const kop = new THREE.Group(); kop.position.copy(up);
-  ms.forEach(o => { const c = o.clone(); c.material = matKopya(o.material); c.material.clippingPlanes = [pKi, ...(p0 ? [p0] : []), ...(kopyaEk || [])];
-    // kopya asıl ağın ata zinciriyle aynı yerde dursun: asılın ebeveynine eklenir, grubun yerel ekseninde yukarı kaydırılır
-    const w = new THREE.Group(); w.position.copy(new THREE.Vector3(0, VK.YUK / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w);
-    o.material = matKopya(o.material); o.material.clippingPlanes = [pK, ...(asilEk || [])]; o.material.clipIntersection = !!(asilEk && asilEk.length); });
+// mod yok: parça şeritte bütünüyle yukarı (damlalık); 'ust': asıl dS'den sonra durur, üstüne yükselmiş kopya (alın sacı); 'kes': yalnız açılı kesim (C kapama)
+function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; renderer.localClippingEnabled = true;
+  // şerit: vadi çizgisinden d0…dK uzakta ve vadi parçasının boyunca (uçlardan 40 cm taşar); düzlemler sonsuz olduğundan dört yandan sınırlanır
+  const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / el, (q[1] - p[1]) / el], PAY = 40;
+  const boyu = (c, yon) => new THREE.Plane(new THREE.Vector3(yon * u[0], 0, -yon * u[1]), yon * (u[0] * D.dis[0] / 2 + u[1] * D.dis[1] / 2 - (p[0] * u[0] + p[1] * u[1] + c)) / 100);   // yon 1: c'den ötesi kalır
+  const ic = [vadiDuzlem(Y, VK.dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-PAY, 1), boyu(el + PAY, -1)];   // şeridin içi (kopya için)
+  const dis = [mod ? ic[1].clone().negate() : ic[0], vadiDuzlem(Y, -60), ic[2], ic[3]].map(pl => pl.clone().negate()), ms = []; g.traverse(o => { if (o.isMesh) ms.push(o); });   // asıl parça vadinin öte yanında 60 cm'ye kadar da kesilir
+  ms.forEach(o => { if (mod !== 'kes') { const c = o.clone(); c.material = matKopya(o.material); c.material.clippingPlanes = ic;
+    const w = new THREE.Group(); w.position.copy(new THREE.Vector3(0, VK.YUK / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w); }
+    o.material = matKopya(o.material); o.material.clippingPlanes = dis; o.material.clipIntersection = true; });   // asıl: yalnız şeridin içi kesilir
 }
+// Ucu bir vadinin ucuna dayanan kalkan kenarı: o vadinin, kalkanla aynı çatıdaki yüzleri (K: rake; ot: kalkan kenarının o'su)
+function kalkanVadisi(G, K, ot) { const uc = [K.plan(-K.Ls / 2, ot), K.plan(K.Ls / 2, ot)], yk = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  return Object.values(YUZ).filter(Y => Y.dere && Y.R === G.R && vadiKenari(Y) && Math.min(...uc.map(e => Math.min(yk(e, Y.dere[0]), yk(e, Y.dere[1])))) <= 5); }
 function vadiKenari(Y) {
   if (Y.vk !== undefined) return Y.vk;
   if (!Y.dere || !SACP) return (Y.vk = null);
@@ -1336,6 +1341,7 @@ let acO = parts.filter(p => p.step === AD.alcipan).reduce((a, p) => Math.max(a, 
     const ck = K.catida(G.oTip - 0.2 - C_KANAT);
     if (K.dir > 0 && ck[0] > -K.Ls / 2 + 1e-6) ck[0] += 4; else if (K.dir < 0 && ck[1] < K.Ls / 2 - 1e-6) ck[1] -= 4;
     K.lev(G.oTip - 0.2, G.oTip - 0.2 + SAC, SACAK_ALTI, AH); K.lev(G.oTip - 0.2 - C_KANAT, G.oTip - 0.2, AH - SAC, AH, ...ck); K.lev(G.oTip - 0.2 - C_KANAT, G.oTip - 0.2, SACAK_ALTI, SACAK_ALTI + SAC);
+    kalkanVadisi(G, K, G.oTip).forEach(Y => { scene.updateMatrixWorld(true); vadiBindir(Y, K.w, vadiKenari(Y).dS, 'kes'); });   // alın sacıyla aynı açılı kesim
     add(AD.asik, K.w, 200 + ao++ * 0.18, { kod: KB('ckapama'), ad: 'C kapama', satir: [['Bu parça', `${G.ad} · L ${Math.round(K.Ls)} cm`], ['Görev', 'aşık uçlarını kapatır; alın sacı bunun önüne gelir'], ['Kesit', `gövde ${fmt((AH - SACAK_ALTI) * 10, 0)} mm (sac malzeme dosyasında ${D.sac.c_kapama.govde_mm}), kanat ${fmt(C_KANAT * 10, 0)} mm; sac 0,8 mm`], ['Kaynak', 'sac malzeme dosyası › Aşık Kapama U’su (Lokman, 4.12.2026); yeri Lokman çizimi (24.10.2026, PK-01 kalkan kesiti)'], ...kartSat(KB('ckapama'))] });
   }));
 }
@@ -1903,14 +1909,7 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
     tirnak(MAHYA_UST + SAC, MAHYA_ZEMIN(hadveO((m0 + m1) / 2)), m0, m1);   // tırnak mahyanın üstünde
   }
   // PROTOTİP (Lokman 6 Aralık 07:55, 08:27): alın sacının üst kanadı vadi boyunca trapez sacın kesim hizasında açılı kesilir; yükselen sacın üstünde YUK yukarıda durur
-  Object.values(YUZ).forEach(Y => { if (!Y.dere || Y.R !== G.R) return; const VK = vadiKenari(Y); if (!VK) return;
-    KU.w.updateMatrixWorld(true); const uc = [KU.plan(-KU.Ls / 2, ot), KU.plan(KU.Ls / 2, ot)], [p, q] = Y.dere;
-    const yk = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), dmin = e => Math.min(yk(e, p), yk(e, q)); if (Math.min(dmin(uc[0]), dmin(uc[1])) > 60) return;
-    const xa = -KU.Ls / 4, xb = KU.Ls / 4, hh = x => (G.h(G.sm + x * G.R.cos) + (TU1 - 0.6) / G.R.cos) / 100, W3 = (q, y) => new THREE.Vector3(q[0] / 100 - D.dis[0] / 200, y, D.dis[1] / 200 - q[1] / 100);
-    const pl2 = new THREE.Plane().setFromCoplanarPoints(W3(KU.plan(xa, ot), hh(xa)), W3(KU.plan(xb, ot), hh(xb)), W3(KU.plan(xa, ot - 50), hh(xa))); if (pl2.normal.y > 0) pl2.negate();   // çatı sacının tabanı: altı kalır
-    const ust = pl2.clone().negate(); ust.constant += VK.YUK / 100 * Math.abs(pl2.normal.y);   // kopyada yalnız sacın tabanının üstü (üst kanat ve tırnak)
-    [KU.w, K.w].forEach(w => vadiBindir(Y, w, VK.dS));
-  });
+  kalkanVadisi(G, KU, ot).forEach(Y => { KU.w.updateMatrixWorld(true); [KU.w, K.w].forEach(w => vadiBindir(Y, w, vadiKenari(Y).dS, 'ust')); });
   const nm = `${G.ad} · ${end === 'A' ? 'ön/sol' : 'arka/sağ'} yüz`;
   add(AD.alin, KU.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · alın ve üst kıvrımlar${hiz ? '; köşede düz biter, derenin ucu açık kalır' : kose ? '; köşede derenin ucunu örter, ucu derenin biçiminde kesilir' : ''}`], ['Alın', yaz(MA.alin, { h: ALIN_H })], ['Kaynak', MA.kaynak], ...kartSat(KB('alin'))] });
   add(AD.alin, K.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · L ${Math.round(K.Ls)} cm`], ['Profil', MA.profil], ['Uçta', MA.uc], ...(kap ? [['Köşede', `saçak altı baş makas omegasının arka yüzünde dik aşağı bükülür, omeganın altına iner (${fmt(kap.boy, 1)} cm); arkadan bakınca omega ve cumba makası görünmez (Lokman, 11.11.2026)`]] : []), ['Bu proje', yaz(MA.proje, { h: ALIN_H })], ['Liste', MA.liste], ...kartSat(KB('alin'))] });
