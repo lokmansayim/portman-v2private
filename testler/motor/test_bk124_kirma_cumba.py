@@ -105,19 +105,10 @@ def test_yanlis_tanim_hata(bozma):
         CP.cati(G.kur(ie), ie)
 
 
-def _liste(ie: dict) -> list[dict]:
+
+def test_liste_yazilmaz_makas_plani_kurala_girmedi():
+    """Lokman 7 Aralık 2026 20:30:02 UTC "makas yerleşimide girmesin", 20:30:08 "sadece çatı formu girsin": bu çatıda makas planı kural
+    değil; liste sessizce başka bir makas planıyla yazılmaz."""
     from motor import prefabrik_liste as PL
-    with contextlib.redirect_stdout(io.StringIO()):
-        return PL.is_emrinden(ie)["satirlar"]
-
-
-def test_liste_makas_plani_eskizdeki_gibi():
-    """Makas planı kartı 17:05:09 UTC: ana çatının makas satırları hedefteki gibi; cumbanın makasları Seçenek 3'le aynı."""
-    ie = _ie()
-    s = _liste(ie)
-    assert len(s) == H["liste"]["satir"]
-    ana = [[x["kalem"], x["olcu"], x["adet"]] for x in s if x["grup"] == "1005" and x["kalem"].endswith("· ana çatı")]
-    assert ana == H["liste"]["makas_satirlari"]
-    cumba = [(x["kalem"], x["olcu"], x["adet"]) for x in s if x["grup"] == "1005" and x["kalem"].endswith("· cumba")]
-    cumba0 = [(x["kalem"], x["olcu"], x["adet"]) for x in _liste(_besik(ie)) if x["grup"] == "1005" and x["kalem"].endswith("· cumba")]
-    assert cumba and cumba == cumba0
+    with contextlib.redirect_stdout(io.StringIO()), pytest.raises(PL.ListeYazilmaz, match="makas planı kurala girmedi"):
+        PL.is_emrinden(_ie())

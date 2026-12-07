@@ -16,6 +16,37 @@
    "saat": "2026-12-07T17:05:09Z",
    "secenek": "Makas planını koda bağlarım; yükleme listesini çıkarıp size gösteririm.",
    "eskiz": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Kirma_Cumba_ESKIZ/03_makas_plani_ESKIZ.png"
+  },
+  "kisa_makas": {
+   "soz": [
+    "buradaki makaslarda yandaki H'lara oturacak buda bir kural",
+    "bu taraf doğru",
+    "ama bu taraf doğru değil",
+    "tam birleşim noktasına koy",
+    "burayada koy",
+    "sonra eşit aralıkla böl",
+    "onaylıyorum yalnız makasların arasın eğimi korumak için çatı paneli yerleştirebilir misin?"
+   ],
+   "saat": [
+    "2026-12-07T19:44:27Z",
+    "2026-12-07T20:11:08Z",
+    "2026-12-07T20:11:15Z",
+    "2026-12-07T20:11:26Z",
+    "2026-12-07T20:11:33Z",
+    "2026-12-07T20:11:44Z",
+    "2026-12-07T20:26:31Z"
+   ],
+   "eskiz": [
+    "04_makaslar_kat_plani_ustunde_ESKIZ.png",
+    "05_kisa_makaslar_sol_birlesim_ESKIZ.png"
+   ]
+  },
+  "cati_paneli": {
+   "soru": "Kırma uçlarındaki çatı panelleri bu eskizdeki gibi mi olsun?",
+   "soz": "Doğru, eskizdeki gibi",
+   "saat": "2026-12-07T20:28:37Z",
+   "eskiz": "07_makaslar_panelli_3B_ESKIZ.html",
+   "not": "Lokman 20:29:22 UTC: \"kurallara çatı çizimini ekleme formu doğru ama çizim tam olarak böyle değil uğraşma sana doğrusu çizip vereceğim şimdilik form doğru\": 3B çizim kurala girmez; yalnız yerleşim (sayı ve yer)."
   }
  },
  "girdi": {
@@ -182,78 +213,17 @@
    ]
   ]
  },
- "makas": {
-  "ana_x_cm": [
-   130.5,
-   256.0,
-   381.5,
-   507.0,
-   632.5,
-   758.0
+ "kapsam": {
+  "soz": [
+   "kurallara çatı çizimini ekleme formu doğru ama çizim tam olarak böyle değil uğraşma sana doğrusu çizip vereceğim şimdilik form doğru",
+   "makas yerleşimide girmesin",
+   "sadece çatı formu girsin"
   ],
-  "uclar": {
-   "sol": {
-    "kisa_y_cm": [
-     168.0,
-     323.75,
-     391.5
-    ],
-    "kisa_boy_cm": 160.5,
-    "capraz": 2,
-    "cati_paneli": 1
-   },
-   "sağ": {
-    "kisa_y_cm": [
-     72.75,
-     198.25,
-     323.75,
-     391.5
-    ],
-    "kisa_boy_cm": 160.5,
-    "capraz": 1,
-    "cati_paneli": 1
-   }
-  },
-  "cumba": {
-   "makas_adet": 2,
-   "kisa_makaslar_cm": [
-    198.1
-   ]
-  }
- },
- "liste": {
-  "satir": 125,
-  "makas_satirlari": [
-   [
-    "Makas (ana, mahyaya dik) · ana çatı",
-    "açıklık 4845",
-    6
-   ],
-   [
-    "Makas (kısa, sol uç) · ana çatı",
-    "L 1605",
-    3
-   ],
-   [
-    "Makas (kısa, sağ uç) · ana çatı",
-    "L 1605",
-    4
-   ],
-   [
-    "Makas (çapraz, kırma, sol uç) · ana çatı",
-    "L 2270",
-    2
-   ],
-   [
-    "Makas (çapraz, kırma, sağ uç) · ana çatı",
-    "L 2270",
-    1
-   ],
-   [
-    "Çatı paneli (makas arası) · ana çatı",
-    "—",
-    2
-   ]
-  ]
+  "saat": [
+   "2026-12-07T20:29:22Z",
+   "2026-12-07T20:30:02Z",
+   "2026-12-07T20:30:08Z"
+  ],
+  "karar": "Kurala yalnız çatı biçimi (onay.cati) girer. Makas planı (onay.makas, onay.kisa_makas, onay.cati_paneli) eskiz olarak kayıtta kalır, kural değildir; yükleme listesi bu çatıda yazılmaz (ListeYazilmaz). Doğru makas çizimini Lokman verecek."
  }
 }
