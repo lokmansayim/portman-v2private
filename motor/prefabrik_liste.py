@@ -562,7 +562,9 @@ def model_motor(ie: dict) -> dict:
     serit = None
     from . import cati_serit as _cs
     from . import cati_prefabrik as CP
-    if c.get("tip") == "kirma":                                # İE-29: tek uçlu kırma (AP-27); İE-33: iki ucu kırma (AP-01), makas planı paftadan
+    if c.get("tip") == "kirma" and c.get("cumbalar") is not None:   # BK-123 (D-218): kırma ana çatı + geri çekilen çıkıntısız cumba (TK-18)
+        serit = _kirma_cumba_catilari(plan, ie)
+    elif c.get("tip") == "kirma":                              # İE-29: tek uçlu kırma (AP-27); İE-33: iki ucu kırma (AP-01), makas planı paftadan
         serit = (_iskelet_kirma_catilari(plan, ie) if c.get("yontem") == "kenar" else   # BK-64 (D-139): kenar yöntemi, düz iskelet
                  _tek_uclu_kirma_catilari(plan, ie) if c.get("kalkan_ucu") is not None else _iki_uclu_kirma_catilari(plan, ie))
     elif c.get("tip") == "besik_cumba":                        # İE-17 PR-1b/K7: beşik + çıkıntılı çapraz cumba (AP-22), çizimdeki çatıdan;
@@ -1002,6 +1004,139 @@ def _capraz_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
     for m in t.get("mahal_catilari") or []:                                  # BK-102 (D-193): gömme verandanın tek eğimli paneli (AP-09'un parçası)
         out.append(_mahal_paneli_parcasi(m["ad"], m, ck))
     return out, t
+
+
+def _kirma_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
+    """BK-123 (D-218; Lokman, 7 Aralık 2026 15:34:50 UTC "seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma"; makas planı kartı
+    17:05:09 UTC "Doğru, eskizdeki gibi"): kırma ana çatı + geri çekilen çıkıntısız çapraz cumba (`cati_prefabrik._kirma_cumba`).
+
+    Cumba Seçenek 3'teki (beşik + cumba) gibi sayılır: makasları ve kısa makası `_capraz_cumba_catilari`'nın cumba parçasından (aynı ev,
+    `tip: besik_cumba`); yalnız kenarları kırma çatının kendi kenarlarından. Ana çatının makas planı İE-33'ün iki uçlu kırma kuralı:
+    1. Ana makaslar Seçenek 3'ün ana makaslarıdır (`cati_capraz.tanim`: saçak duvarının pano eklerinde, cumbanın arkasından başlar), uç
+       duvarların dış yüzünden 125,5'ten yakın olanlar (iki uçtaki baş makas) çıkar.
+    2. Her kırma ucunda kısa makaslar mahyaya paralel, uç duvardan ilk ana makasa: uç yüzünün ilk ana makastaki iki ucunda (kırma hattıysa;
+       cumbanın alnında değil) ve aradaki uç duvarının 125,5 ızgarasında (pano ekleri ve 125,5 arayla sürdükleri; geniş pencereli panonun
+       ortası dahil, eskizde sol uç 323,75); kırma noktasına yarım panodan yakın yerde ayrı makas yok. Boy: bant + saçak.
+    3. Kırma hattının saçak köşesine her inişinde bir çapraz makas (köşeden ilk ana makasa); cumbanın alnındaki köşede yok.
+    4. Uç yüzünün altında iki ana makasın arasındaki göz (ortası mahyanın ucundan dışarıda) çatı paneli.
+    Bant ya da kısa makas arası 1,5 panodan genişse liste yazılmaz (K21; D-114 ve D-166 bu çatıda kıyaslanmadı)."""
+    import copy as _copy
+    from shapely.geometry import LineString, Polygon
+    from . import cati_capraz as CC
+    from . import cati_prefabrik as CP
+    from . import geometry as G
+    from .genel import cati_genel
+    M_ = G.MOD
+    c = ie.get("cati") or {}
+    if plan.dis_verandalar:
+        raise ListeYazilmaz("kırma + cumba: taşan veranda; kıyaslanmadı, liste yazılmaz")
+    try:
+        t = CP.cati(plan, ie)
+    except CP.PrefabrikCatiHatasi as e:
+        raise ListeYazilmaz(f"kırma + cumba çatı kurulmadı: {e}") from None
+    ie0 = _copy.deepcopy(ie)
+    ie0["cati"]["tip"] = "besik_cumba"                          # aynı ev, yanları kalkan (Seçenek 3): cumbanın parçası ve ana makas yerleri
+    p0, _t0 = _capraz_cumba_catilari(plan, ie0)
+    try:
+        tn0 = CC.tanim(plan, ie0)
+    except CP.PrefabrikCatiHatasi as e:
+        raise ListeYazilmaz(f"kırma + cumba: Seçenek 3'ün makas yerleri kurulamadı: {e}") from None
+    s, eg = float(t["sacak"]), float(c["egim_yuzde"])
+    i = 0 if c.get("makas_ekseni", "x") == "y" else 1           # mahya ekseni (0: x); makaslar j eksenini geçer
+    j = 1 - i
+    gx0, gy0, gx1, gy1 = (float(v) for v in G.govde_kutusu(plan))
+    lo_, hi_ = (gx0, gx1) if i == 0 else (gy0, gy1)
+    ana_k, rs_ = CP.cumba_dikdortgenleri(c, (gx0, gy0, gx1, gy1), plan)
+    Ra = Polygon([(ana_k[0] - s, ana_k[1] - s), (ana_k[2] + s, ana_k[1] - s), (ana_k[2] + s, ana_k[3] + s), (ana_k[0] - s, ana_k[3] + s)])
+    ck = cati_genel.cati_kur(t)
+    k_ = {"ana": {"sacak": [], "alin": [], "mahya": [], "vadi": [], "kirma": []},
+          "cumba": {"sacak": [], "alin": [], "mahya": [], "vadi": [], "kirma": []}}
+    for e in ck["kenarlar"]:
+        if e["tur"] not in k_["ana"]:
+            raise ListeYazilmaz(f"kırma + cumba: beklenmeyen çatı kenarı {e['tur']} ({', '.join(e['duzlemler'])})")
+        orta = LineString([e["p"], e["q"]]).interpolate(0.5, normalized=True)
+        cumbanin = any(d.startswith("cumba ") for d in e["duzlemler"]) or not Ra.buffer(0.01).contains(orta)
+        k_["cumba" if cumbanin else "ana"][e["tur"]].append(e)
+    if k_["cumba"]["kirma"] or k_["ana"]["alin"] or k_["ana"]["vadi"] or len(k_["ana"]["mahya"]) != 1:
+        raise ListeYazilmaz("kırma + cumba: kenarlar eskizdeki çatıya uymuyor (cumbada kırma, ana çatıda alın ya da vadi); liste yazılmaz")
+    mh = k_["ana"]["mahya"][0]
+    tepe = sorted((mh["p"][i], mh["q"][i]))
+    yuz = {d["ad"]: Polygon(d["plan"]) for d in t["duzlemler"]}
+    hat = lambda a: LineString([(a, -1e5), (a, 1e5)]) if i == 0 else LineString([(-1e5, a), (1e5, a)])   # noqa: E731
+
+    def bkes(geo, a):
+        g = geo.intersection(hat(a))
+        out = [(min(q[j] for q in p_.coords), max(q[j] for q in p_.coords)) for p_ in getattr(g, "geoms", [g]) if not p_.is_empty and p_.length > 1e-6]
+        return sorted(out)
+
+    ana0 = next(p_ for p_ in tn0["parcalar"] if p_["rol"] == "ana")
+    ana_x = sorted(round(float(m["konum"]), 2) for m in ana0["makaslar"] if lo_ + M_ - 1e-6 <= float(m["konum"]) <= hi_ - M_ + 1e-6)
+    if len(ana_x) < 2:
+        raise ListeYazilmaz("kırma + cumba: ikiden az ana makas; liste yazılmaz")
+    uclar = []
+    for ad_, kenar, ic in (("sol" if i == 0 else "ön", lo_, 1.0), ("sağ" if i == 0 else "arka", hi_, -1.0)):
+        uc_ad = next(a for a in yuz if a.startswith("ana ") and a.endswith("kırması") and
+                     any(abs(q[i] - (kenar - ic * s)) < 1e-6 for q in yuz[a].exterior.coords))
+        m1 = min(ana_x, key=lambda a: abs(a - kenar))
+        bant = abs(m1 - kenar)
+        ar = bkes(yuz[uc_ad], m1)
+        if len(ar) != 1:
+            raise ListeYazilmaz(f"kırma + cumba: {ad_} uçta uç yüzü ilk ana makasta {len(ar)} parça; liste yazılmaz")
+        p_lo, p_hi = ar[0]
+
+        def kirmada(v):
+            pt = [0.0, 0.0]; pt[i] = m1; pt[j] = v
+            from shapely.geometry import Point
+            return next((e for e in k_["ana"]["kirma"] if LineString([e["p"], e["q"]]).distance(Point(*pt)) < 0.05
+                         and any(abs(q[i] - (kenar - ic * s)) < 1e-6 for q in (e["p"], e["q"]))), None)
+        e_lo, e_hi = kirmada(p_lo), kirmada(p_hi)
+        uc_d = [d for d in plan.duvarlar if d.tur == "dis" and d.yon == ("y" if i == 0 else "x") and abs(abs(d.c - kenar) - d.h) < 1e-6 and d.panolar]
+        J = sorted({round(p.a1, 2) for d in uc_d for p in sorted(d.panolar, key=lambda p: p.a0)[:-1]})
+        if not J:
+            raise ListeYazilmaz(f"kırma + cumba: {ad_} uç duvarında pano eklemi yok; liste yazılmaz")
+        izg = set()
+        for v0 in J:                                            # uç duvarının 125,5 ızgarası: ekler ve iki yanda 125,5 arayla
+            for yon in (-1, 1):
+                v = v0
+                while p_lo - M_ < v < p_hi + M_:
+                    izg.add(round(v, 2)); v += yon * M_
+        ara = sorted(v for v in izg if p_lo + M_ / 2 < v < p_hi - M_ / 2)
+        kisa_y = ([round(p_lo, 2)] if e_lo else []) + ara + ([round(p_hi, 2)] if e_hi else [])
+        sira = [p_lo, *ara, p_hi]
+        genis = max(bant, *(b - a for a, b in zip(sira, sira[1:])))
+        if genis > 1.5 * M_ + 1e-6:
+            raise ListeYazilmaz(f"kırma + cumba: {ad_} uçta bant ya da kısa makas arası {sy(genis)} cm, 1,5 panodan geniş; liste yazılmaz")
+        capraz = []
+        for e_ in (e_lo, e_hi):
+            if e_ is not None:
+                kose = next(q for q in (e_["p"], e_["q"]) if abs(q[i] - (kenar - ic * s)) < 1e-6)
+                v_ = p_lo if e_ is e_lo else p_hi
+                capraz.append(round(math.hypot(bant + s, v_ - kose[j]), 2))
+        panel = sum(1 for a, b in zip(ana_x, ana_x[1:]) if ((a + b) / 2 < tepe[0] if ic > 0 else (a + b) / 2 > tepe[1]))
+        uclar.append({"uc": ad_, "bant_cm": round(bant, 2), "kisa": len(kisa_y), "kisa_y_cm": kisa_y, "kisa_boy_cm": round(bant + s, 2),
+                      "capraz_boy_cm": capraz, "cati_paneli": panel})
+    a0, c0 = p0[0], p0[1]
+    kb = lambda tur, P: [round(e["boy"] / 100, 3) for e in k_[P][tur]]           # noqa: E731
+    pb = lambda tur, P: [round(e["plan_boy"] / 100, 3) for e in k_[P][tur]]      # noqa: E731
+    cm_ = k_["cumba"]["mahya"]
+    ana = {"ad": "ana çatı", "tip": "kirma", "aciklik_cm": a0["aciklik_cm"], "boy_cm": a0["boy_cm"], "egim_yuzde": eg, "sacak_cm": s, "kalkan": 0,
+           "mahya_boy_cm": round(mh["plan_boy"], 2), "sacak_hatlari_m": pb("sacak", "ana"), "alin_kenarlari_m": [],
+           "kirma_m": kb("kirma", "ana"), "makas_kosu_cm": a0["makas_kosu_cm"],
+           "kirma_makas": {"tur": "iki_uclu", "ana": len(ana_x), "kisa": sum(u["kisa"] for u in uclar),
+                           "capraz": sum(len(u["capraz_boy_cm"]) for u in uclar), "kose_kisa": 0, "mod_cm": M_, "ana_x_cm": ana_x,
+                           "uclar": uclar, **({"mahya": "y"} if i == 1 else {}),
+                           "etiket": "Kural (BK-123)", "kaynak": "BK-123 (D-218): Lokman'ın 7 Aralık 2026 kartları (çatı 17:00:29, makas planı 17:05:09: \"Doğru, eskizdeki gibi\")",
+                           "ana_notu": "Seçenek 3'ün ana makasları (saçak duvarının pano eklerinde, cumbanın arkasından başlar), uç duvarların dış "
+                                       f"yüzünden en az {sy(M_)} cm içeride"},
+           "cati_paneli": sum(u["cati_paneli"] for u in uclar),
+           "not": "Motor (BK-123, D-218): kırma ana çatı + çapraz cumba; kenarları çatının kenarlarından, makas planı Lokman'ın onaylı eskizinden"}
+    cumba = dict(c0, mahya_boy_cm=round(sum(e["plan_boy"] for e in cm_), 2), sacak_hatlari_m=pb("sacak", "cumba"),
+                 alin_kenarlari_m=kb("alin", "cumba"), dere_ici_m=kb("vadi", "cumba"),
+                 not_="")
+    cumba.pop("not_")
+    cumba["not"] = ("Motor (BK-123, D-218): Seçenek 3'ün çapraz cumbası (makasları aynı); kırma ucuna dayanan yüzü uçtaki kırmayla tek "
+                    "düzlem, o yanda dere yok")
+    return [ana, cumba], t
 
 
 def _iki_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
@@ -2303,21 +2438,22 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
                  "kırma ucunun yüzü altında iki ana makasın arasındaki gözler: "
                  + ", ".join(f"{sy(a_)}–{sy(b_)}" for a_, b_ in c["cati_paneli_cm"]), kay_)
         elif km and km.get("tur") == "iki_uclu":                 # İE-33: iki uçlu kırma, makas planı AP-01 paftasından (M01–M29, CP1–CP6)
-            kay_ = "İE-33: AP-01 paftasının makas ve dere yerleşim planı (M01–M29: 11 ana, 14 kısa, 4 çapraz; CP1–CP6)"
-            ekle("1005", f"Makas (ana, mahyaya dik) · {ad}", f"açıklık {mm(c['aciklik_cm'])}", km["ana"], "Kural (İE-33, pafta)",
-                 f"kesintisiz saçak duvarının pano eklemlerinde, uç duvarların dış yüzünden en az {sy(km['mod_cm'])} cm içeride: "
-                 f"{', '.join(sy(x) for x in km['ana_x_cm'])} = {km['ana']}; ön saçaktan arka saçağa", kay_)
+            kay_ = km.get("kaynak", "İE-33: AP-01 paftasının makas ve dere yerleşim planı (M01–M29: 11 ana, 14 kısa, 4 çapraz; CP1–CP6)")
+            ekle("1005", f"Makas (ana, mahyaya dik) · {ad}", f"açıklık {mm(c['aciklik_cm'])}", km["ana"], km.get("etiket", "Kural (İE-33, pafta)"),
+                 (km["ana_notu"] if "ana_notu" in km else
+                  f"kesintisiz saçak duvarının pano eklemlerinde, uç duvarların dış yüzünden en az {sy(km['mod_cm'])} cm içeride")
+                 + f": {', '.join(sy(x) for x in km['ana_x_cm'])} = {km['ana']}" + ("" if "ana_notu" in km else "; ön saçaktan arka saçağa"), kay_)
             for u in km["uclar"]:
-                ekle("1005", f"Makas (kısa, {u['uc']} uç) · {ad}", f"L {round(u['kisa_boy_cm'] * 10)}", u["kisa"], "Kural (İE-33, pafta)",
-                     f"uç duvarın pano eklemlerinde ve kırma hattının ilk ana makası kestiği iki noktada ({', '.join(sy(y) for y in u['kisa_y_cm'])}) "
+                ekle("1005", f"Makas (kısa, {u['uc']} uç) · {ad}", f"L {round(u['kisa_boy_cm'] * 10)}", u["kisa"], km.get("etiket", "Kural (İE-33, pafta)"),
+                     f"uç duvarın pano eklemlerinde ve kırma hattının ilk ana makası kestiği noktalarda ({', '.join(sy(y) for y in u['kisa_y_cm'])}) "
                      f"= {u['kisa']}; uç duvardan ilk ana makasa {od(u['bant_cm'])} cm + saçak", kay_)
             for u in km["uclar"]:
                 for b_, n_ in sorted(Counter(round(v * 10) for v in u["capraz_boy_cm"]).items()):
-                    ekle("1005", f"Makas (çapraz, kırma, {u['uc']} uç) · {ad}", f"L {b_}", n_, "Kural (İE-33, pafta)",
+                    ekle("1005", f"Makas (çapraz, kırma, {u['uc']} uç) · {ad}", f"L {b_}", n_, km.get("etiket", "Kural (İE-33, pafta)"),
                          "köşe başına bir, saçak köşesinden kırma hattı boyunca ilk ana makasa", kay_)
-            ekle("1005", f"Çatı paneli (makas arası) · {ad}", "—", c["cati_paneli"], "Kural (İE-33, pafta)",
+            ekle("1005", f"Çatı paneli (makas arası) · {ad}", "—", c["cati_paneli"], km.get("etiket", "Kural (İE-33, pafta)"),
                  "kırma uçlarının üçgen yüzü altında iki ana makasın arasındaki gözler: "
-                 + " + ".join(f"{u['uc']} {u['cati_paneli']}" for u in km["uclar"]), "İE-33: AP-01 paftasında CP1–CP6")
+                 + " + ".join(f"{u['uc']} {u['cati_paneli']}" for u in km["uclar"]), km.get("kaynak", "İE-33: AP-01 paftasında CP1–CP6"))
         elif km:                                                # İE-29: tek uçlu kırma, makas planı AP-27 paftasından (MK1–MK25, P1–P6)
             mb_, kay_ = km["boy_cm"], "İE-29: AP-27 paftasının makas ve panel yerleşim planı (MK1–MK25: 7 ana, 14 kısa, 2 çapraz, 2 köşe kısa)"
             ekle("1005", f"Makas (ana, mahyaya paralel) · {ad}", f"L {round(mb_['ana'] * 10)}", km["ana"], "Kural (İE-29, pafta)",

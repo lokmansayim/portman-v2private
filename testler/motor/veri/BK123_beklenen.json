@@ -9,6 +9,13 @@
    "saat": "2026-12-07T17:00:29Z",
    "secenek": "Çatı biçimini koda ve teste bağlarım, sonra makas planı eskizini getiririm.",
    "eskiz": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Kirma_Cumba_ESKIZ/01_cati_plani_once_sonra_ESKIZ.png, 02_on_onay_gorunusler_TASLAK.png"
+  },
+  "makas": {
+   "soru": "Makas planı eskizdeki gibi mi olsun?",
+   "soz": "Doğru, eskizdeki gibi",
+   "saat": "2026-12-07T17:05:09Z",
+   "secenek": "Makas planını koda bağlarım; yükleme listesini çıkarıp size gösteririm.",
+   "eskiz": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Kirma_Cumba_ESKIZ/03_makas_plani_ESKIZ.png"
   }
  },
  "girdi": {
@@ -172,6 +179,80 @@
    [
     "vadi",
     320.6
+   ]
+  ]
+ },
+ "makas": {
+  "ana_x_cm": [
+   130.5,
+   256.0,
+   381.5,
+   507.0,
+   632.5,
+   758.0
+  ],
+  "uclar": {
+   "sol": {
+    "kisa_y_cm": [
+     168.0,
+     323.75,
+     391.5
+    ],
+    "kisa_boy_cm": 160.5,
+    "capraz": 2,
+    "cati_paneli": 1
+   },
+   "sağ": {
+    "kisa_y_cm": [
+     72.75,
+     198.25,
+     323.75,
+     391.5
+    ],
+    "kisa_boy_cm": 160.5,
+    "capraz": 1,
+    "cati_paneli": 1
+   }
+  },
+  "cumba": {
+   "makas_adet": 2,
+   "kisa_makaslar_cm": [
+    198.1
+   ]
+  }
+ },
+ "liste": {
+  "satir": 125,
+  "makas_satirlari": [
+   [
+    "Makas (ana, mahyaya dik) · ana çatı",
+    "açıklık 4845",
+    6
+   ],
+   [
+    "Makas (kısa, sol uç) · ana çatı",
+    "L 1605",
+    3
+   ],
+   [
+    "Makas (kısa, sağ uç) · ana çatı",
+    "L 1605",
+    4
+   ],
+   [
+    "Makas (çapraz, kırma, sol uç) · ana çatı",
+    "L 2270",
+    2
+   ],
+   [
+    "Makas (çapraz, kırma, sağ uç) · ana çatı",
+    "L 2270",
+    1
+   ],
+   [
+    "Çatı paneli (makas arası) · ana çatı",
+    "—",
+    2
    ]
   ]
  }

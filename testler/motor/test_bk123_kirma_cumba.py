@@ -103,3 +103,21 @@ def test_yanlis_tanim_hata(bozma):
     bozma(ie)
     with pytest.raises(CP.PrefabrikCatiHatasi):
         CP.cati(G.kur(ie), ie)
+
+
+def _liste(ie: dict) -> list[dict]:
+    from motor import prefabrik_liste as PL
+    with contextlib.redirect_stdout(io.StringIO()):
+        return PL.is_emrinden(ie)["satirlar"]
+
+
+def test_liste_makas_plani_eskizdeki_gibi():
+    """Makas planı kartı 17:05:09 UTC: ana çatının makas satırları hedefteki gibi; cumbanın makasları Seçenek 3'le aynı."""
+    ie = _ie()
+    s = _liste(ie)
+    assert len(s) == H["liste"]["satir"]
+    ana = [[x["kalem"], x["olcu"], x["adet"]] for x in s if x["grup"] == "1005" and x["kalem"].endswith("· ana çatı")]
+    assert ana == H["liste"]["makas_satirlari"]
+    cumba = [(x["kalem"], x["olcu"], x["adet"]) for x in s if x["grup"] == "1005" and x["kalem"].endswith("· cumba")]
+    cumba0 = [(x["kalem"], x["olcu"], x["adet"]) for x in _liste(_besik(ie)) if x["grup"] == "1005" and x["kalem"].endswith("· cumba")]
+    assert cumba and cumba == cumba0
