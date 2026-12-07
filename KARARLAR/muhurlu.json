@@ -1563,7 +1563,8 @@
    "kararlar": [
     "D-200",
     "D-212",
-    "D-213"
+    "D-213",
+    "D-218"
    ],
    "pr": [
     360
@@ -1621,12 +1622,19 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRss2onHQtCa4KYV8sjRi46",
      "kapanis": "2026-12-06T20:25Z",
      "karar": "D-213"
+    },
+    {
+     "tarih": "2026-12-07T17:01:54Z",
+     "soz": "Onaylıyorum, mührü aç (kart: Onaylayın: kulak böyle kesilsin, 63 m2 mührü bunun için açılsın mı?)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLL1sJQeLSMUw71pagvmXD7",
+     "kapanis": "2026-12-07T17:04Z",
+     "karar": "D-218"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "e0323c21b7e29cbe"
+     "iz": "c157352a13870417"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
@@ -1634,7 +1642,7 @@
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "2b738028fc3821e7"
+     "iz": "73ff3b360cda4d78"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",

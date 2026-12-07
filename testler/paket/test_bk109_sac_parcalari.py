@@ -472,11 +472,15 @@ def _kesitler(p: dict) -> list[tuple[float, float]]:
     """Düz profilin her gövdesinin kesiti (kalınlık, en): gövdenin üç kenarından parçanın boyu çıkarılır. Boy bütün gövdelerde ortak
     olan en büyük kenardır (kısa parçada boy kesitin eninden küçük olabilir; sıraya güvenilmez)."""
     g0 = p["govde"][0][:3]
-    boy = max(x for x in g0 if all(any(_yakin(x, y) for y in g[:3]) for g in p["govde"]))
+    # boy: bütün gövdelerde ortak olan en büyük kenar; yoksa en çok gövdenin en uzun kenarı. Saçak ucunda iç kulağı kesik baş makas omegasında (D-218) kulak gövdeleri
+    # kısadır: boyu taşımayan gövdede kesit, en uzun kenar çıkarılarak okunur
+    ortak = [x for x in g0 if all(any(_yakin(x, y) for y in g[:3]) for g in p["govde"])]
+    uzun = [max(g[:3]) for g in p["govde"]]
+    boy = max(ortak) if ortak and max(ortak) > 0.15 else max(uzun, key=lambda x: (sum(_yakin(x, y) for y in uzun), x))   # 0,15 cm: sacın kalınlığı boy değildir
     out = []
     for g in p["govde"]:
         k = sorted(g[:3])
-        k.pop(min(range(3), key=lambda j: abs(k[j] - boy)))
+        k.pop(min(range(3), key=lambda j: abs(k[j] - boy)) if any(_yakin(boy, y) for y in k) else 2)
         out.append((k[0], k[1]))
     return out
 
