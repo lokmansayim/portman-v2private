@@ -237,7 +237,7 @@ def damlalik(g: dict, D: dict, t: float, kaplama: float) -> list[dict]:
     L0 = round(D["parca_boyu"] * 100, 6)
     out = []
     for v in g["dis_verandalar"]:
-        c = v["cati"]
+        c = v["cati"] or {}                                            # cumbalı verandada çatı ana çatının cumbası (`cati` None; 45 m²)
         if c.get("tip") != "teras_paneli":
             continue
         X0, Y0, X1, Y1 = c["kutu"]

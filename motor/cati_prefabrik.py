@@ -62,7 +62,7 @@ def ana_geri_cm(c: dict, plan: G.Plan | None) -> float | None:
     çekilir: cumbanın baş makasının iç yüzünden 10 cm topukla başlar, arka saçak aynı; makas kısalır, mahyası arkaya kayar, ön saçak (verandanın
     üstü dahil) içeri çekilir, cumbanın iki yanında dere oluşur. Dönen: ana çatının ön kenarının (makasın topuklu ucunun) cumbanın cephesindeki
     dış yüzden uzaklığı (dış duvarın yarı kalınlığı + makas kalınlığının yarısı, `cumba_altindaki_ana_makas`); anahtar yoksa None (eski yol)."""
-    u = (c.get("cumbalar") or [{}])[0]
+    u = next((u for u in (c.get("cumbalar") or []) if isinstance(u, dict) and "veranda" not in u), {})   # D-215: iki cumbada gövdenin cumbası
     if u.get("ana_makas") is None:
         return None
     if u["ana_makas"] not in ANA_MAKAS:
@@ -183,7 +183,9 @@ def _kose_verandasi_cumbasi(u: dict, kutu: tuple, plan: G.Plan | None) -> list[f
 def cumba_dikdortgenleri(c: dict, kutu: tuple, plan: G.Plan | None = None) -> tuple[list[float], list[list[float]]]:
     """`cumbalar` → (ana çatının dikdörtgeni, [cumba dikdörtgeni, …]). Tek cumba `_cumba` (eski yol, aynen). İki cumba (14 Kasım 2026, 45 m² ev:
     önde gövdenin cumbası, arkada sundurmanın cumbası): ana çatının iki karşı saçak yüzünde; her biri tek cumbanın kuralıyla kurulur, ana çatı
-    iki çıkıntının arasında. Taşan verandanın cumbası `veranda` ile (`_veranda_cumbasi`). Ana makasın geri çekilmesi (`ana_makas`) iki cumbada yok."""
+    iki çıkıntının arasında. Taşan verandanın cumbası `veranda` ile (`_veranda_cumbasi`). Gövdenin cumbası çıkıntısız olursa
+    ana makasları geri çekilir (`ana_makas`; D-215, BK-120, TK-17 Seçenek 6: Lokman kart 7 Aralık 2026 11:16:21 "Doğru, böyle olsun"); öteki
+    çıkıntısız gövde cumbası iki cumbada hata."""
     cs = c.get("cumbalar") or []
     veranda_var = any(isinstance(u, dict) and "veranda" in u for u in cs)
     if len(cs) == 1 and veranda_var:                                            # D-109 (BK-40): köşe boşluğundan taşan verandanın tek cumbası
@@ -193,14 +195,12 @@ def cumba_dikdortgenleri(c: dict, kutu: tuple, plan: G.Plan | None = None) -> tu
             raise PrefabrikCatiHatasi("verandanın cumbası yalnız gövdenin çıkıntılı cumbasıyla birlikte, ikinci cumba olarak yazılır (PC-38)")
         ana, cumba = _cumba(c, kutu, plan)
         return ana, [cumba]
-    if any("ana_makas" in u for u in cs):
-        raise PrefabrikCatiHatasi("iki cumbada ana_makas (ana makasların cumba makasından geri çekilmesi) bu sürümde yok")
     if KARSI.get(cs[0].get("cephe")) != cs[1].get("cephe"):
         raise PrefabrikCatiHatasi(f"iki cumba ana çatının karşı iki saçak yüzünde olur ({cs[0].get('cephe')}, {cs[1].get('cephe')} yazılmış)")
     if sum("veranda" in u for u in cs) != 1:
         raise PrefabrikCatiHatasi("iki cumbanın biri gövdenin çıkıntılı cumbası, öteki taşan verandanın cumbası (`veranda`) olur (PC-38); "
                                   "iki veranda cumbası bu sürümde yok")
-    if not all(float(u.get("cikinti_cm") or 0) > 0 for u in cs if "veranda" not in u):
+    if not all(float(u.get("cikinti_cm") or 0) > 0 or u.get("ana_makas") is not None for u in cs if "veranda" not in u):
         raise PrefabrikCatiHatasi("veranda cumbasının karşısındaki gövde cumbası çıkıntılı olur (`cikinti_cm` > 0; PC-38, 45 m² ev); "
                                   "çıkıntısız gövde cumbasıyla iki cumba bu sürümde yok")
     ana, rs = list(kutu), []
@@ -442,7 +442,8 @@ def cati(plan: G.Plan, ie: dict) -> dict:
         from shapely.geometry import box
         from shapely.ops import unary_union
         from .cati_serit import cati_izi
-        fark = cati_izi(plan).symmetric_difference(unary_union([box(*ana)] + [box(*r) for r in rs])).area
+        geri_ = ana_geri_cm(c, plan)                    # D-215: geri çekilen ana çatıda gövde kutusu (tek cumbadaki gibi girinti yok)
+        fark = cati_izi(plan).symmetric_difference(unary_union([box(*(kutu if geri_ is not None else ana))] + [box(*r) for r in rs])).area
         if fark > 1.0:
             raise PrefabrikCatiHatasi(f"iki cumba: gövdenin ve verandanın dış çizgisi ana çatı ile cumbaların birleşimi değil ({fark:.0f} cm² fark)")
         ayak = [ana, *rs]
