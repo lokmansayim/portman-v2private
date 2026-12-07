@@ -35,7 +35,8 @@ def test_girdi_rehber_anahtarlari():
         assert k in r, k
     assert r["panel_damlaligi"] == "kisa_kol_duvarda"   # Lokman, 6 Aralık 2026 06:38:38 UTC; onay 07:30:05 UTC: 40 mm kol duvarda, 125 mm kol sacda
     mc = ie["cati"]["mahal_catilari"][0]
-    assert (mc["tip"], mc["duvar_alti_cm"]) == ("kose_paneli", 20)
+    # Lokman, 7 Aralık 2026 12:00:35 UTC: "bu boşluğu saçak omegasına değene kadar yukarı kaydır"; 12:18:50 UTC: "boşluk doğru" (panel 8 cm yukarı)
+    assert (mc["tip"], mc["duvar_alti_cm"]) == ("kose_paneli", 12)
 
 
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber izi: {iz.hazir()}")

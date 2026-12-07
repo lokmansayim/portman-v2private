@@ -1378,10 +1378,12 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             yer = f"{h['ad']} saçağının altındaki duvar" if govde_p.contains(orta) else f"{h['ad']} saçağı, kalkan saçağı"
         else:
             yer = f"{yuz} duvar" if govde_p.contains(orta) else f"{yuz} saçak, {'ön' if a1 < DY / 2 else 'arka'} kalkan saçağı"
-        if VPK and not p["parca"].startswith("VERANDA_") and b.get("Cati") not in MAHAL_AD and not any(
-                box(*q_["rect"]).buffer(1.0).intersects(orta) for q_ in HZ["panolar"]):
-            # BK-116 (Lokman, 6 Aralık 2026 10:30:48 UTC: "dışarıya bir tane saçak omegası çıkmış"): altında duvar olmayan parça (kalkanın ötesinde,
-            # verandanın üstündeki saçakta) çizilmez; saçak omegası duvar boyuncadır, saçağa uzamaz (M-01, D-41)
+        if not p["parca"].startswith("VERANDA_") and b.get("Cati") not in MAHAL_AD and not any(
+                box(*r_).buffer(1.0).intersects(orta) for r_ in [q_["rect"] for q_ in HZ["panolar"]] +
+                [k_["rect"] for v_ in verandalar for k_ in v_["kiris"] if isinstance(k_, dict) and "rect" in k_]):
+            # Saçak omegası duvar ya da kiriş boyuncadır, saçağa uzamaz (M-01, D-41; Lokman, 7 Aralık 2026 11:58:28 UTC: "bu kuralı belki sana
+            # 2 ay önce ilk evlerde verdim ... standart beşik çatı gibi düşün"): altında duvar panosu ya da veranda kirişi olmayan parça
+            # (kart modelinin, kalkanın ötesindeki saçağa koyduğu parça; BK-116'da görüldü) çizilmez. Mühürlü 63 m² evde böyle parça yok.
             continue
         n_ = hat_n[hat_k(p)]
         hat_ = (f"{fmtc(p['boy_cm'])} cm, {'kiriş' if p['parca'].startswith('VERANDA_') else 'duvar'} boyunca, saçağa uzamaz (D-41)" +
