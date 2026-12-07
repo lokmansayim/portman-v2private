@@ -1919,6 +1919,40 @@ function alinKapak(G, end) {
   };
   return { sB, sF, ciz, boy: y(sB, SACAK_ALTI) - OM.alt };
 }
+// D-220 Karar 5 (yalnız `D.auc`; Lokman, 7.12.2026 20:21:28 UTC: "alın sacını biraz daha uzat ve çatı sıcına uyumlu bir şekilde kes zaten
+// montajcıda öyle yapıyor"; önce/sonra resmine kart 20:34:28 "Doğru, koda al ve mührü aç"): ucu bir mahyaya dayanan kalkanda (63 m²: ana çatının
+// sağ kalkanı cumbanın mahyasında) alın sacı mahya düzleminde kesilmez. Son AUC_Z cm'de alın yüzünün altı altındaki çatının (sac, mahya)
+// üstünde biter, üst kanat mahyanın üstüne kalkar; alın uçtan AUC cm uzar. Önce uçta mahyanın üstünde nem bariyeri ve OSB görünüyordu.
+const AUC = D.auc ? 5 : null, AUC_Z = 40;
+const aucAna = (KU, kose) => (AUC === null || kose || !KU.auc) ? [-KU.Ls / 2, KU.Ls / 2] : KU.dir > 0 ? [-KU.Ls / 2 + AUC_Z, KU.Ls / 2] : [-KU.Ls / 2, KU.Ls / 2 - AUC_Z];
+function alinUcBolgesi(G, end, KU, ot, tirnak, zemin, sadeceBak) {
+  const g = KU.w.children[0], m = mat('trim', AD.alin), ui = ot + SAC - ALIN_UST; KU.w.updateMatrixWorld(true);
+  const hedef = []; parts.forEach(q => { if (q.step < AD.alin) { q.obj.updateWorldMatrix(true, true); q.obj.traverse(o => { if (o.isMesh) hedef.push(o); }); } });
+  const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
+  const cati = (x, o) => { rc.set(g.localToWorld(new THREE.Vector3(x / 100, (PTOP + 25) / 100, o / 100)), dn); const h = rc.intersectObjects(hedef, false)[0]; return h ? g.worldToLocal(h.point.clone()).y * 100 : -1e9; };
+  const adOf = o => { for (let a = o; a; a = a.parent) if (a.userData && a.userData.info) return a.userData.info.ad || ''; return ''; };
+  const d0 = KU.dir, xe0 = -d0 * KU.Ls / 2; rc.set(g.localToWorld(new THREE.Vector3((xe0 - d0 * 1) / 100, (PTOP + 25) / 100, (ot + SAC + 0.05) / 100)), dn);
+  if (!rc.intersectObjects(hedef, false).slice(0, 1).some(h => adOf(h.object).startsWith('Trapez sac mahyası'))) return false;   // yalnız ucu bir mahyaya dayanan kalkan
+  if (sadeceBak) return true;
+  const d = KU.dir, xe = -d * KU.Ls / 2, xs = xe + d * AUC_Z, xf = xe - d * AUC, N = Math.ceil((AUC_Z + AUC) / 0.5), X = i => xs + (xf - xs) * i / N;
+  const oK = []; for (let o = ui; o < ot - 1e-6; o += 1) oK.push(o); oK.push(ot - 0.02);
+  const sm = []; for (let i = 0; i <= N; i++) { const x = X(i), bF = Math.max(ALIN_ALT, cati(x, ot + SAC + 0.05) + 0.03), kb = Math.max(PTOP - SAC, ...oK.map(o => cati(x, o) + 0.03)); sm.push([x, bF, kb]); }
+  const hx = (x0, x1, q0, q1) => { const c = []; [[x0, q0], [x1, q1]].forEach(([x, q]) => q.forEach(([o, pp]) => c.push([x, pp, o]))); g.add(mesh(hex(c), m)); };
+  let i = 0;
+  while (i < N) {
+    const duz = k => Math.abs(sm[k][1] - ALIN_ALT) < 1e-6 && Math.abs(sm[k][2] - (PTOP - SAC)) < 1e-6;
+    if (duz(i) && duz(i + 1)) { let j = i + 1; while (j < N && duz(j + 1)) j++;
+      const [x0, x1] = [sm[i][0], sm[j][0]].sort((a, b) => a - b);
+      KU.lev(ot, ot + SAC, ALIN_ALT, PTOP, x0, x1); KU.lev(ui, ot + SAC, PTOP - SAC, PTOP, x0, x1); tirnak(PTOP, zemin, x0, x1); i = j; continue; }
+    const [xa, bFa, kba] = sm[i], [xb, bFb, kbb] = sm[i + 1];
+    const yuz = (bF, kb) => [[ot, bF], [ot + SAC, bF], [ot + SAC, kb + SAC], [ot, kb + SAC]], kan = kb => [[ui, kb], [ot, kb], [ot, kb + SAC], [ui, kb + SAC]];
+    if (kba + SAC - bFa > 0.02 || kbb + SAC - bFb > 0.02) hx(xa, xb, yuz(Math.min(bFa, kba + SAC), kba), yuz(Math.min(bFb, kbb + SAC), kbb));
+    hx(xa, xb, kan(kba), kan(kbb));
+    if (Math.abs(kba - (PTOP - SAC)) < 1e-6 && Math.abs(kbb - (PTOP - SAC)) < 1e-6) tirnak(PTOP, zemin, Math.min(xa, xb), Math.max(xa, xb));
+    i++;
+  }
+  return true;
+}
 KALKAN.forEach(G => ['A', 'B'].forEach(end => {
   const K = rake(G, end, mat('trim', AD.alin), 0, true), ot = G.oTip, kose = G.altUc[end], hiz = kose && hizaliDere(G, end), kap = hiz ? alinKapak(G, end) : null;
   const xk = !kap ? [] : K.dir < 0 ? [-K.Ls / 2, K.xOf(kap.sB, SACAK_ALTI - SAC / 2)] : [K.xOf(kap.sB, SACAK_ALTI - SAC / 2), K.Ls / 2];   // köşede bükülen yerde biter
@@ -1928,13 +1962,13 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
   const KU = rake(G, end, mat('trim', AD.alin), 0, true);
   if (hiz) alinUzun(G, end, KU, ot);                          // alın: köşede düz biter, derenin ucu açık
   else if (kose) alinYuzu(G, end, KU, ot);                        // alın: tek biçim; köşede derenin ucunu örter, ucu derenin biçiminde
-  else KU.lev(ot, ot + SAC, ALIN_ALT, PTOP);                 // alın: tek biçim, saçak altından kenar hadvesinin üstüne
+  else { if (AUC !== null && !kose) KU.auc = alinUcBolgesi(G, end, KU, ot, null, null, true); KU.lev(ot, ot + SAC, ALIN_ALT, PTOP, ...aucAna(KU, kose)); }                 // alın: tek biçim, saçak altından kenar hadvesinin üstüne
   KU.w.traverse(o => { if (o.isMesh) o.userData.alinYuzu = true; });
   // Üst kanat ve tırnak (kural tablosu `alin_saci`; sac malzeme dosyası; Lokman, 4.12.2026): üst kanat alnın dışından 12,5 cm içeri döner, kenar
   // hadvesinin üstünden geçer; ucunda 3 cm tırnak 135° ile içeri ve aşağı iner, kaplamaya değmez. 4.12.2026'ya kadar kıvrım kenar
   // hadvesinde bitiyor, hadveyi kavrıyordu (Lokman, 9.11.2026).
   const ui = ot + SAC - ALIN_UST, ua = Math.PI - ALIN_UA, ut = [ui - ALIN_UT * Math.cos(ua), PTOP - 0.05 - ALIN_UT * Math.sin(ua)];   // üst kanadın iç ucu; tırnağın ucu
-  const [kx0, kx1] = KU.catida(ut[0]);
+  let [kx0, kx1] = KU.catida(ut[0]); { const [b0, b1] = aucAna(KU, kose); kx0 = Math.max(kx0, b0); kx1 = Math.min(kx1, b1); }
   // Tırnağın altına hadve geliyorsa (dizilimin ortasında biten kalkan; hadvenin yeri levha dizilimindendir) tırnak hadveye yatar: dosyadaki açıdan
   // başlar, altındaki yüzeye değene kadar açılır (hadvenin tepesindeyse düz). Değer, girmez (Lokman, 9.11.2026: "çakışma olmasın tam değme olsun").
   const hadveO = x => { const q = KU.plan(x, ui), Y = Object.values(YUZ).find(Y => Y.R === G.R && Y.serit && cokgende(Y.P, Y.yerel(q))); if (!Y) return [];
@@ -1966,6 +2000,7 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
     KU.lev(ui, ot + SAC, PTOP - SAC, PTOP, a0, a1);    // üst kanat: kenar hadvesinin tepesinin üstünden içeri
     tirnak(PTOP, sacZemin(hadveO((a0 + a1) / 2)), a0, a1);   // tırnak: üst kanadın ucundan içeri ve aşağı
   }
+  if (KU.auc) alinUcBolgesi(G, end, KU, ot, tirnak, sacZemin(hadveO(KU.dir * (-KU.Ls / 2 + AUC_Z / 2))));   // D-220 Karar 5
   if (zm && m1 - m0 > 0.01) {
     KU.lev(ui, ot + SAC, MAHYA_UST, MAHYA_UST + SAC, m0, m1);   // üst kanat mahyanın üstünde
     KU.lev(ot, ot + SAC, PTOP, MAHYA_UST + SAC, m0, m1);        // alın mahyanın kalınlığı kadar uzar

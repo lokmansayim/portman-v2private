@@ -92,7 +92,7 @@ KAMERA_109 = {"omega": KOSE, "makas": KOSE, "tomega": KOSE, "alcipan": KOSE, "iz
               "tersmahya": {"t": [3.2, 2.9, -0.4], "az": 2.0, "el": 0.85, "d": 8},
               "alin": {"t": [0.2, 1.8, -0.2], "az": 2.3, "el": 0.45, "d": 14}}
 # girdinin bugünkü seçimleri (BK-100: çatı birleşimi; BK-109: sekiz adımın bakışı; BK-123: baş makas omegasının iç kulağı)
-GIRDI_REHBER = {**REHBER, "cati_birlesimi": "standart", "bas_makas_omegasi": "kulak_kesik", "sacak_saci": "omega_altinda", "ic_bas_makas_omegasi": "yok", "osb_kalkan_ucu": "tam", "adim": {**REHBER["adim"], **{k: {"kamera": v} for k, v in KAMERA_109.items()}}}
+GIRDI_REHBER = {**REHBER, "cati_birlesimi": "standart", "bas_makas_omegasi": "kulak_kesik", "sacak_saci": "omega_altinda", "ic_bas_makas_omegasi": "yok", "osb_kalkan_ucu": "tam", "alin_ucu": "catiya_gore", "adim": {**REHBER["adim"], **{k: {"kamera": v} for k, v in KAMERA_109.items()}}}
 MAKASLAR = ["MK01", "MK02", "MK03", "MK04", "MK05", "MK14", "MK06",       # ana çatı: soldan sağa (iki uçta baş makas)
             "MK13", "MK07",                                               # sağ cumba
             "MK12", "MK11", "MK10", "MK08", "MK09",                       # verandanın kısa makasları, çapraz makas
@@ -136,7 +136,7 @@ def onceki(kurulum):
 def test_girdinin_rehber_secimleri(kurulum):
     """Girdi BK-97 ve BK-99'un seçimlerini aynen taşır; BK-100'de `cati_birlesimi`, BK-109'da sekiz adımın bakışı (`KAMERA_109`) eklendi."""
     assert kurulum["ie"]["rehber"] == GIRDI_REHBER
-    assert {k: v for k, v in GIRDI_REHBER.items() if k not in ("cati_birlesimi", "adim", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu")} == {k: v for k, v in REHBER.items() if k != "adim"}
+    assert {k: v for k, v in GIRDI_REHBER.items() if k not in ("cati_birlesimi", "adim", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu")} == {k: v for k, v in REHBER.items() if k != "adim"}
     assert {k: v for k, v in GIRDI_REHBER["adim"].items() if k not in KAMERA_109} == REHBER["adim"] and not set(KAMERA_109) & set(KAMERA)
 
 

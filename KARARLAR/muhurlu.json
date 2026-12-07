@@ -1637,12 +1637,19 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPDmgDGexXAeYsrZ5q2abLLN",
      "kapanis": "2026-12-07T20:15Z",
      "karar": "D-220"
+    },
+    {
+     "tarih": "2026-12-07T20:34:28Z",
+     "soz": "alın sacını biraz daha uzat ve çatı sıcına uyumlu bir şekilde kes zaten montajcıda öyle yapıyor; karar kartı: Doğru, koda al ve mührü aç",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUgA7nPUifB9C1rEzS3HCdw",
+     "kapanis": "2026-12-07T20:41Z",
+     "karar": "D-220"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "08e725a78098374c"
+     "iz": "07ba96af658f88df"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
@@ -1650,7 +1657,7 @@
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "6e3e051f87d177f0"
+     "iz": "00cff8e1d285dcee"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
