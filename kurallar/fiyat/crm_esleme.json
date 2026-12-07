@@ -1,6 +1,6 @@
 {
  "sema": 1,
- "surum": "2026-12-04-r17",
+ "surum": "2026-12-07-r18",
  "karar": "D-72",
  "muhur": "M-15",
  "aciklama": "Fiyat defteri kaleminin CRM stok fiyatları API'sindeki karşılığı ve fiyatın nasıl hesaplandığı (İE-35). Fiyat yazmaz: fiyat her gün CRM'den gelir, `araclar/crm_fiyat.py` bu dosyayla defter üretir. Anahtarlar ve birimler fiyat defterinin (defter_2026-11 r13) kalemleri; Motor'un listesindeki anahtar. D-72'den sonra defter kapandı: Motor'un yeni anahtarı yalnız buraya, hattın kalemlerinin sonuna girer (r05, TK-06); yeni bant aralığı da bantların sonuna (r07, 280 ve 300 cm yükseklik). Eşleme değişikliği (yeni kalem, Lokman'ın birim cevabı, Samet'in CRM'e eklediği ürün) bu dosyaya PR'la girer; `kaynak` bölümü mühürlü (M-15).",
@@ -2139,6 +2139,13 @@
      "birim": "adet",
      "not": "CRM'de yalnız 250/180 var (KP13, 100 × 3750 × 2500); 180/150 yok (D-72: CRM'e eklenmeli; 76 m² Nimet Doğan teklifi). Kasım 2026: istisna (D-120), tek fiyat, Lokman 19 Kasım 19:04:33 UTC (r13)",
      "kdv_grubu": "Yapıştırma pano"
+    },
+    "Yalıpan (8 mm) | 200 × 2500": {
+     "kod": "KG1",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: Yalıpan 8mm, ölçü 0,4 (levha başına m²; liste adedi bu alanla hesaplanır), Adet; D-214 (Lokman kartı 7 Aralık 2026 10:36:31 UTC) (r18)"
     }
    },
    "bantlar": [

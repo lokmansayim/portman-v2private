@@ -84,6 +84,8 @@ def hazirla(ie: dict) -> dict:
         from . import cati_capraz, cati_prefabrik
         if vp or cati_prefabrik.tek_veranda_cumbasi(ie["cati"]):    # BK-106: veranda panelli çatı da; BK-98 (D-182): köşe verandasının cumbası (D-109) 45 m²'nin veranda cumbasının yolundan
             girinti = {"cati_serit": _cikintili_cumba_tanimi(plan, ie)}
+        elif geri_ve_veranda_cumbasi(ie["cati"], plan):
+            girinti = {"cati_serit": _geri_ve_veranda_tanimi(plan, ie)}
         else:
             girinti = {"cati_serit": cati_capraz.tanim(plan, ie)}
     if _my and not _CIKINTILI_YOLU[0]:              # K21 (geometri hakemi, BK-106): yazılan makas yeri sessizce yok sayılmaz
@@ -526,6 +528,32 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
                          "evin kendi makas planı (`makas_yerleri_cm`, D-198)" if "makas_yerleri_cm" in u else
                          f"kalkan duvarının ekseninden {MOD:g} arayla, derelerin birleştiği yere kadar (D-47)", "komsu": "ana çatı"})
     return {**t, "capraz": True, "parcalar": parcalar, "uyarilar": uyarilar}
+
+
+def geri_ve_veranda_cumbasi(c: dict, plan) -> bool:
+    """D-215 (BK-120): ana makasları cumba makasından geri çekilen çıkıntısız cumba + karşı yüzde taşan verandanın cumbası (TK-17)."""
+    from . import cati_prefabrik as CP
+    cs = c.get("cumbalar") or []
+    return (c.get("tip") == "besik_cumba" and len(cs) == 2 and sum(isinstance(u, dict) and "veranda" in u for u in cs) == 1
+            and CP.ana_geri_cm(c, plan) is not None)
+
+
+def _geri_ve_veranda_tanimi(plan, ie: dict) -> dict:
+    """D-215 (BK-120; Lokman, kart 7 Aralık 2026 11:16:21 "Doğru, böyle olsun"): ana çatı ve gövdenin cumbası tek cumbalı çatının tanımından
+    (`cati_capraz.tanim`: geri çekilen ana makaslar, D-47 ve D-61 cumba makasları; yüzleri iki çatıda aynı), verandanın cumbası 45 m²'nin
+    yolundan (`_cikintili_cumba_tanimi`: makas yerleri listeden); düzlemler ve kalkanlar iki cumbalı çatının kendisi."""
+    from . import cati_capraz
+    c = ie["cati"]
+    govde = next(u for u in c["cumbalar"] if "veranda" not in u)
+    tek = cati_capraz.tanim(plan, {**ie, "cati": {**c, "cumbalar": [govde]}})
+    onceki = _CIKINTILI_YOLU[0]
+    iki = _cikintili_cumba_tanimi(plan, ie)
+    _CIKINTILI_YOLU[0] = onceki
+    vj = next(j for j, u in enumerate(c["cumbalar"]) if "veranda" in u)
+    onek = "cumba " if vj == 0 else "cumba 2 "                      # `cati_prefabrik._iki_cumba`'nın yüz adları
+    veranda = [p for p in iki["parcalar"][1:]                       # makas yeri listede yoksa parça yok (uyarıyla, K16)
+               if p.get("duzlemler") and all(d.startswith(onek) and (vj > 0 or not d.startswith("cumba 2 ")) for d in p["duzlemler"])]
+    return {**iki, "capraz": True, "parcalar": tek["parcalar"] + veranda, "uyarilar": tek["uyarilar"] + iki["uyarilar"]}
 
 
 class IfcUretici:

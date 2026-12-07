@@ -26,12 +26,14 @@ const fs = require('fs');
     const cizici = () => { if (!R) { R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(PX, PX, false); R.setClearColor(0, 0); } return R; };
     const gorunur = (m, kok) => { for (let o = m; o && o !== kok.parent; o = o.parent) if (!o.visible) return false; return true; };
     for (const [ad, t] of Object.entries(istek.ikonlar)) {
-      let obj = null, enb = -1;
+      let obj = null, enb = -1, enbTam = -1;
       for (const pt of M.parts) {
         if (pt.obj.userData.info.ad !== t.parca) continue;
         pt.obj.updateWorldMatrix(true, true);
         const d = new THREE.Box3().setFromObject(pt.obj).getSize(new THREE.Vector3()).length();
-        if (d > enb) { enb = d; obj = pt.obj; }
+        // eşit boyda parçalardan gövdesi tam olanı (sahada kesilmemiş): baş makas omegasının saçak ucunda iç kulağı kesik olabilir (D-218)
+        let tam = 0; pt.obj.traverse(m => { if (m.isMesh) tam += new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()).length(); });
+        if (d > enb + 1e-6 || (Math.abs(d - enb) <= 1e-6 && tam > enbTam + 1e-6)) { enb = Math.max(d, enb); enbTam = tam; obj = pt.obj; }
       }
       if (!obj) { eksik.push(ad + ': rehberde "' + t.parca + '" adlı parça yok'); continue; }
       const pts = [];

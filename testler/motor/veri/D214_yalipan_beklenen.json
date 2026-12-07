@@ -1,0 +1,29 @@
+{
+ "karar": "D-214",
+ "is": "BK-119",
+ "hakem": {
+  "kaynak": "Disk arşivi (2020) 91 m² prefabrik evin gerçek yükleme listesi ve 'YALIPAN HESABI' tablosu (Drive, Portman_HDD_Ham); ev 898,5 × 1014, beşik çatı, H 250, gömme veranda 13,10 m²",
+  "satirlar": {
+   "YALIPAN 20 × 200 × 2500": 200,
+   "KÖŞE LATASI 20 × 130 × 2500": 6,
+   "KÖŞE LATASI 20 × 150 × 2500": 6,
+   "PENCERE LATASI 20 × 100 × 2500": 22
+  }
+ },
+ "lokman": {
+  "tarih": "2026-12-07 10:36:31",
+  "mesaj": "kart",
+  "soz": "Net duvar ÷ 0,40, kalkan hariç",
+  "soru": "Yalıpan adedini bu yöntemle mi hesaplayalım?"
+ },
+ "beklenen": {
+  "girdi": "testler/motor/veri/D214_yalipan_TK17_r01.json",
+  "kalem": "Yalıpan (8 mm)",
+  "olcu": "200 × 2500",
+  "adet": 204,
+  "lata_satiri": 0,
+  "esik": "aynı dış ölçülü evin gerçek listesinden en çok %5 fark (200 → 190–210)",
+  "net_yazi": "81,3 m²",
+  "hesap": "38,25 m × 2,50 = 95,63 m² − pencereler 12,48 − dış kapı 0,90 × 2,00 = 81,35 m² ÷ 0,40 = 203,4 → 204 (TK-17 r01'in kendisinde mutfak 120/110: 81,47 m² → 204)"
+ }
+}

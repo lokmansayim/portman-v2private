@@ -89,7 +89,7 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar", "kisa_kol_duvarda"), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
                       "panel_iskeleti": ("makas_adimi",), "panel_cerceveleri": None, "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",),
-                      "surum": ("D-212",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
+                      "surum": ("D-212",), "bas_makas_omegasi": ("kulak_kesik",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -166,7 +166,7 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi", "panel_iskeleti", "cumba_ic_ucu", "kiris_omegasi", "surum"):
+    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi", "panel_iskeleti", "cumba_ic_ucu", "kiris_omegasi", "surum", "bas_makas_omegasi"):
         if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
             raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
@@ -584,6 +584,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     SIRA, BIRLES = oda_sirasi(odalar, SAYIM["yerlesim"]["baslangic"])
     RH = rehber_anahtarlari(ie, SIRA, bool(HZ.get("kubbeler")))                 # evin rehbere özgü seçimleri (BK-89, D-164)
     D212 = RH.get("surum") == "D-212"                                           # BK-117 (D-212): yalnız bu evde açık düzeltmeler
+    BMK = RH.get("bas_makas_omegasi") == "kulak_kesik"                          # saçağa çıkan baş makas omegasında iç kulak kesik
     ADIMSIZ = list(RH.get("adimsiz_oda", []))  # kendi adımı olmayan odalar (BK-97, D-181): duvarları önceki odalarla kurulur
     if "oda_sirasi" in RH:
         SIRA = list(RH["oda_sirasi"])
@@ -1448,6 +1449,22 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                         b_["a1"] = min(b_["a1"], d_["a0"])
                     else:
                         b_["a0"] = max(b_["a0"], d_["a1"])
+    if BMK:     # Lokman, 7 Aralık 2026 15:36:14 UTC: "kırmızı ile gösterdiğim yerden baş makas omegasının kulağını kes" (adım 7, saçağa çıkan uç).
+        # 15:02:27 UTC: "dıştaki değilde içteki omega kulağı kesilecek … montajcı sahada düz olan dışarda kalan kulağı kesiyor".
+        # Baş makas omegasının gövde dışındaki (saçaktaki) aralıkları `kulaksiz`: rehber iç kulağı orada çizmez. Başka hiçbir şey değişmez.
+        yeni_ = []
+        for o in omega_duvar:
+            if o["tur"] != "bas":
+                yeni_.append(o)
+                continue
+            yat = o["o"] == "h"
+            ln = LineString([(o["a0"], o["perp"]), (o["a1"], o["perp"])] if yat else [(o["perp"], o["a0"]), (o["perp"], o["a1"])])
+            kes = govde_p.intersection(ln)
+            ic_ = birlestir(sorted([round(min(q[0 if yat else 1] for q in g.coords), 2), round(max(q[0 if yat else 1] for q in g.coords), 2)]
+                                   for g in getattr(kes, "geoms", [kes]) if not g.is_empty and g.length > 0.5))
+            kul = [[a0, a1] for a0, a1 in cikar([[o["a0"], o["a1"]]], ic_) if a1 - a0 > 0.5]
+            yeni_.append(dict(o, **({"kulaksiz": [[_r(a), _r(b)] for a, b in kul]} if kul else {})))
+        omega_duvar = yeni_
     OMP = []                                       # kart modelinin tavan omegası parçaları
     for p in SAYIM["yerlesim"]["parcalar"]:
         if not p["parca"].startswith("OMEGA"):
@@ -1573,7 +1590,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                              "bu": f"{kucuk(oda_adi(k_['oda'], []))} · tavan kirişi · L {fmtc(k_['liste_boyu_cm'])} cm: odanın ortasında, duvardan duvara "
                                    f"(yüzden yüze {fmtc(k_['yuzden_yuze_cm'])} cm, iki ucu duvarın içine 10 cm girer); makaslar üstüne oturur"})
         _hat = LU.ic_kiris_hatlari(plan)
-        _as = ie.get("acik_sinirlar") or []
+        _as = [s_.get("arasi", []) if isinstance(s_, dict) else s_ for s_ in (ie.get("acik_sinirlar") or [])]   # yeni biçim {"arasi": [...], "parca_cm": ...} (71 m²)
         for i_, (x0_, y0_, x1_, y1_) in enumerate(_hat):
             _yer = " ile ".join(kucuk(oda_adi(a_, [])) for a_ in _as[i_]) + " arası" if len(_as) == len(_hat) else "iki oda arası"
             L_ = (x1_ - x0_) + (y1_ - y0_)
@@ -2380,8 +2397,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                           f"{GVK['kol']} kolon ve {len(GVK['kir'])} kiriş ({', '.join(GVK['kir'])}). Kolon (100 × 100) dış köşeye dikilir; kirişler duvar "
                           "üstü kotunda kolonu gövdeye bağlar ve duvarın yerini tutar: üstlerine saçak ve baş makas omegası, sonra ana çatının makasları gelir.") +
                           ((f" İçeride {len(IC_KIRIS)} kiriş daha var (100 × 100, duvar üstü kotunda): " +
-                            " ve ".join({"tavan": "odanın ortasındaki tavan kirişi", "sinir": "iki oda arasındaki duvarsız sınırın kirişi"}[q_["tur"]]
-                                        for q_ in IC_KIRIS) + ". Kirişleri bu adımda yerine koyun.") if IC_KIRIS else ""),
+                            " ve ".join(({"tavan": "odanın ortasındaki tavan kirişi", "sinir": "iki oda arasındaki duvarsız sınırın kirişi"}[t_] if n_ == 1 else
+                                         {"tavan": f"{n_} tavan kirişi", "sinir": f"{n_} duvarsız sınırın kirişi ("
+                                          + ", ".join(q_["bu"].split(" · ")[0] for q_ in IC_KIRIS if q_["tur"] == "sinir") + ")"}[t_])
+                                        for t_, n_ in ((t_, sum(q_["tur"] == t_ for q_ in IC_KIRIS)) for t_ in dict.fromkeys(q_["tur"] for q_ in IC_KIRIS)))
+                            + ". Kirişleri bu adımda yerine koyun.") if IC_KIRIS else ""),
                      "kamera": K([(GVK["vk"][0] + GVK["vk"][2]) / 2, 1.5, (GVK["vk"][1] + GVK["vk"][3]) / 2], -2.3, 0.5, 11, True) if GIR else
                      K([0, 1.2, 0], 0.9, 0.45, 15)})
     if TPV and not VR:
@@ -2930,6 +2950,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         _kp["rows"] += [x for x in (LR("Kubbe üstü membran"), LR("Kubbe antrasit shingle")) if x]
     return {
         **({"d212": True} if D212 else {}),
+        **({"bmk": True} if BMK else {}),
         **({"ic_kirisler": IC_KIRIS} if IC_KIRIS else {}),
         "kod": kod, "dis": [W, DY], "h": H, "N": N, "S": S, "zemin": [-12, W + 12, min([0] + [v["rect"][1] for v in VR] + [r[1] for r in VR_Z]) - 12, max([DY] + [v["rect"][3] for v in VR] + [r[3] for r in VR_Z]) + 12],
         "renk": {"pvc": 0xF1F1EE} if pvc_beyaz else {}, "R": RF, "sacak": sacak, "kalkan": kalkan, "yuz": yuz, "asik": {"yuzler": asik}, "kaplama": dict(kaplama, **({"osb": {"kal": 1.1, "nem": 0.05}} if OSB_VAR else {})), "ek": EK,
