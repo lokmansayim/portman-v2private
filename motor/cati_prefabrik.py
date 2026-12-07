@@ -44,7 +44,7 @@ TIP_ADI = {"besik_cumba": "beşik + cumba", "kirma": "kırma"}
 UST_PAY_CM = 14.0                  # ifc_uret: sac düzlemin 10 cm üstünde, 4 cm (pano Motor'unun beşik IFC'siyle aynı)
 CEPHE_YAN = {"on": "G", "arka": "K", "sol": "B", "sag": "D"}
 ALANLAR = {"tip", "egim_yuzde", "sacak_cm", "topuk_cm", "makas_ekseni", "makas_yonu"}   # her tipte; tanınmayan alan yok sayılmaz
-TIP_ALANI = {"besik_cumba": {"cumbalar", "veranda_panelleri"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem"}}
+TIP_ALANI = {"besik_cumba": {"cumbalar", "veranda_panelleri"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem", "cumbalar"}}
 YONTEMLER = ("kenar",)            # BK-64 (D-139): `cati.yontem: kenar` → yüzler gövdenin saçak kenarlarından (düz iskelet, `cati_iskelet`)
 KALKAN_UCLARI = {"x": ("sol", "sag"), "y": ("on", "arka")}       # İE-29: tek uçlu kırmada kalkanlı uç (mahya yönüne göre)
 CUMBA_ALANLARI = {"cephe", "bas_cm", "bit_cm", "cikinti_cm", "egim_yuzde", "ana_makas", "yavru_makaslari_cm", "makas_yerleri_cm"}
@@ -315,6 +315,102 @@ def _tek_uclu_kirma(kutu: tuple, mahya: str, uc: str, b: dict, k: dict) -> tuple
     return duz, kal
 
 
+def _zarf_katsayi(d: dict) -> tuple[float, float, float]:
+    """Düzlemin yüksekliği z = a·x + b·y + c (saçak çizgisinden, yukarı yönüyle)."""
+    u, s, e = d["yukari"], d["sacak"], float(d["egim"])
+    a, b = e * u[0], e * u[1]
+    return a, b, float(d["sacak_kotu"]) - (a * s["x"] if "x" in s else b * s["y"])
+
+
+def _alti(d1: dict, d2: dict):
+    """Planda d1'in d2'den alçak (ya da eşit) olduğu yarı düzlem (shapely)."""
+    import math
+    from shapely.geometry import Polygon, box
+    B_ = 1e5
+    a1, b1, c1 = _zarf_katsayi(d1)
+    a2, b2, c2 = _zarf_katsayi(d2)
+    A, B, C = a1 - a2, b1 - b2, c1 - c2                       # A·x + B·y + C <= 0
+    n = math.hypot(A, B)
+    if n < 1e-12:
+        return box(-B_, -B_, B_, B_) if C <= 1e-9 else Polygon()
+    A, B, C = A / n, B / n, C / n
+    px, py, tx, ty = -C * A, -C * B, -B, A
+    return Polygon([(px + tx * B_, py + ty * B_), (px - tx * B_, py - ty * B_),
+                    (px - tx * B_ - A * B_, py - ty * B_ - B * B_), (px + tx * B_ - A * B_, py + ty * B_ - B * B_)])
+
+
+def _kirma_cumba(u: dict, ana: list, cumba: list, mahya: str, b: dict) -> dict:
+    """BK-123 (D-218; Lokman, 7 Aralık 2026 15:34:50 UTC, TK-18 Seçenek 3: "seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma"):
+    beşik + çıkıntısız cumbanın (`ana_makas` cumba_makasindan) ana çatısının iki ucu kırma olur; cumba aynen kalır. Kurulum: beşik + cumba
+    çatısı (`cati_uretici`, "cumba") kurulur; ana çatının iki uç kalkanı yerine iki kırma yüzü gelir (saçak dış yüzden S, ana yüzlerin
+    eğimi; kırma çizgileri 45°). Yüzler zarfla bölünür: ana çatı = ana yüzlerin en alçağı, cumba = cumba yüzlerinin en alçağı, çatı =
+    ikisinin yükseği. Cumbanın bir yüzü bir kırma yüzüyle aynı düzlemdeyse (cumba evin ucuna dayanıyorsa) tek yüz olur, adı kırma yüzünün
+    adıdır. Cumbanın alnındaki kalkan aynen kalır."""
+    from shapely.geometry import box
+    from shapely.geometry.polygon import orient
+    from shapely.ops import unary_union
+    from .genel import cati_ortak as CO
+    S = b["S"]
+    X0, Y0, X1, Y1 = ana[0] - S, ana[1] - S, ana[2] + S, ana[3] + S
+    R = box(X0, Y0, X1, Y1)
+    ana_d = [d for d in u["duzlemler"] if d["ad"].startswith("ana ")]
+    cum_d = [d for d in u["duzlemler"] if d["ad"].startswith("cumba ")]
+    if len(ana_d) != 2 or len(cum_d) != 2:
+        raise PrefabrikCatiHatasi("kırma + cumba: beşik + cumba çatısı iki ana, iki cumba yüzüyle kurulmadı")
+    if mahya == "x":
+        uc = [CO.duzlem(b, "ana batı kırması", [[X0, Y0], [X0, Y1]], [1, 0], {"x": X0}, "ana çatının batı kırması"),
+              CO.duzlem(b, "ana doğu kırması", [[X1, Y0], [X1, Y1]], [-1, 0], {"x": X1}, "ana çatının doğu kırması")]
+    else:
+        uc = [CO.duzlem(b, "ana güney kırması", [[X0, Y0], [X1, Y0]], [0, 1], {"y": Y0}, "ana çatının güney kırması"),
+              CO.duzlem(b, "ana kuzey kırması", [[X0, Y1], [X1, Y1]], [0, -1], {"y": Y1}, "ana çatının kuzey kırması")]
+    ana_t = ana_d + uc
+    bolge = {}
+    for d in ana_t:
+        r = R
+        for o in ana_t:
+            if o is not d:
+                r = r.intersection(_alti(d, o))
+        bolge[d["ad"]] = r
+    cx0, cy0, cx1, cy1 = cumba[0] - S, cumba[1] - S, cumba[2] + S, cumba[3] + S
+    xm, ym = (X0 + X1) / 2, (Y0 + Y1) / 2                       # cumba ana mahyayı geçmez (beşikte üretici denetler): şerit mahyaya kadar
+    if mahya == "x":
+        serit = box(cx0, cy0, cx1, ym) if (cy0 + cy1) / 2 < ym else box(cx0, ym, cx1, cy1)
+    else:
+        serit = box(cx0, cy0, xm, cy1) if (cx0 + cx1) / 2 < xm else box(xm, cy0, cx1, cy1)
+    serit = serit.intersection(unary_union([R, box(cx0, cy0, cx1, cy1)]))
+    disari = serit.difference(R)
+    for d in cum_d:
+        r = serit
+        for o in cum_d:
+            if o is not d:
+                r = r.intersection(_alti(d, o))
+        ust = unary_union([_alti(o, d) for o in ana_t])            # cumba ana zarfın üstünde (ya da ana çatının dışında)
+        bolge[d["ad"]] = r.intersection(unary_union([ust, disari]))
+    cumba_b = unary_union([bolge[d["ad"]] for d in cum_d])
+    for d in ana_t:
+        bolge[d["ad"]] = bolge[d["ad"]].difference(cumba_b)
+    ad_degis = {}
+    for d in cum_d:                                                 # cumba ucun kırma yüzüyle aynı düzlemde: tek yüz
+        es = next((o for o in uc if all(abs(p - q) < 1e-6 for p, q in zip(_zarf_katsayi(d), _zarf_katsayi(o)))), None)
+        if es is not None:
+            bolge[es["ad"]] = unary_union([bolge[es["ad"]], bolge.pop(d["ad"])])
+            ad_degis[d["ad"]] = es["ad"]
+            es["not"] = f"{es['not']}; cumbanın {d['ad'].split(' ', 1)[1]} yüzüyle tek düzlem"
+    duz = []
+    for d in ana_t + cum_d:
+        if d["ad"] not in bolge:
+            continue
+        g = bolge[d["ad"]].buffer(0.01, join_style=2).buffer(-0.01, join_style=2).simplify(0.01)
+        if g.is_empty or g.area < 1.0:
+            continue
+        if g.geom_type != "Polygon" or len(g.interiors):
+            raise PrefabrikCatiHatasi(f"kırma + cumba: '{d['ad']}' yüzü tek parça değil; çatı kurulmadı (yanlış çatı çizilmez)")
+        pts = list(orient(g, 1.0).exterior.coords)[:-1]           # saat yönünün tersine (üreticilerin düzlemleri gibi)
+        duz.append(dict(d, plan=[[CO.r2(x), CO.r2(y)] for x, y in CO.sade([list(p) for p in pts])]))
+    kal = [dict(k, ust=[ad_degis.get(a, a) for a in k["ust"]]) for k in u["kalkanlar"] if k["ad"].startswith("cumba")]
+    return dict(u, tip="kirma", duzlemler=duz, kalkanlar=kal)
+
+
 def ana_karkasi(duz: list[dict]) -> list[dict]:
     """Çapraz cumbada ana çatının aşıkları cumbanın arkasında kesilmez (D-135, BK-62; Lokman, 20 Kasım 2026 07:12: "ana makasdaki aşıklar cumbanın
     arkasına gelince kesilmez devam eder ... baştan sona kadar devam eder yarım bırakılmaz"). Ana çatının makasları cumbanın altından da
@@ -387,7 +483,26 @@ def cati(plan: G.Plan, ie: dict) -> dict:
         mc, golge = veranda_panelleri(plan, ie)
     if "yontem" in c and c["yontem"] not in YONTEMLER:
         raise PrefabrikCatiHatasi(f"çatı yöntemi '{c['yontem']}' yok ({', '.join(YONTEMLER)})")
-    if tip == "kirma" and c.get("yontem") == "kenar":           # BK-64 (D-139, PC-50): girintili gövdede kırma, düz iskeletle
+    kirma_cumba = tip == "kirma" and c.get("cumbalar") is not None
+    if kirma_cumba:                                             # BK-123 (D-218): kırma ana çatı + geri çekilen çıkıntısız cumba (TK-18 Seçenek 3)
+        cs = c["cumbalar"]
+        if c.get("kalkan_ucu") is not None or c.get("kirma_egimleri") or "yontem" in c:
+            raise PrefabrikCatiHatasi("kırma + cumba: `kalkan_ucu`, `kirma_egimleri` ve `yontem` bu sürümde yok (iki uç kırma, eşit eğim)")
+        if not isinstance(cs, list) or len(cs) != 1 or not isinstance(cs[0], dict) or "veranda" in cs[0]:
+            raise PrefabrikCatiHatasi("kırma + cumba: bir gövde cumbası yazılır (veranda cumbası ve iki cumba bu sürümde yok)")
+        if cs[0].get("ana_makas") is None or float(cs[0].get("cikinti_cm") or 0) != 0:
+            raise PrefabrikCatiHatasi("kırma + cumba: yalnız çıkıntısız cumba, `ana_makas: cumba_makasindan` ile (Lokman'ın gördüğü tek biçim)")
+        if plan.girintili:
+            raise PrefabrikCatiHatasi("kırma + cumba: girintili gövde bu sürümde yok")
+        from .genel import cati_ortak as CO
+        ana, cumba = _cumba(c, kutu, plan)
+        ayak = [ana, cumba]
+        try:
+            u0 = CU.uret(ayak, "cumba", mahya=mahya, egim_yuzde=float(c["egim_yuzde"]), duvar_ustu=H0, kural=k)
+        except CU.CatiHatasi as e:
+            raise PrefabrikCatiHatasi(f"kırma + cumba: {e}")
+        u = _kirma_cumba(u0, ana, cumba, mahya, CO.baglam(k, round(float(c["egim_yuzde"]) / 100, 5), H0))
+    elif tip == "kirma" and c.get("yontem") == "kenar":           # BK-64 (D-139, PC-50): girintili gövdede kırma, düz iskeletle
         if c.get("kalkan_ucu") is not None or c.get("kirma_egimleri"):
             raise PrefabrikCatiHatasi("kenar yöntemli kırmada `kalkan_ucu` ve `kirma_egimleri` bu sürümde yok (bütün yüzler aynı eğimde)")
         from . import cati_iskelet as CI
@@ -403,7 +518,7 @@ def cati(plan: G.Plan, ie: dict) -> dict:
             raise PrefabrikCatiHatasi(f"kırma (kenar yöntemi) çatı denetimden geçmedi: {'; '.join(bulgu)}")
         return {"tip": "kirma", "tip_adi": TIP_ADI[tip], "tip_kaynak": "BK-64 düz iskelet (motor/cati_iskelet.py; D-139)", "yontem": "kenar",
                 "sacak": k["sacak_cm"], "topuk": k["topuk_cm"], "duvar_ustu": H0, "ust_pay": UST_PAY_CM, "duzlemler": duz0, "kalkanlar": []}
-    if tip == "kirma" and c.get("kalkan_ucu") is not None:   # İE-29: tek uçlu kırma (AP-27); genel motorun üreticisi değişmez
+    elif tip == "kirma" and c.get("kalkan_ucu") is not None:   # İE-29: tek uçlu kırma (AP-27); genel motorun üreticisi değişmez
         if c.get("kirma_egimleri"):
             raise PrefabrikCatiHatasi("tek uçlu kırmada uç eğimi (`kirma_egimleri`) bu sürümde yok: kırma yüzü ana yüzlerin eğiminde")
         from .genel import cati_ortak as CO
@@ -475,6 +590,9 @@ def cati(plan: G.Plan, ie: dict) -> dict:
         duz.append(d)
     if tip == "besik_cumba":
         duz = ana_karkasi(duz)
-    return {"tip": u["tip"], "tip_adi": TIP_ADI[tip], "tip_kaynak": "İE-17 prefabrik çatı (motor/cati_prefabrik.py; İE-14 çatı üreticisi)",
+    elif kirma_cumba:                                # D-135 ana yüzlerde; kırma yüzleri olduğu gibi
+        kd = {d["ad"]: d for d in ana_karkasi([d for d in duz if not d["ad"].endswith("kırması")] + [d for d in duz if d["ad"].startswith("cumba ")])}
+        duz = [kd.get(d["ad"], d) for d in duz]
+    return {"tip": u["tip"], "tip_adi": "kırma + cumba" if kirma_cumba else TIP_ADI[tip], "tip_kaynak": "İE-17 prefabrik çatı (motor/cati_prefabrik.py; İE-14 çatı üreticisi)",
             "sacak": k["sacak_cm"], "topuk": k["topuk_cm"], "duvar_ustu": H0, "ust_pay": UST_PAY_CM, "duzlemler": duz,
             "kalkanlar": u["kalkanlar"], **({"mahal_catilari": mc} if mc else {})}
