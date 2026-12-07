@@ -1,5 +1,7 @@
 """İE-18 R1 · D-28 A1: montaj rehberi tek şablondan. Hedef örnek 62 m² rehberidir (Lokman'ın beğendiği, rehber.portatifev.com'daki sayfa):
 şablon (`araclar/paket/rehber/sahne.js` + `kabuk.html`) ile 62'nin verisi (`rehber62/veri.json`) o sayfayı aynen verir.
+Not (D-207, M-22): montaj rehberinin mihenk taşı 63 m² evdir (`testler/paket/test_rehber_tk11_onayli.py`, 508 parça). 62 m² kayıtlı
+veriden kurulur; bu test yalnız şablonun 62'nin sayfasını bozmadığını sınar, dayanak değildir.
 
 - `test_62_verisi`: `rehber62/donustur.py` (62'nin girdisi + sahnesindeki sabitler → şablonun verisi) commit'li `veri.json`'u verir.
 - `test_62_izi`: şablon + 62'nin verisi → sayfa → iz (`rehber/iz.js`: her parçanın adımı, sırası, kartı, yazısı ve dünya koordinatındaki
