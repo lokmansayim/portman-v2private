@@ -854,7 +854,8 @@ function serit(o, perp, out) {   // hat çerçevesi: yerel x hattan dışa, yere
         const ez = lc(d1[0] - du[0] * DUDAK_EZME + dn[0], d1[1] - du[1] * DUDAK_EZME + dn[1], d1[0] + dn[0], d1[1] + dn[1], m, SAC, Math.abs(z1 - z0)); ez.position.z = (z0 + z1) / 200; g.add(ez);
       } else if (bas) {   // içte 3 cm açık yanak, ucunda içe ayak; dışta U yanak (baş makas betopanı bu U'ya girer)
         const K = BAS_KANAT, U0 = uD + SAC, U1 = U0 + BAS_U;
-        // BMK (Lokman, 7.12.2026 15:14:13 UTC): saçağa çıkan uçta (`kulaksiz`) iç kulak (yanak, ayak, ezme) kesilir; montajcı sahada keser
+        // BMK (Lokman, 7.12.2026 15:14:13 UTC): saçağa çıkan uçta (`kulaksiz`) iç kulak (yanak, ayak, ezme) kesilir; montajcı sahada keser.
+        // Saçak sacı yerinde kalır (15:26:03 UTC: "saçak sacının yüksekliği ile oynama sadece kestiğin yer")
         const ku = (sg.kulaksiz || []).map(([p, q]) => [S.zOf(p), S.zOf(q)].sort((x, y) => x - y));
         const icZ = ku.reduce((ar, [k0, k1]) => ar.flatMap(([p, q]) => k1 <= p || k0 >= q ? [[p, q]] : [...(k0 > p ? [[p, k0]] : []), ...(k1 < q ? [[k1, q]] : [])]), [[z0, z1]]);
         const bi = (u0, u1, h0, h1) => icZ.forEach(([p, q]) => g.add(lb(u0, u1, h0, h1, p, q, m)));
@@ -896,7 +897,7 @@ const SACAK_TIRNAK = SCS.tirnak_mm / 10, SACAK_KIVRIM = SCS.kivrim_mm / 10, SACA
 const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
 {
   let to = 0;
-  const hs = BMK ? H : TB - 0.05;   // BMK: saçak altı baş makas omegasının sırtının altından geçer (sırt H'de); 0,2 cm aşağıda
+  const hs = TB - 0.05;
   // Kıvrım son aşığın üstünde, kaplamanın altında kalır (Lokman, 11.11.2026: "saçak sacı son koyulan aşığın üzerine gelecek"; 15:59
   // eskiz kartı "Doğru, böyle yap"): kıvrımın alt yüzü aşık oturma yüzünden eğime dik AH - SAC (aşığın üstü) yukarıda; makasın ucu duvarın 30 cm dışında, alın
   // 30,2'de. Kalkan köşesinde kıvrımın son 2,2 cm'si C kapamanın üst kanadının üstüne biner (1 mm yukarıda; C kapama aşık adımında takılır).
@@ -916,8 +917,9 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
     for (let k = 0; k < n; k++) {
       const a0 = e.a0 + k * 250, a1 = Math.min(e.a1, a0 + 250), [z0, z1] = [S.zOf(a0), S.zOf(a1)].sort((p, q) => p - q);
       const g = S.yeni(), m = mat('trim', AD.sacak);
-      // BMK: kalkan ucunda saçak altı baş makas omegasının U'sunun arkasına (dış kanadın iç yüzü, duvar yüzünden HS) dayanır (Lokman, 7.12.2026 15:14:27 UTC)
-      const T0 = BMK && e.t0 > e.f0 + 0.5 ? e.t0 + 1.1 - HS : e.t0, T1 = BMK && e.t1 < e.f1 - 0.5 ? e.t1 - 1.1 + HS : e.t1;
+      // BMK: kalkan ucunda saçak altı (ve tırnağı) 10 cm ileri uzar; yükseklik aynı (Lokman, 7.12.2026 15:27:18 UTC: "sadece kulağı kes ve
+      // sacak sacınının alt kısmın 10 cm ileri uzat"; 15:28:06 UTC: "seviyesi doğru aşağı yukarı indirip kaldırmana gerek yok")
+      const T0 = BMK && e.t0 > e.f0 + 0.5 ? Math.max(e.f0, e.t0 - 10) : e.t0, T1 = BMK && e.t1 < e.f1 - 0.5 ? Math.min(e.f1, e.t1 + 10) : e.t1;
       const t0 = Math.max(a0, T0), t1 = Math.min(a1, T1);         // saçak altı baş makasın betopanına dayanır, orada kesilir (Lokman, 26.10.2026)
       if (t1 > t0) {   // saçak altı + tırnak: Lokman çizimi (28.11.2026 18:38 İstanbul) ve kartı (16:05 UTC, "Doğru; uç alınla aynı hizada", eskiz r07)
         const [u0, u1] = [S.zOf(t0), S.zOf(t1)].sort((p, q) => p - q);
