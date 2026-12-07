@@ -1453,6 +1453,15 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                         b_["a1"] = min(b_["a1"], d_["a0"])
                     else:
                         b_["a0"] = max(b_["a0"], d_["a1"])
+    def _veranda_disi(ic_, ln, yat):
+        """Köşe panelli evde (BK-116) gövde çizgisi gömme verandayı da kapsar: hattın verandanın içinde kalan boyu gövdenin dışı (saçak) sayılır."""
+        if not (VPK and GV):
+            return ic_
+        vkes_ = Polygon(GV["poligon"]).buffer(-0.5).intersection(ln)
+        vr_ = [sorted([round(min(q[0 if yat else 1] for q in g.coords), 2), round(max(q[0 if yat else 1] for q in g.coords), 2)])
+               for g in getattr(vkes_, "geoms", [vkes_]) if not g.is_empty and g.length > 0.5]
+        return [list(t_) for t_ in cikar(ic_, [[v0_ - 0.5, v1_ + 0.5] for v0_, v1_ in birlestir(vr_)])]
+
     if ICB:     # D-220. Lokman, 7 Aralık 2026 19:33:17 UTC: "iç tarafta kalan baş makas omegasını kaldır" (adım 7, MKS07 altı); 15:00:31 UTC:
         # "63 m² de içte kalan tüm baş makas omegalarını kaldır"; 15:07:52 UTC çizimi: ortadaki saçak ucu "hiç olmayacak".
         # Gövdenin içinde, altında aynı yönde duvar ya da kiriş olmayan baş makas omegası kalkar; içteki ucuna bağlı saçak parçası da kalkar.
@@ -1471,6 +1480,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             kes = govde_p.intersection(ln)
             ic_ = birlestir(sorted([round(min(q[0 if yat else 1] for q in g.coords), 2), round(max(q[0 if yat else 1] for q in g.coords), 2)]
                                    for g in getattr(kes, "geoms", [kes]) if not g.is_empty and g.length > 0.5))
+            ic_ = _veranda_disi(ic_, ln, yat)
             def _icte(m):                                                   # hattın iki yanı da gövdenin içinde (dış duvar ve kalkan hattı değil)
                 return all(govde_p.contains(Point((m, o["perp"] + k)) if yat else Point((o["perp"] + k, m))) for k in (-8, 8))
             bos = [b for b in cikar(ic_, des) if b[1] - b[0] > 20 and _icte((b[0] + b[1]) / 2)]   # gövdenin içinde, altında destek olmayan aralık
@@ -1495,11 +1505,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             kes = govde_p.intersection(ln)
             ic_ = birlestir(sorted([round(min(q[0 if yat else 1] for q in g.coords), 2), round(max(q[0 if yat else 1] for q in g.coords), 2)]
                                    for g in getattr(kes, "geoms", [kes]) if not g.is_empty and g.length > 0.5))
-            if VPK and GV:     # köşe panelli evde gövde çizgisi gömme verandayı da kapsar: verandanın içinde kalan uç da saçaktadır (dışarıda)
-                vkes_ = Polygon(GV["poligon"]).buffer(-0.5).intersection(ln)
-                vr_ = [sorted([round(min(q[0 if yat else 1] for q in g.coords), 2), round(max(q[0 if yat else 1] for q in g.coords), 2)])
-                       for g in getattr(vkes_, "geoms", [vkes_]) if not g.is_empty and g.length > 0.5]
-                ic_ = [list(t_) for t_ in cikar(ic_, [[v0_ - 0.5, v1_ + 0.5] for v0_, v1_ in birlestir(vr_)])]
+            ic_ = _veranda_disi(ic_, ln, yat)
             kul = [[a0, a1] for a0, a1 in cikar([[o["a0"], o["a1"]]], ic_) if a1 - a0 > 0.5]
             yeni_.append(dict(o, **({"kulaksiz": [[_r(a), _r(b)] for a, b in kul]} if kul else {})))
         omega_duvar = yeni_
