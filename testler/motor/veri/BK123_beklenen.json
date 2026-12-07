@@ -1,0 +1,178 @@
+{
+ "is": "BK-123",
+ "karar": "D-218",
+ "istek": "Lokman, 7 Aralık 2026 15:34:50 UTC (TK-18 teklif sohbeti): \"seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma\"",
+ "onay": {
+  "cati": {
+   "soru": "Seçenek 3'ün kırma çatısı eskizdeki gibi mi olsun?",
+   "soz": "Doğru, eskizdeki gibi",
+   "saat": "2026-12-07T17:00:29Z",
+   "secenek": "Çatı biçimini koda ve teste bağlarım, sonra makas planı eskizini getiririm.",
+   "eskiz": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Kirma_Cumba_ESKIZ/01_cati_plani_once_sonra_ESKIZ.png, 02_on_onay_gorunusler_TASLAK.png"
+  }
+ },
+ "girdi": {
+  "is_emri": "testler/motor/veri/BK123_TK18_r12_secenek3_is_emri.json",
+  "kaynak": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Capraz_Cumba_Sag/TK18_is_emri_r12_secenek_3.json; yalnız cati.tip besik_cumba → kirma"
+ },
+ "cati": {
+  "tip_adi": "kırma + cumba",
+  "duzlemler": {
+   "ana güney": [
+    [
+     646.25,
+     279.75
+    ],
+    [
+     242.25,
+     279.75
+    ],
+    [
+     -30.0,
+     7.5
+    ],
+    [
+     477.0,
+     7.5
+    ],
+    [
+     697.75,
+     228.25
+    ]
+   ],
+   "ana kuzey": [
+    [
+     -30.0,
+     552.0
+    ],
+    [
+     242.25,
+     279.75
+    ],
+    [
+     646.25,
+     279.75
+    ],
+    [
+     918.5,
+     552.0
+    ]
+   ],
+   "ana batı kırması": [
+    [
+     242.25,
+     279.75
+    ],
+    [
+     -30.0,
+     552.0
+    ],
+    [
+     -30.0,
+     7.5
+    ]
+   ],
+   "ana doğu kırması": [
+    [
+     918.5,
+     -30.0
+    ],
+    [
+     918.5,
+     552.0
+    ],
+    [
+     646.25,
+     279.75
+    ],
+    [
+     697.75,
+     228.25
+    ],
+    [
+     697.75,
+     -30.0
+    ]
+   ],
+   "cumba batı": [
+    [
+     477.0,
+     7.5
+    ],
+    [
+     477.0,
+     -30.0
+    ],
+    [
+     697.75,
+     -30.0
+    ],
+    [
+     697.75,
+     228.25
+    ]
+   ]
+  },
+  "kalkanlar": [
+   "cumbanın güney kalkanı"
+  ],
+  "kenarlar": [
+   [
+    "alin",
+    232.5
+   ],
+   [
+    "alin",
+    232.5
+   ],
+   [
+    "kirma",
+    74.8
+   ],
+   [
+    "kirma",
+    395.4
+   ],
+   [
+    "kirma",
+    395.4
+   ],
+   [
+    "kirma",
+    395.4
+   ],
+   [
+    "mahya",
+    258.2
+   ],
+   [
+    "mahya",
+    404.0
+   ],
+   [
+    "sacak",
+    37.5
+   ],
+   [
+    "sacak",
+    507.0
+   ],
+   [
+    "sacak",
+    544.5
+   ],
+   [
+    "sacak",
+    582.0
+   ],
+   [
+    "sacak",
+    948.5
+   ],
+   [
+    "vadi",
+    320.6
+   ]
+  ]
+ }
+}
