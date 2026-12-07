@@ -1086,6 +1086,12 @@ def _iki_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
         if v:
             out.append({"ad": f"{_kucuk(v['ad'])} çatısı", **ortak, "kalkan_kirisli": True, "acik": True,
                         "not": "Motor (BK-45, PC-38): taşan verandanın çatısı ana çatının cumbası; iki deresi ana çatının yüzüyle, kalkanı dış kirişin üstünde"})
+        elif CP.ana_geri_cm(c, plan) is not None:
+            # D-215 (BK-120; Lokman, kart 7 Aralık 2026 11:16:21 "Doğru, böyle olsun"): ana makaslar cumba makasından geri çekilen
+            # çıkıntısız cumba + karşı yüzde verandanın cumbası. Gövdenin cumbası tek cumbalı çatıdaki satırın aynısı (D-47, D-61; yüzleri ve
+            # o cephedeki kenarlar iki çatıda aynı); öteki evlerin listesi bu yoldan geçmez.
+            tek, _ = _capraz_cumba_catilari(plan, {**ie, "cati": {**c, "cumbalar": [cb]}})
+            out.append(tek[1])
         else:
             out.append({"ad": "cumba", **ortak,
                         "not": "Motor (BK-45): ana çatıya dik çapraz cumba (taşan verandanın çapraz beşiği gibi); iki deresi ana çatının yüzüyle"})

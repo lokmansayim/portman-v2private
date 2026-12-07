@@ -1,0 +1,32 @@
+{
+ "sema": "portman.bk120_beklenen/1",
+ "aciklama": "D-215 (BK-120) hedef örneği: geri çekilen çıkıntısız çapraz cumba (`ana_makas: cumba_makasindan`, salon önünde) + arka giriş kapısında verandanın cumbası (sundurma). Ev TK-17 Nimet Doğan 90 m², Seçenek 6. Sundurmanın yeri ve ölçüsü Lokman'ın onayladığı eskizden; sundurmanın liste kuralı 45 m² evinkinin aynısı (BK-45, AP-07); gövdenin cumbası ve ana çatı tek cumbalı Seçenek 6'nın aynısı.",
+ "onay": {
+  "soru": "Giriş sundurması bu eskizdeki gibi mi olsun?",
+  "soz": "Doğru, böyle olsun",
+  "saat": "2026-12-07T11:16:21Z",
+  "secenek": "Kolonlar D ve E akslarında, H'ların ortasında; dıştan dışa 135,5 × 125. Motor'a bu sundurma öğretilir, sonra çizim ve teklif.",
+  "istek": "Lokman, 7 Aralık 2026 11:07:09 UTC: \"bayi seçenek 6'yı beğendi yani çapraz cumbalıyı yalnız giriş kapısını cumba şeklinde 1 tane sundurma ekle 2 H'ın tam ortasını 2 100'lük profil ekle yani 125,5 * 125 bir tane cumba şeklinde sundurma ekle girişe\"; 11:07:25 \"örneği var olması gerekiyor\"",
+  "eskiz": "PF Teklif_Calisma/TK-17/r03_sundurma/TK17_r03_sundurma_ESKIZ.png"
+ },
+ "girdi": {"is_emri": "testler/motor/veri/BK120_TK17_r03_is_emri.json"},
+ "cati": {
+  "ana_cati": [0.0, 37.5, 888.5, 1024.0],
+  "cumba": [376.5, 0.0, 888.5, 37.5],
+  "sundurma": [376.5, 1024.0, 512.0, 1149.0],
+  "sundurma_kolonlari": [[376.5, 1139.0, 386.5, 1149.0], [502.0, 1139.0, 512.0, 1149.0]],
+  "kolon_ortalari_x": [381.5, 507.0],
+  "duzlemler": ["ana güney", "cumba doğu", "cumba batı", "ana kuzey", "cumba 2 doğu", "cumba 2 batı"]
+ },
+ "liste_sundurma": [
+  {"kalem": "Özel kutu profil (kolon) 100 × 100", "olcu": "L 2500", "artis": 2},
+  {"kalem": "Kutu profil (kiriş) 100 × 100", "olcu": "L 1355", "adet": 1},
+  {"kalem": "Kutu profil (kiriş) 100 × 100", "olcu": "L 1150", "adet": 2},
+  {"kalem": "Yavru makas · sundurma çatısı", "olcu": "L 1955", "adet": 2}
+ ],
+ "uc_boyut": {
+  "ana_cati_makaslari": [5.0, 130.5, 256.0, 381.5, 507.0, 632.5, 758.0, 883.5],
+  "cumba_makaslari": [5.0, 130.5, 256.0],
+  "sundurma_makaslari": [1144.0, 1018.5]
+ }
+}
