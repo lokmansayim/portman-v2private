@@ -365,6 +365,9 @@
  "rehber": {
   "surum": "D-212",
   "bas_makas_omegasi": "kulak_kesik",
+  "sacak_saci": "omega_altinda",
+  "ic_bas_makas_omegasi": "yok",
+  "osb_kalkan_ucu": "tam",
   "oda_sirasi": [
    "YATAK ODASI 1",
    "BANYO",

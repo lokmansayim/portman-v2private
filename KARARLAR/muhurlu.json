@@ -1564,7 +1564,8 @@
     "D-200",
     "D-212",
     "D-213",
-    "D-218"
+    "D-218",
+    "D-220"
    ],
    "pr": [
     360
@@ -1629,20 +1630,27 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLL1sJQeLSMUw71pagvmXD7",
      "kapanis": "2026-12-07T17:04Z",
      "karar": "D-218"
+    },
+    {
+     "tarih": "2026-12-07T19:24:59Z",
+     "soz": "Doğru, mührü aç (kart: Onaylayın: saçak sacı omeganın 1 mm altına (3 mm aşağı) insin, mühür açılsın mı?); 19:33:17 iç tarafta kalan baş makas omegasını kaldır; 19:36:03 evet doğru yeri kaldırmışsın",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPDmgDGexXAeYsrZ5q2abLLN",
+     "kapanis": "2026-12-07T20:15Z",
+     "karar": "D-220"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "c157352a13870417"
+     "iz": "08e725a78098374c"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "7cade4252c8b77af"
+     "iz": "18715b2acf57bdd8"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "73ff3b360cda4d78"
+     "iz": "6e3e051f87d177f0"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
@@ -1747,7 +1755,8 @@
     "D-154",
     "D-200",
     "D-212",
-    "D-213"
+    "D-213",
+    "D-220"
    ],
    "pr": [],
    "lokman": [
@@ -1787,16 +1796,23 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPGimpa8CsLSVafAHXy9fHh2",
      "kapanis": "2026-12-06T20:25Z",
      "karar": "D-213"
+    },
+    {
+     "tarih": "2026-12-07T19:37:00Z",
+     "soz": "Evet, M-23'ü aç ve güncelle (kart: Rehber 508 parça olacak; mihenk kaydındaki 510 sayısı da güncellensin mi?)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPEemwpTuC5sQ7BXSLxRgtfn",
+     "kapanis": "2026-12-07T20:15Z",
+     "karar": "D-220"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/mihenk/TK11_63.json",
-     "iz": "afdb6de978c8ec22"
+     "iz": "c44eb4e88de1e04d"
     },
     {
      "yer": "testler/test_mihenk_63.py",
-     "iz": "4f011371fef9fce4"
+     "iz": "1fe7bdf0b94149a4"
     },
     {
      "yer": "denetim/kos.py::MIHENK_63",
@@ -1816,11 +1832,11 @@
     },
     {
      "yer": "{son_referans}/dxf_parmak_izleri.txt@mihenk_63",
-     "iz": "ee582043a6018dff"
+     "iz": "ddda6f8938ae014f"
     },
     {
      "yer": "{son_referans}/pdf_parmak_izleri.txt@mihenk_63",
-     "iz": "8e60341be29a3283"
+     "iz": "7593bde264502420"
     },
     {
      "yer": "testler/teklif_formu/TK11_r02/TK11_r02_beklenen.json",

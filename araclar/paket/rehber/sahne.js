@@ -897,7 +897,9 @@ const SACAK_TIRNAK = SCS.tirnak_mm / 10, SACAK_KIVRIM = SCS.kivrim_mm / 10, SACA
 const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
 {
   let to = 0;
-  const hs = TB - 0.05;
+  // D-220 (Lokman, 7.12.2026 19:24:25 UTC: "mavi sacak omegasının 1 mm altına indir sarı sacak sacını"; kart 19:24:59 UTC): veride `soa`
+  // varsa saçak altı ve tırnağı 3 mm iner (üst yüzü omeganın alt yüzünün 1 mm altında); alın o kadar uzar, üst ucu, kıvrım, aşık ve OSB aynı.
+  const hs = TB - 0.05 - (D.soa ? 0.3 : 0);
   // Kıvrım son aşığın üstünde, kaplamanın altında kalır (Lokman, 11.11.2026: "saçak sacı son koyulan aşığın üzerine gelecek"; 15:59
   // eskiz kartı "Doğru, böyle yap"): kıvrımın alt yüzü aşık oturma yüzünden eğime dik AH - SAC (aşığın üstü) yukarıda; makasın ucu duvarın 30 cm dışında, alın
   // 30,2'de. Kalkan köşesinde kıvrımın son 2,2 cm'si C kapamanın üst kanadının üstüne biner (1 mm yukarıda; C kapama aşık adımında takılır).
@@ -917,7 +919,10 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
     for (let k = 0; k < n; k++) {
       const a0 = e.a0 + k * 250, a1 = Math.min(e.a1, a0 + 250), [z0, z1] = [S.zOf(a0), S.zOf(a1)].sort((p, q) => p - q);
       const g = S.yeni(), m = mat('trim', AD.sacak);
-      const t0 = Math.max(a0, e.t0), t1 = Math.min(a1, e.t1);         // saçak altı baş makasın betopanına dayanır, orada kesilir (Lokman, 26.10.2026)
+      // D-220 (Lokman, 7.12.2026 19:25:43 UTC: "şimdi saçak sacını baş makas omegasının kesilen parçasının altına sok"): `soa` ile saçak altı
+      // kalkan ucunda baş makas omegasının sırtının altından geçer, U'nun iç yanağına dayanır (betopan + sac kadar kısa)
+      const KU = D.soa ? BET_T + SAC : 0, T0 = e.t0 > e.f0 + 0.5 ? e.t0 + KU : e.t0, T1 = e.t1 < e.f1 - 0.5 ? e.t1 - KU : e.t1;
+      const t0 = Math.max(a0, T0), t1 = Math.min(a1, T1);         // saçak altı baş makasın betopanına dayanır, orada kesilir (Lokman, 26.10.2026)
       if (t1 > t0) {   // saçak altı + tırnak: Lokman çizimi (28.11.2026 18:38 İstanbul) ve kartı (16:05 UTC, "Doğru; uç alınla aynı hizada", eskiz r07)
         const [u0, u1] = [S.zOf(t0), S.zOf(t1)].sort((p, q) => p - q);
         const sa = lb(SACAK_TIRNAK_X, AL, hs - SAC, hs, u0, u1, m);                             // saçak altı: tırnağın üst ucundan alına
@@ -1461,9 +1466,12 @@ let MAHYA_UST = DM1, MAHYA_BOY = D.kaplama.mahya_kanat - 1, MAHYA_ZEMIN = () => 
 // geçer: altındaki katman (trapez sac, OSB, nem bariyeri) mahya hattına varmadan biter. `mahyaAlti`: s–t çokgenlerinden, mahyanın durduğu
 // aralıkta (tm0…tm1) büküm yerinden `pay(kanat)` cm sonrasını çıkarır; mahyanın olmadığı yerde (kalkan ucu) katman mahya hattına kadar sürer.
 const KANAT = [];
-const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9) => KANAT.filter(q => q.Y === Y).reduce((L, q) => {
+// `oteYan` (D-220, yalnız `D.okt`): mahya hattının ötesinde yüz sürüyorsa (cumbanın mahyası ana çatının ön yüzüne değer; yüz kalkana kadar
+// mahyanın üstünden geçer) o kısım kalır: katman yalnız mahyanın altında, mahya hattına kadar kesilir.
+const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9, oteYan = false) => KANAT.filter(q => q.Y === Y).reduce((L, q) => {
   const a = Math.max(t0, q.tm0), b = Math.min(t1, q.tm1), sK = q.sY + pay(q); if (b - a < 0.05) return L;
-  return L.flatMap(P => { const ust = yariKirp(P, [1, 0, -sK]); return [yariKirp(P, [-1, 0, sK]), ust && yariKirp(ust, [0, -1, a]), ust && yariKirp(ust, [0, 1, -b])].filter(Boolean); });
+  return L.flatMap(P => { const ust = yariKirp(P, [1, 0, -sK]), ote = oteYan && ust && q.sM + 0.5 > sK ? yariKirp(ust, [1, 0, -(q.sM + 0.5)]) : null;
+    return [yariKirp(P, [-1, 0, sK]), ust && yariKirp(ust, [0, -1, a]), ust && yariKirp(ust, [0, 1, -b]), ote && yariKirp(yariKirp(ote, [0, 1, -a]), [0, -1, b])].filter(Boolean); });
 }, PL);
 {
   let ro = 0;
@@ -2240,7 +2248,7 @@ if (OSB && AD.osb) {
   const OSBY = [];
   Object.values(YUZ).forEach(Y => {
     // mahyanın yuvarlak tepesinin altında OSB ve nem bariyeri, yayın katmana değdiği yerden 3 mm önce biter (BK-109)
-    let YP = mahyaAlti(Y, [Y.P], q => { const h = q.alt - (AH + OSBK); return h >= q.r0 ? 1e9 : Math.sqrt(q.r0 * q.r0 - (q.r0 - h) * (q.r0 - h)) - 0.3; });
+    let YP = mahyaAlti(Y, [Y.P], q => { const h = q.alt - (AH + OSBK); return h >= q.r0 ? 1e9 : Math.sqrt(q.r0 * q.r0 - (q.r0 - h) * (q.r0 - h)) - 0.3; }, -1e9, 1e9, !!D.okt);   // D-220 (Lokman, 7.12.2026 20:07:31 UTC, resimde iğne: "tam şu nokta"; 20:07:56 "tam bu nokta boşta"): OSB kalkana kadar
     if (D212) { const sA = Math.min(...Y.P.map(q => q[0])) + 2.75 / Y.R.cos; YP = YP.map(P => yariKirp(P, [1, 0, -sA])).filter(Boolean); }   // BK-117 (D-212) hata 6: OSB saçakta alın sacının içinde biter
     if (D212) { OSBY.push([Y, YP]); return; }   // BK-118 (D-213): levha levha OSB ve serilen nem bariyeri aşağıda
     const g = Y.grup(); YP.forEach(P => g.add(levha(P, AH, AH + OSB.kal, mat('osb', AD.osb))));
