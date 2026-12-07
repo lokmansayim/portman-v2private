@@ -40,7 +40,7 @@ def test_kayit_hedeflerle_ayni():
     assert (b["taban"], b["kar_orani"], b["toplam"], b["sayfa"], b["satir"]) == (363686.37, 0.25, 454607.96, 2, 136)
     assert (H["teklif"]["taban"], H["teklif"]["kar_orani"], H["teklif"]["toplam"], H["teklif"]["sayfa"]) == (b["taban"], b["kar_orani"], b["toplam"], b["sayfa"])
     r = _oku(H["montaj_rehberi"]["hedef"])
-    assert (r["N"], r["parca"], r["hatalar"]) == (H["montaj_rehberi"]["adim"], H["montaj_rehberi"]["parca"], []) == (20, 510, [])   # D-213: 464 → 510 (Lokman, 6 Aralık 2026 19:56:57 UTC, karttan "Evet, M-23'ü aç ve güncelle"); D-212: 468 → 464 (Lokman, 6 Aralık 2026 13:56:05 UTC, karttan "Evet, M-23'ü aç ve güncelle")
+    assert (r["N"], r["parca"], r["hatalar"]) == (H["montaj_rehberi"]["adim"], H["montaj_rehberi"]["parca"], []) == (20, 508, [])   # D-220: 510 → 508 (Lokman, 7 Aralık 2026 19:37:00 UTC, karttan "Evet, M-23'ü aç ve güncelle"); D-213: 464 → 510 (Lokman, 6 Aralık 2026 19:56:57 UTC, karttan "Evet, M-23'ü aç ve güncelle"); D-212: 468 → 464 (Lokman, 6 Aralık 2026 13:56:05 UTC, karttan "Evet, M-23'ü aç ve güncelle")
     assert H["yukleme_listesi"]["satir"] == b["satir"]
 
 

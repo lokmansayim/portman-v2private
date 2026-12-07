@@ -38,7 +38,7 @@ def test_kayit():
     bitmiş bina, 468 parçadır; sayfa hatası yoktur. Önceki onaylar (D-196, 462 parça; 4 Aralık, 469 parça) kayıtta "Önceki onaylar"
     satırında durur."""
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
-    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 510, 510, 21, [])   # BK-117 (D-212): 468 → 464; BK-118 (D-213): 464 → 510, OSB levhaları ve nem şeritleri ayrı parça (kayıt › Yeniden alınışlar; Lokman 6 Aralık 2026 19:53:26 UTC)
+    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 508, 508, 21, [])   # BK-125 (D-220): 510 → 508, içteki baş makas omegası yok; BK-117 (D-212): 468 → 464; BK-118 (D-213): 464 → 510, OSB levhaları ve nem şeritleri ayrı parça (kayıt › Yeniden alınışlar; Lokman 6 Aralık 2026 19:53:26 UTC)
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
     for s in ('5 Aralık 2026 09:20:15 UTC', '"hepsini onaylıyorum mühürle"', 'cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq', "araclar/paket/girdi/TK11_r02_rehber.json",
               "--tavan ters", "fba0c489", "dc137a8f6a88efaec64dc6b0369108666622bb30f8849e4c6e00c8c7d4638a36", "D-200",
