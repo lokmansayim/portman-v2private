@@ -4,14 +4,13 @@
   "tanim": "Ön onay kat planında ölçeklenen pencerenin (BK-13; 240/120, 59/170 …) ölçü yazısının ortası pencerenin ortasında. Bugünkü üç ölçünün (120/120, 120/180, 60/40) yazısı kaynak bloktaki yerinde kalır.",
   "soz": [
     "Lokman, 7 Aralık 2026 13:03:17 UTC (TK-18 r05 ön onay çizimine iğneli yorum): \"yazıları her zaman pencereleri ortalayarak koy\"",
-    "Lokman, 7 Aralık 2026 13:30:39 UTC: \"63 m² için gerek yok mühürlenecek ise sadece kat planında bu kuralı koyabilirsin ama bir daha montaj rehberini bozma\""
+    "Lokman, 7 Aralık 2026 13:30:39 UTC: \"63 m² için gerek yok mühürlenecek ise sadece kat planında bu kuralı koyabilirsin ama bir daha montaj rehberini bozma\"",
+    "Lokman, 7 Aralık 2026 19:38:19 UTC: \"hatta koordinatörden yardım al yaptıklarımız bozulmayacaksa kat planında pencereleri ortalama vardı\"; 19:40:25 UTC karttan \"Evet, ortala ve dondur\" (soru: \"63 m2 kat planında iki 59/170 yazısı pencerenin ortasına alınsın mı?\"; D-220): 63 m² de kurala girdi"
   ],
   "haric_is_emri_no": [
-    "PM-TK11-63M2",
     "KOR-AP26"
   ],
   "haric_neden": {
-    "PM-TK11-63M2": "63 m² mihenk evi (M-22, M-23) aynen kalır: kubbedeki 59/170 ve 105/170 yazıları eski yerinde (Lokman 13:30:39 UTC).",
     "KOR-AP26": "AP-26 ön onay çizimi mühürlü (M-12, hedef testler/motor/veri/AP26_beklenen.json); mühür Lokman'ın sözü olmadan açılmaz, çizim aynen kalır."
   },
   "kod": "motor/dxf_out.py › Cizici._pencere_yazi_ortasi",
