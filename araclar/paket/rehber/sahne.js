@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const D = JSON.parse(document.getElementById('pafta').textContent);
 // BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız İş Emri'nde `rehber.surum: "D-212"` yazan evde (63 m²) açılır; öteki evler aynen kalır.
-const D212 = !!D.d212, BMK = !!D.bmk;   // BMK: `rehber.bas_makas_omegasi: "kulak_kesik"` (Lokman, 7.12.2026)
+const D212 = !!D.d212;
 // TASLAK (çelik kapıya derinlik; Lokman, 6 Aralık 2026 18:48:25 UTC): veride `kapi_derin` yokken kapalıdır (hiçbir evde yok; 63 m²'nin mühürlü izi aynı kalır).
 // Lokman'ın onayından sonra yalnız 63 m² evin verisine yazılır (M-22 onun sözüyle açılır, iz D-02 ile yeniden alınır).
 const KAPI_DERIN = D212;
