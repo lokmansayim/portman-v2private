@@ -251,7 +251,8 @@
    "kural": "Baş makas omegası baş makasın boyunca saçak ucundan saçak ucuna; taşan verandanın baş makası (dış kiriş) da aynı. Listede her baş makasta açıklık + 2 × saçak, toplam ÷ 2,5. Kirişsiz açık çatı parçası sayılmaz.",
    "kararlar": [
     "D-32",
-    "D-53"
+    "D-53",
+    "D-212"
    ],
    "pr": [
     81
@@ -300,6 +301,13 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUxk9Sss5U6VoVKd8ejFwrw",
      "kapanis": "2026-11-05T10:47Z",
      "karar": "D-53"
+    },
+    {
+     "tarih": "2026-12-06T12:07Z",
+     "soz": "Evet, mühürleri aç ve başla",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv",
+     "kapanis": "2026-12-06T13:04Z",
+     "karar": "D-212"
     }
    ]
   },
@@ -1168,7 +1176,8 @@
    "kural": "Montaj rehberi baş makas Z'sini ve alın sacını sac malzeme dosyasındaki kesitle çizer (kurallar/rehber/sac_parcalari.json › bas_makas_zsi, alin_saci; Lokman, 4 Aralık 2026). Baş makas Z'si: üst kanat 4 cm (makasın ve betopanın üstünde), gövde 7 cm (betopanın dış yüzünde), tırnak 2 cm, gövdeyle 49°, dışa ve yukarı; sac 0,5 mm. Alın sacının 2 cm tırnağı Z'nin gövdesi boyunca iner, alt ucu Z'nin tırnağının iç yüzüne değer. Alın sacı abkantta tek biçimde bükülür, 250 ve 280 boyda aynı: saçak altı evin saçağı kadardır (30 cm); alın 12 cm, saçak altından kaplamanın kenar hadvesinin üstüne çıkar, saçak altının altına inmez; üst kanat 12,5 cm, hadvenin üstünden geçer; ucunda 3 cm üst tırnak 135° ile aşağı iner, tırnağın ucunda 8 mm ezme vardır; sac 0,5 mm. Saçak sacıyla birleştiği köşede alın derenin ucunu örter, alının ucu derenin biçiminde kesilir (Lokman, 9 Kasım 2026, D-73). Kalkan kenarında Z, alın sacı ve C kapama başka parçanın içine girmez, yüzleri değer (62 m² hedef örneğinde çakışma 0; araclar/paket/rehber/cakisma.js). Veranda ya da cumba çatısının ana kalkana değdiği köşe açık konudur (D-73 › Açık kalan). Kart modelinin (IFC) Z kesiti bu mühürde değil.",
    "kararlar": [
     "D-73",
-    "D-200"
+    "D-200",
+    "D-212"
    ],
    "pr": [
     149,
@@ -1254,6 +1263,13 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPAcLfqVS2z7eT7SjGzLtAyT, cmsg_01UAFvcnfVuTR1wfFux5fQPPSCtiAr9ZGk7TBveR544EvL",
      "kapanis": "2026-12-05T10:01Z",
      "karar": "D-200"
+    },
+    {
+     "tarih": "2026-12-06T12:07Z",
+     "soz": "Evet, mühürleri aç ve başla",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv",
+     "kapanis": "2026-12-06T13:04Z",
+     "karar": "D-212"
     }
    ]
   },
@@ -1459,12 +1475,14 @@
   {
    "kod": "M-21",
    "konu": "63 m² tek evin montaj rehberinde kubbe (TK-11)",
-   "kural": "63 m² tek evin (TK-11) montaj rehberinde kubbe, Lokman'ın 5 Aralık 2026'da rehberin bütünüyle onayladığı hâliyle: 38 parça (3 karkaslı pencere panosu, üstteki 50 cm'lik pano, 4 özel açılı köşe direği, 2 kubbe üstü H, 3 kubbe saçak omegası, kubbe tavan alçıpanı, 3 kubbe makası, 3 PVC pencere, 6 aşık, 3 kubbeli kapama, 3 OSB, 3 membran, 3 yaprak shingle); her parçanın adı, adımı, adımdaki sırası, yazısı ve ölçüsü. Kubbenin kuralları D-164, D-176 ve D-200'de ve kural tablosunun kubbe satırlarında (kurallar/rehber/sac_parcalari.json): karkaslı pano dizilim sırasıyla; pencereler son adımda, iki yan pencere (59/170) sabit cam, ortadaki (105/170) açılır kanatlı; çatı katman katman (makas, aşık, kubbeli kapama, OSB, membran, yaprak shingle); saçak 17 cm, makas ucu sahada kesik. Kubbe saçak sacı çizilmez; yerine kubbeli kapama gelir (aşık adımında, aşıklardan sonra; OSB kapamanın üstünde). Yükleme listesinde satırın adı \"Kubbe saçak sacı (antrasit)\" kalır. Köşe direği kapamasıyla, saçak omegası ezmeli ayak ve dudakla, aşık sac malzeme dosyasındaki kesitle çizilir. 3 kubbe makası üretim makaslarından sonra sırayla gelir (D-181). Önceki hedefe (29 Kasım 2026, D-181) göre 32 parça değişti, 6 parça aynıdır. Hedef örnek testler/paket/rehber_tk11_kubbe/hedef.json (rehber verisi: yazılar birebir, koordinatlar 0,011 cm içinde), test testler/paket/test_m21_tk11_kubbe.py; girdi araclar/paket/girdi/TK11_r02_rehber.json (rehber.kubbe: karkasli_pano) ve onaylı üretim dosyası (izi hedefte). Kubbenin altındaki 3 alt çerçeve, kubbe çatısının düz duvar kenarındaki Z damlalık ve mastik ile rehberin öteki yerleri (odalar, ana çatı, veranda, adım sayısı, bakış açısı) bütün rehberin mühründedir (M-22). Yükleme listesi ve teklif bu mühürde değil.",
+   "kural": "63 m² tek evin (TK-11) montaj rehberinde kubbe, Lokman'ın 5 Aralık 2026'da rehberin bütünüyle onayladığı hâliyle: 38 parça (3 karkaslı pencere panosu, üstteki 50 cm'lik pano, 4 özel açılı köşe direği, 2 kubbe üstü H, 3 kubbe saçak omegası, kubbe tavan alçıpanı, 3 kubbe makası, 3 PVC pencere, 6 aşık, 3 kubbeli kapama, 3 OSB, 3 bitüm izolasyon, 3 yaprak shingle); her parçanın adı, adımı, adımdaki sırası, yazısı ve ölçüsü. Kubbenin kuralları D-164, D-176 ve D-200'de ve kural tablosunun kubbe satırlarında (kurallar/rehber/sac_parcalari.json): karkaslı pano dizilim sırasıyla; pencereler son adımda, iki yan pencere (59/170) sabit cam, ortadaki (105/170) açılır kanatlı; çatı katman katman (makas, aşık, kubbeli kapama, OSB, bitüm izolasyon (D-213), yaprak shingle); saçak 17 cm, makas ucu sahada kesik. Kubbe saçak sacı çizilmez; yerine kubbeli kapama gelir (aşık adımında, aşıklardan sonra; OSB kapamanın üstünde). Yükleme listesinde satırın adı \"Kubbe saçak sacı (antrasit)\" kalır. Köşe direği kapamasıyla, saçak omegası ezmeli ayak ve dudakla, aşık sac malzeme dosyasındaki kesitle çizilir. 3 kubbe makası üretim makaslarından sonra sırayla gelir (D-181). Önceki hedefe (29 Kasım 2026, D-181) göre 32 parça değişti, 6 parça aynıdır. Hedef örnek testler/paket/rehber_tk11_kubbe/hedef.json (rehber verisi: yazılar birebir, koordinatlar 0,011 cm içinde), test testler/paket/test_m21_tk11_kubbe.py; girdi araclar/paket/girdi/TK11_r02_rehber.json (rehber.kubbe: karkasli_pano) ve onaylı üretim dosyası (izi hedefte). Kubbenin altındaki 3 alt çerçeve, kubbe çatısının düz duvar kenarındaki Z damlalık ve mastik ile rehberin öteki yerleri (odalar, ana çatı, veranda, adım sayısı, bakış açısı) bütün rehberin mühründedir (M-22). Yükleme listesi ve teklif bu mühürde değil.",
    "kararlar": [
     "D-164",
     "D-176",
     "D-181",
-    "D-200"
+    "D-200",
+    "D-212",
+    "D-213"
    ],
    "pr": [
     327,
@@ -1502,11 +1520,11 @@
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_kubbe/hedef.json",
-     "iz": "02440c96966b3b39"
+     "iz": "81938858a23c6891"
     },
     {
      "yer": "testler/paket/test_m21_tk11_kubbe.py",
-     "iz": "92a8d7bcacf3b0c6"
+     "iz": "4fce891a4b8b7a33"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json#rehber.kubbe",
@@ -1521,15 +1539,31 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLUQzB4oAKyqTQbBFV629ca, cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq",
      "kapanis": "2026-12-05T10:01Z",
      "karar": "D-200"
+    },
+    {
+     "tarih": "2026-12-06T12:07Z",
+     "soz": "Evet, mühürleri aç ve başla",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv",
+     "kapanis": "2026-12-06T13:04Z",
+     "karar": "D-212"
+    },
+    {
+     "tarih": "2026-12-06T19:54Z",
+     "soz": "Evet, doğru; dondur",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP9eum83ypj3E6MCkZDX29Cz",
+     "kapanis": "2026-12-06T20:25Z",
+     "karar": "D-213"
     }
    ]
   },
   {
    "kod": "M-22",
    "konu": "Mihenk taşı: 63 m² tek evin montaj rehberi (TK-11)",
-   "kural": "63 m² tek evin (TK-11) montaj rehberi bütünüyle, Lokman'ın 5 Aralık 2026'da onayladığı hâliyle (on dördüncü taslak): 468 parça, 20 adım ve bitmiş bina; her parçanın adımı, sırası, adı, kart yazısı, hareketi ve geometrisinin izi; adımların başlığı ve yazısı. Komut: python -m araclar.paket TK-11 <çıktı> --is-emri araclar/paket/girdi/TK11_r02_rehber.json --tavan ters. Sac parçaları tek kural tablosundan çizilir (kurallar/rehber/sac_parcalari.json); kesitte esas mühendis çizimidir (sac malzeme dosyası). Lokman'ın sayı verdiği yerler onun sözüyle kalır: saçak 30 cm, omega ayağının ezmesi 5 mm, kubbe saçak altı 17 cm. Tablonun 23 satırının sayıları (deger) kilitlidir: durumu Lokman'ın sözü ya da sac malzeme dosyası olan satırlar. Durumunda varsayım yazan satırlar hakem değildir ve kilitli değildir. Rehber kodunu, kural tablosunu ya da kubbeyi değiştiren her iş önce bu hedefi ve 13 evde koşan kural testini (testler/paket/test_bk109_sac_parcalari.py) geçer; fark Lokman'a tabloyla gösterilir (D-183 madde 7). Hedef örnek testler/paket/rehber_tk11_63_onayli/iz.json, test testler/paket/test_rehber_tk11_onayli.py; girdi araclar/paket/girdi/TK11_r02_rehber.json. Kubbenin 38 parçası ayrıca M-21'de, baş makas Z'si ve alın sacı M-17'de mühürlüdür. Yükleme listesi, teklif ve öteki evlerin rehberleri bu mühürde değil; rehber sitesine kurulum ayrı onaydır.",
+   "kural": "63 m² tek evin (TK-11) montaj rehberi bütünüyle, Lokman'ın 5 Aralık 2026'da onayladığı (on dördüncü taslak) ve 6 Aralık 2026'da canlıda gördüğü düzeltmelerle yeniden dondurduğu hâliyle (D-212; karttan 12:47:34 UTC \"Evet, yeniden dondur\"): 510 parça, 20 adım ve bitmiş bina; her parçanın adımı, sırası, adı, kart yazısı, hareketi ve geometrisinin izi; adımların başlığı ve yazısı. Komut: python -m araclar.paket TK-11 <çıktı> --is-emri araclar/paket/girdi/TK11_r02_rehber.json --tavan ters. Sac parçaları tek kural tablosundan çizilir (kurallar/rehber/sac_parcalari.json); kesitte esas mühendis çizimidir (sac malzeme dosyası). Lokman'ın sayı verdiği yerler onun sözüyle kalır: saçak 30 cm, omega ayağının ezmesi 5 mm, kubbe saçak altı 17 cm. Tablonun 23 satırının sayıları (deger) kilitlidir: durumu Lokman'ın sözü ya da sac malzeme dosyası olan satırlar. Durumunda varsayım yazan satırlar hakem değildir ve kilitli değildir. Rehber kodunu, kural tablosunu ya da kubbeyi değiştiren her iş önce bu hedefi ve 13 evde koşan kural testini (testler/paket/test_bk109_sac_parcalari.py) geçer; fark Lokman'a tabloyla gösterilir (D-183 madde 7). Hedef örnek testler/paket/rehber_tk11_63_onayli/iz.json, test testler/paket/test_rehber_tk11_onayli.py; girdi araclar/paket/girdi/TK11_r02_rehber.json. Kubbenin 38 parçası ayrıca M-21'de, baş makas Z'si ve alın sacı M-17'de mühürlüdür. Yükleme listesi, teklif ve öteki evlerin rehberleri bu mühürde değil; rehber sitesine kurulum ayrı onaydır.",
    "kararlar": [
-    "D-200"
+    "D-200",
+    "D-212",
+    "D-213"
    ],
    "pr": [
     360
@@ -1566,19 +1600,41 @@
     }
    ],
    "durum": "mühürlü",
-   "gecmis": [],
+   "gecmis": [
+    {
+     "tarih": "2026-12-06T12:07Z",
+     "soz": "Evet, mühürleri aç ve başla",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRwWSzThxmWbspnRXczk1nv",
+     "kapanis": "2026-12-06T13:04Z",
+     "karar": "D-212"
+    },
+    {
+     "tarih": "2026-12-06T18:12Z",
+     "soz": "Evet, aç ve yeniden dondur",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP2FRKW1a2r5vx95a3n1Fcea",
+     "kapanis": "2026-12-06T18:17Z",
+     "karar": "D-213"
+    },
+    {
+     "tarih": "2026-12-06T19:54Z",
+     "soz": "tamam olmuş onaylıyorum sadece kubbe OSB sinin üzerinede siyah ziftli membran serip üzerine yaprak shingle seriyoruz",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRss2onHQtCa4KYV8sjRi46",
+     "kapanis": "2026-12-06T20:25Z",
+     "karar": "D-213"
+    }
+   ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "74f91d0c585d5461"
+     "iz": "e0323c21b7e29cbe"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "e2585a2716ca7be5"
+     "iz": "7cade4252c8b77af"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "36001a713ef7f10f"
+     "iz": "2b738028fc3821e7"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
@@ -1677,11 +1733,13 @@
   {
    "kod": "M-23",
    "konu": "Mihenk taşı: tek kat prefabriğin referans evi 63 m² ev (TK-11)",
-   "kural": "Tek kat prefabriğin mihenk taşı 63 m² evdir (TK-11). Referans zincirinin prefabrik adımı bu evdir (denetim/kos.py › mihenk_63; girdi araclar/paket/girdi/TK11_r02_rehber.json): Motor planı 41 pano, dış ölçü 763 × 835,75 cm; ön onay çiziminin DXF ve PDF izi en yeni referans klasöründe; yükleme listesi 136 satır. Teklif r02: malzeme 363.686,37 TL, kâr %25, 454.607,96 TL, 2 sayfa (hedef testler/teklif_formu/TK11_r02/TK11_r02_beklenen.json). Montaj rehberi 468 parça, 20 adım (M-22). Beş çıktıyı bağlayan kayıt testler/mihenk/TK11_63.json, test testler/test_mihenk_63.py. 6×8, Yan Verandalı ve P6001 referans zincirine geri girmez; dosyaları durur, P6001 katalog modeli canlıda çizilir. Tek kat prefabrikte yeni iş önce bu evin hedeflerini geçer; fark Lokman'a tabloyla gösterilir (D-183 madde 7). Çelik bu mühürde değil. Rehberin içeriği M-22'de, kubbe M-21'de.",
+   "kural": "Tek kat prefabriğin mihenk taşı 63 m² evdir (TK-11). Referans zincirinin prefabrik adımı bu evdir (denetim/kos.py › mihenk_63; girdi araclar/paket/girdi/TK11_r02_rehber.json): Motor planı 41 pano, dış ölçü 763 × 835,75 cm; ön onay çiziminin DXF ve PDF izi en yeni referans klasöründe; yükleme listesi 136 satır. Teklif r02: malzeme 363.686,37 TL, kâr %25, 454.607,96 TL, 2 sayfa (hedef testler/teklif_formu/TK11_r02/TK11_r02_beklenen.json). Montaj rehberi 510 parça, 20 adım (M-22; D-212 ile 468'den). Beş çıktıyı bağlayan kayıt testler/mihenk/TK11_63.json, test testler/test_mihenk_63.py. 6×8, Yan Verandalı ve P6001 referans zincirine geri girmez; dosyaları durur, P6001 katalog modeli canlıda çizilir. Tek kat prefabrikte yeni iş önce bu evin hedeflerini geçer; fark Lokman'a tabloyla gösterilir (D-183 madde 7). Çelik bu mühürde değil. Rehberin içeriği M-22'de, kubbe M-21'de.",
    "kararlar": [
     "D-207",
     "D-154",
-    "D-200"
+    "D-200",
+    "D-212",
+    "D-213"
    ],
    "pr": [],
    "lokman": [
@@ -1707,15 +1765,30 @@
     }
    ],
    "durum": "mühürlü",
-   "gecmis": [],
+   "gecmis": [
+    {
+     "tarih": "2026-12-06T14:04Z",
+     "soz": "Evet, M-23'ü aç ve güncelle",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPHXwvvgy9fm2EhQQZZ2bm8q",
+     "kapanis": "2026-12-06T14:04Z",
+     "karar": "D-212"
+    },
+    {
+     "tarih": "2026-12-06T19:57Z",
+     "soz": "Evet, M-23'ü aç ve güncelle",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPGimpa8CsLSVafAHXy9fHh2",
+     "kapanis": "2026-12-06T20:25Z",
+     "karar": "D-213"
+    }
+   ],
    "kilitler": [
     {
      "yer": "testler/mihenk/TK11_63.json",
-     "iz": "c4d4a5e5c2676c56"
+     "iz": "afdb6de978c8ec22"
     },
     {
      "yer": "testler/test_mihenk_63.py",
-     "iz": "889b6c742de9a5c4"
+     "iz": "4f011371fef9fce4"
     },
     {
      "yer": "denetim/kos.py::MIHENK_63",

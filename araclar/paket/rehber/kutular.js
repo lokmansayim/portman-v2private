@@ -57,7 +57,7 @@ const fs = require('fs');
       const i = pt.obj.userData.info, govde = [], tum = new THREE.Box3();
       pt.obj.updateWorldMatrix(true, true);
       pt.obj.traverse(m => {
-        if (!m.isMesh) return;
+        if (!m.isMesh || (m.parent && (m.parent.userData.vadiKopya || m.parent.userData.firca))) return;   // BK-118: sürme fırçası parça değildir   // BK-117 (D-212): vadi kenarında sacın üstüne binen kopya aynı parçadır, ikinci kez ölçülmez
         m.geometry.computeBoundingBox();
         const bb = m.geometry.boundingBox, W = m.matrixWorld;
         o.copy(bb.min).applyMatrix4(W);

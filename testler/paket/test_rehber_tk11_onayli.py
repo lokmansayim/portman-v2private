@@ -38,11 +38,14 @@ def test_kayit():
     bitmiş bina, 468 parçadır; sayfa hatası yoktur. Önceki onaylar (D-196, 462 parça; 4 Aralık, 469 parça) kayıtta "Önceki onaylar"
     satırında durur."""
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
-    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 468, 468, 21, [])
+    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 510, 510, 21, [])   # BK-117 (D-212): 468 → 464; BK-118 (D-213): 464 → 510, OSB levhaları ve nem şeritleri ayrı parça (kayıt › Yeniden alınışlar; Lokman 6 Aralık 2026 19:53:26 UTC)
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
     for s in ('5 Aralık 2026 09:20:15 UTC', '"hepsini onaylıyorum mühürle"', 'cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq', "araclar/paket/girdi/TK11_r02_rehber.json",
               "--tavan ters", "fba0c489", "dc137a8f6a88efaec64dc6b0369108666622bb30f8849e4c6e00c8c7d4638a36", "D-200",
-              '1 Aralık 2026 15:41:50 UTC', "eb6f820f", "D-196"):                       # son satır: önceki onay kayıtta durur
+              '1 Aralık 2026 15:41:50 UTC', "eb6f820f", "D-196",
+              '6 Aralık 2026 12:47:34 UTC', '"Evet, yeniden dondur"', "D-212", "80e2a5d1", "790ea032fb008bb5a66afb79e876fef59e47e9f05f1ca66557035b704af2366f",
+              '6 Aralık 2026 18:12:19 UTC', '"Evet, aç ve yeniden dondur"', "D-213", "770fa3fcfcb4fd1c257f7f7fccd86173aaeaaff38d98be25973d080f8b5fac91",
+              '6 Aralık 2026 19:53:26 UTC', '"Evet, doğru; dondur"', "a7163e03700ff55942fee61a23fc5bfa2ad191d2583e6b77e73cafe8c89e2923"):                       # son satır: önceki onay kayıtta durur
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
     assert ie["rehber"]["cati_birlesimi"] == "standart"
