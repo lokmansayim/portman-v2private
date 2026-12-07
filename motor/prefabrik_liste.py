@@ -562,7 +562,7 @@ def model_motor(ie: dict) -> dict:
     serit = None
     from . import cati_serit as _cs
     from . import cati_prefabrik as CP
-    if c.get("tip") == "kirma" and c.get("cumbalar") is not None:   # BK-123 (D-218): kırma ana çatı + geri çekilen çıkıntısız cumba (TK-18)
+    if c.get("tip") == "kirma" and c.get("cumbalar") is not None:   # BK-124 (D-219): kırma ana çatı + geri çekilen çıkıntısız cumba (TK-18)
         serit = _kirma_cumba_catilari(plan, ie)
     elif c.get("tip") == "kirma":                              # İE-29: tek uçlu kırma (AP-27); İE-33: iki ucu kırma (AP-01), makas planı paftadan
         serit = (_iskelet_kirma_catilari(plan, ie) if c.get("yontem") == "kenar" else   # BK-64 (D-139): kenar yöntemi, düz iskelet
@@ -1007,7 +1007,7 @@ def _capraz_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
 
 
 def _kirma_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
-    """BK-123 (D-218; Lokman, 7 Aralık 2026 15:34:50 UTC "seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma"; makas planı kartı
+    """BK-124 (D-219; Lokman, 7 Aralık 2026 15:34:50 UTC "seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma"; makas planı kartı
     17:05:09 UTC "Doğru, eskizdeki gibi"): kırma ana çatı + geri çekilen çıkıntısız çapraz cumba (`cati_prefabrik._kirma_cumba`).
 
     Cumba Seçenek 3'teki (beşik + cumba) gibi sayılır: makasları ve kısa makası `_capraz_cumba_catilari`'nın cumba parçasından (aynı ev,
@@ -1125,16 +1125,16 @@ def _kirma_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
            "kirma_makas": {"tur": "iki_uclu", "ana": len(ana_x), "kisa": sum(u["kisa"] for u in uclar),
                            "capraz": sum(len(u["capraz_boy_cm"]) for u in uclar), "kose_kisa": 0, "mod_cm": M_, "ana_x_cm": ana_x,
                            "uclar": uclar, **({"mahya": "y"} if i == 1 else {}),
-                           "etiket": "Kural (BK-123)", "kaynak": "BK-123 (D-218): Lokman'ın 7 Aralık 2026 kartları (çatı 17:00:29, makas planı 17:05:09: \"Doğru, eskizdeki gibi\")",
+                           "etiket": "Kural (BK-124)", "kaynak": "BK-124 (D-219): Lokman'ın 7 Aralık 2026 kartları (çatı 17:00:29, makas planı 17:05:09: \"Doğru, eskizdeki gibi\")",
                            "ana_notu": "Seçenek 3'ün ana makasları (saçak duvarının pano eklerinde, cumbanın arkasından başlar), uç duvarların dış "
                                        f"yüzünden en az {sy(M_)} cm içeride"},
            "cati_paneli": sum(u["cati_paneli"] for u in uclar),
-           "not": "Motor (BK-123, D-218): kırma ana çatı + çapraz cumba; kenarları çatının kenarlarından, makas planı Lokman'ın onaylı eskizinden"}
+           "not": "Motor (BK-124, D-219): kırma ana çatı + çapraz cumba; kenarları çatının kenarlarından, makas planı Lokman'ın onaylı eskizinden"}
     cumba = dict(c0, mahya_boy_cm=round(sum(e["plan_boy"] for e in cm_), 2), sacak_hatlari_m=pb("sacak", "cumba"),
                  alin_kenarlari_m=kb("alin", "cumba"), dere_ici_m=kb("vadi", "cumba"),
                  not_="")
     cumba.pop("not_")
-    cumba["not"] = ("Motor (BK-123, D-218): Seçenek 3'ün çapraz cumbası (makasları aynı); kırma ucuna dayanan yüzü uçtaki kırmayla tek "
+    cumba["not"] = ("Motor (BK-124, D-219): Seçenek 3'ün çapraz cumbası (makasları aynı); kırma ucuna dayanan yüzü uçtaki kırmayla tek "
                     "düzlem, o yanda dere yok")
     return [ana, cumba], t
 

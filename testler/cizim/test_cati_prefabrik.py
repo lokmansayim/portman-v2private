@@ -140,8 +140,8 @@ def test_cumba_egimi_ana_catiyla_ayni_yazilabilir():
 
 
 def test_kirma_tanimayan_alan_hata():
-    # kırmaya yazılan cumba yok sayılmaz (dört düzlemli kırma sessizce çizilmez). D-218'den beri kırma + cumba
-    # yalnız Lokman'ın gördüğü biçimde kurulur (BK-123); AP-01'in iki uçlu kırması (eğimler, uç) ile cumba hata verir.
+    # kırmaya yazılan cumba yok sayılmaz (dört düzlemli kırma sessizce çizilmez). D-219'den beri kırma + cumba
+    # yalnız Lokman'ın gördüğü biçimde kurulur (BK-124); AP-01'in iki uçlu kırması (eğimler, uç) ile cumba hata verir.
     ie = _ie("AP01")
     ie["cati"]["cumbalar"] = [{"cephe": "on", "bas_cm": 0, "bit_cm": 300, "cikinti_cm": 0}]
     with pytest.raises(CP.PrefabrikCatiHatasi, match=r"kırma \+ cumba: "):

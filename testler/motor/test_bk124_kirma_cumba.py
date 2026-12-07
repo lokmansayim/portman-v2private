@@ -1,7 +1,7 @@
-"""BK-123 (D-218): kırma ana çatı + geri çekilen çıkıntısız çapraz cumba (TK-18 Eren Aykut 48 m², Seçenek 3).
+"""BK-124 (D-219): kırma ana çatı + geri çekilen çıkıntısız çapraz cumba (TK-18 Eren Aykut 48 m², Seçenek 3).
 
 Lokman, 7 Aralık 2026 15:34:50 UTC: "seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma"; çatı biçimi kartı 17:00:29 UTC
-"Doğru, eskizdeki gibi". Hedef `testler/motor/veri/BK123_beklenen.json`.
+"Doğru, eskizdeki gibi". Hedef `testler/motor/veri/BK124_beklenen.json`.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from motor.genel import cati_genel
 from motor.genel import cati_uretici as CU
 
 KOK = Path(__file__).resolve().parents[2]
-H = json.loads((KOK / "testler" / "motor" / "veri" / "BK123_beklenen.json").read_text(encoding="utf-8"))
+H = json.loads((KOK / "testler" / "motor" / "veri" / "BK124_beklenen.json").read_text(encoding="utf-8"))
 
 
 def _ie() -> dict:

@@ -340,7 +340,7 @@ def _alti(d1: dict, d2: dict):
 
 
 def _kirma_cumba(u: dict, ana: list, cumba: list, mahya: str, b: dict) -> dict:
-    """BK-123 (D-218; Lokman, 7 Aralık 2026 15:34:50 UTC, TK-18 Seçenek 3: "seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma"):
+    """BK-124 (D-219; Lokman, 7 Aralık 2026 15:34:50 UTC, TK-18 Seçenek 3: "seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma"):
     beşik + çıkıntısız cumbanın (`ana_makas` cumba_makasindan) ana çatısının iki ucu kırma olur; cumba aynen kalır. Kurulum: beşik + cumba
     çatısı (`cati_uretici`, "cumba") kurulur; ana çatının iki uç kalkanı yerine iki kırma yüzü gelir (saçak dış yüzden S, ana yüzlerin
     eğimi; kırma çizgileri 45°). Yüzler zarfla bölünür: ana çatı = ana yüzlerin en alçağı, cumba = cumba yüzlerinin en alçağı, çatı =
@@ -484,7 +484,7 @@ def cati(plan: G.Plan, ie: dict) -> dict:
     if "yontem" in c and c["yontem"] not in YONTEMLER:
         raise PrefabrikCatiHatasi(f"çatı yöntemi '{c['yontem']}' yok ({', '.join(YONTEMLER)})")
     kirma_cumba = tip == "kirma" and c.get("cumbalar") is not None
-    if kirma_cumba:                                             # BK-123 (D-218): kırma ana çatı + geri çekilen çıkıntısız cumba (TK-18 Seçenek 3)
+    if kirma_cumba:                                             # BK-124 (D-219): kırma ana çatı + geri çekilen çıkıntısız cumba (TK-18 Seçenek 3)
         cs = c["cumbalar"]
         if c.get("kalkan_ucu") is not None or c.get("kirma_egimleri") or "yontem" in c:
             raise PrefabrikCatiHatasi("kırma + cumba: `kalkan_ucu`, `kirma_egimleri` ve `yontem` bu sürümde yok (iki uç kırma, eşit eğim)")

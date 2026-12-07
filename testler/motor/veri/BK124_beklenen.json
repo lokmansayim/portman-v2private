@@ -1,6 +1,6 @@
 {
- "is": "BK-123",
- "karar": "D-218",
+ "is": "BK-124",
+ "karar": "D-219",
  "istek": "Lokman, 7 Aralık 2026 15:34:50 UTC (TK-18 teklif sohbeti): \"seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma\"",
  "onay": {
   "cati": {
@@ -19,7 +19,7 @@
   }
  },
  "girdi": {
-  "is_emri": "testler/motor/veri/BK123_TK18_r12_secenek3_is_emri.json",
+  "is_emri": "testler/motor/veri/BK124_TK18_r12_secenek3_is_emri.json",
   "kaynak": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Capraz_Cumba_Sag/TK18_is_emri_r12_secenek_3.json; yalnız cati.tip besik_cumba → kirma"
  },
  "cati": {
