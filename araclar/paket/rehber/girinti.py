@@ -323,7 +323,7 @@ def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Destekle
 
 def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, atla: frozenset = frozenset(), mahal_yuz: bool = False,
-         mahal_kay: dict | None = None, mahal_sacak: bool = False, birlesim: bool = False) -> dict:
+         mahal_kay: dict | None = None, mahal_sacak: bool = False, birlesim: bool = False, destek: list | None = None) -> dict:
     """Rehberin çatı verisi (şablonun anahtarları: `R`, `makas`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama şeridi ve mahya, `izo`, dere ve
     iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`: aşıkların yüz ve sıra bilgisi.
     `mahal_yuz`: köşe kırmasının (mahalin çatısı) yüzü de şablonun yüzü olur (`_mahal_yuzleri`): aşığı, OSB'si ve kaplaması şablondan.
@@ -452,6 +452,15 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         if not duvar:
             raise Desteklenmiyor(f"{dz['ad']} saçağının altında duvar yok")
         w0, w1 = duvar[0][0], duvar[-1][1]
+        if destek:
+            # Gövde çizgisi gömme verandayı da kapsar; saçak altı (saçak sacı, tırnak) gerçek duvar panosunun ya da veranda kirişinin
+            # boyuncadır, kalkanın ötesindeki saçağa uzamaz (63 m² evdeki gibi; Lokman, 7 Aralık 2026 12:18:15 ve 12:56:44 UTC).
+            c_ = yd + ic * 5.0
+            ar_ = [(r_[1], r_[3]) if dik else (r_[0], r_[2]) for r_ in destek
+                   if ((r_[0] - 1 <= c_ <= r_[2] + 1) if dik else (r_[1] - 1 <= c_ <= r_[3] + 1))
+                   and min(w1, r_[3] if dik else r_[2]) - max(w0, r_[1] if dik else r_[0]) > 1.0]
+            if ar_:
+                w0, w1 = max(w0, round(min(a_ for a_, _ in ar_), 2)), min(w1, round(max(b_ for _, b_ in ar_), 2))
         bos0, bos1 = r0 < w0 - 1, r1 > w1 + 1                           # saçaklı uç (duvarın dışında); öbürü başka çatının duvarında biter
         q = parca_of(dz["ad"])
         bir = [b for b in (dz.get("birlesen") or []) if not b.startswith(q["ad"] + " ")]

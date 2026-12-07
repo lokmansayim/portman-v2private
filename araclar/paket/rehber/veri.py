@@ -1263,7 +1263,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             _hz, _pl, _ifc, _bas = eksen.cevir_girdi(HZ, plan, IFC, _bas)
         GC = girinti.cati(_hz, kurallari_oku()["ortak"], _ifc, ifc_parcalar(kart / f"{kart_kodu}_model.ifc", r"^(ASIK|INIS)_\d+$"), H, SC, TAN, COS,
                           _bas, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, frozenset(EK_ATLA), mahal_yuz=bool(UM),
-                          mahal_kay=MKAY, mahal_sacak=MAHAL_SACAK, birlesim=BIRLESIM)
+                          mahal_kay=MKAY, mahal_sacak=MAHAL_SACAK, birlesim=BIRLESIM,
+                          destek=None if PCU else [q_["rect"] for q_ in HZ["panolar"]] + [b_["rect"] for b_ in HZ["baglantilar"]] +
+                          [k_["rect"] for v_ in verandalar for k_ in v_["kiris"] if isinstance(k_, dict) and "rect" in k_])
         if PCU:
             GC = eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"], girinti=True)
         RF, makas, omega_duvar, tepe = GC["RF"], GC["makas"], GC["omega_duvar"], GC["tepe"]
