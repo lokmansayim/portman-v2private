@@ -2217,6 +2217,21 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
              f"pencere çevreleri + dış kapı (2 × {sy(fc['kapi_boy_m'])} + {sy(fc['kapi_en_m'])}) = {od(cevre_l)} m ÷ {sy(fc['lata_boyu_m'])}, aşağı", "PK-07 10 tuttu")
         ekle("1004", "Pencere latası", f"100 × {mm_m(fc['lata_kisa_boyu_m'])}", TAVAN(kalan / fc["lata_kisa_boyu_m"]) if kalan > fc["artik_esik_m"] else 0,
              "Kural (O1)", f"artan {od(kalan)} m ({sy(fc['artik_esik_m'])} m'yi geçerse) ÷ {sy(fc['lata_kisa_boyu_m'])}", "PK-07 1 tuttu")
+    yal = r("yalipan_dis_cephe")                                # D-214 (BK-119): İş Emri dış cepheyi Yalıpan yazarsa; yazmayan liste aynen
+    if yal["anahtar_kelime"] in oz.get("dış cephe kaplaması", ""):
+        if yal["kalkan"] or yal["lata"]:
+            raise ValueError("yalipan_dis_cephe: kalkan ya da lata sayan kural bu üreteçte yok (D-214)")
+        acl_dis = [a for p in N["panolar"] if p["duvar"] == "dis"
+                   for a in (p.get("aciklar") if p.get("karkasli") else [p["aciklik"]] if p["aciklik"] else [])]
+        pen_m2 = sum(pencere_olcusu(a["olcu"])[0] * pencere_olcusu(a["olcu"])[1] / 1e4 for a in acl_dis if a["tur"] == "pencere")
+        n_dk = sum(1 for a in acl_dis if a["tur"] == "dis_kapi")
+        kapi_m2 = n_dk * yal["kapi_en_m"] * yal["kapi_boy_m"]
+        brut_d = N["dis_cevre_m"] * H0 / 100
+        net_d = brut_d - pen_m2 - kapi_m2
+        ekle("1004", yal["kalem"], yal["olcu"], TAVAN(net_d / yal["levha_m2"] - 1e-9), "Kural (Lokman 7.12, D-214)",
+             f"dış duvar {od(N['dis_cevre_m'])} m × {sy(H0 / 100)} = {od(brut_d, 1)} m² − pencereler {od(pen_m2)} − dış kapı {n_dk} × "
+             f"{sy(yal['kapi_en_m'])} × {sy(yal['kapi_boy_m'])} = {od(net_d, 1)} m² ÷ {sy(yal['levha_m2'])}, yukarı; zayiat ve lata yok",
+             "aynı dış ölçülü 91 m² evin (2020) gerçek listesinde 200")
     if not ters:
         okap = r("omega_kapak")
         okb = round(okap["parca_m"] - okap["pay_m"], 4)

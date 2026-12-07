@@ -151,10 +151,10 @@ def test_esleme_son_defterin_butun_kalemlerini_kapsar(E):
         assert list(H["kalemler"])[:len(R["kalemler"])] == list(R["kalemler"]) and H["anahtar"] == R["anahtar"] and H["atla"] == R["atla"]
         assert {k: H["kalemler"][k]["birim"] for k in R["kalemler"]} == {k: g["birim"] for k, g in R["kalemler"].items()}
         assert set(H["kalemler"]) - set(R["kalemler"]) == \
-            (set(PR5_ANAHTARLAR) | set(R06_ANAHTARLAR) | set(R07_ANAHTARLAR) | set(R08_ANAHTARLAR) | set(R11_ANAHTARLAR) | set(R12_ANAHTARLAR) | set(R13_ANAHTARLAR) if hat == "prefabrik" else set())
+            (set(PR5_ANAHTARLAR) | set(R06_ANAHTARLAR) | set(R07_ANAHTARLAR) | set(R08_ANAHTARLAR) | set(R11_ANAHTARLAR) | set(R12_ANAHTARLAR) | set(R13_ANAHTARLAR) | set(R18_ANAHTARLAR) if hat == "prefabrik" else set())
         if hat == "prefabrik":                                              # yeni anahtarlar sürüm sırasıyla, sona
-            assert list(H["kalemler"])[-len(R08_ANAHTARLAR) - len(R11_ANAHTARLAR) - len(R12_ANAHTARLAR) - len(R13_ANAHTARLAR):] == \
-                list(R08_ANAHTARLAR) + list(R11_ANAHTARLAR) + list(R12_ANAHTARLAR) + list(R13_ANAHTARLAR)
+            assert list(H["kalemler"])[-len(R08_ANAHTARLAR) - len(R11_ANAHTARLAR) - len(R12_ANAHTARLAR) - len(R13_ANAHTARLAR) - len(R18_ANAHTARLAR):] == \
+                list(R08_ANAHTARLAR) + list(R11_ANAHTARLAR) + list(R12_ANAHTARLAR) + list(R13_ANAHTARLAR) + list(R18_ANAHTARLAR)
         assert [(b["kalem"], b["kalinlik_mm"], b["yukseklik_mm"], [(a["en_mm"], a["alt_haric"]) for a in b["araliklar"]]) for b in H["bantlar"]] == \
                [(b["kalem"], b["kalinlik_mm"], b["yukseklik_mm"], [(a["en_mm"], a.get("alt_haric", False)) for a in b["araliklar"]]) for b in R["bantlar"]] \
                + ([(k, kal, h, [(a[0], a[1]) for a in ar]) for h in (2800, 3000) for k, kal, ar in R07_BANT_ARALIK]
@@ -575,6 +575,19 @@ def test_r13_nimet_dogan_76_r04(E):
     K = E["hatlar"]["prefabrik"]["kalemler"]
     for k, grup in R13_ANAHTARLAR.items():
         assert (_kod(K[k]), K[k]["esleme"], K[k]["birim"], K[k].get("kdv_grubu")) == (None, "CRM'de yok", "adet", grup), k
+
+
+R18_ANAHTARLAR = {   # r18 (7 Aralık 2026): Yalıpan dış cephe kaplaması (D-214, BK-119)
+    "Yalıpan (8 mm) | 200 × 2500": "KG1",
+}
+
+
+def test_r18_yalipan(E):
+    """r18: listenin Yalıpan satırı CRM'in "Yalıpan 8mm" kalemi (KG1), birebir, adet (D-214; Lokman kartı 7 Aralık 2026 10:36:31 UTC)."""
+    K = E["hatlar"]["prefabrik"]["kalemler"]
+    for k, kod in R18_ANAHTARLAR.items():
+        assert (_kod(K[k]), K[k]["esleme"], K[k]["birim"], K[k].get("hesap")) == (kod, "birebir", "adet", "ayni"), k
+        assert "D-214" in K[k]["not"], k
 
 
 def test_r08_fugali_duz_desen(E, A):

@@ -274,7 +274,8 @@ def _varyantlar(N: dict, pf: dict) -> dict:
         return n
     oz = N["ozellikler"]
     bizde_oz = {**oz, "Dış Kapı": "Standart", "Dış Cephe Boya": "Standart", "İç Cephe Boya": "Standart", "Pencere Rengi": "Beyaz",
-                "Açıklama": "fugalı cephe, iç cephede alçıpan kaplama", "Yağmur İniş Borusu": "Metal"}
+                "Açıklama": "fugalı cephe, iç cephede alçıpan kaplama", "Yağmur İniş Borusu": "Metal",
+                "Dış Cephe Kaplaması": "Yalıpan"}                    # D-214 (BK-119): Yalıpan satırının yolu
     elektrik = {"elektrik": {a: {"adet": n} for a, n in (("priz_tekli", 6), ("priz_cift", 4), ("anahtar_tekli", 5), ("anahtar_cift", 2),
                                                         ("uydu_prizi", 1), ("zil", 1), ("tavan_armaturu", 7), ("glop", 2), ("sigorta_kutusu", 1))}}
     kubbe = {"ad": "kubbe", "tip": "besik", "kubbe": True, "aciklik_cm": 200.0, "boy_cm": 200.0, "egim_yuzde": 33.0, "sacak_cm": 30.0}
