@@ -1398,6 +1398,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     omega_duvar = oms + omega_duvar
     if GVK:                                       # gömme veranda: verandaya bakan gövde duvarları 100'lük duvar omegası (kapı üstünden geçer)
         vx, vy = (GVK["vk"][0] + GVK["vk"][2]) / 2, (GVK["vk"][1] + GVK["vk"][3]) / 2
+        # köşe kırmalı gömme verandada (63 m² ev) baş makas omegası aşağıda duvar omegasına göre kısalır; orada yalnız saçak omegasına bakılır
+        _kirma_gv = any(m.get("tip") == "kirma" for m in (HZ.get("cati_serit") or {}).get("mahal_catilari", []))
         for (yon, c, t, tur), ar in sorted(hat.items(), key=lambda kv: (kv[0][0], kv[0][1])):
             if tur != "dis" or (yon == "y" and min(abs(c - 5), abs(c - (W - 5))) < 1) or (yon == "x" and min(abs(c - 5), abs(c - (DY - 5))) < 1):
                 continue
@@ -1406,9 +1408,22 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                            for k in (-1, 1) for a0, a1 in birlestir(ar, tol=12)):
                 continue                        # girintili gövde: gövdenin dış çizgisindeki duvar (saçak ya da baş makas omegası alır)
             for a0, a1 in birlestir(ar, tol=12):
-                omega_duvar.append({"tur": "duvar", "o": "h" if yon == "x" else "v", "perp": _r(c), "a0": _r(a0), "a1": _r(a1),
-                                    "out": (1 if vy > c else -1) if yon == "x" else (1 if vx > c else -1),
-                                    "yer": f"{GVK['e']} bakan gövde duvarı"})
+                # Duvarın üstünde saçak omegası ya da baş makas omegası varsa ikinci omega konmaz (63 m² evdeki gibi tek omega; Lokman,
+                # 7 Aralık 2026 13:45:07 UTC: "burada omega var 63 ile aynı olduğunu nasıl iddia ediyorsun"): yalnız açıkta kalan boy.
+                dolu_ = sorted((max(a0, q_["a0"]), min(a1, q_["a1"])) for q_ in omega_duvar if q_["tur"] in (("sacak",) if _kirma_gv else ("sacak", "bas"))
+                               and VPK and q_["o"] == ("h" if yon == "x" else "v") and abs(q_["perp"] - c) < 6
+                               and min(a1, q_["a1"]) - max(a0, q_["a0"]) > 1)   # şimdilik yalnız köşe panelli evde: 71 ve 53 m² onaylı hedefleri değişmez
+                bos_, k_ = [], a0
+                for d0_, d1_ in dolu_:
+                    if d0_ - k_ > 12:
+                        bos_.append((k_, d0_))
+                    k_ = max(k_, d1_)
+                if a1 - k_ > 12:
+                    bos_.append((k_, a1))
+                for a0, a1 in (bos_ if dolu_ else [(a0, a1)]):
+                    omega_duvar.append({"tur": "duvar", "o": "h" if yon == "x" else "v", "perp": _r(c), "a0": _r(a0), "a1": _r(a1),
+                                        "out": (1 if vy > c else -1) if yon == "x" else (1 if vx > c else -1),
+                                        "yer": f"{GVK['e']} bakan gövde duvarı"})
         # dış hattın bir kısmı kiriş: omega kirişin üstünden geçer
         for o in omega_duvar:
             for r in (k["rect"] for k in verandalar[-1]["kiris"]):
