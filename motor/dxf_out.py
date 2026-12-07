@@ -57,6 +57,7 @@ PENCERE_KAYNAK = {   # olcu: (kaynak blok, doğal yön, bbox)
     "60x40":   ("kaynak-pencere-6040",   "V", (53358.249, 7932.278, 53385.862, 7992.278)),
     "120x180": ("kaynak-pencere-120180", "H", (53839.874, 6682.0,   53959.874, 6713.823)),
 }
+PENCERE_YAZISI_KURALI = Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "pencere_yazisi.json"   # D-217
 PENCERE_YAZI_CM_HARF = 120 / len("120/120")   # BK-13: 120x120 bloğunda ölçü yazısının harf başına düşen sembol boyu; yeni ölçüde yazı boyu buna göre
 IC_KAPI_VARYANT = {   # kanonik V çerçevesi (pano +y, kalınlık +x), 125,5 pano, 82 açıklık
     "SOL_UST": ((7918.93, -54227.719), 90.0, 1.0),
@@ -233,8 +234,11 @@ class Cizici:
             for e in self.doc.blocks.get(tsrc):
                 c = e.copy()
                 if c.dxftype() == "TEXT":                         # yazı harf başına 120x120'deki kadar sembol boyu alır: dar pencerede küçülür, taşmaz (geometri hakemi, 23 Ekim)
-                    x, y, z = c.dxf.insert; c.dxf.insert = (x, y * k, z); c.dxf.text = yazi = f"{pk.en}/{pk.boy}"
+                    x, y, z = c.dxf.insert; yazi0, h0 = c.dxf.text, c.dxf.height
+                    c.dxf.text = yazi = f"{pk.en}/{pk.boy}"
                     c.dxf.height *= min(1.0, pk.en / len(yazi) / PENCERE_YAZI_CM_HARF)
+                    y = self._pencere_yazi_ortasi(y, yazi0, h0, yazi, c.dxf.height, c.dxf.rotation, bb, k) if self._pencere_yazisi_ortada() else y * k
+                    c.dxf.insert = (x, y, z)
                 else:
                     c.transform(Matrix44.scale(1.0, k, 1.0))
                 kblk.add_entity(c)
@@ -243,6 +247,25 @@ class Cizici:
             self.dograma[olcu] = (name, kod)
         name, kod = self.dograma[olcu]
         return name, kod, src, nat, bb
+
+    def _pencere_yazisi_ortada(self) -> bool:
+        """D-217: yazı ortalama bütün prefabrik çizimlerde; `kurallar/prefabrik/pencere_yazisi.json › haric_is_emri_no`'daki İş Emri
+        (63 m² mihenk evi; Lokman 7 Aralık 13:30:39 UTC "63 m² için gerek yok") eski yoldan bayt bayt aynı gider."""
+        kural = json.loads(PENCERE_YAZISI_KURALI.read_text(encoding="utf-8"))
+        return str(self.plan.is_emri.get("is_emri_no", "")) not in kural["haric_is_emri_no"]
+
+    @classmethod
+    def _pencere_yazi_ortasi(cls, y0: float, yazi0: str, h0: float, yazi: str, h: float, rot: float, bb: tuple, k: float) -> float:
+        """D-217 (Lokman, 7 Aralık 2026 13:03: "yazıları her zaman pencereleri ortalayarak koy"): ölçeklenen pencerede (BK-13) ölçü yazısının
+        ortası pencerenin ortasında. Eskiden yazının başlangıç noktası k ile ölçekleniyordu; yazı boyu ölçeklenmediğinden 240/120'de yazı
+        pencerenin bir ucuna (47 cm) kayıyordu. Kaynak bloktaki yazı ortası ile pencere ortası arasındaki fark (120x120'de 1,8 cm) aynen kalır:
+        k = 1 ve aynı uzunlukta yazıda yer bayt bayt aynıdır. Yazı duvar boyunca (90° ya da 270°), sola yaslı; `bb` ölçeklenmiş kutu."""
+        yon = 1.0 if abs(rot - 90.0) < 1e-6 else -1.0          # 90°: yazı +y'ye, 270°: −y'ye akar
+        orta0 = y0 + yon * cls.yazi_eni(yazi0, h0) / 2.0
+        cy0 = (bb[1] + bb[3]) / (2.0 * k)                       # kaynak pencerenin ortası
+        orta = cy0 * k + (orta0 - cy0)
+        y = orta - yon * cls.yazi_eni(yazi, h) / 2.0
+        return y0 if abs(y - y0) < 1e-6 else y                 # değişmeyen yerde kayan nokta artığı DXF'i değiştirmesin
 
     def _pencere_yazi_ters(self, olcu: str, rot: float) -> bool:
         """D-29 (Lokman, 29 Ekim 2026: "önden bakınca arkadaki yatak odası 1'in 120/180 yazısı ters kalıyor"): pencereli pano `rot` ile
