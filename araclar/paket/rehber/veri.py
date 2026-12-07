@@ -1436,7 +1436,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                              "bu": f"{kucuk(oda_adi(k_['oda'], []))} · tavan kirişi · L {fmtc(k_['liste_boyu_cm'])} cm: odanın ortasında, duvardan duvara "
                                    f"(yüzden yüze {fmtc(k_['yuzden_yuze_cm'])} cm, iki ucu duvarın içine 10 cm girer); makaslar üstüne oturur"})
         _hat = LU.ic_kiris_hatlari(plan)
-        _as = ie.get("acik_sinirlar") or []
+        _as = [s_.get("arasi", []) if isinstance(s_, dict) else s_ for s_ in (ie.get("acik_sinirlar") or [])]   # yeni biçim {"arasi": [...], "parca_cm": ...} (71 m²)
         for i_, (x0_, y0_, x1_, y1_) in enumerate(_hat):
             _yer = " ile ".join(kucuk(oda_adi(a_, [])) for a_ in _as[i_]) + " arası" if len(_as) == len(_hat) else "iki oda arası"
             L_ = (x1_ - x0_) + (y1_ - y0_)
@@ -2167,8 +2167,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                           f"{GVK['kol']} kolon ve {len(GVK['kir'])} kiriş ({', '.join(GVK['kir'])}). Kolon (100 × 100) dış köşeye dikilir; kirişler duvar "
                           "üstü kotunda kolonu gövdeye bağlar ve duvarın yerini tutar: üstlerine saçak ve baş makas omegası, sonra ana çatının makasları gelir.") +
                           ((f" İçeride {len(IC_KIRIS)} kiriş daha var (100 × 100, duvar üstü kotunda): " +
-                            " ve ".join({"tavan": "odanın ortasındaki tavan kirişi", "sinir": "iki oda arasındaki duvarsız sınırın kirişi"}[q_["tur"]]
-                                        for q_ in IC_KIRIS) + ". Kirişleri bu adımda yerine koyun.") if IC_KIRIS else ""),
+                            " ve ".join(({"tavan": "odanın ortasındaki tavan kirişi", "sinir": "iki oda arasındaki duvarsız sınırın kirişi"}[t_] if n_ == 1 else
+                                         {"tavan": f"{n_} tavan kirişi", "sinir": f"{n_} duvarsız sınırın kirişi ("
+                                          + ", ".join(q_["bu"].split(" · ")[0] for q_ in IC_KIRIS if q_["tur"] == "sinir") + ")"}[t_])
+                                        for t_, n_ in ((t_, sum(q_["tur"] == t_ for q_ in IC_KIRIS)) for t_ in dict.fromkeys(q_["tur"] for q_ in IC_KIRIS)))
+                            + ". Kirişleri bu adımda yerine koyun.") if IC_KIRIS else ""),
                      "kamera": K([(GVK["vk"][0] + GVK["vk"][2]) / 2, 1.5, (GVK["vk"][1] + GVK["vk"][3]) / 2], -2.3, 0.5, 11, True) if GIR else
                      K([0, 1.2, 0], 0.9, 0.45, 15)})
     if TPV and not VR:
