@@ -1,6 +1,6 @@
 {
  "sema": "portman.bk120_beklenen/1",
- "aciklama": "D-215 (BK-120) hedef örneği: geri çekilen çıkıntısız çapraz cumba (`ana_makas: cumba_makasindan`, salon önünde) + arka giriş kapısında verandanın cumbası (sundurma). Ev TK-17 Nimet Doğan 90 m², Seçenek 6. Sundurmanın yeri ve ölçüsü Lokman'ın onayladığı eskizden; sundurmanın liste kuralı 45 m² evinkinin aynısı (BK-45, AP-07); gövdenin cumbası ve ana çatı tek cumbalı Seçenek 6'nın aynısı.",
+ "aciklama": "D-215 (BK-120) hedef örneği: geri çekilen çıkıntısız çapraz cumba (`ana_makas: cumba_makasindan`, salon önünde) + arka giriş kapısında verandanın cumbası (sundurma). Ev TK-17 Nimet Doğan 90 m², Seçenek 6. Sundurmanın yeri ve ölçüsü Lokman'ın onayladığı eskizden; sundurmanın liste kuralı 45 m² evinkinin aynısı (BK-45, AP-07); gövdenin cumbası ve ana çatı tek cumbalı Seçenek 6'nın aynısı. Test girdisinde mutfak penceresi 120x120 (TK-17'nin 120x110'u pencere kaydında yok; fiyat adımında soruluyor; sundurmayı etkilemez).",
  "onay": {
   "soru": "Giriş sundurması bu eskizdeki gibi mi olsun?",
   "soz": "Doğru, böyle olsun",
