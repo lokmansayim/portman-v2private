@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const D = JSON.parse(document.getElementById('pafta').textContent);
 // BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız İş Emri'nde `rehber.surum: "D-212"` yazan evde (63 m²) açılır; öteki evler aynen kalır.
-const D212 = !!D.d212;
+const D212 = !!D.d212, BMK = !!D.bmk;   // BMK: `rehber.bas_makas_omegasi: "kulak_kesik"` (Lokman, 7.12.2026)
 // TASLAK (çelik kapıya derinlik; Lokman, 6 Aralık 2026 18:48:25 UTC): veride `kapi_derin` yokken kapalıdır (hiçbir evde yok; 63 m²'nin mühürlü izi aynı kalır).
 // Lokman'ın onayından sonra yalnız 63 m² evin verisine yazılır (M-22 onun sözüyle açılır, iz D-02 ile yeniden alınır).
 const KAPI_DERIN = D212;
@@ -854,10 +854,15 @@ function serit(o, perp, out) {   // hat çerçevesi: yerel x hattan dışa, yere
         const ez = lc(d1[0] - du[0] * DUDAK_EZME + dn[0], d1[1] - du[1] * DUDAK_EZME + dn[1], d1[0] + dn[0], d1[1] + dn[1], m, SAC, Math.abs(z1 - z0)); ez.position.z = (z0 + z1) / 200; g.add(ez);
       } else if (bas) {   // içte 3 cm açık yanak, ucunda içe ayak; dışta U yanak (baş makas betopanı bu U'ya girer)
         const K = BAS_KANAT, U0 = uD + SAC, U1 = U0 + BAS_U;
-        b(uI - SAC, uI, H - K, H); b(uI - OMG_AYAK, uI, H - K - SAC, H - K);
+        // BMK (Lokman, 7.12.2026 15:36:14 UTC, "baş makas omegasının kulağını kes"): saçağa çıkan uçta (`kulaksiz`) iç kulak (yanak, ayak, ezme) kesilir; montajcı sahada keser.
+        // Saçak sacı yerinde kalır (15:26:03 UTC: "saçak sacının yüksekliği ile oynama sadece kestiğin yer")
+        const ku = (sg.kulaksiz || []).map(([p, q]) => [S.zOf(p), S.zOf(q)].sort((x, y) => x - y));
+        const icZ = ku.reduce((ar, [k0, k1]) => ar.flatMap(([p, q]) => k1 <= p || k0 >= q ? [[p, q]] : [...(k0 > p ? [[p, k0]] : []), ...(k1 < q ? [[k1, q]] : [])]), [[z0, z1]]);
+        const bi = (u0, u1, h0, h1) => icZ.forEach(([p, q]) => g.add(lb(u0, u1, h0, h1, p, q, m)));
+        bi(uI - SAC, uI, H - K, H); bi(uI - OMG_AYAK, uI, H - K - SAC, H - K);
         b(uD, U0, H - K, H); b(uD, U1 + SAC, H - K - SAC, H - K); b(U1, U1 + SAC, H - K, H - K + BAS_DUDAK);
         // ezmeler (`omega_uclari`): ayağın ucunda üstte; U yanağının ucunda içte
-        b(uI - OMG_AYAK, uI - OMG_AYAK + OM_EZME, H - K, H - K + SAC); b(U1 - SAC, U1, H - K + BAS_DUDAK - YANAK_EZME, H - K + BAS_DUDAK);
+        bi(uI - OMG_AYAK, uI - OMG_AYAK + OM_EZME, H - K, H - K + SAC); b(U1 - SAC, U1, H - K + BAS_DUDAK - YANAK_EZME, H - K + BAS_DUDAK);
       } else if (ic) {   // 6,5 cm açıklık (100'lük iç duvarda sırt 10,5), 3 cm derinlik, iki yanda kulak (`OMG_AYAK`)
         b(uI - SAC, uI, H - 3, H); b(uD, uD + SAC, H - 3, H); b(uI - OMG_AYAK, uI, H - 3 - SAC, H - 3); b(uD, uD + OMG_AYAK, H - 3 - SAC, H - 3);
         b(uI - OMG_AYAK, uI - OMG_AYAK + OM_EZME, H - 3, H - 3 + SAC); b(uD + OMG_AYAK - OM_EZME, uD + OMG_AYAK, H - 3, H - 3 + SAC);   // iki kulağın ucunda üstte ezme (`omega_uclari`)
