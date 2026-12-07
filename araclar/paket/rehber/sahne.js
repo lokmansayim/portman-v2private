@@ -4,6 +4,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const D = JSON.parse(document.getElementById('pafta').textContent);
 // BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız İş Emri'nde `rehber.surum: "D-212"` yazan evde (63 m²) açılır; öteki evler aynen kalır.
 const D212 = !!D.d212;
+// TASLAK (çelik kapıya derinlik; Lokman, 6 Aralık 2026 18:48:25 UTC): veride `kapi_derin` yokken kapalıdır (hiçbir evde yok; 63 m²'nin mühürlü izi aynı kalır).
+// Lokman'ın onayından sonra yalnız 63 m² evin verisine yazılır (M-22 onun sözüyle açılır, iz D-02 ile yeniden alınır).
+const KAPI_DERIN = D212;
 const $ = id => document.getElementById(id);
 const now = () => performance.now() / 1000;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,6 +142,9 @@ const BASE = {
   pvc:      { color: 0x383e42, roughness: 0.4, metalness: 0.1 },      // antrasit gri PVC (RAL 7016; Lokman 26.10.2026)
   glass:    { color: 0x9cc3dc, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.38 },
   cdoor:    { color: 0x3e464e, roughness: 0.45, metalness: 0.35 },
+  ckapi_ahsap: { color: 0xb06a34, roughness: 0.6 },
+  ckapi_cita:  { color: 0x8a4c22, roughness: 0.6 },                // TASLAK: çelik kapının MDF paneli ve pervazı (kesit resmindeki ahşap)
+  ckapi_krom:  { color: 0xdfe3e6, roughness: 0.35, metalness: 0.3 },  // TASLAK: kol, rozet, eşik
   truss:    { color: 0xb3bcc3, roughness: 0.4, metalness: 0.6 },
   betopan:  { color: 0xc6c9c8, roughness: 0.9 },
   tomega:   { color: 0x9fb0bc, roughness: 0.4, metalness: 0.6 },
@@ -156,6 +162,7 @@ const BASE = {
   damla:    { color: 0xc8261e, roughness: 0.5, metalness: 0.3 },
   osb:      { color: 0xc9a46b, roughness: 0.95 },
   nem:      { color: 0x5b7fa6, roughness: 0.7 },
+  bitum:    { color: 0x1b1b1d, roughness: 0.55 },   // kubbenin bitüm izolasyonu: siyah, fırçayla sürülür (BK-118)
   shingle:  { color: 0x4b535b, roughness: 0.95 },   // yaprak shingle (antrasit, mat); `golge`: yaprakların arasında ve gölge bandında görünen zemin (BK-109)
   golge:    { color: 0x1c2024, roughness: 0.95 },   // sundurmanın Z damlalığı kırmızı (Lokman, 20.11.2026 23:15: "evet kırmızı olarak görünsün")
 };
@@ -310,11 +317,18 @@ function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; 
   // şerit: vadi çizgisinden d0…dK uzakta ve vadi parçasının boyunca (uçlardan 40 cm taşar); düzlemler sonsuz olduğundan dört yandan sınırlanır
   const [p, q] = Y.dere, el = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / el, (q[1] - p[1]) / el], SRT_UZ = 40;
   const boyu = (c, yon) => new THREE.Plane(new THREE.Vector3(yon * u[0], 0, -yon * u[1]), yon * (u[0] * D.dis[0] / 2 + u[1] * D.dis[1] / 2 - (p[0] * u[0] + p[1] * u[1] + c)) / 100);   // yon 1: c'den ötesi kalır
-  const ic = [vadiDuzlem(Y, VK.dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-SRT_UZ, 1), boyu(el + SRT_UZ, -1)];   // şeridin içi (kopya için)
+  const HDV = mod ? 0 : 8, dK = VK.dK + HDV, dO = VK.dO + HDV;   // damlalık hadvenin eni kadar erken yükselir: hadve eni boyunca en büyük yükselmeyle kalkar (`yukEn`)
+  const ic = [vadiDuzlem(Y, dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-SRT_UZ, 1), boyu(el + SRT_UZ, -1)];   // şeridin içi (kopya için)
   // üst kanat ve tırnak (`ustKanat`) şeritte bütünüyle yukarı alınır: yükselen sac asıl parçanın içine girmez (M-17: değer, girmez)
   const disOf = tam => [tam ? ic[0] : ic[1].clone().negate(), vadiDuzlem(Y, -60), ic[2], ic[3]].map(pl => pl.clone().negate()), dis = disOf(!mod), disK = disOf(true), ms = []; g.traverse(o => { if (o.isMesh) ms.push(o); });   // asıl parça vadinin öte yanında 60 cm'ye kadar da kesilir
   ms.forEach(o => { if (mod !== 'kes') { const c = o.clone(); c.material = matKopya(o.material); c.material.clippingPlanes = ic;
-    const w = new THREE.Group(); w.userData.vadiKopya = true; w.position.copy(new THREE.Vector3(0, VK.YUK / Y.R.cos / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w); }
+    const w = new THREE.Group(); w.userData.vadiKopya = true; w.position.copy(new THREE.Vector3(0, VK.YUK / Y.R.cos / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w);
+    if (!mod) {   // damlalık basamak yapmaz (Lokman 6.12.2026 15:55): sacın yükseldiği bantta (dO…dK) sacla birlikte eğimle çıkar; düz kopya dO'da biter
+      c.material.clippingPlanes = [vadiDuzlem(Y, dO).negate(), ic[1], ic[2], ic[3]];
+      const r = o.clone(); r.material = matKopya(o.material); r.material.clippingPlanes = [ic[0], vadiDuzlem(Y, dO), ic[2], ic[3]];
+      const pl = vadiDuzlem(Y, 0), A = VK.YUK / Y.R.cos / 100 / (dK - dO), P = o.parent.matrixWorld;
+      const S = new THREE.Matrix4().set(1, 0, 0, 0, -100 * A * pl.normal.x, 1, -100 * A * pl.normal.z, A * (dK - 100 * pl.constant), 0, 0, 1, 0, 0, 0, 0, 1);
+      const wr = new THREE.Group(); wr.userData.vadiKopya = true; wr.matrixAutoUpdate = false; wr.matrix.copy(P.clone().invert().multiply(S).multiply(P)); wr.add(r); o.parent.add(wr); } }
     o.material = matKopya(o.material); o.material.clippingPlanes = (mod === 'ust' && o.userData.ustKanat) ? disK : dis; o.material.clipIntersection = true; });   // asıl: yalnız şeridin içi kesilir
 }
 // Ucu bir vadinin ucuna dayanan kalkan kenarı: o vadinin, kalkanla aynı çatıdaki yüzleri (K: rake; ot: kalkan kenarının o'su).
@@ -634,6 +648,8 @@ D.ceku.forEach(u => {   // çektirme U'su (iç duvarın kalınlığında): yeri 
 });
 
 /* Veranda kolon ve kirişleri (62 m²: kaynaklı detaylar, A köşe direği, B ön kiriş, C özel H). Kolon ve kirişin yazısı veriden. */
+// BK-118 (D-213): içerideki kirişler (tavan kirişi, duvarsız sınırın kirişi), veranda kirişleriyle aynı adımda ve aynı kesitte
+(D.ic_kirisler || []).forEach(k => { const [x0, y0, x1, y1] = k.rect; add(AD.veranda, bp(x0, x1, y0, y1, H - 10, H, mat('box', AD.veranda)), k.order, { kod: 'V-02', ad: kart('V-02'), satir: [['Bu parça', k.bu], ['Liste', k.liste], ...kartSat('V-02')] }); });
 (D.verandalar || []).forEach(v => {
   const m = mat('box', AD.veranda);
   v.kolon.forEach(k => {
@@ -1404,8 +1420,16 @@ function ackapaAyarla(L, a) {   // a: 0 kapalı → 1 açık
     else m.el.position[m.ax] = m.p0 + m.max * a;
   });
 }
+const SURME_SN = (SACP && SACP.kubbe_bitum && SACP.kubbe_bitum.surme_sn) || 2.4;   // bir yüzün sürülme süresi (sn; kural tablosu `kubbe_bitum`)
+function surmeAyarla(S, e) {   // e: 0 → 1 sürülen oran; fırça saçaktan (E0–E1) tepeye (T) N sırada sağa sola gider
+  S.ms.forEach(o => { o.material.transparent = e < 0.999; o.material.opacity = Math.min(1, 0.25 + 0.75 * e); });
+  S.f.visible = e > 0 && e < 0.999;
+  const u = Math.min(S.N - 1e-6, e * S.N), j = Math.floor(u), q = u - j, a = j % 2 ? 1 - q : q, h = (j + 0.5) / (S.N + 0.5);
+  S.f.position.copy(S.E0).lerp(S.E1, a).lerp(S.T, h); S.f.position.y += 0.01;
+}
 function sermeAyarla(S, e) {   // e: 0 → 1 serilen oran
   S.sr.scale.z = Math.max(0.002, e); S.sr.position.z = -S.L * e / 200;
+  const ROLL_R0 = S.R0 || 22, ROLL_R1 = S.R1 || 9;   // rulo yarıçapı: başta ve sonda (cm); nem bariyeri rulosu kendi ölçüsüyle (BK-118)
   const R = ROLL_R0 + (ROLL_R1 - ROLL_R0) * e;
   S.rp.visible = e < 0.999; S.rp.position.set(0, R / 100, -S.L * e / 100);
   S.rc.scale.set(R / ROLL_R0, 1, R / ROLL_R0); S.rp.rotation.x = -(S.L * e) / R;
@@ -2063,8 +2087,11 @@ D.doors.forEach((d, i) => {
       add(AD.dograma, g, wo++, { kod: W.kod || null, ad: kart(W.kod || null, W.ad), satir: [['Bu parça', `boşluk 180 × 180 · pencere 178 × 178 (iki yanda 1’er cm pervaz payı) · eşik ${op.s} cm`], ['Bölme', '4 bölme: iki yanda sabit cam, ortada iki açılır kanat (çift açılım)'], ['Renk', M.pvc_renk], ['Pervaz', 'orta kayıttan, dıştan biner; içte pervaz matik'], ['Not', 'verilen ölçüler iç ölçüdür'], ['Oda', roomName(p.room)], ['Liste', W.liste], ['Kaynak', 'Lokman çizimi 180/180 (26.10.2026)']] }, { ackapa: hk });
       return;
     }
+    const DERIN = KAPI_DERIN && op.kind === 'door_ext';
+    if (!DERIN) {
     box(a0, a0 + f, c - dpt, c + dpt, sill, top, fm); box(a1 - f, a1, c - dpt, c + dpt, sill, top, fm);
     box(a0 + f, a1 - f, c - dpt, c + dpt, top - f, top, fm);
+    }
     if (op.kind === 'win') {
       box(a0 + f, a1 - f, c - dpt, c + dpt, sill, sill + f, fm);
       {   // Pencere kasası H dikmelerinin 2,5 cm yanağına dıştan biner (BK-109; Lokman, 2 Aralık 2026 17:33:13 UTC: "orta kayıttan dıştan binili
@@ -2112,6 +2139,62 @@ D.doors.forEach((d, i) => {
       });
       const kod = W.kod || null;
       add(AD.dograma, g, wo++, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
+    } else if (DERIN) {
+      // TASLAK: derinlikli çelik kapı. Kasa duvar kalınlığınca; dış yanda bini; kanat 7 cm (çelik gövde + iki yüzde MDF panel, kabartmalı);
+      // iki yüzde pervaz; eşik, kol, rozet, dürbün, 3 menteşe. Ölçüler kesit resminin oranından ve marka sayfasından; kural satırı değil.
+      const CK = { kasa: 6, bini: 1.5, bini_d: 2, kanat: 7, mdf: 0.8, pervaz: 7, pervaz_t: 1.2, esik: 2, pay: 0.3 };
+      const sr = (u, v) => [Math.min(u, v), Math.max(u, v)], sol = op.mentese === 'sol';
+      const yo = c + out * p.t / 2, yi = c + ic * p.t / 2, km = mat('cdoor', AD.dograma), am = mat('ckapi_ahsap', AD.dograma), sm = mat('ckapi_krom', AD.dograma), cm = mat('ckapi_cita', AD.dograma);
+      const dv = sr(yo, yi), bd = sr(yo, yo + ic * CK.bini_d), K0 = a0 + CK.kasa, K1 = a1 - CK.kasa, KT = top - CK.kasa;
+      box(a0, K0, ...dv, 0, top, km); box(K1, a1, ...dv, 0, top, km); box(K0, K1, ...dv, KT, top, km);                                   // kasa
+      box(K0, K0 + CK.bini, ...bd, CK.esik, KT, km); box(K1 - CK.bini, K1, ...bd, CK.esik, KT, km); box(K0 + CK.bini, K1 - CK.bini, ...bd, KT - CK.bini, KT, km);   // bini
+      box(K0, K1, ...dv, 0, CK.esik, sm);                                                                                                  // eşik
+      [[yo, out], [yi, ic]].forEach(([y, yon]) => {                                                                                        // pervaz: iki yüzde
+        const e = sr(y, y + yon * CK.pervaz_t), w = CK.pervaz - 2;
+        box(a0 - w, a0 + 2, ...e, 0, top + w, am); box(a1 - 2, a1 + w, ...e, 0, top + w, am); box(a0 + 2, a1 - 2, ...e, top - 2, top + w, am);
+      });
+      const silindir = (hedef, al, d0, d1, h, r, m) => {   // ekseni duvara dik silindir (kol boynu, tokmak, barel, rozet, dürbün)
+        const o = mesh(new THREE.CylinderGeometry(r / 100, r / 100, Math.abs(d1 - d0) / 100, 28), m), dc = (d0 + d1) / 2, [px, py] = p.o === 'h' ? [al, dc] : [dc, al];
+        if (p.o === 'h') o.rotation.x = Math.PI / 2; else o.rotation.z = Math.PI / 2;
+        o.position.set(X(px), h / 100, Z(py)); o.castShadow = true;
+        if (hedef !== g) o.position.sub(hedef.position);
+        hedef.add(o);
+      };
+      const L0 = K0 + CK.pay, L1 = K1 - CK.pay, H0 = CK.esik + CK.pay, H1 = KT - CK.pay, k0 = yo + ic * CK.bini_d, k1 = k0 + ic * CK.kanat;
+      const v = mentese(sol ? L0 : L1, k1, 0);
+      kutu(v, L0, L1, ...sr(k0 + ic * CK.mdf, k1 - ic * CK.mdf), H0, H1, km);                                                             // çelik gövde
+      [[k0, out], [k1, ic]].forEach(([y, yon]) => {
+        kutu(v, L0, L1, ...sr(y, y - yon * CK.mdf), H0, H1, am);                                                                           // MDF panel
+        [[H0 + 16, H0 + 78], [H0 + 96, H1 - 14]].forEach(([p0, p1]) => {                                                                   // iki kabartma
+          const q0 = L0 + 13, q1 = L1 - 13, cw = 4.5, c1 = sr(y, y + yon * 1.8), c2 = sr(y, y + yon * 0.9);
+          kutu(v, q0, q0 + cw, ...c1, p0, p1, cm); kutu(v, q1 - cw, q1, ...c1, p0, p1, cm);
+          kutu(v, q0 + cw, q1 - cw, ...c1, p1 - cw, p1, cm); kutu(v, q0 + cw, q1 - cw, ...c1, p0, p0 + cw, cm);
+          kutu(v, q0 + cw + 4, q1 - cw - 4, ...c2, p0 + cw + 4, p1 - cw - 4, am);
+        });
+        const hx = sol ? L1 - 7.5 : L0 + 7.5, yn = sol ? -1 : 1, dis = yon === out;                                                        // kilit yanı: menteşenin karşısı
+        kutu(v, hx - 2.6, hx + 2.6, ...sr(y, y + yon * 0.6), 86, 118, sm);                                                                 // ana kilidin aynası
+        if (dis) {                                                                                                                         // dışta sabit tokmak
+          silindir(v, hx, y + yon * 0.6, y + yon * 4.2, 108, 1.2, sm); silindir(v, hx, y + yon * 4.2, y + yon * 6.6, 108, 3.3, sm);
+        } else {                                                                                                                           // içte kol
+          silindir(v, hx, y + yon * 0.6, y + yon * 5, 108, 1.1, sm);
+          kutu(v, ...sr(hx - yn * 1.1, hx + yn * 13), ...sr(y + yon * 3.6, y + yon * 5.2), 106.9, 109.1, sm);
+        }
+        [[93, 0.6], [138, 0]].forEach(([h, taban]) => {                                                                                    // çift kilit: ana kilit ve üst kilit
+          if (!taban) silindir(v, hx, y, y + yon * 0.8, h, 3.2, sm);                                                                       // üst kilidin rozeti
+          silindir(v, hx, y + yon * taban, y + yon * 1.5, h, 1.5, km);                                                                     // silindir (barel)
+          if (!dis) kutu(v, hx - 0.5, hx + 0.5, ...sr(y + yon * 1.5, y + yon * 3.2), h - 2.2, h + 2.2, sm);                                // içte mandal
+        });
+        if (dis) { const dx = (L0 + L1) / 2; silindir(v, dx, y + yon * 0.9, y + yon * 2.7, 152, 2.1, sm); silindir(v, dx, y + yon * 2.7, y + yon * 2.9, 152, 1.3, km); }   // dürbün (kabartmanın üstünde)
+        else { const dx = (L0 + L1) / 2; silindir(v, dx, y + yon * 0.9, y + yon * 2.4, 152, 1.6, sm); }
+      });
+      {                                                                                                                                    // kanadın kilit kenarı: kilit aynası ve dil yuvaları
+        const ex = sol ? L1 : L0, e = sr(ex, ex + (sol ? 1 : -1) * 0.2), kc = (k0 + k1) / 2;
+        kutu(v, ...e, kc - 1.4, kc + 1.4, 60, 160, sm);
+        [70, 93, 108, 138, 150].forEach(h => kutu(v, ...sr(ex, ex + (sol ? 1 : -1) * 0.25), kc - 0.8, kc + 0.8, h - 1.6, h + 1.6, km));
+      }
+      const mx = sol ? L0 : L1;
+      [22, 100, 176].forEach(h => kutu(v, mx - 1.1, mx + 1.1, ...sr(k1, k1 + ic * 2.2), h, h + 12, sm));                                   // menteşe
+      add(AD.dograma, g, wo++, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
     } else {   // çelik dış kapı: içe açılır; menteşe verideki yanda (op.mentese; 62 m²: sağ), kol öbür yanda
       const sol = op.mentese === 'sol', v = mentese(sol ? a0 + f : a1 - f, c + ic * 2.25, 0);
       kutu(v, a0 + f, a1 - f, c - 2.25, c + 2.25, 0, top - f, mat('cdoor', AD.dograma));
@@ -2140,23 +2223,68 @@ const zamanla = (list, s) => {
   if (ar) return { stagger: ar, dur: 0.6, total: maxO * ar + 0.6 };
   const per = oda ? 0.34 : 0.14;
   if (list.some(p => p.anim && p.anim.serme)) return { stagger: 1.1, dur: 2.6, total: maxO * 1.1 + 2.6 };   // rulo serme: yavaş, sırayla
+  if (list.some(p => p.anim && p.anim.serme2)) return { stagger: 22 / maxO, dur: 1.6, total: 22 + 1.6 };   // BK-118: levhalar sırayla, sonra nem bariyeri serilir
   if (list.some(p => p.anim && p.anim.ackapa)) return { stagger: 0.75, dur: 3.2, total: maxO * 0.75 + 3.2 };   // kanatlar ve kapılar: sırayla açılıp kapanır
   const stagger = maxO > 0 ? Math.min(per, (oda ? 4.6 : 2.6) / maxO) : 0;
   return { stagger, dur: 0.6, total: maxO * stagger + 0.6 };
 };
 const timing = byStep.map(zamanla);
-/* OSB ve nem bariyeri (63 m²): her çatı yüzünde aşıkların üstünde tek levha (levhalar ayrı gösterilmedi) */
+/* OSB ve nem bariyeri (63 m²): her çatı yüzünde aşıkların üstünde tek levha; D-212 evinde 122 × 244 levhalar ve 150 cm nem bariyeri şeritleri (BK-118) */
 if (OSB && AD.osb) {
   let oo = 0;
+  const OSBY = [];
   Object.values(YUZ).forEach(Y => {
     // mahyanın yuvarlak tepesinin altında OSB ve nem bariyeri, yayın katmana değdiği yerden 3 mm önce biter (BK-109)
     let YP = mahyaAlti(Y, [Y.P], q => { const h = q.alt - (AH + OSBK); return h >= q.r0 ? 1e9 : Math.sqrt(q.r0 * q.r0 - (q.r0 - h) * (q.r0 - h)) - 0.3; });
     if (D212) { const sA = Math.min(...Y.P.map(q => q[0])) + 2.75 / Y.R.cos; YP = YP.map(P => yariKirp(P, [1, 0, -sA])).filter(Boolean); }   // BK-117 (D-212) hata 6: OSB saçakta alın sacının içinde biter
+    if (D212) { OSBY.push([Y, YP]); return; }   // BK-118 (D-213): levha levha OSB ve serilen nem bariyeri aşağıda
     const g = Y.grup(); YP.forEach(P => g.add(levha(P, AH, AH + OSB.kal, mat('osb', AD.osb))));
     add(AD.osb, g, oo++ * 0.3, { kod: null, ad: 'OSB 11 mm', satir: [['Bu parça', `${Y.ad} · 11 mm OSB`], ['Oturma', 'aşıkların üstüne vidalanır'], ['Liste', M.osb_liste || '—']] });
     const h = Y.grup(); YP.forEach(P => h.add(levha(P, AH + OSB.kal, AH + OSBK, mat('nem', AD.osb))));
     add(AD.osb, h, 50 + oo * 0.3, { kod: null, ad: 'Nem bariyeri', satir: [['Bu parça', `${Y.ad} · OSB'nin üstünde`], ['Liste', M.nem_liste || '—']] });
   });
+  /* BK-118 (D-213; Lokman, 6.12.2026 18:57:28 UTC: "OSB leride kubbe OSB leri gibi 122 *244 cm ölçekli sıra sıra koyar mısın ayrıca nem
+     bariyerinide çatı izolasyonu gibi serer misin"): OSB 122 × 244 cm levhalarla, uzun kenarı aşıklara dik (eğim boyunca), sıralar yarım
+     levha şaşırtmalı; nem bariyeri saçaktan mahyaya şerit şerit, saçağa paralel serilir. Ölçüler kural tablosundan (D.sac.osb_dizilimi). */
+  if (OSBY.length) {
+    const K = (SACP && SACP.osb_dizilimi) || {}, EN = K.levha_en_cm, BOY = K.levha_boy_cm, RULO = K.nem_rulo_en_cm, ALAN = K.en_kucuk_parca_cm2;
+    const band = (P, a, b, c, d) => yariKirp(yariKirp(yariKirp(yariKirp(P, [1, 0, -a]), [-1, 0, b]), [0, 1, -c]), [0, -1, d]);
+    const alan = P => Math.abs(P.reduce((u, q, i) => u + q[0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * q[1], 0)) / 2;
+    // levhalar derinlikte 0,5 mm üstündeki nem bariyerinin arkasında kalır (uzaktan bakışta derinlik çakışması olmasın; BK-107'deki leke gibi)
+    const mOsb = matKopya(mat('osb', AD.osb)); mOsb.side = THREE.FrontSide; mOsb.polygonOffset = true; mOsb.polygonOffsetFactor = 0; mOsb.polygonOffsetUnits = 24;
+    const L = [], N = [];
+    OSBY.forEach(([Y, YP]) => {
+      const S = YP.flat(), s0 = Math.min(...S.map(q => q[0])), s1 = Math.max(...S.map(q => q[0])), t0 = Math.min(...S.map(q => q[1])), t1 = Math.max(...S.map(q => q[1]));
+      let sut = 0;
+      for (let c = t0; c < t1 - 0.01; c += EN, sut++) {
+        let sira = 0;
+        for (let a = s0 - (sut % 2 ? BOY / 2 : 0); a < s1 - 0.01; a += BOY) {
+          const Q = YP.map(P => band(P, a, a + BOY, c, c + EN)).filter(q => q && q.length > 2 && alan(q) > ALAN);
+          if (!Q.length) continue;
+          sira++;
+          const tam = Q.length === 1 && Math.abs(alan(Q[0]) - EN * BOY) < 1;
+          const g = Y.grup(); Q.forEach(q => g.add(levha(q, AH, AH + OSB.kal, mOsb)));
+          L.push([g, { kod: null, ad: 'OSB 11 mm', satir: [['Bu parça', `${Y.ad} · ${sut + 1}. sütun ${sira}. levha · ${tam ? `tam levha ${fmtc(EN)} × ${fmtc(BOY)} cm` : `${fmtc(EN)} × ${fmtc(BOY)} cm levhadan kesilir`}`], ['Oturma', 'uzun kenarı aşıklara dik; aşıkların üstüne vidalanır'], ['Liste', M.osb_liste || '—']] }]);
+        }
+      }
+      let k = 0;
+      for (let a = s0; a < s1 - 0.01; a += RULO, k++) {
+        const Q = YP.map(P => band(P, a, a + RULO, t0 - 1, t1 + 1)).filter(q => q && q.length > 2 && alan(q) > ALAN);
+        if (!Q.length) continue;
+        const T = Q.flat(), u0 = Math.min(...T.map(q => q[1])), u1 = Math.max(...T.map(q => q[1])), Lk = u1 - u0, sc = (Math.min(...T.map(q => q[0])) + Math.max(...T.map(q => q[0]))) / 2, w = Math.max(...T.map(q => q[0])) - Math.min(...T.map(q => q[0]));
+        // serme yerel −z yönünde açılır (`sermeAyarla`): şerit düzlemde 180° çevrilmiş çerçevede kurulur (s → −s, t → Lk / 2 + u0 − t)
+        const g = Y.grup(), pp = new THREE.Group(); pp.rotation.y = Math.PI; pp.position.set(0, (AH + OSBK) / 100, u0 / 100); g.add(pp);
+        const sr = new THREE.Group(); Q.forEach(q => sr.add(levha(q.map(([x, t]) => [-x, Lk / 2 + u0 - t]).reverse(), -OSB.nem, 0, mat('nem', AD.osb)))); pp.add(sr);
+        const rp = new THREE.Group(); rp.visible = false; rp.userData.gecici = true; pp.add(rp);
+        const rc = mesh(new THREE.CylinderGeometry(K.rulo_r0_cm / 100, K.rulo_r0_cm / 100, Math.max(1, w - 1) / 100, 20), mat('nem', AD.osb)); rc.rotation.z = Math.PI / 2; rc.position.x = -sc / 100; rp.add(rc);
+        N.push([g, { kod: null, ad: 'Nem bariyeri', satir: [['Bu parça', `${Y.ad} · saçaktan ${k + 1}. şerit · ${fmtc(w)} × ${fmtc(Lk)} cm, OSB'nin üstünde`], ['Serme', 'rulo saçağa paralel açılır; ilk şerit saçakta, sonraki şerit öncekinin üstüne biner'], ['Liste', M.nem_liste || '—']] }, { serme2: { sr, rp, rc, L: Lk, R0: K.rulo_r0_cm, R1: K.rulo_r1_cm } }]);
+      }
+    });
+    const n0 = parts.length;
+    L.forEach(([g, info], i) => add(AD.osb, g, 100 * i / L.length, info));
+    N.forEach(([g, info, anim], i) => add(AD.osb, g, 110 + 150 * i / N.length, info, anim));
+    byStep[AD.osb].push(...parts.slice(n0)); timing[AD.osb] = zamanla(byStep[AD.osb], AD.osb);   // adım adım gelsin: parçalar adımın sırasına girer
+  }
 }
 /* Ek parçalar (D.ek; `ek.py`): köşe kırmasının mahal çatısı kart modelinin üçgenleriyle, kubbe orijinal üretim çizimleriyle.
    mesh: {v: [x, y, z] cm plan, f: üçgenler}; cubuk: [x0, y0, z0, x1, y1, z1, en, derinlik, nx, ny, nz] (derinlik n yönünde);
@@ -2215,6 +2343,18 @@ function ekCubuk(c, m) {
     add(AD.osb, o, 90, { kod: null, ad: 'OSB 11 mm ve nem bariyeri', satir: [['Bu parça', e.satir[0][1]], ['Liste', M.osb_liste || '—']] });
     g.position.y = 0;
   }
+  // BK-118 (D-213; Lokman, 6.12.2026 19:22:09 UTC: "fırça ile siyaha boya … bitüm izolasyon sürüyoruz deriz"): `surme` parça yerine düşmez;
+  // fırça saçaktan tepeye sağa sola gider, yüzey o sırada siyaha döner. Fırça `gecici`: parça değildir, sürme bitince kaybolur.
+  if (e.surme) { const ms = []; g.traverse(o => { if (o.isMesh) ms.push(o); });
+    ms.forEach(o => { if (!e.kert) o.material = matKopya(o.material); o.material.userData.parlamaz = true; });   // sürülen yüzey adımın parlak rengini almaz: siyah görünür
+    const V = [], gor = new Set(); ms.forEach(o => { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(v => v.toFixed(4)).join(); if (!gor.has(k)) { gor.add(k); V.push(new THREE.Vector3(P.getX(i), P.getY(i), P.getZ(i))); } } });
+    const ymin = Math.min(...V.map(v => v.y)), ymax = Math.max(...V.map(v => v.y)), alt = V.filter(v => v.y < ymin + 0.02), ust = V.filter(v => v.y > ymax - 0.02);
+    let E0 = alt[0], E1 = alt[0]; alt.forEach(a => alt.forEach(b => { if (a.distanceTo(b) > E0.distanceTo(E1)) { E0 = a; E1 = b; } }));
+    const T = ust.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / ust.length);
+    const f = new THREE.Group(); f.visible = false; f.userData.gecici = true; f.userData.firca = true; g.add(f);
+    const kil = mesh(new THREE.BoxGeometry(0.22, 0.05, 0.06), mat('bitum', e.adim)), sap = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 10), mat('osb', e.adim));
+    kil.position.y = 0.025; sap.position.set(0, 0.36, 0.3); sap.rotation.x = -0.75; f.add(kil, sap);
+    anim = { ...(anim || {}), surme: { ms, f, E0, E1, T, N: (SACP && SACP.kubbe_bitum && SACP.kubbe_bitum.firca_sirasi) || 6 } }; }
   // `sirali` ek parça adımın sıralı oynatmasına girer: sırası gelince düşer (BK-95, D-176; Lokman, 28.11.2026 10:44:41 UTC: "kubbenin 4
   // panosunuda aynı panel duvarlarını koyduğun gibi sıra sıra koyacaksın"); 'sonda' ise adımın sıralı oynatılan son parçasından sonra (kubbe penceresi,
   // kubbe çatısı); adımda sıralı oynatılan parça yoksa (ana çatının OSB'si böyledir) baştan, kendi aralarında sırayla.
@@ -2222,6 +2362,8 @@ function ekCubuk(c, m) {
   const sira = e.sirali === 'sonda' ? byStep[e.adim].reduce((a, p) => Math.max(a, p.order), -1) + 1 : e.sira;
   add(e.adim, g, sira, { kod: e.kod || null, ad: e.kod && D.cards[e.kod] ? D.cards[e.kod].ad : e.ad, satir: [...e.satir, ...kartSat(e.kod && D.cards[e.kod] ? e.kod : null)] }, anim);
   if (e.sirali) { byStep[e.adim].push(parts[parts.length - 1]); timing[e.adim] = zamanla(byStep[e.adim], e.adim); }
+  if (e.sirali) {   // BK-118: sürülen parçadan sonraki parçalar sürme bitince gelir: gecikme `gec` (sn), sırayı değiştirmez
+    let gec = 0; [...byStep[e.adim]].sort((a, b) => a.order - b.order).forEach(p => { p.gec = gec; if (p.anim && p.anim.surme) gec += SURME_SN; }); timing[e.adim].total += gec; }
 });
 const DROP = D.adimlar.map(a => a.drop);   // parçanın düştüğü yükseklik (m); alçıpan gibi alttan gelenlerde eksi
 
@@ -2302,7 +2444,7 @@ function applyVisibility() {
 function goTo(i, animate = true) {
   cur = Math.max(0, Math.min(N, i));
   cutaway = cur === N;
-  for (const p of parts) { p.obj.visible = true; p.obj.position.y = p.y; if (p.anim && p.anim.ackapa) ackapaAyarla(p.anim.ackapa, 0); if (p.anim && p.anim.serme) sermeAyarla(p.anim.serme, 1); }
+  for (const p of parts) { p.obj.visible = true; p.obj.position.y = p.y; if (p.anim && p.anim.ackapa) ackapaAyarla(p.anim.ackapa, 0); if (p.anim && p.anim.serme) sermeAyarla(p.anim.serme, 1); if (p.anim && p.anim.serme2) sermeAyarla(p.anim.serme2, 1); if (p.anim && p.anim.surme) surmeAyarla(p.anim.surme, 1); }
   Object.entries(roomPatch).forEach(([s, g]) => g.visible = +s === cur);
   applyVisibility();
   animating = cur > 0 && animate && !reduced;
@@ -2436,19 +2578,21 @@ function tick() {
     const { stagger, dur } = timing[cur];
     let all = true;
     for (const p of byStep[cur]) {
-      const k = (t - stepT0 - p.order * stagger) / dur;
+      const k = (t - stepT0 - p.order * stagger - (p.gec || 0)) / dur;
       if (k <= 0) { p.obj.visible = false; all = false; continue; }
       p.obj.visible = true;
       if (k < 1) all = false;
       const e = easeOut(Math.min(1, k));
       if (p.anim && p.anim.ackapa) { const q = Math.min(1, k); ackapaAyarla(p.anim.ackapa, q < 0.25 ? 0 : Math.sin(Math.PI * (q - 0.25) / 0.75)); p.obj.position.y = p.y + (1 - easeOut(Math.min(1, q / 0.25))) * DROP[cur]; }
       else if (p.anim && p.anim.serme) sermeAyarla(p.anim.serme, easeInOut(Math.min(1, k)));
+      else if (p.anim && p.anim.serme2) sermeAyarla(p.anim.serme2, easeInOut(Math.min(1, k)));
+      else if (p.anim && p.anim.surme) { const ks = Math.min(1, k * dur / SURME_SN); if (ks < 1) all = false; surmeAyarla(p.anim.surme, ks); }
       else p.obj.position.y = p.y + (1 - e) * DROP[cur];
     }
     if (all) animating = false;
   }
   const glow = animating ? 1 : Math.max(0, 1 - (t - stepEnd) / 0.9);
-  for (let s = 1; s <= N; s++) { const v = s === cur ? (D.soluk ? 0 : 0.08) + 0.34 * glow : 0; const sol = D.soluk && cur > 0 && s < cur; for (const m of stepMats[s]) { m.emissiveIntensity = v; if (D.soluk) m.color.copy(sol ? m.userData.soluk : m.userData.canli); } }
+  for (let s = 1; s <= N; s++) { const v = s === cur ? (D.soluk ? 0 : 0.08) + 0.34 * glow : 0; const sol = D.soluk && cur > 0 && s < cur && !D212;   /* BK-118 (D-213) (Lokman 6.12.2026 18:29:43 UTC: "geçmiş adımdaki malzemeler yeniden renksizleşmesin"; kart 17:56): geçmiş adımın parçaları solmaz, son rengiyle kalır */ for (const m of stepMats[s]) { m.emissiveIntensity = m.userData.parlamaz ? 0 : v; if (D.soluk) m.color.copy(sol ? m.userData.soluk : m.userData.canli); } }
   if (playing && !animating && t > stepEnd + 1.3) {
     if (cur < N) goTo(cur + 1); else { playing = false; if (controls) controls.autoRotate = true; updatePlay(); }
   }

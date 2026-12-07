@@ -514,7 +514,7 @@ def test_sahnede_duzeltmeler(d, tmp_path):
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
     S = d["S"]
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 455, 20)   # BK-117 (D-212): 459 → 455 (dökümü docs/is_emirleri/BK-117.md)
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (19, 501, 20)   # BK-118 (D-213): 455 → 501 (+2 kiriş, −2 tavan omegası, OSB 4 → 42, nem bariyeri 4 → 12; dökümü docs/is_emirleri/BK-118.md); BK-117 (D-212): 459 → 455 (dökümü docs/is_emirleri/BK-117.md)
     assert [a["eyebrow"] for a in z["adimlar"][2:7]] == [f"Adım {i} / 19 · Oda {i - 1} / 4" for i in (2, 3, 4, 5)] + ["Adım 6 / 19"]
     assert "Hol" not in z["liste"] and not [a for a in z["adimlar"] if a["t"].startswith("Hol")]
     for k, kam in KAMERA.items():
@@ -526,8 +526,8 @@ def test_sahnede_duzeltmeler(d, tmp_path):
     sirali = lambda s: sorted((p for p in z["parts"] if p["s"] == s), key=lambda p: p["o"])              # noqa: E731
     bu = lambda p: dict(p["satir"]).get("Bu parça", "")                                                 # noqa: E731
     ver = sirali(S["veranda"])
-    assert [p["o"] for p in ver] == [0, 1, 2]
-    assert [bu(p).split(" · ")[1] for p in ver] == ["arka sağ köşe kolonu", "sağ yan kiriş", "arka kiriş"]
+    assert [p["o"] for p in ver] == [0, 1, 2, 3, 4]     # BK-118 (D-213; Lokman, 6 Aralık 2026 18:45:19 UTC): iç kirişler veranda kirişlerinin ardından
+    assert [bu(p).split(" · ")[1] for p in ver] == ["arka sağ köşe kolonu", "sağ yan kiriş", "arka kiriş", "tavan kirişi", "duvarsız sınırın kirişi"]
     mk = sirali(S["makas"])
     assert [p["o"] for p in mk] == list(range(17)) and [bu(p).split(" · ")[0] for p in mk] == MAKASLAR
     kesim = [dict(p["satir"]).get("Saha kesimi", "").split(". ")[0] for p in mk]

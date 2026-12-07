@@ -114,8 +114,8 @@ def d(tmp_path_factory):
 
 
 def test_hedef_onayli(H):
-    assert H["sema"] == "portman.rehber_kubbe_hedef/1" and H["muhur"] == "M-21" and H["karar"] == "D-212"   # BK-117: Lokman, 6 Aralık 2026 12:47:34 UTC, karttan "Evet, yeniden dondur" (önce D-200)
-    assert (KOK / "KARARLAR" / "D-212.md").is_file() and (KOK / "KARARLAR" / "D-200.md").is_file() and (KOK / "KARARLAR" / "D-181.md").is_file()
+    assert H["sema"] == "portman.rehber_kubbe_hedef/1" and H["muhur"] == "M-21" and H["karar"] == "D-213"   # BK-118: Lokman, 6 Aralık 2026 19:53:26 UTC, karttan "Evet, doğru; dondur" (kubbede bitüm izolasyon; önce D-212, D-200)
+    assert (KOK / "KARARLAR" / "D-213.md").is_file() and (KOK / "KARARLAR" / "D-212.md").is_file() and (KOK / "KARARLAR" / "D-200.md").is_file() and (KOK / "KARARLAR" / "D-181.md").is_file()
     assert H["onay"] == {"zaman": "2026-12-05T09:20:15Z", "soz": "hepsini onaylıyorum mühürle",
                          "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq"}
     assert H["acilis"] == {"zaman": "2026-12-03T21:31:07Z", "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLUQzB4oAKyqTQbBFV629ca",
