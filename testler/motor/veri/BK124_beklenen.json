@@ -1,0 +1,229 @@
+{
+ "is": "BK-124",
+ "karar": "D-219",
+ "istek": "Lokman, 7 Aralık 2026 15:34:50 UTC (TK-18 teklif sohbeti): \"seçenek 3 'ü sağdan ve soldan kır cumba kalsın ona dokunma\"",
+ "onay": {
+  "cati": {
+   "soru": "Seçenek 3'ün kırma çatısı eskizdeki gibi mi olsun?",
+   "soz": "Doğru, eskizdeki gibi",
+   "saat": "2026-12-07T17:00:29Z",
+   "secenek": "Çatı biçimini koda ve teste bağlarım, sonra makas planı eskizini getiririm.",
+   "eskiz": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Kirma_Cumba_ESKIZ/01_cati_plani_once_sonra_ESKIZ.png, 02_on_onay_gorunusler_TASLAK.png"
+  },
+  "makas": {
+   "soru": "Makas planı eskizdeki gibi mi olsun?",
+   "soz": "Doğru, eskizdeki gibi",
+   "saat": "2026-12-07T17:05:09Z",
+   "secenek": "Makas planını koda bağlarım; yükleme listesini çıkarıp size gösteririm.",
+   "eskiz": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Kirma_Cumba_ESKIZ/03_makas_plani_ESKIZ.png"
+  },
+  "kisa_makas": {
+   "soz": [
+    "buradaki makaslarda yandaki H'lara oturacak buda bir kural",
+    "bu taraf doğru",
+    "ama bu taraf doğru değil",
+    "tam birleşim noktasına koy",
+    "burayada koy",
+    "sonra eşit aralıkla böl",
+    "onaylıyorum yalnız makasların arasın eğimi korumak için çatı paneli yerleştirebilir misin?"
+   ],
+   "saat": [
+    "2026-12-07T19:44:27Z",
+    "2026-12-07T20:11:08Z",
+    "2026-12-07T20:11:15Z",
+    "2026-12-07T20:11:26Z",
+    "2026-12-07T20:11:33Z",
+    "2026-12-07T20:11:44Z",
+    "2026-12-07T20:26:31Z"
+   ],
+   "eskiz": [
+    "04_makaslar_kat_plani_ustunde_ESKIZ.png",
+    "05_kisa_makaslar_sol_birlesim_ESKIZ.png"
+   ]
+  },
+  "cati_paneli": {
+   "soru": "Kırma uçlarındaki çatı panelleri bu eskizdeki gibi mi olsun?",
+   "soz": "Doğru, eskizdeki gibi",
+   "saat": "2026-12-07T20:28:37Z",
+   "eskiz": "07_makaslar_panelli_3B_ESKIZ.html",
+   "not": "Lokman 20:29:22 UTC: \"kurallara çatı çizimini ekleme formu doğru ama çizim tam olarak böyle değil uğraşma sana doğrusu çizip vereceğim şimdilik form doğru\": 3B çizim kurala girmez; yalnız yerleşim (sayı ve yer)."
+  }
+ },
+ "girdi": {
+  "is_emri": "testler/motor/veri/BK124_TK18_r12_secenek3_is_emri.json",
+  "kaynak": "PF Teklif_Calisma/TK-18/r12_cati_secenekleri/Secenek_3_Capraz_Cumba_Sag/TK18_is_emri_r12_secenek_3.json; yalnız cati.tip besik_cumba → kirma"
+ },
+ "cati": {
+  "tip_adi": "kırma + cumba",
+  "duzlemler": {
+   "ana güney": [
+    [
+     646.25,
+     279.75
+    ],
+    [
+     242.25,
+     279.75
+    ],
+    [
+     -30.0,
+     7.5
+    ],
+    [
+     477.0,
+     7.5
+    ],
+    [
+     697.75,
+     228.25
+    ]
+   ],
+   "ana kuzey": [
+    [
+     -30.0,
+     552.0
+    ],
+    [
+     242.25,
+     279.75
+    ],
+    [
+     646.25,
+     279.75
+    ],
+    [
+     918.5,
+     552.0
+    ]
+   ],
+   "ana batı kırması": [
+    [
+     242.25,
+     279.75
+    ],
+    [
+     -30.0,
+     552.0
+    ],
+    [
+     -30.0,
+     7.5
+    ]
+   ],
+   "ana doğu kırması": [
+    [
+     918.5,
+     -30.0
+    ],
+    [
+     918.5,
+     552.0
+    ],
+    [
+     646.25,
+     279.75
+    ],
+    [
+     697.75,
+     228.25
+    ],
+    [
+     697.75,
+     -30.0
+    ]
+   ],
+   "cumba batı": [
+    [
+     477.0,
+     7.5
+    ],
+    [
+     477.0,
+     -30.0
+    ],
+    [
+     697.75,
+     -30.0
+    ],
+    [
+     697.75,
+     228.25
+    ]
+   ]
+  },
+  "kalkanlar": [
+   "cumbanın güney kalkanı"
+  ],
+  "kenarlar": [
+   [
+    "alin",
+    232.5
+   ],
+   [
+    "alin",
+    232.5
+   ],
+   [
+    "kirma",
+    74.8
+   ],
+   [
+    "kirma",
+    395.4
+   ],
+   [
+    "kirma",
+    395.4
+   ],
+   [
+    "kirma",
+    395.4
+   ],
+   [
+    "mahya",
+    258.2
+   ],
+   [
+    "mahya",
+    404.0
+   ],
+   [
+    "sacak",
+    37.5
+   ],
+   [
+    "sacak",
+    507.0
+   ],
+   [
+    "sacak",
+    544.5
+   ],
+   [
+    "sacak",
+    582.0
+   ],
+   [
+    "sacak",
+    948.5
+   ],
+   [
+    "vadi",
+    320.6
+   ]
+  ]
+ },
+ "kapsam": {
+  "soz": [
+   "kurallara çatı çizimini ekleme formu doğru ama çizim tam olarak böyle değil uğraşma sana doğrusu çizip vereceğim şimdilik form doğru",
+   "makas yerleşimide girmesin",
+   "sadece çatı formu girsin"
+  ],
+  "saat": [
+   "2026-12-07T20:29:22Z",
+   "2026-12-07T20:30:02Z",
+   "2026-12-07T20:30:08Z"
+  ],
+  "karar": "Kurala yalnız çatı biçimi (onay.cati) girer. Makas planı (onay.makas, onay.kisa_makas, onay.cati_paneli) eskiz olarak kayıtta kalır, kural değildir; yükleme listesi bu çatıda yazılmaz (ListeYazilmaz). Doğru makas çizimini Lokman verecek."
+ }
+}

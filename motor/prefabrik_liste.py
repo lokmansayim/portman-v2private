@@ -562,6 +562,9 @@ def model_motor(ie: dict) -> dict:
     serit = None
     from . import cati_serit as _cs
     from . import cati_prefabrik as CP
+    if c.get("tip") == "kirma" and c.get("cumbalar") is not None:   # BK-124 (D-219): kırma + cumba yalnız çatı biçimi; makas planı yok
+        raise ListeYazilmaz("kırma + cumba: makas planı kurala girmedi (Lokman 7 Aralık 2026 20:30:02 UTC \"makas yerleşimide girmesin\", "
+                            "20:30:08 \"sadece çatı formu girsin\"; doğru çizimi kendisi verecek); liste yazılmaz")
     if c.get("tip") == "kirma":                                # İE-29: tek uçlu kırma (AP-27); İE-33: iki ucu kırma (AP-01), makas planı paftadan
         serit = (_iskelet_kirma_catilari(plan, ie) if c.get("yontem") == "kenar" else   # BK-64 (D-139): kenar yöntemi, düz iskelet
                  _tek_uclu_kirma_catilari(plan, ie) if c.get("kalkan_ucu") is not None else _iki_uclu_kirma_catilari(plan, ie))
