@@ -1,6 +1,6 @@
 """71 m² 2+1 evin (disk arşivi HD-004) montaj rehberinin bütünü onaylı hedef örnektir (BK-113, D-210; D-28 madde 2 ve 3, D-183 madde 4).
 
-Lokman, 6 Aralık 2026 05:37:19 UTC: "onaylıyorum". Rehber 20 adım ve bitmiş bina, 508 parçadır. Kirişlerin üstündeki 2 saçak omegasının
+Lokman, 6 Aralık 2026 05:37:19 UTC: "onaylıyorum". Rehber 20 adım ve bitmiş bina, 510 parçadır (D-214: 63 m² düzeltmeleri bu evde de açık; önce 508). Kirişlerin üstündeki 2 saçak omegasının
 kesiti D-211 ile yenilendi (Lokman, kart 6 Aralık 2026 08:11:22 UTC: "Sonra: ayaklı ve dudaklı kesit").
 
 Hakem:
@@ -30,17 +30,19 @@ ISKELET, ASIK_C, OMEGA = "Veranda paneli iskeleti (8 cm C)", "Cumba aşık C'si"
 def test_kayit():
     """Hedef örneğin kaydı (D-28 madde 2): girdi, komut, onayın sözü ve saati; sayfa hatası yok."""
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
-    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 508, 508, 21, [])
+    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 510, 510, 21, [])
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
     for s in ("6 Aralık 2026 05:37:19 UTC", "onaylıyorum", "araclar/paket/girdi/HD004_r01_rehber.json", "D-210",
               "5711b37c4082c11680e9f9acee38f2da5d2c1860050dbdcf962b4dd0060b18b5",
               "596cb733a56949f08af52a042ef1aca71de214dd6bac77902aa1299a8292dc41",
-              "D-211", "08:11:22 UTC", "a7f4e5abe54bfc7d234be6fecaf5b4e5446ca9695d7c5365db8f9509d7664f41"):
+              "D-211", "08:11:22 UTC", "a7f4e5abe54bfc7d234be6fecaf5b4e5446ca9695d7c5365db8f9509d7664f41",
+              "D-214", "7 Aralık 2026 11:13:04 UTC", "2286d116d6c1bac5725ec8200b437df0c2017fc7348f09fa4a32bb153db657f9"):
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
     assert ie["cati"]["mahal_catilari"][0]["duvar_alti_cm"] == 20
     r = ie["rehber"]
     assert (r["panel_iskeleti"], r["cumba_ic_ucu"], r["kiris_omegasi"], r["adim"]["veranda"]["aralik"]) == ("makas_adimi", "tek_c", "sacak", 0.8)
+    assert r["surum"] == "D-212"                     # D-214: 63 m²'nin D-212 ve D-213 düzeltmeleri bu evde de açık
     assert r["adimsiz_oda"] == ["HOL"] and r["oda_sirasi"] == ["YATAK ODASI 1", "YATAK ODASI 2", "WC", "MUTFAK", "SALON"]
 
 
@@ -55,8 +57,10 @@ def test_onayli_parcalar_hedefte():
     bu = [dict(map(tuple, (r[:2] for r in p["satir"]))) for p in a["parts"]]
     om = [s["Bu parça"] for p, s in zip(a["parts"], bu) if p["ad"] == OMEGA and "kirişi" in s["Bu parça"]]
     assert len(om) == 2 and {p["s"] for p in a["parts"] if p["ad"] == OMEGA} == {8}
-    assert sorted(p["ad"] for p in a["parts"] if p["s"] == 7) == ["Kutu profil (kiriş) 100 × 100", "Kutu profil (kiriş) 100 × 100",
-                                                                   "Özel kutu profil (kolon) 100 × 100"]
+    assert sorted(p["ad"] for p in a["parts"] if p["s"] == 7) == ["Kutu profil (kiriş) 100 × 100"] * 4 + [
+        "Özel kutu profil (kolon) 100 × 100"]                     # D-214: veranda ön ve yan kirişi + duvarsız sınırların 2 kirişi
+    sinir = sorted(s["Bu parça"].split(" · ")[0] for p, s in zip(a["parts"], bu) if "duvarsız sınırın kirişi" in s.get("Bu parça", ""))
+    assert sinir == ["hol ile mutfak arası", "salon ile mutfak arası"]
     assert ad["Z damlalık"] == 3 and not any("sağ yan" in s["Bu parça"] for p, s in zip(a["parts"], bu) if p["ad"] == "Z damlalık")
     p9 = a["adimlar"][9]["p"]
     assert "tek C profil" in p9 and "betopanı yoktur" in p9 and "çelik iskeleti" in p9
