@@ -1378,6 +1378,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             yer = f"{h['ad']} saçağının altındaki duvar" if govde_p.contains(orta) else f"{h['ad']} saçağı, kalkan saçağı"
         else:
             yer = f"{yuz} duvar" if govde_p.contains(orta) else f"{yuz} saçak, {'ön' if a1 < DY / 2 else 'arka'} kalkan saçağı"
+        if VPK and not p["parca"].startswith("VERANDA_") and b.get("Cati") not in MAHAL_AD and not any(
+                box(*q_["rect"]).buffer(1.0).intersects(orta) for q_ in HZ["panolar"]):
+            # BK-116 (Lokman, 6 Aralık 2026 10:30:48 UTC: "dışarıya bir tane saçak omegası çıkmış"): altında duvar olmayan parça (kalkanın ötesinde,
+            # verandanın üstündeki saçakta) çizilmez; saçak omegası duvar boyuncadır, saçağa uzamaz (M-01, D-41)
+            continue
         n_ = hat_n[hat_k(p)]
         hat_ = (f"{fmtc(p['boy_cm'])} cm, {'kiriş' if p['parca'].startswith('VERANDA_') else 'duvar'} boyunca, saçağa uzamaz (D-41)" +
                 (f"; hattında {n_} parça, baş makas betopanında ya da aynı hatta devam eden veranda omegasında kesik" if n_ > 1 else "") +
