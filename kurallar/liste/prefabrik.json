@@ -258,6 +258,20 @@
    "durum": "lokman",
    "kaynak": "O1 ve R5 (Lokman, 13 Ekim 14:40): fugalı cephede H latası = dış 100'lük duvar H'ları + 3 yedek; köşe latası 150 + 130; pencere latası çevreler ÷ 2,8, artan ÷ 2,5 (PK-07 30 / 5 / 10 + 1)."
   },
+  "yalipan_dis_cephe": {
+   "deger": {
+    "anahtar_kelime": "yalıpan",
+    "kalem": "Yalıpan (8 mm)",
+    "olcu": "200 × 2500",
+    "levha_m2": 0.4,
+    "kapi_en_m": 0.9,
+    "kapi_boy_m": 2.0,
+    "kalkan": false,
+    "lata": false
+   },
+   "durum": "lokman",
+   "kaynak": "D-214 (BK-119; Lokman, kart 7 Aralık 2026 10:36:31 UTC \"Net duvar ÷ 0,40, kalkan hariç\"; soru: \"Yalıpan adedini bu yöntemle mi hesaplayalım?\"). İş Emri'nin `Dış Cephe Kaplaması` özelliğinde \"yalıpan\" geçerse liste Yalıpan sayar: (dış duvar çevresi × duvar yüksekliği − dış duvardaki pencereler ve dış kapı (0,90 × 2,00)) ÷ 0,40 m², yukarı; kalkan ve zayiat yok. Levha alanı CRM kaleminin ölçüsünden (\"Yalıpan 8mm\", KG1, ölçü 0,4). Pencere ve köşe latası yazılmaz (Lokman, 7 Aralık 2026 10:08 UTC: \"Yalıpan kaplama olacak Pencere ve köşe latalari hariç\"). Vida kuralı yok. Hakem: aynı dış ölçülü (898,5 × 1014, beşik, 2,50) 91 m² evin 2020 gerçek listesi YALIPAN 20 × 200 × 2500 = 200 adet; bu kural 7 Aralık İş Emri'nde (TK-17 r01) 204 verir. Yalıpan yazmayan İş Emri'nin listesi aynen."
+  },
   "tavan_h_ek": {
    "deger": 5,
    "durum": "excel",
