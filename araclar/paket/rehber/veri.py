@@ -627,12 +627,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     from . import ek as EKM
     UM = EKM.uretim_esleme(ie)                # çatı makasları orijinal üretim çizimlerinden (evin kaydı varsa; Lokman, 26 Kasım 2026)
     MKAY = {}                                 # köşe kırmasının çatısı üretim makaslarıyla birlikte kayar (Soru 14 ve Soru 16; `ek.mahal_kaymalari`)
-    if UM and MAHAL_AD:
+    # köşe kırmasının makasları (çatı tanımında `makaslar`) üretim makaslarıyla kurulur (63 m²); 71 m²'nin verandası makassız tek eğimli panel
+    UMK = bool(UM) and any("makaslar" in mc for mc in (HZ.get("cati_serit") or {}).get("mahal_catilari", []))
+    if UMK and MAHAL_AD:
         from . import girinti as _gir
         _T = HZ["cati_serit"]
         MKAY = EKM.mahal_kaymalari(UM, _T, {mc["ad"]: [m_ for m_ in ifc_uret._kirma_mahal_makaslari(mc, _T) if m_["rol"] == "kisa"]
                                             for mc in _T.get("mahal_catilari", [])}, _gir.BAS, Desteklenmiyor)
-    EK, EK_ATLA = EKM.mahal(kart / f"{kart_kodu}_model.ifc", MAHAL_AD, ls, makassiz=bool(UM), dz=EKM.MAHAL_DZ if UM else 0.0, yuzsuz=bool(UM),
+    EK, EK_ATLA = EKM.mahal(kart / f"{kart_kodu}_model.ifc", MAHAL_AD, ls, makassiz=UMK, dz=EKM.MAHAL_DZ if UMK else 0.0, yuzsuz=UMK,
                             dx=MKAY)
     MAHAL_SACAK = RH.get("mahal_sacagi") == "standart"       # köşe kırmasının saçağı ana çatınınki gibi (BK-99, D-187; `girinti._mahal_sacaklari`)
     if MAHAL_SACAK:
@@ -1152,12 +1154,15 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         if VR:                                    # cumbanın L gövdesi (İE-15 K6, TK-04 r07) aşağıda `capraz.py`'de
             raise Desteklenmiyor("girintili gövdede gövdeden taşan veranda; rehber ikisini birlikte kurmuyor")
         _hz, _ifc, _bas = HZ, IFC, SAYIM["yerlesim"]["baslangic"]
+        _n_ = lambda q: q                          # noqa: E731 — gömme verandanın köşeleri çatının ekseninde
         if PCU:
             from . import eksen
             _hz, _pl, _ifc, _bas = eksen.cevir_girdi(HZ, plan, IFC, _bas)
+            _n_ = eksen._n
         GC = girinti.cati(_hz, kurallari_oku()["ortak"], _ifc, ifc_parcalar(kart / f"{kart_kodu}_model.ifc", r"^ASIK_\d+$"), H, SC, TAN, COS,
-                          _bas, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, frozenset(EK_ATLA), mahal_yuz=bool(UM),
-                          mahal_kay=MKAY, mahal_sacak=MAHAL_SACAK, birlesim=BIRLESIM)
+                          _bas, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, frozenset(EK_ATLA), mahal_yuz=UMK,
+                          mahal_kay=MKAY, mahal_sacak=MAHAL_SACAK, birlesim=BIRLESIM,
+                          veranda_p=([_n_(q) for q in GVK["poligon"]] if (BMK_V and GVK and GVK.get("poligon")) else None))
         if PCU:
             GC = eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"], girinti=True)
         RF, makas, omega_duvar, tepe = GC["RF"], GC["makas"], GC["omega_duvar"], GC["tepe"]
@@ -1167,7 +1172,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         konum = alt_bas = [m["konum"] for m in makas if m["aile"] == "ana"]
         if UM:                                    # üretim makasları Motor'un yerinde (`ek.uretim_makaslari`); şablon makası çizilmez
             T_ = HZ["cati_serit"]
-            _ek_m = EKM.uretim_makaslari(UM, makas, [mk for mc in T_.get("mahal_catilari", []) for mk in ifc_uret._kirma_mahal_makaslari(mc, T_)],
+            _ek_m = EKM.uretim_makaslari(UM, makas, [mk for mc in T_.get("mahal_catilari", []) if "makaslar" in mc
+                                                     for mk in ifc_uret._kirma_mahal_makaslari(mc, T_)],
                                          _r(H + 0.25), ls, Desteklenmiyor, kaymalar=MKAY)
             EKM.cati_anahtarlari(UM, ie, Desteklenmiyor)         # onaylı yerleşim: çatı anahtarsız İş Emri'nde (r02) rehber kurulmaz
             for e in _ek_m:
@@ -2449,12 +2455,15 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                                  (" İç uçtaki makas son ana makasın önündedir." if any(m.get("ic_uc") for m in qm) else ""))
             kirma_soz = [f"{kucuk(mc['ad']).capitalize()}: {sum(1 for x in mc['makaslar'] if x['rol'] == 'kisa')} kısa makas ve kırma hattında "
                          f"{sum(1 for x in mc['makaslar'] if x['rol'] != 'kisa')} çapraz makas. Kısa makas duvardan saçak ucuna uzanır."
-                         for mc in HZ["cati_serit"].get("mahal_catilari", [])]
-            mk["ad"] = mk["t"] = "Çatı makasları"
+                         for mc in HZ["cati_serit"].get("mahal_catilari", []) if "makaslar" in mc]
+            _isk = " Veranda panelinin çelik iskeleti" in mk["p"]          # 71 m²: veranda paneli iskeleti makaslarla birlikte gelir
+            mk["ad"] = mk["t"] = "Çatı makasları ve veranda paneli iskeleti" if _isk else "Çatı makasları"
             mk["p"] = (f"Çatıda {len(_ek_m)} makas var. Makaslar çelik üretim dosyasındaki çerçevelerdir ({uad[0]}–{uad[-1]}); makasın adı kimlik kartında yazar. "
                        f"Ana çatı: {len(mk_ad[ana_q['ad']])} makas; iki uçta baş makas, arada orta makas. Açıklık {fmtc(AA)} cm (iki yanda {fmtc(SC)} cm saçak), "
                        f"eğim %{fmt(TAN * 100)} ({fmt(EGIM_D, 1)}°), tepe yaklaşık {fmt(tepe)} cm. " + " ".join(cumba_soz + kirma_soz) +
-                       " Makasın alt başlığı duvarın üstündeki omegaya oturur. Yer ve sayı çatı tanımından (çizim, liste ve 3B modelle aynı).")
+                       " Makasın alt başlığı duvarın üstündeki omegaya oturur. Yer ve sayı çatı tanımından (çizim, liste ve 3B modelle aynı)." +
+                       (" Veranda panelinin çelik iskeleti (8 cm C profil) makaslarla birlikte gelir. İskeleti makaslardan sonra takın: duvara, "
+                        "ön kirişe ve yan kirişe oturtun." if _isk else ""))
             mk["extra"] += [x for x in (LR("Kısa makas"), LR("Çapraz makas (kırma)")) if x] + [I("Üretim dosyası", f"{len(uad)} çerçeve: " + ", ".join(uad))]
         ka = AD_["Baş makas betopanı ve Z"]
         _YON = ("ön", "arka", "sol", "sağ") if PCU else ("sol", "sağ", "ön", "arka")   # BK-112: aynalı çatıda kalkanlar önde ve arkada

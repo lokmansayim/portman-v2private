@@ -320,7 +320,7 @@ def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Destekle
 
 def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, atla: frozenset = frozenset(), mahal_yuz: bool = False,
-         mahal_kay: dict | None = None, mahal_sacak: bool = False, birlesim: bool = False) -> dict:
+         mahal_kay: dict | None = None, mahal_sacak: bool = False, birlesim: bool = False, veranda_p: list | None = None) -> dict:
     """Rehberin çatı verisi (şablonun anahtarları: `R`, `makas`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama şeridi ve mahya, `izo`, dere ve
     iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`: aşıkların yüz ve sıra bilgisi.
     `mahal_yuz`: köşe kırmasının (mahalin çatısı) yüzü de şablonun yüzü olur (`_mahal_yuzleri`): aşığı, OSB'si ve kaplaması şablondan.
@@ -337,6 +337,9 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         if abs(q["mahya"][0][1] - q["mahya"][1][1]) > ESIK:
             raise Desteklenmiyor("girintili gövdede mahya y yönünde; rehber şimdilik mahyası x yönündeki ana çatı + cumba çatısını kurar")
     govde = Polygon(HZ["govde"])
+    # `veranda_p` (Lokman, 8 Aralık 2026 07:37:39 UTC, 71 m²: "saçak sacının alt tarafını baş makas omegasının arka tarafında bırakacaksın"):
+    # gömme verandanın üstü saçağın altında duvar sayılmaz; saçağın verandaya çıkan ucu kalkan ucu gibi (saçak altı omeganın arkasında biter)
+    govde_s = govde.difference(Polygon(veranda_p)) if veranda_p else govde
     ck = ck0 = cati_genel.cati_kur(T, kitap)
     # İE-17 PR-2 köşe kırması (AP-24, 63 m²): mahalin kendi çatısı ana çatının yüzlerinden ayrı kurulur (`mahal`); ana çatının o çatıyla
     # kesiştiği kenar (dere, kırma) ana çatı için kesik kenardır
@@ -412,7 +415,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         ys = e["p"][1]                                                  # saçak çizgisi
         yd = ys + ic * SC                                               # duvarın dış yüzü
         r0, r1 = sorted((e["p"][0], e["q"][0]))
-        kes = govde.intersection(LineString([(r0, yd + ic * 0.5), (r1, yd + ic * 0.5)]))
+        kes = govde_s.intersection(LineString([(r0, yd + ic * 0.5), (r1, yd + ic * 0.5)]))
         duvar = sorted([round(min(p[0] for p in s.coords), 2), round(max(p[0] for p in s.coords), 2)]
                        for s in getattr(kes, "geoms", [kes]) if not s.is_empty and s.length > 1.0)
         if not duvar:
