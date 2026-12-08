@@ -7,6 +7,10 @@ Hakem:
 - Neyle: mihenk taşı 63 m² evin onaylı rehber izi `rehber_tk11_63_onayli/iz.json` (508 parça; M-22).
 - Hangi ölçüyle: sayfa sayısı rehberin adım sayısı (20); her sayfanın tablosundaki (kart, parça, adet) satırları izdeki o adımın (kod, ad)
   sayımıyla aynı; sayfanın yazısında adım numarası ve "Bu adımda N parça". Eşik: fark 0. Aynı IFC'den iki koşu bayt bayt aynı PDF.
+
+Konu konu pafta (Lokman, 8 Aralık 2026 07:25:22 UTC kart "Konu konu, adım sayfaları da kalsın"; makas ve dere eskizine 07:27:26 UTC
+"Evet Uygundur bu eskiz"): rehberin her parçası tam olarak bir konu sayfasında (508); her konu sayfasının (kart, parça) sayımı izdeki o
+sayfanın adımlarıyla aynı; makas sayfasında 17 makas (MK01–MK17); planın dış ölçüsü 763 × 835,75. Eşik: fark 0; belirlenimli.
 """
 from __future__ import annotations
 
@@ -62,3 +66,28 @@ def test_63m2_pafta_rehberle_adim_adim(tmp_path):
     RP.yaz(klasor / "TK-11_rehber_modeli.ifc", tmp_path / "ucuncu.pdf", "TK-11")
     assert (tmp_path / "ikinci.pdf").read_bytes() == (tmp_path / "ucuncu.pdf").read_bytes()
     assert "Rehber paftası (BK-128, D-223): 20 sayfa, 508 parça" in (klasor / "TK-11_bilgi.md").read_text(encoding="utf-8")
+
+    # konu konu pafta
+    from araclar.paket.rehber import konu_pafta as RK
+    konu = klasor / "TK-11_rehber_konu_paftasi.pdf"
+    assert konu.is_file()
+    ko = RK.yaz(klasor / "TK-11_rehber_modeli.ifc", tmp_path / "konu1.pdf", "TK-11")
+    assert ko["sayfa"] == len(RK.SAYFALAR) == 10 and ko["parca"] == 508
+    adimlar = [s for x in RK.SAYFALAR for s in x[1]]
+    assert sorted(adimlar) == list(range(1, a["N"] + 1))                    # her adım tam olarak bir sayfada
+    for x in ko["sayfalar"]:
+        c = Counter()
+        for k, ad, _b, n in x["satir"]:
+            c[(k, ad)] += n
+        assert c == sum((beklenen[s] for s in x["adimlar"]), Counter()), x["ad"]
+    with fitz.open(konu) as d:
+        assert d.page_count == 10
+        for i, (s, x) in enumerate(zip(d, ko["sayfalar"]), 1):
+            t = s.get_text()
+            assert f"MONTAJ PAFTASI {i} / 10 · {x['ad']}" in t and f"Bu sayfada {x['parca']} parça" in t, i
+            assert "763" in t.split() and "835,75" in t.split(), i
+        t = d[2].get_text()
+        assert all(f"MK{i:02d}" in t for i in range(1, 18)) and "MK18" not in t
+    RK.yaz(klasor / "TK-11_rehber_modeli.ifc", tmp_path / "konu2.pdf", "TK-11")
+    assert (tmp_path / "konu1.pdf").read_bytes() == (tmp_path / "konu2.pdf").read_bytes()
+    assert "Rehber konu paftası (BK-128, D-223): 10 konu sayfası" in (klasor / "TK-11_bilgi.md").read_text(encoding="utf-8")

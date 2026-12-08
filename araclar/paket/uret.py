@@ -56,6 +56,7 @@ KALEMLER = [("bilgi", "md", "kimlik, kaynaklar ve dosyaların durumu"), ("bayi_p
             ("model", "ifc", "kimlik kartlı model"), ("montaj_rehberi", "html", "adım adım 3B rehber"), ("model", "glb", "rehberin 3B modeli"),
             ("rehber_modeli", "ifc", "rehberin parçalarından IFC; her parça kod, ad, adım (BK-126, D-221)"),
             ("rehber_paftasi", "pdf", "rehberden montaj paftası; her adıma bir A3 sayfa (BK-128, D-223)"),
+            ("rehber_konu_paftasi", "pdf", "rehberden montaj paftası, mühendis paftası düzeninde konu konu (BK-128, D-223)"),
             ("kiyas", "xlsx", "mühendisin paftası ve gerçek listesiyle kıyas")]
 
 
@@ -236,6 +237,12 @@ def rehber(km: dict, kart_kodu: str, ie: dict, L: dict, kod: str, gec: Path, glb
                     out["pafta"] = gec / "rehber_paftasi.pdf"
                 except Exception as e:                          # noqa: BLE001 — hata nedenle yazılır
                     out["pafta_neden"] = f"rehber paftası yazılamadı ({type(e).__name__}: {str(e)[:160]})"
+                from araclar.paket.rehber import konu_pafta as RK       # konu konu sayfalar (Lokman kart 8.12 07:25:22)
+                try:
+                    out["konu_ozet"] = RK.yaz(out["ifc"], gec / "rehber_konu_paftasi.pdf", " · ".join(x for x in (kod, (d.get("kabuk") or {}).get("chip")) if x))
+                    out["konu"] = gec / "rehber_konu_paftasi.pdf"
+                except Exception as e:                          # noqa: BLE001 — hata nedenle yazılır
+                    out["konu_neden"] = f"rehber konu paftası yazılamadı ({type(e).__name__}: {str(e)[:160]})"
             except Exception as e:                              # noqa: BLE001 — hata nedenle yazılır
                 out["ifc_neden"] = f"rehber IFC'si yazılamadı ({type(e).__name__}: {str(e)[:160]})"
         else:
@@ -406,7 +413,7 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
         if teslim_yok:
             # K23 ve canlı akış: doğrulamadan geçmeyen (ya da Motor'un çizemediği) İş Emri'nden teslim çıktısı yok; DXF denetim için
             for kalem, uz in (("yukleme_listesi", "xlsx"), ("model", "ifc"), ("montaj_paftasi", "pdf"), ("montaj_paftasi", "dxf"), ("montaj_rehberi", "html"),
-                             ("model", "glb"), ("rehber_modeli", "ifc"), ("rehber_paftasi", "pdf")):
+                             ("model", "glb"), ("rehber_modeli", "ifc"), ("rehber_paftasi", "pdf"), ("rehber_konu_paftasi", "pdf")):
                 durum[ad(kalem, uz)] = f"Yok: {teslim_yok}"
         else:
             # liste
@@ -442,9 +449,9 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                                   "; ".join(f"{x['parca']}: {x['neden']}" for x in km["kural_yok"]))
             # rehber
             if km is None:
-                durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_paftasi", "pdf")] = durum[ad("rehber_modeli", "ifc")] = durum[ad("model", "ifc")]
+                durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_paftasi", "pdf")] = durum[ad("rehber_konu_paftasi", "pdf")] = durum[ad("rehber_modeli", "ifc")] = durum[ad("model", "ifc")]
             elif not L:
-                durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_paftasi", "pdf")] = durum[ad("rehber_modeli", "ifc")] = "Yok: liste yok (rehberin listeden gelen parçaları ve adetleri)"
+                durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_paftasi", "pdf")] = durum[ad("rehber_konu_paftasi", "pdf")] = durum[ad("rehber_modeli", "ifc")] = "Yok: liste yok (rehberin listeden gelen parçaları ve adetleri)"
             else:
                 s_r = "asma" if "asma" in L else next(iter(L))
                 ie_r = copy.deepcopy(ie)
@@ -455,7 +462,7 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                 except Exception as e:                                      # noqa: BLE001 — hata nedenle yazılır, öteki modeller sürer
                     rh = {"neden": f"rehber üreteci hata verdi ({type(e).__name__}: {str(e)[:160]})"}
                 if "neden" in rh:
-                    durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_paftasi", "pdf")] = durum[ad("rehber_modeli", "ifc")] = f"Yok: {rh['neden']}"
+                    durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_paftasi", "pdf")] = durum[ad("rehber_konu_paftasi", "pdf")] = durum[ad("rehber_modeli", "ifc")] = f"Yok: {rh['neden']}"
                     rh = None
                 else:
                     yaz[ad("montaj_rehberi", "html")] = rh["html"]
@@ -475,6 +482,12 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                                       "her adıma bir A3 sayfa (üstten görünüş + kart, parça, adet); `montaj_paftasi.pdf` kart modelidir")
                     else:
                         durum[ad("rehber_paftasi", "pdf")] = f"Yok: {rh.get('pafta_neden') or rh.get('ifc_neden') or rh['glb_neden']}"
+                    if "konu" in rh:
+                        yaz[ad("rehber_konu_paftasi", "pdf")] = rh["konu"]
+                        notlar.append(f"Rehber konu paftası (BK-128, D-223): {rh['konu_ozet']['sayfa']} konu sayfası (pano, omega, makas ve dere, tavan, "
+                                      f"aşık, OSB, sac, kaplama, doğrama), {rh['konu_ozet']['parca']} parça; her parçanın boyu çizimde, kart, parça, boy, adet tablosu")
+                    else:
+                        durum[ad("rehber_konu_paftasi", "pdf")] = f"Yok: {rh.get('konu_neden') or rh.get('ifc_neden') or rh['glb_neden']}"
                     d = rh["veri"]
                     if "galeri" in rh or "galeri_neden" in rh:
                         notlar.append(f"Render görselleri: {len(rh['galeri'])} görsel sayfada (Blender Cycles; 62 m² rehberinin galerisi gibi)" if "galeri" in rh
