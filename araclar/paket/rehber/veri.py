@@ -2167,7 +2167,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             _kl = [k_["rect"] for v_ in verandalar for k_ in v_["kolon"]]
             _r1 = min((r_ for r_ in _kl if r_[1] < _k1["kutu"][1] + 0.6), key=lambda r_: r_[0])      # ön sol köşe kolonu
             _r2 = max((r_ for r_ in _kl if r_[2] > _k2["kutu"][2] - 0.6), key=lambda r_: r_[1])      # sağ kenarın arka kolonu
-            _ko = 1.1 if RH.get("panel_kenar_saci") else 0.3      # dere, sundurma sıfır saçağın alnının (panelin alnından 0,9 cm dışarıda) dışında
+            _ko = 2.6 if RH.get("panel_kenar_saci") else 0.3      # dere, sundurma sıfır saçağın alnının (panelin alnından 0,9 cm dışarıda) dışında
             _alt = _r(_k1["alt_uc"] - 0.5 - 11.4)
             dere_hat.append({"ad": f"{_k1['ad']} ön paneli", "yon": "x", "a0": _kd["kutu"][0], "a1": _r(_k2["kutu"][2] + _ko), "pafta": _r(_k1["kutu"][2] - _kd["kutu"][0]),
                              "kenar": _r(_k1["kutu"][1] - _ko), "out": -1, "alt": _alt, "adim": "sundurma", "gonye": ["a1"]})
@@ -2804,7 +2804,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                        "Damlalığın 125 mm kolunu panelin üstüne bindirin. Duvardaki kolu saçağa kadar çıkarın. " if _k1.get("damla_bicim") else
                        "Damlalığın alt kolunu sacın üstüne bindirin. ") +
                     "Duvarla damlalığın arasına silikonize mastik sıkın. "
-                    + ("Sacın bittiği, derenin geldiği kenara sundurma sıfır saçak takın. Hadvenin geldiği açık yanlara sundurma yan kapama takın."
+                    + ("Sacın bittiği, derenin geldiği kenara panel sıfır saçak sacını takın. Tırnağını saçak omegasının dış kulağının içine indirin. Hadvenin geldiği açık yanlara sundurma yan kapama takın."
                        if RH.get("panel_kenar_saci") else "Saçak uçlarına özel büküm saçak sacı takın. Açık yanlara sundurma kapama takın.")
                     + (" Panellerin saçak ucuna dereyi asın. İnişleri ön sol köşe kolonundan ve sağ kenarın arka kolonundan indirin."
                        if RH.get("panel_deresi") else ""))
@@ -3042,9 +3042,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     if RH.get("panel_kenar_saci") == "sundurma_saclari":   # BK-116 (Lokman, 8 Aralık 2026 09:48:37 kart, 09:50:25 ve 09:50:43 UTC): veranda panelinde sacın bittiği,
         # derenin konduğu kenara sundurma sıfır saçak; hadvenin geldiği yan kenara sundurma yan kapama. Kesit Lokman'ın yüklediği boyalı sac malzeme çiziminden (cm).
         for su_ in sundurma:
-            # Alttaki 20 mm basamak ve 20 mm damlalık ucu ÇİZİLMEZ (`basamak: False`): kiriş panelin kenarıyla aynı hizada, basamak kirişin içine denk gelir; Lokman'a soruldu.
-            su_["kenar"] = {"basamak": False, "sifir": [7.0, 14.0, 2.0, 2.0], "sifir_ad": "Sundurma sıfır saçak",
-                            "sifir_kesit": "üst kanat 70 mm (ucunda 10 mm kıvrım) · alın 140 mm · altta 20 mm basamak ve 20 mm damlalık ucu",
+            # Ön kenardaki sac "Panel sıfır saçak sacı" (Lokman, 8 Aralık 2026 10:32:33 UTC: "panel için sıfır saçık sacı diye yeni bir isimle şekillendir"):
+            # üst kanat 70, içe basamak 20, tırnak 20 mm; alnın boyu panelden ve omegadan çıkar. Yan kapamada alt basamak çizilmez (yan kirişe denk gelir).
+            su_["kenar"] = {"basamak": False, "sifir": [7.0, 2.0, 2.0], "sifir_ad": "Panel sıfır saçak sacı",
                             "yan": [11.0, 17.0, 2.0, 2.0, 2.1], "yan_ad": "Sundurma yan kapama",
                             "yan_kesit": "üst kanat 110 mm (ucunda 30 mm eğik kıvrım ve 10 mm dudak) · alın 170 mm · altta 20 mm basamak ve 20 mm damlalık ucu"}
     return {

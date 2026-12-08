@@ -873,13 +873,16 @@ function matKes(key, step, pl, ad) {
   // özel büküm saçak sacı: dış uçta panelin alnını örter (gösterim: alın + üstte sacın altına 3 cm tırnak); bindirmede üstteki parça dışarıda
   su.sacak.forEach(([a, b], i) => {
     if (su.kenar) {   // BK-116: sundurma sıfır saçak, kesit malzeme çiziminden (Lokman, 8 Aralık 2026 09:48:37 ve 09:50:25 UTC): sacın bittiği, derenin konduğu kenarda
-      const [us, al, bs, dm] = su.kenar.sifir, k = i % 2, e = D_ + 0.9 + k * (T_ + 0.03),   /* alın panel iskeletinin alnının ve omega dudağının dışında: paneli içine alır (Lokman, 8 Aralık 2026 10:10:52 UTC) */ t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
-      const ht = ust(e) + t0 + T_, hb = ht - al;
-      g.add(profilX([[yy(e - us), ust(e - us) + t0], [yy(e), ust(e) + t0], [yy(e), ust(e) + t0 + T_], [yy(e - us), ust(e - us) + t0 + T_]], su.x0 + a, su.x0 + b, m_));
-      g.add(profilX([[yy(e), hb], [yy(e + T_), hb], [yy(e + T_), ht], [yy(e), ht]], su.x0 + a, su.x0 + b, m_));
-      if (su.kenar.basamak) g.add(profilX([[yy(e - bs), hb], [yy(e), hb], [yy(e), hb + T_], [yy(e - bs), hb + T_]], su.x0 + a, su.x0 + b, m_));
-      if (su.kenar.basamak) g.add(profilX([[yy(e - bs), hb - dm], [yy(e - bs + T_), hb - dm], [yy(e - bs + T_), hb], [yy(e - bs), hb]], su.x0 + a, su.x0 + b, m_));
-      ekle(st, g, o++ * 0.6 + 8, { kod: null, ad: su.kenar.sifir_ad, satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, sacın bittiği, derenin konduğu kenarda${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Kesit', su.kenar.sifir_kesit], ['Montaj', 'sac panelin alnını içine alır; üst kanat panelin üstüne kıvrılır, eğimde durur; montajcı sacı sıkıştırarak takar; trapez sac üstüne biner'], ['Liste', LS.sacak]] });
+      // Panel sıfır saçak sacı (Lokman, 8 Aralık 2026 10:32:33 UTC, elle çizim; 10:58:15 UTC "tırnağı saçak omegasını değip kalmalı"): üst kanat panelin
+      // üstünde (eğimde); alın düz (dere bu alna gelir); altta içe basamak, saçak omegasının üstünün 1 mm altında; tırnak omeganın dış kanadının
+      // dış yüzünde aşağı iner, dudağın içinde kalır (63 m² evde saçak sacının tırnağı gibi, D-220). Omega dış kanadı kirişin dış yüzünden 0,2–0,3 cm.
+      const [us, bs, dm] = su.kenar.sifir, k = i % 2, kk = k * (T_ + 0.03), xt = D_ + 0.32 + kk, e = xt + bs, t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
+      const ht = ust(e) + t0 + T_, ys = ust(D_) - su.kal - 0.1 - kk, x0_ = su.x0 + a, x1_ = su.x0 + b;
+      g.add(profilX([[yy(e - us), ust(e - us) + t0], [yy(e), ust(e) + t0], [yy(e), ust(e) + t0 + T_], [yy(e - us), ust(e - us) + t0 + T_]], x0_, x1_, m_));
+      g.add(profilX([[yy(e), ys - T_], [yy(e + T_), ys - T_], [yy(e + T_), ht], [yy(e), ht]], x0_, x1_, m_));
+      g.add(profilX([[yy(xt), ys - T_], [yy(e), ys - T_], [yy(e), ys], [yy(xt), ys]], x0_, x1_, m_));
+      if (!k) g.add(profilX([[yy(xt), ys - dm], [yy(xt + T_), ys - dm], [yy(xt + T_), ys - T_], [yy(xt), ys - T_]], x0_, x1_, m_));   // bindirmede üstteki parçanın tırnağı çizilmez (yuva tek sac alır)
+      ekle(st, g, o++ * 0.6 + 8, { kod: null, ad: su.kenar.sifir_ad, satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, sacın bittiği, derenin konduğu kenarda${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Kesit', `üst kanat ${fmt(us * 10)} mm · alın ${fmt(Math.round((ht - ys + T_) * 10))} mm, düz · içe basamak ${fmt(bs * 10)} mm · tırnak ${fmt(dm * 10)} mm aşağı`], ['Montaj', 'üst kanat panelin üstüne kıvrılır, eğimde durur; tırnak saçak omegasının dış kulağının içine iner, omegaya değer, içine geçmez; trapez sac üst kanadın üstüne biner; dere düz alna gelir'], ['Liste', LS.sacak]] });
       return;
     }
     const k = i % 2, e = D_ + 0.02 + k * (T_ + 0.03), t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
@@ -892,7 +895,7 @@ function matKes(key, step, pl, ad) {
     if (su.kapama && !su.kapama[i]) return;
     if (su.kenar) {   // BK-116: sundurma yan kapama, kesit malzeme çiziminden (Lokman, 8 Aralık 2026 09:50:25 UTC): hadvenin geldiği yan kenarda
       const [us, al, bs, dm, tr] = su.kenar.yan, sg = i ? 1 : -1, xf = i ? su.x1 + 0.8 : su.x0 - 0.9,   /* alın, yan kirişin üstündeki saçak omegasının dudağının (0,7 cm) dışında */ g = new THREE.Group(), m_ = mt('trim', st);
-      const dy = (su.duvar_yani || [])[i], ht = SL + SV + SB + 2.6, yp = (x0, x1, h0, h1) => profilX([[yy(DD), ust(DD) + h1], [yy(D_ + 0.2), ust(D_ + 0.2) + h1], [yy(D_ + 0.2), ust(D_ + 0.2) + h0], [yy(DD), ust(DD) + h0]], Math.min(x0, x1), Math.max(x0, x1), m_);
+      const dy = (su.duvar_yani || [])[i], ht = SL + SV + SB + 2.6, DU = D_ + 0.32 + su.kenar.sifir[1] + T_ + 0.15, yp = (x0, x1, h0, h1) => profilX([[yy(DD), ust(DD) + h1], [yy(DU), ust(DU) + h1], [yy(DU), ust(DU) + h0], [yy(DD), ust(DD) + h0]], Math.min(x0, x1), Math.max(x0, x1), m_);
       const xi = xf + (i ? 0 : 0.1);                       // alnın panele bakan yüzü
       g.add(yp(xf, xf + 0.1, ht - al, ht));                 // alın
       g.add(yp(xi, xi - sg * us, ht, ht + T_));             // üst kanat: hadvenin üstünde
