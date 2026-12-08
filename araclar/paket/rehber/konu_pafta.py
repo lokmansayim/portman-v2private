@@ -11,7 +11,10 @@ aralıkları ölçü zinciriyle ve makas listesi. Boy: parçanın kendi ana ekse
 Hakem: rehberin her parçası tek bir konu sayfasında; her sayfanın (kart, parça) sayımı rehberin izindeki o adımlarla aynı
 (`testler/paket/test_bk128_pafta_rehberden.py`). Adım sayfaları (`pafta.py`) aynen durur.
 
-    python -m araclar.paket.rehber.konu_pafta <rehber_modeli.ifc> <çıktı.pdf> [--baslik "63 m²"]
+    python -m araclar.paket.rehber.konu_pafta <rehber_modeli.ifc> <çıktı.pdf|çıktı.dxf> [--baslik "63 m²"]
+
+DXF (Lokman, 8 Aralık 2026 07:54:45 UTC: "mühendise yardımcı olması için yine DXF olarak aynı mühendisinki gibi montaj paftası üret
+montaj rehberi ve montaj paftasını kıyaslarız"): aynı sayfalar AutoCAD'de düzenlenebilir; her parça ayrı kapalı çizgi, konu başına katman.
 """
 from __future__ import annotations
 
@@ -94,6 +97,123 @@ def sayfa_satirlari(S: list[dict]) -> list[tuple[str, str, float, int]]:
     return [(k, a, b, n) for (k, a, b), n in sorted(c.items(), key=lambda t: (t[0][0] == "", t[0][0], t[0][1], -t[0][2]))]
 
 
+def _hazirla(P: list[dict]):
+    """Parçaların ölçüleri, duvar panoları, saçak sınırı ve dış ölçü (dolu panolardan; pencere kasası taşmaz)."""
+    hepsi = [dict(olc(p), p=p) for p in P]
+    duvar = [s for s in hepsi if 2 <= s["p"]["adim"] <= 5]
+    dv = np.vstack([np.vstack([s["min"][:2], s["max"][:2]]) for s in duvar if s["p"]["kod"] in ("D-01", "I-01")])
+    sac = np.vstack([s["zarf"] for s in hepsi if s["p"]["adim"] >= 0])
+    return hepsi, duvar, (*sac.min(0), *sac.max(0)), (*dv.min(0), *dv.max(0))
+
+
+def _etiket(s: dict, ad: str, mk: dict) -> str:
+    """Parçanın üstündeki yazı: makasta MK numarası, panoda ve doğramada kart kodu, öteki parçada boyu (cm)."""
+    if id(s) in mk:
+        yazi = mk[id(s)]
+    elif ad in ETIKET_KOD:
+        yazi = s["p"]["kod"]
+    elif s["ince"] or s["boy"] >= 100:
+        yazi = _cm(s["boy"])
+    else:
+        yazi = ""
+    return yazi if yazi and s["boy"] >= 15 else ""
+
+
+def _aci(s: dict) -> float:
+    a = float(np.degrees(np.arctan2(s["yon"][1], s["yon"][0]))) if np.hypot(*s["yon"]) > 0.3 else 0.0
+    return (a + 90) % 180 - 90
+
+
+def dxf(ifc: Path, cikti: Path, baslik: str = "") -> dict:
+    """Konu sayfalarının düzenlenebilir DXF'i (AutoCAD; birim cm): sayfalar model alanında yan yana, her parça ayrı kapalı çoklu çizgi.
+    Katmanlar: `<NN>_<konu>` parçalar, `<NN>_YAZI` boy ve MK yazıları, `DUVAR` gri pano zemini, `SACAK` saçak sınırı, `OLCU` ölçüler,
+    `TABLO` kart, parça, boy, adet tablosu, `BASLIK`. Çıktı belirlenimli (zaman damgası, GUID ve CLASSES sırası sabit)."""
+    import ezdxf
+    eski = ezdxf.options.write_fixed_meta_data_for_testing
+    ezdxf.options.write_fixed_meta_data_for_testing = True          # belge kurulmadan önce: oluşturma damgası da sabit
+    try:
+        return _dxf(ifc, cikti, baslik)
+    finally:
+        ezdxf.options.write_fixed_meta_data_for_testing = eski
+
+
+def _dxf(ifc: Path, cikti: Path, baslik: str) -> dict:
+    import ezdxf
+    hepsi, duvar, (x0, y0, x1, y1), (dx0, dy0, dx1, dy1) = _hazirla(oku(ifc))
+    doc = ezdxf.new("R2018", setup=True)
+    doc.units = 5                                                   # cm
+    doc.header["$INSUNITS"] = 5
+    doc.header["$MEASUREMENT"] = 1
+    for ad_, renk in (("DUVAR", 8), ("SACAK", 6), ("OLCU", 7), ("TABLO", 7), ("BASLIK", 7)):
+        doc.layers.add(ad_, color=renk)
+    doc.layers.get("SACAK").dxf.linetype = "DASHED"
+    ds = doc.dimstyles.new("PORTMAN_CM")                            # cm çiziminde okunur ölçü: yazı 8 cm, ok 5 cm, virgül, gereksiz sıfır yok
+    for k, v in dict(dimtxt=8, dimasz=5, dimexo=2, dimexe=3, dimgap=2, dimdec=2, dimdsep=ord(","), dimzin=8, dimtad=1, dimtih=0, dimtoh=0).items():
+        ds.dxf.set(k, v)
+    msp = doc.modelspace()
+    gen = (x1 - x0) + 900                                           # bir sayfanın kapladığı genişlik (çizim + tablo)
+    ozet = []
+    for no, (ad, adimlar) in enumerate(SAYFALAR, 1):
+        ox = (no - 1) * gen - x0
+        oy = -y0
+        T = lambda p: (float(p[0] + ox), float(p[1] + oy))
+        S = [s for s in hepsi if s["p"]["adim"] in adimlar]
+        kat = f"{no:02d}_" + re.sub(r"[^A-Z0-9]+", "_", ad.translate(str.maketrans("ÇĞİÖŞÜ", "CGIOSU"))).strip("_")
+        doc.layers.add(kat, color=no % 7 + 1)
+        doc.layers.add(f"{no:02d}_YAZI", color=7)
+        if ad != "PANO MONTAJ PLANI":
+            for s in duvar:
+                msp.add_lwpolyline([T(q) for q in s["zarf"]], close=True, dxfattribs={"layer": "DUVAR"})
+        msp.add_lwpolyline([T(q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], close=True, dxfattribs={"layer": "SACAK"})
+        mk = {id(s): f"MK{i:02d}" for i, s in enumerate(_makaslar(S), 1)}
+        for s in S:
+            msp.add_lwpolyline([T(q) for q in s["zarf"]], close=True, dxfattribs={"layer": kat})
+            y = _etiket(s, ad, mk)
+            if y:
+                msp.add_text(y, height=8 if id(s) in mk else 5, rotation=_aci(s),
+                             dxfattribs={"layer": f"{no:02d}_YAZI"}).set_placement(T(s["orta"]), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+        # dış ölçü
+        msp.add_linear_dim(base=T((dx0, y0 - 70)), p1=T((dx0, dy0)), p2=T((dx1, dy0)), dxfattribs={"layer": "OLCU"}, dimstyle="PORTMAN_CM").render()
+        msp.add_linear_dim(base=T((x1 + 85, dy0)), p1=T((dx1, dy0)), p2=T((dx1, dy1)), angle=90, dxfattribs={"layer": "OLCU"}, dimstyle="PORTMAN_CM").render()
+        if ad.startswith("MAKAS"):
+            M = _makaslar(S)
+            par = [s for s in M if s["p"]["ad"].startswith(("Makas", "Cumba"))]
+            xs = [x0] + [float(s["orta"][0]) for s in par] + [x1]
+            for u, w in zip(xs, xs[1:]):
+                if w - u >= 1:
+                    msp.add_linear_dim(base=T((u, y0 - 30)), p1=T((u, y0)), p2=T((w, y0)), dxfattribs={"layer": "OLCU"}, dimstyle="PORTMAN_CM").render()
+            kisa = [s for s in M if s["p"]["ad"].startswith("Kısa")]
+            if kisa:
+                ys = [float(par[-1]["min"][1]) if par else y0] + [float(s["orta"][1]) for s in kisa] + [y1]
+                for u, w in zip(ys, ys[1:]):
+                    if w - u >= 1:
+                        msp.add_linear_dim(base=T((x1 + 35, u)), p1=T((x1, u)), p2=T((x1, w)), angle=90, dxfattribs={"layer": "OLCU"}, dimstyle="PORTMAN_CM").render()
+        # başlık ve tablo
+        msp.add_text(f"{baslik} · MONTAJ PAFTASI {no} / {len(SAYFALAR)} · {ad}".strip(" ·"), height=22,
+                     dxfattribs={"layer": "BASLIK"}).set_placement(T((x0, y1 + 60)))
+        tx, ty = x1 + 160, y1
+        satir = sayfa_satirlari(S)
+        if ad.startswith("MAKAS"):
+            for s in _makaslar(S):
+                msp.add_text(f"{mk[id(s)]}   {s['p']['kod'] or '—'}   {re.sub(r' · K-MKS-' + r'[0-9]+', '', s['p']['ad'])}   {_cm(s['boy'])} cm",
+                             height=8, dxfattribs={"layer": "TABLO"}).set_placement(T((tx, ty)))
+                ty -= 14
+            ty -= 14
+        msp.add_text("KART   PARÇA   BOY (cm)   ADET", height=9, dxfattribs={"layer": "TABLO"}).set_placement(T((tx, ty)))
+        for k, a, b, n in satir:
+            ty -= 13
+            msp.add_text(f"{k or 'kart yok'}   {a}   {_cm(b)}   {n}", height=7, dxfattribs={"layer": "TABLO"}).set_placement(T((tx, ty)))
+        ty -= 20
+        msp.add_text(f"Bu sayfada {len(S)} parça", height=10, dxfattribs={"layer": "TABLO"}).set_placement(T((tx, ty)))
+        ozet.append({"sayfa": no, "ad": ad, "katman": kat, "parca": len(S)})
+    Path(cikti).parent.mkdir(parents=True, exist_ok=True)
+    sinif = sorted(doc.classes.classes.items(), key=lambda t: str(t[0]))   # CLASSES sırası küme sırasına bağlı kalmasın
+    doc.classes.classes.clear()
+    doc.classes.classes.update(sinif)
+    doc.saveas(str(cikti))
+    return {"sayfa": len(SAYFALAR), "parca": sum(x["parca"] for x in ozet), "sayfalar": ozet}
+
+
 def yaz(ifc: Path, cikti: Path, baslik: str = "") -> dict:
     import matplotlib
     matplotlib.use("Agg")
@@ -101,13 +221,7 @@ def yaz(ifc: Path, cikti: Path, baslik: str = "") -> dict:
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.patches import Polygon
     plt.rcParams["pdf.fonttype"] = 42
-    P = oku(ifc)
-    hepsi = [dict(olc(p), p=p) for p in P]
-    duvar = [s for s in hepsi if 2 <= s["p"]["adim"] <= 5]
-    dv = np.vstack([np.vstack([s["min"][:2], s["max"][:2]]) for s in duvar if s["p"]["kod"] in ("D-01", "I-01")])   # dış ölçü: dolu panolar (pencere kasası taşmaz)
-    (dx0, dy0), (dx1, dy1) = dv.min(0), dv.max(0)
-    sac = np.vstack([s["zarf"] for s in hepsi if s["p"]["adim"] >= 0])
-    (x0, y0), (x1, y1) = sac.min(0), sac.max(0)
+    hepsi, duvar, (x0, y0, x1, y1), (dx0, dy0, dx1, dy1) = _hazirla(oku(ifc))
     ozet = []
     Path(cikti).parent.mkdir(parents=True, exist_ok=True)
     with PdfPages(str(cikti), metadata={"CreationDate": None, "Creator": "Portman", "Producer": None}) as pdf:
@@ -127,18 +241,10 @@ def yaz(ifc: Path, cikti: Path, baslik: str = "") -> dict:
             for s in sorted(S, key=lambda s: s["z"]):
                 ax.add_patch(Polygon(s["zarf"], closed=True, fc=renk[(s["p"]["kod"], s["p"]["ad"])], ec=(0, 0, 0, 0.6), lw=0.3, alpha=0.9))
             for s in S:
-                if id(s) in mk:
-                    yazi = mk[id(s)]
-                elif ad in ETIKET_KOD:
-                    yazi = s["p"]["kod"]
-                elif s["ince"] or s["boy"] >= 100:
-                    yazi = _cm(s["boy"])
-                else:
-                    yazi = ""
-                if not yazi or s["boy"] < 15:
+                yazi = _etiket(s, ad, mk)
+                if not yazi:
                     continue
-                aci = float(np.degrees(np.arctan2(s["yon"][1], s["yon"][0]))) if np.hypot(*s["yon"]) > 0.3 else 0.0
-                aci = (aci + 90) % 180 - 90
+                aci = _aci(s)
                 if id(s) in mk:                                         # makas numarası makasın yanında, okunur boyda
                     ax.text(s["orta"][0] - 5, s["orta"][1] + 6, yazi, rotation=aci, ha="right" if abs(aci) > 45 else "center",
                             va="center" if abs(aci) > 45 else "bottom", fontsize=8, color=(0.55, 0, 0.55), clip_on=True)
@@ -221,8 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("cikti", type=Path)
     ap.add_argument("--baslik", default="")
     a = ap.parse_args(argv)
-    r = yaz(a.ifc, a.cikti, a.baslik)
-    print(json.dumps({"sayfa": r["sayfa"], "parca": r["parca"], "satir": [len(s["satir"]) for s in r["sayfalar"]]}, ensure_ascii=False))
+    r = dxf(a.ifc, a.cikti, a.baslik) if a.cikti.suffix.lower() == ".dxf" else yaz(a.ifc, a.cikti, a.baslik)
+    print(json.dumps({"sayfa": r["sayfa"], "parca": r["parca"]}, ensure_ascii=False))
     return 0
 
 

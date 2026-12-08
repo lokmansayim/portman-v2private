@@ -11,6 +11,8 @@ Hakem:
 Konu konu pafta (Lokman, 8 Aralık 2026 07:25:22 UTC kart "Konu konu, adım sayfaları da kalsın"; makas ve dere eskizine 07:27:26 UTC
 "Evet Uygundur bu eskiz"): rehberin her parçası tam olarak bir konu sayfasında (508); her konu sayfasının (kart, parça) sayımı izdeki o
 sayfanın adımlarıyla aynı; makas sayfasında 17 makas (MK01–MK17); planın dış ölçüsü 763 × 835,75. Eşik: fark 0; belirlenimli.
+DXF (Lokman 07:54:45 UTC "… DXF olarak aynı mühendisinki gibi montaj paftası üret …"): konu sayfasının katmanında rehberin her parçası bir
+kapalı çoklu çizgi (508); birim cm; MK01–MK17 yazıları; dış ölçü 763 ve 835,75; aynı girdi aynı bayt (karma tohumu farklı iki süreçte).
 """
 from __future__ import annotations
 
@@ -91,3 +93,24 @@ def test_63m2_pafta_rehberle_adim_adim(tmp_path):
     RK.yaz(klasor / "TK-11_rehber_modeli.ifc", tmp_path / "konu2.pdf", "TK-11")
     assert (tmp_path / "konu1.pdf").read_bytes() == (tmp_path / "konu2.pdf").read_bytes()
     assert "Rehber konu paftası (BK-128, D-223): 10 konu sayfası" in (klasor / "TK-11_bilgi.md").read_text(encoding="utf-8")
+
+    # konu konu paftanın DXF'i
+    import ezdxf
+    import subprocess
+    kdxf = klasor / "TK-11_rehber_konu_paftasi.dxf"
+    assert kdxf.is_file()
+    doc = ezdxf.readfile(kdxf)
+    assert doc.header["$INSUNITS"] == 5
+    msp = doc.modelspace()
+    say = Counter(e.dxf.layer for e in msp.query("LWPOLYLINE") if e.dxf.layer[:2].isdigit())
+    assert sum(say.values()) == 508 and len(say) == 10
+    for x in ko["sayfalar"]:
+        assert say[next(k for k in say if k.startswith(f"{x['sayfa']:02d}_"))] == x["parca"], x["ad"]
+    yazi = {e.dxf.text for e in msp.query("TEXT")}
+    assert {f"MK{i:02d}" for i in range(1, 18)} <= yazi and "MK18" not in yazi
+    olcu = {round(e.get_measurement(), 2) for e in msp.query("DIMENSION")}
+    assert {763.0, 835.75} <= olcu
+    for t in (1, 2):
+        subprocess.run([sys.executable, "-m", "araclar.paket.rehber.konu_pafta", str(klasor / "TK-11_rehber_modeli.ifc"), str(tmp_path / f"k{t}.dxf"),
+                        "--baslik", "TK-11"], check=True, cwd=KOK, env={**__import__("os").environ, "PYTHONHASHSEED": str(t)})
+    assert (tmp_path / "k1.dxf").read_bytes() == (tmp_path / "k2.dxf").read_bytes()

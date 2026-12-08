@@ -26,7 +26,7 @@ from araclar.paket.rehber import iz  # noqa: E402
 
 SAGLAMA = json.loads((Path(__file__).with_name("veri") / "saglama.json").read_text(encoding="utf-8"))
 KODLAR = ["AP-19", "TK-01", "AP-13", "AP-02"]
-KALEM = r"(bilgi\.md|bayi_paftasi\.pdf|plan\.png|gorunusler\.pdf|cizim\.dxf|montaj_paftasi\.(pdf|dxf)|yukleme_listesi(_asma|_ters)?\.xlsx|model\.ifc|rehber_modeli\.ifc|rehber_paftasi\.pdf|rehber_konu_paftasi\.pdf|" \
+KALEM = r"(bilgi\.md|bayi_paftasi\.pdf|plan\.png|gorunusler\.pdf|cizim\.dxf|montaj_paftasi\.(pdf|dxf)|yukleme_listesi(_asma|_ters)?\.xlsx|model\.ifc|rehber_modeli\.ifc|rehber_paftasi\.pdf|rehber_konu_paftasi\.(pdf|dxf)|" \
         r"montaj_rehberi\.html|model\.glb|kiyas\.xlsx)"
 
 
@@ -75,7 +75,7 @@ def test_ad_kurali_ve_durum(paketler):
         for p in klasor.iterdir():
             assert re.fullmatch(re.escape(kod) + "_" + KALEM, p.name), p.name
         durum = _bilgi_durum(klasor / f"{kod}_bilgi.md")
-        assert len(durum) == 15 + (kod == "TK-01"), (kod, durum)        # BK-56: montaj_paftasi.dxf; BK-126: rehber_modeli.ifc; BK-128: rehber_paftasi.pdf + rehber_konu_paftasi.pdf
+        assert len(durum) == 16 + (kod == "TK-01"), (kod, durum)        # BK-56: montaj_paftasi.dxf; BK-126: rehber_modeli.ifc; BK-128: rehber_paftasi.pdf + rehber_konu_paftasi.pdf/.dxf
         for ad, d in durum.items():
             assert d == "Var" or re.fullmatch(r"Yok: .{10,}", d), (ad, d)
             assert (d == "Var") == (klasor / ad).exists(), (ad, d)
