@@ -78,3 +78,44 @@ def test_besik_disi_catida_not(cikti, ie):
     yazilar = [e.dxf.text for e in ezdxf.readfile(klasor / o["dxf"]).modelspace().query("TEXT") if e.dxf.layer == "PAFTA_YAZI"]
     assert ie["cati"]["tip"] not in M.BESIK_KURALLI
     assert any("makas yerleşimi kuralda yok" in s for s in yazilar)
+
+
+# --- Elektrik yerleşim planı (D-226; Lokman 8 Aralık 2026 08:27:13 UTC kart "Onaylıyorum, kayda al") ---
+EL_HEDEF = KOK / "testler/montaj_paftasi/TK18_r15/elektrik_hedef.json"
+
+
+@pytest.fixture(scope="module")
+def elektrik(ie, tmp_path_factory):
+    klasor = tmp_path_factory.mktemp("bk130_el")
+    return klasor, M.uret_elektrik(ie, klasor, gorsel_yaz=False)
+
+
+def test_elektrik_hedefle_ayni(elektrik):
+    _, o = elektrik
+    h = json.loads(EL_HEDEF.read_text(encoding="utf-8"))
+    for k in ("lejant", "toplam", "katman", "oteleme_cm", "duvar_farki_cm", "cerceve", "iz"):
+        assert o[k] == h[k], k
+
+
+def test_elektrik_dxf_acilir_ve_altlik_pano_yerlesimi(elektrik):
+    klasor, o = elektrik
+    d = ezdxf.readfile(klasor / o["dxf"])
+    assert not d.audit().has_errors
+    katmanlar = {e.dxf.layer for e in d.modelspace()}
+    assert "MONTAJ_OZEL_OLCU" not in katmanlar and "MONTAJ_YAZI" not in katmanlar      # altlık ölçüsüz ve yazısız
+    assert "S6_DUVAR" not in katmanlar                                                  # duvar Motor'un panolarından, kart sayfasından değil
+    assert o["duvar_farki_cm"] <= 0.5
+
+
+def test_elektrik_sayilari_kart_sayimiyla_ayni(elektrik):
+    klasor, o = elektrik
+    say = json.loads((klasor / "_kart_modeli" / "kart_kart_sayim.json").read_text(encoding="utf-8"))
+    beklenen = {k["kod"]: (f"{k['metre']:.0f} m" if "metre" in k else str(k["adet"])) for k in say["kartlar"] if k["kod"].startswith("EL") and k["adet"]}
+    assert {k: v for k, _, v in o["lejant"]} == beklenen
+
+
+def test_montaj_plani_elektrikten_sonra_ayni(ie, tmp_path):
+    """Elektrik sayfası onaylı pano yerleşimini bozmaz (Lokman 8 Aralık 08:23:47 UTC: "bir önceki pano yerleşimi bozulmasın")."""
+    M.uret_elektrik(ie, tmp_path / "el", gorsel_yaz=False)
+    o = M.uret(ie, tmp_path / "mp", gorsel_yaz=False)
+    assert o["iz"] == json.loads(HEDEF.read_text(encoding="utf-8"))["iz"]

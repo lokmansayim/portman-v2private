@@ -1,0 +1,116 @@
+{
+ "kaynak": {
+  "girdi": "araclar/paket/girdi/TK18_r15.json",
+  "komut": "python -m araclar.montaj_paftasi araclar/paket/girdi/TK18_r15.json <çıktı>",
+  "onay": "Lokman 8 Aralık 2026 08:27:13 UTC, kart \"Eren Aykut elektrik yerleşim planı eskizi bu düzenle kalsın mı?\" → \"Onaylıyorum, kayda al\" (D-226, BK-130)",
+  "ana_kod": "main 2277b910"
+ },
+ "lejant": [
+  [
+   "EL-01",
+   "Tijli duy",
+   "5"
+  ],
+  [
+   "EL-02",
+   "Yuvarlak glop",
+   "3"
+  ],
+  [
+   "EL-03",
+   "Tekli anahtar",
+   "6"
+  ],
+  [
+   "EL-04",
+   "Çiftli anahtar",
+   "1"
+  ],
+  [
+   "EL-05",
+   "Tekli priz",
+   "15"
+  ],
+  [
+   "EL-06",
+   "Çiftli priz",
+   "1"
+  ],
+  [
+   "EL-07",
+   "Uydu prizi",
+   "1"
+  ],
+  [
+   "EL-08",
+   "Zil",
+   "1"
+  ],
+  [
+   "EL-09",
+   "Sigorta kutusu (12'li)",
+   "1"
+  ],
+  [
+   "EL-10",
+   "NYM kablo 3 × 2,5",
+   "84 m"
+  ],
+  [
+   "EL-11",
+   "NYM kablo 2 × 1,5",
+   "64 m"
+  ]
+ ],
+ "toplam": {
+  "anahtar_cift": 1,
+  "anahtar_tekli": 6,
+  "glop": 3,
+  "priz_cift": 1,
+  "priz_tekli": 15,
+  "sigorta_kutusu": 1,
+  "tavan_armaturu": 5,
+  "uydu_prizi": 1,
+  "zil": 1
+ },
+ "katman": {
+  "S6_EL-01_EL-02": 22,
+  "S6_EL-03_EL-04": 22,
+  "S6_EL-05_EL-06_EL-10": 33,
+  "S6_EL-07": 2,
+  "S6_EL-08": 2,
+  "S6_EL-09": 2,
+  "S6_EL-11": 1,
+  "S6_YAZI": 25
+ },
+ "oteleme_cm": [
+  -5655.93,
+  -180.66
+ ],
+ "duvar_farki_cm": 0.0,
+ "cerceve": [
+  -215.0,
+  -231.0,
+  1408.28,
+  619.61
+ ],
+ "iz": {
+  "katman": {
+   "MONTAJ_OZEL_PANO": 17,
+   "MONTAJ_STANDART": 34,
+   "ODA_ADLARI": 2,
+   "OLCULER": 2,
+   "PAFTA_CERCEVE": 5,
+   "PAFTA_YAZI": 61,
+   "S6_EL-01_EL-02": 22,
+   "S6_EL-03_EL-04": 22,
+   "S6_EL-05_EL-06_EL-10": 33,
+   "S6_EL-07": 2,
+   "S6_EL-08": 2,
+   "S6_EL-09": 2,
+   "S6_EL-11": 1,
+   "S6_YAZI": 25
+  },
+  "sha256": "e3e12a5b1a2ce9183618f387187fe09afc14d1dbd5f38e299a1c5bb6bdf94949"
+ }
+}
