@@ -108,7 +108,7 @@ def pencere_yazisi(olcu: str) -> str:
 
 YENI_ANAHTARLAR = ("duvar_kalinligi_cm", "dis_olcu_cm", "dizilim", "ek_akslar_cm")   # İE-11 (6 Ekim denemesi + genişletme)
 DIZILIM_ANAHTARLARI = frozenset({"baslangic", "hiza", "dis_duvar_t_bolme", "pencere", "kapi", "kose", "kapi_yeri", "son_pano",
-                                 "dis_pano_dayanagi", "genis_pencere", "kose_uzayan", "karkasli_panolar",
+                                 "dis_pano_dayanagi", "genis_pencere", "genis_pencere_eki", "kose_uzayan", "karkasli_panolar",
                                  "tek_ozel_pano", "dik_duvar_pencere", "izgara_x"})   # İE-11, İE-17, D-34 madde 5, İE-17 PR-2, İE-29, D-46, D-92, D-121
 KARKAS_ARTIK_CM = 20.0        # D-46: karkaslı panonun dışında kalan bu boydan kısa parça komşu panoyla tek parça olur (AP-14 veranda: 8,25 + 54,67)
 KARKAS_ACIKLIK_TURLERI = ("pencere", "dis_kapi")   # D-46: karkaslı kaplama duvar panosunun içindeki açıklıklar (dış duvar)
@@ -728,6 +728,14 @@ def _kur(is_emri: dict) -> Plan:
     if son_pano not in ("kosu", "son_aks"):                 # ızgaranın sondan bir önceki aksından başlar, gerekirse önünde yarım pano; montaj paftası)
         raise IsEmriHatasi(f"dizilim.son_pano bilinmiyor: {son_pano} (kosu | son_aks)")
     genis_pencere = dizilim.get("genis_pencere", "komsu")   # İE-17 PR-2: panodan geniş pencere "komsu" (BK-13: komşu tam panoyla 251; yoksa hata) |
+    genis_pencere_eki = []                                   # BK-116: [{"yon": "x" | "y", "eksen_cm": duvarın ekseni, "ek_cm": ek}] (Motor çerçevesinde)
+    for ge in dizilim.get("genis_pencere_eki") or []:
+        if not isinstance(ge, dict) or set(ge) != {"yon", "eksen_cm", "ek_cm"} or ge["yon"] not in ("x", "y") \
+                or not all(isinstance(ge[k], (int, float)) and not isinstance(ge[k], bool) for k in ("eksen_cm", "ek_cm")):
+            raise IsEmriHatasi(f"dizilim.genis_pencere_eki satırı yon (x | y), eksen_cm ve ek_cm ister: {ge}")
+        genis_pencere_eki.append((ge["yon"], float(ge["eksen_cm"]), float(ge["ek_cm"])))
+    if genis_pencere_eki and genis_pencere != "oda_ortasi":
+        raise IsEmriHatasi("dizilim.genis_pencere_eki yalnız genis_pencere: oda_ortasi ile yazılır")
     if genis_pencere not in ("komsu", "yarim_pano", "oda_ortasi"):   # "yarim_pano" (komşu yoksa odanın duvar parçası 62,75 + pencereli + 62,75;
         raise IsEmriHatasi(f"dizilim.genis_pencere bilinmiyor: {genis_pencere} (komsu | yarim_pano | oda_ortasi)")   # AP-09) | "oda_ortasi" (D-46, AP-11)
     karkasli_satirlar = _karkasli_satirlari(dizilim.get("karkasli_panolar"))   # D-46: doğrulama burada, uygulama planın sonunda
@@ -1657,7 +1665,8 @@ def _kur(is_emri: dict) -> Plan:
     # panosunu alır, sonuç yazılış sırasından bağımsızdır (geometri hakemi, 23 Ekim).
     genis_pencereler.sort(key=lambda t: (t[0].id, -next(k for k, q in enumerate(t[0].panolar) if q is t[1])))
     for d, p, aralik, ac in genis_pencereler:
-        yeni = _genis_pencere_panosu(d, p, aralik, ac, yarim_pano=genis_pencere == "yarim_pano", oda_ortasi=genis_pencere == "oda_ortasi")
+        yeni = _genis_pencere_panosu(d, p, aralik, ac, yarim_pano=genis_pencere == "yarim_pano", oda_ortasi=genis_pencere == "oda_ortasi",
+                                     ekler=genis_pencere_eki)
         if yeni.acilim.genislik > yeni.boy - 4:
             raise IsEmriHatasi(f"Açıklık panodan geniş: {ac} (pano {yeni.boy})")
 
@@ -2842,7 +2851,8 @@ def _pencere_yani_tek_pano(pts: list, q0: float, q1: float, lo_p: float, hi_p: f
     return yeni
 
 
-def _genis_pencere_panosu(d: "Duvar", p: Pano, aralik: Optional[tuple], ac: dict, yarim_pano: bool = False, oda_ortasi: bool = False) -> Pano:
+def _genis_pencere_panosu(d: "Duvar", p: Pano, aralik: Optional[tuple], ac: dict, yarim_pano: bool = False, oda_ortasi: bool = False,
+                          ekler: tuple = ()) -> Pano:
     """BK-13 (Lokman, kart 23 Ekim 06:23 "251'lik pano"): panodan geniş pencerenin panosu aynı duvardaki komşu tam panoyla birleşir.
     Komşu önce dizilim yönünde sonraki pano (+x ya da +y; arka-sol başlangıçta y duvarında arkadan öne), olmazsa önceki; ikisi de tam boy
     (125,5), komşu açıklıksız ve odanın duvar aralığında olmalı. Komşu yoksa açık hata; yalnız `dizilim.genis_pencere: yarim_pano` yazılıysa
@@ -2853,7 +2863,7 @@ def _genis_pencere_panosu(d: "Duvar", p: Pano, aralik: Optional[tuple], ac: dict
     n = pencere_kurali(p.acilim.olcu).pano
     tam = lambda q: abs(q.boy - MOD) < 1e-6
     if oda_ortasi:
-        return _genis_pencere_oda_ortasi(d, p, i, n, aralik, ac)
+        return _genis_pencere_oda_ortasi(d, p, i, n, aralik, ac, ekler)
     if tam(p) and aralik is not None:
         lo, hi = aralik
         for a in range(i, i - n, -1):
@@ -2883,7 +2893,7 @@ def _genis_pencere_panosu(d: "Duvar", p: Pano, aralik: Optional[tuple], ac: dict
                        f"{'; odanın duvar parçası 62,75 + pencereli pano + 62,75 olmuyor' if yarim_pano else ''}): {ac}")
 
 
-def _genis_pencere_oda_ortasi(d: "Duvar", p: Pano, i: int, n: int, aralik: Optional[tuple], ac: dict) -> Pano:
+def _genis_pencere_oda_ortasi(d: "Duvar", p: Pano, i: int, n: int, aralik: Optional[tuple], ac: dict, ekler: tuple = ()) -> Pano:
     """D-46 (İE-28; AP-11 paftası, 180/200: 62,75 + 251 + 62,75): `dizilim.genis_pencere: oda_ortasi`. Panodan geniş pencerenin n panoluk
     panosu odanın duvar parçasının (aks aralığı) ortasına konur; iki yanında kalan parça birer pano (ikisi de 20 ile 125,5 arası). Parçadaki öteki
     panolar açıklıksız, parçanın iki ucu pano ekinde olmalı; olmuyorsa açık hata (K21). Komşu kuralı (BK-13) bu anahtarla çalışmaz."""
@@ -2896,8 +2906,20 @@ def _genis_pencere_oda_ortasi(d: "Duvar", p: Pano, i: int, n: int, aralik: Optio
                 and abs(d.panolar[ic[-1]].a1 - hi) < 1e-6 and all(d.panolar[k].acilim is None for k in ic if k != i) \
                 and -1e-6 <= yan <= MOD + 1e-6 and (yan <= 1e-6 or yan >= 20.0 - 1e-9):   # yan parça yok ya da en az 20 (çok kısa pano sınırı)
             orta = (lo + hi) / 2.0
-            yeni = Pano(d, orta - L / 2.0, orta + L / 2.0, p.acilim)
-            parca = ([Pano(d, lo, yeni.a0)] if yan > 1e-6 else []) + [yeni] + ([Pano(d, yeni.a1, hi)] if yan > 1e-6 else [])
+            a0, a1 = orta - L / 2.0, orta + L / 2.0
+            # BK-116 (`dizilim.genis_pencere_eki`; Lokman, kart 6 Aralık 2026 09:35:24 UTC "Pano ekini makasa kaydır"): pencereli panonun yazılan
+            # eke yakın kenarı o eke (makasın ekseni) kayar; pano kısalır, yan parça uzar; pencere panonun ortasında kalır. Anahtarsız aynen.
+            for yon_, eksen_, ek_ in ekler:
+                if yon_ == d.yon and abs(eksen_ - d.c) < 0.5 and lo + 20.0 - 1e-9 <= ek_ <= hi - 20.0 + 1e-9:
+                    if abs(ek_ - a0) <= abs(ek_ - a1):
+                        a0 = ek_
+                    else:
+                        a1 = ek_
+                    if not (lo <= a0 < a1 <= hi) or a1 - a0 < MOD or max(a0 - lo, hi - a1) > MOD + 1e-6:
+                        raise IsEmriHatasi(f"dizilim.genis_pencere_eki: ek {ek_:g} pencereli panoyu 125,5'ten kısa bırakıyor ya da yan parçayı 125,5'ten uzun: {ac}")
+            yan = max(a0 - lo, hi - a1)
+            yeni = Pano(d, a0, a1, p.acilim)
+            parca = ([Pano(d, lo, yeni.a0)] if yeni.a0 - lo > 1e-6 else []) + [yeni] + ([Pano(d, yeni.a1, hi)] if hi - yeni.a1 > 1e-6 else [])
             d.panolar[ic[0]:ic[-1] + 1] = parca
             return yeni
     raise IsEmriHatasi(f"genis_pencere: oda_ortasi: {n} panoluk pencereli pano odanın duvar parçasına ortalanamıyor (parçanın uçları pano ekinde, "

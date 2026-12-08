@@ -875,7 +875,8 @@ def test_karkasli_kubbe_bilmedigi_evi_kurmaz():
 def test_kubbe_catisi_celisen_girdiyle_kurulmaz(kurulum, monkeypatch):
     """Kubbenin çatısı eksik ya da çelişen girdide sessizce yanlış çizmez; rehber açık hatayla durur (K21; BK-95 inceleme bulguları).
     - Saçak payı listedeki kubbe saçak sacı satırından okunur: satır yoksa ya da iki ölçü varsa okunamaz.
-    - Kubbenin OSB'si "OSB ve nem bariyeri" adımında gelir: ana çatıda OSB yoksa o adım yoktur.
+    - Kubbenin OSB'si "OSB ve nem bariyeri" adımında gelir. Ana çatısında OSB olmayan evde (trapez sac) çatı kaplaması adımında gelir
+      (BK-116, D-229: Yakup Toyran 101 m² onaylı rehber); İş Emri OSB'siz, liste OSB'li derse rehber kurulmaz.
     - Aşık sırası yükleme listesinin saydığı kadardır (D-28 madde 1): iki sayı ayrılırsa rehber kurulmaz.
     - Tepeyi geçen aşık sırası çizilemez.
     - Karkasın her pencere boşluğuna kart modelinden bir pencere gelir: eksik pencereyle boşluk açık kalmaz."""
@@ -893,7 +894,7 @@ def test_kubbe_catisi_celisen_girdiyle_kurulmaz(kurulum, monkeypatch):
         kur(satirlar_=S + [dict(ks[0], olcu="170 × 1000")])
     osbsiz = copy.deepcopy(ie)
     osbsiz["ozellikler"]["Çatı Kaplaması"] = "Trapez Saç"
-    with pytest.raises(veri.Desteklenmiyor, match="bu evin ana çatısında OSB yok, adım kurulmuyor"):
+    with pytest.raises(veri.Desteklenmiyor, match="çatıda OSB: İş Emri ile liste ayrışıyor"):
         kur(ie_=osbsiz)
 
     asil = LU._kubbe_catilari                                                   # liste yüzleri 60 cm uzun saysa: her yüzde 3 sıra

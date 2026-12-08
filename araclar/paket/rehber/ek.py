@@ -860,7 +860,10 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
         return [], set()
     if len(KB) != 1:
         raise ValueError(f"{len(KB)} kubbe; üretim çizimleri tek kubbenin (63 m²)")
-    kb = KB[0]
+    kb = kb_gercek = KB[0]
+    don = karkasli and kb.get("cephe") == "on"                                  # BK-116: ön cephedeki kubbe (Lokman, kart 6.12.2026 06:20:10 UTC)
+    if don:
+        kb = _kubbe_saga(kb)
     FR = {f["cerceve"]: f for f in json.loads(URETIM.read_text(encoding="utf-8"))}
     ek = []
     if karkasli:
@@ -921,12 +924,15 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
                                  ["Kaynak", "orijinal üretim çizimi (FrameBuilder)"]]})
     # kart modelinden: pencereler ve kubbenin çatısı (OSB + membran + shingle)
     OZ = ifc_ozellik(ifc_yolu, r"^(CATI_KUBBE_\d+_\d+|PENCERE_.*" + (r"|KUBBE_\d+_KOSE_DIREGI_\d+" if karkasli else "") + r")$")
-    pen = {n for n in OZ if n.startswith("PENCERE_") and _kubbede(ifc_yolu, n, kb)}
+    pen = {n for n in OZ if n.startswith("PENCERE_") and _kubbede(ifc_yolu, n, kb_gercek)}
     kd = sorted(n for n in OZ if "_KOSE_DIREGI_" in n)
     KK, CU = SS.parcalar()["kubbe_kose_kapamasi"]["deger"], SS.parcalar()["cektirme_usu"]["deger"]
     KD = {**SS.parcalar()["kubbe_kose_diregi"]["deger"], "u_kanat_cm": CU["kanat_mm"] / 10, "u_ezme_cm": CU["ezme_mm"] / 10}   # U'nun kanadı ve ezmesi çektirme U'sunun
     kb_ic = (kb["taban"][0] - 100, (kb["taban"][1] + kb["taban"][3]) / 2)       # binanın içinde bir nokta: kubbe duvarının 1 m içerisi
     U = ifc_ucgen(ifc_yolu, pen | {n for n in OZ if n.startswith("CATI_KUBBE")} | set(kd))
+    if don:                                                                     # kart modelinin üçgenleri de aynı sanal eksene
+        for u_ in U.values():
+            u_["v"] = [c for i in range(0, len(u_["v"]), 3) for c in (-u_["v"][i + 1], u_["v"][i], u_["v"][i + 2])]
     for n in kd:                                                                # özel açılı köşe direği + kapaması: panoların arasında (1, 2) ve düz duvarın ucunda (3, 4)
         xs, ys = U[n]["v"][0::3], U[n]["v"][1::3]
         arada = int(n.rsplit("_", 1)[1]) <= len(kb["panolar"]) - 1
@@ -967,7 +973,13 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
         if esler != list(range(len(PEN_YERI))):
             raise ValueError(f"kubbe pencereleri karkasın boşluklarıyla eşleşmiyor: {len(PEN_YERI)} boşluk, kart modelinde {len(esler)} kubbe penceresi "
                              f"(eşleşen panolar: {esler})")
-        return ek + _kubbe_catisi(kb, ls, CO, HZ["bina"]["duvar_h"]) + _kubbe_damlaligi(kb, ls, CO, HZ["bina"]["duvar_h"]), {n for n in pen}
+        ek = ek + _kubbe_catisi(kb, ls, CO, HZ["bina"]["duvar_h"]) + _kubbe_damlaligi(kb, ls, CO, HZ["bina"]["duvar_h"])
+        if don:                                                                 # parçalar sanal eksende kuruldu; `sahne.js` düşey eksende geri döndürür
+            for e in ek:
+                e["don"] = True
+                if "merkez" in e:                                               # odanın dizilim sırası gerçek yerden (`veri.kubbe_dizilimi`)
+                    e["merkez"] = [e["merkez"][1], -e["merkez"][0]]
+        return ek, {n for n in pen}
     for n in sorted(x for x in U if x.startswith("CATI_KUBBE")):
         ek.append({"adim": "kaplama", "sira": 400, "ad": "Kubbe çatısı (OSB + membran + shingle)", "kod": None, "mat": "roof", "mesh": U[n],
                    "satir": [["Bu parça", n], ["Liste", f"{ls('Kubbe OSB 11 mm')}; {ls('Kubbe üstü membran')}; {ls('Kubbe antrasit shingle')}"],
@@ -1538,6 +1550,21 @@ def _kubbe_damlaligi(kb: dict, ls, CO: dict, Hd: float) -> list[dict]:
         out.append({"adim": "kaplama", "sira": 320 + j, "ad": "Silikonize mastik", "kod": None, "mat": "dubel", "mesh": Mm, "sirali": "sonda", "kert": _kubbe_kerti(CO, Hd),
                     "satir": [["Bu parça", f"duvarla Z damlalık arasına sıkılır (kubbe çatısı, {yuz} yüz)"]]})
     return out
+
+
+def _kubbe_saga(kb: dict) -> dict:
+    """BK-116: ön cephedeki kubbenin sanal eksendeki kaydı. Düzlem 90° döner, (x, y) → (−y, x): ön duvar sağ duvar olur, dışarısı +x.
+    Dönme aynalamaz: panoların sırası, sağı ve solu aynı kalır. 63 m² evin onaylı kubbe kodu (M-21) bu kayıtla aynen koşar; çıkan
+    parçaları `sahne.js` geri döndürür (`e.don`). Başka cephe açık hata verir (`_kubbe_karkasli`)."""
+    R = lambda q: [-q[1], q[0]]                                                 # noqa: E731
+    k = dict(kb, cephe="sag", yon="y")
+    for a in ("dis", "ic", "bant", "sacak"):
+        k[a] = [R(q) for q in kb[a]]
+    k["tepe"] = R(kb["tepe"])
+    k["panolar"] = [dict(q, dis_kenar=[R(u) for u in q["dis_kenar"]], disari=R(q["disari"])) for q in kb["panolar"]]
+    x0, y0, x1, y1 = kb["taban"]
+    k["taban"] = [-y1, x0, -y0, x1]
+    return k
 
 
 def _kubbe_yuz_adlari(kb: dict) -> list[str]:
