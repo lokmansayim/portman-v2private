@@ -402,6 +402,7 @@
   "panel_deresi": "standart",
   "kubbe": "karkasli_pano",
   "panel_iskeleti": "makas_adimi", "kiris_omegasi": "sacak", "panel_kenar_saci": "sundurma_saclari",
+    "kose_deresi": "alin_onunde",
   "panel_cerceveleri": {
    "on": "YT101_veranda_panelleri/80-080C01.json",
    "sag": "YT101_veranda_panelleri/80-080C02.json",

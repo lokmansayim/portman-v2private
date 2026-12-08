@@ -27,6 +27,7 @@ IE = KOK / "araclar" / "paket" / "girdi" / "YT101_r01_rehber.json"
 HEDEF = Path(__file__).with_name("rehber_yt101")
 SIFIR, YAN = "Panel sıfır saçak sacı", "Sundurma yan kapama"
 SHA = "344465758f2ab7afeb9c5aa51dcc8d9f365f44e424b8dad9e1ed8dfc6ef0c15c"
+SHA_D231 = "720d6f0f59588765d6adde97f5043d05fdd541eaedad456c117fe982d7c8c6da"   # D-231: dere alın sacının önünde
 
 
 def _satir(p):
@@ -38,13 +39,15 @@ def test_kayit():
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
     assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (23, 603, 603, 24, [])
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
-    for s in ("8 Aralık 2026 11:32:49 UTC", "Onaylıyorum", "araclar/paket/girdi/YT101_r01_rehber.json", "D-229", "--tavan ters", SHA):
+    for s in ("8 Aralık 2026 11:32:49 UTC", "Onaylıyorum", "araclar/paket/girdi/YT101_r01_rehber.json", "D-229", "--tavan ters", SHA,
+              "D-231", "16:38:57", SHA_D231):
         assert s in oku, s
     karar = (KOK / "KARARLAR" / "D-229.md").read_text(encoding="utf-8")
     for s in ("11:32:49", "Onaylıyorum", "10:58:15", "değip kalmalı", SHA):
         assert s in karar, s
     r = json.loads(IE.read_text(encoding="utf-8"))["rehber"]
     assert (r["panel_kenar_saci"], r["kiris_omegasi"], r["surum"], r["kubbe"]) == ("sundurma_saclari", "sacak", "D-212", "karkasli_pano")
+    assert r["kose_deresi"] == "alin_onunde"         # D-231 (Lokman, kart 8 Aralık 2026 16:38:57 UTC)
 
 
 def test_onayli_parcalar_hedefte():

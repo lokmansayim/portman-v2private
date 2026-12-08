@@ -2145,10 +2145,17 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
 }));
 const HAT = Object.fromEntries(D.dere.hatlar.map(h => [h.ad, h]));
 const dereSerit = h => serit(h.yon === 'x' ? 'h' : 'v', h.kenar, h.out);   // yerel x dışa: 0 = saçak sacının alnı
+// BK-116 (`rehber.kose_deresi: "alin_onunde"`): kalkanın ucu cumbanın iç makasındaysa alın sacı alttan uzun kalır, saçak sacının alnını örter
+// (Lokman, 10.11.2026 21:26 UTC; 8.12.2026 07:41:07 UTC). Bu hattın deresi alın sacının önüne asılır: arka duvarı alın sacına değer (5 mm dışarı).
+const dereAlinOnu = h => !D.dere_alin_onu ? 0 : KALKAN.some(G => G.ucMakas && ['A', 'B'].some(end => {
+  if (G.ucMakas[end] == null) return false;
+  const { P, boyY } = ucPlan(G, end);   // hattın bir ucu kalkanın ucunda (vadi uzaması ve kapak payıyla 20 cm içinde)
+  return (h.yon === 'y') === boyY && Math.abs(h.kenar - (boyY ? P[0] : P[1])) < 0.5 && ['a0', 'a1'].some(u => Math.abs(h[u] - (boyY ? P[1] : P[0])) < 20);
+})) ? 0.5 : 0;
 const MD = M.dere, MI = M.inis;
 D.dere.hatlar.forEach((h, i) => {
   const S = dereSerit(h), g = S.yeni(), m = mat('gutter', AD.dere), [z0, z1] = [S.zOf(h.a0), S.zOf(h.a1)].sort((p, q) => p - q), L = (z1 - z0) / 100;
-  const sh = thick(DERE_K.map(([u, v]) => [u + SAC + 0.03, v]), 0.05);
+  const dx = dereAlinOnu(h), sh = thick(DERE_K.map(([u, v]) => [u + SAC + 0.03 + dx, v]), 0.05);
   const DA = h.alt !== undefined ? h.alt : DERE_ALT, da = h.adim ? AD[h.adim] : AD.dere;   // verandanın panelindeki dere (BK-108): kendi kotunda, panelin adımında
   const k = mesh(new THREE.ExtrudeGeometry(sh, { depth: L, bevelEnabled: false }), m); k.position.set(0, DA / 100, z0 / 100); g.add(k);
   // `gonye` (BK-99, D-187; Lokman, 29.11.2026: "dere sürekli olmalı"): komşu dereyle köşede buluşan uç 45° kesilir, kapak takılmaz; dere köşeyi döner
@@ -2158,7 +2165,7 @@ D.dere.hatlar.forEach((h, i) => {
   const GI = (h.gonye_ic || []).map(u => S.zOf(h[u]) / 100);
   GI.forEach(zc => gonyele(k, zc, Math.abs(zc - z1 / 100) < 1e-6 ? -1 : 1, 0));
   GZ.push(...GI);
-  const kap = new THREE.Shape(); DERE_K.slice(0, 10).forEach(([u, v], j) => j ? kap.lineTo((u + SAC + 0.03) / 100, v / 100) : kap.moveTo((u + SAC + 0.03) / 100, v / 100)); kap.closePath();
+  const kap = new THREE.Shape(); DERE_K.slice(0, 10).forEach(([u, v], j) => j ? kap.lineTo((u + SAC + 0.03 + dx) / 100, v / 100) : kap.moveTo((u + SAC + 0.03 + dx) / 100, v / 100)); kap.closePath();
   // kapaklar derenin içinde: dışı alın sacına değer (Lokman, 9.11.2026: "çakışma olmasın tam değme olsun")
   [z0 / 100, z1 / 100 - 0.001].filter(zz => !GZ.some(zc => Math.abs(zz - zc) < 0.002)).forEach(zz => { const c = mesh(new THREE.ExtrudeGeometry(kap, { depth: 0.001, bevelEnabled: false }), m); c.position.set(0, DA / 100, zz); g.add(c); });
   add(da, g, h.adim ? 40 + i : i, { kod: KB('dere'), ad: MD.ad, satir: [['Bu parça', `${h.ad} hat · ${fmtc(h.a1 - h.a0)} cm (paftada ${fmtc(h.pafta)}) · ${GZ.length ? (GZ.length > 1 ? 'iki ucu köşede gönyeli; dere köşeyi döner' : 'bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak') : 'iki ucunda kapak'}`], ['Kesit', MD.kesit], ['Pafta', MD.pafta], ['Liste', MD.liste], ...kartSat(KB('dere'))] });
@@ -2172,7 +2179,7 @@ D.dere.inisler.forEach((p, i) => {
   const sw = p.boru !== undefined ? p.boru : kolon ? p.sw : Math.min(D.dis[p.dis] - 17, Math.max(17, p.s));   // boru: köşe direği kaplamasının yanında
   // ya da kolonda; veri yerini verdiyse orada (İE-15 K6: cumbanın kısa yan saçağında evin köşesinde, ağzı tam hizasında; Lokman, 5 Kasım 2026)
   const so = p.agiz !== undefined ? p.agiz : Math.min(Math.max(h.a0, h.a1) - 6, Math.max(Math.min(h.a0, h.a1) + 6, sw));    // ağız: borunun hizasında
-  const zo = S.zOf(so), zw = S.zOf(sw), gx = SAC + 0.03 + 7.5, wx = yuzU + 4;
+  const zo = S.zOf(so), zw = S.zOf(sw), gx = SAC + 0.03 + 7.5 + dereAlinOnu(h), wx = yuzU + 4;
   const V = (x, y, z) => new THREE.Vector3(x / 100, y / 100, z / 100);
   const boru = (a, b) => { const d = new THREE.Vector3().subVectors(b, a), c = mesh(new THREE.BoxGeometry(0.06, d.length(), 0.08), m);
     c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); w.add(c); };
