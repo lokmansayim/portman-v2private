@@ -2463,6 +2463,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                        f"Ana çatı: {len(mk_ad[ana_q['ad']])} makas; iki uçta baş makas, arada orta makas. Açıklık {fmtc(AA)} cm (iki yanda {fmtc(SC)} cm saçak), "
                        f"eğim %{fmt(TAN * 100)} ({fmt(EGIM_D, 1)}°), tepe yaklaşık {fmt(tepe)} cm. " + " ".join(cumba_soz + kirma_soz) +
                        " Makasın alt başlığı duvarın üstündeki omegaya oturur. Yer ve sayı çatı tanımından (çizim, liste ve 3B modelle aynı)." +
+                       (" Cumbanın iç ucuna, ana çatının baş makasının önüne tek C profil takın; cumbanın aşıkları bu C'ye biner. "
+                        "C'nin önde durduğu yerde baş makas betopanı yoktur." if ASIK_C else "") +   # BK-113 sözü üretim makaslı yolda da (D-224)
                        (" Veranda panelinin çelik iskeleti (8 cm C profil) makaslarla birlikte gelir. İskeleti makaslardan sonra takın: duvara, "
                         "ön kirişe ve yan kirişe oturtun." if _isk else ""))
             mk["extra"] += [x for x in (LR("Kısa makas"), LR("Çapraz makas (kırma)")) if x] + [I("Üretim dosyası", f"{len(uad)} çerçeve: " + ", ".join(uad))]
