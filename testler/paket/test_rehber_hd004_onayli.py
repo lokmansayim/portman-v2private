@@ -1,6 +1,7 @@
 """71 m² 2+1 evin (disk arşivi HD-004) montaj rehberinin bütünü onaylı hedef örnektir (BK-113, D-210; D-28 madde 2 ve 3, D-183 madde 4).
 
-Lokman, 6 Aralık 2026 05:37:19 UTC: "onaylıyorum". Rehber 20 adım ve bitmiş bina, 510 parçadır (D-216: 63 m² düzeltmeleri bu evde de açık; önce 508). Kirişlerin üstündeki 2 saçak omegasının
+Lokman, 6 Aralık 2026 05:37:19 UTC: "onaylıyorum". Rehber 20 adım ve bitmiş bina, 508 parçadır (D-224: 63 m² 508 parçanın düzeltmeleri bu evde de açık, Lokman kart 8 Aralık 2026
+08:06:11 UTC "Onaylıyorum, böyle üretilsin"; önce D-216 ile 510, ondan önce 508). Kirişlerin üstündeki 2 saçak omegasının
 kesiti D-211 ile yenilendi (Lokman, kart 6 Aralık 2026 08:11:22 UTC: "Sonra: ayaklı ve dudaklı kesit").
 
 Hakem:
@@ -30,19 +31,23 @@ ISKELET, ASIK_C, OMEGA = "Veranda paneli iskeleti (8 cm C)", "Cumba aşık C'si"
 def test_kayit():
     """Hedef örneğin kaydı (D-28 madde 2): girdi, komut, onayın sözü ve saati; sayfa hatası yok."""
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
-    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 510, 510, 21, [])
+    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 508, 508, 21, [])
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
     for s in ("6 Aralık 2026 05:37:19 UTC", "onaylıyorum", "araclar/paket/girdi/HD004_r01_rehber.json", "D-210",
               "5711b37c4082c11680e9f9acee38f2da5d2c1860050dbdcf962b4dd0060b18b5",
               "596cb733a56949f08af52a042ef1aca71de214dd6bac77902aa1299a8292dc41",
               "D-211", "08:11:22 UTC", "a7f4e5abe54bfc7d234be6fecaf5b4e5446ca9695d7c5365db8f9509d7664f41",
-              "D-216", "7 Aralık 2026 11:13:04 UTC", "2286d116d6c1bac5725ec8200b437df0c2017fc7348f09fa4a32bb153db657f9"):
+              "D-216", "7 Aralık 2026 11:13:04 UTC", "2286d116d6c1bac5725ec8200b437df0c2017fc7348f09fa4a32bb153db657f9",
+              "D-224", "8 Aralık 2026 08:06:11 UTC", "04732d6dd87daf814b34dbf3da619e04d654da6a1269b23a5f87a8354eaaa3fa"):
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
     assert ie["cati"]["mahal_catilari"][0]["duvar_alti_cm"] == 20
     r = ie["rehber"]
     assert (r["panel_iskeleti"], r["cumba_ic_ucu"], r["kiris_omegasi"], r["adim"]["veranda"]["aralik"]) == ("makas_adimi", "tek_c", "sacak", 0.8)
     assert r["surum"] == "D-212"                     # D-216: 63 m²'nin D-212 ve D-213 düzeltmeleri bu evde de açık
+    assert (r["bas_makas_omegasi"], r["sacak_saci"], r["ic_bas_makas_omegasi"], r["osb_kalkan_ucu"], r["alin_ucu"], r["makas"],
+            r["cati_birlesimi"]) == ("kulak_kesik_verandada", "omega_altinda", "yok", "tam", "catiya_gore", "sirayla",
+                                     "kalkan_damlaligi")   # D-224: 63 m² 508 parçanın anahtarları
     assert r["adimsiz_oda"] == ["HOL"] and r["oda_sirasi"] == ["YATAK ODASI 1", "YATAK ODASI 2", "WC", "MUTFAK", "SALON"]
 
 
@@ -61,7 +66,10 @@ def test_onayli_parcalar_hedefte():
         "Özel kutu profil (kolon) 100 × 100"]                     # D-216: veranda ön ve yan kirişi + duvarsız sınırların 2 kirişi
     sinir = sorted(s["Bu parça"].split(" · ")[0] for p, s in zip(a["parts"], bu) if "duvarsız sınırın kirişi" in s.get("Bu parça", ""))
     assert sinir == ["hol ile mutfak arası", "salon ile mutfak arası"]
-    assert ad["Z damlalık"] == 3 and not any("sağ yan" in s["Bu parça"] for p, s in zip(a["parts"], bu) if p["ad"] == "Z damlalık")
+    assert ad["Z damlalık"] == 4 and not any("sağ yan" in s["Bu parça"] for p, s in zip(a["parts"], bu) if p["ad"] == "Z damlalık")
+    # D-224 (Lokman, 8 Aralık 2026 07:51:46 UTC: "cumba çatısı ile ana çatının birleştiği yerede damlalık gelmesi gerekiyor"): 63 m²'deki gibi
+    kz = [(p["s"], s["Bu parça"]) for p, s in zip(a["parts"], bu) if p["ad"] == "Z damlalık" and "kalkanının duvarı boyunca" in s["Bu parça"]]
+    assert kz == [(17, "ön cumba sağ yüzü · 1. parça · 210 cm, ana çatı ön kalkanının duvarı boyunca")]
     p9 = a["adimlar"][9]["p"]
     assert "tek C profil" in p9 and "betopanı yoktur" in p9 and "çelik iskeleti" in p9
 

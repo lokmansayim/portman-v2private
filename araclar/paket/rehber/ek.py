@@ -293,12 +293,14 @@ def uretim_makaslari(UM: dict, makas: list[dict], mahal_makaslari: list[dict], z
         if len(ms) != len(UM[aile]):
             raise Hata(f"üretim dosyasında {len(UM[aile])} {aile} makası, çatı tanımında {len(ms)}")
         for m, ad in zip(ms, UM[aile]):
-            if m.get("yon") != "y":
-                raise Hata("üretim makası yalnız y boyunca uzanan makasta kuruldu (63 m²)")
+            if m.get("yon") not in ("y", "x"):
+                raise Hata("üretim makası yalnız y ya da x boyunca uzanan makasta kurulur (63 m², 71 m²)")
             cati = m["cati"]
             kalem = ("Makas (baş)" if m["rol"] == "bas" else "Makas (orta)") if aile == "ana" else "Cumba makası · " + cati.split(" beşiği")[0]
-            parca(ad, m.get("kod") or ("MA-01" if m["rol"] == "bas" else "MA-02"), kalem, (m["konum"], m["bas"]), (m["konum"], m["son"]),
-                  f"{m['ad']} · x = {str(m['konum']).replace('.', ',')} cm (sol dış yüzden)", cati, len(ek))
+            yx = m["yon"] == "x"                  # 71 m²: makas x boyunca (A, B planda (bas, konum) → (son, konum))
+            parca(ad, m.get("kod") or ("MA-01" if m["rol"] == "bas" else "MA-02"), kalem,
+                  (m["bas"], m["konum"]) if yx else (m["konum"], m["bas"]), (m["son"], m["konum"]) if yx else (m["konum"], m["son"]),
+                  f"{m['ad']} · {'y' if yx else 'x'} = {str(m['konum']).replace('.', ',')} cm ({'ön dış yüzden' if yx else 'sol dış yüzden'})", cati, len(ek))
             m["uretim"] = ad
     kisa = sorted((m for m in mahal_makaslari if m["rol"] == "kisa"), key=lambda m: m["konum"])
     capraz = [m for m in mahal_makaslari if m["rol"] != "kisa"]

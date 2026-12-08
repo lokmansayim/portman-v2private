@@ -458,6 +458,13 @@
     },
     "panel_iskeleti": "makas_adimi",
     "cumba_ic_ucu": "tek_c",
-    "kiris_omegasi": "sacak"
+    "kiris_omegasi": "sacak",
+    "bas_makas_omegasi": "kulak_kesik_verandada",
+    "sacak_saci": "omega_altinda",
+    "ic_bas_makas_omegasi": "yok",
+    "osb_kalkan_ucu": "tam",
+    "alin_ucu": "catiya_gore",
+    "makas": "sirayla",
+    "cati_birlesimi": "kalkan_damlaligi"
   }
 }
