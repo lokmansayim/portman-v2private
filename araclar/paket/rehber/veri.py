@@ -89,7 +89,7 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar",), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
                       "panel_iskeleti": ("makas_adimi",), "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",),
-                      "surum": ("D-212",), "bas_makas_omegasi": ("kulak_kesik",), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
+                      "surum": ("D-212",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -580,7 +580,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     SIRA, BIRLES = oda_sirasi(odalar, SAYIM["yerlesim"]["baslangic"])
     RH = rehber_anahtarlari(ie, SIRA, bool(HZ.get("kubbeler")))                 # evin rehbere özgü seçimleri (BK-89, D-164)
     D212 = RH.get("surum") == "D-212"                                           # BK-117 (D-212): yalnız bu evde açık düzeltmeler
-    BMK = RH.get("bas_makas_omegasi") == "kulak_kesik"                          # saçağa çıkan baş makas omegasında iç kulak kesik
+    BMK = RH.get("bas_makas_omegasi") in ("kulak_kesik", "kulak_kesik_verandada")   # saçağa çıkan baş makas omegasında iç kulak kesik
+    BMK_V = RH.get("bas_makas_omegasi") == "kulak_kesik_verandada"             # gömme verandanın üstü de gövde dışı (71 m², 8.12.2026)
     ICB = RH.get("ic_bas_makas_omegasi") == "yok"                               # D-220: gövdenin içinde, altında destek olmayan baş makas omegası yok
     OKT = RH.get("osb_kalkan_ucu") == "tam"                                     # D-220: cumba mahyasının ötesinde ana çatı yüzünün OSB'si kalkana kadar
     AUC = RH.get("alin_ucu") == "catiya_gore"                                   # D-220 (Karar 5): ucu cumba mahyasına dayanan kalkanda alın sacı çatıya göre kesilir, 5 cm uzar
@@ -1364,6 +1365,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     if BMK:     # Lokman, 7 Aralık 2026 15:36:14 UTC: "kırmızı ile gösterdiğim yerden baş makas omegasının kulağını kes" (adım 7, saçağa çıkan uç).
         # 15:02:27 UTC: "dıştaki değilde içteki omega kulağı kesilecek … montajcı sahada düz olan dışarda kalan kulağı kesiyor".
         # Baş makas omegasının gövde dışındaki (saçaktaki) aralıkları `kulaksiz`: rehber iç kulağı orada çizmez. Başka hiçbir şey değişmez.
+        # Lokman, 8 Aralık 2026 07:20:51 UTC (71 m², cumbanın verandaya bakan saçağı): "içteki baş makas omegası kulağını kesmemişsin":
+        # gömme verandanın üstü de gövdenin dışıdır; orada saçağa çıkan uç da kulaksız. Veranda poligonu gövde dikdörtgeninden çıkarılır
+        # Yalnız `rehber.bas_makas_omegasi: "kulak_kesik_verandada"` yazan evde (71 m²); 63 m² `kulak_kesik` ile aynen kalır
+        # (Lokman, 7 Aralık 2026 11:13:04 UTC: "63 m² kesinlikle üzerine birşey yazma"; test `test_rehber_tk11_onayli`).
+        kapali_p = govde_p.difference(Polygon(GVK["poligon"])) if (BMK_V and GVK and GVK.get("poligon")) else govde_p
         yeni_ = []
         for o in omega_duvar:
             if o["tur"] != "bas":
@@ -1371,7 +1377,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                 continue
             yat = o["o"] == "h"
             ln = LineString([(o["a0"], o["perp"]), (o["a1"], o["perp"])] if yat else [(o["perp"], o["a0"]), (o["perp"], o["a1"])])
-            kes = govde_p.intersection(ln)
+            kes = kapali_p.intersection(ln)
             ic_ = birlestir(sorted([round(min(q[0 if yat else 1] for q in g.coords), 2), round(max(q[0 if yat else 1] for q in g.coords), 2)]
                                    for g in getattr(kes, "geoms", [kes]) if not g.is_empty and g.length > 0.5))
             kul = [[a0, a1] for a0, a1 in cikar([[o["a0"], o["a1"]]], ic_) if a1 - a0 > 0.5]

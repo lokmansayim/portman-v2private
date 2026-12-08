@@ -221,6 +221,16 @@ function lc(s1, h1, s2, h2, m, d = CH, w = MAKAS_KAL) {   // yerel çubuk, s–h
   const o = mesh(new THREE.BoxGeometry(len / 100, d / 100, w / 100), m);
   o.position.set((s1 + s2) / 200, (h1 + h2) / 200, 0); o.rotation.z = Math.atan2(h2 - h1, s2 - s1); return o;
 }
+// Makasın üst başlığı, uçları düşey kesik (D-212 anahtarlı ev; Lokman, 8.12.2026 07:20:51 UTC: "makaslar saçak sacının dışına çıkıyor gibi
+// iç içe geçme olmamalı"): eğime dik kesik kutunun üst köşesi makasın ucundan dışarı taşıyordu (18,2°'de 0,7 cm), saçak sacının alnını
+// delip geçiyordu. Başlık makasın ucunda düşey kesilir: s1 ve s2 düşey çizgileri arasında, merkez çizgisinin ± `d / 2 / cos` kadar üstü ve altı.
+function lcDus(s1, h1, s2, h2, m, d = CH, w = MAKAS_KAL) {
+  if (!D212) return lc(s1, h1, s2, h2, m, d, w);
+  const v = d / 2 * Math.hypot(s2 - s1, h2 - h1) / Math.abs(s2 - s1), sh = new THREE.Shape();
+  sh.moveTo(s1 / 100, (h1 - v) / 100); sh.lineTo(s2 / 100, (h2 - v) / 100); sh.lineTo(s2 / 100, (h2 + v) / 100); sh.lineTo(s1 / 100, (h1 + v) / 100); sh.closePath();
+  const gm = new THREE.ExtrudeGeometry(sh, { depth: w / 100, bevelEnabled: false }); gm.translate(0, 0, -w / 200);
+  return mesh(gm, m);
+}
 // Sac profil kesiti: orta çizgiden kalınlık verilir (cm). Ölçüler Lokman'ın el çizimi, sac 1 mm.
 function thick(pts, t) {
   const n = pts.length, A = [], B = [];
@@ -957,7 +967,7 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
 function makasKur(R, s0, s1, wl, NB, T0, m, dus = 0) {
   const g = new THREE.Group(), sm = R.M, off = CH / 2 / R.cos, yt = s => ysR(R, s) - dus / R.cos - off, yb = TB + CH / 2;
   g.add(lc(s0, yb, s1, yb, m));
-  g.add(lc(s0, yt(s0), sm, yt(sm), m)); g.add(lc(s1, yt(s1), sm, yt(sm), m));
+  g.add(lcDus(s0, yt(s0), sm, yt(sm), m)); g.add(lcDus(s1, yt(s1), sm, yt(sm), m));
   // uç dikmeleri: üstü eğimin alçak kenarında biter, aşık oturma yüzünün üstüne taşmaz (Lokman, 9.11.2026: "çakışma olmasın tam değme olsun")
   [s0 + 2.25, s1 - 2.25].forEach(s => g.add(lc(s, TB, s, Math.min(ysR(R, s - 2.25), ysR(R, s + 2.25)) - dus / R.cos, m)));
   wl.forEach(s => g.add(lc(s, TB + CH, s, yt(s) - off, m)));
@@ -996,7 +1006,7 @@ D.makas.forEach((mk, i) => {
 // makasının üst başlığının çizgisinde; cumbanın aşıkları ona biner.
 (D.asik_c || []).forEach(c => {
   const R = RF[c.R], m = mat('truss', AD.makas), g = new THREE.Group(), off = CH / 2 / R.cos, yt = s => ysR(R, s) - off;
-  g.add(lc(c.bas, yt(c.bas), R.M, yt(R.M), m)); g.add(lc(c.son, yt(c.son), R.M, yt(R.M), m));
+  g.add(lcDus(c.bas, yt(c.bas), R.M, yt(R.M), m)); g.add(lcDus(c.son, yt(c.son), R.M, yt(R.M), m));
   const w = c.yon === 'y' ? cerceve(Math.PI / 2, c.konum, 0) : cerceve(0, 0, c.konum); w.add(g);
   add(AD.makas, w, 800, { kod: null, ad: c.ad, satir: [['Bu parça', c.bu], ['Görev', 'cumbanın aşıkları bu C\'ye biner'], ['Betopan', 'C\'nin önde durduğu yerde baş makas betopanı yoktur'], ['Profil', M.makas_profil]] });
 });
