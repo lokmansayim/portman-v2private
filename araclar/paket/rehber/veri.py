@@ -88,7 +88,7 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "adimsiz_oda": None, "makas": ("sirayla",), "adim": None, "mahal_sacagi": ("standart",),      # BK-97, D-181; `mahal_sacagi` BK-99, D-187
                       "cati_birlesimi": ("standart",), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar", "kisa_kol_duvarda"), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
-                      "panel_iskeleti": ("makas_adimi",), "panel_cerceveleri": None, "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",),
+                      "panel_iskeleti": ("makas_adimi",), "panel_cerceveleri": None, "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",), "panel_kenar_saci": ("sundurma_saclari",),
                       "surum": ("D-212",), "bas_makas_omegasi": ("kulak_kesik",), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
@@ -2781,8 +2781,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                     + ("Damlalığın 125 mm kolunu panelin üstüne bindirin. 40 mm kolunu duvara yaslayın. " if _k1.get("damla_duvar") else
                        "Damlalığın 125 mm kolunu panelin üstüne bindirin. Duvardaki kolu saçağa kadar çıkarın. " if _k1.get("damla_bicim") else
                        "Damlalığın alt kolunu sacın üstüne bindirin. ") +
-                    "Duvarla damlalığın arasına silikonize mastik sıkın. Saçak uçlarına özel büküm saçak sacı takın. Açık yanlara sundurma "
-                    "kapama takın."
+                    "Duvarla damlalığın arasına silikonize mastik sıkın. "
+                    + ("Sacın bittiği, derenin geldiği kenara sundurma sıfır saçak takın. Hadvenin geldiği açık yanlara sundurma yan kapama takın."
+                       if RH.get("panel_kenar_saci") else "Saçak uçlarına özel büküm saçak sacı takın. Açık yanlara sundurma kapama takın.")
                     + (" Panellerin saçak ucuna dereyi asın. İnişleri ön sol köşe kolonundan ve sağ kenarın arka kolonundan indirin."
                        if RH.get("panel_deresi") else ""))
         _pa["kamera"] = K([_vx - 150, 2.0, _vy - 60], 0.75, 0.5, 15, True)
@@ -3016,6 +3017,14 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         else:
             _kp["p"] += " Kubbede önce OSB'nin üstüne fırçayla siyah bitüm izolasyon sürün. Sonra kubbeyi yaprak shingle ile kaplayın."
         _kp["rows"] += [x for x in (LR("Kubbe üstü membran"), LR("Kubbe antrasit shingle")) if x]
+    if RH.get("panel_kenar_saci") == "sundurma_saclari":   # BK-116 (Lokman, 8 Aralık 2026 09:48:37 kart, 09:50:25 ve 09:50:43 UTC): veranda panelinde sacın bittiği,
+        # derenin konduğu kenara sundurma sıfır saçak; hadvenin geldiği yan kenara sundurma yan kapama. Kesit Lokman'ın yüklediği boyalı sac malzeme çiziminden (cm).
+        for su_ in sundurma:
+            # Alttaki 20 mm basamak ve 20 mm damlalık ucu ÇİZİLMEZ (`basamak: False`): kiriş panelin kenarıyla aynı hizada, basamak kirişin içine denk gelir; Lokman'a soruldu.
+            su_["kenar"] = {"basamak": False, "sifir": [7.0, 14.0, 2.0, 2.0], "sifir_ad": "Sundurma sıfır saçak",
+                            "sifir_kesit": "üst kanat 70 mm (ucunda 10 mm kıvrım) · alın 140 mm · altta 20 mm basamak ve 20 mm damlalık ucu",
+                            "yan": [11.0, 17.0, 2.0, 2.0, 2.1], "yan_ad": "Sundurma yan kapama",
+                            "yan_kesit": "üst kanat 110 mm (ucunda 30 mm eğik kıvrım ve 10 mm dudak) · alın 170 mm · altta 20 mm basamak ve 20 mm damlalık ucu"}
     return {
         **({"d212": True} if D212 else {}),
         **({"bmk": True} if BMK else {}),

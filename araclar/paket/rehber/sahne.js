@@ -862,6 +862,16 @@ function matKes(key, step, pl, ad) {
     { kod: null, ad: 'Silikonize mastik', satir: [['Bu parça', Z_DAMLA.mastik_bu], ['Liste', `${LS.mastik} (listedeki mastikten; ayrı satır yok)`], ['Kaynak', Z_DAMLA.mastik_kaynak]] });
   // özel büküm saçak sacı: dış uçta panelin alnını örter (gösterim: alın + üstte sacın altına 3 cm tırnak); bindirmede üstteki parça dışarıda
   su.sacak.forEach(([a, b], i) => {
+    if (su.kenar) {   // BK-116: sundurma sıfır saçak, kesit malzeme çiziminden (Lokman, 8 Aralık 2026 09:48:37 ve 09:50:25 UTC): sacın bittiği, derenin konduğu kenarda
+      const [us, al, bs, dm] = su.kenar.sifir, k = i % 2, e = D_ + 0.02 + k * (T_ + 0.03), t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
+      const ht = ust(e) + t0 + T_, hb = ht - al;
+      g.add(profilX([[yy(e - us), ust(e - us) + t0], [yy(e), ust(e) + t0], [yy(e), ust(e) + t0 + T_], [yy(e - us), ust(e - us) + t0 + T_]], su.x0 + a, su.x0 + b, m_));
+      g.add(profilX([[yy(e), hb], [yy(e + T_), hb], [yy(e + T_), ht], [yy(e), ht]], su.x0 + a, su.x0 + b, m_));
+      if (su.kenar.basamak) g.add(profilX([[yy(e - bs), hb], [yy(e), hb], [yy(e), hb + T_], [yy(e - bs), hb + T_]], su.x0 + a, su.x0 + b, m_));
+      if (su.kenar.basamak) g.add(profilX([[yy(e - bs), hb - dm], [yy(e - bs + T_), hb - dm], [yy(e - bs + T_), hb], [yy(e - bs), hb]], su.x0 + a, su.x0 + b, m_));
+      ekle(st, g, o++ * 0.6 + 8, { kod: null, ad: su.kenar.sifir_ad, satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, sacın bittiği, derenin konduğu kenarda${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Kesit', su.kenar.sifir_kesit], ['Montaj', 'üst kanat panelin üstüne oturur, sac üstüne biner; alın panelin alnını örter'], ['Liste', LS.sacak]] });
+      return;
+    }
     const k = i % 2, e = D_ + 0.02 + k * (T_ + 0.03), t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
     g.add(profilX([[yy(e), ust(D_) - su.kal - 1], [yy(e + T_), ust(D_) - su.kal - 1], [yy(e + T_), ust(e + T_) + t0 + T_], [yy(e), ust(e) + t0 + T_]], su.x0 + a, su.x0 + b, m_));
     g.add(profilX([[yy(D_ - 3), ust(D_ - 3) + t0], [yy(e), ust(e) + t0], [yy(e), ust(e) + t0 + T_], [yy(D_ - 3), ust(D_ - 3) + t0 + T_]], su.x0 + a, su.x0 + b, m_));
@@ -870,6 +880,17 @@ function matKes(key, step, pl, ad) {
   // sundurma kapama: iki yanda panelin yan yüzünü örter
   [su.x0 - 0.2, su.x1 + 0.1].forEach((x, i) => {
     if (su.kapama && !su.kapama[i]) return;
+    if (su.kenar) {   // BK-116: sundurma yan kapama, kesit malzeme çiziminden (Lokman, 8 Aralık 2026 09:50:25 UTC): hadvenin geldiği yan kenarda
+      const [us, al, bs, dm, tr] = su.kenar.yan, sg = i ? 1 : -1, xf = i ? su.x1 + 0.8 : su.x0 - 0.9,   /* alın, yan kirişin üstündeki saçak omegasının dudağının (0,7 cm) dışında */ g = new THREE.Group(), m_ = mt('trim', st);
+      const dy = (su.duvar_yani || [])[i], ht = SL + SV + SB + 2.6, yp = (x0, x1, h0, h1) => profilX([[yy(DD), ust(DD) + h1], [yy(D_ + 0.2), ust(D_ + 0.2) + h1], [yy(D_ + 0.2), ust(D_ + 0.2) + h0], [yy(DD), ust(DD) + h0]], Math.min(x0, x1), Math.max(x0, x1), m_);
+      const xi = xf + (i ? 0 : 0.1);                       // alnın panele bakan yüzü
+      g.add(yp(xf, xf + 0.1, ht - al, ht));                 // alın
+      g.add(yp(xi, xi - sg * us, ht, ht + T_));             // üst kanat: hadvenin üstünde
+      g.add(yp(xi - sg * us, xi - sg * us + sg * T_, ht - tr, ht));   // uçtaki kıvrım aşağı
+      if (!dy && su.kenar.basamak) { g.add(yp(xi, xi - sg * bs, ht - al, ht - al + T_)); g.add(yp(xi - sg * bs, xi - sg * bs + sg * T_, ht - al - dm, ht - al)); }
+      ekle(st, g, o++ * 0.6 + 9, { kod: null, ad: su.kenar.yan_ad, satir: [['Bu parça', `${i ? 'sağ' : 'sol'} yan · ${fmtc(D_)} cm, hadvenin geldiği kenarda`], ['Kesit', su.kenar.yan_kesit], ['Montaj', 'üst kanat sacın kenar hadvesinin üstüne biner; alın panelin yan yüzünü örter'], ['Liste', LS.kapama]] });
+      return;
+    }
     const ka = (su.duvar_yani || [])[i] ? 0 : 1;   // duvara dayanan yanda (BK-106) kapamanın alt dudağı yok: altında ön kiriş var
     ekle(st, profilX([[yy(DD), ust(DD) + 1 + SV], [yy(D_ + 0.2), ust(D_ + 0.2) + 1 + SV], [yy(D_ + 0.2), ust(D_) - su.kal - ka], [yy(DD), ust(DD) - su.kal - ka]], x, x + 0.1, mt('trim', st)), o++ * 0.6 + 9,
       { kod: null, ad: 'Sundurma kapama', satir: [['Bu parça', `${i ? 'sağ' : 'sol'} yan · ${fmtc(D_)} cm`], ['Biçim', 'panelin yan yüzünü örter; ölçü gösterim'], ['Liste', LS.kapama]] });
