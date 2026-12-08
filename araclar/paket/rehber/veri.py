@@ -583,6 +583,9 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     odalar = [dict(o, acik=False) for o in HZ["odalar"]]
     SIRA, BIRLES = oda_sirasi(odalar, SAYIM["yerlesim"]["baslangic"])
     RH = rehber_anahtarlari(ie, SIRA, bool(HZ.get("kubbeler")))                 # evin rehbere özgü seçimleri (BK-89, D-164)
+    # D-232: `panel_kenar_saci` anahtarlı evde listede panel kenar sacları rehberdeki adlarla (Lokman kart 8 Aralık 2026 22:13:00 UTC)
+    SSA, SKA = (("Panel sıfır saçak sacı", "Sundurma yan kapama") if RH.get("panel_kenar_saci") == "sundurma_saclari"
+                else ("Özel büküm saçak sacı", "Sundurma kapama"))
     D212 = RH.get("surum") == "D-212"                                           # BK-117 (D-212): yalnız bu evde açık düzeltmeler
     BMK = RH.get("bas_makas_omegasi") in ("kulak_kesik", "kulak_kesik_verandada")   # saçağa çıkan baş makas omegasında iç kulak kesik
     BMK_V = RH.get("bas_makas_omegasi") == "kulak_kesik_verandada"             # gömme verandanın üstü de gövde dışı (71 m², 8.12.2026)
@@ -1040,12 +1043,12 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             D_ = abs(yw - yo)
             sc = satirlar("Trapez sac · " + m["ad"]) or satirlar("Trapez sac · " + kucuk(m["ad"]))
             dm, dm_ls = dizi("Damlalık" if satirlar("Damlalık") else "Özel mahya (geniş)", 280, *damla)   # listede çatının duvara dayandığı kenarın sacı
-            sk, sk_ls = dizi("Özel büküm saçak sacı", 250, *sacak)
+            sk, sk_ls = dizi(SSA, 250, *sacak)
             kr = m["kirisler"][0]
             return {"ad": ad, "x0": _r(x0), "x1": _r(x1), "yw": _r(yw), "yo": _r(yo), "out": -1, "ust": _r(ust), "alt_uc": _r(ust - m["egim"] * D_),
                     "egim": m["egim"], "kal": KAL, "sac": sac, "sac_L": _r((D_ + 5) * math.sqrt(1 + m["egim"] ** 2)), "damla": dm, "sacak": sk,
                     "liste": {"panel": ls(f"Çatı paneli (hafif çelik) · {m['ad']}"), "sac": ls(sc[0]["kalem"]) if sc else "listede satırı yok",
-                              "damla": dm_ls, "sacak": sk_ls, "kapama": ls("Sundurma kapama"), "mastik": ls("Silikonize mastik")},
+                              "damla": dm_ls, "sacak": sk_ls, "kapama": ls(SKA), "mastik": ls("Silikonize mastik")},
                     "kolon": len(vpn["kolonlar"]), "kiris": len(vpn["kirisler"]), "k0": _r(kr[4]), "k1": _r(kr[5]), "yan": [], "gomme": True,
                     "damla_x1": _r(x0 + dm[-1][1]), "kol": m["ad"], **ek}
 
@@ -2194,7 +2197,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                             "alt": [[[_px, _qy - _ts], [_qx + 50, _qy - _ts]], [[_qx + _ts, _qy - 50], [_qx + _ts, _py]]],   # sacın saçak ucu
                             "kesit": (f"iki kanat, her biri {fmtc(_km['kanat_cm'] * 10)} mm; kanadın ucunda kulak: {fmtc(_km['asagi_cm'] * 10)} mm aşağı, "
                                       f"{fmtc(_km['disa_cm'] * 10)} mm dışarı, ucunda {fmtc(_km['ezme_cm'] * 10)} mm ezme (63 m² evdeki kırma mahyası)"),
-                            "liste": "listede satırı yok"}
+                            "liste": ls("Düz mahya (kırma hattı)")}
         elif RH.get("panel_deresi") == "standart":
             _kl = [k_ for v_ in verandalar for k_ in v_["kolon"]]
             if len(_kl) != 1:
@@ -2810,7 +2813,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                        if RH.get("panel_deresi") else ""))
         _pa["kamera"] = K([_vx - 150, 2.0, _vy - 60], 0.75, 0.5, 15, True)
         _pa["rows"] = [x for x in ([LR(f"Çatı paneli (hafif çelik) · {m['ad']}") for m in vpk] + [LR(f"Trapez sac · {m['ad']}") for m in vpk] +
-                                   [I("Z damlalık", _k1["liste"]["damla"]), LR("Özel büküm saçak sacı"), LR("Sundurma kapama"),
+                                   [I("Z damlalık", _k1["liste"]["damla"]), LR(SSA), LR(SKA), LR("Düz mahya (kırma hattı)"),
                                     I("Silikonize mastik", "duvarla damlalık arasına (listedeki mastikten)")]) if x]
     if CAP:                                       # İE-15 K6: beşik + çapraz cumbanın yazıları (62 m²'nin cumbası gibi; yerler çatı tanımından)
         AD_ = {x["ad"]: x for x in adim if "ad" in x}

@@ -741,7 +741,13 @@ def _gorunen_boy(ck: dict, p_a, p_b, za, zb, kendi, pay=0.5) -> float:
     return hat_.difference(unary_union(alt)).length if alt else L0
 
 
-def _mahal_paneli_parcasi(ad: str, m: dict, ck: dict) -> dict:
+def _sundurma_saclari(ie: dict) -> bool:
+    """D-232: İş Emri'nin `rehber.panel_kenar_saci` anahtarı `sundurma_saclari` ise panel çatının kenar sacları listede montaj rehberindeki
+    adlarla ve yerlerle sayılır (Yakup Toyran 101 m²). Anahtarsız İş Emri eski yoldan gider."""
+    return ((ie.get("rehber") or {}).get("panel_kenar_saci") == "sundurma_saclari")
+
+
+def _mahal_paneli_parcasi(ad: str, m: dict, ck: dict, uclar: bool = False) -> dict:
     """Açık mahalin kendi tek eğimli panel çatısının (`cati_serit.mahal_catilari`, tek_yon) liste parçası. Girintili gövdenin beşiği
     (`_serit_catilari`, AP-09) ve çapraz cumbalı çatı (`_capraz_cumba_catilari`, BK-102 / D-193) aynı parçayı buradan alır (D-183 madde 7)."""
     from .veranda import kot
@@ -766,9 +772,28 @@ def _mahal_paneli_parcasi(ad: str, m: dict, ck: dict) -> dict:
                 sac_k.append(round(L_ / 100, 3))
         else:
             yan_k.append(round(math.hypot(L_, za - zb) / 100, 3))
+    ek = {}
+    if uclar:
+        # D-232 (`rehber.panel_kenar_saci: sundurma_saclari`; Lokman kart 8 Aralık 2026 22:13:00 UTC "Üçü de tablodaki gibi (öneri)"):
+        # sundurma yan kapama panelin açık uçlarında, montaj rehberindeki gibi (uç başına ayrı parça; başka çatının saçağı altında kalsa da).
+        # Köşe panelinin çaprazı (eksene paralel olmayan eğik kenar) yan değildir: orada düz mahya (kırma hattı) var. Uç, saçağa (alçak
+        # kenarın kotuna) inen eğik kenardır; saçağa inmeyen eğik kenar gövdenin öne çıkan duvarının yanıdır (rehberde Z damlalık).
+        zinc, kosegen = [], []
+        for (ax, ay), (bx, by) in zip(pl, pl[1:] + pl[:1]):
+            za, zb = kot(D_, ax, ay), kot(D_, bx, by)
+            if abs(za - zb) < 1e-6:
+                continue
+            L_ = math.hypot(math.hypot(bx - ax, by - ay), za - zb)
+            if abs(bx - ax) > 0.5 and abs(by - ay) > 0.5:
+                kosegen.append(round(L_ / 100, 3))
+            elif zinc and zinc[-1][1] == (ax, ay):
+                zinc[-1] = [zinc[-1][0] + L_, (bx, by), min(zinc[-1][2], za, zb)]
+            else:
+                zinc.append([L_, (bx, by), min(za, zb)])
+        ek = {"uc_yanlari_m": [round(z_[0] / 100, 3) for z_ in zinc if abs(z_[2] - m["alt_kot"]) < 1e-6], "kosegen_m": kosegen}
     return {"ad": ad, "tip": "tek_yon", "aciklik_cm": derin, "boy_cm": boy, "egim_yuzde": round(float(m["egim"]) * 100, 4),
             "sacak_cm": float(m["sacak"]), "kalkan": 0, "makas_yok": True, "mahal_paneli": True, "acik": True, "mahya_boy_cm": boy,
-            "sacak_hatlari_m": sac_k, "alin_kenarlari_m": yan_k, "makas_kosu_cm": boy,
+            "sacak_hatlari_m": sac_k, "alin_kenarlari_m": yan_k, "makas_kosu_cm": boy, **ek,
             "not": "Motor (İE-17 PR-2): açık mahalin kendi panel çatısı (hafif çelik çatı paneli; PK-07'nin veranda saçağı gibi)"}
 
 
@@ -888,7 +913,7 @@ def _serit_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
                         **({"dere_ici_m": hat[ad]["vadi"]} if hat[ad]["vadi"] else {}), **({"kirma_m": hat[ad]["kirma"]} if hat[ad]["kirma"] else {}),
                         "makas_kosu_cm": boy, "not": "Motor (İE-17 PR-2): açık mahalin köşe kırması, ana çatının yüzü; kenarları çatının kenarlarından"})
             continue
-        out.append(_mahal_paneli_parcasi(ad, m, ck))
+        out.append(_mahal_paneli_parcasi(ad, m, ck, _sundurma_saclari(ie)))
     return out, t
 
 
@@ -1003,7 +1028,7 @@ def _capraz_cumba_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
     if yavru_p is not None:
         out[1]["makas_yeri"] = (f"evin paftasındaki makas planı (D-116): kalkan duvarının ekseninden {sy(MOD_CM)} arayla {len(makas)} makas")
     for m in t.get("mahal_catilari") or []:                                  # BK-102 (D-193): gömme verandanın tek eğimli paneli (AP-09'un parçası)
-        out.append(_mahal_paneli_parcasi(m["ad"], m, ck))
+        out.append(_mahal_paneli_parcasi(m["ad"], m, ck, _sundurma_saclari(ie)))
     return out, t
 
 
@@ -2053,8 +2078,27 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
          "PK-01 ve PK-02'de tuttu; PK-07'nin listesinde 9 + özel büküm 2 (iki kenar birlikte yuvarlanmış), kitap kenarları ayrı yuvarlar: 10 + sundurma kapama 2")
     if ob.get("alin"):
         ekle("1002", "Özel büküm alın sacı", f"L {mm_m(pa_)}", ob["alin"], "Pafta", "özel büküm saçlar paftası", "PK-07 2 tuttu")
+    ss_ = any("uc_yanlari_m" in c for c, _o in C if panelli(c))      # D-232: kenar sacları montaj rehberindeki adlarla ve yerlerle
     for anahtar, boy_k, kenar, ob_k in (("sacak", p_sacak, "saçakları", "sacak"), ("yan", p_yan, "eğik kenarları (yanları)", "alin")):
-        if boy_k > 0:
+        if boy_k > 0 and ss_:
+            pr_ = pck[anahtar]
+            pb_ = pr_["parca_boyu_m"] - pr_["bindirme_m"]
+            if anahtar == "sacak":
+                ekle("1002", "Panel sıfır saçak sacı", f"L {mm_m(pr_['parca_boyu_m'])}", TAVAN(boy_k / pb_), "Montaj rehberi (D-232)",
+                     f"çatı panelli parçanın saçakları {od(boy_k)} m ÷ ({sy(pr_['parca_boyu_m'])} − {sy(pr_['bindirme_m'])} bindirme)",
+                     "Lokman kart 8 Aralık 2026 22:13:00 UTC; rehberdeki panel sıfır saçak sacı (eski adı özel büküm saçak sacı)")
+                continue
+            uc = [x for c, _o in C if panelli(c) for x in c.get("uc_yanlari_m", [])]
+            ekle("1002", "Sundurma yan kapama", f"L {mm_m(pr_['parca_boyu_m'])}", sum(TAVAN(x / pb_) for x in uc), "Montaj rehberi (D-232)",
+                 f"çatı panelli parçanın açık uçları {' + '.join(od(x) for x in uc)} m, uç başına ayrı parça ({sy(pb_)} m'ye kadar bir parça); "
+                 "köşe çaprazı yan sayılmaz", "Lokman kart 8 Aralık 2026 22:13:00 UTC; rehberdeki sundurma yan kapama (eski adı sundurma kapama)")
+            kg = [x for c, _o in C if panelli(c) for x in c.get("kosegen_m", [])]
+            if kg:
+                pm_ = 2.8                                       # düz mahya L 2800 (M-16: tek kat panelin düz mahyası L 2800)
+                ekle("1002", "Düz mahya (kırma hattı)", f"L {mm_m(pm_)}", TAVAN(max(kg) / pm_), "Montaj rehberi (D-232)",
+                     f"köşe panelinin çaprazı {od(max(kg))} m ÷ {sy(pm_)} (iki kolun ortak kenarı, bir kez)",
+                     "Lokman kart 8 Aralık 2026 22:13:00 UTC; rehberde köşe çaprazındaki düz mahya (63 m² evin kırma mahyası kesiti)")
+        elif boy_k > 0:
             pr_ = pck[anahtar]
             ekle("1002", pr_["ad"], f"L {mm_m(pr_['parca_boyu_m'])}", TAVAN(boy_k / (pr_["parca_boyu_m"] - pr_["bindirme_m"])), "Kural kitabı",
                  f"çatı panelli parçanın {kenar} {od(boy_k)} m ÷ ({sy(pr_['parca_boyu_m'])} − {sy(pr_['bindirme_m'])} bindirme)",
