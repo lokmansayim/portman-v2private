@@ -2885,6 +2885,11 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         _AD2 = {x["ad"]: x for x in adim if "ad" in x}
         _kp = _AD2[f"{kap_ad} ve mahya"]
         _kp["p"] = "Ters mahyadan sonra: " + _kp["p"][:1].lower() + _kp["p"][1:] + SS.vadi_kenari(kap_ad)
+        if birlesim and birlesim["duvar"]:        # BK-116: kalkan duvarı damlalığının yazısı (BK-100'deki cümleler)
+            _dv2 = birlesim["duvar"]
+            _kp["p"] += (f" {_dv2[0]['ad'][:1].upper() + _dv2[0]['ad'][1:]}nın duvarı boyunca Z damlalık takın ({' ve '.join(sorted({yuz[d_['yuz']]['ad'] for d_ in _dv2}))}). "
+                         "Üst kolu duvara yaslayın, alt kolu sacın üstüne bindirin. Duvarla damlalığın arasına silikonize mastik sıkın.")
+            _kp["rows"] += [I("Z damlalık", birlesim["metin"]["damla_liste"]), I("Silikonize mastik", "duvarla damlalık arasına (listedeki mastikten)")]
         tm = {"ad": "Ters mahya", "t": "Ters mahya",
               "p": ("Kaplamadan önce iki vadi hattına, çapraz cumbanın ana çatıyla birleştiği yere ters mahya döşeyin. İki yüzün suyu ters mahyadan "
                     f"saçağa iner. Ters mahya {'nem bariyerinin' if OSB_VAR else 'aşıkların'} üstünde, kaplamanın altında kalır; "
