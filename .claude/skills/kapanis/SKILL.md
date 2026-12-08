@@ -17,7 +17,8 @@ Kapanış, "çalışıyor" demenin kanıtını üretir. Sıra sabittir; bir adı
 - `motor/`, `beyin/` ya da `kanal/` değiştiyse **tam**: `bash araclar/ortam_kur.sh --dogrula` (~9 dk; arka planda koşturup bekleyebilirsin).
 - Yalnız belge/ayar/`.claude/` değiştiyse **hızlı**: `python3 testler/referans/dogrula.py --hizli` (~45 sn) ve `bash -n` / `py_compile` zaten hook'ta.
 - Beklenen fark yok: `dogrula.py` "SONUÇ: fark yok" demeli (İE-08, 12.10'dan beri `kapi_d_dogrula.sh:25` yanlış pozitifi `kos.py`'de beklenen). Herhangi bir FARKLI varsa iş kapanmaz; kaynağını bul.
-- Harness sonucu (22/22), referans (AYNI), pytest (N geçti) sayılarını not et.
+- Mihenk taşı 63 m² (D-207, M-21, M-22, M-23): `motor/`, `kurallar/`, `araclar/paket/` ya da `araclar/liste_ikon/` değiştiyse `pytest -q testler/test_mihenk_63.py testler/paket/test_rehber_tk11_onayli.py testler/paket/test_m21_tk11_kubbe.py` koş (`THREE_DIR` gerekir). 63 m² evin hedefleri (41 pano, liste 136 satır, teklif 454.607,96 TL, rehber 508 parça) değişirse iş kapanmaz.
+- Harness sonucu (22/22), referans (AYNI), mihenk 63 m², pytest (N geçti) sayılarını not et.
 
 ## 3. Bağımsız inceleme (hakem + hazır inceleme)
 - `/code-review` koş; bulguları doğruluk etkisine göre ayır (düzeltilecek / isteğe bağlı).
