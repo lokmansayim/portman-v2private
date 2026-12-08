@@ -239,21 +239,85 @@ def _plan_ekseni(p, ot):
 
 # --- sayfalar ----------------------------------------------------------------------------------------------------------------------
 def musteri_onay(ie: dict, P: list[dict]):
-    """Müşteri onay paftası: ön onay çiziminin kat planı (Motor, M-02 düzeni; ölçü, aks, mahal adı) + bina özellikleri tablosu."""
-    from motor import dxf_out, sunum
+    """Müşteri onay paftası antetli kağıtta (Örnek Şablon düzeni, `motor/genel/sablon_pafta.py`; bayi paftasının kağıdı): ortada ön onay
+    çiziminin kat planı (Motor, M-02), sağda BİNA ÖZELLİKLERİ ve ÖZEL İSTEKLER, altta antet. Şablonun pt ölçüleri plana göre ölçeklenir."""
+    import time
+    from motor import sunum
+    from motor.genel import sablon_pafta as SP
     plan = G.kur(ie)
     c = Cizici(plan, Katalog())
     c.ciz_plan(0.0, 0.0, "ANA", "", "")
     S = Sayfa(c.doc)
+    msp = S.msp
+    bb = ebbox.extents(e for e in msp if e.dxftype() not in ("TEXT", "MTEXT"))
+    pw, ph = bb.extmax.x - bb.extmin.x, bb.extmax.y - bb.extmin.y
+    a0, b0, a1, b1 = SP.ANA
+    k = max(pw / ((a1 - a0) * 0.86), ph / ((b1 - b0) * 0.86))          # cm / pt
+    ox = (bb.extmin.x + bb.extmax.x) / 2 - (a0 + a1) / 2 * k
+    oy = (bb.extmin.y + bb.extmax.y) / 2 + (b0 + b1) / 2 * k
+    q = lambda x, yd: (ox + x * k, oy - yd * k)
+    L = {"layer": "PAFTA"}
+
+    def kutu(r, lw=None):
+        x0, y0, x1, y1 = r
+        msp.add_lwpolyline([q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1)], close=True, dxfattribs=L)
+
+    def cizgi(x0, y0, x1, y1):
+        msp.add_line(q(x0, y0), q(x1, y1), dxfattribs=L)
+
+    def yaz(x, yd, t, pt, renk=None, al=TA.MIDDLE_LEFT):
+        S.yaz(t, q(x, yd), pt * k * 0.72, al=al, renk=renk)
+
     oz, diger = sunum.ozellikler(ie, sunum.sayimlar(plan))
     oz["Çatı Şekli"] = _cati_adi(ie)
-    satir = [f"{k}: {v}" for k, v in oz.items() if v and v != "..."]
-    bos = [k for k, v in oz.items() if not v or v == "..."]
-    sag = [("ÇATI ŞEKLİ", [f"Çatı: {_cati_adi(ie)}", dxf_out.alan_yazisi(plan)]),
-           ("BİNA ÖZELLİKLERİ", satir + diger),
-           ("NOTLAR", ["Kat planı onaylı ön onay çiziminden (Motor).", "Müşteri bu sayfayı imzalayarak onaylar."]
-            + (["İş Emri'nde yazılı değil:"] + [f"  {k}" for k in bos] if bos else []))]
-    return c.doc, S, sag, {"ozellik": oz, "bos": bos}
+    say = sunum.sayimlar(plan)
+    kutu(SP.DIS); kutu(SP.ANA); kutu(SP.OZELLIK)
+    yaz((SP.OZELLIK[0] + SP.OZELLIK[2]) / 2, 23.0, "BİNA ÖZELLİKLERİ", 10.9, renk=1, al=TA.MIDDLE_CENTER)
+    adim = (SP.OZELLIK[3] - SP.OZELLIK_BASLIK_ALT) / len(SP.OZELLIK_SIRASI)
+    for i, ad in enumerate(SP.OZELLIK_SIRASI):
+        yt = SP.OZELLIK_BASLIK_ALT + i * adim
+        cizgi(SP.OZELLIK[0], yt, SP.OZELLIK[2], yt)
+        yaz(695.0, yt + adim / 2, ad, 6.4)
+        v = str(oz.get(ad, "..."))
+        if len(v) <= 15:
+            yaz(765.0, yt + adim / 2, v, 7.0)
+        else:                                                        # uzun değer iki satıra bölünür, küçülmez
+            sp = [i for i, ch in enumerate(v) if ch == " "]
+            i = min(sp, key=lambda j: abs(j - len(v) / 2)) if sp else len(v) // 2
+            for j, parca in enumerate((v[:i].strip(), v[i:].strip())):
+                yaz(765.0, yt + adim / 2 + (j - 0.5) * 7.0, parca, 5.6 if max(i, len(v) - i) <= 21 else 4.8)
+    cizgi(SP.OZELLIK_BOLME, SP.OZELLIK_BASLIK_ALT, SP.OZELLIK_BOLME, SP.OZELLIK[3])
+    kutu(SP.ISTEK)
+    yaz(696.0, 272.0, "ÖZEL İSTEKLER;", 7.6, renk=1)
+    istek = list(ie.get("ozel_istekler") or []) + diger
+    yy = 284.0
+    for i, m in enumerate(istek, 1):
+        yaz(699.0, yy, f"{i}. {m}", 7.0, renk=1); yy += 10.5
+    kutu(SP.ANTET_SOL)
+    yaz(30.0, 545.0, "MÜŞTERİ ONAY PAFTASI", 12.5)
+    yaz(30.0, 568.0, "Müşteri imzası: ..............................", 7.3)
+    kutu(SP.ANTET_ORTA)
+    for ys in SP.ANTET_ORTA_SATIR:
+        cizgi(SP.ANTET_ORTA[0], ys, SP.ANTET_ORTA[2], ys)
+    cizgi(SP.ANTET_ORTA_BOLME, SP.ANTET_ORTA[1], SP.ANTET_ORTA_BOLME, SP.ANTET_ORTA[3])
+    t = ie.get("talep") or {}
+    no, rev = ie.get("is_emri_no", ""), int(ie.get("revizyon", 1))
+    bayi = (t.get("bayi") or {}).get("ad") or "..."
+    proje = " · ".join(x for x in (t.get("musteri_adi"), f"{say['oturum_m2']:.0f} M² · {say['oda_programi']} PREFABRİK KONUT") if x)
+    sat = [SP.ANTET_ORTA[1], *SP.ANTET_ORTA_SATIR, SP.ANTET_ORTA[3]]
+    for (ad, v), ya, yb in zip([("PROJE KODU", f"{no} r{rev:02d}"), ("İLGİLİ KİŞİ", bayi), ("SEVK ADRESİ", t.get("sevk_adresi") or "..."),
+                                ("PROJE ADI & M²", proje)], sat, sat[1:]):
+        yaz(287.0, (ya + yb) / 2, ad, 7.3); yaz(431.0, (ya + yb) / 2, v, 7.3)
+    kutu(SP.ANTET_SAG)
+    for ys in SP.ANTET_SAG_SATIR:
+        cizgi(SP.ANTET_SAG[0], ys, SP.ANTET_SAG[2], ys)
+    cizgi(SP.ANTET_SAG_BOLME, SP.ANTET_SAG[1], SP.ANTET_SAG_BOLME, SP.ANTET_SAG[3])
+    sat = [SP.ANTET_SAG[1], *SP.ANTET_SAG_SATIR, SP.ANTET_SAG[3]]
+    tarih = (ie.get("cikti") or {}).get("tarih") or "..."
+    for (ad, v), ya, yb in zip([("TARİH", tarih), ("ÇİZEN", "Portman"), ("KONTROL", "Portman"), ("ONAY", "...")], sat, sat[1:]):
+        yaz(698.0, (ya + yb) / 2, ad, 7.3); yaz(765.0, (ya + yb) / 2, v, 7.3)
+    cer = [round(v, 2) for v in (*q(SP.DIS[0], SP.DIS[3]), *q(SP.DIS[2], SP.DIS[1]))]
+    return c.doc, S, None, {"ozellik": oz, "ozel_istekler": istek, "cerceve": cer}
 
 
 def elektrik(ie: dict, P: list[dict]):
@@ -470,7 +534,8 @@ def uret(ie: dict, ifc: Path, klasor: Path, ad: str | None = None, gorsel_yaz: b
     sonuc = {}
     for s in sayfalar:
         doc, S, sag, ozet = CIZ[s](ie, P)
-        ozet["cerceve"] = S.cerceve(BASLIK[s], _alt_baslik(ie), sag)
+        if sag is not None:                                          # müşteri onay sayfası kendi antetli kağıdında
+            ozet["cerceve"] = S.cerceve(BASLIK[s], _alt_baslik(ie), sag)
         sonuc[s] = MP._yaz_ve_denetle(doc, ozet, klasor, f"{ad}_{s}", gorsel_yaz)
     return sonuc
 
