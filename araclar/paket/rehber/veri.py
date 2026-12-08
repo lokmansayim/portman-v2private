@@ -2167,11 +2167,12 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
             _kl = [k_["rect"] for v_ in verandalar for k_ in v_["kolon"]]
             _r1 = min((r_ for r_ in _kl if r_[1] < _k1["kutu"][1] + 0.6), key=lambda r_: r_[0])      # ön sol köşe kolonu
             _r2 = max((r_ for r_ in _kl if r_[2] > _k2["kutu"][2] - 0.6), key=lambda r_: r_[1])      # sağ kenarın arka kolonu
+            _ko = 1.1 if RH.get("panel_kenar_saci") else 0.3      # dere, sundurma sıfır saçağın alnının (panelin alnından 0,9 cm dışarıda) dışında
             _alt = _r(_k1["alt_uc"] - 0.5 - 11.4)
-            dere_hat.append({"ad": f"{_k1['ad']} ön paneli", "yon": "x", "a0": _kd["kutu"][0], "a1": _r(_k2["kutu"][2] + 0.3), "pafta": _r(_k1["kutu"][2] - _kd["kutu"][0]),
-                             "kenar": _r(_k1["kutu"][1] - 0.3), "out": -1, "alt": _alt, "adim": "sundurma", "gonye": ["a1"]})
-            dere_hat.append({"ad": f"{_k1['ad']} sağ paneli", "yon": "y", "a0": _r(_k1["kutu"][1] - 0.3), "a1": _k2["kutu"][3], "pafta": _r(_k2["kutu"][3] - _k2["kutu"][1]),
-                             "kenar": _r(_k2["kutu"][2] + 0.3), "out": 1, "alt": _alt, "adim": "sundurma", "gonye": ["a0"]})
+            dere_hat.append({"ad": f"{_k1['ad']} ön paneli", "yon": "x", "a0": _kd["kutu"][0], "a1": _r(_k2["kutu"][2] + _ko), "pafta": _r(_k1["kutu"][2] - _kd["kutu"][0]),
+                             "kenar": _r(_k1["kutu"][1] - _ko), "out": -1, "alt": _alt, "adim": "sundurma", "gonye": ["a1"]})
+            dere_hat.append({"ad": f"{_k1['ad']} sağ paneli", "yon": "y", "a0": _r(_k1["kutu"][1] - _ko), "a1": _k2["kutu"][3], "pafta": _r(_k2["kutu"][3] - _k2["kutu"][1]),
+                             "kenar": _r(_k2["kutu"][2] + _ko), "out": 1, "alt": _alt, "adim": "sundurma", "gonye": ["a0"]})
             inisler.append({"hat": f"{_k1['ad']} ön paneli", "s": _r((_r1[0] + _r1[2]) / 2), "yuz": _r(_r1[1]), "duvar": "veranda kolonu", "sw": _r((_r1[0] + _r1[2]) / 2)})
             inisler.append({"hat": f"{_k1['ad']} sağ paneli", "s": _r((_r2[1] + _r2[3]) / 2), "yuz": _r(_r2[2]), "duvar": "veranda kolonu", "sw": _r((_r2[1] + _r2[3]) / 2)})
             # Lokman, 6 Aralık 2026 10:30:04 UTC: "verandanın tam köşeye de 1 tane iniş indir": dış köşe kolonunda üçüncü iniş (ön derenin ucunda)

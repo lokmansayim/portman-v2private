@@ -873,13 +873,13 @@ function matKes(key, step, pl, ad) {
   // özel büküm saçak sacı: dış uçta panelin alnını örter (gösterim: alın + üstte sacın altına 3 cm tırnak); bindirmede üstteki parça dışarıda
   su.sacak.forEach(([a, b], i) => {
     if (su.kenar) {   // BK-116: sundurma sıfır saçak, kesit malzeme çiziminden (Lokman, 8 Aralık 2026 09:48:37 ve 09:50:25 UTC): sacın bittiği, derenin konduğu kenarda
-      const [us, al, bs, dm] = su.kenar.sifir, k = i % 2, e = D_ + 0.02 + k * (T_ + 0.03), t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
+      const [us, al, bs, dm] = su.kenar.sifir, k = i % 2, e = D_ + 0.9 + k * (T_ + 0.03),   /* alın panel iskeletinin alnının ve omega dudağının dışında: paneli içine alır (Lokman, 8 Aralık 2026 10:10:52 UTC) */ t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
       const ht = ust(e) + t0 + T_, hb = ht - al;
       g.add(profilX([[yy(e - us), ust(e - us) + t0], [yy(e), ust(e) + t0], [yy(e), ust(e) + t0 + T_], [yy(e - us), ust(e - us) + t0 + T_]], su.x0 + a, su.x0 + b, m_));
       g.add(profilX([[yy(e), hb], [yy(e + T_), hb], [yy(e + T_), ht], [yy(e), ht]], su.x0 + a, su.x0 + b, m_));
       if (su.kenar.basamak) g.add(profilX([[yy(e - bs), hb], [yy(e), hb], [yy(e), hb + T_], [yy(e - bs), hb + T_]], su.x0 + a, su.x0 + b, m_));
       if (su.kenar.basamak) g.add(profilX([[yy(e - bs), hb - dm], [yy(e - bs + T_), hb - dm], [yy(e - bs + T_), hb], [yy(e - bs), hb]], su.x0 + a, su.x0 + b, m_));
-      ekle(st, g, o++ * 0.6 + 8, { kod: null, ad: su.kenar.sifir_ad, satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, sacın bittiği, derenin konduğu kenarda${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Kesit', su.kenar.sifir_kesit], ['Montaj', 'üst kanat panelin üstüne oturur, sac üstüne biner; alın panelin alnını örter'], ['Liste', LS.sacak]] });
+      ekle(st, g, o++ * 0.6 + 8, { kod: null, ad: su.kenar.sifir_ad, satir: [['Bu parça', `${i + 1}. parça · ${fmtc(b - a)} cm, sacın bittiği, derenin konduğu kenarda${i ? '; öncekinin üstüne 20 cm biner' : ''}`], ['Kesit', su.kenar.sifir_kesit], ['Montaj', 'sac panelin alnını içine alır; üst kanat panelin üstüne kıvrılır, eğimde durur; montajcı sacı sıkıştırarak takar; trapez sac üstüne biner'], ['Liste', LS.sacak]] });
       return;
     }
     const k = i % 2, e = D_ + 0.02 + k * (T_ + 0.03), t0 = 0.01 + k * (T_ + 0.02), g = new THREE.Group(), m_ = mt('trim', st);
