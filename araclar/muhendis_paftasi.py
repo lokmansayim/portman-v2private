@@ -157,7 +157,7 @@ class Sayfa:
 
     def cerceve(self, baslik: str, alt: str, sag: list[tuple[str, list[str]]]) -> list[float]:
         msp, L = self.msp, {"layer": "PAFTA"}
-        bb = ebbox.extents(msp)
+        bb = ebbox.extents(e for e in msp if e.dxftype() not in ("TEXT", "MTEXT"))      # yazı tipinden bağımsız
         cx0, cy0, cx1, cy1 = bb.extmin.x, bb.extmin.y, bb.extmax.x, bb.extmax.y
         w = max(cx1 - cx0 + 400, 2400.0); H = max(cy1 - cy0 + 520, 1900.0)
         x0 = cx0 - (w - (cx1 - cx0)) / 2; y0 = cy0 - (H - ANT - (cy1 - cy0)) / 2 - ANT

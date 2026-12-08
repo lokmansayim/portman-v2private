@@ -311,16 +311,32 @@ def ciz_tavan(ie: dict, kart_klasoru: Path, kod: str) -> tuple[ezdxf.document.Dr
     return doc, ozet
 
 
+def _konum(e) -> list:
+    """Varlığın yazı tipinden bağımsız konumu: yazı, blok ve ölçüde yerleştirme noktası ve boyu (kutuları yazı tipinin ölçüsüne bağlı;
+    konteyner ile CI'ın yazı tipleri ayrı), öteki varlıklarda kutu."""
+    r = lambda v: round(float(v), 1)
+    t = e.dxftype()
+    if t == "TEXT":
+        return [r(e.dxf.insert.x), r(e.dxf.insert.y), r(e.dxf.height), r(e.dxf.get("rotation", 0.0))]
+    if t == "MTEXT":
+        return [r(e.dxf.insert.x), r(e.dxf.insert.y), r(e.dxf.char_height), r(e.dxf.get("rotation", 0.0))]
+    if t == "INSERT":
+        return [r(e.dxf.insert.x), r(e.dxf.insert.y), r(e.dxf.get("xscale", 1.0)), r(e.dxf.get("yscale", 1.0)), r(e.dxf.get("rotation", 0.0))]
+    if t == "DIMENSION":
+        return [r(v) for a in ("defpoint", "defpoint2", "defpoint3") if e.dxf.hasattr(a) for v in tuple(e.dxf.get(a))[:2]]
+    b = ebbox.extents([e])
+    return [r(v) for v in (b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y)] if b.has_data else []
+
+
 def iz(doc) -> dict:
-    """Belirlenimci içerik izi: katman başına varlık sayısı ve varlıkların (tür, katman, yuvarlanmış kutu, yazı) sıralı listesinin sha'sı."""
+    """Belirlenimci içerik izi: katman başına varlık sayısı ve varlıkların (tür, katman, konum, yazı) sıralı listesinin sha'sı. Konum yazı
+    tipinden bağımsızdır (`_konum`): aynı DXF konteynerde ve CI'da aynı izi verir."""
     msp = doc.modelspace()
     satirlar, katman = [], Counter()
     for e in msp:
         katman[e.dxf.layer] += 1
-        b = ebbox.extents([e])
-        k = [round(v, 1) for v in (b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y)] if b.has_data else []
-        t = e.dxf.text if e.dxftype() == "TEXT" else (e.dxf.name if e.dxftype() == "INSERT" else "")
-        satirlar.append(json.dumps([e.dxftype(), e.dxf.layer, k, t], ensure_ascii=False))
+        t = e.dxf.text if e.dxftype() == "TEXT" else (e.text if e.dxftype() == "MTEXT" else (e.dxf.name if e.dxftype() == "INSERT" else ""))
+        satirlar.append(json.dumps([e.dxftype(), e.dxf.layer, _konum(e), t], ensure_ascii=False))
     return {"katman": dict(sorted(katman.items())), "sha256": hashlib.sha256("\n".join(sorted(satirlar)).encode()).hexdigest()}
 
 
