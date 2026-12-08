@@ -1565,7 +1565,8 @@
     "D-212",
     "D-213",
     "D-218",
-    "D-220"
+    "D-220",
+    "D-222"
    ],
    "pr": [
     360
@@ -1644,20 +1645,27 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUgA7nPUifB9C1rEzS3HCdw",
      "kapanis": "2026-12-07T20:41Z",
      "karar": "D-220"
+    },
+    {
+     "tarih": "2026-12-08T04:51:04Z",
+     "soz": "Evet, bağla (kart: Kartı olmayan 84 parçaya var olan kartları bağlayayım mı?)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPAXaUqexz3aXbdQ8m5ciprD",
+     "kapanis": "2026-12-08T05:13Z",
+     "karar": "D-222"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "07ba96af658f88df"
+     "iz": "2a46d68478b4fcbf"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "18715b2acf57bdd8"
+     "iz": "d3c8c8ef224e6f67"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "00cff8e1d285dcee"
+     "iz": "114c8143a0e57785"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
