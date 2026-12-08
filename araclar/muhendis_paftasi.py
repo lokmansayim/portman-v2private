@@ -36,7 +36,7 @@ from motor.katalog import Katalog
 SUT, ANT = 720.0, 170.0                       # sağ sütun genişliği, antet şeridi yüksekliği (cm; mühendis paftasının oranı)
 ACILMA = 1.3                                  # açılmış çatı yüzleri evin merkezinden bu katla açılır
 SAYFALAR = ("montaj_plani", "tavan_omega", "makas_ve_dere", "asik", "cati_kaplamasi")
-BASLIK = {"montaj_plani": "MONTAJ PLANI", "tavan_omega": "TAVAN OMEGA YERLEŞİM PLANI", "makas_ve_dere": "MAKAS VE DERE YERLEŞİM PLANI",
+BASLIK = {"musteri_onay": "MÜŞTERİ ONAY PAFTASI", "elektrik": "ELEKTRİK YERLEŞİM PLANI", "montaj_plani": "MONTAJ PLANI", "tavan_omega": "TAVAN OMEGA YERLEŞİM PLANI", "makas_ve_dere": "MAKAS VE DERE YERLEŞİM PLANI",
           "asik": "AŞIK YERLEŞİM PLANI", "cati_kaplamasi": "ÇATI KAPLAMASI YERLEŞİM PLANI"}
 LEVHA = (("L 4770", 400, 6), ("L 2430", 200, 4), ("L 1690", 130, 3))   # trapez sac: ad, en kısa gerçek boy (cm), renk
 
@@ -238,6 +238,42 @@ def _plan_ekseni(p, ot):
 
 
 # --- sayfalar ----------------------------------------------------------------------------------------------------------------------
+def musteri_onay(ie: dict, P: list[dict]):
+    """Müşteri onay paftası: ön onay çiziminin kat planı (Motor, M-02 düzeni; ölçü, aks, mahal adı) + bina özellikleri tablosu."""
+    from motor import dxf_out, sunum
+    plan = G.kur(ie)
+    c = Cizici(plan, Katalog())
+    c.ciz_plan(0.0, 0.0, "ANA", "", "")
+    S = Sayfa(c.doc)
+    oz, diger = sunum.ozellikler(ie, sunum.sayimlar(plan))
+    oz["Çatı Şekli"] = _cati_adi(ie)
+    satir = [f"{k}: {v}" for k, v in oz.items() if v and v != "..."]
+    bos = [k for k, v in oz.items() if not v or v == "..."]
+    sag = [("ÇATI ŞEKLİ", [f"Çatı: {_cati_adi(ie)}", dxf_out.alan_yazisi(plan)]),
+           ("BİNA ÖZELLİKLERİ", satir + diger),
+           ("NOTLAR", ["Kat planı onaylı ön onay çiziminden (Motor).", "Müşteri bu sayfayı imzalayarak onaylar."]
+            + (["İş Emri'nde yazılı değil:"] + [f"  {k}" for k in bos] if bos else []))]
+    return c.doc, S, sag, {"ozellik": oz, "bos": bos}
+
+
+def elektrik(ie: dict, P: list[dict]):
+    """Elektrik yerleşim planı (D-226'nın içeriği): kart modelinin 6. sayfası onaylı montaj planının gri altlığına; lejant sağ sütunda."""
+    import tempfile
+    from motor import kart_model
+    with tempfile.TemporaryDirectory() as t:
+        kart_model.uret(ie, Path(t), "kart", dxf=True)
+        plan, doc, msp, say, katman, _, (mx0, my0, dkx, dky), fark = MP._kart_katmanlari(ie, Path(t), "kart", 6, BASLIK["elektrik"])
+    S = Sayfa(doc)
+    lej = [[k["kod"], k["ad"], f"{k['metre']:.0f} m" if "metre" in k else str(k["adet"])]
+           for k in say["kartlar"] if k["kod"].startswith("EL") and k["adet"]]
+    sag = [("ÇATI ŞEKLİ", [f"Çatı: {_cati_adi(ie)}"]),
+           ("ELEKTRİK GRUBU", [f"{k}  {a}: {v}" for k, a, v in lej]),
+           ("NOTLAR", ["Altlık: onaylı kat planının montaj planı (gri).", "Sayılar elektrik kuralından: oda ve verandada",
+                       "her 15 m² için bir takım; mutfak ve banyo kitaptan.", "Kablo: otomat × en uzak nokta + nokta başına 2 m."])]
+    return doc, S, sag, {"lejant": lej, "katman": dict(sorted(katman.items())), "oteleme_cm": [round(mx0 - dkx, 2), round(my0 - dky, 2)],
+                         "duvar_farki_cm": round(fark, 3)}
+
+
 def montaj_plani(ie: dict, P: list[dict]):
     plan, kat, doc = _montaj_altligi(ie, gri=False)
     S = Sayfa(doc)
@@ -423,7 +459,7 @@ def cati_kaplamasi(ie: dict, P: list[dict]):
     return doc, S, sag, {"levha": dict(tur_say), "boylar": {f"{t} · {b}": n for (t, b), n in sorted(kes.items(), key=lambda x: -x[0][1])}}
 
 
-CIZ = {"montaj_plani": montaj_plani, "tavan_omega": tavan_omega, "makas_ve_dere": makas_ve_dere, "asik": asik, "cati_kaplamasi": cati_kaplamasi}
+CIZ = {"musteri_onay": musteri_onay, "elektrik": elektrik, "montaj_plani": montaj_plani, "tavan_omega": tavan_omega, "makas_ve_dere": makas_ve_dere, "asik": asik, "cati_kaplamasi": cati_kaplamasi}
 
 
 def uret(ie: dict, ifc: Path, klasor: Path, ad: str | None = None, gorsel_yaz: bool = True, sayfalar=SAYFALAR) -> dict:

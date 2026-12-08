@@ -167,9 +167,12 @@ def ciz(ie: dict) -> tuple[ezdxf.document.Drawing, dict]:
     return doc, ozet
 
 
-def _duvar_kutusu(plan) -> tuple[float, float, float, float]:
-    """Motor planındaki bütün panoların dış kutusu (pencere simgesi taşmaz; kart modelinin duvarları bu panolardır)."""
+def _duvar_kutusu(plan, kubbe: bool = False) -> tuple[float, float, float, float]:
+    """Motor planındaki bütün panoların dış kutusu (pencere simgesi taşmaz; kart modelinin duvarları bu panolardır). `kubbe`: kubbenin dış
+    çizgisi de kutuya girer (kart modelinin duvar katmanı kubbe panolarını içerir; 63 m²'de dış ölçü 763 + 58,61)."""
     rs = [p.rect() for d in plan.duvarlar for p in d.panolar]
+    if kubbe:
+        rs += [(x, y, x, y) for kb in plan.kubbeler for x, y in kb["dis"]]
     return min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)
 
 
@@ -178,10 +181,9 @@ def _hex_int(r: str) -> int:
     return colors.rgb2int(tuple(int(r[i:i + 2], 16) for i in (1, 3, 5)))
 
 
-def _kart_sayfasi(ie: dict, kart_klasoru: Path, kod: str, n: int, baslik: str, lejant_basligi: str, satirlar, notlar: list[str]):
-    """Kart modelinin montaj paftasının n. sayfası onaylı pano yerleşiminin altlığına (gri, ölçüsüz, yazısız) biner: `S<n>_` katmanları
-    (duvar ve pafta yazısı hariç) Motor'un pano kutusuna ötelenir. İki çizimin duvarları aynı duvarlardır; kutuların boyu 0,5 cm'den çok
-    ayrılırsa sayfa çizilmez (yanlış yere parça konmaz). `satirlar(say, katman)` lejant satırlarını verir: (renk, kod, ad, değer)."""
+def _kart_katmanlari(ie: dict, kart_klasoru: Path, kod: str, n: int, baslik: str):
+    """Kart modelinin n. sayfasının `S<n>_` katmanları (duvar ve pafta yazısı hariç) Motor'un montaj planı altlığına (gri, ölçüsüz,
+    yazısız) ötelenir. Duvar kutuları 0,5 cm'den çok ayrılırsa hata (kubbe kutuya girer; kart modelinin duvar katmanı kubbeyi içerir)."""
     from ezdxf.addons import Importer
     from ezdxf.math import Matrix44
 
@@ -202,7 +204,7 @@ def _kart_sayfasi(ie: dict, kart_klasoru: Path, kod: str, n: int, baslik: str, l
     sm = src.modelspace()
     on = f"S{n}_"
     dk = ebbox.extents(sm.query(f'*[layer=="{on}DUVAR"]'))
-    mx0, my0, mx1, my1 = _duvar_kutusu(plan)
+    mx0, my0, mx1, my1 = _duvar_kutusu(plan, kubbe=True)
     fark = max(abs((dk.extmax.x - dk.extmin.x) - (mx1 - mx0)), abs((dk.extmax.y - dk.extmin.y) - (my1 - my0)))
     if fark > 0.5:
         raise ValueError(f"{baslik}: kart sayfasının duvarları Motor'un panolarıyla örtüşmüyor (fark {fark:.2f} cm)")
@@ -220,6 +222,14 @@ def _kart_sayfasi(ie: dict, kart_klasoru: Path, kod: str, n: int, baslik: str, l
             if e.dxftype() == "HATCH":
                 dolgu[e.dxf.layer] = dolgu.get(e.dxf.layer, 0) + 1
 
+    return plan, doc, msp, say, katman, dolgu, (mx0, my0, dk.extmin.x, dk.extmin.y), fark
+
+
+def _kart_sayfasi(ie: dict, kart_klasoru: Path, kod: str, n: int, baslik: str, lejant_basligi: str, satirlar, notlar: list[str]):
+    """Kart modelinin montaj paftasının n. sayfası onaylı pano yerleşiminin altlığına (gri, ölçüsüz, yazısız) biner: `S<n>_` katmanları
+    (duvar ve pafta yazısı hariç) Motor'un pano kutusuna ötelenir. İki çizimin duvarları aynı duvarlardır; kutuların boyu 0,5 cm'den çok
+    ayrılırsa sayfa çizilmez (yanlış yere parça konmaz). `satirlar(say, katman)` lejant satırlarını verir: (renk, kod, ad, değer)."""
+    plan, doc, msp, say, katman, dolgu, (mx0, my0, dkx, dky), fark = _kart_katmanlari(ie, kart_klasoru, kod, n, baslik)
     yaz = _yazici(doc, msp)
     fx0, fy0, fx1, fy1, sx = cer = _cerceve(msp)
     L = "PAFTA_CERCEVE"
@@ -239,7 +249,7 @@ def _kart_sayfasi(ie: dict, kart_klasoru: Path, kod: str, n: int, baslik: str, l
     _notlar(yaz, sx, ty, notlar)
     _antet(msp, yaz, ie, plan, baslik, cer)
     ozet = {"lejant": lejant, "katman": dict(sorted(katman.items())),
-            "oteleme_cm": [round(mx0 - dk.extmin.x, 2), round(my0 - dk.extmin.y, 2)], "duvar_farki_cm": round(fark, 3),
+            "oteleme_cm": [round(mx0 - dkx, 2), round(my0 - dky, 2)], "duvar_farki_cm": round(fark, 3),
             "cerceve": [round(v, 2) for v in (fx0, fy0, fx1, fy1)]}
     return doc, ozet, say
 
