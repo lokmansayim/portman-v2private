@@ -1802,7 +1802,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     for KA in kalkan:
         a, b, sm = KA["duvar"]["A"], KA["duvar"]["B"], KA["sm"]
         tan_k = RF[KA["R"]]["tan"]
-        KA_yuk = max(abs(sm - a), abs(sm - b)) * tan_k + 13
+        _g = KA.get("govde") or KA["duvar"]          # kalkanın yüksekliği gövdenin ucundan (kalkan cumba makasına uzasa da mahya aynı yerde)
+        KA_yuk = max(abs(sm - _g["A"]), abs(sm - _g["B"])) * tan_k + 13
         en = 250 if KA_yuk <= 125 else 125
         KA_dik.append(en == 125)
         parca, dolgu = [], []
