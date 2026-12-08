@@ -510,21 +510,23 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
                 kapali[u] = True
         # BK-116 (sol ön köşe): kalkanın ucu çapraz cumbanın iç makasının üstüne geliyorsa kalkanın sacları (Z, C kapama, alın sacı) o makasın
         # arka yüzünde biter; makasın 8 cm'lik ucunun içinden geçmez. Uç köşe sayılmaz (`altUc` yok: dere biçimli kesim yapılmaz).
-        dv = {"A": b0, "B": b1}
+        dv, uc_makas = {"A": b0, "B": b1}, {}
         for u in ("A", "B"):
             for m_ in makas:
                 if m_.get("yon") == "x" and m_.get("aile") == "cumba" and m_["bas"] - 0.5 <= xa <= m_["son"] + 0.5 \
                         and abs(m_["konum"] - uc[u]) <= 8.0 / 2 + 1.0:     # makasın sırtı 8 cm
                     uc[u] = m_["konum"] + (1 if u == "A" else -1) * (8.0 / 2 + 0.3)
-                    kapali[u] = True
-                    # kalkan cumba makasına kadar sürer; altındaki duvar cumbanın duvarıyla aynı düzlemde devam eder: baş makas betopanı
-                    # gövdenin ucunda (saçak payı kadar geride) değil, kalkanın ucunda biter
-                    # cumbanın o kalkanla aynı düzlemde süren saçağı kalkanın ucunda başlar: saçak sacının o ucu açık kalmasın diye uç kapağı
+                    kapali.pop(u, None)
+                    uc_makas[u] = m_["konum"]
+                    # cumbanın kalkanla aynı düzlemde süren saçağının sacı alın sacının aşağı bükülen kapağında başlar (makasın ucunu da örter)
+                    _kp = m_["konum"] + (1 if u == "A" else -1) * (8.0 / 2 + 0.05)
                     for s_ in sacak:
                         if s_["o"] == "v" and abs(s_["face"] - w) < 0.5:
-                            for k_ in ("f0", "f1"):
-                                if abs(s_[k_] - uc[u]) < 8.0:
-                                    s_.setdefault("kapak", []).append(_r(uc[u]))      # kapak makasın arka yüzünde (kalkanın ucu)
+                            for k_ in ("0", "1"):
+                                if abs(s_["f" + k_] - uc[u]) < 8.0:
+                                    s_["a" + k_] = s_["f" + k_] = s_["t" + k_] = _r(_kp)
+                    # kalkan cumba makasına kadar sürer; altındaki duvar cumbanın duvarıyla aynı düzlemde devam eder: baş makas betopanı
+                    # gövdenin ucunda (saçak payı kadar geride) değil, kalkanın ucunda biter
                     if (uc[u] < b0) if u == "A" else (uc[u] > b1):
                         dv[u] = m_["konum"] - (1 if u == "A" else -1) * 8.0 / 2      # makasın öteki yüzü: betopan makasın ucunu da örter
         p = -1 if sol else 1
@@ -532,6 +534,8 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
               "R": anahtar[q["ad"]], "p": p, "uc": {u: _r(p * y) for u, y in uc.items()}, "sm": _r(p * M), "duvar": {"A": _r(p * dv["A"]), "B": _r(p * dv["B"])},
               **({"govde": {"A": _r(p * b0), "B": _r(p * b1)}} if (dv["A"], dv["B"]) != (b0, b1) else {}),
               "altUc": {"A": "A" not in kapali, "B": "B" not in kapali}}
+        if uc_makas:      # uç cumbanın iç makasında: alın sacının saçak altı makasın arka yüzünde aşağı bükülür (85 m² ön sol köşesindeki kapak)
+            KA["ucMakas"] = {u: _r(p * k_) for u, k_ in uc_makas.items()}
         if kapali:
             KA["ucKapali"] = kapali
             ucu.append((q, sol, kapali))
