@@ -1,12 +1,12 @@
 """BK-116: Yakup Toyran 101 m² evinin montaj rehberi kurulur (çapraz cumba şerit çatıda, köşeyi dönen veranda paneli; D-209).
 
 Hakem (D-183; Lokman, kart 6 Aralık 2026 05:23:32 UTC "Evet, bu hakemle yaz"):
-- Neyle: onaylı kat planı ve Motor çatısı (girdi `araclar/paket/girdi/YT101_r01_rehber_taslak.json`; Motor girdisi BK-115), 63 m² evin
+- Neyle: onaylı kat planı ve Motor çatısı (girdi `araclar/paket/girdi/YT101_r01_rehber.json`; Motor girdisi BK-115), 63 m² evin
   mühürlü rehber kuralları (M-22), 53 m² evin veranda paneli (D-198).
 - Hangi ölçüyle: rehberde 14 makas (10 + 2 + 2), 3 kubbe makası, 2 veranda paneli, 4 kolon; Motor'un listesiyle fark 0. Sayfa hatası 0.
 
-Bu test hedef örnek DEĞİLDİR: rehber taslaktır, Lokman onaylamadı. Onaylanınca iz ayrı PR'da hedef olur (D-183 madde 4). Parça çakışması
-ölçüsü bu testte yoktur: açık bulgu `docs/is_emirleri/BK-116.md` › "Bilinen sorunlar"dadır.
+Rehberin bütünü onaylı hedef örnektir (D-229; Lokman, kart 8 Aralık 2026 11:32:49 UTC "Onaylıyorum"): kıyas
+`test_rehber_yt101_onayli.py`'dedir. Bu test kurulum ölçülerini (makas, kolon, panel, Motor listesi) ayrıca tutar.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK))
 from araclar.paket.rehber import iz  # noqa: E402
 
-IE = KOK / "araclar" / "paket" / "girdi" / "YT101_r01_rehber_taslak.json"
+IE = KOK / "araclar" / "paket" / "girdi" / "YT101_r01_rehber.json"
 
 
 def test_girdi_rehber_anahtarlari():
