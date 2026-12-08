@@ -44,6 +44,25 @@
    "capraz": [
     "MK09"
    ]
+  },
+  "HDD-HD-004": {
+   "ev": "71 m² 2+1 (İzzet Yıldırım)",
+   "uretim": "araclar/uretim/veri/makas_71m2/makas_71m2.json",
+   "onay": "Lokman, 8 Aralık 2026 08:06:11 UTC, kart: \"Onaylıyorum, böyle üretilsin\" (soru: \"71 m2 rehberinin bu hâli (r4, 508 parça) onaylanıyor mu?\"; 8 makas). İstek: 07:34:17 UTC \"bu seferde 7. adımdaki makasların gelişi hiç 63 m² ye benzemiyor en azından en temel konularda mühürlediğimiz 63 m² ye uy\"; makaslar 63 m²'nin kalıbı ve koduyla (araclar/uretim/makas.py). Karar D-224.",
+   "ana": [
+    "MKS02",
+    "MKS03",
+    "MKS04",
+    "MKS05",
+    "MKS06",
+    "MKS07",
+    "MKS08"
+   ],
+   "cumba": [
+    "MKS01"
+   ],
+   "kisa": [],
+   "capraz": []
   }
  }
 }

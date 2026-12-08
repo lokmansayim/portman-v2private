@@ -208,7 +208,7 @@ def _mahal_sacaklari(T: dict, HZ: dict, hatlar: list, sacak: list, dere_hat: lis
     return adlar, duzlemler
 
 
-def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Desteklenmiyor, _r) -> dict:
+def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Desteklenmiyor, _r, yalniz_duvar: bool = False) -> dict:
     """BK-100, D-189 (Lokman, 1 Aralık 2026 10:08:16, 10:09:20 ve 11:43–11:44 UTC): köşe kırmasının (mahalin çatısı) ana çatı ve cumbayla
     birleştiği üç yerin parçaları. Yerler çatı tanımından: `ck` çatının kırpılmamış kenarları (`cati_genel.cati_kur`: `kirma`, `vadi`),
     kalkan duvarı `T["kalkanlar"]`'ın `alt` yazan parçaları (duvarın dibinde başka bir yüz biter). Rehber kendi hattını kurmaz (D-28).
@@ -220,7 +220,11 @@ def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Destekle
       çatısı (damlalık onun baş makas Z'sinin altında biter), `out` duvardan dışarı yön.
     - `vadi` (mahalin yüzü × cumbanın yüzü): iki yüze `dere` yazılır; şablon ters mahyayı çapraz cumbadaki (62 m²) koduyla çizer.
       `vadi_komsu` öteki yüzün anahtarı, `vadi_duvar` hattın bittiği kalkan duvarı ([x, dışarı yön]): şablon ters mahyayı ve kaplamayı
-      vadi hattından geçen düşey düzlemde keser, iki yüzün katmanları birbirine girmez (`sahne.js › vadiKirp`)."""
+      vadi hattından geçen düşey düzlemde keser, iki yüzün katmanları birbirine girmez (`sahne.js › vadiKirp`).
+
+    `yalniz_duvar` (`rehber.cati_birlesimi: "kalkan_damlaligi"`; 71 m², Lokman 8.12.2026 07:51:46 UTC: "cumba çatısı ile ana çatının
+    birleştiği yerede damlalık gelmesi gerekiyor"): yalnız kalkan duvarının Z damlalığı; kırma ve vadi hatlarına dokunulmaz (evin kendi
+    deresi ve vadisi olduğu gibi kalır)."""
     MK = {m["ad"]: f"M{j}" for j, m in enumerate(T.get("mahal_catilari", []), 1)}
 
     def yk(ad: str) -> str:
@@ -262,7 +266,7 @@ def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Destekle
 
     MAHAL = set(MK)
     kirma, vadi = [], []
-    for e in ck["kenarlar"]:
+    for e in ([] if yalniz_duvar else ck["kenarlar"]):
         if e["tur"] not in ("kirma", "vadi") or len(e["duzlemler"]) != 2 or len(MAHAL & set(e["duzlemler"])) != 1:
             continue
         m_ad = next(d for d in e["duzlemler"] if d in MAHAL)
@@ -320,7 +324,7 @@ def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Destekle
 
 def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, atla: frozenset = frozenset(), mahal_yuz: bool = False,
-         mahal_kay: dict | None = None, mahal_sacak: bool = False, birlesim: bool = False) -> dict:
+         mahal_kay: dict | None = None, mahal_sacak: bool = False, birlesim: bool | str = False, veranda_p: list | None = None) -> dict:
     """Rehberin çatı verisi (şablonun anahtarları: `R`, `makas`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama şeridi ve mahya, `izo`, dere ve
     iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`: aşıkların yüz ve sıra bilgisi.
     `mahal_yuz`: köşe kırmasının (mahalin çatısı) yüzü de şablonun yüzü olur (`_mahal_yuzleri`): aşığı, OSB'si ve kaplaması şablondan.
@@ -337,6 +341,9 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         if abs(q["mahya"][0][1] - q["mahya"][1][1]) > ESIK:
             raise Desteklenmiyor("girintili gövdede mahya y yönünde; rehber şimdilik mahyası x yönündeki ana çatı + cumba çatısını kurar")
     govde = Polygon(HZ["govde"])
+    # `veranda_p` (Lokman, 8 Aralık 2026 07:37:39 UTC, 71 m²: "saçak sacının alt tarafını baş makas omegasının arka tarafında bırakacaksın"):
+    # gömme verandanın üstü saçağın altında duvar sayılmaz; saçağın verandaya çıkan ucu kalkan ucu gibi (saçak altı omeganın arkasında biter)
+    govde_s = govde.difference(Polygon(veranda_p)) if veranda_p else govde
     ck = ck0 = cati_genel.cati_kur(T, kitap)
     # İE-17 PR-2 köşe kırması (AP-24, 63 m²): mahalin kendi çatısı ana çatının yüzlerinden ayrı kurulur (`mahal`); ana çatının o çatıyla
     # kesiştiği kenar (dere, kırma) ana çatı için kesik kenardır
@@ -412,7 +419,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
         ys = e["p"][1]                                                  # saçak çizgisi
         yd = ys + ic * SC                                               # duvarın dış yüzü
         r0, r1 = sorted((e["p"][0], e["q"][0]))
-        kes = govde.intersection(LineString([(r0, yd + ic * 0.5), (r1, yd + ic * 0.5)]))
+        kes = govde_s.intersection(LineString([(r0, yd + ic * 0.5), (r1, yd + ic * 0.5)]))
         duvar = sorted([round(min(p[0] for p in s.coords), 2), round(max(p[0] for p in s.coords), 2)]
                        for s in getattr(kes, "geoms", [kes]) if not s.is_empty and s.length > 1.0)
         if not duvar:
@@ -587,9 +594,9 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             inisler[-1].update({"s": _r(kose_), "boru": _r(kose_), "agiz": _r(kose_), "direk": True,
                                 "duvar": f"evin köşesi ({h['ad']} saçağının altındaki duvarın ucu)"})
 
-    if birlesim and not mahal_yuz:
+    if birlesim is True and not mahal_yuz:
         raise Desteklenmiyor("`rehber.cati_birlesimi` yalnız köşe kırmasının yüzü şablondan kurulan evde yazılır")
-    bir = _birlesimler(T, ck0, yuz, YK, anahtar, Desteklenmiyor, _r) if birlesim else None
+    bir = _birlesimler(T, ck0, yuz, YK, anahtar, Desteklenmiyor, _r, yalniz_duvar=birlesim == "kalkan") if birlesim else None
     mahal_hat, mahal_duz = (_mahal_sacaklari(T, HZ, hatlar, sacak, dere_hat, inisler, SC, mahal_kay or {}, Desteklenmiyor, _r, kucuk)
                             if mahal_sacak else ([], []))
 

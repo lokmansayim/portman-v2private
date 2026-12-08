@@ -1,0 +1,52 @@
+{
+ "aciklama": "TASLAK 71 m² 2+1 (HD-004) makasları: 63 m² ile aynı kalıp ve kodla (araclar/uretim/makas.py). Boylar Motor'un çatı tanımından: ana çatı 7 makas açıklık 823 cm, ön cumba 1 makas 446,5 cm; eğim %33, topuk 100, saçak 300 mm.",
+ "proje": "HD004_71M2",
+ "onay": "TASLAK (Lokman'ın onayı bekleniyor)",
+ "cati": {
+  "egim": 0.3288,
+  "topuk_mm": 100.0,
+  "sacak_mm": 300.0
+ },
+ "makaslar": [
+  {
+   "ad": "MKS02",
+   "tur": "ana",
+   "alt_baslik_mm": 8230.0
+  },
+  {
+   "ad": "MKS03",
+   "tur": "ana",
+   "alt_baslik_mm": 8230.0
+  },
+  {
+   "ad": "MKS04",
+   "tur": "ana",
+   "alt_baslik_mm": 8230.0
+  },
+  {
+   "ad": "MKS05",
+   "tur": "ana",
+   "alt_baslik_mm": 8230.0
+  },
+  {
+   "ad": "MKS06",
+   "tur": "ana",
+   "alt_baslik_mm": 8230.0
+  },
+  {
+   "ad": "MKS07",
+   "tur": "ana",
+   "alt_baslik_mm": 8230.0
+  },
+  {
+   "ad": "MKS08",
+   "tur": "ana",
+   "alt_baslik_mm": 8230.0
+  },
+  {
+   "ad": "MKS01",
+   "tur": "cumba",
+   "alt_baslik_mm": 4465.0
+  }
+ ]
+}
