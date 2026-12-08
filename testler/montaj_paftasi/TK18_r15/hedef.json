@@ -1,0 +1,291 @@
+{
+ "kaynak": {
+  "girdi": "araclar/paket/girdi/TK18_r15.json",
+  "komut": "python -m araclar.montaj_paftasi araclar/paket/girdi/TK18_r15.json <çıktı>",
+  "onay": "Lokman 8 Aralık 2026 08:18:38 UTC: \"tamam bu kısmı onayladım bir sonraki adıma geç\"; 08:18:56 UTC: \"bir önceki adımı kayıt altına al\" (D-225, BK-130)",
+  "ana_kod": "main 2277b910"
+ },
+ "is_emri": "PM-TK18-48M2 r15",
+ "dis_olcu_cm": [
+  888.5,
+  522.0
+ ],
+ "cati": "kirma",
+ "duvar_panosu": 35,
+ "sayim": {
+  "D09": 6,
+  "D10": 3,
+  "D11": 7,
+  "D12": 2,
+  "D13": 3,
+  "D14": 1,
+  "D15": 1,
+  "D16": 1,
+  "I12": 1,
+  "I13": 1,
+  "I14": 1,
+  "I15": 1,
+  "I16": 5,
+  "I17": 2,
+  "B02": 6,
+  "B03": 3,
+  "B04": 1,
+  "B05": 4,
+  "V05": 1,
+  "V06": 1
+ },
+ "adlar": {
+  "D09": "Dolu pano",
+  "D10": "60×40 vasistaslı pano",
+  "D11": "Özel dolu pano",
+  "D12": "240×200 pencereli pano",
+  "D13": "Dış kapılı pano",
+  "D14": "120×120 pencereli pano",
+  "D15": "Özel dolu pano",
+  "D16": "Özel dolu pano",
+  "I12": "İç kapılı özel pano",
+  "I13": "Özel dolu pano",
+  "I14": "Özel dolu pano",
+  "I15": "İç kapılı özel pano",
+  "I16": "Dolu pano",
+  "I17": "Özel dolu pano",
+  "B02": "100×50 köşe bağlantısı",
+  "B03": "Üçlü H bağlantı",
+  "B04": "Veranda dikmesi",
+  "B05": "Üçlü H bağlantı dış 100×60",
+  "V05": "Veranda ön profil gösterimi",
+  "V06": "Veranda yan profil gösterimi"
+ },
+ "pano_kodlari": [
+  [
+   "D09",
+   67.75,
+   517.0,
+   "yatay"
+  ],
+  [
+   "D09",
+   193.25,
+   517.0,
+   "yatay"
+  ],
+  [
+   "D09",
+   318.75,
+   517.0,
+   "yatay"
+  ],
+  [
+   "D09",
+   444.25,
+   517.0,
+   "yatay"
+  ],
+  [
+   "D09",
+   569.75,
+   517.0,
+   "yatay"
+  ],
+  [
+   "D09",
+   820.75,
+   5.0,
+   "yatay"
+  ],
+  [
+   "D10",
+   695.25,
+   525.81,
+   "yatay"
+  ],
+  [
+   "D10",
+   820.75,
+   525.81,
+   "yatay"
+  ],
+  [
+   "D10",
+   893.39,
+   135.5,
+   "dik"
+  ],
+  [
+   "D11",
+   36.38,
+   135.5,
+   "yatay"
+  ],
+  [
+   "D11",
+   350.12,
+   135.5,
+   "yatay"
+  ],
+  [
+   "D11",
+   538.38,
+   5.0,
+   "yatay"
+  ],
+  [
+   "D11",
+   726.62,
+   5.0,
+   "yatay"
+  ],
+  [
+   "D11",
+   5.0,
+   480.62,
+   "dik"
+  ],
+  [
+   "D11",
+   883.5,
+   41.38,
+   "dik"
+  ],
+  [
+   "D11",
+   883.5,
+   480.62,
+   "dik"
+  ],
+  [
+   "D12",
+   193.25,
+   124.59,
+   "yatay"
+  ],
+  [
+   "D12",
+   -4.83,
+   323.75,
+   "dik"
+  ],
+  [
+   "D13",
+   444.25,
+   177.09,
+   "yatay"
+  ],
+  [
+   "D13",
+   841.91,
+   261.0,
+   "dik"
+  ],
+  [
+   "D13",
+   841.91,
+   386.5,
+   "dik"
+  ],
+  [
+   "D14",
+   632.5,
+   -5.91,
+   "yatay"
+  ],
+  [
+   "D15",
+   5.0,
+   169.38,
+   "dik"
+  ],
+  [
+   "D16",
+   507.0,
+   70.25,
+   "dik"
+  ],
+  [
+   "I12",
+   571.25,
+   422.59,
+   "yatay"
+  ],
+  [
+   "I13",
+   693.75,
+   386.5,
+   "yatay"
+  ],
+  [
+   "I14",
+   819.75,
+   323.75,
+   "yatay"
+  ],
+  [
+   "I15",
+   543.09,
+   200.75,
+   "dik"
+  ],
+  [
+   "I16",
+   507.0,
+   323.75,
+   "dik"
+  ],
+  [
+   "I16",
+   507.0,
+   449.25,
+   "dik"
+  ],
+  [
+   "I16",
+   758.0,
+   135.5,
+   "dik"
+  ],
+  [
+   "I16",
+   758.0,
+   261.0,
+   "dik"
+  ],
+  [
+   "I16",
+   758.0,
+   449.25,
+   "dik"
+  ],
+  [
+   "I17",
+   758.0,
+   41.38,
+   "dik"
+  ],
+  [
+   "I17",
+   758.0,
+   355.12,
+   "dik"
+  ]
+ ],
+ "cerceve": [
+  -215.0,
+  -325.21,
+  1408.28,
+  619.61
+ ],
+ "iz": {
+  "katman": {
+   "MONTAJ_OZEL_OLCU": 17,
+   "MONTAJ_OZEL_PANO": 17,
+   "MONTAJ_STANDART": 34,
+   "MONTAJ_YAZI": 14,
+   "ODA_ADLARI": 2,
+   "OLCULER": 2,
+   "PAFTA_CERCEVE": 6,
+   "PAFTA_YAZI": 79,
+   "PANO_KODU": 35
+  },
+  "sha256": "24b0dfac594482749f09c0496ccda3b77d474610cd6c195dc18a92f051c35cac"
+ }
+}
