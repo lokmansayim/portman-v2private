@@ -438,6 +438,11 @@ def test_k4_oteki_parcalar_ayni(d, secimsiz, sahne):
     assert kp.index(MAHYA) > max(i for i, a in enumerate(kp) if a.startswith("Trapez sac"))
 
 
+# BK-127 (D-222; Lokman 8 Aralık 2026 04:51:04 UTC "Evet, bağla"): Z damlalık CK-08 kartında; kartın ölçüsü ve IFC satırı eklenir
+KART_CK08 = {"Kart ölçüsü": "L 2800 (`kurallar/liste/prefabrik.json › teras_damlaligi`); Z kesit 10 / 40 / 125 / 25 mm, 130°, 90°, 135° (Lokman'ın kesiti, "
+                             "D-133); hattın boyu parçada", "IFC": "IfcCoveringType · ROOFING"}
+
+
 def test_kartlar(sahne):
     """Yeni parçaların kimlik kartı (her satır Lokman'a söylendi). Z damlalığın ve mastiğin yazıları sundurmadaki onaylı kartın yazısı;
     "Liste" satırı listedeki satırı olduğu gibi yazar (damlalığın listede satırı yok; liste konusu ayrı). Kubbe çatısının Z damlalığı ve
@@ -454,7 +459,7 @@ def test_kartlar(sahne):
     ortak = {"Kesit": "10 / 40 / 125 / 25 mm; açılar 130°, 90°, 135° (Lokman, 20.11.2026)",
              "Montaj": "üst kol duvara yaslanır, damlalık vidayla sıkıştırılır; alt kol sacın üstüne biner",
              "Görev": "duvardan süzülen suyu sacın üstüne akıtır",
-             "Liste": "listede satırı yok; bu kenar listede Özel mahya (geniş) L 2800 · 2 adet satırında"}
+             "Liste": "listede satırı yok; bu kenar listede Özel mahya (geniş) L 2800 · 2 adet satırında", **KART_CK08}
     kesim = "ana çatının saçağı alçaldığı yerde 125 mm'lik kol sahada açıyla kesilir"
     assert P[DAMLA] == [
         {"Bu parça": "sağ cumba arka yüzü · 1. parça · 111 cm, ana çatı sağ kalkanının duvarı boyunca", **ortak, "Kesim": f"{kesim} (son 14 cm)"},
@@ -468,7 +473,7 @@ def test_kartlar(sahne):
          "Görev": "duvardan süzülen suyu kubbe çatısının üstüne akıtır",
          "Kesim": "saçak hizasında 125 mm'lik kol açıyla kesilir (ilk 14 cm); duvardaki kol tepeye, makasa kadar çıkar ve baş makas omegasının çıkıntısının "
                   "üstüne biner; kolun dudağı çıkıntının yerinde kertilir (son 31 cm)",
-         "Liste": "Özel mahya (geniş) L 2800 · 2 adet"} for yuz in ("soldaki", "sağdaki")]
+         "Liste": "Özel mahya (geniş) L 2800 · 2 adet", **KART_CK08} for yuz in ("soldaki", "sağdaki")]
     assert P[MASTIK] == [{"Bu parça": f"duvarla Z damlalık arasına sıkılır ({yuz})", "Liste": "Silikonize mastik · 9 adet (listedeki mastikten; ayrı satır yok)",
                           "Kaynak": "Lokman, 20.11.2026 12:53:18: araya mastik sıkılıyor"} for yuz in ("sağ cumba arka yüzü", "veranda çatısı yüzü")] + [
         {"Bu parça": f"duvarla Z damlalık arasına sıkılır (kubbe çatısı, {yuz} yüz)"} for yuz in ("soldaki", "sağdaki")]

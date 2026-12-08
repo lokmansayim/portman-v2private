@@ -158,6 +158,14 @@ def cevir_cikti(GC: dict, PI: float, parcalar: list, girinti: bool = False) -> d
     for h in GC["sacak_hatlari"]:
         h["ad"] = ad_(h["ad"])
         h["dik"] = not h.get("dik", False)
+    if girinti and isinstance(GC.get("birlesim"), dict):   # 71 m² (`cati_birlesimi: "kalkan_damlaligi"`): kalkan duvarı aynada y = sabit olur
+        B = GC["birlesim"]
+        for d_ in B["duvar"]:
+            d_["eksen"] = "y"
+        for k_ in B["kirma"]:
+            k_["p"], k_["q"] = _n(k_["p"]), _n(k_["q"])
+            k_["ust"] = [[_n(a), _n(b)] for a, b in k_["ust"]]
+            k_["alt"] = [[_n(a), _n(b)] for a, b in k_["alt"]]
     GC["parcalar"] = parcalar
     if not girinti:
         GC["tepe_nokta"] = tuple(_n(list(GC["tepe_nokta"])))
