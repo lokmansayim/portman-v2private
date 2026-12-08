@@ -520,7 +520,7 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
                     # kalkan cumba makasına kadar sürer; altındaki duvar cumbanın duvarıyla aynı düzlemde devam eder: baş makas betopanı
                     # gövdenin ucunda (saçak payı kadar geride) değil, kalkanın ucunda biter
                     if (uc[u] < b0) if u == "A" else (uc[u] > b1):
-                        dv[u] = uc[u]
+                        dv[u] = m_["konum"] - (1 if u == "A" else -1) * 8.0 / 2      # makasın öteki yüzü: betopan makasın ucunu da örter
         p = -1 if sol else 1
         KA = {"ad": f"{kucuk(q['ad'])} {'sol' if sol else 'sağ'} kalkanı ({mks(q, k)})", "r": -PI / 2 if sol else PI / 2, "O": [_r(w), 0],
               "R": anahtar[q["ad"]], "p": p, "uc": {u: _r(p * y) for u, y in uc.items()}, "sm": _r(p * M), "duvar": {"A": _r(p * dv["A"]), "B": _r(p * dv["B"])},
