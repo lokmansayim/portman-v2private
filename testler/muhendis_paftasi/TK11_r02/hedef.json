@@ -4,144 +4,96 @@
   "rehber_ifc": "python -m araclar.paket TK-11 <çıktı> --is-emri araclar/paket/girdi/TK11_r02_rehber.json --tavan ters --glb (→ prefabrik/TK-11/TK-11_rehber_modeli.ifc; D-221)",
   "komut": "python -m araclar.muhendis_paftasi araclar/paket/girdi/TK11_r02_rehber.json <rehber IFC> <çıktı> --ad TK11_r02",
   "duzen": "mühendisin 63 m² paftası SARAY 7 TEK EV - R10.dwg (Lokman 8 Aralık 2026 10:07:29 UTC: \"sen buradan çalış DXF olarak aynısını istiyoruz\")",
-  "onay": "Lokman 8 Aralık 2026 10:20:31 UTC kart \"Onaylıyorum, kayda al\" (montaj planı, tavan omega, makas ve dere, aşık, çatı kaplaması; D-228, BK-130)"
+  "onay": "Lokman 8 Aralık 2026 10:20:31 UTC kart \"Onaylıyorum, kayda al\" (montaj planı, tavan omega, makas ve dere, aşık, çatı kaplaması; D-228, BK-130)",
+  "onay_d230": "Lokman 8 Aralık 2026 11:49:51 UTC \"Evet bu doğru\" (antetli müşteri onay eskizine), 11:50:41 UTC \"sadece ilk sayfada olsun gerek yok diğerlerinde başlık olsun açıklama gerekirse yazarsın 1. sayfa bu olsun\" (D-230, BK-130)"
  },
  "sayfalar": {
-  "asik": {
-   "boylar": {
-    "107,3": 2,
-    "147,9": 1,
-    "155,5": 4,
-    "287,5": 11,
-    "340,2": 1,
-    "37,1": 4,
-    "410": 18,
-    "412,7": 1,
-    "412,9": 4,
-    "413": 5,
-    "52,4": 2,
-    "77,4": 1
+  "musteri_onay": {
+   "ozellik": {
+    "Bina Yüksekliği": "2500 mm",
+    "Dış Duvarlar": "100 mm Press Panel",
+    "İç Duvarlar": "60 mm Press Panel",
+    "Panel Türü": "Press Panel",
+    "Çatı Şekli": "Beşik",
+    "Çatı Eğimi": "%32,88",
+    "Çatı Kaplaması": "OSB + Nem Bariyeri + Trapez Saç",
+    "Çatı Kaplama Rengi": "Antrasit",
+    "Dış Kapı": "Çelik",
+    "İç Kapılar": "3 adet (Amerikan Panel)",
+    "Pencereler": "5 adet (3 × 120/120, 2 × 120/180)",
+    "Vasistaslar": "1 adet (1 × 60/40)",
+    "Dış Boya Rengi": "...",
+    "İç Boya Rengi": "...",
+    "Köşe ve Söveler": "..."
    },
-   "cerceve": [
-    -1089.0013649136217,
-    -1031.8427665125341,
-    2030.9986350863783,
-    868.1572334874659
+   "ozel_istekler": [
+    "Tavan: Ters tavan",
+    "Saçak Rengi: Antrasit",
+    "Saçak Çıkması: 30 cm",
+    "Yağmur Oluğu: Metal",
+    "Yağmur Oluğu Rengi: Antrasit"
    ],
-   "iz": {
-    "katman": {
-     "CATI_YUZU": 7,
-     "OLCU": 24,
-     "PAFTA": 12,
-     "PAFTA_YAZI": 27,
-     "PARCA": 162,
-     "PARCA_YAZI": 54
-    },
-    "sha256": "d408d0392c65c7d03fc876fb36c916816f238977371068732e897c971196c51f"
-   },
-   "parca": 54,
-   "toplam_m": 163.27,
-   "yuz": 7
-  },
-  "cati_kaplamasi": {
-   "boylar": {
-    "L 1690 · 147": 1,
-    "L 1690 · 161": 4,
-    "L 2430 · 207": 1,
-    "L 2430 · 237": 1,
-    "L 4770 · 471": 10,
-    "L 4770 · 474": 4,
-    "kesim parçası · 146": 1,
-    "kesim parçası · 18": 1,
-    "kesim parçası · 225": 2,
-    "kesim parçası · 240": 2,
-    "kesim parçası · 67": 1,
-    "kesim parçası · 82": 1
-   },
    "cerceve": [
-    -1089.0013649136217,
-    -1031.8427665125341,
-    2030.9986350863783,
-    868.1572334874659
+    -476.98,
+    -396.76,
+    1592.55,
+    1078.36
    ],
-   "iz": {
-    "katman": {
-     "CATI_YUZU": 7,
-     "OLCU": 24,
-     "PAFTA": 12,
-     "PAFTA_YAZI": 32,
-     "SAC_1690": 10,
-     "SAC_2430": 4,
-     "SAC_4770": 28,
-     "SAC_KESIM": 13,
-     "SHINGLE": 3
-    },
-    "sha256": "91d35b1342c5804d6fb37523e7ef561bc16b1a1caecdcbc09d13c92ae45fda83"
-   },
-   "levha": {
-    "L 1690": 5,
-    "L 2430": 2,
-    "L 4770": 14,
-    "kesim parçası": 8
-   }
-  },
-  "makas_ve_dere": {
-   "cerceve": [
-    -846.053261861842,
-    -652.125,
-    2273.9467381381583,
-    1247.875
-   ],
-   "dere": 3,
-   "dere_m": 21.32,
-   "inis": 4,
    "iz": {
     "katman": {
      "ACIK_SINIR": 3,
-     "DERE": 3,
-     "INIS": 8,
-     "MAKAS": 17,
-     "MONTAJ_OZEL_PANO": 20,
-     "MONTAJ_STANDART": 45,
-     "ODA_ADLARI": 2,
-     "OLCU": 28,
-     "OLCULER": 3,
-     "PAFTA": 12,
-     "PAFTA_YAZI": 22,
-     "PARCA_YAZI": 20,
+     "AKS": 16,
+     "AKS_YAZI": 16,
+     "DIS_DUVAR_100": 27,
+     "IC_DUVAR_60": 14,
+     "IC_UCLU_H_60": 2,
+     "KIRIS_PROFIL_100": 2,
+     "KOSE_PROFIL_100": 6,
+     "KOSE_PROFIL_60": 3,
+     "KUBBE": 10,
+     "NET_ALAN_GEOMETRISI": 6,
+     "ODA_ADLARI": 14,
+     "OLCULER": 23,
+     "OZEL_PANEL_OLCU_CM": 16,
+     "PAFTA": 31,
+     "PAFTA_YAZI": 61,
      "PENCERE": 3,
-     "TAVAN_KIRISI": 3
+     "VERANDA_DIKME": 1,
+     "VERANDA_PROFIL_100": 2
     },
-    "sha256": "667343259131b607d44a7e98e9607be85a96033aecd8002c03966a687afa0465"
-   },
-   "makas": {
-    "Cumba makası": 2,
-    "Kubbe makası": 3,
-    "Kısa makas (köşe kırması)": 4,
-    "Makas (baş)": 2,
-    "Makas (orta)": 5,
-    "Çapraz makas (köşe kırması)": 1
-   },
-   "makas_araliklari": [
-    64.05,
-    125.5,
-    125.5,
-    125.5,
-    125.5,
-    64.05,
-    8.8,
-    116.7,
-    7.87
-   ]
+    "sha256": "48f37f7641273cf30e3ba15db508368c8b5ff0a4595a287f1b832178a49d212b"
+   }
   },
   "montaj_plani": {
+   "sayim": {
+    "D01": 10,
+    "D02": 3,
+    "D03": 2,
+    "D04": 1,
+    "D06": 6,
+    "D08": 2,
+    "D09": 1,
+    "D10": 1,
+    "D11": 1,
+    "I01": 8,
+    "I04": 2,
+    "I05": 1,
+    "I06": 1,
+    "I09": 2,
+    "B01": 3,
+    "B02": 6,
+    "B03": 2,
+    "B04": 1,
+    "V04": 1,
+    "V05": 1
+   },
+   "duvar_panosu": 41,
    "cerceve": [
     -846.053261861842,
     -675.2987267851067,
     2273.9467381381583,
     1224.7012732148933
    ],
-   "duvar_panosu": 41,
    "iz": {
     "katman": {
      "ACIK_SINIR": 3,
@@ -158,46 +110,123 @@
      "TAVAN_KIRISI": 3
     },
     "sha256": "f7803355fbaf253ae4be696300ca8a585f6993a23d517b359dccc8d68f8f9b23"
+   }
+  },
+  "elektrik": {
+   "lejant": [
+    [
+     "EL-01",
+     "Tijli duy",
+     "6"
+    ],
+    [
+     "EL-02",
+     "Yuvarlak glop",
+     "3"
+    ],
+    [
+     "EL-03",
+     "Tekli anahtar",
+     "7"
+    ],
+    [
+     "EL-04",
+     "Çiftli anahtar",
+     "1"
+    ],
+    [
+     "EL-05",
+     "Tekli priz",
+     "16"
+    ],
+    [
+     "EL-07",
+     "Uydu prizi",
+     "1"
+    ],
+    [
+     "EL-08",
+     "Zil",
+     "1"
+    ],
+    [
+     "EL-09",
+     "Sigorta kutusu (12'li)",
+     "1"
+    ],
+    [
+     "EL-10",
+     "NYM kablo 3 × 2,5",
+     "97 m"
+    ],
+    [
+     "EL-11",
+     "NYM kablo 2 × 1,5",
+     "81 m"
+    ]
+   ],
+   "katman": {
+    "S6_EL-01_EL-02": 24,
+    "S6_EL-03_EL-04": 25,
+    "S6_EL-05_EL-06_EL-10": 33,
+    "S6_EL-07": 2,
+    "S6_EL-08": 2,
+    "S6_EL-09": 2,
+    "S6_EL-11": 1,
+    "S6_YAZI": 25
    },
-   "sayim": {
-    "B01": 3,
-    "B02": 6,
-    "B03": 2,
-    "B04": 1,
-    "D01": 10,
-    "D02": 3,
-    "D03": 2,
-    "D04": 1,
-    "D06": 6,
-    "D08": 2,
-    "D09": 1,
-    "D10": 1,
-    "D11": 1,
-    "I01": 8,
-    "I04": 2,
-    "I05": 1,
-    "I06": 1,
-    "I09": 2,
-    "V04": 1,
-    "V05": 1
+   "oteleme_cm": [
+    -9632.62,
+    -176.04
+   ],
+   "duvar_farki_cm": 0.0,
+   "cerceve": [
+    -846.053261861842,
+    -675.2987267851067,
+    2273.9467381381583,
+    1224.7012732148933
+   ],
+   "iz": {
+    "katman": {
+     "ACIK_SINIR": 3,
+     "MONTAJ_OZEL_PANO": 20,
+     "MONTAJ_STANDART": 45,
+     "ODA_ADLARI": 2,
+     "OLCULER": 3,
+     "PAFTA": 12,
+     "PAFTA_YAZI": 24,
+     "PENCERE": 3,
+     "S6_EL-01_EL-02": 24,
+     "S6_EL-03_EL-04": 25,
+     "S6_EL-05_EL-06_EL-10": 33,
+     "S6_EL-07": 2,
+     "S6_EL-08": 2,
+     "S6_EL-09": 2,
+     "S6_EL-11": 1,
+     "S6_YAZI": 25,
+     "TAVAN_KIRISI": 3
+    },
+    "sha256": "0362d3055bc22cb0e0fe207a0c035be165dd036ad7fe21c014ef8c545ec898fd"
    }
   },
   "tavan_omega": {
+   "parca": 46,
+   "toplam_m": 107.77,
    "boylar": {
-    "11,1": 1,
-    "115,5": 2,
-    "119,5": 3,
-    "125,1": 1,
-    "180,25": 4,
-    "185,85": 1,
-    "244,6": 1,
-    "305,35": 1,
-    "305,75": 16,
-    "316,35": 1,
-    "364,6": 1,
     "365": 7,
+    "364,6": 1,
+    "316,35": 1,
+    "305,75": 16,
+    "305,35": 1,
+    "244,6": 1,
+    "185,85": 1,
+    "180,25": 4,
+    "125,1": 1,
+    "119,5": 3,
+    "115,5": 2,
+    "69,25": 1,
     "66,25": 6,
-    "69,25": 1
+    "11,1": 1
    },
    "cerceve": [
     -846.053261861842,
@@ -220,9 +249,134 @@
      "TAVAN_KIRISI": 3
     },
     "sha256": "f51fa9e161dac8c68d3b5f96e4662c6fada28f6cfff31be1624d4d917720030b"
+   }
+  },
+  "makas_ve_dere": {
+   "makas": {
+    "Makas (orta)": 5,
+    "Kısa makas (köşe kırması)": 4,
+    "Kubbe makası": 3,
+    "Makas (baş)": 2,
+    "Cumba makası": 2,
+    "Çapraz makas (köşe kırması)": 1
    },
-   "parca": 46,
-   "toplam_m": 107.77
+   "makas_araliklari": [
+    64.05,
+    125.5,
+    125.5,
+    125.5,
+    125.5,
+    64.05,
+    8.8,
+    116.7,
+    7.87
+   ],
+   "dere": 3,
+   "dere_m": 21.32,
+   "inis": 4,
+   "cerceve": [
+    -846.053261861842,
+    -652.125,
+    2273.9467381381583,
+    1247.875
+   ],
+   "iz": {
+    "katman": {
+     "ACIK_SINIR": 3,
+     "DERE": 3,
+     "INIS": 8,
+     "MAKAS": 17,
+     "MONTAJ_OZEL_PANO": 20,
+     "MONTAJ_STANDART": 45,
+     "ODA_ADLARI": 2,
+     "OLCU": 28,
+     "OLCULER": 3,
+     "PAFTA": 12,
+     "PAFTA_YAZI": 22,
+     "PARCA_YAZI": 20,
+     "PENCERE": 3,
+     "TAVAN_KIRISI": 3
+    },
+    "sha256": "667343259131b607d44a7e98e9607be85a96033aecd8002c03966a687afa0465"
+   }
+  },
+  "asik": {
+   "yuz": 7,
+   "parca": 54,
+   "toplam_m": 163.27,
+   "boylar": {
+    "413": 5,
+    "412,9": 4,
+    "412,7": 1,
+    "410": 18,
+    "340,2": 1,
+    "287,5": 11,
+    "155,5": 4,
+    "147,9": 1,
+    "107,3": 2,
+    "77,4": 1,
+    "52,4": 2,
+    "37,1": 4
+   },
+   "cerceve": [
+    -1089.0013649136217,
+    -1031.8427665125341,
+    2030.9986350863783,
+    868.1572334874659
+   ],
+   "iz": {
+    "katman": {
+     "CATI_YUZU": 7,
+     "OLCU": 24,
+     "PAFTA": 12,
+     "PAFTA_YAZI": 27,
+     "PARCA": 162,
+     "PARCA_YAZI": 54
+    },
+    "sha256": "d408d0392c65c7d03fc876fb36c916816f238977371068732e897c971196c51f"
+   }
+  },
+  "cati_kaplamasi": {
+   "levha": {
+    "kesim parçası": 8,
+    "L 2430": 2,
+    "L 4770": 14,
+    "L 1690": 5
+   },
+   "boylar": {
+    "L 4770 · 474": 4,
+    "L 4770 · 471": 10,
+    "kesim parçası · 240": 2,
+    "L 2430 · 237": 1,
+    "kesim parçası · 225": 2,
+    "L 2430 · 207": 1,
+    "L 1690 · 161": 4,
+    "L 1690 · 147": 1,
+    "kesim parçası · 146": 1,
+    "kesim parçası · 82": 1,
+    "kesim parçası · 67": 1,
+    "kesim parçası · 18": 1
+   },
+   "cerceve": [
+    -1089.0013649136217,
+    -1031.8427665125341,
+    2030.9986350863783,
+    868.1572334874659
+   ],
+   "iz": {
+    "katman": {
+     "CATI_YUZU": 7,
+     "OLCU": 24,
+     "PAFTA": 12,
+     "PAFTA_YAZI": 32,
+     "SAC_1690": 10,
+     "SAC_2430": 4,
+     "SAC_4770": 28,
+     "SAC_KESIM": 13,
+     "SHINGLE": 3
+    },
+    "sha256": "91d35b1342c5804d6fb37523e7ef561bc16b1a1caecdcbc09d13c92ae45fda83"
+   }
   }
  }
 }

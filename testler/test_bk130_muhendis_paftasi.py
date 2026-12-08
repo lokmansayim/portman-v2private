@@ -1,6 +1,8 @@
 """BK-130 (D-228): montaj paftası mühendisin düzeninde; 63 m² evin 5 sayfası montaj rehberinden ve onaylı kat planından.
 
 Lokman 8 Aralık 2026 10:20:31 UTC kart "Onaylıyorum, kayda al" (soru: "63 m2 montaj paftasının 5 sayfası bu düzende kayda girsin mi?").
+D-230: 1. sayfa müşteri onay paftası antetli kağıtta, elektrik sayfası aynı düzende (Lokman 11:49:51 UTC "Evet bu doğru", 11:50:41 UTC
+"sadece ilk sayfada olsun gerek yok diğerlerinde başlık olsun açıklama gerekirse yazarsın 1. sayfa bu olsun").
 
 Hakem:
 - Neyle: `testler/muhendis_paftasi/TK11_r02/hedef.json` (her sayfanın özeti, çerçevesi ve DXF içerik izi).
@@ -44,7 +46,8 @@ def cikti(tmp_path_factory):
 def test_kayit():
     h = json.loads(HEDEF.read_text(encoding="utf-8"))
     assert "10:20:31" in h["kaynak"]["onay"] and "D-228" in h["kaynak"]["onay"]
-    assert list(h["sayfalar"]) == sorted(["montaj_plani", "tavan_omega", "makas_ve_dere", "asik", "cati_kaplamasi"])
+    assert "11:50:41" in h["kaynak"]["onay_d230"] and "D-230" in h["kaynak"]["onay_d230"]
+    assert set(h["sayfalar"]) == {"musteri_onay", "montaj_plani", "elektrik", "tavan_omega", "makas_ve_dere", "asik", "cati_kaplamasi"}
 
 
 def test_hedefle_ayni(cikti):
@@ -67,6 +70,22 @@ def test_mihenk_sayilari(cikti):
     assert o["montaj_plani"]["duvar_panosu"] == 41                                    # M-23
     assert (o["asik"]["parca"], o["asik"]["toplam_m"]) == (54, 163.27)
     assert o["cati_kaplamasi"]["levha"] == {"L 4770": 14, "L 2430": 2, "L 1690": 5, "kesim parçası": 8}
+    assert o["elektrik"]["duvar_farki_cm"] <= 0.5                                     # kubbeli evde de kart sayfası Motor'a oturur
+    assert dict((k, v) for k, _, v in o["elektrik"]["lejant"])["EL-01"] == "6"
+    assert o["musteri_onay"]["ozellik"]["Bina Yüksekliği"] == "2500 mm" and o["musteri_onay"]["ozellik"]["Çatı Şekli"] == "Beşik"
+
+
+def test_ilk_sayfa_antetli_kagitta(cikti):
+    """D-230: 1. sayfa müşteri onay paftası, antetli kağıtta (bina özellikleri 15 satır, özel istekler, antet); ötekilerde yalnız başlık."""
+    from araclar import muhendis_paftasi as MP
+    klasor, o = cikti
+    assert MP.SAYFALAR[0] == "musteri_onay"
+    yazi = [e.dxf.text for e in ezdxf.readfile(klasor / o["musteri_onay"]["dxf"]).modelspace().query("TEXT")]
+    for t in ("BİNA ÖZELLİKLERİ", "ÖZEL İSTEKLER;", "MÜŞTERİ ONAY PAFTASI", "PROJE KODU", "Köşe ve Söveler"):
+        assert t in yazi, t
+    for s in MP.SAYFALAR[1:]:
+        yazi = [e.dxf.text for e in ezdxf.readfile(klasor / o[s]["dxf"]).modelspace().query("TEXT")]
+        assert "BİNA ÖZELLİKLERİ" not in yazi and MP.BASLIK[s] in yazi, s
 
 
 def test_onceki_onayli_sayfa_ayni(tmp_path):

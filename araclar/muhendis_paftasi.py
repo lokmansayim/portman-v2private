@@ -35,7 +35,7 @@ from motor.katalog import Katalog
 
 SUT, ANT = 720.0, 170.0                       # sağ sütun genişliği, antet şeridi yüksekliği (cm; mühendis paftasının oranı)
 ACILMA = 1.3                                  # açılmış çatı yüzleri evin merkezinden bu katla açılır
-SAYFALAR = ("montaj_plani", "tavan_omega", "makas_ve_dere", "asik", "cati_kaplamasi")
+SAYFALAR = ("musteri_onay", "montaj_plani", "elektrik", "tavan_omega", "makas_ve_dere", "asik", "cati_kaplamasi")   # D-230: 1. sayfa antetli kağıtta
 BASLIK = {"musteri_onay": "MÜŞTERİ ONAY PAFTASI", "elektrik": "ELEKTRİK YERLEŞİM PLANI", "montaj_plani": "MONTAJ PLANI", "tavan_omega": "TAVAN OMEGA YERLEŞİM PLANI", "makas_ve_dere": "MAKAS VE DERE YERLEŞİM PLANI",
           "asik": "AŞIK YERLEŞİM PLANI", "cati_kaplamasi": "ÇATI KAPLAMASI YERLEŞİM PLANI"}
 LEVHA = (("L 4770", 400, 6), ("L 2430", 200, 4), ("L 1690", 130, 3))   # trapez sac: ad, en kısa gerçek boy (cm), renk
