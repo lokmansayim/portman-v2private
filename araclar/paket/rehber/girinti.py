@@ -519,6 +519,12 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
                     kapali[u] = True
                     # kalkan cumba makasına kadar sürer; altındaki duvar cumbanın duvarıyla aynı düzlemde devam eder: baş makas betopanı
                     # gövdenin ucunda (saçak payı kadar geride) değil, kalkanın ucunda biter
+                    # cumbanın o kalkanla aynı düzlemde süren saçağı kalkanın ucunda başlar: saçak sacının o ucu açık kalmasın diye uç kapağı
+                    for s_ in sacak:
+                        if s_["o"] == "v" and abs(s_["face"] - w) < 0.5:
+                            for k_ in ("f0", "f1"):
+                                if abs(s_[k_] - uc[u]) < 8.0:
+                                    s_.setdefault("kapak", []).append(_r(uc[u]))      # kapak makasın arka yüzünde (kalkanın ucu)
                     if (uc[u] < b0) if u == "A" else (uc[u] > b1):
                         dv[u] = m_["konum"] - (1 if u == "A" else -1) * 8.0 / 2      # makasın öteki yüzü: betopan makasın ucunu da örter
         p = -1 if sol else 1

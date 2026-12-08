@@ -998,6 +998,8 @@ const SACAK = D.sacak.map(e => ({ ...e, R: RF[e.R] }));
           GZ.forEach(([zc, yon]) => { [al, fl, ez].forEach(o => gonyele(o, zc, yon, AL / 100)); });
         }
       }
+      // uç kapağı (BK-116): saçak, aynı düzlemde süren kalkanın cumba makasında biten ucunda başlıyorsa sacın o ucu kapanır (saçak altından alının üstüne)
+      (e.kapak || []).forEach(u => { const zc = S.zOf(u), ic = zc > (z0 + z1) / 2 ? 1 : -1; if (zc > z0 - 8 && zc < z1 + 8) g.add(lb(SACAK_TIRNAK_X, AL, hs - SAC, ht, Math.min(zc, zc + ic * SAC), Math.max(zc, zc + ic * SAC), m)); });
       add(AD.sacak, g, to++ * 0.5, { kod: KB('sacak'), ad: 'Saçak sacı', satir: [['Bu parça', `${e.ad} · L ${fmtc(a1 - a0)} cm`], ['Profil', `tırnak ${fmtc(SACAK_TIRNAK)} → saçak altı 30 → alın ${fmt(ht - hs + SAC)} → makasa doğru kıvrım ${fmtc(SACAK_KIVRIM)}; kıvrımın ucunda ${fmtc(SACAK_EZME)} cm ezme (sac kendi altına katlanır)`], ['Kesit', 'sac malzeme dosyasındaki kesit, saçak altı 30 cm (Lokman, 4.12.2026)'], ['Tırnak', 'aşağı kıvrık, saçak omegasının dış kanadındaki dudağın içine iner; omeganın üstüne yatmaz; saçak altı tırnaktan alına ölçülür (Lokman çizimi, 28.11.2026)'], ['Kıvrım', 'son aşığın üstünde, trapez sacın altında kalır; alt yüzü aşığın üst kanadı hizasında; kalkan köşesinde C kapamanın üstüne biner (Lokman, 11.11.2026)'], ['Sıra', 'aşıklardan sonra, dereden önce (Lokman, 26.10.2026)'], ['Uçta', 'saçak altı baş makasın (betopanının) hizasında kesilir; alın ve kıvrım köşeye, alın sacına kadar devam eder (Lokman, 26.10.2026)'], ...(e.not ? [['Bu çatıda', e.not]] : []), ['Liste', M.sacak_liste], ...kartSat(KB('sacak'))] });
     }
   });
