@@ -54,6 +54,7 @@ KALEMLER = [("bilgi", "md", "kimlik, kaynaklar ve dosyaların durumu"), ("bayi_p
             ("montaj_paftasi", "pdf", "yerleşim planları (kart modeli)"),
             ("montaj_paftasi", "dxf", "yerleşim planlarının düzenlenebilir DXF'i (BK-56)"), ("yukleme_listesi", "xlsx", "liste üreteci"),
             ("model", "ifc", "kimlik kartlı model"), ("montaj_rehberi", "html", "adım adım 3B rehber"), ("model", "glb", "rehberin 3B modeli"),
+            ("rehber_modeli", "ifc", "rehberin parçalarından IFC; her parça kod, ad, adım (BK-126, D-221)"),
             ("kiyas", "xlsx", "mühendisin paftası ve gerçek listesiyle kıyas")]
 
 
@@ -224,6 +225,12 @@ def rehber(km: dict, kart_kodu: str, ie: dict, L: dict, kod: str, gec: Path, glb
                            capture_output=True, text=True, timeout=600)
         if r.returncode == 0 and (gec / "model.glb").exists():
             out["glb"] = gec / "model.glb"
+            from araclar.paket.rehber import ifc as RI          # BK-126 (D-221): IFC rehberin parçalarından
+            try:
+                out["ifc_ozet"] = RI.yaz(out["glb"], gec / "rehber_modeli.ifc")
+                out["ifc"] = gec / "rehber_modeli.ifc"
+            except Exception as e:                              # noqa: BLE001 — hata nedenle yazılır
+                out["ifc_neden"] = f"rehber IFC'si yazılamadı ({type(e).__name__}: {str(e)[:160]})"
         else:
             out["glb_neden"] = f"GLB yazılamadı: {(r.stderr or r.stdout).strip()[-200:]}"
     if not render:
@@ -392,7 +399,7 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
         if teslim_yok:
             # K23 ve canlı akış: doğrulamadan geçmeyen (ya da Motor'un çizemediği) İş Emri'nden teslim çıktısı yok; DXF denetim için
             for kalem, uz in (("yukleme_listesi", "xlsx"), ("model", "ifc"), ("montaj_paftasi", "pdf"), ("montaj_paftasi", "dxf"), ("montaj_rehberi", "html"),
-                             ("model", "glb")):
+                             ("model", "glb"), ("rehber_modeli", "ifc")):
                 durum[ad(kalem, uz)] = f"Yok: {teslim_yok}"
         else:
             # liste
@@ -428,9 +435,9 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                                   "; ".join(f"{x['parca']}: {x['neden']}" for x in km["kural_yok"]))
             # rehber
             if km is None:
-                durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("model", "ifc")]
+                durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_modeli", "ifc")] = durum[ad("model", "ifc")]
             elif not L:
-                durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = "Yok: liste yok (rehberin listeden gelen parçaları ve adetleri)"
+                durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_modeli", "ifc")] = "Yok: liste yok (rehberin listeden gelen parçaları ve adetleri)"
             else:
                 s_r = "asma" if "asma" in L else next(iter(L))
                 ie_r = copy.deepcopy(ie)
@@ -441,7 +448,7 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                 except Exception as e:                                      # noqa: BLE001 — hata nedenle yazılır, öteki modeller sürer
                     rh = {"neden": f"rehber üreteci hata verdi ({type(e).__name__}: {str(e)[:160]})"}
                 if "neden" in rh:
-                    durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = f"Yok: {rh['neden']}"
+                    durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_modeli", "ifc")] = f"Yok: {rh['neden']}"
                     rh = None
                 else:
                     yaz[ad("montaj_rehberi", "html")] = rh["html"]
@@ -449,6 +456,12 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                         yaz[ad("model", "glb")] = rh["glb"]
                     else:
                         durum[ad("model", "glb")] = f"Yok: {rh['glb_neden']}"
+                    if "ifc" in rh:
+                        yaz[ad("rehber_modeli", "ifc")] = rh["ifc"]
+                        notlar.append(f"Rehber IFC'si (BK-126, D-221): {rh['ifc_ozet']['parca']} parça + temel plak; her parça kod, ad, adım "
+                                      "(`PortatifEv_Rehber`); `model.ifc` kart modelidir, mühendis kıyası için durur")
+                    else:
+                        durum[ad("rehber_modeli", "ifc")] = f"Yok: {rh.get('ifc_neden') or rh['glb_neden']}"
                     d = rh["veri"]
                     if "galeri" in rh or "galeri_neden" in rh:
                         notlar.append(f"Render görselleri: {len(rh['galeri'])} görsel sayfada (Blender Cycles; 62 m² rehberinin galerisi gibi)" if "galeri" in rh
