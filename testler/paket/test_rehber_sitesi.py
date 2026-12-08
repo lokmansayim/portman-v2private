@@ -252,13 +252,13 @@ def test_kayitta_oyun_sabit():
     """BK-104 (D-196): 63 m² rehber eklenirken canlıdaki oyun aynen kalır; kayıtta oyun sabittir ve nedeni yazar."""
     o = KAYIT["oyunlar"][0]
     assert o.get("sabit") is True and "Lokman'ın sözüyle" in o["aciklama"] and R[o["rehber"]].get("sabit") is True
-    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == ["71m2"]
+    assert [r["klasor"] for r in KAYIT["rehberler"] if not r.get("sabit")] == []
 
 
 def test_yayinda_olmayan_rehber_siteye_girmez():
     """`yayinda`: false olan rehber kayıtta kalır, siteye girmez. 53 m² 6 Aralık 2026'da açıldı (Lokman, kart 06:33:19 UTC); 71 m² 8 Aralık
     2026'da, 63 m² 508 parçaya göre yeniden üretildikten sonra (D-224)."""
-    assert [r["klasor"] for r in uret.yayindaki(KAYIT)["rehberler"] if not r.get("sabit")] == ["71m2"]
+    assert [r["klasor"] for r in uret.yayindaki(KAYIT)["rehberler"] if not r.get("sabit")] == []
     assert "yayinda" not in R["53m2"] and "06:33:19" in R["53m2"]["kaynak"]
     assert "yayinda" not in R["71m2"] and "08:06:11" in R["71m2"]["kaynak"] and "D-224" in R["71m2"]["kaynak"]
     k = {"rehberler": [{"klasor": "a"}, {"klasor": "b", "yayinda": False}, {"klasor": "c", "yayinda": True}], "mtime": 1}
