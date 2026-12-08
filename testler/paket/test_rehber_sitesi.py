@@ -256,10 +256,11 @@ def test_kayitta_oyun_sabit():
 
 
 def test_yayinda_olmayan_rehber_siteye_girmez():
-    """`yayinda`: false olan rehber kayıtta kalır, siteye girmez. 53 m² 6 Aralık 2026'da açıldı (Lokman, kart 06:33:19 UTC)."""
-    assert [r["klasor"] for r in uret.yayindaki(KAYIT)["rehberler"] if not r.get("sabit")] == []
+    """`yayinda`: false olan rehber kayıtta kalır, siteye girmez. 53 m² 6 Aralık 2026'da açıldı (Lokman, kart 06:33:19 UTC); 71 m² 8 Aralık
+    2026'da, 63 m² 508 parçaya göre yeniden üretildikten sonra (D-224)."""
+    assert [r["klasor"] for r in uret.yayindaki(KAYIT)["rehberler"] if not r.get("sabit")] == ["71m2"]
     assert "yayinda" not in R["53m2"] and "06:33:19" in R["53m2"]["kaynak"]
-    assert R["71m2"]["yayinda"] is False and "05:20:46" in R["71m2"]["kaynak"]             # 7 Aralık 2026: yalnız 63 m² yenilenir
+    assert "yayinda" not in R["71m2"] and "08:06:11" in R["71m2"]["kaynak"] and "D-224" in R["71m2"]["kaynak"]
     k = {"rehberler": [{"klasor": "a"}, {"klasor": "b", "yayinda": False}, {"klasor": "c", "yayinda": True}], "mtime": 1}
     assert [r["klasor"] for r in uret.yayindaki(k)["rehberler"]] == ["a", "c"] and len(k["rehberler"]) == 3
 
