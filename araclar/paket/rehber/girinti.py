@@ -211,6 +211,32 @@ def _mahal_sacaklari(T: dict, HZ: dict, hatlar: list, sacak: list, dere_hat: lis
     return adlar, duzlemler
 
 
+def _kalkan_duvarlari(T: dict, yuz: dict, yk, anahtar: dict, Desteklenmiyor, _r) -> list:
+    """Kalkan duvarının dibinde biten yüzler (`T["kalkanlar"]`'ın `alt` yazan parçaları): Z damlalığın yeri (`_birlesimler` › `duvar`)."""
+    duvar = []
+    for kl in T.get("kalkanlar", []):
+        if not kl.get("alt"):
+            continue
+        if kl.get("eksen") != "x":
+            raise Desteklenmiyor(f"çatı birleşimi: {kl['ad']} y boyunca değil; rehber kalkan duvarı damlalığını yalnız x = sabit duvarda kurar")
+        out = 1 if kl["ic"] == "bati" else -1
+        ust = {anahtar[q_["ad"]] for q_ in T["parcalar"] for u in kl["ust"] if u.startswith(q_["ad"] + " ")}
+        if len(ust) != 1:
+            raise Desteklenmiyor(f"çatı birleşimi: {kl['ad']} tek bir çatının kalkanı değil ({sorted(ust)})")
+        for ad in kl["alt"]:
+            k = yk(ad)
+            P = yuz[k]["poly"]
+            ke = [(a, b) for a, b in zip(P, P[1:] + P[:1]) if abs(a[0] - kl["konum"]) < KALKAN_PAY + 0.5 and abs(b[0] - kl["konum"]) < KALKAN_PAY + 0.5
+                  and abs(a[1] - b[1]) > 1]
+            if len(ke) != 1:
+                raise Desteklenmiyor(f"çatı birleşimi: {yuz[k]['ad']} çokgeninde {kl['ad']} duvarındaki kenar bulunamadı")
+            y0, y1 = sorted((ke[0][0][1], ke[0][1][1]))
+            y0, y1 = max(y0, kl["aralik"][0] - 1), min(y1, kl["aralik"][1] + 1)
+            duvar.append({"ad": kl["ad"].split(" (")[0], "yuz": k, "x": _r(kl["konum"] + out * KALKAN_PAY), "out": out, "a": [_r(y0), _r(y1)],
+                          "ust": next(iter(ust))})
+    return duvar
+
+
 def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Desteklenmiyor, _r) -> dict:
     """BK-100, D-189 (Lokman, 1 Aralık 2026 10:08:16, 10:09:20 ve 11:43–11:44 UTC): köşe kırmasının (mahalin çatısı) ana çatı ve cumbayla
     birleştiği üç yerin parçaları. Yerler çatı tanımından: `ck` çatının kırpılmamış kenarları (`cati_genel.cati_kur`: `kirma`, `vadi`),
@@ -291,27 +317,7 @@ def _birlesimler(T: dict, ck: dict, yuz: dict, YK: dict, anahtar: dict, Destekle
         kirma.append({"ad": f"{yuz[ko]['ad']} ile {yuz[km]['ad']} arasındaki kırma hattı", "yuz": [ko, km],
                       "p": [_r(m0[0] + ux * t0), _r(m0[1] + uy * t0)], "q": [_r(m0[0] + ux * t1), _r(m0[1] + uy * t1)],
                       "ust": [komsu(ko, io, o0)], "alt": [komsu(ko, io, o1), komsu(km, im, m1)]})
-    duvar = []
-    for kl in T.get("kalkanlar", []):
-        if not kl.get("alt"):
-            continue
-        if kl.get("eksen") != "x":
-            raise Desteklenmiyor(f"çatı birleşimi: {kl['ad']} y boyunca değil; rehber kalkan duvarı damlalığını yalnız x = sabit duvarda kurar")
-        out = 1 if kl["ic"] == "bati" else -1
-        ust = {anahtar[q_["ad"]] for q_ in T["parcalar"] for u in kl["ust"] if u.startswith(q_["ad"] + " ")}
-        if len(ust) != 1:
-            raise Desteklenmiyor(f"çatı birleşimi: {kl['ad']} tek bir çatının kalkanı değil ({sorted(ust)})")
-        for ad in kl["alt"]:
-            k = yk(ad)
-            P = yuz[k]["poly"]
-            ke = [(a, b) for a, b in zip(P, P[1:] + P[:1]) if abs(a[0] - kl["konum"]) < KALKAN_PAY + 0.5 and abs(b[0] - kl["konum"]) < KALKAN_PAY + 0.5
-                  and abs(a[1] - b[1]) > 1]
-            if len(ke) != 1:
-                raise Desteklenmiyor(f"çatı birleşimi: {yuz[k]['ad']} çokgeninde {kl['ad']} duvarındaki kenar bulunamadı")
-            y0, y1 = sorted((ke[0][0][1], ke[0][1][1]))
-            y0, y1 = max(y0, kl["aralik"][0] - 1), min(y1, kl["aralik"][1] + 1)
-            duvar.append({"ad": kl["ad"].split(" (")[0], "yuz": k, "x": _r(kl["konum"] + out * KALKAN_PAY), "out": out, "a": [_r(y0), _r(y1)],
-                          "ust": next(iter(ust))})
+    duvar = _kalkan_duvarlari(T, yuz, yk, anahtar, Desteklenmiyor, _r)
     duvar.sort(key=lambda d_: d_["a"][0])
     for d_ in duvar:                                # vadi hattı kalkan duvarında biter: ters mahya duvarın dış yüzünde kesilir
         if "vadi_komsu" in yuz[d_["yuz"]]:
@@ -782,6 +788,9 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
     if birlesim and not mahal_yuz:
         raise Desteklenmiyor("`rehber.cati_birlesimi` yalnız köşe kırmasının yüzü şablondan kurulan evde yazılır")
     bir = _birlesimler(T, ck0, yuz, YK, anahtar, Desteklenmiyor, _r) if birlesim else None
+    # BK-116 (Lokman, 8.12.2026 08:17:12 UTC: "cumba çatısını ana çatının birleştiği yere yine damlalık koyman gerekiyor"): çapraz cumbalı
+    # girintili gövdede de kalkan duvarının dibinde biten yüz Z damlalık alır (yer çatı tanımından; kırma ve vadi parçası yok)
+    kd = [] if bir or not CAPZ else _kalkan_duvarlari(T, yuz, lambda ad: YK[ad], anahtar, Desteklenmiyor, _r)
     mahal_hat, mahal_duz = (_mahal_sacaklari(T, HZ, hatlar, sacak, dere_hat, inisler, SC, mahal_kay or {}, Desteklenmiyor, _r, kucuk)
                             if mahal_sacak else ([], []))
 
@@ -794,4 +803,4 @@ def cati(HZ: dict, kitap: dict, IFC: dict, ASIK: dict, H: float, SC: float, TAN:
             "mahal_hatlari": mahal_hat, "mahal_sacak_duzlemleri": mahal_duz, **({"birlesim": bir} if bir else {}),
             "sacak_hatlari": [{"ad": h["ad"], "perp": _r(h["yd"] + h["ic"] * 5), "a0": _r(h["a0"]), "a1": _r(h["a1"]),
                                **({"dik": True} if h["dik"] else {})} for h in hatlar],
-            **({"capraz": CAPZ} if CAPZ else {})}
+            **({"capraz": CAPZ} if CAPZ else {}), **({"kalkan_duvar": kd} if kd else {})}

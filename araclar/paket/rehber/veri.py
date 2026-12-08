@@ -2748,6 +2748,17 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                              "Üst kolu duvara yaslayın, alt kolu sacın üstüne bindirin. Duvarla damlalığın arasına silikonize mastik sıkın. "
                              "Ana çatının saçağı alçaldığı yerde damlalığın 125 mm'lik kolunu açıyla kesin.")
                 kp_["rows"] += [I("Z damlalık", birlesim["metin"]["damla_liste"]), I("Silikonize mastik", "duvarla damlalık arasına (listedeki mastikten)")]
+    if CZG and GC.get("kalkan_duvar"):         # BK-116: cumba çatısının ana çatının kalkan duvarına değdiği yerde Z damlalık (Lokman, 8.12.2026 08:17:12 UTC)
+        from motor import yerlesim as _YR2
+        _bk2 = _YR2.degerler(json.loads((KOK / "kurallar" / "yerlesim" / "prefabrik.json").read_text(encoding="utf-8")),
+                             json.loads((KOK / _YR2.LISTE_DOSYASI).read_text(encoding="utf-8")))["kose_kirmasi_birlesimi"]
+        _dm2, _oz2 = _bk2["duvar_damlaligi"], satirlar("Özel mahya")
+        birlesim = {"kirma": [], "vadi": [], "duvar": GC["kalkan_duvar"],
+                    "damla": {"parca": _r(_bk2["duvar_damlaligi_parca_boyu"] * 100), "bindirme": _dm2["bindirme_cm"], "bosluk": _dm2["ust_bosluk_cm"],
+                              "kisa": _dm2["en_kisa_kol_cm"]},
+                    "metin": {"damla_liste": "listede satırı yok" + (f"; bu kenar listede {ls('Özel mahya')} satırında" if _oz2 else ""),
+                              "damla_kesim": "ana çatının saçağı alçaldığı yerde 125 mm'lik kol sahada açıyla kesilir",
+                              "mastik_liste": ls("Silikonize mastik")}}
     if VPK:                                   # BK-116: köşeyi dönen veranda paneli; iki kolun yazısı (kollar `kose_paneli`)
         _k1, _kd, _k2 = sundurma
         AD_ = {x["ad"]: x for x in adim if "ad" in x}
