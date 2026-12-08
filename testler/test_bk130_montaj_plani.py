@@ -119,3 +119,38 @@ def test_montaj_plani_elektrikten_sonra_ayni(ie, tmp_path):
     M.uret_elektrik(ie, tmp_path / "el", gorsel_yaz=False)
     o = M.uret(ie, tmp_path / "mp", gorsel_yaz=False)
     assert o["iz"] == json.loads(HEDEF.read_text(encoding="utf-8"))["iz"]
+
+
+# --- Tavan omega yerleşim planı (D-227; Lokman 8 Aralık 2026 09:51:18 UTC kart "Onaylıyorum, kayda al") ---
+TV_HEDEF = KOK / "testler/montaj_paftasi/TK18_r15/tavan_hedef.json"
+
+
+@pytest.fixture(scope="module")
+def tavan(ie, tmp_path_factory):
+    klasor = tmp_path_factory.mktemp("bk130_tv")
+    return klasor, M.uret_tavan(ie, klasor, gorsel_yaz=False)
+
+
+def test_tavan_hedefle_ayni(tavan):
+    _, o = tavan
+    h = json.loads(TV_HEDEF.read_text(encoding="utf-8"))
+    for k in ("lejant", "tavan", "katman", "oteleme_cm", "duvar_farki_cm", "cerceve", "iz"):
+        assert o[k] == h[k], k
+
+
+def test_tavan_sayilari_kart_sayimiyla_ayni(tavan):
+    klasor, o = tavan
+    say = json.loads((klasor / "_kart_modeli" / "kart_kart_sayim.json").read_text(encoding="utf-8"))
+    kart = {k["kod"]: k for k in say["kartlar"]}
+    lej = {k: v for k, _, v in o["lejant"] if k}
+    for kk in ("OM-01", "OM-02", "H-11", "AL-01", "AL-02"):
+        if kart.get(kk, {}).get("adet"):
+            assert lej[kk].startswith(f"{kart[kk]['adet']} "), kk
+    assert not ezdxf.readfile(klasor / o["dxf"]).audit().has_errors and o["duvar_farki_cm"] <= 0.5
+
+
+def test_onceki_sayfalar_tavandan_sonra_ayni(ie, tmp_path):
+    """Tavan sayfası onaylı pano ve elektrik sayfalarını bozmaz."""
+    M.uret_tavan(ie, tmp_path / "tv", gorsel_yaz=False)
+    assert M.uret(ie, tmp_path / "mp", gorsel_yaz=False)["iz"] == json.loads(HEDEF.read_text(encoding="utf-8"))["iz"]
+    assert M.uret_elektrik(ie, tmp_path / "el", gorsel_yaz=False)["iz"] == json.loads(EL_HEDEF.read_text(encoding="utf-8"))["iz"]

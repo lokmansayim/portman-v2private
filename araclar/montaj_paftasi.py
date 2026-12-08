@@ -1,4 +1,4 @@
-"""BK-130 · Montaj paftası onaylı kat planının Motor'undan, mühendis paftası düzeninde: MONTAJ PLANI (D-225), ELEKTRİK YERLEŞİM PLANI (D-226).
+"""BK-130 · Montaj paftası onaylı kat planının Motor'undan, mühendis paftası düzeninde: MONTAJ PLANI (D-225), ELEKTRİK YERLEŞİM PLANI (D-226), TAVAN OMEGA YERLEŞİM PLANI (D-227).
 
     python -m araclar.montaj_paftasi <İş Emri.json> <çıktı klasörü> [--ad <dosya adı gövdesi>]
 
@@ -17,6 +17,8 @@ DXF yazılır, yeniden açılır ve PDF ile PNG o açılan dosyadan çizilir (K2
 Elektrik sayfası (D-226; Lokman kart 8 Aralık 2026 08:27:13 UTC): altlık aynı Motor çizimi, gri, ölçüsüz, yazısız; semboller, kablo ve oda
 yazıları kart modelinin elektrik sayfasından (`motor.kart_model`, `S6_` katmanları), duvar kutusu çakıştırılarak. Hedef
 `testler/montaj_paftasi/TK18_r15/elektrik_hedef.json`. Pano yerleşimi sayfası bu sayfadan etkilenmez (test).
+Tavan sayfası (D-227; Lokman kart 8 Aralık 2026 09:51:18 UTC) aynı yoldan, kart modelinin tavan sayfası (`S1_`); hedef
+`testler/montaj_paftasi/TK18_r15/tavan_hedef.json`.
 LLM yok, ağ yok.
 """
 from __future__ import annotations
@@ -171,15 +173,17 @@ def _duvar_kutusu(plan) -> tuple[float, float, float, float]:
     return min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)
 
 
-def ciz_elektrik(ie: dict, kart_klasoru: Path, kod: str) -> tuple[ezdxf.document.Drawing, dict]:
-    """Elektrik yerleşim planı: altlık onaylı montaj planının altlığı (gri, ölçüsüz, yazısız); semboller, kablo hatları ve oda yazıları
-    kart modelinin montaj paftasının elektrik sayfasından (`motor.kart_model`, `S6_` katmanları; sayılar elektrik kuralından).
-    İki çizimin duvarları aynı duvarlardır: kart sayfasının duvar kutusu Motor'un pano kutusuna ötelenir; boyları 0,5 cm'den çok
-    ayrılırsa çizilmez (yanlış yere sembol konmaz)."""
+def _hex_int(r: str) -> int:
     from ezdxf import colors
+    return colors.rgb2int(tuple(int(r[i:i + 2], 16) for i in (1, 3, 5)))
+
+
+def _kart_sayfasi(ie: dict, kart_klasoru: Path, kod: str, n: int, baslik: str, lejant_basligi: str, satirlar, notlar: list[str]):
+    """Kart modelinin montaj paftasının n. sayfası onaylı pano yerleşiminin altlığına (gri, ölçüsüz, yazısız) biner: `S<n>_` katmanları
+    (duvar ve pafta yazısı hariç) Motor'un pano kutusuna ötelenir. İki çizimin duvarları aynı duvarlardır; kutuların boyu 0,5 cm'den çok
+    ayrılırsa sayfa çizilmez (yanlış yere parça konmaz). `satirlar(say, katman)` lejant satırlarını verir: (renk, kod, ad, değer)."""
     from ezdxf.addons import Importer
     from ezdxf.math import Matrix44
-    from motor.yerlesim.cizim import ELEKTRIK_RENK
 
     plan = G.kur(ie)
     c = Cizici(plan, Katalog())
@@ -196,52 +200,104 @@ def ciz_elektrik(ie: dict, kart_klasoru: Path, kod: str) -> tuple[ezdxf.document
     say = json.loads((Path(kart_klasoru) / f"{kod}_kart_sayim.json").read_text(encoding="utf-8"))
     src = ezdxf.readfile(kart_dxf)
     sm = src.modelspace()
-    dk = ebbox.extents(sm.query('*[layer=="S6_DUVAR"]'))
+    on = f"S{n}_"
+    dk = ebbox.extents(sm.query(f'*[layer=="{on}DUVAR"]'))
     mx0, my0, mx1, my1 = _duvar_kutusu(plan)
     fark = max(abs((dk.extmax.x - dk.extmin.x) - (mx1 - mx0)), abs((dk.extmax.y - dk.extmin.y) - (my1 - my0)))
     if fark > 0.5:
-        raise ValueError(f"elektrik sayfasının duvarları Motor'un panolarıyla örtüşmüyor (fark {fark:.2f} cm)")
-    alinan = [e for e in sm if e.dxf.layer.startswith("S6_") and e.dxf.layer not in ("S6_DUVAR", "S6_PAFTA")]
+        raise ValueError(f"{baslik}: kart sayfasının duvarları Motor'un panolarıyla örtüşmüyor (fark {fark:.2f} cm)")
+    alinan = [e for e in sm if e.dxf.layer.startswith(on) and e.dxf.layer not in (f"{on}DUVAR", f"{on}PAFTA")]
     once = {e.dxf.handle for e in msp}
     imp = Importer(src, doc)
     imp.import_entities(alinan, msp)
     imp.finalize()
     T = Matrix44.translate(mx0 - dk.extmin.x, my0 - dk.extmin.y, 0)
-    katman = {}
+    katman, dolgu = {}, {}
     for e in msp:
         if e.dxf.handle not in once:
             e.transform(T)
             katman[e.dxf.layer] = katman.get(e.dxf.layer, 0) + 1
+            if e.dxftype() == "HATCH":
+                dolgu[e.dxf.layer] = dolgu.get(e.dxf.layer, 0) + 1
 
     yaz = _yazici(doc, msp)
     fx0, fy0, fx1, fy1, sx = cer = _cerceve(msp)
     L = "PAFTA_CERCEVE"
     ty = fy1 - 30
-    yaz("ELEKTRİK LEJANTI", (sx + 15, ty), 11); ty -= 22
+    yaz(lejant_basligi, (sx + 15, ty), 11); ty -= 22
     yaz("Kod", (sx + 15, ty), 7.5); yaz("Tanım", (sx + 70, ty), 7.5); yaz("Adet", (fx1 - 15, ty), 7.5, al=TA.MIDDLE_RIGHT); ty -= 6
     msp.add_line((sx, ty), (fx1, ty), dxfattribs={"layer": L}); ty -= 12
     lejant = []
-    for k in say["kartlar"]:
-        if not k["kod"].startswith("EL") or not k["adet"]:
-            continue
-        r = ELEKTRIK_RENK.get(k["kod"], "#000000")
-        msp.add_solid([(sx + 15, ty - 4), (sx + 23, ty - 4), (sx + 15, ty + 4), (sx + 23, ty + 4)],
-                      dxfattribs={"layer": "PAFTA_YAZI", "true_color": colors.rgb2int(tuple(int(r[i:i + 2], 16) for i in (1, 3, 5)))})
-        deger = f"{k['metre']:.0f} m" if "metre" in k else str(k["adet"])
-        yaz(k["kod"], (sx + 30, ty), 6.5); yaz(k["ad"], (sx + 70, ty), 6.5); yaz(deger, (fx1 - 15, ty), 6.5, al=TA.MIDDLE_RIGHT)
-        lejant.append([k["kod"], k["ad"], deger])
+    for renk, k, ad, deger in satirlar(say, dolgu):
+        if renk:
+            msp.add_solid([(sx + 15, ty - 4), (sx + 23, ty - 4), (sx + 15, ty + 4), (sx + 23, ty + 4)],
+                          dxfattribs={"layer": "PAFTA_YAZI", "true_color": _hex_int(renk)})
+        yaz(k, (sx + 30, ty), 6.5); yaz(ad, (sx + 70, ty), 6.5); yaz(deger, (fx1 - 15, ty), 6.5, al=TA.MIDDLE_RIGHT)
+        lejant.append([k, ad, deger])
         ty -= 13
     ty -= 10
-    _notlar(yaz, sx, ty, ["1) Altlık: onaylı pano yerleşimi (montaj planı),",
-                          "   gri ve ölçüsüz; pano sayfası değişmedi.",
-                          "2) Sayılar kuraldan: oda ve verandada her 15 m²",
-                          "   için bir takım; mutfak ve banyo kitaptan.",
-                          "3) Kablo: W otomat × en uzak nokta + nokta başına",
-                          "   2 m (giriş kapısından en uzak köşe)."])
-    _antet(msp, yaz, ie, plan, "ELEKTRİK YERLEŞİM PLANI", cer)
-    ozet = {"lejant": lejant, "toplam": say.get("elektrik", {}).get("toplam", {}), "katman": dict(sorted(katman.items())),
+    _notlar(yaz, sx, ty, notlar)
+    _antet(msp, yaz, ie, plan, baslik, cer)
+    ozet = {"lejant": lejant, "katman": dict(sorted(katman.items())),
             "oteleme_cm": [round(mx0 - dk.extmin.x, 2), round(my0 - dk.extmin.y, 2)], "duvar_farki_cm": round(fark, 3),
             "cerceve": [round(v, 2) for v in (fx0, fy0, fx1, fy1)]}
+    return doc, ozet, say
+
+
+def ciz_elektrik(ie: dict, kart_klasoru: Path, kod: str) -> tuple[ezdxf.document.Drawing, dict]:
+    """Elektrik yerleşim planı (D-226): kart modelinin 6. sayfası (semboller, kablo hatları, oda yazıları; sayılar elektrik kuralından)."""
+    from motor.yerlesim.cizim import ELEKTRIK_RENK
+
+    def satirlar(say, _):
+        for k in say["kartlar"]:
+            if k["kod"].startswith("EL") and k["adet"]:
+                yield (ELEKTRIK_RENK.get(k["kod"], "#000000"), k["kod"], k["ad"],
+                       f"{k['metre']:.0f} m" if "metre" in k else str(k["adet"]))
+
+    doc, ozet, say = _kart_sayfasi(ie, kart_klasoru, kod, 6, "ELEKTRİK YERLEŞİM PLANI", "ELEKTRİK LEJANTI", satirlar,
+                                   ["1) Altlık: onaylı pano yerleşimi (montaj planı),",
+                                    "   gri ve ölçüsüz; pano sayfası değişmedi.",
+                                    "2) Sayılar kuraldan: oda ve verandada her 15 m²",
+                                    "   için bir takım; mutfak ve banyo kitaptan.",
+                                    "3) Kablo: W otomat × en uzak nokta + nokta başına",
+                                    "   2 m (giriş kapısından en uzak köşe)."])
+    ozet = {"lejant": ozet["lejant"], "toplam": say.get("elektrik", {}).get("toplam", {}), **{k: v for k, v in ozet.items() if k != "lejant"}}
+    return doc, ozet
+
+
+def ciz_tavan(ie: dict, kart_klasoru: Path, kod: str) -> tuple[ezdxf.document.Drawing, dict]:
+    """Tavan omega yerleşim planı: kart modelinin 1. sayfası (tavan omegası, tavan H'ı, alçıpan gözleri; kesim kart modelinden)."""
+    from motor.yerlesim.cizim import OMEGA_YER, RENK
+
+    def satirlar(say, dolgu):
+        kart = {k["kod"]: k for k in say["kartlar"]}
+        kes = say.get("kesim_plani", {})
+        for kk in ("OM-01", "OM-02"):
+            if kart.get(kk, {}).get("adet"):
+                yield (None, kk, kart[kk]["ad"], f"{kart[kk]['adet']} parça · {kes[kk]['stok']} boy")
+        for yer, ad in OMEGA_YER.items():
+            n = dolgu.get(f"S1_OMEGA_{yer.upper()}", 0)
+            if n:
+                yield (RENK["omega"][yer], "", f"omega {ad}", f"{n} parça")
+        if kart.get("H-11", {}).get("adet"):
+            yield (RENK["tavan_h"], "H-11", kart["H-11"]["ad"], f"{kart['H-11']['adet']} parça")
+        for kk in ("AL-01", "AL-02"):
+            if kart.get(kk, {}).get("adet"):
+                yield (RENK["goz"][kk], kk, kart[kk]["ad"], f"{kart[kk]['adet']} göz · {kes[kk]['stok']} levha")
+
+    sayim_ = json.loads((Path(kart_klasoru) / f"{kod}_kart_sayim.json").read_text(encoding="utf-8"))
+    tavan = sayim_.get("yerlesim", {}).get("tavan", "asma")
+    yazili = any("Tavan" in str(k) for k in (ie.get("ozellikler") or {}))
+    notlar = ["1) Altlık: onaylı pano yerleşimi (montaj planı),",
+              "   gri ve ölçüsüz; pano sayfası değişmedi.",
+              f"2) Tavan: {'asma dizme' if tavan == 'asma' else tavan}"
+              + ("." if yazili else "; İş Emri'nde yazılı değil,"),
+              *([] if yazili else ["   standart sayıldı (liste üreteciyle aynı)."]),
+              "3) Kesim: en uzun parça önce; yedek yok (karar D).",
+              "4) Omega yeri renkle: arada, iç duvar ekseninde,",
+              "   duvar yüzünde, açık mahale bakan dış duvarda."]
+    doc, ozet, say = _kart_sayfasi(ie, kart_klasoru, kod, 1, "TAVAN OMEGA YERLEŞİM PLANI", "TAVAN LEJANTI", satirlar, notlar)
+    ozet["tavan"] = tavan
     return doc, ozet
 
 
@@ -318,6 +374,21 @@ def uret_elektrik(ie: dict, klasor: Path, ad: str | None = None, gorsel_yaz: boo
     return _yaz_ve_denetle(doc, ozet, klasor, ad, gorsel_yaz)
 
 
+def uret_tavan(ie: dict, klasor: Path, ad: str | None = None, gorsel_yaz: bool = True, kart_klasoru: Path | None = None) -> dict:
+    """Tavan omega yerleşim planı sayfası (BK-130). Kart modeli verilmezse `klasor/_kart_modeli/`'nde kurulur."""
+    from motor import kart_model
+    klasor = Path(klasor); klasor.mkdir(parents=True, exist_ok=True)
+    kod = "kart"
+    if kart_klasoru is None:
+        kart_klasoru = klasor / "_kart_modeli"
+        if not (kart_klasoru / f"{kod}_yerlesim_planlari.dxf").exists():
+            kart_klasoru.mkdir(exist_ok=True)
+            kart_model.uret(ie, kart_klasoru, kod, dxf=True)
+    ad = ad or f"{ie.get('is_emri_no', 'IS')}_r{int(ie.get('revizyon', 1)):02d}_tavan_plani"
+    doc, ozet = ciz_tavan(ie, kart_klasoru, kod)
+    return _yaz_ve_denetle(doc, ozet, klasor, ad, gorsel_yaz)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("is_emri", type=Path)
@@ -330,6 +401,8 @@ def main(argv: list[str] | None = None) -> int:
           + ", ".join(f"{k} {v}" for k, v in ozet["sayim"].items()))
     el = uret_elektrik(ie, a.klasor, f"{a.ad}_elektrik" if a.ad else None)
     print(f"elektrik planı: {el['dxf']} · " + ", ".join(f"{k} {v}" for k, _, v in el["lejant"]))
+    tv = uret_tavan(ie, a.klasor, f"{a.ad}_tavan" if a.ad else None)
+    print(f"tavan omega planı: {tv['dxf']} · " + ", ".join(f"{k or a_} {v}" for k, a_, v in tv["lejant"]))
     return 0
 
 
