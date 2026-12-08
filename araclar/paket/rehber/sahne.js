@@ -1780,9 +1780,12 @@ if (D.birlesim) {
   B.duvar.forEach(dv => {
     const Y = YUZ[dv.yuz], RU = RF[dv.ust], out = dv.out, xw = dv.x, T_ = 0.1, DP = B.damla, e1_ = T_ + 0.03;
     const sinir = y => ysR(RU, y) - (Z_GOVDE + DP.bosluk) / RU.cos;                     // üst ucun çıkabileceği yükseklik (cm), duvar boyunca
-    const egik = Math.abs(Y.d[0]) < 1e-9, c = Y.R.cos, sn = Y.R.sin, tn = sn / c, md = mat('damla', st), mm = mat('dubel', st);
+    // YW: duvar y = sabit (71 m²; aynalı çatıda kalkan duvarı, `eksen.cevir_cikti`); yalnız eğimi duvar boyunca olan yüz (cumba) kurulur
+    const YW = dv.eksen === 'y', egik = Math.abs(Y.d[YW ? 1 : 0]) < 1e-9, c = Y.R.cos, sn = Y.R.sin, tn = sn / c, md = mat('damla', st), mm = mat('dubel', st);
+    if (YW && !egik) return;
+    const tk = YW ? -out * Y.d[0] : out * Y.d[1];                                         // duvardan dışarı 1 cm → yüzün t'si
     // konum ekseni: yatay parçada y; eğik parçada yüzün s'i (eğim boyunca). kesit yüksekliği: yatayda sahne yüksekliği, eğikte yüzün n'i
-    const sOf = y => (y - Y.E[1]) * Y.d[1] / c, tw = egik ? Y.tOf(xw, Y.E[1]) : 0;
+    const sOf = YW ? x => (x - Y.E[0]) * Y.d[0] / c : y => (y - Y.E[1]) * Y.d[1] / c, tw = egik ? (YW ? Y.tOf(Y.E[0], xw) : Y.tOf(xw, Y.E[1])) : 0;
     // alt kolun altındaki sac (d: duvardan uzaklık). Yatay parçada hadveler duvara dik: kol hadve tepelerine oturur, tepeler duvara doğru
     // yükselir. Eğik parçada hadveler duvara paralel: kol sacın düz yüzünde, 10 mm'lik ucu ilk hadvenin yanağına dayanır. Kolun hiçbir noktası
     // sacın içine girmesin diye kesite (`zDamlaKesit`) kolun ve ucun altındaki en yüksek nokta verilir.
@@ -1793,7 +1796,7 @@ if (D.birlesim) {
       return Math.max(...[a, uc - Z_C50, uc, ...kirik.filter(d => d > a && d < uc)].map(d => sac(d) + Math.max(0, d - (uc - Z_C50)) * t50)) - Z_S50; };
     const kes = k => zDamlaKesit(0, T_, hadve, () => 0, k), K0 = kes(0), hb = K0[2][1], d0 = K0[1][0], ustPay = 2.5 * Z_C45 + T_ / 2;
     // yer(v, h): konum v'de kesitin h yüksekliğindeki noktasının üstündeki boşluk (≥ 0: sığar)
-    const bosluk = egik ? (v, h) => sinir(Y.E[1] + Y.d[1] * (v * c - h * sn)) - (TB + HEEL + v * sn + h * c) : (v, h) => sinir(v) - h;
+    const bosluk = egik ? (v, h) => sinir(YW ? Y.E[0] + Y.d[0] * (v * c - h * sn) : Y.E[1] + Y.d[1] * (v * c - h * sn)) - (TB + HEEL + v * sn + h * c) : (v, h) => sinir(v) - h;
     const [v0, v1] = egik ? dv.a.map(sOf) : dv.a, tam = v => bosluk(v, hb + 12.5 + ustPay + e1_), kisa = v => bosluk(v, hb + DP.kisa + ustPay + e1_);
     const bas = tam(v0) >= tam(v1) ? v0 : v1, son = bas === v0 ? v1 : v0, yon = Math.sign(son - bas);
     if (tam(bas) < 0) return;                                                           // hiçbir yerde tam kesit sığmıyor: parça yok
@@ -1802,7 +1805,7 @@ if (D.birlesim) {
     const Lt = Math.abs(vKes - b0), Lf = Math.abs(vTam - b0), adim = DP.parca - DP.bindirme, parcalar = [];
     for (let a = 0; a < Lt - 0.5; a += adim) { parcalar.push([a, Math.min(Lt, a + DP.parca)]); if (a + DP.parca >= Lt) break; }   // son parça uca vardıysa yeni parça yok
     // kesit → şekil: yatayda sahnenin X–Y düzlemi (Z boyunca uzar); eğikte yüz çerçevesinde t–n düzlemi (s boyunca uzar)
-    const sekil = pts => thick(pts.map(([d, h]) => egik ? [-out * Y.d[1] * d, h] : [xw + out * d - D.dis[0] / 2, h]), T_);
+    const sekil = pts => thick(pts.map(([d, h]) => egik ? [-tk * d, h] : [xw + out * d - D.dis[0] / 2, h]), T_);
     const uzat = (sh, a, b) => {   // b0'dan a…b (cm) arası; dönen: mesh ve uzatma ekseninde 0'ın a mı b mi olduğu
       const u0 = b0 + yon * a, u1 = b0 + yon * b, lo = Math.min(u0, u1), hi = Math.max(u0, u1);
       const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: (hi - lo) / 100, bevelEnabled: false }), md);
@@ -1833,7 +1836,7 @@ if (D.birlesim) {
     if (Lf > 1) {
       const mh = K0[1][1] - 1.9, dA = 0.02, dB = d0 - T_ / 2 - 0.02, ua = b0 + (egik ? yon * (mh + 0.9) * tn * (yon > 0 ? 1 : 0) : 0), ub = b0 + yon * Lf;
       let o;
-      if (egik) { o = Y.grup(); o.add(lb(Math.min(ua, ub), Math.max(ua, ub), mh, mh + 0.9, tw + out * Y.d[1] * dA, tw + out * Y.d[1] * dB, mm)); }
+      if (egik) { o = Y.grup(); o.add(lb(Math.min(ua, ub), Math.max(ua, ub), mh, mh + 0.9, tw + tk * dA, tw + tk * dB, mm)); }
       else o = bp(Math.min(xw + out * dA, xw + out * dB), Math.max(xw + out * dA, xw + out * dB), Math.min(ua, ub), Math.max(ua, ub), mh, mh + 0.9, mm);
       add(st, o, bo++, { kod: null, ad: 'Silikonize mastik', satir: [['Bu parça', `${Z_DAMLA.mastik_bu} (${Y.ad})`], ['Liste', `${BM.mastik_liste} (listedeki mastikten; ayrı satır yok)`], ['Kaynak', Z_DAMLA.mastik_kaynak]] });
     }
@@ -2423,6 +2426,13 @@ function ekCubuk(c, m) {
   if (e.sirali) {   // BK-118: sürülen parçadan sonraki parçalar sürme bitince gelir: gecikme `gec` (sn), sırayı değiştirmez
     let gec = 0; [...byStep[e.adim]].sort((a, b) => a.order - b.order).forEach(p => { p.gec = gec; if (p.anim && p.anim.surme) gec += SURME_SN; }); timing[e.adim].total += gec; }
 });
+// D-212 evinde makas adımı 63 m² gibi oynar: parçalar sıra numarasına göre 0, 1, 2 … diye yeniden sıralanır, böylece her makas öncekinden
+// sonra düşer. Cumba aşık C'si (800) ve veranda paneli iskeleti (900) makasların hemen ardından gelir (71 m²; Lokman 8.12.2026 07:50:49 UTC:
+// "9. adımdaki makasların gelişinde 63 m² 508 parça ile kıyasla"). 63 m²'de sıra zaten 0–16 ardışık: değişmez.
+if (D212 && AD.makas != null && byStep[AD.makas] && byStep[AD.makas].length) {
+  [...byStep[AD.makas]].sort((a, b) => a.order - b.order).forEach((p, i) => { p.order = i; });
+  timing[AD.makas] = zamanla(byStep[AD.makas], AD.makas);
+}
 const DROP = D.adimlar.map(a => a.drop);   // parçanın düştüğü yükseklik (m); alçıpan gibi alttan gelenlerde eksi
 
 function cardRows(steps) {
