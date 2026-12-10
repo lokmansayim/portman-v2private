@@ -494,6 +494,14 @@ def _f(x: float) -> str:
     return f"{x:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
+BILINEN = {(b["kural"], b["ev"], b["yer"]) for b in json.loads((KOK / "testler/paket/hakem/bilinen_aciklar.json").read_text(encoding="utf-8"))["aciklar"]}
+
+
+def _yeni(farklar: list[tuple]) -> list[tuple]:
+    """D-183 madde 7: Lokman'ın tabloda görüp kabul ettiği fark (`hakem/bilinen_aciklar.json`; kural, ev kodu, parça) kırmızı yapmaz."""
+    return [r for r in farklar if tuple(r[:3]) not in BILINEN]
+
+
 def _rapor(farklar: list[tuple]) -> str:
     return "kural | ev | parça | beklenen | çıkan\n" + "\n".join(" | ".join(str(x) for x in r) for r in farklar[:12]) + (f"\n… {len(farklar)} fark" if len(farklar) > 12 else "")
 
@@ -771,6 +779,7 @@ def test_betopan_cumba_makasi(olcum, i):
         icte = [g for g in govde if g[0] < q["s"][1] - EPS and g[1] > q["s"][0] + EPS]
         if acik[0] > q["s"][0] + 0.05 and abs(min(g[0] for g in icte) - acik[0]) > 0.11:   # örnek adımı 0,05 cm
             f.append(("betopan_cumba_makasi", ev, k["ad"], f"betopan {_f(acik[0])} cm'de başlar (makasın çizgisi üst kenarı orada geçer)", f"{_f(min(g[0] for g in icte))} cm'de başlıyor"))
+        f = _yeni(f)
         assert not f, _rapor(f)
     for k in d["kalkan"]:
         assert ("onde" in k) == any(k is kk for kk, _q in onde)
@@ -1371,6 +1380,7 @@ def test_alin_saci(olcum, i):
                 farklar.append(("alin_saci", ev, ad, f"tırnak {_f(al['tirnak_mm'] / 10)} cm ve saçak altı {_f(al['sacak_cm'] - ALIN_SACAK_FARKI)} cm, birer şerit",
                                 f"tırnak {sayim[0]}, saçak altı {sayim[1]}; köşelerden {[tuple(g[9:12]) for g in p['govde']]}"))
     assert n, f"{ev}: alın sacı ölçülmedi"
+    farklar = _yeni(farklar)
     assert not farklar, _rapor(farklar)
 
 

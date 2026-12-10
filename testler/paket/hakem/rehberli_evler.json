@@ -11,6 +11,7 @@
   {"ad": "63 m² (Kapaklı)", "durum": "yayinda", "kod": "TK-11", "is_emri": "araclar/paket/girdi/TK11_r02_rehber.json", "tavan": "ters"},
   {"ad": "53 m² (Kerimoğlu)", "durum": "yayinda", "kod": "TK-14", "is_emri": "araclar/paket/girdi/TK14_r12_rehber.json"},
   {"ad": "71 m² 2+1", "durum": "yayinda", "kod": "HD-04", "is_emri": "araclar/paket/girdi/HD004_r01_rehber.json"},
+  {"ad": "101 m² 3+1 (Yakup Toyran)", "durum": "yayinda", "kod": "YT-01", "is_emri": "araclar/paket/girdi/YT101_r01_rehber.json", "tavan": "ters"},
   {"ad": "TK-05 r07", "durum": "onaysiz", "kod": "TK-05", "is_emri": "testler/motor/veri/TK05_r07.json"},
   {"ad": "AP-13", "durum": "onaysiz", "kod": "AP-13", "is_emri": "testler/kor/projeler/AP13/is_emri.json"},
   {"ad": "AP-16", "durum": "onaysiz", "kod": "AP-16", "is_emri": "testler/kor/projeler/AP16/is_emri.json"},

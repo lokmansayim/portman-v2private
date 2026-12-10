@@ -27,6 +27,8 @@ IE = KOK / "araclar" / "paket" / "girdi" / "YT101_r01_rehber.json"
 HEDEF = Path(__file__).with_name("rehber_yt101")
 SIFIR, YAN = "Panel sıfır saçak sacı", "Sundurma yan kapama"
 SHA = "344465758f2ab7afeb9c5aa51dcc8d9f365f44e424b8dad9e1ed8dfc6ef0c15c"
+SHA_D231 = "720d6f0f59588765d6adde97f5043d05fdd541eaedad456c117fe982d7c8c6da"   # D-231: dere alın sacının önünde
+SHA_D232 = "6ac29db688c8cf1f514f7dc174d208d8e41cbf8995ac818b25dc1f133539b541"   # D-232: liste veranda sacları rehberdeki adlarla
 
 
 def _satir(p):
@@ -38,13 +40,15 @@ def test_kayit():
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
     assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (23, 603, 603, 24, [])
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
-    for s in ("8 Aralık 2026 11:32:49 UTC", "Onaylıyorum", "araclar/paket/girdi/YT101_r01_rehber.json", "D-229", "--tavan ters", SHA):
+    for s in ("8 Aralık 2026 11:32:49 UTC", "Onaylıyorum", "araclar/paket/girdi/YT101_r01_rehber.json", "D-229", "--tavan ters", SHA,
+              "D-231", "16:38:57", SHA_D231, "D-232", "22:13:00", SHA_D232):
         assert s in oku, s
     karar = (KOK / "KARARLAR" / "D-229.md").read_text(encoding="utf-8")
     for s in ("11:32:49", "Onaylıyorum", "10:58:15", "değip kalmalı", SHA):
         assert s in karar, s
     r = json.loads(IE.read_text(encoding="utf-8"))["rehber"]
     assert (r["panel_kenar_saci"], r["kiris_omegasi"], r["surum"], r["kubbe"]) == ("sundurma_saclari", "sacak", "D-212", "karkasli_pano")
+    assert r["kose_deresi"] == "alin_onunde"         # D-231 (Lokman, kart 8 Aralık 2026 16:38:57 UTC)
 
 
 def test_onayli_parcalar_hedefte():
@@ -60,6 +64,20 @@ def test_onayli_parcalar_hedefte():
     assert all("dış kulağının içine" in s["Montaj"] and "içine geçmez" in s["Montaj"] for s in sifir)
     p22 = a["adimlar"][22]["p"]
     assert "panel sıfır saçak sacını" in p22 and "sundurma yan kapama" in p22
+    # D-232 (Lokman, kart 8 Aralık 2026 22:13:00 UTC "Üçü de tablodaki gibi (öneri)"): kimlik kartı listeyi rehberdeki adlarla okur
+    liste = {p["ad"]: _satir(p)["Liste"] for p in a["parts"] if p["ad"] in (SIFIR, YAN, "Düz mahya (kırma hattı)")}
+    assert liste == {SIFIR: "Panel sıfır saçak sacı L 2500 · 6 adet", YAN: "Sundurma yan kapama L 2500 · 2 adet",
+                     "Düz mahya (kırma hattı)": "Düz mahya (kırma hattı) L 2800 · 1 adet"}
+
+
+def test_liste_veranda_saclari():
+    """D-232 (Lokman, kart 8 Aralık 2026 22:13:00 UTC "Üçü de tablodaki gibi (öneri)"): yükleme listesinde veranda panelinin kenar sacları
+    rehberdeki adlarla; köşe çaprazı yan sayılmaz, orada bir düz mahya. Eski adlar bu evin listesinde yok."""
+    from motor import prefabrik_liste as P
+    L = P.is_emrinden(json.loads(IE.read_text(encoding="utf-8")), ozellikler={"Tavan": "Ters"})
+    s = {x["kalem"]: (x["olcu"], x["adet"]) for x in L["satirlar"]}
+    assert (s[SIFIR], s[YAN], s["Düz mahya (kırma hattı)"]) == (("L 2500", 6), ("L 2500", 2), ("L 2800", 1))
+    assert "Özel büküm saçak sacı" not in s and "Sundurma kapama" not in s
 
 
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber izi: {iz.hazir()}")

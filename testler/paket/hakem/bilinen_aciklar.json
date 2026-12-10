@@ -7,6 +7,48 @@
    "yer": "ön ile cumba sağ köşesi",
    "soz": "Lokman, karar kartı 30 Kasım 2026 07:16:56 UTC: \"Dördü de bilinen açık\" (D-186)",
    "kapanis": "ayrı iş (köşede 45° kesim)"
+  },
+  {
+   "kural": "K2 boy",
+   "ev": "101 m² 3+1 (Yakup Toyran)",
+   "yer": "ön çapraz cumba sol (sonda)",
+   "soz": "Lokman, karar kartı 9 Aralık 2026 05:06:44 UTC: \"Dördü de bilinen açık (öneri)\" (soru: \"Denetimin 101 m2'de bulduğu 4 fark bilinen açık sayılsın mı?\"; BK-116)",
+   "kapanis": "ayrı iş (denetim vadi uzamasını, köşe panelinin kısa parçasını ve köşede dereyi okumuyor; rehber D-229 ile onaylı)"
+  },
+  {
+   "kural": "K2 boy",
+   "ev": "101 m² 3+1 (Yakup Toyran)",
+   "yer": "veranda ön paneli (başta)",
+   "soz": "Lokman, karar kartı 9 Aralık 2026 05:06:44 UTC: \"Dördü de bilinen açık (öneri)\" (soru: \"Denetimin 101 m2'de bulduğu 4 fark bilinen açık sayılsın mı?\"; BK-116)",
+   "kapanis": "ayrı iş (denetim vadi uzamasını, köşe panelinin kısa parçasını ve köşede dereyi okumuyor; rehber D-229 ile onaylı)"
+  },
+  {
+   "kural": "K2 boy",
+   "ev": "101 m² 3+1 (Yakup Toyran)",
+   "yer": "veranda ön paneli (sonda)",
+   "soz": "Lokman, karar kartı 9 Aralık 2026 05:06:44 UTC: \"Dördü de bilinen açık (öneri)\" (soru: \"Denetimin 101 m2'de bulduğu 4 fark bilinen açık sayılsın mı?\"; BK-116)",
+   "kapanis": "ayrı iş (denetim vadi uzamasını, köşe panelinin kısa parçasını ve köşede dereyi okumuyor; rehber D-229 ile onaylı)"
+  },
+  {
+   "kural": "K1 saçak sacı ↔ dere",
+   "ev": "101 m² 3+1 (Yakup Toyran)",
+   "yer": "veranda sağ paneli deresi",
+   "soz": "Lokman, karar kartı 9 Aralık 2026 05:06:44 UTC: \"Dördü de bilinen açık (öneri)\" (soru: \"Denetimin 101 m2'de bulduğu 4 fark bilinen açık sayılsın mı?\"; BK-116)",
+   "kapanis": "ayrı iş (denetim köşe panelinin ikinci kolunun panel sıfır saçak sacını okumuyor; rehberde 3 parça var)"
+  },
+  {
+   "kural": "betopan_cumba_makasi",
+   "ev": "YT-01",
+   "yer": "ana çatı sağ kalkanı (MKS10), 552,25–677,45 cm",
+   "soz": "Lokman, karar kartı 9 Aralık 2026 06:06:33 UTC: \"İkisi de bilinen açık (öneri)\" (soru: \"Sac denetiminin 101 m2'de bulduğu 2 ölçü farkı bilinen açık sayılsın mı?\"; BK-116; ev kodu sac parçaları testinin anahtarıdır)",
+   "kapanis": "ayrı iş (betopanın üst kenarı makas çizgisinden 1 mm yukarıda)"
+  },
+  {
+   "kural": "alin_saci",
+   "ev": "YT-01",
+   "yer": "Alın sacı (adım 21; ana çatı sol kalkanı (MKS01) · ön/sol yüz · L 368 cm)",
+   "soz": "Lokman, karar kartı 9 Aralık 2026 06:06:33 UTC: \"İkisi de bilinen açık (öneri)\" (soru: \"Sac denetiminin 101 m2'de bulduğu 2 ölçü farkı bilinen açık sayılsın mı?\"; BK-116; ev kodu sac parçaları testinin anahtarıdır)",
+   "kapanis": "ayrı iş (alttan uzun alın sacının uzun ucu ölçümde ayrı şerit sayılıyor)"
   }
  ]
 }
