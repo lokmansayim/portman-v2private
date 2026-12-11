@@ -1815,7 +1815,8 @@
     "D-200",
     "D-212",
     "D-213",
-    "D-220"
+    "D-220",
+    "D-235"
    ],
    "pr": [],
    "lokman": [
@@ -1862,6 +1863,13 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPEemwpTuC5sQ7BXSLxRgtfn",
      "kapanis": "2026-12-07T20:15Z",
      "karar": "D-220"
+    },
+    {
+     "tarih": "2026-12-11T15:05Z",
+     "soz": "Karar kartı \"Panel Türü gibi ek satırlar formda ilgili satırın altına mı gelsin?\" → \"Evet, bütün formlarda\" (seçeneğin sonucu: \"Panel Türü İç Cephe Panelleri'nin altına gelir; mühürlü 63 m² formunda da yeri değişir ve hedefi bu sırayla yeniden dondurulur.\")",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPPnr6yeHLp1Dascdvtn2jgk",
+     "kapanis": "2026-12-11T15:07Z",
+     "karar": "D-235"
     }
    ],
    "kilitler": [
@@ -1899,7 +1907,7 @@
     },
     {
      "yer": "testler/teklif_formu/TK11_r02/TK11_r02_beklenen.json",
-     "iz": "7fc8b5cf890ccb09"
+     "iz": "d72dd9413d00bca3"
     },
     {
      "yer": "testler/teklif_formu/TK11_r02/is_emri.json",

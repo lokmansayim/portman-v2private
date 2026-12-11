@@ -172,3 +172,19 @@ def test_teklifte_yazilan_ad_ve_olcu(T):
     h = "".join(x[2] for x in satir if x[0] == "kalem")
     assert ">Metal tahta (galvaniz)<" in h and ">L 2800<" in h
     assert "kenar kutusu" not in h and "21 × 40 × 21" not in h
+
+
+def test_ek_satir_ilgili_satirin_arkasinda():
+    """D-235 (Lokman, 11 Aralık 2026 14:54:50 UTC; kart 15:05:35 "Evet, bütün formlarda"): formun sabit listesinde olmayan özellik 04'te
+    ilgili satırın arkasına yazılır, sona değil. Kural satırı `form.json › ek_satir_yeri`."""
+    form, ie = TP.form_oku(), _oku(IE)
+    assert form["ek_satir_yeri"]["test"].endswith("test_ek_satir_ilgili_satirin_arkasinda")
+    oz = {"Panel Türü": "Pres Panel", "Pencere Rengi": "Antrasit", "Saçak Rengi": "Antrasit", "Saçak Çıkması": "30 cm",
+          "Yağmur Oluğu": "Metal", "Yağmur Oluğu Rengi": "Antrasit"}
+    adlar = [a for a, _ in TP.teknik_ve_kapsam(form, dict(ie, ozellikler=oz))[0]]
+    sonra = lambda a: adlar[adlar.index(a) + 1]                                # noqa: E731
+    assert sonra("İç Cephe Panelleri") == "Panel Türü" and sonra("Pencereler") == "Pencere Rengi"
+    assert adlar[adlar.index("Dereler, Saçaklar"):][:3] == ["Dereler, Saçaklar", "Saçak Rengi", "Saçak Çıkması"]
+    assert adlar[-2:] == ["Yağmur Oluğu", "Yağmur Oluğu Rengi"]                # ilgili satırı olmayan sonda; ikincisi ilkinin arkasında
+    sabit = [a for a, _ in form["teknik"]]
+    assert [a for a in adlar if a in sabit] == sabit                           # sabit satırların sırası değişmez

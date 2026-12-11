@@ -128,7 +128,9 @@ ALICIYA_AIT = "alıcıya ait"
 
 def teknik_kapsam_cikan(form: dict, ie: dict, ozellikler: dict | None = None, sil: bool = True) -> tuple[list[list[str]], list[str], list[str]]:
     """(04'ün satırları, 05'in maddeleri, alıcıya ait kalemler). Formun satırı İş Emri'nin özelliğiyle aynı adı taşıyorsa değer İş Emri'nden (formun
-    `deger_yazisi` karşılığıyla); formda olmayan özellik, adının ilk sözcüğünü taşıyan son satırın arkasına, yoksa sona eklenir. Alıcıya
+    `deger_yazisi` karşılığıyla); formda olmayan özellik, adının ilk sözcüğüyle başlayan son satırın arkasına; yoksa herhangi bir sözcüğü o
+    sözcükle başlayan son satırın arkasına ("Panel Türü" → "İç Cephe Panelleri", "Pencere Rengi" → "Pencereler", "Saçak Rengi" → "Dereler,
+    Saçaklar"; D-235, `form.json › ek_satir_yeri`); o da yoksa sona eklenir. Alıcıya
     ait kalem adıyla başlayan satır çıkar, üçüncü listeye girer; satırı olmayan kalem de girer (baş harfi büyük). Değeri "Alıcıya ait"
     ile başlayan satır da 04'ten çıkar (Lokman, 11 Aralık 2026 14:43:56 UTC: aynı kalem iki yerde yazmasın); kalemin kendisi alıcıya ait
     kalem listesinden gelir, liste boşsa form durur (`_teknik_kapsam`). `sil=False` bu satırları bırakır (denetim için)."""
@@ -141,7 +143,9 @@ def teknik_kapsam_cikan(form: dict, ie: dict, ozellikler: dict | None = None, si
             satir[adlar.index(kucuk(k))][1] = v
             continue
         ilk = kucuk(k).split()[0]
-        yer = max((i for i, a in enumerate(adlar) if a.split()[0] == ilk), default=len(satir) - 1)
+        yer = max((i for i, a in enumerate(adlar) if a.split()[0] == ilk), default=None)
+        if yer is None:                                         # D-235: "Panel Türü" → "İç Cephe Panelleri"nin, "Pencere Rengi" → "Pencereler"in arkasına
+            yer = max((i for i, a in enumerate(adlar) if any(w.startswith(ilk) for w in a.replace(",", " ").split())), default=len(satir) - 1)
         satir.insert(yer + 1, [str(k), v])
     sekil = cati_sekli_yazisi(form, ie)                         # BK-102: çatı şekli çatının tanımından (kural satırı form.json › cati_sekli)
     if sekil:
