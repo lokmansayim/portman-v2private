@@ -58,6 +58,10 @@
   "ek_basligi": "EK-1 · MALZEME LİSTESİ",
   "alt_yazi": "teklif ve satış onay formu"
  },
+ "paketten_cikarilanlar": {
+  "baslik": "TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR",
+  "dayanak": "05 KAPSAM DIŞI İŞLER'in sonunda kırmızı alt başlık; altında alıcıya ait kalemler kırmızı (İş Emri'nin alici_ait.kalemler'i, sonra bayi formu girdisinin paketten_cikarilanlar'ı). Lokman, 11 Aralık 2026 14:34:39 UTC: \"Alıcıya ait olanları Kapsam dışı işler başlığının altına al ve 'sizin kararınız ile paketten çıkarıldı' gibi bir başlık ekle yani daha düzgün bir tabirle ve kırmızı yap onları\"; başlık yazısı 14:35:42 UTC, karar kartı \"Kırmızı alt başlığın yazısı hangisi olsun?\" → \"Talebiniz üzerine çıkarılanlar\" (D-234). Kalem yoksa başlık basılmaz."
+ },
  "kapsam_disi": [
   "Zemin betonu, hafriyat ve çevre düzenlemesi işleri.",
   "Şap atılması ve ıslak/kuru zemin kaplamaları (parke, fayans, seramik).",

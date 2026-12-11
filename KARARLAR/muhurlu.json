@@ -985,10 +985,11 @@
   {
    "kod": "M-14",
    "konu": "Bayiye giden teklif ve satış onay formu",
-   "kural": "Bayiye giden teklif ve satış onay formu (araclar/teklif.py --bayi <girdi>, <kod>_teklif_formu.pdf) bugünkü hâliyle. Fiyat: birim = taban × (1 + kâr oranı + KDV oranı × fiyata katılan KDV payı), formdaki KDV = birim × faturada KDV oranı (araclar/teklif_pdf.py › bayi_fiyati); yurt dışı pazarı kâr 0,20, KDV 0,20, pay 0,5, faturada 0 → taban × 1,30, KDV %0, toplam = birim (kurallar/teklif/fiyatlandirma.json › pazarlar.yurt_disi); oranı tanımlı olmayan pazarla form üretilmez. Yüz: TASLAK, kırmızı uyarı satırı, Motor, defter ve fiyatsız satır yazısı yok; 01 bayinin bilgileri girdiden, bayinin kendi telefonu açık (D-33 istisnası; numara depoya ve teklifin JSON'una girmez); 02 ürün \"Tek Kat Prefabrik Yapı\" (tavan yazısı yok), açıklama bayinin anlayacağı dille; 03 teslim süresi, teslim şekli, ödeme şekli girdiden, boş satırla form üretilmez (kurallar/teklif/form.json › bayi_formu). 04'te standart dışı değer kalın, yalnız ayrılan kısım; standart kat 2500 mm, dış cephe 100 mm, iç cephe 60 mm, çatı trapez sac; iki formda da (form.json › standart). Ek-1 malzeme listesi: birim fiyat ve tutar boş, ara ve genel toplam yok, adedi 0 olan satır yok. Davranışı testler/test_teklif_bayi_formu.py sabitler; onaylı hedef örnek dosyası yok (TK-05 önizlemesi bayinin bilgisini taşır, depoya girmez). Yurt içi pazarın oranları ve bayiye ek notlar bu mühürde değil: yeni pazar eklemek serbest, ek not bayi_formu'nu değiştirir (Lokman'ın sözüyle açılır).",
+   "kural": "Bayiye giden teklif ve satış onay formu (araclar/teklif.py --bayi <girdi>, <kod>_teklif_formu.pdf) bugünkü hâliyle. Fiyat: birim = taban × (1 + kâr oranı + KDV oranı × fiyata katılan KDV payı), formdaki KDV = birim × faturada KDV oranı (araclar/teklif_pdf.py › bayi_fiyati); yurt dışı pazarı kâr 0,20, KDV 0,20, pay 0,5, faturada 0 → taban × 1,30, KDV %0, toplam = birim (kurallar/teklif/fiyatlandirma.json › pazarlar.yurt_disi); oranı tanımlı olmayan pazarla form üretilmez. Yüz: TASLAK, kırmızı uyarı satırı, Motor, defter ve fiyatsız satır yazısı yok; 01 bayinin bilgileri girdiden, bayinin kendi telefonu açık (D-33 istisnası; numara depoya ve teklifin JSON'una girmez); 02 ürün \"Tek Kat Prefabrik Yapı\" (tavan yazısı yok), açıklama bayinin anlayacağı dille; 03 teslim süresi, teslim şekli, ödeme şekli girdiden, boş satırla form üretilmez (kurallar/teklif/form.json › bayi_formu). 04'te standart dışı değer kalın, yalnız ayrılan kısım; standart kat 2500 mm, dış cephe 100 mm, iç cephe 60 mm, çatı trapez sac; iki formda da (form.json › standart). 05'te alıcıya ait kalemler bölümün sonunda, kırmızı \"TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR\" başlığının altında, kırmızı; kaynak İş Emri'nin alici_ait.kalemler'i, sonra girdinin paketten_cikarilanlar'ı; 04'te değeri \"Alıcıya ait\" ile başlayan satır basılmaz (kalem yalnız kırmızı bölümde); kalem yoksa başlık yok (D-234; form.json › paketten_cikarilanlar). Ek-1 malzeme listesi: birim fiyat ve tutar boş, ara ve genel toplam yok, adedi 0 olan satır yok. Davranışı testler/test_teklif_bayi_formu.py sabitler; onaylı hedef örnek dosyası yok (TK-05 önizlemesi bayinin bilgisini taşır, depoya girmez). Yurt içi pazarın oranları ve bayiye ek notlar bu mühürde değil: yeni pazar eklemek serbest, ek not bayi_formu'nu değiştirir (Lokman'ın sözüyle açılır).",
    "kararlar": [
     "D-64",
-    "İE-13"
+    "İE-13",
+    "D-234"
    ],
    "pr": [
     132
@@ -1010,6 +1011,26 @@
      "tarih": "2026-11-07 13:29",
      "soz": "bu şekilde birleşecek şekilde mühürle sonra gerekirse düzeltme yaparız kurallar mühürlü şekilde repoya girsin",
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPJUcPy9j7y3FMQ5mawnqnC1"
+    },
+    {
+     "tarih": "2026-12-11 14:34",
+     "soz": "Alıcıya ait olanları Kapsam dışı işler başlığının altına al ve 'sizin kararınız ile paketten çıkarıldı' gibi bir başlık ekle yani daha düzgün bir tabirle ve kırmızı yap onları",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPV6VJE6zsxTZNamNLMPNq91"
+    },
+    {
+     "tarih": "2026-12-11 14:42",
+     "soz": "Karar kartı \"Formun 05 bölümündeki kırmızı başlık ve kırmızı kalemler böyle kalsın mı?\" → \"Onaylıyorum\"",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPWDWBi9eieRj2xuj2bQbQKu"
+    },
+    {
+     "tarih": "2026-12-11 14:43",
+     "soz": "lakin PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığı altındaki Alıcıya ait yazan satırlarıda kardırman gerekiyor yoksa mükerrer işlem yaparız",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTFeaUQt9fQuTZLnqavUV2n"
+    },
+    {
+     "tarih": "2026-12-11 14:51",
+     "soz": "Karar kartı \"04 bölümünden 'Alıcıya ait' yazan 4 satır kalktı; form böyle kalsın mı?\" → \"Onaylıyorum\"",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPK48y2oc7MhQAb5okgWimCR"
     }
    ],
    "kilitler": [
@@ -1052,10 +1073,33 @@
     {
      "yer": "testler/test_teklif_bayi_formu.py::test_telefon_kurali",
      "iz": "25f524d9056755fb"
+    },
+    {
+     "yer": "kurallar/teklif/form.json#paketten_cikarilanlar",
+     "iz": "9d3a953bd2b88426"
+    },
+    {
+     "yer": "testler/test_teklif_bayi_formu.py::test_paketten_cikarilanlar_kirmizi",
+     "iz": "dbb1e0a6dbe26e06"
     }
    ],
    "durum": "mühürlü",
-   "gecmis": []
+   "gecmis": [
+    {
+     "tarih": "2026-12-11T14:37Z",
+     "soz": "Karar kartı \"Mühürlü bayi teklif formunun 05 bölümünü değiştirmek için mührü açayım mı?\" → \"Onaylıyorum, mührü aç\" (istek, 14:34:39 UTC: \"Alıcıya ait olanları Kapsam dışı işler başlığının altına al ve 'sizin kararınız ile paketten çıkarıldı' gibi bir başlık ekle yani daha düzgün bir tabirle ve kırmızı yap onları\")",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP1M5H38hNLVWJhq6Y1SacF7",
+     "kapanis": "2026-12-11T14:43Z",
+     "karar": "D-234"
+    },
+    {
+     "tarih": "2026-12-11T14:43Z",
+     "soz": "lakin PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığı altındaki Alıcıya ait yazan satırlarıda kardırman gerekiyor yoksa mükerrer işlem yaparız",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTFeaUQt9fQuTZLnqavUV2n",
+     "kapanis": "2026-12-11T14:52Z",
+     "karar": "D-234"
+    }
+   ]
   },
   {
    "kod": "M-15",
