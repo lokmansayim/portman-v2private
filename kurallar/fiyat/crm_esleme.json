@@ -280,10 +280,18 @@
      "not": "627,5 mm'ye kadar yarım pano fiyatı (defterin kuralı)"
     },
     "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2500": {
-     "kod": null,
-     "esleme": "CRM'de yok",
+     "kod": "YP1",
+     "hesap": "ayni",
+     "esleme": "kural",
      "birim": "adet",
-     "not": "CRM'de vasistaslı pano yok"
+     "baslangic": "2026-12-11",
+     "onceki": {
+      "kod": null,
+      "esleme": "CRM'de yok",
+      "birim": "adet",
+      "not": "CRM'de vasistaslı pano yok"
+     },
+     "not": "Tam pano (100 × 1250 × 2500, YP1) fiyatı: Lokman 11 Aralık 2026 14:21:56 UTC (110,25 m² Tatar Grup teklifi): \"100'lük yapıştırma dolu panonun fiyatı ile 100'lük yapıştırma dolu pano vasistaslı pano (60/40) aynı bunu kural olarak işle\" (D-233, r19). 2500 boyda kural 11 Aralık 2026 ve sonrasının CRM görüntüsünde geçer (Lokman kartı 14:42:09 UTC \"11 Aralık'tan sonraki tekliflerde\"); önceki görüntüler aynen fiyatsız, ayın istisnası uygulanır (63 m², Huma Çelik 45 m² ve 60 m² katalog hedefleri aynen). 50/50 ve fugalı vasistaslı panolar aynen fiyatsız"
     },
     "60'lık karkaslı + kasalı pano | 60 × 1250 × 2500": {
      "kod": "KP1",
@@ -1646,7 +1654,7 @@
      "hesap": "ayni",
      "esleme": "kural",
      "birim": "adet",
-     "not": "Tam pano (100 × 1250 × 2800, YP2) fiyatı: Lokman 11 Aralık 2026 14:21:56 UTC (110,25 m² Tatar Grup teklifi): \"100'lük yapıştırma dolu panonun fiyatı ile 100'lük yapıştırma dolu pano vasistaslı pano (60/40) aynı bunu kural olarak işle\" (D-233, r19). 2500 boyda 60/40 aynen (M-20 hedefinde; ayrı soru); 50/50 ve fugalı vasistaslı panolar aynen fiyatsız"
+     "not": "Tam pano (100 × 1250 × 2800, YP2) fiyatı: Lokman 11 Aralık 2026 14:21:56 UTC (110,25 m² Tatar Grup teklifi): \"100'lük yapıştırma dolu panonun fiyatı ile 100'lük yapıştırma dolu pano vasistaslı pano (60/40) aynı bunu kural olarak işle\" (D-233, r19). 2500 boyda kural 11 Aralık 2026 görüntüsünden beri (kart 14:42:09 UTC); 50/50 ve fugalı vasistaslı panolar aynen fiyatsız"
     },
     "100'lük yapıştırma dolu vasistaslı pano (50/50) | 100 × 1250 × 2800": {
      "kod": null,
@@ -1805,7 +1813,7 @@
      "hesap": "ayni",
      "esleme": "kural",
      "birim": "adet",
-     "not": "Tam pano (100 × 1250 × 3000, YP3) fiyatı: Lokman 11 Aralık 2026 14:21:56 UTC (110,25 m² Tatar Grup teklifi): \"100'lük yapıştırma dolu panonun fiyatı ile 100'lük yapıştırma dolu pano vasistaslı pano (60/40) aynı bunu kural olarak işle\" (D-233, r19). 2500 boyda 60/40 aynen (M-20 hedefinde; ayrı soru); 50/50 ve fugalı vasistaslı panolar aynen fiyatsız"
+     "not": "Tam pano (100 × 1250 × 3000, YP3) fiyatı: Lokman 11 Aralık 2026 14:21:56 UTC (110,25 m² Tatar Grup teklifi): \"100'lük yapıştırma dolu panonun fiyatı ile 100'lük yapıştırma dolu pano vasistaslı pano (60/40) aynı bunu kural olarak işle\" (D-233, r19). 2500 boyda kural 11 Aralık 2026 görüntüsünden beri (kart 14:42:09 UTC); 50/50 ve fugalı vasistaslı panolar aynen fiyatsız"
     },
     "100'lük yapıştırma dolu vasistaslı pano (50/50) | 100 × 1250 × 3000": {
      "kod": null,

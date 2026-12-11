@@ -563,7 +563,8 @@ def test_r12_nimet_dogan_76(E):
         assert (_kod(K[k]), K[k]["esleme"], K[k]["birim"], K[k].get("hesap")) == (kod, tur, "adet", hesap), k
         assert iz in K[k]["not"], k
     assert (K["Pencere alt panel (120/150) | 100 × 1250 × 500"]["pay"], K["Pencere alt panel (120/150) | 100 × 1250 × 500"]["payda"]) == (1, 3)
-    assert _kod(K["100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2500"]) is None
+    g = K["100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2500"]    # r19, D-233: 11 Aralık 2026'ya kadar fiyatsız
+    assert (g["baslangic"], g["onceki"]["kod"], g["onceki"]["esleme"]) == ("2026-12-11", None, "CRM'de yok")
 
 
 R13_ANAHTARLAR = {   # r13 (19 Kasım 2026): 76 m² Nimet Doğan teklifi r04
@@ -601,8 +602,9 @@ R19_ANAHTARLAR = {   # r19 (11 Aralık 2026): 60/40 vasistaslı pano aynı boyda
 def test_r19_vasistasli_pano_dolu_pano_fiyati(E):
     """r19: 100'lük yapıştırma dolu vasistaslı pano (60/40), aynı boydaki 100'lük yapıştırma dolu panonun CRM fiyatıyla (Lokman 11 Aralık
     2026 14:21:56 UTC: "... aynı bunu kural olarak işle"; D-233). 2800 → YP2, 3000 → YP3; gerçek CRM anlık görüntüsünde (20 Kasım,
-    M-20'nin girdisi) fiyat dolu panonunkiyle kuruşu kuruşuna aynı. 2500 boyda 60/40 aynen: M-20 hedefinde Kasım istisnasıyla durur,
-    Lokman'a ayrı sorulur. 50/50 ve fugalı vasistaslı panolar aynen fiyatsız."""
+    M-20'nin girdisi) fiyat dolu panonunkiyle kuruşu kuruşuna aynı. 2500 boy (YP1) üç onaylı hedefte Kasım istisnasıyla durur (63 m²,
+    Huma Çelik 45 m², 60 m² katalog); Lokman'ın kartı (14:42:09 UTC "11 Aralık'tan sonraki tekliflerde"): kural 2500 boyda 11 Aralık 2026
+    ve sonrasının görüntüsünde geçer, önceki görüntü aynen fiyatsız. 50/50 ve fugalı vasistaslı panolar aynen fiyatsız."""
     K = E["hatlar"]["prefabrik"]["kalemler"]
     for k, (kod, _) in R19_ANAHTARLAR.items():
         assert (_kod(K[k]), K[k]["esleme"], K[k]["birim"], K[k].get("hesap")) == (kod, "kural", "adet", "ayni"), k
@@ -615,7 +617,14 @@ def test_r19_vasistasli_pano_dolu_pano_fiyati(E):
         if dolu in P:                                               # 3000'lik dolu pano kalem değil, bantla fiyatlanır (YP3)
             assert P[k]["fiyat"] == P[dolu]["fiyat"], k
     assert (P[list(R19_ANAHTARLAR)[0]]["fiyat"], P[list(R19_ANAHTARLAR)[1]]["fiyat"]) == (2370.0, 2540.0)
-    assert _kod(K["100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2500"]) is None      # M-20; ayrı soru
+    k25 = "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2500"
+    assert (_kod(K[k25]), K[k25]["esleme"], K[k25]["hesap"], K[k25]["baslangic"]) == ("YP1", "kural", "ayni", "2026-12-11")
+    assert "14:42:09" in K[k25]["not"] and "D-233" in K[k25]["not"]
+    assert (P[k25]["fiyat"], P[k25]["kaynak"]) == (None, None)                     # 20 Kasım görüntüsü: kuraldan önce, aynen fiyatsız
+    for gun, fiyat in (("2026-12-10", None), ("2026-12-11", crm["YP1"]), ("2026-12-12", crm["YP1"])):
+        A2 = dict(A, generated_at=f"{gun}T06:17:21+03:00")
+        assert C.defter_uret(A2, E)["hatlar"]["prefabrik"]["kalemler"][k25]["fiyat"] == fiyat, gun
+    assert crm["YP1"] == 2115
     for k in K:
         if "vasistaslı pano (50/50)" in k or ("vasistaslı pano" in k and "FUGALI" in k):
             assert _kod(K[k]) is None, k
