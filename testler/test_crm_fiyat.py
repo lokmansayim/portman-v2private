@@ -377,7 +377,7 @@ R07_ANAHTARLAR = {
     "Çektirme U'su 100 | 100 × 2740": ("MA40", "birebir"),
     "Özel kutu profil (kolon) 100 × 100 | L 2800": ("MA12", "kural"),
     "Pencere üst panel | 100 × 1250 × 800": ("YP1", "kural"),
-    "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2800": (None, "CRM'de yok"),
+    "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2800": ("YP2", "kural"),   # r19, D-233: dolu panonun fiyatı
     "100'lük yapıştırma dolu vasistaslı pano (50/50) | 100 × 1250 × 2800": (None, "CRM'de yok"),
     "Karkaslı özel pencere panosu (150/180) | 100 × 2500 × 2800": (None, "CRM'de yok"),
     "Karkaslı özel pencere panosu (160/180) | 100 × 2500 × 2800": (None, "CRM'de yok"),
@@ -396,7 +396,7 @@ R07_ANAHTARLAR = {
     "Çektirme U'su 60 | 60 × 2940": (None, "CRM'de yok"),
     "Özel kutu profil (kolon) 100 × 100 | L 3000": ("MA12", "kural"),
     "Pencere üst panel | 100 × 1250 × 1000": ("YP1", "kural"),
-    "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 3000": (None, "CRM'de yok"),
+    "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 3000": ("YP3", "kural"),   # r19, D-233: dolu panonun fiyatı
     "100'lük yapıştırma dolu vasistaslı pano (50/50) | 100 × 1250 × 3000": (None, "CRM'de yok"),
     "Karkaslı özel pencere panosu (150/180) | 100 × 2500 × 3000": (None, "CRM'de yok"),
     "Karkaslı özel pencere panosu (160/180) | 100 × 2500 × 3000": (None, "CRM'de yok"),
@@ -454,8 +454,10 @@ def test_r07_280_ve_300_yukseklik(E, A):
     assert (g["fiyat"], g["onay"], g["kdv"]) == (_kurus(_fiyat(A, "MA6")), True, 0.2)
     g = PD["kalemler"]["Pencere üst panel | 100 × 1250 × 800"]
     assert (g["fiyat"], g["onay"]) == (_kurus(_fiyat(A, "YP1") / 3), True)
-    for k in ("Çektirme U'su 100 | 100 × 2940", "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 3000"):
+    for k in ("Çektirme U'su 100 | 100 × 2940", "100'lük yapıştırma dolu vasistaslı pano (50/50) | 100 × 1250 × 3000"):
         assert PD["kalemler"][k]["fiyat"] is None, k
+    g = PD["kalemler"]["100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 3000"]                         # r19, D-233
+    assert (g["fiyat"], g["onay"], g["kdv"]) == (_kurus(_fiyat(A, "YP3")), True, 0.2)
     b = next(b for b in PD["bantlar"] if (b["kalem"], b["yukseklik_mm"]) == ("100'lük yapıştırma dolu pano", 3000))
     assert [(a["fiyat"], a["onay"], a["kdv"]) for a in b["araliklar"]] == [
         (_kurus(_fiyat(A, "YP3")), True, 0.2), (_kurus(_fiyat(A, "YP6")), True, 0.2), (_kurus(_fiyat(A, "YP3") / 4), False, 0.2)]
@@ -588,6 +590,35 @@ def test_r18_yalipan(E):
     for k, kod in R18_ANAHTARLAR.items():
         assert (_kod(K[k]), K[k]["esleme"], K[k]["birim"], K[k].get("hesap")) == (kod, "birebir", "adet", "ayni"), k
         assert "D-214" in K[k]["not"], k
+
+
+R19_ANAHTARLAR = {   # r19 (11 Aralık 2026): 60/40 vasistaslı pano aynı boydaki dolu panonun fiyatı (D-233, BK-131)
+    "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2800": ("YP2", "100'lük yapıştırma dolu pano | 100 × 1250 × 2800"),
+    "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 3000": ("YP3", "100'lük yapıştırma dolu pano | 100 × 1250 × 3000"),
+}
+
+
+def test_r19_vasistasli_pano_dolu_pano_fiyati(E):
+    """r19: 100'lük yapıştırma dolu vasistaslı pano (60/40), aynı boydaki 100'lük yapıştırma dolu panonun CRM fiyatıyla (Lokman 11 Aralık
+    2026 14:21:56 UTC: "... aynı bunu kural olarak işle"; D-233). 2800 → YP2, 3000 → YP3; gerçek CRM anlık görüntüsünde (20 Kasım,
+    M-20'nin girdisi) fiyat dolu panonunkiyle kuruşu kuruşuna aynı. 2500 boyda 60/40 aynen: M-20 hedefinde Kasım istisnasıyla durur,
+    Lokman'a ayrı sorulur. 50/50 ve fugalı vasistaslı panolar aynen fiyatsız."""
+    K = E["hatlar"]["prefabrik"]["kalemler"]
+    for k, (kod, _) in R19_ANAHTARLAR.items():
+        assert (_kod(K[k]), K[k]["esleme"], K[k]["birim"], K[k].get("hesap")) == (kod, "kural", "adet", "ayni"), k
+        assert "14:21:56" in K[k]["not"] and "D-233" in K[k]["not"], k
+    A = C.anlik_oku(KOK / "testler" / "mihenk" / "crm_20261120-120347.json")
+    P = C.defter_uret(A, E)["hatlar"]["prefabrik"]["kalemler"]
+    crm = {x["urunkodu"]: x["fiyat"] for x in A["data"]}
+    for k, (kod, dolu) in R19_ANAHTARLAR.items():
+        assert P[k]["fiyat"] == crm[kod] and (P[k]["kaynak"], P[k]["onay"]) == ("CRM", True), k
+        if dolu in P:                                               # 3000'lik dolu pano kalem değil, bantla fiyatlanır (YP3)
+            assert P[k]["fiyat"] == P[dolu]["fiyat"], k
+    assert (P[list(R19_ANAHTARLAR)[0]]["fiyat"], P[list(R19_ANAHTARLAR)[1]]["fiyat"]) == (2370.0, 2540.0)
+    assert _kod(K["100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2500"]) is None      # M-20; ayrı soru
+    for k in K:
+        if "vasistaslı pano (50/50)" in k or ("vasistaslı pano" in k and "FUGALI" in k):
+            assert _kod(K[k]) is None, k
 
 
 def test_r08_fugali_duz_desen(E, A):
