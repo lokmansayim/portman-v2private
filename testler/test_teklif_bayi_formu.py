@@ -170,3 +170,48 @@ def test_telefon_kurali():
 def test_ayni_girdi_ayni_form(cikti, girdi, tmp_path):
     assert TK.main([str(IE), str(tmp_path), "--tavan", "asma", "--tarih", "06.11.2026", "--bayi", str(girdi), *DEFTER]) == 0
     assert (tmp_path / "TK01_teklif_formu.pdf").read_bytes() == (cikti / "TK01_teklif_formu.pdf").read_bytes()
+
+
+def test_paketten_cikarilanlar_kirmizi(girdi, tmp_path):
+    """D-234 (Lokman, 11 Aralık 2026 14:34:39 UTC; başlık kartı 14:35:42 UTC): alıcıya ait kalemler 05'in sonunda, kırmızı
+    "TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR" başlığının altında, kırmızı; "(alıcıya ait)" yazısı yok. Kaynak İş Emri'nin
+    `alici_ait.kalemler`'i, sonra girdinin `paketten_cikarilanlar`'ı. 05'in sabit maddeleri siyah kalır; kalem yoksa başlık da yok."""
+    form = TP.form_oku()
+    baslik = form["paketten_cikarilanlar"]["baslik"]
+    assert baslik == "TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR"
+    ie = _oku(IE)
+    ie["alici_ait"] = {"kalemler": ["vitrifiye", "iç kapılar"]}
+    ie["ozellikler"] = {**(ie.get("ozellikler") or {}), "Su Tesisatı": "Alıcıya ait", "Boya": "Alıcıya ait (dış ve iç cephe)",
+                        "Elektrik Tesisatı ve Donanımları": "Yalnız kablo; diğerleri alıcıya ait"}
+    ie_yol = tmp_path / "is_emri.json"
+    ie_yol.write_text(json.dumps(ie, ensure_ascii=False), encoding="utf-8")
+    g = dict(GIRDI, paketten_cikarilanlar=["Mastik"])
+    g_yol = tmp_path / "girdi.json"
+    g_yol.write_text(json.dumps(g, ensure_ascii=False), encoding="utf-8")
+    assert TK.main([str(ie_yol), str(tmp_path / "c"), "--tavan", "asma", "--tarih", "11.12.2026", "--bayi", str(g_yol), *DEFTER]) == 0
+    with pymupdf.open(tmp_path / "c" / "TK01_teklif_formu.pdf") as d:
+        satirlar = [("".join(s["text"] for s in l["spans"]).strip(), {s["color"] for s in l["spans"] if s["text"].strip()},
+                     all(s["flags"] & pymupdf.TEXT_FONT_BOLD for s in l["spans"] if s["text"].strip()))
+                    for b in d[0].get_text("dict", flags=BAYRAK)["blocks"] for l in b.get("lines", [])]
+    yazi = [s[0] for s in satirlar]
+    i05 = next(i for i, y in enumerate(yazi) if y.startswith("05") and "KAPSAM DIŞI" in y)
+    ib = yazi.index(baslik)
+    assert ib > i05
+    kirmizi = {0xC00000}
+    assert satirlar[ib][1] == kirmizi and satirlar[ib][2]                      # başlık kırmızı ve kalın
+    alt = [s for s in satirlar[ib + 1:] if s[0].startswith("•")]
+    assert [s[0] for s in alt] == ["• Vitrifiye ve Armatür Grubu", "• İç kapılar", "• Mastik"]   # satırı olan kalem satırın adıyla
+    assert all(s[1] == kirmizi and not s[2] for s in alt)
+    sabit = [s for s in satirlar[i05 + 1:ib] if s[0].startswith("•")]
+    assert [s[0][2:] for s in sabit] == form["kapsam_disi"] and all(kirmizi.isdisjoint(s[1]) for s in sabit)
+    assert "alıcıya ait" not in " ".join(yazi[i05:]) and "Vitrifiye ve Armatür Grubu" not in yazi[:i05]
+    # Lokman 14:43:56 UTC: değeri "Alıcıya ait" ile başlayan satır 04'te durmaz (aynı kalem iki yerde yazmasın); öteki satır durur
+    assert "Su Tesisatı" not in yazi and "Boya" not in yazi and "Elektrik Tesisatı ve Donanımları" in yazi[:i05]
+    with pytest.raises(ValueError, match="kalem listesi boş"):                # satır kalkar ama kalem listesi boşsa form durur
+        TP._teknik_kapsam(form, dict(ie, alici_ait={}), {"ozellikler": {}})
+    ie.pop("ozellikler")
+    # kalem yoksa başlık yok; bozuk ek durur
+    sec = {"ozellikler": {}}
+    assert baslik not in TP._teknik_kapsam(form, dict(ie, alici_ait={}), sec)
+    with pytest.raises(ValueError):
+        TP.ekleri_denetle({"paketten_cikarilanlar": "Mastik"})

@@ -58,6 +58,16 @@
   "ek_basligi": "EK-1 · MALZEME LİSTESİ",
   "alt_yazi": "teklif ve satış onay formu"
  },
+ "ek_satir_yeri": {
+  "kural": "04'te formun sabit listesinde olmayan özellik ilgili satırın arkasına yazılır: önce adının ilk sözcüğüyle başlayan son satır; yoksa herhangi bir sözcüğü o sözcükle başlayan son satır (Panel Türü → İç Cephe Panelleri, Pencere Rengi → Pencereler, Saçak Rengi → Dereler, Saçaklar); o da yoksa bölümün sonu.",
+  "dayanak": "Lokman, 11 Aralık 2026 14:54:50 UTC: \"Panel türü pres panelin yeri niye değişti ta aşağılara geldi yani yapı özellikleri beli bir mantık çerçevesinde düzenlenir sen yerlerini her seferinde kafana göre değiştirirsen biz doğruyu nasıl bulacağız\"; 15:05:35 UTC, karar kartı \"Panel Türü gibi ek satırlar formda ilgili satırın altına mı gelsin?\" → \"Evet, bütün formlarda\" (D-235).",
+  "kod": "araclar/teklif_pdf.py › teknik_kapsam_cikan",
+  "test": "testler/test_teklif_pdf.py::test_ek_satir_ilgili_satirin_arkasinda"
+ },
+ "paketten_cikarilanlar": {
+  "baslik": "TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR",
+  "dayanak": "05 KAPSAM DIŞI İŞLER'in sonunda kırmızı alt başlık; altında alıcıya ait kalemler kırmızı (İş Emri'nin alici_ait.kalemler'i, sonra bayi formu girdisinin paketten_cikarilanlar'ı). Lokman, 11 Aralık 2026 14:34:39 UTC: \"Alıcıya ait olanları Kapsam dışı işler başlığının altına al ve 'sizin kararınız ile paketten çıkarıldı' gibi bir başlık ekle yani daha düzgün bir tabirle ve kırmızı yap onları\"; başlık yazısı 14:35:42 UTC, karar kartı \"Kırmızı alt başlığın yazısı hangisi olsun?\" → \"Talebiniz üzerine çıkarılanlar\" (D-234). Kalem yoksa başlık basılmaz."
+ },
  "kapsam_disi": [
   "Zemin betonu, hafriyat ve çevre düzenlemesi işleri.",
   "Şap atılması ve ıslak/kuru zemin kaplamaları (parke, fayans, seramik).",
