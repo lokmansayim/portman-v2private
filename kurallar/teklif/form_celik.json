@@ -1,0 +1,14 @@
+{
+ "sema": "portman.teklif_formu_celik/1",
+ "aciklama": "Çelik teklif ve satış onay formunun (araclar/teklif_metraj.py) her formda çıkan sabit maddeleri. Madde 05 KAPSAM DIŞI İŞLER bölümünün sonuna, girdideki maddelerden sonra yazılır; girdi aynı maddeyi yazmışsa ikinci kez yazılmaz. Prefabrik bayi formu (form.json, M-14) ve İngilizce ihracat formu (form_ihracat_en.json) bu dosyayı okumaz.",
+ "sabit_kapsam_disi": [
+  {
+   "madde": "Statik rapor ücretlidir.",
+   "kaynak": "Lokman, 15 Aralık 2026 18:10:41 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPYG8WBJ9h5VZCnMYGXnRuSv): \"Statik rapor ücretlidir diye ekle diğer kısım için düzeltme yapacağız\"",
+   "durum": "Lokman'ın sözü",
+   "karar": "D-236",
+   "kod": "araclar/teklif_metraj.py › hazirla",
+   "test": "testler/test_teklif_metraj.py › test_statik_rapor_maddesi_her_formda"
+  }
+ ]
+}
