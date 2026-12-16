@@ -1862,6 +1862,51 @@
      "iz": "10750b1d9789849c"
     }
    ]
+  },
+  {
+   "kod": "M-24",
+   "konu": "Çapraz cumbalı evde veranda kirişi 37,5 cm içeride",
+   "kural": "Çapraz cumbalı evde ana çatı cumbanın baş makasının arkasından başlıyorsa (`ana_makas: cumba_makasindan`), cumbanın cephesindeki veranda kirişinin dış yüzü o cephenin dış yüzünden 37,5 cm içeride; kirişin önünde 30 cm saçak; kirişin duvara geldiği yerde 10 × 10 kolon, öteki uçta köşe kolonu; önündeki şerit bina dışı. Onaylı örnekler: 85 m² katalog evi r06, Huma Çelik 45 m², kampanyalı ev. Kural satırı `kurallar/prefabrik/veranda_kirisi.json`, test `testler/motor/test_d237_cumba_veranda_kirisi.py` (parçayı taşıyan her evde; yeni ev uymazsa kırmızı). Eski hâldeki 12 kayıt kapalı listede, değiştirilmez. Motor kodu, kirişin boyu ve ana çatısı geri çekilmeyen cumba bu mühürde değil.",
+   "kararlar": [
+    "D-237",
+    "D-58"
+   ],
+   "pr": [],
+   "lokman": [
+    {
+     "tarih": "2026-11-05 11:00",
+     "soz": "veranda da saçak oturmadığı için verandayı 30cm saçak olacak şekilde içeri almamız gerekiyor çatı kısmi naif bir L olacak ayrıca kiriş profilin boşta kalmaması için köşe direğine vidalayamıyoruz o yüzden tam geldiği yerede bir tane 250cm kolon koyması gerekiyor"
+    },
+    {
+     "tarih": "2026-12-16 18:29",
+     "soz": "bir kuralı işlemeni mühürlemeni istiyorum çapraz cumbalarda en son 85 m² deki gibi veranda profilini geri çekiyoruz 38 cm miydi unuttum bu kuralı senin ile birlikte yaptık sonra biliyorsun en son mühürlü 63 m² 508 parça üzerine kurulacak herşey",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPMq5MBQkqhQSB7CpXoMGPFY"
+    }
+   ],
+   "kilitler": [
+    {
+     "yer": "kurallar/prefabrik/veranda_kirisi.json#deger",
+     "iz": "567a1c4037208066"
+    },
+    {
+     "yer": "kurallar/prefabrik/veranda_kirisi.json#tanim",
+     "iz": "acc1f6a055c301e6"
+    },
+    {
+     "yer": "kurallar/prefabrik/veranda_kirisi.json#tasiyan_evler",
+     "iz": "64008da4c8dd8bba"
+    },
+    {
+     "yer": "kurallar/prefabrik/veranda_kirisi.json#eski_hal",
+     "iz": "86b0e9e9288846c2"
+    },
+    {
+     "yer": "testler/motor/test_d237_cumba_veranda_kirisi.py",
+     "iz": "a64e5d6bbbcc608d"
+    }
+   ],
+   "durum": "mühürlü",
+   "gecmis": []
   }
  ]
 }

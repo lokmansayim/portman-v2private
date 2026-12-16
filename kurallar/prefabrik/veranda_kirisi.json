@@ -1,0 +1,57 @@
+{
+  "sema": "portman.prefabrik_veranda_kirisi/1",
+  "kural": "D-237",
+  "is": "BK-134",
+  "muhur": "M-24",
+  "durum": "onaylı",
+  "tanim": "Çapraz cumbalı evde ana çatı cumbanın baş makasının arkasından başlar (`cati.cumbalar[].ana_makas: cumba_makasindan`). O evde cumbanın cephesindeki veranda kirişinin dış yüzü, o cephenin dış yüzünden 37,5 cm içeridedir. Kirişin önünde 30 cm saçak kalır (saçak 7,5 cm'de biter). Kirişin duvara geldiği yere 10 × 10 kolon konur; öteki ucunda köşe kolonu durur. Kirişin önündeki 37,5 cm'lik şerit bina dışıdır.",
+  "soz": [
+    "Lokman, 5 Kasım 2026 11:00 UTC (D-58): \"veranda da saçak oturmadığı için verandayı 30cm saçak olacak şekilde içeri almamız gerekiyor çatı kısmi naif bir L olacak ayrıca kiriş profilin boşta kalmaması için köşe direğine vidalayamıyoruz o yüzden tam geldiği yerede bir tane 250cm kolon koyması gerekiyor\"",
+    "Lokman, 16 Aralık 2026 18:29:38 UTC: \"bir kuralı işlemeni mühürlemeni istiyorum çapraz cumbalarda en son 85 m² deki gibi veranda profilini geri çekiyoruz 38 cm miydi unuttum bu kuralı senin ile birlikte yaptık sonra biliyorsun en son mühürlü 63 m² 508 parça üzerine kurulacak herşey\""
+  ],
+  "deger": {
+    "kiris_dis_yuzu_iceride_cm": 37.5,
+    "sacak_cm": 30.0,
+    "ana_cati_geri_cm": 7.5,
+    "kolon_kesit_cm": [10.0, 10.0],
+    "kolon_sayisi": 2
+  },
+  "is_emrinde": {
+    "aciklama": "Kural bugün İş Emri'ne yazılır; Motor'un kodu değişmez (D-58). Motor çerçevesinde (cumbanın cephesi y = 0) yazılanlar:",
+    "girintiler": "verandanın önünde, cumbanın bittiği yerden köşeye kadar 37,5 cm derinlikte şerit",
+    "mahal": "VERANDA `konum_cm` şeridin arkasından başlar; `girinti_kirisi: true` (PC-36: çizimde kiriş)",
+    "dikmeler": "kirişin duvara geldiği yerde kolon; köşe kolonunu Motor koyar (PC-30, M-05)",
+    "cati": "`cumbalar[].ana_makas: cumba_makasindan`, saçak 30 cm"
+  },
+  "tasiyan_evler": {
+    "is_emri/P8501_r06.json": "85 m² katalog evi (Lokman, kart 20 Kasım 2026 12:23:44 UTC \"Onaylıyorum\")",
+    "is_emri/TK09_r04.json": "Huma Çelik 45 m² (M-20)",
+    "is_emri/adaylar/PA04.json": "kampanyalı ev (TK-04 r08; D-58)",
+    "testler/motor/veri/TK04_r07.json": "kampanyalı evin r07 hâli (D-58 hedefi)",
+    "testler/motor/veri/TK04_r08.json": "kampanyalı evin r08 hâli (D-58 hedefi)"
+  },
+  "eski_hal": {
+    "aciklama": "Ana çatısı geri çekilen çapraz cumbalı olup veranda kirişi dış yüzde kalan kayıtlar. Uygulanmış proje aynen kalır (D-103); bu kayıtlar kuralla değiştirilmez. Liste kapalıdır: yeni İş Emri bu listeye girmez, kurala uyar.",
+    "onceki_revizyon": [
+      "is_emri/P8501_r05.json",
+      "testler/motor/veri/TK04_r06.json"
+    ],
+    "havuz_cati_secenegi": [
+      "is_emri/adaylar/PA06C.json",
+      "is_emri/adaylar/PA08C.json",
+      "is_emri/adaylar/PA16C.json",
+      "is_emri/adaylar/PA19C.json",
+      "is_emri/adaylar/PA25C.json",
+      "is_emri/adaylar/PA33C.json",
+      "is_emri/adaylar/PA40C.json",
+      "is_emri/adaylar/PA42C.json"
+    ],
+    "teklif_test_girdisi": [
+      "testler/motor/veri/BK120_TK17_r03_is_emri.json",
+      "testler/motor/veri/BK124_TK18_r12_secenek3_is_emri.json"
+    ]
+  },
+  "kapsam_disi": "Ana çatısı geri çekilmeyen çapraz cumba (`ana_makas` yazılmamış, 18 havuz evi): ana çatı verandayı örter, kural orada doğmaz. Kirişin boyu (M-05). 63 m² mihenk evi: çapraz cumbası yok, hedefleri değişmez (M-22, M-23).",
+  "kod": "motor/cati_prefabrik.py › ana_geri_cm (ana çatının geri çekildiği ölçü); motor/dxf_out.py › Cizici._girinti_acik_kenari (PC-36)",
+  "test": "testler/motor/test_d237_cumba_veranda_kirisi.py"
+}
