@@ -1602,7 +1602,7 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9, oteYan = false) => KANAT.fil
       const kat = (gr, d0, d1, n0, n1, m) => { const P = VK.tam(VK.bant(d0, d1, n1, PV)); if (P) gr.add(levha(P, n0, n1, m)); return P; };
       kat(g, W - ST, W, TM1, TM1 + KY, mt); kat(g, W - KI, W, TM1 + KY - ST, TM1 + KY, mt);               // kenar kıvrımı: yukarı, sonra içe
       const gt = Y.grup(), ms = mat('steel', AD.tersmahya);
-      const katT = !D212 ? kat : (gr, d0, d1, n0, n1, m) => { const P = VK.bant(d0, d1, n1, PV), Pm = VK.KM.reduce((Q_, f) => Q_ && yariKirp(Q_, f), P); if (Pm) gr.add(levha(Pm, n0, n1, m)); return P; };   // BK-117 (D-212) (duvarda damlalığın kolunun kenarında biter): tahta vadinin bütün boyunca
+      const katT = !D212 ? kat : (gr, d0, d1, n0, n1, m) => { const P = VK.bant(d0, d1, n1, PV); const Pm = VK.KM.reduce((Q_, f) => Q_ && yariKirp(Q_, f), P); if (Pm) gr.add(levha(Pm, n0, n1, m)); return P; };   // BK-117 (D-212) (duvarda damlalığın kolunun kenarında biter): tahta vadinin bütün boyunca
       const Pg = katT(gt, VK.dI, VK.dO, VK.UST - ST, VK.UST, ms);                                           // gövde (üstte)
       katT(gt, VK.dI, VK.dI + ST, TM1, VK.UST - ST, ms); katT(gt, VK.dO - ST, VK.dO, VK.B + 0.02, VK.UST - ST, ms);   // iç kanat ters mahyanın, dış kanat aşıkların üstünde
       const Pb = D212 ? Pg : Pg && VK.tam(VK.bant(VK.dI, VK.dO, VK.UST), VK.nD);   // kart yazısındaki boy: alın sacının altındaki gösterim kısalması sayılmaz
