@@ -118,6 +118,8 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
     - `cumba_izolasyonu: "on_duvardan"` (37 m²; Lokman, 16 Aralık 2026 18:52:33 UTC: "cam yünleri izocamlar veranda dan başlamıyor"): ana
       makasları cumba makasının arkasına çekilen evde cumbanın duvarı ile ana çatının öndeki hattı arasındaki tavan da cam yünüyle örtülür
       (`capraz._cati`). Anahtarsız evde şeritler ana çatının hattından başlar.
+      Ayrı şerit yok (Lokman, 19:44:04 UTC: "cumba makasının tam arkasından başlayabilirsin sonradan serdiğin yarım ruloya gerek yok"):
+      ana çatının cumba hizasındaki şeritleri cumbanın baş makasının arkasından başlar, rulo yavru makasın altından geçer.
 
     - `yavru_makas_ucu: "dereye_kadar"` (37 m²; Lokman, 16 Aralık 2026 19:08:46 UTC: "yavru makasın ucu hatalı … koy ama düzelt"): ana çatının
       üstündeki cumba yavru makasının uçları iki ana makasın dışında havada bitmez; 62 m² rehberindeki ara makas gibi dereye iner (`capraz._cati`).

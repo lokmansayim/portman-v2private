@@ -368,12 +368,11 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
         _bm = [m for m in makas if m["aile"] == "cumba" and m["rol"] == "bas"]
         if len(_bm) != 1:
             raise Desteklenmiyor("`rehber.cumba_izolasyonu`: cumbanın tek baş makası bekleniyor")
-        u_, v_ = sorted((_bm[0]["konum"] + ic * 4.2, _ic_d - ic * 1))
-        if v_ - u_ < 1:
-            raise Desteklenmiyor("`rehber.cumba_izolasyonu`: cumbanın baş makası ile ana çatının hattı arasında yer yok")
-        izo["ek"].append({"yon": "x", "x": _r(c0 + 10), "y0": _r(u_), "y1": _r(v_), "L": _r(c1 - c0 - 20),
-                          "ad": "Çatı izolasyonu · 10 cm rulo cam yünü (cumba)", "bu": f"cumba · {_bm[0]['ad']} ile ana çatının makas uçları arası · {{w}} × {{L}} cm",
-                          "serme": serme.replace("ön duvardan arka duvara", "sol duvardan sağ duvara")})
+        # Lokman, 16 Aralık 2026 19:44:04 UTC: "cumba makasının tam arkasından başlayabilirsin sonradan serdiğin yarım ruloya gerek yok":
+        # ayrı şerit yok; ana çatının cumba hizasındaki şeritleri cumbanın baş makasının arkasından başlar (rulo yavru makasın altından geçer)
+        _b = _bm[0]["konum"] + ic * 4.2
+        _u, _v = sorted((_b, (i1 - 10) if ic > 0 else (i0 + 10)))
+        izo["ana"]["cumba"] = {"x0": _r(c0), "x1": _r(c1), "bas": _r(_u), "L": _r(_v - _u)}
     elif cumba_izo:
         raise Desteklenmiyor("`rehber.cumba_izolasyonu` yalnız ana makasları cumba makasının arkasına çekilen evde yazılır")
 

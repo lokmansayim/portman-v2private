@@ -1505,8 +1505,9 @@ if (AD.izo) {
   const AM = D.makas.filter(m => m.aile === 'ana').sort((a, b) => a.konum - b.konum), ANA = AM.map(m => m.konum);
   for (let i = 0; i < ANA.length - 1; i++) {
     const x0 = ANA[i] + 4.2, x1 = ANA[i + 1] - 4.2, w = x1 - x0;
-    serit(I.ana.yon === 'y' ? (x0 + x1) / 2 : I.ana.bas, I.ana.yon === 'y' ? I.ana.bas : (x0 + x1) / 2, I.ana.yon, w, I.ana.L, i, I.ana.ad, [
-      ['Bu parça', `makas aralığı ${i + 1} (${AM[i].ad}–${AM[i + 1].ad}) · ${fmtc(w)} × ${fmtc(I.ana.L)} cm`],
+    const cu = I.ana.cumba && (x0 + x1) / 2 > I.ana.cumba.x0 && (x0 + x1) / 2 < I.ana.cumba.x1 ? I.ana.cumba : null, B_ = cu ? cu.bas : I.ana.bas, L_ = cu ? cu.L : I.ana.L;   // `rehber.cumba_izolasyonu`: cumba hizasındaki şerit cumbanın baş makasının arkasından
+    serit(I.ana.yon === 'y' ? (x0 + x1) / 2 : B_, I.ana.yon === 'y' ? B_ : (x0 + x1) / 2, I.ana.yon, w, L_, i, I.ana.ad, [
+      ['Bu parça', `makas aralığı ${i + 1} (${AM[i].ad}–${AM[i + 1].ad}) · ${fmtc(w)} × ${fmtc(L_)} cm`],
       ['Serme', I.ana.serme]]);
   }
   // ek şeritler (62 m²: cumbanın altı, makas yönünde yatay, veranda tavanının üstüne; Lokman)
