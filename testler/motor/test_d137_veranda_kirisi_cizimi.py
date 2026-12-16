@@ -46,6 +46,8 @@ IC_PROFILLER = {
     "testler/motor/veri/YT101_bk115_is_emri.json": [("D-137", (441.25, 0.0, 441.25, 92.0))],   # BK-115: Yakup Toyran 101 m², salonun yanındaki 82 cm kiriş (2020 listesi 900 × 1)
     # BK-116 (D-229): aynı evin onaylı rehber girdisi; panel 8 cm yukarıda (Lokman 7 Aralık 2026 12:18:50 UTC "boşluk doğru"), kiriş 105,5 cm
     "araclar/paket/girdi/YT101_r01_rehber.json": [("D-137", (441.25, 0.0, 441.25, 105.5))],
+    # BK-136 (D-239): 37 m² 1+1 (Eren Aykut) onaylı rehber girdisi; veranda kirişi 37,5 cm içeride (D-237, M-24)
+    "araclar/paket/girdi/TK20_r04_rehber.json": [("D-58", (323.75, 37.5, 700.25, 37.5))],
     "is_emri/adaylar/PA21.json": [("D-137", (386.5, 0.0, 386.5, 60.0))],
     "testler/kor/projeler/AP25/is_emri.json": [("D-137", (386.5, 0.0, 386.5, 60.0))],
     # 84 m² 2+1 (PA-65 = HD-144; D-205, İE-43 PR-12): verandanın girintiye bakan sağ yanı (210 cm) listede kirişli (L 2000), çizimde profil
