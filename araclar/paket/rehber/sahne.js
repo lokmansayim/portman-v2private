@@ -1494,12 +1494,12 @@ const ROLL_R0 = 22, ROLL_R1 = 9;   // rulo yarıçapı: başta ve sonda (cm)
 if (AD.izo) {
   const T = 10, h0 = TB + 0.1, m = mat('izocam', AD.izo), I = D.izo;
   // şerit: başlangıç noktası (plan), serilme yönü ('y' ön → arka, 'x' sol → sağ), en, boy
-  const serit = (px, py, yon, w, L, sira, ad, satir) => {
+  const serit = (px, py, yon, w, L, sira, ad, satir, icte) => {
     const g = new THREE.Group(); g.position.set(X(px), h0 / 100, Z(py)); if (yon === 'x') g.rotation.y = -Math.PI / 2;   // yerel −z serilme yönü
     const sr = mesh(new THREE.BoxGeometry(w / 100, T / 100, L / 100), m); sr.position.set(0, T / 200, -L / 200); g.add(sr);
     const rp = new THREE.Group(); rp.visible = false; rp.userData.gecici = true; g.add(rp);   // rulo (yalnız serilirken)
     const rc = mesh(new THREE.CylinderGeometry(ROLL_R0 / 100, ROLL_R0 / 100, (w - 1) / 100, 28), m); rc.rotation.z = Math.PI / 2; rp.add(rc);
-    add(AD.izo, g, sira, { kod: KB('izo'), ad, satir: [...satir, ['Kaynak', 'Lokman, 25.10.2026'], ['Liste', M.izo_liste], ...kartSat(KB('izo'))] }, { serme: { sr, rp, rc, L } });
+    add(AD.izo, g, sira, { kod: KB('izo'), ad, satir: [...satir, ['Kaynak', 'Lokman, 25.10.2026'], ['Liste', M.izo_liste], ...kartSat(KB('izo'))] }, { serme: { sr, rp, rc, L, ...(icte ? { icte: true } : {}) } });
   };
   // ana çatı: her makas aralığına bir şerit, bir duvardan karşı duvara
   const AM = D.makas.filter(m => m.aile === 'ana').sort((a, b) => a.konum - b.konum), ANA = AM.map(m => m.konum);
@@ -1508,7 +1508,7 @@ if (AD.izo) {
     const cu = I.ana.cumba && (x0 + x1) / 2 > I.ana.cumba.x0 && (x0 + x1) / 2 < I.ana.cumba.x1 ? I.ana.cumba : null, B_ = cu ? cu.bas : I.ana.bas, L_ = cu ? cu.L : I.ana.L;   // `rehber.cumba_izolasyonu`: cumba hizasındaki şerit cumbanın baş makasının arkasından
     serit(I.ana.yon === 'y' ? (x0 + x1) / 2 : B_, I.ana.yon === 'y' ? B_ : (x0 + x1) / 2, I.ana.yon, w, L_, i, I.ana.ad, [
       ['Bu parça', `makas aralığı ${i + 1} (${AM[i].ad}–${AM[i + 1].ad}) · ${fmtc(w)} × ${fmtc(L_)} cm`],
-      ['Serme', I.ana.serme]]);
+      ['Serme', I.ana.serme]], cu && cu.rulo_icte);
   }
   // ek şeritler (62 m²: cumbanın altı, makas yönünde yatay, veranda tavanının üstüne; Lokman)
   (I.ek || []).forEach((e, j) => {
@@ -1535,7 +1535,7 @@ function sermeAyarla(S, e) {   // e: 0 → 1 serilen oran
   S.sr.scale.z = Math.max(0.002, e); S.sr.position.z = -S.L * e / 200;
   const ROLL_R0 = S.R0 || 22, ROLL_R1 = S.R1 || 9;   // rulo yarıçapı: başta ve sonda (cm); nem bariyeri rulosu kendi ölçüsüyle (BK-118)
   const R = ROLL_R0 + (ROLL_R1 - ROLL_R0) * e;
-  S.rp.visible = e < 0.999; S.rp.position.set(0, R / 100, -S.L * e / 100);
+  S.rp.visible = e < 0.999; S.rp.position.set(0, R / 100, -Math.max(S.L * e, S.icte ? R : 0) / 100);   // `icte` (37 m²): rulo başlangıçtaki makasın dışına taşmaz
   S.rc.scale.set(R / ROLL_R0, 1, R / ROLL_R0); S.rp.rotation.x = -(S.L * e) / R;
 }
 
