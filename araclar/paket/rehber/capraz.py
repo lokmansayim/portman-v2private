@@ -370,7 +370,9 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             raise Desteklenmiyor("`rehber.cumba_izolasyonu`: cumbanın tek baş makası bekleniyor")
         # Lokman, 16 Aralık 2026 19:44:04 UTC: "cumba makasının tam arkasından başlayabilirsin sonradan serdiğin yarım ruloya gerek yok":
         # ayrı şerit yok; ana çatının cumba hizasındaki şeritleri cumbanın baş makasının arkasından başlar (rulo yavru makasın altından geçer)
-        _b = _bm[0]["konum"] + ic * 4.2
+        # Lokman, 19:52:28 UTC: "hafifte cumba makasından geri çek çünkü cumba makasının dışına çıkıyor rulo serilmeye başlayınca":
+        # şerit makasın yüzünden rulonun yarıçapı (22 cm) kadar geride başlar; rulo makasın dışına taşmaz
+        _b = _bm[0]["konum"] + ic * (4.2 + 22)
         _u, _v = sorted((_b, (i1 - 10) if ic > 0 else (i0 + 10)))
         izo["ana"]["cumba"] = {"x0": _r(c0), "x1": _r(c1), "bas": _r(_u), "L": _r(_v - _u)}
     elif cumba_izo:
