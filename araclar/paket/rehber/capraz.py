@@ -40,19 +40,19 @@ def _ote(P: list, pay: list[float]) -> list:
 
 
 def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
-         Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False, cumba_izo: bool = False) -> dict:
+         Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False, cumba_izo: bool = False, yavru_dereye: bool = False) -> dict:
     """Mahyası y yönünde olan ana çatı (cumba sağ ya da sol cephede; BK-106, D-198) x ↔ y aynasında kurulur, sonuç geri aynalanır (`eksen.py`)."""
     ana = next(q for q in HZ["cati_serit"]["parcalar"] if q["rol"] == "ana")
     if abs(ana["mahya"][0][0] - ana["mahya"][1][0]) < ESIK and abs(ana["mahya"][0][1] - ana["mahya"][1][1]) > ESIK:
         from . import eksen
         HZ2, plan2, IFC2, bas2 = eksen.cevir_girdi(HZ, plan, IFC, baslangic)
-        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W, kose_inisi, cumba_izo)
+        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W, kose_inisi, cumba_izo, yavru_dereye)
         return eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"])
-    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY, kose_inisi, cumba_izo)
+    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY, kose_inisi, cumba_izo, yavru_dereye)
 
 
 def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
-          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False, cumba_izo: bool = False) -> dict:
+          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False, cumba_izo: bool = False, yavru_dereye: bool = False) -> dict:
     """Rehberin çatı verisi (`girinti.cati` ile aynı anahtarlar: `RF`, `makas`, `omega_duvar`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama
     mahyası, `izo`, dere ve iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`:
     aşıkların yüz ve sıra bilgisi, inişlerin düzlemi (kart modelinin parça seti)."""
@@ -114,11 +114,13 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
                           "kaynak": kaynak_cu})
             continue
         u0, u1 = yavru_acikligi(T, cu, m["konum"])                 # dereler arası
-        if m.get("uclar"):                                         # AP-06 paftasındaki gibi iki ana makasa oturur (`cumba_yavru_makasi`)
+        if m.get("uclar") and not yavru_dereye:                    # AP-06 paftasındaki gibi iki ana makasa oturur (`cumba_yavru_makasi`)
             b_, s_ = m["uclar"]
             yer = (f"; AP-06 paftasındaki gibi baş makasın arkasında, iki ana makasa ({' ve '.join(fmtc(v) for v in m['oturdugu'])}) oturur, "
                    f"boyu {fmtc(s_ - b_)} cm (Lokman, 5 Kasım 2026; kart modeliyle aynı)")
         else:                                                      # D-47: uçları derenin 10 cm üstünde (gösterim, 62 m² rehberindeki ara makas gibi)
+            # `rehber.yavru_makas_ucu: "dereye_kadar"` (37 m²; Lokman, 16 Aralık 2026 19:08:46 UTC: "yavru makasın ucu hatalı … koy ama düzelt"):
+            # iki ana makasa oturan yavru makas da bu biçimde çizilir; uçları havada kalmaz, dereye iner. Liste ve kart modeli aynı kalır.
             d = ARA_PAY / TAN - ARA_YUZ
             if u1 - u0 < 2 * d + 20:
                 raise Desteklenmiyor(f"cumbanın yavru makası ({m['konum']:g}): dereler arası {fmtc(u1 - u0)} cm, rehberin ara makası kurulamaz")

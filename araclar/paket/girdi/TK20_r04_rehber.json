@@ -295,6 +295,8 @@
     }
    }
   },
-  "cumba_izolasyonu": "on_duvardan"
+  "cumba_izolasyonu": "on_duvardan",
+  "yavru_makas_ucu": "dereye_kadar",
+  "vadi_tepesi": "mahya_altinda"
  }
 }
