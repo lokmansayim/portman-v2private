@@ -1595,7 +1595,7 @@ const mahyaAlti = (Y, PL, pay, t0 = -1e9, t1 = 1e9, oteYan = false) => KANAT.fil
       if (!Q) return;
       // `rehber.vadi_tepesi` (37 m²; Lokman, 16 Aralık 2026 19:09:50 UTC): vadi bu yüzün mahyasında bitiyorsa kanat mahya hattında karşı yüzün
       // kanadına kadar uzar (alt yüzler değer, girmez); iki kanadın arasından cam yünü görünmez
-      const sRv = Math.max(...Y.P.map(p => p[0])), Qg = D.vadi_tepesi === 'mahya_altinda' && [p1, p2].some(p => Math.abs(p[0] - sRv) < 1) ? Q.map(p => Math.abs(p[0] - sRv) < 0.01 ? [sRv + TM0 * Math.tan(Y.R.th), p[1]] : p) : Q;
+      const sRv = Math.max(...Y.P.map(p => p[0])), Qg = D.vadi_tepesi === 'mahya_altinda' && [p1, p2].some(p => Math.abs(p[0] - sRv) < 1) ? Q.map(p => Math.abs(p[0] - sRv) < 0.01 && (p[0] - p1[0]) * nv[0] + (p[1] - p1[1]) * nv[1] < W - 0.5 ? [sRv + TM0 * Math.tan(Y.R.th), p[1]] : p) : Q;   // dış köşe yerinde: kanat 22 cm kalır (hakem `ters_mahya`)
       const g = Y.grup(); g.add(levha(Qg, TM0, TM1, mt)); parca.add(g); boy = Math.max(boy, el);
       if (!VK) return;
       const TMK = SACP.ters_mahya, KY = TMK.kivrim_yukari_cm, KI = TMK.kivrim_ice_cm, ST = 0.1;
