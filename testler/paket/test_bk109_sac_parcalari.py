@@ -1346,6 +1346,7 @@ def test_bas_makas_zsi(olcum, i):
         elif not (_yakin(tirnak[0][0], kutu[0]) and _yakin(tirnak[0][1], kutu[1])):
             farklar.append(("bas_makas_zsi", ev, ad, f"tırnak gövdeyle {z['tirnak_govdeyle_derece']}°: kutusu {_f(kutu[0])} × {_f(kutu[1])} cm", f"{tirnak[0][0]} × {tirnak[0][1]} cm"))
     assert n, f"{ev}: baş makas Z'si ölçülmedi"
+    farklar = _yeni(farklar)                             # D-183 madde 7: Lokman'ın kabul ettiği bilinen açık (37 m², 16 Aralık 2026 20:36:50 UTC)
     assert not farklar, _rapor(farklar)
 
 
