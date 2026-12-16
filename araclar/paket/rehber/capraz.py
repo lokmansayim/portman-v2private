@@ -40,19 +40,19 @@ def _ote(P: list, pay: list[float]) -> list:
 
 
 def cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
-         Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False) -> dict:
+         Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False, cumba_izo: bool = False) -> dict:
     """Mahyası y yönünde olan ana çatı (cumba sağ ya da sol cephede; BK-106, D-198) x ↔ y aynasında kurulur, sonuç geri aynalanır (`eksen.py`)."""
     ana = next(q for q in HZ["cati_serit"]["parcalar"] if q["rol"] == "ana")
     if abs(ana["mahya"][0][0] - ana["mahya"][1][0]) < ESIK and abs(ana["mahya"][0][1] - ana["mahya"][1][1]) > ESIK:
         from . import eksen
         HZ2, plan2, IFC2, bas2 = eksen.cevir_girdi(HZ, plan, IFC, baslangic)
-        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W, kose_inisi)
+        GC = _cati(HZ2, plan2, kitap, IFC2, ASIK, SC, TAN, COS, bas2, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, DY, W, kose_inisi, cumba_izo)
         return eksen.cevir_cikti(GC, PI, HZ["cati_serit"]["parcalar"])
-    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY, kose_inisi)
+    return _cati(HZ, plan, kitap, IFC, ASIK, SC, TAN, COS, baslangic, ls, PI, Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA, W, DY, kose_inisi, cumba_izo)
 
 
 def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: float, COS: float, baslangic: dict, ls, PI: float,
-          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False) -> dict:
+          Desteklenmiyor, _r, fmt, fmtc, kucuk, ASMA: bool, W: float, DY: float, kose_inisi: bool = False, cumba_izo: bool = False) -> dict:
     """Rehberin çatı verisi (`girinti.cati` ile aynı anahtarlar: `RF`, `makas`, `omega_duvar`, `sacak`, `kalkan`, `yuz`, `asik`, kaplama
     mahyası, `izo`, dere ve iniş) ve adım yazılarının sayıları. `IFC`: kart modelinin kutuları (makas alt başlığı, aşık, iniş); `ASIK`:
     aşıkların yüz ve sıra bilgisi, inişlerin düzlemi (kart modelinin parça seti)."""
@@ -358,6 +358,22 @@ def _cati(HZ: dict, plan, kitap: dict, IFC: dict, ASIK: dict, SC: float, TAN: fl
             izo["ek"].append({"yon": "x", "x": _r(c0 + 10), "y0": _r(y0_), "y1": _r(y1_), "L": _r(c1 - c0 - 20),
                               "ad": "Çatı izolasyonu · 10 cm rulo cam yünü (cumba)", "bu": f"cumba · {arasi} · {{w}} × {{L}} cm",
                               "serme": serme.replace("ön duvardan arka duvara", "sol duvardan sağ duvara")})
+
+    # `rehber.cumba_izolasyonu: "on_duvardan"` (37 m²; Lokman, 16 Aralık 2026 18:52:33 UTC: "cam yünleri izocamlar veranda dan başlamıyor"):
+    # ana makaslar geri çekilince (`geri_cm`) cumbanın duvarı ile ana çatının öndeki hattı arasında kalan tavan da şeritle örtülür;
+    # şerit cumbanın baş makası ile ana makasların ucu arasında, cumbanın yan duvarından yan duvarına serilir. Anahtarsız ev aynen kalır.
+    if cumba_izo and geri:
+        _bm = [m for m in makas if m["aile"] == "cumba" and m["rol"] == "bas"]
+        if len(_bm) != 1:
+            raise Desteklenmiyor("`rehber.cumba_izolasyonu`: cumbanın tek baş makası bekleniyor")
+        u_, v_ = sorted((_bm[0]["konum"] + ic * 4.2, _ic_d - ic * 1))
+        if v_ - u_ < 1:
+            raise Desteklenmiyor("`rehber.cumba_izolasyonu`: cumbanın baş makası ile ana çatının hattı arasında yer yok")
+        izo["ek"].append({"yon": "x", "x": _r(c0 + 10), "y0": _r(u_), "y1": _r(v_), "L": _r(c1 - c0 - 20),
+                          "ad": "Çatı izolasyonu · 10 cm rulo cam yünü (cumba)", "bu": f"cumba · {_bm[0]['ad']} ile ana çatının makas uçları arası · {{w}} × {{L}} cm",
+                          "serme": serme.replace("ön duvardan arka duvara", "sol duvardan sağ duvara")})
+    elif cumba_izo:
+        raise Desteklenmiyor("`rehber.cumba_izolasyonu` yalnız ana makasları cumba makasının arkasına çekilen evde yazılır")
 
     # ---------- inişler (kart modelinden): saçağın altındaki duvarın ucunda ya da veranda kolonunda iner ----------
     kolonlar = [b["rect"] for b in HZ.get("baglantilar", []) if b["tur"] == "dikme"]
