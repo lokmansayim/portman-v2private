@@ -262,7 +262,8 @@ def test_180x180_kayitta_uc_bolmeli():
     assert G.PENCERE_BOLMELERI["180x180"] == BOLME_180
 
 
-@pytest.mark.parametrize("dosya, adet", [("is_emri/adaylar/PA50.json", 2), ("is_emri/P8501_r05.json", 2)])
+@pytest.mark.parametrize("dosya, adet", [("is_emri/adaylar/PA50.json", 2), ("is_emri/P8501_r05.json", 2),
+                                          ("is_emri/P8501_r07.json", 2)])   # 85 m² katalog evi r07: kendi bölmesi yok, kayıttaki 60 + 60 + 60 (D-238)
 def test_180x180_gorunuste_uc_bolmeli(dosya, adet):
     """İş Emri bölme yazmayan 180/180 görünüşte kayıttaki üç bölmeyle çizilir; 2 kanatlı kaynak pencere bloğuyla çizilmez."""
     ie = json.loads((KOK / dosya).read_text(encoding="utf-8"))
