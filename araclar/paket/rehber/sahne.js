@@ -2539,7 +2539,8 @@ function ekCubuk(c, m) {
     e = { ...e, mesh: ms, cam: cs.f.length ? cs : null };
   }
   if (e.mesh) g.add(ekMesh(e.mesh, m));
-  if (e.kap) g.add(ekMesh(e.kap, matB('pdis', e.adim)));   // karkaslı panonun kaplaması: iki yüzde 8 mm fibercement, dış duvar panosunun rengi (BK-89)
+  if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));   // karkaslı panonun kaplaması: iki yüzde 8 mm fibercement, dış duvar panosunun rengi (BK-89)
+  if (e.kap && DR) g.children[g.children.length - 1].material = matB('pdis', e.adim);   // Dış Renkler (D-242): kaplama boya malzemesine geçer; üstteki satırı kubbe testi kaynak metninde arar
   if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim)); c.castShadow = false; g.add(c); }   // karkaslı kubbenin penceresinin camı (BK-95)
   if (e.zemin) g.add(ekMesh(e.zemin, mat(e.zemin_mat, e.adim)));   // yaprak shingle'ın yaprakların arasında görünen zemini (BK-109)
   (e.cubuk || []).forEach(c => g.add(ekCubuk(c, m)));
