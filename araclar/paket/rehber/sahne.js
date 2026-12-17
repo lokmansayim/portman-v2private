@@ -181,6 +181,20 @@ function mat(key, step) {
   }
   return matCache.get(id);
 }
+/* Dış Renkler sekmesi (BK-139, D-242; `kurallar/rehber/dis_renkler.json`): boyanan yüzeyin malzemesi ayrı bir kopyadır; adı, yeri ve
+   rengi aynı kalır (iz değişmez), sekmede seçilen renk yalnız bu kopyalara işlenir. Sekme kapalıysa (`D.dis_renkler` yok) `mat` ile aynı. */
+const DR = D.dis_renkler || null, boyaMats = [];
+function matB(key, step) {
+  if (!DR) return mat(key, step);
+  const id = key + '|' + step + '|boya';
+  if (!matCache.has(id)) {
+    const m0 = mat(key, step), m = m0.clone();
+    m.userData = { ...m0.userData, canli: m0.userData.canli.clone(), soluk: m0.userData.soluk.clone(), boya: key, std: m0.userData.canli.clone() };
+    matCache.set(id, m); stepMats[step].push(m); boyaMats.push(m);
+  }
+  return matCache.get(id);
+}
+const odaIci = (x, y) => D.rooms.some(r => (r.rects || []).some(([a, b, c, d]) => x > a && x < c && y > b && y < d));   // nokta bir odanın içinde mi (değilse dışarısı ya da veranda)
 
 /* ---------- Yardımcılar ---------- */
 function mesh(geo, m, shadow = true) { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; o.receiveShadow = true; return o; }
@@ -490,7 +504,8 @@ D.panels.forEach(p => {
   const fgm = mat('fuga', s);
   const kat = (a0, a1, d0, d1, h0, h1, mm) => g.add(p.o === 'h' ? bp(a0, a1, d0, d1, h0, h1, mm) : bp(d0, d1, a0, a1, h0, h1, mm));
   const piece = (a0, a1, h0, h1, m) => {   // pres panel: 8 mm betopan + EPS + 8 mm betopan (DVR: betopan + çelik karkas + betopan)
-    const L = m !== pm ? [[c0, c1, m]] : [[c0, c0 + 0.8, pm, disYuz === 0], [c0 + 0.8, c1 - 0.8, em], [c1 - 0.8, c1, pm, disYuz === 1]];
+    const aM = (along[0] + along[1]) / 2, boyali = c => DR && p.duvar === 'dis' && !(p.o === 'h' ? odaIci(aM, c) : odaIci(c, aM));   // betopanın önü oda değilse boyanır (dış yüz, verandaya bakan yüz)
+    const L = m !== pm ? [[c0, c1, m]] : [[c0, c0 + 0.8, boyali(c0 - 20) ? matB('pdis', s) : pm, disYuz === 0], [c0 + 0.8, c1 - 0.8, em], [c1 - 0.8, c1, boyali(c1 + 20) ? matB('pdis', s) : pm, disYuz === 1]];
     L.forEach(([d0, d1, mm, fugali]) => {
       if (!fugali) { kat(a0, a1, d0, d1, h0, h1, mm); return; }
       let h = h0;   // dış betopan: fuga bantlarında 5 mm derin oluk, dibi koyu
@@ -573,7 +588,7 @@ D.panels.forEach(p => {
 });
 D.hs.forEach(h => {
   const s = h.step, g = new THREE.Group(), dis = h.t > 8;
-  const m = mat('steel', s), a = h.o === 'h' ? h.xy[0] : h.xy[1], perp = h.o === 'h' ? h.xy[1] : h.xy[0];
+  const m = matB('steel', s), a = h.o === 'h' ? h.xy[0] : h.xy[1], perp = h.o === 'h' ? h.xy[1] : h.xy[0];
   const fl = 2.5;                               // sırt genişliği toplam 5 cm (gövdenin iki yanına 2,5), 100'lük ve 60'lık H'da aynı (Lokman, 26.10.2026; çizimde 43,92 mm); kanat 2 mm (1,2 mm sac, uçta ezilmiş kıvrım)
   const plate = (a0, a1, c0, c1) => g.add(h.o === 'h' ? bp(a0, a1, c0, c1, 0, H, m) : bp(c0, c1, a0, a1, 0, H, m));
   const sgn = h.stub ? (h.o === 'h' ? h.stub[1] : h.stub[0]) : 0;
@@ -639,7 +654,7 @@ D.hs.forEach(h => {
    Yerel eksen: a = biten duvar boyunca, b = içeri giren duvar boyunca; O dış köşe.
    İçeri giren duvar köşe kutusuna kadar uzanır (bu projenin paftasında 5 cm; 6'lıkta 3 cm), biten duvar onun iç yüzünde biter. */
 D.posts.forEach(p => {
-  const [x0, y0, x1, y1] = p.rect, k = p, m = mat('post', p.step);
+  const [x0, y0, x1, y1] = p.rect, k = p, m = matB('post', p.step);
   const obj = new THREE.Group();
   const w = Math.abs(k.db[0]) ? x1 - x0 : y1 - y0, dep = Math.abs(k.dt[0]) ? x1 - x0 : y1 - y0;
   const P = (a, b) => [k.O[0] + a * k.db[0] + b * k.dt[0], k.O[1] + a * k.db[1] + b * k.dt[1]];
@@ -1317,7 +1332,7 @@ function ondeLevha(lo, hi, alt, yt, yar, ond) {
         sekiller.push(sh);
       });
       sekiller.forEach(sh => {
-        const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: BET_T / 100, bevelEnabled: false }), mat('betopan', AD.kalkan));
+        const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: BET_T / 100, bevelEnabled: false }), matB('betopan', AD.kalkan));
         o.position.z = G.oT / 100;
         w.add(o);
       });
@@ -1335,7 +1350,7 @@ function ondeLevha(lo, hi, alt, yt, yar, ond) {
       // saçak altındaydı, omeganın 3 cm üstünde kalıyordu (Lokman, 31.10.2026: "baş makas omegasının tam arasına girmeli, uçlarda yukarıda kalmış")
       const sE = G.uc[end], dir = Math.sign(G.sm - sE), a = G.duvar[end], b = sE + dir * 0.2, yt = s => (G.h(s) - 0.2) / 100, alt = (H - BAS_KANAT) / 100;
       const sh = new THREE.Shape(); sh.moveTo(a / 100, alt); sh.lineTo(b / 100, alt); sh.lineTo(b / 100, yt(b)); sh.lineTo(a / 100, yt(a)); sh.closePath();
-      const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: BET_T / 100, bevelEnabled: false }), mat('betopan', AD.kalkan));
+      const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: BET_T / 100, bevelEnabled: false }), matB('betopan', AD.kalkan));
       o.position.z = G.oT / 100;
       const w = cerceve(G.r, ...G.O); w.add(o);
       add(AD.kalkan, w, bo++ * 0.5, { kod: KB('betopan_uc'), ad: 'Baş makas betopanı · saçak ucu', satir: [['Bu parça', `${fmtc(Math.abs(b - a))} cm · ${G.ad}, ${end === 'A' ? 'ön/sol' : 'arka/sağ'} uç: makasın duvar dışında kalan ucu`], ['Oturma', 'alt ucu baş makas omegasının dış U yanağında (omega saçak ucuna kadar), üstü makasın üst başlığında; dışında baş makas Z’si ve alın sacı (Lokman, 31.10.2026)'], ['Malzeme', '125 × 250 betopanların artanından; 8 mm'], ['Görev', 'saçak sacı ile alın sacının birleştiği köşeyi kapatır'], ['Kaynak', 'Lokman, 26.10.2026'], ...kartSat(KB('betopan_uc'))] });
@@ -2525,6 +2540,7 @@ function ekCubuk(c, m) {
   }
   if (e.mesh) g.add(ekMesh(e.mesh, m));
   if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));   // karkaslı panonun kaplaması: iki yüzde 8 mm fibercement, dış duvar panosunun rengi (BK-89)
+  if (e.kap && DR) g.children[g.children.length - 1].material = matB('pdis', e.adim);   // Dış Renkler (D-242): kaplama boya malzemesine geçer; üstteki satırı kubbe testi kaynak metninde arar
   if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim)); c.castShadow = false; g.add(c); }   // karkaslı kubbenin penceresinin camı (BK-95)
   if (e.zemin) g.add(ekMesh(e.zemin, mat(e.zemin_mat, e.adim)));   // yaprak shingle'ın yaprakların arasında görünen zemini (BK-109)
   (e.cubuk || []).forEach(c => g.add(ekCubuk(c, m)));
@@ -2714,6 +2730,57 @@ $('play').addEventListener('click', () => {
   if (cur === 0 || cur === N) goTo(1); else if (!animating) goTo(cur + 1); else updatePlay();
 });
 $('roofTog').addEventListener('click', () => { cutaway = !cutaway; applyVisibility(); });
+/* Dış Renkler sekmesi (BK-139, D-242): bitmiş binada dış yüzeyleri Polisan dış cephe kartelasındaki renkle gösterir. Parça, adım ve
+   yazı değişmez; sekme yalnız `D.dis_renkler` varsa kurulur (kural dosyasının `evler` listesi). */
+if (DR) {
+  const RK = DR.renkler, METAL = DR.metal_anahtarlar, panel = document.querySelector('.panel'), adim = [...panel.children];
+  const st = document.createElement('style');
+  st.textContent = `.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;flex:0 0 auto}
+.tabs button{flex:1;font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.03em;border:0;border-radius:999px;padding:7px 10px;background:none;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.secili{display:flex;align-items:center;gap:12px;margin:8px 0 12px}
+.secili i{flex:0 0 54px;height:54px;border-radius:8px;border:1px solid var(--line)}
+.secili b{font-family:var(--f-display);font-size:22px;font-weight:600;line-height:1.1;display:block}
+.secili span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.rkmetal{display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 10px}
+.rkstd{font-family:var(--f-display);font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);padding:5px 12px;cursor:pointer;margin-bottom:10px}
+.kartela{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 6px;margin:0;padding:0;list-style:none}
+.kartela button{width:100%;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);font:inherit;font-size:10.5px;line-height:1.2;text-align:center}
+.kartela i{display:block;height:40px;border-radius:6px;border:1px solid var(--line);margin-bottom:3px}
+.kartela button[aria-pressed="true"] i{outline:3px solid var(--accent);outline-offset:1px}
+.kartela small{display:block;font-family:var(--f-mono);font-size:9.5px;color:var(--muted)}
+.dikkat{font-size:12.5px;line-height:1.45;margin:12px 0 0!important;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 14%,transparent)}`;
+  document.head.appendChild(st);
+  const tabs = document.createElement('div'); tabs.className = 'tabs'; tabs.setAttribute('role', 'tablist');
+  tabs.innerHTML = '<button type="button" role="tab" id="tabAdim" aria-selected="true">Montaj adımları</button><button type="button" role="tab" id="tabRenk" aria-selected="false">' + DR.sekme + '</button>';
+  const pane = document.createElement('section'); pane.className = 'card'; pane.id = 'renkPane'; pane.style.display = 'none';
+  pane.innerHTML = `<div class="eyebrow">${DR.baslik} · ${RK.length} renk</div><h2>${DR.sekme}</h2>
+<div class="secili"><i id="rkKutu"></i><div><b id="rkAd"></b><span id="rkKod"></span></div></div>
+<label class="rkmetal"><input type="checkbox" id="rkMetal" checked> ${DR.metal_kutusu}</label>
+<button class="rkstd" id="rkStd" type="button">Standart renge dön</button>
+<ul class="kartela" id="kartela">${RK.map((r, k) => `<li><button type="button" data-k="${k}" aria-pressed="false" title="${r.kod} / ${r.cd} ${r.ad}"><i style="background:${r.hex}"></i>${r.ad}<small>${r.kod}</small></button></li>`).join('')}</ul>
+<p class="dikkat"><b>DİKKAT:</b> ${DR.dikkat}</p><p class="note" style="margin-top:8px">${DR.aciklama}</p>`;
+  panel.prepend(tabs); tabs.after(pane);
+  let secili = -1;
+  const uygula = () => {
+    const cs = secili < 0 ? null : new THREE.Color(RK[secili].hex);
+    boyaMats.forEach(m => { const c = cs && (!METAL.includes(m.userData.boya) || $('rkMetal').checked) ? cs : m.userData.std;
+      m.userData.canli = c.clone(); m.userData.soluk = c.clone().lerp(new THREE.Color(0xffffff), D.soluk || 0); m.color.copy(c); });
+    $('rkKutu').style.background = secili < 0 ? '#' + new THREE.Color(BASE.pdis.color).getHexString() : RK[secili].hex;
+    $('rkAd').textContent = secili < 0 ? DR.standart : RK[secili].ad;
+    $('rkKod').textContent = secili < 0 ? 'renk seçilmedi' : RK[secili].kod + ' / ' + RK[secili].cd;
+    [...$('kartela').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-pressed', String(k === secili)));
+  };
+  $('kartela').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; secili = +b.dataset.k; uygula(); });
+  $('rkMetal').addEventListener('change', uygula);
+  $('rkStd').addEventListener('click', () => { secili = -1; uygula(); });
+  const sekme = renk => { pane.style.display = renk ? '' : 'none'; adim.forEach(el => { el.style.display = renk ? 'none' : ''; });
+    $('tabRenk').setAttribute('aria-selected', String(renk)); $('tabAdim').setAttribute('aria-selected', String(!renk));
+    if (renk) { playing = false; goTo(0, false); } };
+  $('tabRenk').addEventListener('click', () => sekme(true)); $('tabAdim').addEventListener('click', () => sekme(false));
+  uygula();
+  window.__disRenk = { RK, boyaMats, sec: k => { secili = k; uygula(); }, sekme };
+}
 /* Render görselleri (Blender Cycles; montaj hâli, ham malzeme) */
 const GORSELLER = __GORSELLER__;
 {

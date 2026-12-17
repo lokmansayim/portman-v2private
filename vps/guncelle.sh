@@ -9,14 +9,16 @@
 #   ssh -n portman-vps 'tail -5 /root/guncelle_v2026.10.XX.txt' > surum.txt      SSH koparsa yarım kalmaz; son satır "== çıkış N" değilse
 #                                                                                 sürüyor. timeout yok: yarıda kesilirse geri_don koşmaz)
 # DURUR: etiket biçimi (vYYYY.AA.GG[a-z]); etiket açıklamalı (annotated) değilse; etiket origin/main üzerinde değilse; içe aktarma
-# denetimi düşerse (sürüm etkinleşmez); göç hatası. Hiçbir şey SİLMEZ: yarım kalmış sürüm dizini '.yarim-…' adıyla kenara alınır,
-# eski sürümler durur (surum_temizle.sh ayrı kapıdır). Çıktıda sır yok.
+# denetimi düşerse (sürüm etkinleşmez); göç hatası. Yarım kalmış sürüm dizini '.yarim-…' adıyla kenara alınır, silinmez.
+# ESKİ SÜRÜMLER (D-240, BK-137; Lokman 17 Aralık 2026 08:21:22 UTC "evet onaylıyorum"): sağlık kapısı geçtikten sonra en yeni 3 sürüm ile
+# 'guncel' ve 'onceki' bağlantılarının hedefleri kalır, öteki sürüm dizinleri silinir (sürümdeki vps/surum_temizle.sh; PM_TUT=3,
+# PM_YARIM=birak: '.yarim-…' dizinlerine dokunulmaz). Sağlık geçmezse temizlik koşmaz. Temizlik hatası sürümü düşürmez. Çıktıda sır yok.
 # TEK KOŞU (pano 192; D-71 bulgusu, 9 Kasım: kurulum iki kez başladı, ikinci koşu birincinin yarım dizinini kenara aldı): flock kilidi
 # (/run/portman-guncelle.lock). Kilit tutuluyken ikinci koşu hiçbir şeye dokunmadan durur (çıkış 1) ve kilidi tutan koşuyu yazar;
 # kilit süreç bitince kendiliğinden bırakılır. Çıktı dosyasına '>>' ile yazılır: ikinci koşu ilkinin çıktısını ezmez, sona ekler.
 # Sınama: PM_KOK, PM_ETC, PM_GIT_URL (yerel çıplak depo olabilir), PM_PYTHON, PM_VENV_ATLA=1 (venv yerine PM_PYTHON bağlanır),
 # PM_SYSTEMCTL, PM_OLARAK (göç komutunun önüne; boş olabilir), PM_PG_DSN, PM_SAGLIK_URL, PM_SAGLIK_BEKLE, PM_TEST=1 (durum.sh atlanır),
-# PM_KILIT (kilit dosyası).
+# PM_KILIT (kilit dosyası), PM_TEMIZLIK_ATLA=1 (eski sürüm temizliği koşmaz).
 set -euo pipefail
 ETIKET="${1:-}"
 KOK="${PM_KOK:-/opt/portman}"; ETC="${PM_ETC:-/etc/portman}"
@@ -115,7 +117,7 @@ PY
     timeout 60 "$VPY" "$HEDEF/vps/perspektif_dene.py" "$PERS_DIR" > "$PERS_DIR/cikti.txt" 2>/dev/null || RC=$?
     PERS="$(tail -n 1 "$PERS_DIR/cikti.txt" 2>/dev/null || true)"; rm -rf "$PERS_DIR"     # deneme PNG'si ve çıktısı; kalıcı iz yok
     if [ "$RC" = "124" ]; then PERS="ÇİZİLEMEDİ (60 sn içinde bitmedi)"
-    elif [ "$RC" -ge 128 ] 2>/dev/null; then PERS="ÇİZİLEMEDİ (süreç çöktü, sinyal $((RC - 128)); libOSMesa/EGL kurulu değil: apt-get install libosmesa6, Lokman'ın onayıyla)"
+    elif [ "$RC" -ge 128 ] 2>/dev/null; then PERS="ÇİZİLEMEDİ (süreç çöktü, sinyal $((RC - 128)); libOSMesa/EGL kurulu değil: apt-get install libosmesa6; kurulum.sh paket listesinde, BK-137)"
     elif [ -z "$PERS" ]; then PERS="ÇİZİLEMEDİ (çıktı yok, çıkış kodu $RC)"; fi
     case "$PERS" in TAMAM*) ;; *) PERS="$PERS → pilot perspektifsiz (Lokman 11.10)" ;; esac
   else
@@ -184,6 +186,14 @@ if [ -f "$HEDEF/vps/nginx_uygula.sh" ]; then
   PM_ETC="$ETC" PM_SYSTEMCTL="$SYSTEMCTL" PM_TEST="$TEST" PM_DATA="$KOK/data" bash "$HEDEF/vps/nginx_uygula.sh" "$HEDEF" 2>&1 | sed 's/^/   /' || echo "   UYARI: nginx yapılandırması uygulanamadı; sürüm etkin, eski nginx yapılandırması duruyor (bash $HEDEF/vps/nginx_uygula.sh $HEDEF)" >&2
 else
   echo "   nginx_uygula.sh bu sürümde yok; atlandı"
+fi
+echo "-- [temizlik] eski sürümler (D-240: en yeni 3 sürüm ile guncel ve onceki kalır; hata sürümü düşürmez)"
+if [ -n "${PM_TEMIZLIK_ATLA:-}" ]; then
+  echo "   PM_TEMIZLIK_ATLA: atlandı"
+elif [ -f "$HEDEF/vps/surum_temizle.sh" ]; then
+  PM_KOK="$KOK" PM_TUT=3 PM_ONAY=evet PM_YARIM=birak bash "$HEDEF/vps/surum_temizle.sh" 2>&1 | sed 's/^/   /' || echo "   UYARI: eski sürümler temizlenemedi; sürüm etkin (elle: PM_ONAY=evet bash $HEDEF/vps/surum_temizle.sh)" >&2
+else
+  echo "   surum_temizle.sh bu sürümde yok; atlandı"
 fi
 if [ -z "$TEST" ] && [ -f "$HEDEF/vps/durum.sh" ]; then bash "$HEDEF/vps/durum.sh" || true; fi
 echo "== bitti: $ETIKET etkin ($(date '+%Y-%m-%d %H:%M:%S %Z'))"

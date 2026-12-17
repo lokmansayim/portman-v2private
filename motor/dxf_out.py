@@ -1733,6 +1733,7 @@ def uret(is_emri: dict, cikti_dir: Path, ad_govde: str | None = None, pdf_hatada
     `bolge_yerleri` (İE-37) verilirse PDF'teki bölgelerin yerleri (mm) ona yazılır; çıktı dosyaları aynı."""
     from . import validate as V
     cikti_dir = Path(cikti_dir); cikti_dir.mkdir(parents=True, exist_ok=True)
+    is_emri = G.vadili_veranda(is_emri)                      # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
     plan = G.kur(is_emri)
     pafta_uyarilari = [str(u) for u in is_emri.get("pafta_uyarilari", [])]   # İE-11: Motor'un kendi uyarılarını düşürmez (K16)
     t0 = time.time()
