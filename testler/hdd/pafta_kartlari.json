@@ -1,0 +1,6229 @@
+{
+ "aciklama": "Disk arşivi projelerinin otomatik pafta kartları. Elle yazılmaz: python3 araclar/hdd_tablo.py kartlar <okuma.jsonl>. Ad yok, yalnız HD kodu. Kaynak çizimler depoda değildir (D-99); bu dosya kaynak makinedeki okumadan gelir.",
+ "okuyucu": "araclar/hdd_turev/pafta_kart.py",
+ "dosya": 295,
+ "proje": 227,
+ "projeler": {
+  "HD-002": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-002;4 · plan 63",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 69.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": null,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ],
+    [
+     "VERANDA",
+     16.0
+    ]
+   ]
+  },
+  "HD-003": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-003;6 · plan 65",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 65.0,
+   "net_m2": 61.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 2,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.32
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "VERANDA",
+     7.88
+    ]
+   ]
+  },
+  "HD-004": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-004;12 · plan 66",
+   "dis_olcu_cm": [
+    763.0,
+    953.0
+   ],
+   "baslik_m2": 71.0,
+   "net_m2": 66.82,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": "Kargaburun",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 4,
+    "180/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 26,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     10.68
+    ],
+    [
+     "Y.ODASI",
+     13.76
+    ],
+    [
+     "WC",
+     2.93
+    ],
+    [
+     "HOL",
+     2.6
+    ],
+    [
+     "MUTFAK",
+     11.52
+    ],
+    [
+     "SALON",
+     18.33
+    ],
+    [
+     "VERANDA",
+     7.0
+    ]
+   ]
+  },
+  "HD-011": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-011;7 · plan 83",
+   "dis_olcu_cm": [
+    825.75,
+    1020.0
+   ],
+   "baslik_m2": 79.0,
+   "net_m2": 45.7,
+   "oda_sayisi": "3+0",
+   "yatak_odasi": 3,
+   "veranda_adedi": 0,
+   "kapi_adedi": 7,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "180/180": 3,
+    "60/40": 1
+   },
+   "pano_sayisi": 26,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "Y.ODASI",
+     9.5
+    ],
+    [
+     "Y.ODASI",
+     10.25
+    ],
+    [
+     "Y.ODASI",
+     9.03
+    ],
+    [
+     "HOL",
+     6.71
+    ],
+    [
+     "MUTFAK",
+     6.83
+    ]
+   ]
+  },
+  "HD-012": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-012;23 · plan 64",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 69.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": null,
+   "cati_sekli": "Beşik+Cumba",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ],
+    [
+     "VERANDA",
+     16.0
+    ]
+   ]
+  },
+  "HD-013": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-013;12 · plan 64",
+   "dis_olcu_cm": [
+    305.75,
+    179.75
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 69.11,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": null,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/120": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "MUTFAK",
+     8.0
+    ],
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     23.13
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ],
+    [
+     "VERANDA",
+     11.88
+    ]
+   ]
+  },
+  "HD-014": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-014;7 · plan 4",
+   "dis_olcu_cm": [
+    951.25,
+    835.75
+   ],
+   "baslik_m2": null,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "180/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 11,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-022": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-022;5 · plan 4",
+   "dis_olcu_cm": [
+    1149.5,
+    1129.5
+   ],
+   "baslik_m2": null,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 2,
+   "cati_sekli": null,
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {},
+   "pano_sayisi": 60,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-024": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-024;9 · plan 0",
+   "dis_olcu_cm": [
+    700.25,
+    522.0
+   ],
+   "baslik_m2": 37.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 1,
+    "120/180": 1,
+    "160/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-025": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-025;12 · plan 0",
+   "dis_olcu_cm": [
+    1202.25,
+    894.36
+   ],
+   "baslik_m2": 91.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 8,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "100/100": 3,
+    "105/180": 2,
+    "120/180": 2,
+    "180/180": 3,
+    "59/180": 4,
+    "60/40": 1
+   },
+   "pano_sayisi": 16,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-027": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-027;5 · plan 0",
+   "dis_olcu_cm": [
+    1202.25,
+    894.36
+   ],
+   "baslik_m2": 91.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 8,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "100/100": 3,
+    "105/180": 2,
+    "120/180": 2,
+    "180/180": 3,
+    "59/180": 4,
+    "60/40": 1
+   },
+   "pano_sayisi": 16,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-031": {
+   "guven": "belirsiz",
+   "neden": "10 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 10
+  },
+  "HD-032": {
+   "guven": "belirsiz",
+   "neden": "2 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 2
+  },
+  "HD-034": {
+   "guven": "belirsiz",
+   "neden": "2 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 2
+  },
+  "HD-043": {
+   "guven": "yok",
+   "neden": "montaj planı var (1), dış ölçüsü okunamadı"
+  },
+  "HD-044": {
+   "guven": "belirsiz",
+   "neden": "18 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 18
+  },
+  "HD-045": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-045;3 · plan 7",
+   "dis_olcu_cm": [
+    814.5,
+    647.5
+   ],
+   "baslik_m2": null,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "180/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 4,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-047": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-047;25 · plan 93",
+   "dis_olcu_cm": [
+    1390.5,
+    735.22
+   ],
+   "baslik_m2": 110.0,
+   "net_m2": 103.51,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": "Cumbalı",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "105/170": 2,
+    "120/180": 6,
+    "59/170": 4,
+    "60/40": 1
+   },
+   "pano_sayisi": 25,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     4.52
+    ],
+    [
+     "Y.ODASI",
+     12.16
+    ],
+    [
+     "Y.ODASI",
+     11.6
+    ],
+    [
+     "SALON+MUTFAK",
+     35.92
+    ],
+    [
+     "HOL",
+     3.0
+    ],
+    [
+     "ANTRE",
+     3.81
+    ],
+    [
+     "Y.ODASI",
+     12.5
+    ],
+    [
+     "VERANDA",
+     20.0
+    ]
+   ]
+  },
+  "HD-048": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 10 plan 4 ayrı dış ölçüde",
+   "aday_plan": 264,
+   "aday_olculer": [
+    [
+     1170.87,
+     851.5
+    ],
+    [
+     1202.25,
+     828.0
+    ],
+    [
+     1202.25,
+     860.0
+    ],
+    [
+     1202.25,
+     868.0
+    ]
+   ]
+  },
+  "HD-053": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-053;11 · plan 3",
+   "dis_olcu_cm": [
+    710.25,
+    919.87
+   ],
+   "baslik_m2": 65.0,
+   "net_m2": 68.15,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 0,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "105/170": 1,
+    "120/180": 2,
+    "180/180": 1,
+    "59/170": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 28,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     9.07
+    ],
+    [
+     "Y.ODASI",
+     4.47
+    ],
+    [
+     "EK BETON",
+     7.0
+    ],
+    [
+     "SALON + MUTFAK",
+     40.0
+    ],
+    [
+     "Y.ODASI",
+     7.61
+    ]
+   ]
+  },
+  "HD-054": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-054;11 · plan 1",
+   "dis_olcu_cm": [
+    773.0,
+    888.5
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": 64.6,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 6,
+    "60/40": 1
+   },
+   "pano_sayisi": 22,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.42
+    ],
+    [
+     "Y.ODASI",
+     9.34
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "HOL",
+     2.29
+    ],
+    [
+     "ODA",
+     6.02
+    ],
+    [
+     "SALON",
+     24.53
+    ],
+    [
+     "VERANDA",
+     6.55
+    ]
+   ]
+  },
+  "HD-055": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-055;33 · plan 1",
+   "dis_olcu_cm": [
+    763.0,
+    710.25
+   ],
+   "baslik_m2": 60.0,
+   "net_m2": 55.98,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 21,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.32
+    ],
+    [
+     "Y.ODASI",
+     9.48
+    ],
+    [
+     "Y.ODASI",
+     8.28
+    ],
+    [
+     "HOL",
+     1.57
+    ],
+    [
+     "MUTFAK",
+     7.69
+    ],
+    [
+     "SALON",
+     14.54
+    ],
+    [
+     "VERANDA",
+     11.1
+    ]
+   ]
+  },
+  "HD-060": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-060;7 · plan 0",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 69.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": null,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ],
+    [
+     "VERANDA",
+     16.0
+    ]
+   ]
+  },
+  "HD-064": {
+   "guven": "belirsiz",
+   "neden": "5 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 5
+  },
+  "HD-071": {
+   "guven": "belirsiz",
+   "neden": "5 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 5
+  },
+  "HD-079": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-079;3 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    584.75
+   ],
+   "baslik_m2": 40.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 1,
+    "160/180": 3,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-083": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-083;8 · plan 0",
+   "dis_olcu_cm": [
+    773.0,
+    887.5
+   ],
+   "baslik_m2": 61.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "105/180": 1,
+    "120/100": 1,
+    "120/120": 2,
+    "120/180": 1,
+    "160/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-088": {
+   "guven": "belirsiz",
+   "neden": "54 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 54
+  },
+  "HD-089": {
+   "guven": "belirsiz",
+   "neden": "53 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 53
+  },
+  "HD-092": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-092;9 · plan 0",
+   "dis_olcu_cm": [
+    1202.25,
+    773.0
+   ],
+   "baslik_m2": 93.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 7,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 6,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-093": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-093;4 · plan 0",
+   "dis_olcu_cm": [
+    700.25,
+    522.0
+   ],
+   "baslik_m2": 37.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 3,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 1,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-097": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-097;9 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    898.5
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-104": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-104;7 · plan 0",
+   "dis_olcu_cm": [
+    637.5,
+    898.5
+   ],
+   "baslik_m2": 60.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 1,
+    "160/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-106": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-106;3 · plan 94",
+   "dis_olcu_cm": [
+    1014.0,
+    947.5
+   ],
+   "baslik_m2": 95.0,
+   "net_m2": 92.57,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "105/170": 1,
+    "120/180": 3,
+    "59/170": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 32,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     5.7
+    ],
+    [
+     "Y.ODASI",
+     10.3
+    ],
+    [
+     "SALON+MUTFAK",
+     35.0
+    ],
+    [
+     "Y.ODASI",
+     11.57
+    ],
+    [
+     "VERANDA",
+     30.0
+    ]
+   ]
+  },
+  "HD-113": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-113;11 · plan 0",
+   "dis_olcu_cm": [
+    1076.75,
+    835.75
+   ],
+   "baslik_m2": 90.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik+Cumbalı Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "160/120": 3,
+    "160/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-114": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-114;7 · plan 0",
+   "dis_olcu_cm": [
+    835.75,
+    1076.75
+   ],
+   "baslik_m2": 90.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 9,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 6,
+    "120/180": 2,
+    "60/40": 3
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-117": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-117;7 · plan 0",
+   "dis_olcu_cm": [
+    1202.25,
+    647.5
+   ],
+   "baslik_m2": 77.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "160/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-118": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-118;9 · plan 73",
+   "dis_olcu_cm": [
+    888.5,
+    835.75
+   ],
+   "baslik_m2": 75.0,
+   "net_m2": 69.58,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 3,
+    "60/40": 1
+   },
+   "pano_sayisi": 24,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.34
+    ],
+    [
+     "ODA",
+     12.2
+    ],
+    [
+     "ODA",
+     9.5
+    ],
+    [
+     "HOL",
+     4.46
+    ],
+    [
+     "ODA",
+     7.58
+    ],
+    [
+     "SALON +MUTFAK",
+     21.47
+    ],
+    [
+     "VERANDA",
+     11.03
+    ]
+   ]
+  },
+  "HD-121": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-121;2 · plan 0",
+   "dis_olcu_cm": [
+    700.25,
+    584.75
+   ],
+   "baslik_m2": 40.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "BEŞİK ÇATI",
+   "dis_duvar": "100'LÜK",
+   "ic_duvar": "60'LIK",
+   "acikliklar": {
+    "120/120": 1,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-128": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-128;2 · plan 79",
+   "dis_olcu_cm": [
+    951.25,
+    960.25
+   ],
+   "baslik_m2": 82.0,
+   "net_m2": 77.06,
+   "oda_sayisi": "0+0",
+   "yatak_odasi": 0,
+   "veranda_adedi": 1,
+   "kapi_adedi": 7,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "180/180": 3,
+    "60/40": 2
+   },
+   "pano_sayisi": 29,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "ALAN",
+     1.46
+    ],
+    [
+     "ALAN",
+     2.23
+    ],
+    [
+     "ALAN",
+     9.14
+    ],
+    [
+     "ALAN",
+     6.03
+    ],
+    [
+     "ALAN",
+     8.96
+    ],
+    [
+     "ALAN",
+     18.81
+    ],
+    [
+     "ALAN",
+     16.08
+    ],
+    [
+     "VERANDA",
+     14.35
+    ]
+   ]
+  },
+  "HD-130": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-130;13 · plan 76",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 65.0,
+   "net_m2": 55.77,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 0,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 29,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     13.4
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "HOL",
+     2.25
+    ],
+    [
+     "SALON",
+     16.37
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "GİRİŞ",
+     0.85
+    ]
+   ]
+  },
+  "HD-131": {
+   "guven": "belirsiz",
+   "neden": "1 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 1
+  },
+  "HD-133": {
+   "guven": "belirsiz",
+   "neden": "55 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 55
+  },
+  "HD-135": {
+   "guven": "belirsiz",
+   "neden": "7 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 7
+  },
+  "HD-137": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-137;2 · plan 8",
+   "dis_olcu_cm": [
+    888.5,
+    835.75
+   ],
+   "baslik_m2": 76.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 42,
+   "sablon": "bantli",
+   "mahaller": []
+  },
+  "HD-138": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-138;5 · plan 9",
+   "dis_olcu_cm": [
+    951.25,
+    522.0
+   ],
+   "baslik_m2": 46.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 3,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {},
+   "pano_sayisi": 24,
+   "sablon": "bantli",
+   "mahaller": []
+  },
+  "HD-139": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-139;10 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    835.75
+   ],
+   "baslik_m2": 65.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "120/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-140": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-140;5 · plan 61",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 69.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": null,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ],
+    [
+     "VERANDA",
+     16.0
+    ]
+   ]
+  },
+  "HD-142": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-142;6 · plan 77",
+   "dis_olcu_cm": [
+    1014.0,
+    584.75
+   ],
+   "baslik_m2": 50.0,
+   "net_m2": 55.73,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "180/120": 1,
+    "240/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": 21,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.0
+    ],
+    [
+     "Y.ODASI",
+     6.0
+    ],
+    [
+     "SALON",
+     25.37
+    ],
+    [
+     "Y.ODASI",
+     9.47
+    ],
+    [
+     "VERANDA",
+     11.89
+    ]
+   ]
+  },
+  "HD-143": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-143;13 · plan 68",
+   "dis_olcu_cm": [
+    860.0,
+    961.25
+   ],
+   "baslik_m2": 92.0,
+   "net_m2": 87.26,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 7,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 5,
+    "120/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": 26,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "SALON",
+     23.23
+    ],
+    [
+     "WC",
+     4.43
+    ],
+    [
+     "HOL",
+     10.31
+    ],
+    [
+     "VERANDA",
+     9.06
+    ],
+    [
+     "Y.ODASI",
+     10.6
+    ],
+    [
+     "MUTFAK",
+     8.52
+    ],
+    [
+     "Y.ODASI",
+     9.66
+    ]
+   ]
+  },
+  "HD-144": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-144;4 · plan 80",
+   "dis_olcu_cm": [
+    825.75,
+    1108.5
+   ],
+   "baslik_m2": 84.0,
+   "net_m2": 78.85,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 33,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.52
+    ],
+    [
+     "Y.ODASI",
+     12.17
+    ],
+    [
+     "Y.ODASI",
+     11.42
+    ],
+    [
+     "HOL",
+     5.96
+    ],
+    [
+     "MUTFAK",
+     11.42
+    ],
+    [
+     "SALON",
+     18.36
+    ],
+    [
+     "VERANDA",
+     15.0
+    ]
+   ]
+  },
+  "HD-153": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-153;7 · plan 0",
+   "dis_olcu_cm": [
+    1390.5,
+    710.25
+   ],
+   "baslik_m2": 98.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 11,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 9,
+    "60/120": 1,
+    "60/40": 4
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-159": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-159;4 · plan 61",
+   "dis_olcu_cm": [
+    1014.0,
+    772.5
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 54.53,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 27,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.52
+    ],
+    [
+     "Y.ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     23.6
+    ],
+    [
+     "HOL",
+     3.71
+    ],
+    [
+     "Y.ODASI",
+     11.2
+    ]
+   ]
+  },
+  "HD-161": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-161;14 · plan 0",
+   "dis_olcu_cm": [
+    898.5,
+    1138.5
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 7,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 5,
+    "180/180": 1,
+    "60/40": 2
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-162": {
+   "guven": "belirsiz",
+   "neden": "62 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 62
+  },
+  "HD-163": {
+   "guven": "belirsiz",
+   "neden": "16 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 16
+  },
+  "HD-168": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-168;2 · plan 0",
+   "dis_olcu_cm": [
+    773.0,
+    923.25
+   ],
+   "baslik_m2": 65.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "BEŞİK ÇATI",
+   "dis_duvar": "100'LÜK",
+   "ic_duvar": "60'LIK",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-170": {
+   "guven": "belirsiz",
+   "neden": "2 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 2
+  },
+  "HD-174": {
+   "guven": "belirsiz",
+   "neden": "2 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 2
+  },
+  "HD-178": {
+   "guven": "belirsiz",
+   "neden": "59 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 59
+  },
+  "HD-180": {
+   "guven": "belirsiz",
+   "neden": "66 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 66
+  },
+  "HD-181": {
+   "guven": "belirsiz",
+   "neden": "55 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 55
+  },
+  "HD-196": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-196;4 · plan 0",
+   "dis_olcu_cm": [
+    773.0,
+    1139.75
+   ],
+   "baslik_m2": 88.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-199": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-199;3 · plan 0",
+   "dis_olcu_cm": [
+    1349.5,
+    1010.25
+   ],
+   "baslik_m2": 121.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 8,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "105/180": 1,
+    "120/100": 1,
+    "120/120": 5,
+    "160/180": 1,
+    "59/180": 2,
+    "60/40": 2
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-200": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-200;1 · plan 5",
+   "dis_olcu_cm": [
+    1650.0,
+    715.0
+   ],
+   "baslik_m2": null,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": null,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {},
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-209": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-209;11 · plan 0",
+   "dis_olcu_cm": [
+    1139.5,
+    773.0
+   ],
+   "baslik_m2": 97.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 8,
+   "cati_sekli": "Beşik+Cumba",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 5,
+    "160/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-216": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-216;5 · plan 73",
+   "dis_olcu_cm": [
+    763.0,
+    647.5
+   ],
+   "baslik_m2": 50.0,
+   "net_m2": 46.88,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "105/170": 1,
+    "120/120": 1,
+    "120/180": 2,
+    "59/170": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 23,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.32
+    ],
+    [
+     "Y.ODASI",
+     9.32
+    ],
+    [
+     "SALON",
+     19.3
+    ],
+    [
+     "Y.ODASI",
+     9.47
+    ],
+    [
+     "VERANDA",
+     5.47
+    ]
+   ]
+  },
+  "HD-217": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-217;5 · plan 79",
+   "dis_olcu_cm": [
+    1364.0,
+    710.25
+   ],
+   "baslik_m2": 97.0,
+   "net_m2": 92.72,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 2,
+    "120/80": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": 33,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.51
+    ],
+    [
+     "Y.ODASI",
+     13.76
+    ],
+    [
+     "VERANDA",
+     25.0
+    ],
+    [
+     "SALON",
+     38.0
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ]
+   ]
+  },
+  "HD-220": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-220;1 · plan 71",
+   "dis_olcu_cm": [
+    888.5,
+    584.75
+   ],
+   "baslik_m2": 52.0,
+   "net_m2": 48.27,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 29,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "SALON+MUTFAK",
+     24.3
+    ],
+    [
+     "Y.ODASI",
+     9.14
+    ]
+   ]
+  },
+  "HD-221": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 4 plan 2 ayrı dış ölçüde",
+   "aday_plan": 144,
+   "aday_olculer": [
+    [
+     961.25,
+     710.25
+    ],
+    [
+     1161.25,
+     910.25
+    ]
+   ]
+  },
+  "HD-223": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-223;5 · plan 71",
+   "dis_olcu_cm": [
+    825.75,
+    835.75
+   ],
+   "baslik_m2": 69.0,
+   "net_m2": 64.86,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": "CUMBALI",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 2,
+    "180/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 27,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     4.5
+    ],
+    [
+     "Y.ODASI",
+     11.42
+    ],
+    [
+     "Y.ODASI",
+     11.42
+    ],
+    [
+     "HOL",
+     2.34
+    ],
+    [
+     "SALON + MUTFAK",
+     26.88
+    ],
+    [
+     "VERANDA",
+     8.3
+    ]
+   ]
+  },
+  "HD-225": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-225;7 · plan 0",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 66.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 2,
+    "160/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-226": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-226;15 · plan 11",
+   "dis_olcu_cm": [
+    961.25,
+    1076.75
+   ],
+   "baslik_m2": 125.0,
+   "net_m2": 117.11,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 7,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 5,
+    "120/180": 2,
+    "180/180": 1,
+    "240/180": 1,
+    "60/40": 2
+   },
+   "pano_sayisi": 37,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     12.13
+    ],
+    [
+     "ANTRE",
+     3.29
+    ],
+    [
+     "Y.ODASI",
+     13.65
+    ],
+    [
+     "WC",
+     2.24
+    ],
+    [
+     "BANYO",
+     5.7
+    ],
+    [
+     "SALON",
+     43.09
+    ],
+    [
+     "Y.ODASI",
+     16.07
+    ],
+    [
+     "VERANDA",
+     20.94
+    ]
+   ]
+  },
+  "HD-227": {
+   "guven": "belirsiz",
+   "neden": "282 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 282
+  },
+  "HD-228": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-228;5 · plan 62",
+   "dis_olcu_cm": [
+    825.75,
+    1014.0
+   ],
+   "baslik_m2": 84.0,
+   "net_m2": 78.7,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 5,
+    "60/40": 1
+   },
+   "pano_sayisi": 27,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.43
+    ],
+    [
+     "Y.ODASI",
+     11.14
+    ],
+    [
+     "Y.ODASI",
+     12.2
+    ],
+    [
+     "HOL",
+     5.9
+    ],
+    [
+     "Y.ODASI",
+     11.08
+    ],
+    [
+     "SALON VE MUTFAK",
+     22.92
+    ],
+    [
+     "VERANDA",
+     11.03
+    ]
+   ]
+  },
+  "HD-229": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-229;15 · plan 88",
+   "dis_olcu_cm": [
+    800.0,
+    700.0
+   ],
+   "baslik_m2": 56.0,
+   "net_m2": 53.32,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 5,
+    "60/60": 1
+   },
+   "pano_sayisi": 2,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "Y.ODASI",
+     8.3
+    ],
+    [
+     "Y.ODASI",
+     9.04
+    ],
+    [
+     "HOL",
+     2.02
+    ],
+    [
+     "MUTFAK",
+     18.06
+    ],
+    [
+     "SALON",
+     12.52
+    ]
+   ]
+  },
+  "HD-230": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-230;2 · plan 12",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": 53.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2
+   },
+   "pano_sayisi": 2,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ]
+   ]
+  },
+  "HD-233": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-233;6 · plan 67",
+   "dis_olcu_cm": [
+    951.25,
+    522.0
+   ],
+   "baslik_m2": 50.0,
+   "net_m2": 46.2,
+   "oda_sayisi": "3+0",
+   "yatak_odasi": 3,
+   "veranda_adedi": 0,
+   "kapi_adedi": 3,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 5
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "ODA",
+     10.7
+    ],
+    [
+     "ODA",
+     24.8
+    ],
+    [
+     "ODA",
+     10.7
+    ]
+   ]
+  },
+  "HD-235": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 2 plan 2 ayrı dış ölçüde",
+   "aday_plan": 62,
+   "aday_olculer": [
+    [
+     773.0,
+     763.0
+    ],
+    [
+     823.0,
+     136.0
+    ]
+   ]
+  },
+  "HD-237": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-237;8 · plan 0",
+   "dis_olcu_cm": [
+    951.25,
+    647.5
+   ],
+   "baslik_m2": 61.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/100": 1,
+    "120/120": 4,
+    "60/40": 1,
+    "80/125": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-240": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-240;1 · plan 0",
+   "dis_olcu_cm": [
+    1704.25,
+    1275.0
+   ],
+   "baslik_m2": 200.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 14,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 6,
+    "60/40": 4
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-242": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-242;10 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    898.5
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-248": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-248;7 · plan 69",
+   "dis_olcu_cm": [
+    1516.0,
+    752.5
+   ],
+   "baslik_m2": 106.0,
+   "net_m2": 104.6,
+   "oda_sayisi": "4+2",
+   "yatak_odasi": 4,
+   "veranda_adedi": 2,
+   "kapi_adedi": 8,
+   "cati_sekli": "CUMBA",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 4,
+    "60/40": 2
+   },
+   "pano_sayisi": 35,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     3.32
+    ],
+    [
+     "WC",
+     3.32
+    ],
+    [
+     "Y.ODASI",
+     9.5
+    ],
+    [
+     "Y.ODASI",
+     7.6
+    ],
+    [
+     "Y.ODASI",
+     7.6
+    ],
+    [
+     "Y.ODASI",
+     9.5
+    ],
+    [
+     "HOL",
+     2.34
+    ],
+    [
+     "HOL",
+     2.34
+    ],
+    [
+     "SALON",
+     21.14
+    ],
+    [
+     "SALON",
+     21.14
+    ],
+    [
+     "VERANDA",
+     8.4
+    ],
+    [
+     "VERANDA",
+     8.4
+    ]
+   ]
+  },
+  "HD-251": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-251;6 · plan 11",
+   "dis_olcu_cm": [
+    888.5,
+    1336.75
+   ],
+   "baslik_m2": 120.0,
+   "net_m2": 113.05,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 7,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 5,
+    "180/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 39,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "YATAK ODASI",
+     13.75
+    ],
+    [
+     "YATAK ODASI",
+     18.4
+    ],
+    [
+     "ÇOCUK ODASI",
+     9.3
+    ],
+    [
+     "WC",
+     4.43
+    ],
+    [
+     "HOL",
+     10.5
+    ],
+    [
+     "SALON",
+     20.7
+    ],
+    [
+     "MUTFAK",
+     13.76
+    ],
+    [
+     "VERANDA",
+     22.21
+    ]
+   ]
+  },
+  "HD-252": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-252;7 · plan 69",
+   "dis_olcu_cm": [
+    700.25,
+    522.0
+   ],
+   "baslik_m2": 37.0,
+   "net_m2": 33.55,
+   "oda_sayisi": "1+1",
+   "yatak_odasi": 1,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.37
+    ],
+    [
+     "Y.ODASI",
+     9.15
+    ],
+    [
+     "HOL",
+     2.2
+    ],
+    [
+     "SALON",
+     14.11
+    ],
+    [
+     "VERANDA",
+     4.72
+    ]
+   ]
+  },
+  "HD-253": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-253;2 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    898.5
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/100": 1,
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-254": {
+   "guven": "belirsiz",
+   "neden": "77 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 77
+  },
+  "HD-255": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-255;4 · plan 64",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 69.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": null,
+   "cati_sekli": "Beşik+Cumba",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 MM",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ],
+    [
+     "VERANDA",
+     16.0
+    ]
+   ]
+  },
+  "HD-258": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-258;6 · plan 70",
+   "dis_olcu_cm": [
+    825.75,
+    835.75
+   ],
+   "baslik_m2": 69.0,
+   "net_m2": 65.8,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": "Kargaburun",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 26,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     4.5
+    ],
+    [
+     "Y.ODASI",
+     12.6
+    ],
+    [
+     "Y.ODASI",
+     11.5
+    ],
+    [
+     "HOL",
+     5.2
+    ],
+    [
+     "MUTFAK",
+     7.6
+    ],
+    [
+     "SALON",
+     16.1
+    ],
+    [
+     "VERANDA",
+     8.3
+    ]
+   ]
+  },
+  "HD-259": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-259;8 · plan 72",
+   "dis_olcu_cm": [
+    710.25,
+    940.25
+   ],
+   "baslik_m2": 67.0,
+   "net_m2": 62.87,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 15,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.18
+    ],
+    [
+     "Y.ODASI",
+     8.28
+    ],
+    [
+     "Y.ODASI",
+     7.57
+    ],
+    [
+     "SALON + MUTFAK",
+     26.8
+    ],
+    [
+     "VERANDA",
+     17.04
+    ]
+   ]
+  },
+  "HD-262": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-262;8 · plan 0",
+   "dis_olcu_cm": [
+    1139.5,
+    835.75
+   ],
+   "baslik_m2": 96.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 1,
+    "120/180": 3,
+    "59/180": 2,
+    "60/40": 2
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-270": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-270;8 · plan 0",
+   "dis_olcu_cm": [
+    647.5,
+    888.5
+   ],
+   "baslik_m2": 58.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 5,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-274": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-274;2 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    773.0
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 5,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-277": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-277;12 · plan 12",
+   "dis_olcu_cm": [
+    888.5,
+    847.5
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": 64.9,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "180/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": 36,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.32
+    ],
+    [
+     "Y.ODASI",
+     9.5
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "SALON",
+     30.41
+    ],
+    [
+     "VERANDA",
+     10.22
+    ]
+   ]
+  },
+  "HD-281": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-281;7 · plan 0",
+   "dis_olcu_cm": [
+    1400.5,
+    500.0
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 1,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": null,
+   "acikliklar": {},
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-283": {
+   "guven": "belirsiz",
+   "neden": "130 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 130
+  },
+  "HD-286": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-286;3 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    898.5
+   ],
+   "baslik_m2": 69.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 4,
+    "120/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-288": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-288;4 · plan 62",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 69.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": null,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ],
+    [
+     "VERANDA",
+     16.0
+    ]
+   ]
+  },
+  "HD-290": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-290;15 · plan 9",
+   "dis_olcu_cm": [
+    898.5,
+    888.5
+   ],
+   "baslik_m2": 95.0,
+   "net_m2": 4.3,
+   "oda_sayisi": "0+0",
+   "yatak_odasi": 0,
+   "veranda_adedi": 0,
+   "kapi_adedi": 8,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 8,
+    "40/170": 1,
+    "60/40": 1,
+    "90/200": 1
+   },
+   "pano_sayisi": 37,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.3
+    ]
+   ]
+  },
+  "HD-294": {
+   "guven": "belirsiz",
+   "neden": "1 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 1
+  },
+  "HD-295": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-295;4 · plan 9",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 65.0,
+   "net_m2": 61.62,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 3
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "Y.ODASI",
+     11.43
+    ],
+    [
+     "SALON + MUTFAK",
+     27.5
+    ],
+    [
+     "Y.ODASI",
+     11.43
+    ],
+    [
+     "VERANDA",
+     7.88
+    ]
+   ]
+  },
+  "HD-296": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-296;7 · plan 0",
+   "dis_olcu_cm": [
+    700.25,
+    522.0
+   ],
+   "baslik_m2": 37.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 1,
+    "120/180": 1,
+    "160/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-297": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 4 plan 2 ayrı dış ölçüde",
+   "aday_plan": 76,
+   "aday_olculer": [
+    [
+     985.75,
+     900.25
+    ],
+    [
+     985.75,
+     901.55
+    ]
+   ]
+  },
+  "HD-302": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-302;7 · plan 0",
+   "dis_olcu_cm": [
+    951.25,
+    831.61
+   ],
+   "baslik_m2": 78.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "180/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-306": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-306;5 · plan 93",
+   "dis_olcu_cm": [
+    773.0,
+    1013.0
+   ],
+   "baslik_m2": 75.0,
+   "net_m2": 65.4,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik",
+   "dis_duvar": "100 mm/FUGALI AHŞAP DESEN",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 24,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "YATAK ODASI",
+     10.0
+    ],
+    [
+     "YATAK ODASI",
+     11.42
+    ],
+    [
+     "HOL",
+     6.05
+    ],
+    [
+     "MUTFAK",
+     11.34
+    ],
+    [
+     "SALON",
+     15.36
+    ],
+    [
+     "VERANDA",
+     11.23
+    ]
+   ]
+  },
+  "HD-311": {
+   "guven": "yok",
+   "neden": "montaj planı var (1), dış ölçüsü okunamadı"
+  },
+  "HD-314": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-314;10 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    898.5
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik+Cumba Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-322": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 2 plan 2 ayrı dış ölçüde",
+   "aday_plan": 12,
+   "aday_olculer": [
+    [
+     450.0,
+     600.0
+    ],
+    [
+     953.11,
+     600.0
+    ]
+   ]
+  },
+  "HD-325": {
+   "guven": "belirsiz",
+   "neden": "49 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 49
+  },
+  "HD-326": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-326;9 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    958.5
+   ],
+   "baslik_m2": 84.0,
+   "net_m2": 74.3,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "100/100": 2,
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "TUVALET BANYO",
+     4.5
+    ],
+    [
+     "ODA",
+     12.2
+    ],
+    [
+     "YATAK ODASI",
+     13.8
+    ],
+    [
+     "HOL",
+     5.1
+    ],
+    [
+     "MUTFAK",
+     11.3
+    ],
+    [
+     "SALON",
+     18.3
+    ],
+    [
+     "VERANDA",
+     9.1
+    ]
+   ]
+  },
+  "HD-328": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-328;8 · plan 61",
+   "dis_olcu_cm": [
+    763.0,
+    584.75
+   ],
+   "baslik_m2": 45.0,
+   "net_m2": 41.4,
+   "oda_sayisi": "1+1",
+   "yatak_odasi": 1,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/100": 1,
+    "120/180": 1,
+    "180/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": 16,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "Y.ODASI",
+     9.15
+    ],
+    [
+     "HOL",
+     2.21
+    ],
+    [
+     "SALON+MUTFAK",
+     19.57
+    ],
+    [
+     "VERANDA",
+     7.09
+    ]
+   ]
+  },
+  "HD-330": {
+   "guven": "belirsiz",
+   "neden": "54 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 54
+  },
+  "HD-340": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-340;7 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    898.5
+   ],
+   "baslik_m2": 81.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "160/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-345": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-345;8 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    835.83
+   ],
+   "baslik_m2": 71.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-347": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-347;3 · plan 0",
+   "dis_olcu_cm": [
+    951.0,
+    899.0
+   ],
+   "baslik_m2": 85.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "BEŞİK ÇATI",
+   "dis_duvar": "100'LÜK",
+   "ic_duvar": "100'LÜK",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-353": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-353;10 · plan 0",
+   "dis_olcu_cm": [
+    1014.0,
+    773.0
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "160/120": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-357": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 2 plan 2 ayrı dış ölçüde",
+   "aday_plan": 3,
+   "aday_olculer": [
+    [
+     700.25,
+     647.5
+    ],
+    [
+     1390.5,
+     898.5
+    ]
+   ]
+  },
+  "HD-363": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-363;6 · plan 0",
+   "dis_olcu_cm": [
+    647.5,
+    913.0
+   ],
+   "baslik_m2": 54.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "60/120": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-365": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-365;7 · plan 0",
+   "dis_olcu_cm": [
+    700.24,
+    773.0
+   ],
+   "baslik_m2": 50.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-366": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-366;4 · plan 0",
+   "dis_olcu_cm": [
+    951.25,
+    961.25
+   ],
+   "baslik_m2": 94.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 7,
+   "cati_sekli": "BEŞİK ÇATI",
+   "dis_duvar": "100'LÜK",
+   "ic_duvar": "60'LIK",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-368": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-368;11 · plan 0",
+   "dis_olcu_cm": [
+    1098.5,
+    1135.36
+   ],
+   "baslik_m2": 105.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 7,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "120/180": 3,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-372": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-372;3 · plan 0",
+   "dis_olcu_cm": [
+    710.25,
+    574.75
+   ],
+   "baslik_m2": 41.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-373": {
+   "guven": "belirsiz",
+   "neden": "56 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 56
+  },
+  "HD-374": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-374;3 · plan 0",
+   "dis_olcu_cm": [
+    1014.0,
+    773.0
+   ],
+   "baslik_m2": 78.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 1,
+    "120/180": 2,
+    "180/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-376": {
+   "guven": "belirsiz",
+   "neden": "60 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 60
+  },
+  "HD-378": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-378;16 · plan 78",
+   "dis_olcu_cm": [
+    773.0,
+    698.0
+   ],
+   "baslik_m2": 115.0,
+   "net_m2": 45.31,
+   "oda_sayisi": "1+1",
+   "yatak_odasi": 1,
+   "veranda_adedi": 0,
+   "kapi_adedi": 3,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "240/180": 1,
+    "60/40": 2
+   },
+   "pano_sayisi": 8,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.81
+    ],
+    [
+     "ANTRE",
+     6.56
+    ],
+    [
+     "Y.ODASI",
+     12.98
+    ],
+    [
+     "SALON + MUTFAK",
+     21.96
+    ]
+   ]
+  },
+  "HD-379": {
+   "guven": "belirsiz",
+   "neden": "1 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 1
+  },
+  "HD-380": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 2 plan 2 ayrı dış ölçüde",
+   "aday_plan": 67,
+   "aday_olculer": [
+    [
+     1014.0,
+     1085.75
+    ],
+    [
+     1064.0,
+     1135.75
+    ]
+   ]
+  },
+  "HD-381": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-381;11 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    951.0
+   ],
+   "baslik_m2": null,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/160": 5,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": []
+  },
+  "HD-382": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 4 plan 2 ayrı dış ölçüde",
+   "aday_plan": 15,
+   "aday_olculer": [
+    [
+     647.5,
+     888.5
+    ],
+    [
+     710.25,
+     584.75
+    ]
+   ]
+  },
+  "HD-384": {
+   "guven": "belirsiz",
+   "neden": "12 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 12
+  },
+  "HD-386": {
+   "guven": "belirsiz",
+   "neden": "35 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 35
+  },
+  "HD-388": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 6 plan 2 ayrı dış ölçüde",
+   "aday_plan": 134,
+   "aday_olculer": [
+    [
+     1275.0,
+     868.75
+    ],
+    [
+     1275.0,
+     875.75
+    ]
+   ]
+  },
+  "HD-390": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-390;10 · plan 63",
+   "dis_olcu_cm": [
+    825.75,
+    835.75
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": 60.05,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/160": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 25,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     11.42
+    ],
+    [
+     "Y.ODASI",
+     12.17
+    ],
+    [
+     "HOL",
+     4.46
+    ],
+    [
+     "MUTFAK",
+     7.6
+    ],
+    [
+     "SALON",
+     16.1
+    ],
+    [
+     "VERANDA",
+     8.3
+    ]
+   ]
+  },
+  "HD-392": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-392;19 · plan 74",
+   "dis_olcu_cm": [
+    888.5,
+    835.75
+   ],
+   "baslik_m2": 75.0,
+   "net_m2": 69.52,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "180/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": 37,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "ODA",
+     11.42
+    ],
+    [
+     "ODA",
+     12.21
+    ],
+    [
+     "HOL",
+     5.19
+    ],
+    [
+     "MUTFAK",
+     7.58
+    ],
+    [
+     "SALON",
+     21.47
+    ],
+    [
+     "VERANDA",
+     8.27
+    ]
+   ]
+  },
+  "HD-394": {
+   "guven": "belirsiz",
+   "neden": "50 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 50
+  },
+  "HD-396": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-396;11 · plan 8",
+   "dis_olcu_cm": [
+    700.25,
+    522.0
+   ],
+   "baslik_m2": 37.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "60/40": 1
+   },
+   "pano_sayisi": 20,
+   "sablon": "bantli",
+   "mahaller": []
+  },
+  "HD-397": {
+   "guven": "belirsiz",
+   "neden": "11 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 11
+  },
+  "HD-398": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-398;14 · plan 63",
+   "dis_olcu_cm": [
+    700.25,
+    710.25
+   ],
+   "baslik_m2": 55.0,
+   "net_m2": 49.69,
+   "oda_sayisi": "3+0",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 5,
+    "60/40": 1
+   },
+   "pano_sayisi": 11,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     9.14
+    ],
+    [
+     "Y.ODASI",
+     11.41
+    ],
+    [
+     "WC",
+     4.43
+    ],
+    [
+     "Y.ODASI",
+     14.91
+    ],
+    [
+     "MUTFAK",
+     6.03
+    ],
+    [
+     "VERANDA",
+     3.77
+    ]
+   ]
+  },
+  "HD-403": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-403;7 · plan 0",
+   "dis_olcu_cm": [
+    825.75,
+    522.0
+   ],
+   "baslik_m2": 43.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 3,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-406": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-406;10 · plan 0",
+   "dis_olcu_cm": [
+    1014.0,
+    898.0
+   ],
+   "baslik_m2": 90.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 8,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-408": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-408;12 · plan 0",
+   "dis_olcu_cm": [
+    396.5,
+    763.0
+   ],
+   "baslik_m2": 30.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 3,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "160/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-411": {
+   "guven": "belirsiz",
+   "neden": "63 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 63
+  },
+  "HD-413": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-413;4 · plan 0",
+   "dis_olcu_cm": [
+    710.25,
+    825.75
+   ],
+   "baslik_m2": 58.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "BEŞİK ÇATI",
+   "dis_duvar": "100'LÜK",
+   "ic_duvar": "60'LIK",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-417": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-417;7 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    898.5
+   ],
+   "baslik_m2": null,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "160/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-419": {
+   "guven": "belirsiz",
+   "neden": "72 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 72
+  },
+  "HD-420": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-420;10 · plan 13",
+   "dis_olcu_cm": [
+    1014.0,
+    871.5
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": 75.63,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": 36,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "MUTFAK",
+     10.7
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "SALON",
+     24.28
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "VERANDA",
+     14.35
+    ]
+   ]
+  },
+  "HD-421": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-421;10 · plan 13",
+   "dis_olcu_cm": [
+    1014.0,
+    871.5
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": 75.63,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": 36,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "MUTFAK",
+     10.7
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "SALON",
+     24.28
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "VERANDA",
+     14.35
+    ]
+   ]
+  },
+  "HD-422": {
+   "guven": "belirsiz",
+   "neden": "1 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 1
+  },
+  "HD-423": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-423;4 · plan 66",
+   "dis_olcu_cm": [
+    888.5,
+    880.0
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 70.54,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 25,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "Y.ODASI",
+     13.76
+    ],
+    [
+     "SALON + MUTFAK",
+     26.9
+    ],
+    [
+     "Y.ODASI",
+     13.73
+    ],
+    [
+     "VERANDA",
+     12.77
+    ]
+   ]
+  },
+  "HD-426": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-426;9 · plan 0",
+   "dis_olcu_cm": [
+    1211.25,
+    950.75
+   ],
+   "baslik_m2": 109.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "120/120": 4,
+    "160/120": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-429": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-429;31 · plan 56",
+   "dis_olcu_cm": [
+    835.75,
+    951.25
+   ],
+   "baslik_m2": 72.0,
+   "net_m2": 68.41,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "105/170": 1,
+    "120/100": 1,
+    "120/120": 3,
+    "120/180": 1,
+    "59/170": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 28,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.39
+    ],
+    [
+     "ODA",
+     2.78
+    ],
+    [
+     "Y.ODASI",
+     9.14
+    ],
+    [
+     "Y.ODASI",
+     10.23
+    ],
+    [
+     "SALON+ MUTFAK",
+     29.9
+    ],
+    [
+     "VERANDA",
+     11.97
+    ]
+   ]
+  },
+  "HD-430": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 3 plan 2 ayrı dış ölçüde",
+   "aday_plan": 50,
+   "aday_olculer": [
+    [
+     700.25,
+     1058.5
+    ],
+    [
+     710.25,
+     1053.5
+    ]
+   ]
+  },
+  "HD-431": {
+   "guven": "belirsiz",
+   "neden": "40 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 40
+  },
+  "HD-433": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 5 plan 3 ayrı dış ölçüde",
+   "aday_plan": 64,
+   "aday_olculer": [
+    [
+     763.0,
+     773.0
+    ],
+    [
+     825.75,
+     885.75
+    ],
+    [
+     1014.0,
+     948.5
+    ]
+   ]
+  },
+  "HD-434": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-434;21 · plan 15",
+   "dis_olcu_cm": [
+    825.75,
+    885.75
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": 64.66,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 34,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.32
+    ],
+    [
+     "Y.ODASI",
+     11.45
+    ],
+    [
+     "Y.ODASI",
+     8.32
+    ],
+    [
+     "SALON",
+     23.8
+    ],
+    [
+     "Y.ODASI",
+     9.5
+    ],
+    [
+     "VERANDA",
+     8.27
+    ]
+   ]
+  },
+  "HD-436": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-436;10 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    898.5
+   ],
+   "baslik_m2": 13.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-438": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-438;11 · plan 0",
+   "dis_olcu_cm": [
+    1211.25,
+    950.75
+   ],
+   "baslik_m2": 109.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "120/120": 4,
+    "160/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-440": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-440;6 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    773.0
+   ],
+   "baslik_m2": 60.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "120/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-446": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-446;8 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    386.5
+   ],
+   "baslik_m2": 55.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "120/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-448": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-448;2 · plan 0",
+   "dis_olcu_cm": [
+    1139.5,
+    898.5
+   ],
+   "baslik_m2": 102.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-450": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-450;8 · plan 0",
+   "dis_olcu_cm": [
+    661.0,
+    898.5
+   ],
+   "baslik_m2": 60.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-457": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-457;8 · plan 82",
+   "dis_olcu_cm": [
+    1024.0,
+    902.25
+   ],
+   "baslik_m2": 150.0,
+   "net_m2": 58.34,
+   "oda_sayisi": "2+0",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 5,
+   "cati_sekli": "Cumbalı",
+   "dis_duvar": "100 mm Fugalı",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 1,
+    "180/180": 1,
+    "60/60": 1
+   },
+   "pano_sayisi": 25,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     5.7
+    ],
+    [
+     "MUTFAK",
+     13.4
+    ],
+    [
+     "ANTRE",
+     3.11
+    ],
+    [
+     "HOL",
+     7.45
+    ],
+    [
+     "Y.ODASI",
+     14.7
+    ],
+    [
+     "Y.ODASI",
+     9.01
+    ],
+    [
+     "BALKON",
+     4.97
+    ]
+   ]
+  },
+  "HD-463": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-463;4 · plan 0",
+   "dis_olcu_cm": [
+    1014.0,
+    710.0
+   ],
+   "baslik_m2": 66.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-466": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-466;35 · plan 82",
+   "dis_olcu_cm": [
+    1024.0,
+    902.25
+   ],
+   "baslik_m2": 150.0,
+   "net_m2": 58.34,
+   "oda_sayisi": "2+0",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 5,
+   "cati_sekli": "Cumbalı",
+   "dis_duvar": "100 mm Fugalı",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 1,
+    "180/180": 1,
+    "60/60": 1
+   },
+   "pano_sayisi": 25,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "WC",
+     5.7
+    ],
+    [
+     "MUTFAK",
+     13.4
+    ],
+    [
+     "ANTRE",
+     3.11
+    ],
+    [
+     "HOL",
+     7.45
+    ],
+    [
+     "Y.ODASI",
+     14.7
+    ],
+    [
+     "Y.ODASI",
+     9.01
+    ],
+    [
+     "BALKON",
+     4.97
+    ]
+   ]
+  },
+  "HD-467": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-467;12 · plan 11",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 66.0,
+   "net_m2": 61.26,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "HOL",
+     7.96
+    ],
+    [
+     "Y.ODASI",
+     13.4
+    ],
+    [
+     "SALON + MUTFAK",
+     23.12
+    ],
+    [
+     "Y.ODASI",
+     13.4
+    ],
+    [
+     "WC",
+     3.38
+    ]
+   ]
+  },
+  "HD-469": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-469;12 · plan 57",
+   "dis_olcu_cm": [
+    951.25,
+    891.75
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": 74.62,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/100": 1,
+    "120/180": 3,
+    "180/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 25,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.52
+    ],
+    [
+     "Y.ODASI",
+     13.76
+    ],
+    [
+     "Y.ODASI",
+     14.51
+    ],
+    [
+     "HOL",
+     4.46
+    ],
+    [
+     "MUTFAK",
+     9.14
+    ],
+    [
+     "SALON",
+     18.78
+    ],
+    [
+     "VERANDA",
+     9.45
+    ]
+   ]
+  },
+  "HD-471": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-471;13 · plan 62",
+   "dis_olcu_cm": [
+    710.25,
+    951.25
+   ],
+   "baslik_m2": 67.0,
+   "net_m2": 63.15,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 38,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.2
+    ],
+    [
+     "Y.ODASI",
+     9.13
+    ],
+    [
+     "Y.ODASI",
+     10.3
+    ],
+    [
+     "HOL",
+     2.21
+    ],
+    [
+     "SALON +MUTFAK",
+     26.5
+    ],
+    [
+     "VERANDA",
+     11.81
+    ]
+   ]
+  },
+  "HD-474": {
+   "guven": "yok",
+   "neden": "montaj planı var (1), dış ölçüsü okunamadı"
+  },
+  "HD-477": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-477;8 · plan 0",
+   "dis_olcu_cm": [
+    647.5,
+    763.0
+   ],
+   "baslik_m2": 49.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-479": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-479;10 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    898.5
+   ],
+   "baslik_m2": 69.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-480": {
+   "guven": "belirsiz",
+   "neden": "65 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 65
+  },
+  "HD-481": {
+   "guven": "belirsiz",
+   "neden": "61 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 61
+  },
+  "HD-486": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-486;11 · plan 0",
+   "dis_olcu_cm": [
+    826.0,
+    835.75
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik+Cumba Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "120/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-489": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-489;7 · plan 0",
+   "dis_olcu_cm": [
+    375.0,
+    800.0
+   ],
+   "baslik_m2": 30.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 3,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "160/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-497": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-497;8 · plan 0",
+   "dis_olcu_cm": [
+    898.5,
+    956.25
+   ],
+   "baslik_m2": 84.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 3,
+    "120/180": 2,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-500": {
+   "guven": "belirsiz",
+   "neden": "66 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 66
+  },
+  "HD-503": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-503;3 · plan 0",
+   "dis_olcu_cm": [
+    284.0,
+    1300.0
+   ],
+   "baslik_m2": 37.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 1,
+   "cati_sekli": "Tek eğim Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "-",
+   "acikliklar": {},
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-504": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-504;9 · plan 60",
+   "dis_olcu_cm": [
+    1014.0,
+    647.5
+   ],
+   "baslik_m2": 74.0,
+   "net_m2": 53.6,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 2,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.4
+    ],
+    [
+     "Y. ODASI",
+     11.5
+    ],
+    [
+     "SALON",
+     27.5
+    ],
+    [
+     "Y. ODASI",
+     11.2
+    ]
+   ]
+  },
+  "HD-506": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-506;9 · plan 44",
+   "dis_olcu_cm": [
+    647.5,
+    700.25
+   ],
+   "baslik_m2": 45.0,
+   "net_m2": 38.36,
+   "oda_sayisi": "1+1",
+   "yatak_odasi": 1,
+   "veranda_adedi": 1,
+   "kapi_adedi": 2,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 1,
+    "120/180": 3,
+    "60/40": 1
+   },
+   "pano_sayisi": 21,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     4.39
+    ],
+    [
+     "Y.ODASI",
+     9.09
+    ],
+    [
+     "SALON",
+     18.33
+    ],
+    [
+     "VERANDA",
+     6.55
+    ]
+   ]
+  },
+  "HD-507": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-507;173 · plan 12",
+   "dis_olcu_cm": [
+    738.0,
+    738.0
+   ],
+   "baslik_m2": null,
+   "net_m2": 35.2,
+   "oda_sayisi": "3+0",
+   "yatak_odasi": 3,
+   "veranda_adedi": 0,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 6,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "ODA",
+     11.0
+    ],
+    [
+     "ODA",
+     12.5
+    ],
+    [
+     "ODA",
+     11.7
+    ]
+   ]
+  },
+  "HD-508": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-508;6 · plan 9",
+   "dis_olcu_cm": [
+    898.5,
+    763.0
+   ],
+   "baslik_m2": 85.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 42,
+   "sablon": "bantli",
+   "mahaller": []
+  },
+  "HD-509": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-509;5 · plan 8",
+   "dis_olcu_cm": [
+    951.25,
+    699.0
+   ],
+   "baslik_m2": 66.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 1,
+    "120/180": 1,
+    "180/180": 2
+   },
+   "pano_sayisi": 2,
+   "sablon": "bantli",
+   "mahaller": []
+  },
+  "HD-510": {
+   "guven": "belirsiz",
+   "neden": "72 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 72
+  },
+  "HD-513": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 2 plan 2 ayrı dış ölçüde",
+   "aday_plan": 3,
+   "aday_olculer": [
+    [
+     423.25,
+     600.0
+    ],
+    [
+     980.0,
+     600.0
+    ]
+   ]
+  },
+  "HD-514": {
+   "guven": "belirsiz",
+   "neden": "57 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 57
+  },
+  "HD-517": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-517;1 · plan 0",
+   "dis_olcu_cm": [
+    1275.0,
+    868.75
+   ],
+   "baslik_m2": 110.0,
+   "net_m2": 84.59,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "veranda_adedi": 0,
+   "kapi_adedi": 7,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "105/170": 1,
+    "120/100": 1,
+    "120/120": 4,
+    "120/180": 1,
+    "59/170": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 29,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     8.89
+    ],
+    [
+     "WC",
+     5.88
+    ],
+    [
+     "Y.ODASI",
+     11.42
+    ],
+    [
+     "Y.ODASI",
+     12.98
+    ],
+    [
+     "HOL",
+     11.78
+    ],
+    [
+     "MUTFAK",
+     11.0
+    ],
+    [
+     "SALON",
+     22.64
+    ]
+   ]
+  },
+  "HD-521": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-521;3 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    522.0
+   ],
+   "baslik_m2": 52.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/160": 4,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-530": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-530;7 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    898.5
+   ],
+   "baslik_m2": 68.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 5,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-536": {
+   "guven": "belirsiz",
+   "neden": "64 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 64
+  },
+  "HD-539": {
+   "guven": "belirsiz",
+   "neden": "71 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 71
+  },
+  "HD-540": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-540;4 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    773.0
+   ],
+   "baslik_m2": 59.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "BEŞİK ÇATI",
+   "dis_duvar": "100'LÜK",
+   "ic_duvar": "60'LIK",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 1,
+    "160/180": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-542": {
+   "guven": "belirsiz",
+   "neden": "1 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 1
+  },
+  "HD-544": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-544;4 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    835.75
+   ],
+   "baslik_m2": 64.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 5,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": []
+  },
+  "HD-547": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-547;6 · plan 0",
+   "dis_olcu_cm": [
+    763.0,
+    647.5
+   ],
+   "baslik_m2": 50.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 2,
+    "160/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-548": {
+   "guven": "belirsiz",
+   "neden": "12 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 12
+  },
+  "HD-551": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-551;11 · plan 0",
+   "dis_olcu_cm": [
+    1516.0,
+    1024.0
+   ],
+   "baslik_m2": 155.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 11,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "120/120": 5,
+    "60/40": 3,
+    "90/200": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-553": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-553;5 · plan 1",
+   "dis_olcu_cm": [
+    825.75,
+    647.5
+   ],
+   "baslik_m2": 53.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-557": {
+   "guven": "belirsiz",
+   "neden": "65 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 65
+  },
+  "HD-562": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-562;15 · plan 80",
+   "dis_olcu_cm": [
+    1139.5,
+    1293.5
+   ],
+   "baslik_m2": 147.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 7,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "180/180": 3,
+    "60/40": 2
+   },
+   "pano_sayisi": 46,
+   "sablon": "bantli",
+   "mahaller": []
+  },
+  "HD-567": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-567;20 · plan 10",
+   "dis_olcu_cm": [
+    370.75,
+    961.25
+   ],
+   "baslik_m2": 120.0,
+   "net_m2": 50.84,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 0,
+   "kapi_adedi": 6,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 3,
+    "180/180": 1,
+    "40/170": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "Y.ODASI",
+     8.35
+    ],
+    [
+     "Y.ODASI",
+     9.5
+    ],
+    [
+     "WC",
+     3.23
+    ],
+    [
+     "HOL",
+     6.71
+    ],
+    [
+     "MUTFAK",
+     7.99
+    ],
+    [
+     "SALON",
+     15.06
+    ]
+   ]
+  },
+  "HD-579": {
+   "guven": "belirsiz",
+   "neden": "125 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 125
+  },
+  "HD-581": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 2 plan 2 ayrı dış ölçüde",
+   "aday_plan": 50,
+   "aday_olculer": [
+    [
+     386.5,
+     726.25
+    ],
+    [
+     1390.5,
+     760.25
+    ]
+   ]
+  },
+  "HD-582": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-582;2 · plan 0",
+   "dis_olcu_cm": [
+    700.25,
+    836.5
+   ],
+   "baslik_m2": 114.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "115/180": 2,
+    "120/120": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-583": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-583;4 · plan 0",
+   "dis_olcu_cm": [
+    700.25,
+    836.5
+   ],
+   "baslik_m2": 114.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "115/180": 2,
+    "120/120": 1,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-586": {
+   "guven": "belirsiz",
+   "neden": "79 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 79
+  },
+  "HD-588": {
+   "guven": "belirsiz",
+   "neden": "224 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 224
+  },
+  "HD-589": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-589;6 · plan 0",
+   "dis_olcu_cm": [
+    898.5,
+    1138.5
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 7,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 5,
+    "180/180": 1,
+    "60/40": 2
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-590": {
+   "guven": "belirsiz",
+   "neden": "66 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 66
+  },
+  "HD-591": {
+   "guven": "belirsiz",
+   "neden": "63 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 63
+  },
+  "HD-593": {
+   "guven": "otomatik",
+   "secim": "tek_plan",
+   "kaynak": "HD-593;8 · plan 0",
+   "dis_olcu_cm": [
+    773.0,
+    637.5
+   ],
+   "baslik_m2": 52.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-594": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-594;7 · plan 1",
+   "dis_olcu_cm": [
+    763.0,
+    647.5
+   ],
+   "baslik_m2": 51.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 2,
+    "160/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-596": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-596;11 · plan 78",
+   "dis_olcu_cm": [
+    763.0,
+    584.75
+   ],
+   "baslik_m2": 45.0,
+   "net_m2": 41.22,
+   "oda_sayisi": "1+1",
+   "yatak_odasi": 1,
+   "veranda_adedi": 1,
+   "kapi_adedi": 5,
+   "cati_sekli": null,
+   "dis_duvar": null,
+   "ic_duvar": null,
+   "acikliklar": {
+    "120/120": 2,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": 20,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "Y.ODASI",
+     7.55
+    ],
+    [
+     "SALON",
+     13.43
+    ],
+    [
+     "HOL",
+     4.5
+    ],
+    [
+     "MUTFAK",
+     6.06
+    ],
+    [
+     "VERANDA",
+     6.3
+    ]
+   ]
+  },
+  "HD-600": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-600;10 · plan 0",
+   "dis_olcu_cm": [
+    1014.0,
+    898.5
+   ],
+   "baslik_m2": 91.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 8,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "100'lük",
+   "acikliklar": {
+    "120/120": 4,
+    "160/180": 2,
+    "60/40": 2
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-603": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-603;7 · plan 0",
+   "dis_olcu_cm": [
+    1014.0,
+    1048.5
+   ],
+   "baslik_m2": 93.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 7,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 4,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-605": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-605;8 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    773.0
+   ],
+   "baslik_m2": 70.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 4,
+   "cati_sekli": "Beşik Çatı+ Cumba",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 5,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-606": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-606;25 · plan 81",
+   "dis_olcu_cm": [
+    1295.0,
+    1013.5
+   ],
+   "baslik_m2": 97.0,
+   "net_m2": 89.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 6,
+   "cati_sekli": "Sundurma tipi",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 3,
+    "60/40": 2
+   },
+   "pano_sayisi": 25,
+   "sablon": "bantli",
+   "mahaller": [
+    [
+     "WC",
+     5.5
+    ],
+    [
+     "Y.ODASI",
+     14.0
+    ],
+    [
+     "WC",
+     5.5
+    ],
+    [
+     "MUTFAK",
+     14.0
+    ],
+    [
+     "Y.ODASI",
+     12.0
+    ],
+    [
+     "SALON",
+     28.0
+    ],
+    [
+     "VERANDA",
+     10.0
+    ]
+   ]
+  },
+  "HD-607": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 2 plan 2 ayrı dış ölçüde",
+   "aday_plan": 57,
+   "aday_olculer": [
+    [
+     1200.0,
+     1078.0
+    ],
+    [
+     1246.0,
+     1101.0
+    ]
+   ]
+  },
+  "HD-610": {
+   "guven": "belirsiz",
+   "neden": "3 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 3
+  },
+  "HD-611": {
+   "guven": "belirsiz",
+   "neden": "59 plan var, hiçbirinin adı projeyle eşleşmedi",
+   "aday_plan": 59
+  },
+  "HD-615": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-615;8 · plan 0",
+   "dis_olcu_cm": [
+    888.5,
+    898.5
+   ],
+   "baslik_m2": 80.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 5,
+   "cati_sekli": "Beşik+CUMBA Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "105/180": 1,
+    "120/120": 4,
+    "160/180": 1,
+    "59/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-617": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-617;9 · plan 0",
+   "dis_olcu_cm": [
+    898.49,
+    951.25
+   ],
+   "baslik_m2": 82.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 6,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-620": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-620;6 · plan 90",
+   "dis_olcu_cm": [
+    1214.0,
+    773.0
+   ],
+   "baslik_m2": 16.0,
+   "net_m2": 89.13,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 7,
+   "cati_sekli": "Beşik",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 3,
+    "180/180": 1,
+    "180/200": 1,
+    "60/40": 2
+   },
+   "pano_sayisi": 23,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "SALON",
+     21.55
+    ],
+    [
+     "Y.ODASI",
+     13.76
+    ],
+    [
+     "HOL",
+     9.0
+    ],
+    [
+     "VERANDA",
+     16.0
+    ],
+    [
+     "MUTFAK",
+     14.15
+    ],
+    [
+     "Y.ODASI",
+     9.08
+    ],
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "WC",
+     2.21
+    ]
+   ]
+  },
+  "HD-622": {
+   "guven": "belirsiz",
+   "neden": "adı eşleşen 2 plan 2 ayrı dış ölçüde",
+   "aday_plan": 2,
+   "aday_olculer": [
+    [
+     305.75,
+     499.0
+    ],
+    [
+     951.25,
+     898.5
+    ]
+   ]
+  },
+  "HD-623": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-623;6 · plan 0",
+   "dis_olcu_cm": [
+    360.0,
+    800.0
+   ],
+   "baslik_m2": 29.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 3,
+   "cati_sekli": "Beşik Çatı",
+   "dis_duvar": "100'lük",
+   "ic_duvar": "60'lık",
+   "acikliklar": {
+    "120/120": 2,
+    "160/180": 1,
+    "60/40": 1,
+    "80/125": 1
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  },
+  "HD-625": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-625;16 · plan 91",
+   "dis_olcu_cm": [
+    1214.0,
+    773.0
+   ],
+   "baslik_m2": 16.0,
+   "net_m2": 89.13,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "veranda_adedi": 1,
+   "kapi_adedi": 7,
+   "cati_sekli": "Beşik",
+   "dis_duvar": "100 mm",
+   "ic_duvar": "60 mm",
+   "acikliklar": {
+    "120/120": 3,
+    "180/180": 1,
+    "180/200": 1,
+    "60/40": 2
+   },
+   "pano_sayisi": 22,
+   "sablon": "cerceveli",
+   "mahaller": [
+    [
+     "SALON",
+     21.55
+    ],
+    [
+     "Y.ODASI",
+     13.76
+    ],
+    [
+     "HOL",
+     9.0
+    ],
+    [
+     "VERANDA",
+     16.0
+    ],
+    [
+     "MUTFAK",
+     14.15
+    ],
+    [
+     "Y.ODASI",
+     9.08
+    ],
+    [
+     "WC",
+     3.38
+    ],
+    [
+     "WC",
+     2.21
+    ]
+   ]
+  },
+  "HD-627": {
+   "guven": "otomatik",
+   "secim": "ad_eslesti",
+   "kaynak": "HD-627;2 · plan 0",
+   "dis_olcu_cm": [
+    710.25,
+    1025.75
+   ],
+   "baslik_m2": 73.0,
+   "net_m2": null,
+   "oda_sayisi": null,
+   "yatak_odasi": null,
+   "veranda_adedi": null,
+   "kapi_adedi": 7,
+   "cati_sekli": "BEŞİK ÇATI",
+   "dis_duvar": "100'LÜK",
+   "ic_duvar": "60'LIK",
+   "acikliklar": {
+    "120/120": 3,
+    "120/180": 2,
+    "60/40": 2
+   },
+   "pano_sayisi": null,
+   "sablon": "cerceveli",
+   "mahaller": []
+  }
+ }
+}
