@@ -460,7 +460,7 @@ def cati(plan: G.Plan, ie: dict) -> dict:
     """Beşik dışı ana çatı → genel motorun `cati` biçimi. Dönen sözlük `sunum.cati_tanimi`'nin beşik çatısının anahtarlarında,
     ek olarak `tip_adi`, `ust_pay` ve `kalkanlar` (`cati_genel.cati_kur` ve `cephe_gorunus` okur)."""
     from .genel import cati_uretici as CU
-    ie = G.vadili_veranda(ie)                      # BK-139 (D-242): saçak duvarındaki veranda beşiği ana çatının cumbası
+    ie = G.vadili_veranda(ie)                      # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
     c = ie.get("cati") or {}
     tip = c.get("tip", "besik")
     if tip not in TIPLER:

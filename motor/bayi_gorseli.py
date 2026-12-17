@@ -40,7 +40,7 @@ def _mentese_a0_ucunda(ac, kapi_mantik: bool = False) -> bool:
 
 def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 1400) -> Path:
     """İş Emri → PNG. v: Motor doğrulaması (validation.json; rooms_m2 varsa net alanlar oradan, yoksa geometriden)."""
-    ie = G.vadili_veranda(ie)                      # BK-139 (D-242): saçak duvarındaki veranda beşiği ana çatının cumbası
+    ie = G.vadili_veranda(ie)                      # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
     plan = G.kur(ie)
     kapi_mantik = ((ie.get("yapi") or {}).get("dizilim") or {}).get("kapi") == "mantik"
     W, H = plan.W, plan.H

@@ -450,7 +450,7 @@ def model_motor(ie: dict) -> dict:
     from . import geometry as G
     from shapely.geometry import LineString, Point, box
     from shapely.ops import linemerge, unary_union
-    ie = G.vadili_veranda(ie)                      # BK-139 (D-242): saçak duvarındaki veranda beşiği ana çatının cumbası
+    ie = G.vadili_veranda(ie)                      # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
     plan = G.kur(json.loads(json.dumps(ie)))
     y = ie["yapi"]; c = ie.get("cati") or {}
     mx = c.get("makas_ekseni", "x") == "x"                     # makaslar x'i geçiyorsa saçak duvarları y yönünde koşar
