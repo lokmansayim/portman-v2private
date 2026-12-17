@@ -49,6 +49,34 @@
    "yer": "Alın sacı (adım 21; ana çatı sol kalkanı (MKS01) · ön/sol yüz · L 368 cm)",
    "soz": "Lokman, karar kartı 9 Aralık 2026 06:06:33 UTC: \"İkisi de bilinen açık (öneri)\" (soru: \"Sac denetiminin 101 m2'de bulduğu 2 ölçü farkı bilinen açık sayılsın mı?\"; BK-116; ev kodu sac parçaları testinin anahtarıdır)",
    "kapanis": "ayrı iş (alttan uzun alın sacının uzun ucu ölçümde ayrı şerit sayılıyor)"
+  },
+  {
+   "kural": "bas_makas_zsi",
+   "ev": "TK-20",
+   "yer": "Baş makas Z'si (adım 9; ana çatı sol kalkanı (MKS01) · ön/sol yüz · 2/2. parça · L 7 cm)",
+   "soz": "Lokman, karar kartı 16 Aralık 2026 20:36:50 UTC: \"Bilinen açık, rehber aynen kalsın\" (soru: \"Seçin: çatı tepesindeki 7 cm'lik baş makas sacı parçası nasıl kalsın?\"; BK-136, D-239; ev kodu sac parçaları testinin anahtarıdır)",
+   "kapanis": "ayrı iş (tepedeki 7 cm'lik ikinci parçanın gövdesi tepe kesimiyle 6,38 cm; parça kalkar ya da sac tek parça tepeye gider)"
+  },
+  {
+   "kural": "bas_makas_zsi",
+   "ev": "TK-20",
+   "yer": "Baş makas Z'si (adım 9; ana çatı sol kalkanı (MKS01) · arka/sağ yüz · 2/2. parça · L 7 cm)",
+   "soz": "Lokman, karar kartı 16 Aralık 2026 20:36:50 UTC: \"Bilinen açık, rehber aynen kalsın\" (soru: \"Seçin: çatı tepesindeki 7 cm'lik baş makas sacı parçası nasıl kalsın?\"; BK-136, D-239; ev kodu sac parçaları testinin anahtarıdır)",
+   "kapanis": "ayrı iş (tepedeki 7 cm'lik ikinci parçanın gövdesi tepe kesimiyle 6,38 cm; parça kalkar ya da sac tek parça tepeye gider)"
+  },
+  {
+   "kural": "bas_makas_zsi",
+   "ev": "TK-20",
+   "yer": "Baş makas Z'si (adım 9; ana çatı sağ kalkanı (MKS07) · ön/sol yüz · 2/2. parça · L 7 cm)",
+   "soz": "Lokman, karar kartı 16 Aralık 2026 20:36:50 UTC: \"Bilinen açık, rehber aynen kalsın\" (soru: \"Seçin: çatı tepesindeki 7 cm'lik baş makas sacı parçası nasıl kalsın?\"; BK-136, D-239; ev kodu sac parçaları testinin anahtarıdır)",
+   "kapanis": "ayrı iş (tepedeki 7 cm'lik ikinci parçanın gövdesi tepe kesimiyle 6,38 cm; parça kalkar ya da sac tek parça tepeye gider)"
+  },
+  {
+   "kural": "bas_makas_zsi",
+   "ev": "TK-20",
+   "yer": "Baş makas Z'si (adım 9; ana çatı sağ kalkanı (MKS07) · arka/sağ yüz · 2/2. parça · L 7 cm)",
+   "soz": "Lokman, karar kartı 16 Aralık 2026 20:36:50 UTC: \"Bilinen açık, rehber aynen kalsın\" (soru: \"Seçin: çatı tepesindeki 7 cm'lik baş makas sacı parçası nasıl kalsın?\"; BK-136, D-239; ev kodu sac parçaları testinin anahtarıdır)",
+   "kapanis": "ayrı iş (tepedeki 7 cm'lik ikinci parçanın gövdesi tepe kesimiyle 6,38 cm; parça kalkar ya da sac tek parça tepeye gider)"
   }
  ]
 }

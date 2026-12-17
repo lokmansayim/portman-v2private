@@ -25,6 +25,8 @@ IC_KOSE = {
     "KP-85": {"ana çatı ön (cumbanın sağı)": ["a0"], "cumba sağ yanı": ["a1"]},
     # 101 m² (D-229, Lokman kart 8 Aralık 2026 11:32:49 UTC "Onaylıyorum"): ön çapraz cumbanın sağında iç köşe, D-208 kuralıyla gönyeli
     "YT-01": {"ana çatı ön": ["a0"], "ön çapraz cumba sağ": ["a1"]},
+    # 37 m² (D-239, Lokman 16 Aralık 2026 20:03:41 UTC "onaylıyorum"): çapraz cumbanın sağında iç köşe, D-208 kuralıyla gönyeli
+    "TK-20": {"ana çatı ön (cumbanın sağı)": ["a0"], "cumba sağ yanı": ["a1"]},
 }
 
 

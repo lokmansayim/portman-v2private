@@ -1,0 +1,302 @@
+{
+ "is_emri_no": "PM-TK20-37M2",
+ "revizyon": 4,
+ "talep": {
+  "bayi": {
+   "kod": "TK20",
+   "ad": "Aykut Prefabrik"
+  },
+  "musteri_adi": "Eren Aykut",
+  "metin": "Showroom için ikinci model (Lokman, 16 Aralık 2026 18:11 UTC: \"eren aykut showroom için bir model daha ekleyeceğiz standart 37 m² prefabrik\"). Girdi: bayinin AutoCAD planı '37m2.pdf' (ZEMİN KAT PLANI 37,0 m², 1+1; dış 750 × 500, önde solda 398 × 125 veranda). Plan, havuzdaki onaylı 37 m² 1+1 evin (PA-39, D-111) sağ-sol aynasıdır; İş Emri o evden aynalanarak kuruldu. r03 (Lokman 16 Aralık 2026 18:24:10 UTC \"yapıyı aynalar mısın?\"): sağ-sol ayna; plan onaylı 37 m² evin (PA-39) kendi yönüne döndü. r04 (Lokman 16 Aralık 2026 18:29:38 UTC \"Seçenek 1 ama … çapraz cumbalarda en son 85 m² deki gibi veranda profilini geri çekiyoruz\"): veranda kirişi ön dış yüzden 37,5 cm içeride (D-58; 85 m² katalog evi r06 ve kampanyalı evdeki gibi), ana makaslar cumba makasının arkasından."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6.0
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 700.25,
+   "y": 522.0
+  },
+  "referans_model": "TK-20",
+  "grid": {
+   "x_pano": 5.5,
+   "y_pano": 4.0
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "kapi_yeri": "ortada",
+   "dis_pano_dayanagi": [
+    {
+     "y": 135.5,
+     "aralik_cm": [
+      135.5,
+      261.0
+     ],
+     "cephe": "sol"
+    },
+    {
+     "y": 10.0,
+     "aralik_cm": [
+      10.0,
+      386.5
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 444.25
+    },
+    {
+     "x": 318.75,
+     "aralik_cm": [
+      256.0,
+      695.25
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 193.25,
+     "aralik_cm": [
+      193.25,
+      318.75
+     ],
+     "cephe": "on"
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": [
+    484.5
+   ]
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5.0,
+     10.0,
+     256.0,
+     198.25
+    ],
+    [
+     5.0,
+     198.25,
+     318.75,
+     512.0
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     256.0,
+     10.0,
+     444.25,
+     198.25
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "tur": "antre_hol",
+   "konum_cm": [
+    [
+     318.75,
+     198.25,
+     444.25,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     318.75,
+     386.5,
+     695.25,
+     484.5
+    ]
+   ],
+   "girinti_kirisi": true
+  },
+  {
+   "ad": "YATAK ODASI",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     444.25,
+     10.0,
+     695.25,
+     386.5
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "BANYO"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "SALON"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "HOL"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "YATAK ODASI",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "sol",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "BANYO",
+   "duvar": "arka",
+   "pano": 1
+  }
+ ],
+ "cati": {
+  "tip": "besik_cumba",
+  "egim_yuzde": 32.9,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y",
+  "cumbalar": [
+   {
+    "cephe": "on",
+    "bas_cm": 0,
+    "bit_cm": 323.75,
+    "cikinti_cm": 0,
+    "ana_makas": "cumba_makasindan"
+   }
+  ]
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan"
+  ]
+ },
+ "varsayimlar": [],
+ "dikmeler": [
+  [
+   323.75,
+   37.5
+  ]
+ ],
+ "ozellikler": {
+  "Çatı Şekli": "Beşik + Çapraz Cumba"
+ },
+ "girintiler": [
+  [
+   318.75,
+   484.5,
+   695.25,
+   512.0
+  ]
+ ],
+ "rehber": {
+  "surum": "D-212",
+  "bas_makas_omegasi": "kulak_kesik",
+  "sacak_saci": "omega_altinda",
+  "ic_bas_makas_omegasi": "yok",
+  "osb_kalkan_ucu": "tam",
+  "alin_ucu": "catiya_gore",
+  "kartsiz_parca": "var_olan_kart",
+  "kose_inisi": "kose_diregi",
+  "adim": {
+   "veranda": {
+    "kamera": {
+     "t": [
+      1.5,
+      1.2,
+      1.9
+     ],
+     "az": 0.55,
+     "el": 0.5,
+     "d": 8
+    },
+    "aralik": 0.8
+   },
+   "izo": {
+    "kamera": {
+     "t": [
+      0,
+      1.8,
+      0
+     ],
+     "az": 2.5,
+     "el": 0.75,
+     "d": 14
+    }
+   }
+  },
+  "cumba_izolasyonu": "on_duvardan",
+  "yavru_makas_ucu": "dereye_kadar",
+  "vadi_tepesi": "mahya_altinda"
+ }
+}
