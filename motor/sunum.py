@@ -319,7 +319,7 @@ def _kapi_ciz(ax, d, g, a, kapi_mantik: bool = False) -> None:
 def cati_tanimi(plan: G.Plan, ie: dict) -> dict | None:
     """İş Emri'nin `cati` alanından genel motorun çatı düzlemleri (yalnız beşik; Motor'un IFC'si de beşik kurar). Mahya, makas ekseni "x"
     ise (kısa kenar, varsayılan) y boyunca ortada; "y" ise x boyunca. Saçak her yanda `sacak_cm`. Beşik dışı tip: None (çatı planı yok)."""
-    ie = G.vadili_veranda(ie)                      # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
+    ie = G.vadili_veranda(ie, coklu_hata=False)                      # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
     c = ie.get("cati") or {}
     if c.get("tip", "besik") != "besik":
         return None

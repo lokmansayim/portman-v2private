@@ -615,7 +615,7 @@ def kur(is_emri: dict) -> Plan:
         raise
 
 
-def vadili_veranda(is_emri: dict) -> dict:
+def vadili_veranda(is_emri: dict, coklu_hata: bool = True) -> dict:
     """BK-140 (D-244; Lokman, 17 Aralık 2026 11:00:56 UTC: "cumbalar her zaman ana çatı ile birleşir yani vadi oluşur"; 11:01:14 UTC, ana
     çatıdan kopuk veranda çatısına: "böyle bir şey yok bunu kim üretiyorsa sil"): beşik ana çatının SAÇAK duvarındaki taşan verandanın
     beşiği (`verandalar[].cati.tip: besik` ya da yazılmamış) ayrı küçük çatı değildir; ana çatının cumbasıdır, iki vadiyle ana çatıya girer.
@@ -623,7 +623,8 @@ def vadili_veranda(is_emri: dict) -> dict:
     55 m² evin yolu, PC-38 eki). Kalkan duvarındaki veranda beşiği (90 m² ev, M-02), tek eğim ve teras paneli aynen. Değişecek bir şey yoksa
     aynı nesne döner; varsa kopya (girdi değişmez). İki kez çağırmak sonucu değiştirmez. Verandanın yazdığı eğim ya da saçak ana çatınınkinden
     farklıysa açık hata (K21: cumbada eğim, saçak ve topuk ana çatınındır). Evde başka taşan veranda da varsa açık hata: o birleşimin onaylı
-    örneği yok; kopuk beşik çizilmez, kural uydurulmaz."""
+    örneği yok; kopuk beşik çizilmez, kural uydurulmaz. `coklu_hata=False` yalnız kat planını kuran `_kur` içindir: plan kurulur, çatıyı
+    çizen ya da sayan her çıktı (çizim, liste, 3D, rehber) hatayı verir."""
     ana = is_emri.get("cati") or {}
     vs = is_emri.get("verandalar")
     if ana.get("tip", "besik") != "besik" or not isinstance(vs, list):
@@ -633,6 +634,8 @@ def vadili_veranda(is_emri: dict) -> dict:
     secilen = [i for i, v in enumerate(vs) if isinstance(v, dict) and v.get("cephe") in sacak_cepheleri
                and isinstance(v.get("cati") or {}, dict) and (v.get("cati") or {}).get("tip", "besik") == "besik"]
     if not secilen:
+        return is_emri
+    if len(vs) > 1 and not coklu_hata:                                  # kat planı kurulur (`_kur`); çatıyı çizen her çıktı aşağıdaki hatayı verir
         return is_emri
     if len(vs) > 1:                                                     # K21: öteki verandayla birlikte cumbanın onaylı örneği ve kuralı yok; kopuk beşik de çizilmez
         adlar = ", ".join(str(vs[i].get("ad", vs[i].get("nis"))) for i in secilen)
@@ -659,7 +662,7 @@ def vadili_veranda(is_emri: dict) -> dict:
 
 def _kur(is_emri: dict) -> Plan:
     global AYNA_Y
-    is_emri = vadili_veranda(is_emri)                      # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
+    is_emri = vadili_veranda(is_emri, coklu_hata=False)    # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
     aks_durumu_sifirla()                                   # önceki (hatalı bitmiş) kurulumun tablosu ve kesimi sızmasın
     yapi = is_emri["yapi"]
     _k = yapi.get("duvar_kalinligi_cm") or {}

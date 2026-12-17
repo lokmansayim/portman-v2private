@@ -312,8 +312,9 @@ def test_sacak_yuzunde_veranda_besigi_ikinci_verandayla_acik_hata():
     from motor import geometry as G
     ie = _oku(TK01)
     ie["verandalar"][0].update({"cephe": "sol", "bas_cm": 200, "bit_cm": 500})
-    with pytest.raises(G.IsEmriHatasi, match="başka taşan veranda"):
-        G.kur(ie)
+    assert len(G.kur(json.loads(json.dumps(ie))).dis_verandalar) == 2          # kat planı kurulur
+    with pytest.raises(G.IsEmriHatasi, match="başka taşan veranda"):          # çatıyı çizen çıktı durur
+        ifc_uret.hazirla(ie)
 
 
 # ----------------------------------------------------------------------------- adlar, çizim, PK-01
