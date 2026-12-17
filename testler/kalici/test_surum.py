@@ -359,6 +359,64 @@ def test_surum_temizle_onaysiz_silmez(tmp_path):
     assert not (s / "v2026.10.02").exists() and not (s / ".yarim-v2026.10.06-x").exists() and all((s / f"v2026.10.0{i}").exists() for i in (1, 3, 4, 5))
 
 
+def _eski_surumler(kok: Path, adlar, yarim: str | None = None) -> Path:
+    """Sahte eski sürüm dizinleri: sırayla eskiden yeniye, hepsi bugünden eski (dizin tarihi 'en yeni N' sayımının ölçütü)."""
+    s = kok / "surumler"; s.mkdir(parents=True, exist_ok=True)
+    t = time.time() - 100000
+    for i, ad in enumerate(adlar):
+        (s / ad).mkdir(); (s / ad / "SURUM").write_text(ad); os.utime(s / ad, (t + i * 100, t + i * 100))
+    if yarim:
+        (s / yarim).mkdir()
+    return s
+
+
+def test_surum_temizle_yarim_birak(tmp_path):
+    """BK-137: PM_YARIM=birak ile yarım kalmış dizine dokunulmaz (guncelle.sh böyle çağırır); eski sürümler yine silinir."""
+    kok = tmp_path / "opt"
+    s = _eski_surumler(kok, ("v2026.10.01", "v2026.10.02", "v2026.10.03", "v2026.10.04"), yarim=".yarim-v2026.10.06-x")
+    r = _kos("surum_temizle.sh", {"PM_KOK": str(kok), "PM_ONAY": "evet", "PM_YARIM": "birak"})
+    assert r.returncode == 0 and "silindi: v2026.10.01" in r.stdout and ".yarim-v2026.10.06-x" not in r.stdout.replace("PM_YARIM=birak", "")
+    assert sorted(p.name for p in s.iterdir()) == [".yarim-v2026.10.06-x", "v2026.10.02", "v2026.10.03", "v2026.10.04"]
+
+
+def test_guncelle_saglik_gecince_son_uc_surum_kalir(surum_ortam):
+    """D-240 (BK-137): sağlık kapısı geçince en yeni 3 sürüm ile guncel ve onceki kalır; yarım dizin durur; sağlık düşerse silme yok."""
+    env, kok, saglik = surum_ortam["env"], surum_ortam["kok"], surum_ortam["saglik"]
+    eskiler = ("v2026.09.01", "v2026.09.02", "v2026.09.03", "v2026.09.04")
+    s = _eski_surumler(kok, eskiler, yarim=".yarim-v2026.09.05-x")
+    os.symlink(s / "v2026.09.01", kok / "guncel")                 # en eski sürüm etkin: yeni kurulumda 'onceki' olur ve korunur
+    saglik.bozuk = True                                           # 1) sağlık düşer: temizlik koşmaz, hiçbir dizin silinmez
+    r = _kos("guncelle.sh", env, "v2026.10.09")
+    out = r.stdout + r.stderr
+    assert r.returncode == 1 and "[temizlik]" not in out and "silindi" not in out
+    assert all((s / ad).exists() for ad in eskiler) and (s / ".yarim-v2026.09.05-x").exists()
+    assert os.readlink(kok / "guncel") == str(s / "v2026.09.01")
+    saglik.bozuk = False                                          # 2) sağlık geçer: yeni + en yeni 2 eski + 'onceki' kalır
+    r = _kos("guncelle.sh", env, "v2026.10.09")
+    out = r.stdout + r.stderr
+    assert r.returncode == 0, out[-3000:]
+    assert "[temizlik]" in out and "silindi: v2026.09.02" in out and "kalır: v2026.09.01" in out and "etkin" in out
+    assert sorted(p.name for p in s.iterdir()) == [".yarim-v2026.09.05-x", "v2026.09.01", "v2026.09.03", "v2026.09.04", "v2026.10.09"]
+    assert os.readlink(kok / "guncel") == str(s / "v2026.10.09") and os.readlink(kok / "onceki") == str(s / "v2026.09.01")
+    assert out.index("sağlık: sürüm v2026.10.09") < out.index("[temizlik]")
+    r = _kos("guncelle.sh", {**env, "PM_TEMIZLIK_ATLA": "1"}, "v2026.10.12")      # 3) atlama anahtarı: silme yok
+    assert r.returncode == 0 and "PM_TEMIZLIK_ATLA: atlandı" in r.stdout and (s / "v2026.09.03").exists() and (s / "v2026.09.01").exists()
+
+
+def test_guncelle_temizlik_hatasi_surumu_dusurmez(surum_ortam):
+    """D-240 (BK-137): temizlik betiği hata verirse sürüm etkin kalır, çıkış 0, uyarı yazılır."""
+    env, kok = surum_ortam["env"], surum_ortam["kok"]
+    assert _kos("guncelle.sh", {**env, "PM_TEMIZLIK_ATLA": "1"}, "v2026.10.09").returncode == 0
+    s12 = kok / "surumler" / "v2026.10.12"
+    assert _kos("guncelle.sh", {**env, "PM_TEMIZLIK_ATLA": "1"}, "v2026.10.12").returncode == 0
+    (s12 / "vps" / "surum_temizle.sh").write_text("#!/usr/bin/env bash\necho bozuk temizlik\nexit 7\n")   # kurulu sürümün betiği bozuk
+    r = _kos("guncelle.sh", env, "v2026.10.12")                                     # zaten kurulu: dosyalar yeniden açılmaz
+    out = r.stdout + r.stderr
+    assert r.returncode == 0, out[-3000:]
+    assert "UYARI: eski sürümler temizlenemedi" in out and "== bitti: v2026.10.12 etkin" in out
+    assert os.readlink(kok / "guncel") == str(s12) and (kok / "surumler" / "v2026.10.09").exists()
+
+
 # ───────────────────────── sırlar: sir_koy.py, panel_parola.py ─────────────────────────
 def test_sir_koy_bicim_atomik_yazim_parmak_izi_dogrulama(tmp_path):
     etc = tmp_path / "etc"; etc.mkdir()
