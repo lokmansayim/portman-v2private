@@ -6,7 +6,7 @@
   {"ad": "90 m² 3+1 100'lük iç duvar", "durum": "yayinda", "kod": "TK-02", "is_emri": "testler/motor/veri/TK02_r04.json", "tavan": "asma"},
   {"ad": "80 m² 2+1", "durum": "yayinda", "kod": "TK-04", "is_emri": "testler/motor/veri/TK04_r08.json"},
   {"ad": "88 m² 3+1", "durum": "yayinda", "kod": "TK-03", "is_emri": "testler/motor/veri/TK03.json"},
-  {"ad": "85 m² 2+1", "durum": "yayinda", "kod": "KP-85", "is_emri": "is_emri/P8501_r06.json"},
+  {"ad": "85 m² 2+1", "durum": "yayinda", "kod": "KP-85", "is_emri": "araclar/paket/girdi/P8501_r07_rehber.json"},
   {"ad": "80 m² 2+1 sundurmalı", "durum": "yayinda", "kod": "PA-48", "is_emri": "testler/havuz/is_emirleri/HD420.json"},
   {"ad": "63 m² (Kapaklı)", "durum": "yayinda", "kod": "TK-11", "is_emri": "araclar/paket/girdi/TK11_r02_rehber.json", "tavan": "ters"},
   {"ad": "53 m² (Kerimoğlu)", "durum": "yayinda", "kod": "TK-14", "is_emri": "araclar/paket/girdi/TK14_r12_rehber.json"},

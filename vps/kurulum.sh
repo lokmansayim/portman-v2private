@@ -422,7 +422,7 @@ echo "== [1/9] paketler ve saat dilimi"
 if [ -z "$TEST" ]; then
   apt-get update -q
   apt-get install -y -q python3 python3-venv python3-pip git curl ca-certificates openssl postgresql postgresql-client libpq5 nginx certbot \
-    ufw fail2ban unattended-upgrades age rclone fonts-dejavu-core >/dev/null
+    ufw fail2ban unattended-upgrades age rclone fonts-dejavu-core libosmesa6 >/dev/null   # libosmesa6: VTK perspektifi ekransız çizer (BK-07, BK-137)
   timedatectl set-timezone Europe/Istanbul || true
   echo "   $(python3 --version 2>&1) · $(psql --version 2>&1) · $(nginx -v 2>&1) · $(age --version 2>&1 | head -1) · $(rclone version 2>/dev/null | head -1)"
 else
