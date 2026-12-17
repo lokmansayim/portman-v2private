@@ -294,20 +294,27 @@ def test_yavru_makas_yeri(tk01_k):
         assert all(p["bilgi"]["Aciklik_cm"] == F["aciklik"] + 2 * F["s"] for p in P)
 
 
-@pytest.mark.parametrize("degisiklik, neden", [({"cati": {"tip": "tek_yon", "egim_yuzde": 15}}, "tek yön"),
-                                               ({"cephe": "sol", "bas_cm": 200, "bit_cm": 500}, "çapraz")])
-def test_veranda_catisi_kurulmazsa_kural_yok(tmp_path, degisiklik, neden):
-    """Tek yön ve çapraz (ana çatının saçak yüzünde) veranda çatısı K6'da: "kural yok", öteki veranda kurulur."""
+def test_veranda_catisi_kurulmazsa_kural_yok(tmp_path):
+    """Tek yön veranda çatısı K6'da: "kural yok", öteki veranda kurulur."""
     ie = _oku(TK01)
-    ie["verandalar"][0].update(degisiklik)
+    ie["verandalar"][0].update({"cati": {"tip": "tek_yon", "egim_yuzde": 15}})
     k = _katmanlar(ie, tmp_path, "v")
     yok = [x for x in k["kural_yok"] if x["parca"].startswith("veranda çatısı")]
     assert [x["parca"] for x in yok] == ["veranda çatısı (ÖN VERANDA)"] and "K6" in yok[0]["neden"]
     assert {p["bilgi"].get("Cati") for p in k["parcalar"]} == {None, "ARKA VERANDA"}
-    if neden == "tek yön":
-        assert "\"tek_yon\"" in yok[0]["neden"]
-    else:
-        assert "dik" in yok[0]["neden"]
+    assert "\"tek_yon\"" in yok[0]["neden"]
+
+
+def test_sacak_yuzunde_veranda_besigi_ikinci_verandayla_acik_hata():
+    """D-244 (BK-140; Lokman, 17 Aralık 2026 11:01:14 UTC: "böyle bir şey yok bunu kim üretiyorsa sil"): ana çatının saçak yüzündeki veranda
+    beşiği ana çatının cumbasıdır; kopuk ("çapraz") beşik kalktı. Evde ikinci taşan veranda da varsa birleşimin kuralı yok: açık hata (K21).
+    Önceden bu girdi yukarıdaki testin "çapraz" satırıydı ve K6 "kural yok" yazardı."""
+    from motor import geometry as G
+    ie = _oku(TK01)
+    ie["verandalar"][0].update({"cephe": "sol", "bas_cm": 200, "bit_cm": 500})
+    assert len(G.kur(json.loads(json.dumps(ie))).dis_verandalar) == 2          # kat planı kurulur
+    with pytest.raises(G.IsEmriHatasi, match="başka taşan veranda"):          # çatıyı çizen çıktı durur
+        ifc_uret.hazirla(ie)
 
 
 # ----------------------------------------------------------------------------- adlar, çizim, PK-01
