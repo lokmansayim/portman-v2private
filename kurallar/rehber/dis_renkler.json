@@ -46,6 +46,34 @@
   "dikkat": "Ekrandaki renk gerçek boyayla aynı görünmez. Kesin renk için Polisan satış noktasındaki basılı kartelaya bakın.",
   "aciklama": "Boyanan yüzeyler: dış duvar panolarının dış yüzü, verandaya bakan pano yüzü, baş makas betopanları; kutu işaretliyse H profilleri ve köşe direkleri. Renkler: Polisan E-Kartela › Dış Cephe (17 Aralık 2026)."
  },
+ "pencere": {
+  "karar": "D-245",
+  "durum": "lokman",
+  "kaynak": "Lokman, 17 Aralık 2026 UTC: 16:40:42 \"güzel olmuş pencere renklerinide yapabilir miyiz?\"; 16:42:59 \"bizde beyaz dışında 2 renk daha var biri Antrasit Gri diğeri altın meşe\"; kart 16:47:49 \"Onaylıyorum, koda girsin\" (soru: \"Onaylayın: pencere rengi satırı bu hâliyle koda girsin mi?\").",
+  "kural": "Sekmede 'Pencere rengi' satırı durur: beyaz, antrasit gri, altın meşe. Seçilen renk sahnenin pencere doğraması malzemesine (`anahtar`) işlenir; cam, pano, kapı ve öteki malzemeler aynı kalır. Açılışta pencere evin kendi rengindedir. 'Standart renge dön' pencereyi de evin kendi rengine getirir. Parçaların adı, adımı, sırası, yazısı ve ölçüsü değişmez.",
+  "anahtar": "pvc",
+  "baslik": "Pencere rengi",
+  "duvar_baslik": "Duvar rengi",
+  "aciklama": "Pencere rengi bütün pencere doğramalarına işlenir. Altın meşe düz renkle gösterilir; ahşap deseni çizilmez.",
+  "hex": {
+   "durum": "varsayim",
+   "aciklama": "Renk adları Lokman'ın sözüdür. Beyaz ve antrasit gri rehberin bugünkü pencere renkleridir (beyaz `veri.py › renk.pvc`, antrasit gri sahnenin `pvc` malzemesi, RAL 7016; Lokman 26.10.2026). Altın meşenin ekran değeri oturumun seçimidir; fabrikanın folyo kodu değildir. 63 m² evin kendi pencere rengi beyazdır."
+  },
+  "renkler": [
+   {
+    "ad": "Beyaz",
+    "hex": "#F1F1EE"
+   },
+   {
+    "ad": "Antrasit gri",
+    "hex": "#383E42"
+   },
+   {
+    "ad": "Altın meşe",
+    "hex": "#A9702F"
+   }
+  ]
+ },
  "kartela": {
   "kaynak": "https://www.kansaipolisan.com/fikir-atolyesi/e-kartela › Dış Cephe; okuma 17 Aralık 2026",
   "ad_ve_kod": "Kod, CD kodu ve ad resmî sayfadaki yazıdır (80 renk, sayfadaki sırayla).",
