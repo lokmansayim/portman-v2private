@@ -4,10 +4,10 @@
  "sayilar": {
   "proje": 628,
   "durum": {
-   "aday": 46,
+   "aday": 38,
    "havuzda": 26,
-   "kalan": 553,
-   "partide": 3
+   "kalan": 551,
+   "partide": 13
   },
   "pafta_guveni": {
    "belirsiz": 62,
@@ -2219,8 +2219,8 @@
   },
   {
    "kod": "HD-048",
-   "durum": "aday",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 52,
@@ -2496,8 +2496,8 @@
   },
   {
    "kod": "HD-054",
-   "durum": "kalan",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 11,
@@ -6266,8 +6266,8 @@
   },
   {
    "kod": "HD-142",
-   "durum": "aday",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 21,
@@ -7206,8 +7206,8 @@
   },
   {
    "kod": "HD-163",
-   "durum": "aday",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 31,
@@ -12172,8 +12172,8 @@
   },
   {
    "kod": "HD-277",
-   "durum": "aday",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 19,
@@ -12767,8 +12767,8 @@
   },
   {
    "kod": "HD-290",
-   "durum": "kalan",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 15,
@@ -16717,8 +16717,8 @@
   },
   {
    "kod": "HD-384",
-   "durum": "aday",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 14,
@@ -18714,8 +18714,8 @@
   },
   {
    "kod": "HD-429",
-   "durum": "aday",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 36,
@@ -22353,8 +22353,8 @@
   },
   {
    "kod": "HD-509",
-   "durum": "aday",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 44,
@@ -26322,8 +26322,8 @@
   },
   {
    "kod": "HD-606",
-   "durum": "aday",
-   "parti": null,
+   "durum": "partide",
+   "parti": "P4",
    "havuz": [],
    "dizin": {
     "dosya": 30,
