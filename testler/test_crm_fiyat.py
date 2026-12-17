@@ -158,7 +158,8 @@ def test_esleme_son_defterin_butun_kalemlerini_kapsar(E):
         assert [(b["kalem"], b["kalinlik_mm"], b["yukseklik_mm"], [(a["en_mm"], a["alt_haric"]) for a in b["araliklar"]]) for b in H["bantlar"]] == \
                [(b["kalem"], b["kalinlik_mm"], b["yukseklik_mm"], [(a["en_mm"], a.get("alt_haric", False)) for a in b["araliklar"]]) for b in R["bantlar"]] \
                + ([(k, kal, h, [(a[0], a[1]) for a in ar]) for h in (2800, 3000) for k, kal, ar in R07_BANT_ARALIK]
-                  + [(R08_BANT, 100, h, R08_BANT_ARALIK) for h in (2500, 2800, 3000)] if hat == "prefabrik" else [])
+                  + [(R08_BANT, 100, h, R08_BANT_ARALIK) for h in (2500, 2800, 3000)]
+                  + [(k, kal, h, [([175, ust], False)]) for k, kal, h, ust, _ in R20_CEYREK_BANT] if hat == "prefabrik" else [])
     P, RP = E["hatlar"]["prefabrik"], S["hatlar"]["prefabrik"]
     assert [(b.get("kalem"), b.get("kalem_baslar"), b.get("kapatma_m")) for b in P["boy_onerileri"]] == \
            [(b.get("kalem"), b.get("kalem_baslar"), b.get("kapatma_m")) for b in RP["boy_onerileri"]] + [(None, "Metal kiremit (100 cm kapatır) · ", None)]
@@ -210,7 +211,7 @@ def test_hesaplar(A, D):
     b = D["hatlar"]["prefabrik"]["bantlar"][0]
     assert [(a["en_mm"], a["fiyat"], a["onay"]) for a in b["araliklar"]] == [
         ([627.5, 1250], _kurus(_fiyat(A, "YP1")), True), ([340, 627.5], _kurus(_fiyat(A, "YP4")), True),
-        ([225, 225], _kurus(_fiyat(A, "YP1") / 4), False)]
+        ([225, 225], _kurus(_fiyat(A, "YP1") / 4), True)]                    # çeyrek: r20, D-249
     m = D["hatlar"]["prefabrik"]["makas_kurali"]
     assert (m["kg_fiyat"], m["kg_m"], m["sacak_mm"], m["onay"]) == (_kurus(_fiyat(A, "HM14")), 5.5, 300, False)
 
@@ -432,9 +433,9 @@ def test_r07_280_ve_300_yukseklik(E, A):
         assert (_kod(K[k]), K[k]["esleme"]) == (kod, tur), k
     for h in (2800, 3000):
         assert K[f"Özel kutu profil (kolon) 100 × 100 | L {h}"] == K["Özel kutu profil (kolon) 100 × 100 | L 2500"]
-        bant = [b for b in P["bantlar"] if b["yukseklik_mm"] == h and b["kalem"] in {x[0] for x in R07_BANT_ARALIK}]
+        bant = [b for b in P["bantlar"] if b["yukseklik_mm"] == h and b["kalem"] in {x[0] for x in R07_BANT_ARALIK}][:len(R07_BANT_ARALIK)]
         assert [a["kod"] for b in bant for a in b["araliklar"]] == R07_BANT_KOD[h]
-        assert [a["esleme"] for b in bant for a in b["araliklar"]] == ["kural", "kural", "yakın"] * 2 + ["kural"] * 3
+        assert [a["esleme"] for b in bant for a in b["araliklar"]] == ["kural"] * 9       # çeyrek aralık r20'den beri kural (D-249)
         for k in (f"H 100 (dış pano eki) | 100 × 100 × {h}", f"3'lü H 100 × 100 × 60 (dış duvar T'si) | L {h}"):
             k25 = k.replace(str(h), "2500")
             assert (K[k]["hesap"], K[k]["agirlik"]) == (K[k25]["hesap"], K[k25]["agirlik"]), k
@@ -460,7 +461,7 @@ def test_r07_280_ve_300_yukseklik(E, A):
     assert (g["fiyat"], g["onay"], g["kdv"]) == (_kurus(_fiyat(A, "YP3")), True, 0.2)
     b = next(b for b in PD["bantlar"] if (b["kalem"], b["yukseklik_mm"]) == ("100'lük yapıştırma dolu pano", 3000))
     assert [(a["fiyat"], a["onay"], a["kdv"]) for a in b["araliklar"]] == [
-        (_kurus(_fiyat(A, "YP3")), True, 0.2), (_kurus(_fiyat(A, "YP6")), True, 0.2), (_kurus(_fiyat(A, "YP3") / 4), False, 0.2)]
+        (_kurus(_fiyat(A, "YP3")), True, 0.2), (_kurus(_fiyat(A, "YP6")), True, 0.2), (_kurus(_fiyat(A, "YP3") / 4), True, 0.2)]
     b = next(b for b in PD["bantlar"] if (b["kalem"], b["yukseklik_mm"]) == ("60'lık karkaslı + kasalı pano", 2800))
     assert [(a["fiyat"], a["onay"], a["kdv"]) for a in b["araliklar"]] == [(_kurus(_fiyat(A, "KP2")), True, 0.2)]
     assert {a: K["Metal iniş borusu | L 3000"][a] for a in ("kod", "hesap", "esleme")} == \
@@ -593,6 +594,44 @@ def test_r18_yalipan(E):
         assert "D-214" in K[k]["not"], k
 
 
+R20_CEYREK_BANT = [   # r20 (17 Aralık 2026): çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249, BK-142)
+    ("100'lük yapıştırma dolu pano", 100, 2500, 340, "YP1"), ("60'lık yapıştırma dolu pano", 60, 2500, 350, "YP7"),
+    ("100'lük yapıştırma dolu pano", 100, 2800, 340, "YP2"), ("60'lık yapıştırma dolu pano", 60, 2800, 350, "YP8"),
+    ("100'lük yapıştırma dolu pano", 100, 3000, 340, "YP3"), ("60'lık yapıştırma dolu pano", 60, 3000, 350, "YP9"),
+    ("100'lük yapıştırma dolu pano (FUGALI)", 100, 2500, 340, "YP19"), ("100'lük yapıştırma dolu pano (FUGALI)", 100, 2800, 340, "YP20"),
+    ("100'lük yapıştırma dolu pano (FUGALI)", 100, 3000, 340, "YP21"),
+]
+
+
+def test_r20_ceyrek_pano_tam_panonun_dortte_biri(E):
+    """r20: çeyrek pano fiyatı = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (Lokman 17 Aralık 2026 22:51:00 UTC: "çeyrek panolara tam
+    panoyu 4'e böl öyle fiyat ver bunu kural olarak işle"; D-249). Yarım pano sınırından (100'lükte 340, 60'lıkta 350 mm) dar, 175 mm'den
+    geniş her dolu pano çeyrek sayılır; sınırın kendisi yarım panodur. 100'lük, 60'lık ve fugalı; 2500, 2800 ve 3000 boyda. Eski çeyrek
+    önerisi (225; 175–320) de kuraldır. Gerçek CRM görüntüsünde (20 Kasım; YP1 2.115 TL): 100 × 310 × 2500 → 528,75 TL, onaylı."""
+    B = E["hatlar"]["prefabrik"]["bantlar"]
+    ceyrek = [(b, a) for b in B for a in b["araliklar"] if a.get("carpan") == 0.25]
+    assert len(ceyrek) == 18 and all((a["hesap"], a["esleme"]) == ("carp", "kural") and "D-249" in a["not"] and "22:51:00" in a["not"]
+                                     for _, a in ceyrek)
+    assert [(b["kalem"], b["kalinlik_mm"], b["yukseklik_mm"], a["en_mm"][1], a["kod"]) for b, a in ceyrek[9:]] == R20_CEYREK_BANT
+    for b, a in ceyrek[9:]:                                             # çeyrek, aynı bandın tam panosunun koduyla; üst sınır yarımın altı
+        (eski,) = [x for x in B if (x["kalem"], x["yukseklik_mm"]) == (b["kalem"], b["yukseklik_mm"]) and len(x["araliklar"]) == 3]
+        assert a["kod"] == eski["araliklar"][0]["kod"] and a["en_mm"] == [175, eski["araliklar"][1]["en_mm"][0]]
+    A = C.anlik_oku(KOK / "testler" / "mihenk" / "crm_20261120-120347.json")
+    crm = {x["urunkodu"]: x["fiyat"] for x in A["data"]}
+    D = C.defter_uret(A, E)
+    sat = lambda kalem, olcu: {"grup": "1001", "grup_adi": "Panel", "kalem": kalem, "olcu": olcu, "adet": 1, "birim": "adet"}   # noqa: E731
+    olculer = [("100'lük yapıştırma dolu pano", "100 × 310 × 2500", crm["YP1"] / 4), ("100'lük yapıştırma dolu pano", "100 × 225 × 2500", crm["YP1"] / 4),
+               ("100'lük yapıştırma dolu pano", "100 × 339 × 2800", crm["YP2"] / 4), ("100'lük yapıştırma dolu pano", "100 × 175 × 3000", crm["YP3"] / 4),
+               ("60'lık yapıştırma dolu pano", "60 × 315 × 2500", crm["YP7"] / 4), ("60'lık yapıştırma dolu pano", "60 × 349 × 2800", crm["YP8"] / 4),
+               ("100'lük yapıştırma dolu pano (FUGALI)", "100 × 310 × 2500", crm["YP19"] / 4),
+               ("100'lük yapıştırma dolu pano", "100 × 340 × 2500", crm["YP4"]), ("60'lık yapıştırma dolu pano", "60 × 350 × 2500", crm["YP10"])]
+    R = F.fiyatla({"satirlar": [sat(k, o) for k, o, _ in olculer] + [sat("100'lük yapıştırma dolu pano", "100 × 174 × 2500")]}, D, "prefabrik")
+    for s, (k, o, f) in zip(R["satirlar"], olculer):
+        assert (s["birim_fiyat"], s["durum"]) == (float(Decimal(str(f)).quantize(Decimal("0.01"), ROUND_HALF_UP)), "onaylı bant"), (k, o)
+    assert crm["YP1"] == 2115 and R["satirlar"][0]["birim_fiyat"] == 528.75
+    assert R["satirlar"][-1]["birim_fiyat"] is None                     # 175 mm'den dar: kural dışı, fiyatsız
+
+
 R19_ANAHTARLAR = {   # r19 (11 Aralık 2026): 60/40 vasistaslı pano aynı boydaki dolu panonun fiyatı (D-233, BK-131)
     "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 2800": ("YP2", "100'lük yapıştırma dolu pano | 100 × 1250 × 2800"),
     "100'lük yapıştırma dolu vasistaslı pano (60/40) | 100 × 1250 × 3000": ("YP3", "100'lük yapıştırma dolu pano | 100 × 1250 × 3000"),
@@ -644,8 +683,8 @@ def test_r08_fugali_duz_desen(E, A):
     for k, (kod, tur) in R08_ANAHTARLAR.items():
         assert (_kod(K[k]), K[k]["esleme"]) == (kod, tur), k
     for h, kodlar in R08_BANT_KOD.items():
-        (b,) = [b for b in P["bantlar"] if (b["kalem"], b["yukseklik_mm"]) == (R08_BANT, h)]
-        assert [a["kod"] for a in b["araliklar"]] == kodlar and [a["esleme"] for a in b["araliklar"]] == ["kural", "kural", "yakın"]
+        b, _r20 = [b for b in P["bantlar"] if (b["kalem"], b["yukseklik_mm"]) == (R08_BANT, h)]     # ikincisi r20'nin çeyrek bandı
+        assert [a["kod"] for a in b["araliklar"]] == kodlar and [a["esleme"] for a in b["araliklar"]] == ["kural"] * 3   # çeyrek: D-249
         assert all("08:16:59" in a["not"] and "Düz desen" in a["not"] for a in b["araliklar"][:2])
         assert b["araliklar"][2]["carpan"] == 0.25
     for k, g in K.items():
@@ -661,7 +700,7 @@ def test_r08_fugali_duz_desen(E, A):
     PD = D["hatlar"]["prefabrik"]
     b = next(b for b in PD["bantlar"] if (b["kalem"], b["yukseklik_mm"]) == (R08_BANT, 2800))
     assert [(a["fiyat"], a["onay"], a["kdv"]) for a in b["araliklar"]] == [
-        (_kurus(_fiyat(A, "YP20")), True, 0.2), (_kurus(_fiyat(A, "YP23")), True, 0.2), (_kurus(_fiyat(A, "YP20") / 4), False, 0.2)]
+        (_kurus(_fiyat(A, "YP20")), True, 0.2), (_kurus(_fiyat(A, "YP23")), True, 0.2), (_kurus(_fiyat(A, "YP20") / 4), True, 0.2)]
     for en in (130, 150):                                               # aynı kod iki satırda: satır ölçüsüyle ayrı fiyat
         g = PD["kalemler"][f"Köşe latası | {en} × 2500"]
         assert (g["fiyat"], g["onay"], g["kdv"], g["kdv_grubu"]) == (_kurus(_fiyat(A, "KG2", olcu=f"{en}*2500")), True, 0.2, "Betopan")
