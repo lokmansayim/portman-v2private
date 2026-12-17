@@ -29,6 +29,19 @@ def renk_tablosu() -> dict:
             "palet_metal": t["metal_parlakligi_en_cok"]}
 
 
+DIS_RENK = D.parents[2] / "kurallar" / "rehber" / "dis_renkler.json"
+
+
+def dis_renk_tablosu(kod: str | None) -> dict:
+    """Dış Renkler sekmesi (BK-139, D-242): yalnız kural dosyasının `evler` listesindeki evin sayfa verisine `dis_renkler` eklenir
+    (80 renk, sekmenin yazıları, metal sayılan malzeme anahtarları). Öteki evlerde boş döner; sayfaları aynı kalır."""
+    t = json.loads(DIS_RENK.read_text(encoding="utf-8"))
+    if kod not in t["evler"]:
+        return {}
+    return {"dis_renkler": {**t["metin"], "renkler": t["renkler"],
+                            "metal_anahtarlar": [y["anahtar"] for y in t["yuzeyler"] if y["metal"]]}}
+
+
 SAC = D.parents[2] / "kurallar" / "rehber" / "sac_parcalari.json"
 
 
@@ -44,7 +57,7 @@ def metin(d: dict, gorseller: list | None = None, kagit: dict | None = None) -> 
     """`gorseller`: galerinin [[src, başlık], …]'ı (`galeri.uret`; boşsa "Render görselleri" düğmesi görünmez). `kagit`: evin altına serilen
     ön onay sayfası (`kagit.kur`; yoksa temel plak görünür, İE-15 K6)."""
     k = d["kabuk"]
-    d = {**d, **renk_tablosu(), **sac_tablosu()}
+    d = {**d, **renk_tablosu(), **sac_tablosu(), **dis_renk_tablosu(d.get("kod"))}
     s = (D / "kabuk.html").read_text(encoding="utf-8").replace("__SCRIPT__", (D / "sahne.js").read_text(encoding="utf-8"))
     s = s.replace("__DATA__", json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     gal = json.dumps(gorseller or [], ensure_ascii=False).replace("</", "<\\/")
