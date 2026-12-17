@@ -4,6 +4,9 @@ Veranda geometrisi `geometry._dis_verandalar`'da kurulur (`Plan.dis_verandalar`:
 yalnız ondan türeyen çizim geometrisini verir; DXF'in ön görünüşü (`dxf_out`), bayi paftasının çatı planı ve görünüşleri (`sunum`) ve IFC
 (`ifc_uret`) aynı sayıları buradan alır. Taşan veranda yoksa hiçbiri çağrılmaz (çıktılar bayt bayt aynı).
 
+BK-140 (D-244; Lokman, 17 Aralık 2026): beşik ana çatının saçak duvarındaki veranda beşiği buraya gelmez; ana çatının cumbasıdır, iki
+vadiyle girer (`geometry.vadili_veranda`). Bu modülün beşiği kalkan duvarındaki verandanın çatısıdır (90 m² ev, M-02).
+
 Çatı: beşiğin mahyası cepheye diktir, kalkanı verandanın dış kenarındadır; tek eğim duvardan dışarı iner. Saçak dış kenarda ve iki yanda
 `sacak_cm`; çatı cephenin hizasında biter (ana çatının saçağının altında kalır). Saçak kotu ana çatıyla aynı (duvar üstü + topuk), eğim
 verandanın kendi eğimi. Mahyası ana çatının saçak kotunu aşan ve ana çatının saçak yanına (kalkan değil) dayanan veranda çatısında

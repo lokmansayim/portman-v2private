@@ -60,6 +60,7 @@ def pano_sinifi(L, t):
 
 
 def hazirla(ie: dict) -> dict:
+    ie = G.vadili_veranda(ie)                      # BK-140 (D-244): saçak duvarındaki veranda beşiği ana çatının cumbası
     plan = G.kur(ie)
     girinti = {}
     from . import cati_serit

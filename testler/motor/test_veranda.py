@@ -256,11 +256,14 @@ def test_veranda_ust_uste_hata():
 
 
 def test_veranda_saçak_yuzunde_uyarir_ve_capraz():
-    """Ana çatının saçak yüzündeki veranda (sağ cephe; makaslar x'i geçer): çatısı yazılmamışsa beşik ve ana eğim, uyarı; mahyası saçağın
-    üstünde kaldığı için dere çizilmez, uyarı; listede çapraz beşik (5.1 deresi), mahya ana çatının yüzüne kadar."""
+    """Ana çatının saçak yüzündeki veranda (sağ cephe; makaslar x'i geçer). D-244 (BK-140; Lokman, 17 Aralık 2026 11:00:56 UTC: "cumbalar
+    her zaman ana çatı ile birleşir yani vadi oluşur"; 11:01:14 UTC: "böyle bir şey yok bunu kim üretiyorsa sil"): çatısı yazılmamışsa ya da
+    beşikse ana çatının cumbasıdır, iki vadiyle girer; kopuk beşik ve "dere çizimde yok" uyarısı kalktı (önceden bu test o iki uyarıyı
+    bekliyordu). Listede çapraz beşik (5.1 deresi), mahya ana çatının yüzüne kadar: sayılar aynı."""
     p = G.kur(_ie([{"ad": "SAĞ VERANDA", "cephe": "sag", "bas_cm": 100, "bit_cm": 400, "derinlik_cm": 150}]))
-    u = [x for x in p.uyarilar if x.startswith("Veranda")]
-    assert len(u) == 2 and "%27,5" in u[0] and "dere" in u[1]
+    assert [x for x in p.uyarilar if x.startswith("Veranda")] == []
+    assert p.is_emri["cati"]["tip"] == "besik_cumba" and p.is_emri["cati"]["cumbalar"] == [{"cephe": "sag", "veranda": "SAĞ VERANDA"}]
+    assert p.is_emri["verandalar"][0]["cati"] == {"tip": "cumba"}
     N = PL.model_motor(_ie([{"ad": "SAĞ VERANDA", "cephe": "sag", "bas_cm": 100, "bit_cm": 400, "derinlik_cm": 150}]))
     c = N["cati"][1]
     assert c["capraz"] is True and c["aciklik_cm"] == 300.0 and c["mahya_boy_cm"] == pytest.approx(150 + 180 * 0.275 / 0.275)
@@ -344,10 +347,15 @@ def test_kalkan_yaninda_cati_tasmasi_uyarir(plan):
 
 
 def test_capraz_besik_farkli_sacak():
-    """Saçak yüzündeki beşikte saçak hattı dış kenardan ana çatının saçak hattına, mahya ana çatının yüzüne: veranda saçağı 50, ana 30."""
+    """Saçak yüzündeki beşik ana çatının cumbasıdır (D-244, BK-140): eğim ve saçak ana çatınındır. Veranda kendi saçağını (50; ana 30)
+    yazarsa açık hata (K21; sessizce 30'a çekilmez). Önceden bu test kopuk beşiğin 50'lik saçak hattını sayıyordu; o çatı kalktı
+    (Lokman, 17 Aralık 2026 11:01:14 UTC: "böyle bir şey yok bunu kim üretiyorsa sil"). Aynı saçakla (30) liste çapraz beşiği sayar."""
     v = {"ad": "SAĞ VERANDA", "cephe": "sag", "bas_cm": 100, "bit_cm": 400, "derinlik_cm": 150, "cati": {"tip": "besik", "egim_yuzde": 27.5, "sacak_cm": 50}}
+    with pytest.raises(G.IsEmriHatasi, match="ana çatının cumbasıdır"):
+        PL.model_motor(_ie([v]))
+    v["cati"]["sacak_cm"] = 30
     c = PL.model_motor(_ie([v]))["cati"][1]
-    assert c["capraz"] is True and c["sacak_hatlari_m"] == [1.7, 1.7] and c["mahya_boy_cm"] == pytest.approx(150 + 20 + 200)
+    assert c["capraz"] is True and c["mahya_boy_cm"] == pytest.approx(150 + 180)
 
 
 def test_ayna_verandayi_cevirir():
