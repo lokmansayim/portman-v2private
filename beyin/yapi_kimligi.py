@@ -476,8 +476,14 @@ def plandan(soz: dict) -> dict:
     """Plan sözleşmesi → yapı kimliği (dikdörtgenlerden; alan dış yüzden ya da pano aksından). Germe bandı yok: çelik sözleşmede
     uygulayıcı `plan_islem`, prefabrikte yok (pano motorunda germe İE-23 dışında)."""
     from beyin.plan_sema import PlanSozlesmesi
+    return _plandan(PlanSozlesmesi.model_validate(soz).model_dump(), soz)
+
+
+def _plandan(s: dict, ham: dict, net_alan: dict[str, float] | None = None, oturum_m2: float | None = None,
+             kaynak_bilgi: dict | None = None) -> dict:
+    """`plandan`'ın çekirdeği: doğrulanmış sözleşme sözlüğünden kimlik. `net_alan` (mahal → m²) ve `oturum_m2` verilirse alanlar
+    dikdörtgenden değil oradan (prefabrik İş Emri'nde Motor'un net alanı ve brütü; `is_emrinden`)."""
     from motor.genel.bayi_gorseli import oda_programi
-    s = PlanSozlesmesi.model_validate(soz).model_dump()
     W, H = float(s["dis_olcu"]["en"]), float(s["dis_olcu"]["boy"])
     mah = {m["ad"]: m for m in s["mahaller"]}
     rect = [(m["ad"], [float(v) for v in r]) for m in s["mahaller"] for r in m["dikdortgenler"]]
@@ -581,7 +587,7 @@ def plandan(soz: dict) -> dict:
         rs = m["dikdortgenler"]
         x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
         x1, y1 = max(r[2] for r in rs), max(r[3] for r in rs)
-        alan = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rs) / 1e4
+        alan = net_alan[a] if net_alan and a in net_alan else sum((r[2] - r[0]) * (r[3] - r[1]) for r in rs) / 1e4
         cep = sorted({p["yon"] for p in p_kenarlar if p["mahal"] == a and DIS in p["arkasi"]}, key=YONLER.index)
         ver = sorted({p["yon"] for p in p_kenarlar if p["mahal"] == a and any(k != DIS and mah[k]["islev"] == "veranda" for k in p["arkasi"])}, key=YONLER.index)
         en_buyuk = max(rs, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
@@ -593,7 +599,7 @@ def plandan(soz: dict) -> dict:
     from shapely.geometry import box
     from shapely.ops import unary_union
     hat = unary_union([box(*r) for _, r in rect])               # girintili cephede oturum dış kutu değil, mahallerin birleşimi
-    oturum = hat.area / 1e4
+    oturum = hat.area / 1e4 if oturum_m2 is None else float(oturum_m2)
     ct = s.get("cati") or {}
     anlamsal = {"oda_programi": oda_programi({"mahaller": [{"ad": x["ad"], "islev": x["islev"]} for x in mahaller]}),
                 "dis_olcu_cm": [_r(W), _r(H)], "oturum_m2": _r(oturum, 2), "kapali_m2": _r(oturum - veranda, 2), "veranda_m2": _r(veranda, 2),
@@ -606,7 +612,8 @@ def plandan(soz: dict) -> dict:
     sayisal = _sayisal(anlamsal, topo, kenarlar, oturum, hat.length / 100, ic, islak, pen, dis_duvar_m=0.0)
     celik = s["aile"] == "tek_kat_celik"
     return {"sema": SEMA, "kod": (s.get("kaynak") or {}).get("kod"), "ad": None, "aile": s["aile"],
-            "kaynak": {"tur": "plan_sozlesmesi", "tanim_sha256": tanim_sha_icerik(soz), "kural_seti": s.get("kural_seti"),
+            "kaynak": kaynak_bilgi or
+                      {"tur": "plan_sozlesmesi", "tanim_sha256": tanim_sha_icerik(ham), "kural_seti": s.get("kural_seti"),
                        "alan_olcusu": "dikdortgen" if s["olcu_kaynagi"] == "dis_yuz" else "pano_aksi",
                        "koordinat": "dış yüzden, cm" if s["olcu_kaynagi"] == "dis_yuz" else "pano aksından, cm"},
             "anlamsal": anlamsal,
@@ -616,6 +623,105 @@ def plandan(soz: dict) -> dict:
             "parametrik": {"izgara_cm": s["izgara_cm"], "uygulayici": "plan_islem (İE-14)" if celik else "yok (pano motorunda germe İE-23 dışında)",
                            "kenarlar": p_kenarlar, "germe": None, "sinirlar": "kurallar/plan/oda_kurallari.json"},
             "sayisal": sayisal}
+
+
+# ── prefabrik İş Emri (yeni biçim: `konum_cm`; havuz evleri, AP, TK) ────────────────────────────────────────────────────
+IS_EMRI_PLANI = "portman.is_emri_plani/0.1"
+IS_EMRI_DIS = "__DIS__"
+CERCEVE_PAYI = 12.0         # cm; Motor'un net mahali İş Emri dikdörtgeninin (duvar ekseni) bu kadar dışına taşabilir (dış duvar yüzü)
+
+
+def is_emri_plani(is_emri: dict) -> dict:
+    """Yeni biçim prefabrik İş Emri (`mahaller[].konum_cm`: dış yüzden cm, odalar duvar ekseninde bitişik) → kimliğin okuduğu ara
+    biçim. Plan sözleşmesi (`portman.plan/0.1`) değildir: ölçüler 5 cm ızgarasında değil, pencere ölçüsü listeyle sınırlı değil.
+    Hiçbir değer düzeltilmez ya da uydurulmaz; tanınmayan mahal türü 'depo' sayılır ve `varsayimlar`'a yazılır."""
+    from beyin.plan_adaptor import DUVAR_CEPHE, PANO, PREFABRIK_ISLEV
+    y = is_emri["yapi"]
+    varsayim: list[str] = []
+    mahaller = []
+    for m in is_emri["mahaller"]:
+        islev = PREFABRIK_ISLEV.get(m.get("tur")) or ("depo" if m.get("tur") == "depo" else None)
+        if islev is None:
+            islev = "depo"
+            varsayim.append(f"mahal türü '{m.get('tur')}' 'depo' sayıldı")
+        mahaller.append({"ad": m["ad"], "islev": islev, "dikdortgenler": [[float(v) for v in r] for r in m["konum_cm"]]})
+    adlar = {m["ad"] for m in mahaller}
+
+    def uc(x: str) -> str:
+        return DIS if x == IS_EMRI_DIS else x
+    kapilar, pencereler = [], []
+    for a in is_emri.get("acikliklar") or []:
+        if a["tur"] == "pencere":
+            pencereler.append({"mahal": a["mahal"], "cephe": DUVAR_CEPHE[a["duvar"]], "olcu": a["olcu"], "adet": 1})
+        elif a["tur"] in ("dis_kapi", "ic_kapi", "gecis"):
+            ara = [uc(x) for x in a.get("arasi") or []]
+            if len(ara) == 1:
+                ara = [DIS] + ara
+            kapilar.append({"arasinda": ara, "tur": a["tur"]})
+    acik = []
+    for x in is_emri.get("acik_sinirlar") or []:
+        ara = [uc(v) for v in (x["arasi"] if isinstance(x, dict) else x)]
+        if all(v in adlar or v == DIS for v in ara):
+            acik.append(ara)
+    do = y.get("dis_olcu_cm") or {}
+    g = y.get("grid") or {}
+    ct = is_emri.get("cati") or {}
+    return {"sema": IS_EMRI_PLANI, "aile": "tek_kat_prefabrik", "birim": "cm", "izgara_cm": PANO, "olcu_kaynagi": "dis_yuz",
+            "kaynak": {"yol": "prefabrik_is_emri", "kod": y.get("referans_model")}, "kural_seti": None,
+            "dis_olcu": {"en": float(do.get("x") or g["x_pano"] * PANO), "boy": float(do.get("y") or g["y_pano"] * PANO)},
+            "mahaller": mahaller, "kapilar": kapilar, "pencereler": pencereler, "acik_sinirlar": acik,
+            "cati": {"tip": ct.get("tip"), "mahya_yonu": None, "egim_yuzde": ct.get("egim_yuzde")} if ct else None,
+            "varsayimlar": varsayim, "is_emri": is_emri}
+
+
+def is_emrinden(is_emri: dict) -> dict:
+    """Yeni biçim prefabrik İş Emri → yapı kimliği. Komşuluk `konum_cm` dikdörtgenlerinden (odalar duvar ekseninde bitişik); kapı
+    İş Emri'nin `arasi`'ndan, pencere `mahal` ve `duvar`'ından. Oda alanı ve brüt Motor'dan (`geometry.kur` net alanı,
+    `prefabrik_liste.bina_brut_cm2`): havuz kaydındaki ve ön onay antedindeki sayının kaynağı aynı koddur (D-28 madde 1).
+    Motor'un açık saydığı mahal (veranda, giriş nişi, balkon; D-95) kimlikte veranda sınıfındadır."""
+    import copy
+    from motor import geometry as G, prefabrik_liste as PL
+    ara = is_emri_plani(is_emri)
+    plan = G.kur(copy.deepcopy(is_emri))
+    # Kimliğin ekseni Motor'un planınınki: +y arka (kuzey), ön altta. Dizilim arka-solda İş Emri `konum_cm`'de y'yi arka duvardan
+    # sayar: y çevrilir. Her mahalin Motor'daki net alanı kendi dikdörtgenlerinin içinde kalmalıdır (çerçeve denetimi).
+    if ((is_emri["yapi"].get("dizilim") or {}).get("baslangic") or "on-sol") == "arka-sol":
+        Hy = ara["dis_olcu"]["boy"]
+        for m in ara["mahaller"]:
+            m["dikdortgenler"] = [[r[0], Hy - r[3], r[2], Hy - r[1]] for r in m["dikdortgenler"]]
+    ad_mahal = {m["ad"]: m for m in ara["mahaller"]}
+    for v in plan.dis_verandalar:                                # gövdeden taşan veranda, teras, sundurma: İş Emri'nde `verandalar`
+        r = [float(x) for x in v["rect"]]
+        if v["ad"] in ad_mahal:                                  # gövdedeki verandanın taşan parçası: aynı mahal
+            ad_mahal[v["ad"]]["dikdortgenler"].append(r)
+        else:
+            ara["mahaller"].append({"ad": v["ad"], "islev": "veranda", "dikdortgenler": [r]})
+    for m in ara["mahaller"]:
+        mh = plan.mahaller.get(m["ad"])
+        if mh is None or mh.poly is None:
+            raise ValueError(f"mahal Motor'un planında yok: {m['ad']}")
+        x0, y0, x1, y1 = mh.poly.bounds
+        rs = m["dikdortgenler"]
+        if not (min(r[0] for r in rs) - CERCEVE_PAYI <= x0 and x1 <= max(r[2] for r in rs) + CERCEVE_PAYI
+                and min(r[1] for r in rs) - CERCEVE_PAYI <= y0 and y1 <= max(r[3] for r in rs) + CERCEVE_PAYI):
+            raise ValueError(f"mahal İş Emri'nde ve Motor'un planında aynı yerde değil: {m['ad']}")
+    for m in ara["mahaller"]:
+        mh = plan.mahaller.get(m["ad"])
+        if mh is not None and mh.acik and m["islev"] != "veranda":
+            ara["varsayimlar"].append(f"açık mahal '{m['ad']}' ({m['islev']}) veranda sınıfında sayıldı (D-95)")
+            m["islev"] = "veranda"
+    net = {ad: float(mh.alan_m2) for ad, mh in plan.mahaller.items()}
+    s = {k: v for k, v in ara.items() if k != "is_emri"}
+    k = _plandan(s, is_emri, net_alan=net, oturum_m2=PL.bina_brut_cm2(plan) / 1e4,
+                 kaynak_bilgi={"tur": "prefabrik_is_emri", "tanim_sha256": tanim_sha_icerik(is_emri), "kural_seti": None,
+                               "alan_olcusu": "motor_net", "koordinat": "dış yüzden, cm (odalar duvar ekseninde)",
+                               "varsayimlar": ara["varsayimlar"]})
+    k["parametrik"]["uygulayici"] = "yok (pano motorunda germe İE-23 dışında)"
+    k["parametrik"]["sinirlar"] = None
+    rs = {m["ad"]: m["dikdortgenler"] for m in ara["mahaller"]}
+    for m in k["anlamsal"]["mahaller"]:                          # kimliğin ekseninde (ön altta); görsel ve arama buradan okur
+        m["dikdortgenler_cm"] = [[_r(v, 2) for v in r] for r in rs[m["ad"]]]
+    return k
 
 
 # ── görsel (Patron'un ve CIO'nun baktığı çıktı; altın değil) ─────────────────────────────────────────────────────────────
@@ -632,7 +738,7 @@ def gorsel(kaynak: dict, yol: str | Path, kimlik: dict | None = None, set_yolu: 
     import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon as MPoly, Rectangle
     tanim_mi = "duvarlar" in kaynak
-    k = kimlik or (tanimdan(kaynak, set_yolu) if tanim_mi else plandan(kaynak))
+    k = kimlik or oku(kaynak, set_yolu)
     sekiller: dict[str, list] = {}
     duvar_kutulari = []
     if tanim_mi:
@@ -646,8 +752,10 @@ def gorsel(kaynak: dict, yol: str | Path, kimlik: dict | None = None, set_yolu: 
             sekiller[ad] = [list(p.exterior.coords) for p in (g.geoms if g.geom_type == "MultiPolygon" else [g])]
         duvar_kutulari = [d["kutu"] for d in kaynak["duvarlar"]]
     else:
-        for m in kaynak["mahaller"]:
-            sekiller[m["ad"]] = [[(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])] for r in m["dikdortgenler"]]
+        kim = {m["ad"]: m.get("dikdortgenler_cm") for m in k["anlamsal"]["mahaller"]}       # İş Emri'nde kimliğin ekseni (y çevrilmiş olabilir)
+        for ad, rs in [(m["ad"], kim.get(m["ad"]) or m["dikdortgenler"]) for m in kaynak["mahaller"]] + \
+                [(ad, rs) for ad, rs in kim.items() if rs and ad not in {m["ad"] for m in kaynak["mahaller"]}]:
+            sekiller[ad] = [[(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])] for r in rs]
     xs = [p[0] for v in sekiller.values() for s in v for p in s] + [q for b in duvar_kutulari for q in (b[0], b[2])]
     ys = [p[1] for v in sekiller.values() for s in v for p in s] + [q for b in duvar_kutulari for q in (b[1], b[3])]
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
@@ -726,8 +834,10 @@ def gorsel(kaynak: dict, yol: str | Path, kimlik: dict | None = None, set_yolu: 
 def kaynak(girdi: dict) -> dict:
     """Kimliğin okuduğu biçim: Yapı Tanımı (`duvarlar`) ve plan sözleşmesi (`sema` portman.plan/0.1) olduğu gibi; eski biçim prefabrik
     İş Emri `plan_adaptor.prefabrik_oku` ile sözleşmeye çevrilir."""
-    if "duvarlar" in girdi or girdi.get("sema") == "portman.plan/0.1":
+    if "duvarlar" in girdi or girdi.get("sema") in ("portman.plan/0.1", IS_EMRI_PLANI):
         return girdi
+    if "yapi" in girdi and "mahaller" in girdi and any("konum_cm" in m for m in girdi["mahaller"]):
+        return is_emri_plani(girdi)                              # yeni biçim (havuz, AP, TK): `konum_pano` yok
     if "yapi" in girdi and "mahaller" in girdi:
         from beyin.plan_adaptor import prefabrik_oku
         return prefabrik_oku(girdi)
@@ -737,6 +847,8 @@ def kaynak(girdi: dict) -> dict:
 def oku(girdi: dict, set_yolu: str | Path | None = None) -> dict:
     """Girdi (Yapı Tanımı, plan sözleşmesi ya da eski biçim prefabrik İş Emri) → yapı kimliği."""
     k = kaynak(girdi)
+    if k.get("sema") == IS_EMRI_PLANI:
+        return is_emrinden(k["is_emri"])
     return tanimdan(k, set_yolu) if "duvarlar" in k else plandan(k)
 
 
