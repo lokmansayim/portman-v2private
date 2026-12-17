@@ -1,0 +1,40 @@
+{
+  "sema": "portman.prefabrik_gorunus_fugasi/1",
+  "kural": "D-250",
+  "is": "BK-143",
+  "durum": "onaylı",
+  "tanim": "Ön onay çiziminin görünüşünde cephe fugası ve pencere karolajı. İş Emri cepheyi `yapi.fugali_cepheler` listesine yazarsa Motor o görünüşte yatay fuga çizgilerini çizer. Fuga çizgisi pencerede, kapıda ve öndeki kolonda kesilir. İş Emri pencereye `karolaj: fransiz` yazarsa Motor pencerenin her bölmesini çıtalarla camlara böler. Anahtarı yazmayan İş Emri'nin çizimi aynen kalır.",
+  "soz": [
+    "Lokman, 17 Aralık 2026 22:18:32 UTC: \"ön camları 180.180 Fransız cam karoloj oluyor renk beyaz doğal birde ön cephe suga desen fuga araları sık olsun\"",
+    "Lokman, 17 Aralık 2026 23:10:42 UTC: \"ekstra olakar senden daha önce '62 m² Beşik + Cumba · Montaj Rehberi' oluşturduğumuz montaj rehberinde görünüşlerde ön cepheye aynı ölçülerde fuga deseni atar mısın?\"",
+    "Lokman, 17 Aralık 2026 23:12:36 UTC: \"sen görünüşlerde peki daha önce pencere desenlerini vermiştim karolaj ekleyebilir misin?\"",
+    "Lokman, 17 Aralık 2026 23:16:23 UTC (eskizde Seçenek B'nin üstüne): \"bu iyi\"",
+    "Lokman, 17 Aralık 2026 23:16:33 UTC (soru: \"Onaylayın: ön görünüşte fuga ve karolaj hangi eskizdeki gibi çizilsin?\"): \"seçenek B doğru\""
+  ],
+  "deger": {
+    "fuga": {
+      "duvar_yuksekligi_cm": 250,
+      "bant_cm": [38, 78, 118, 158, 198, 238],
+      "fuga_cm": 2,
+      "ust_bant_cm": 10,
+      "kaynak": "62 m² montaj rehberinin fugası (testler/paket/rehber62/veri.json › fuga.bant; araclar/paket/rehber/sahne.js FUGA_H): alttan 6 × 38 cm betopan + 2 cm fuga, üstte 10 cm bant"
+    },
+    "karolaj": {
+      "fransiz": {
+        "sutun": 2,
+        "satir": 4,
+        "kaynak": "Onaylı eskiz, Seçenek B: 180/180 üç bölmeli pencerede her bölme 2 sütun × 4 sıra cam"
+      }
+    }
+  },
+  "hakem": {
+    "neyle": "Lokman'ın onayladığı eskiz (Seçenek B) ve ondan dondurulan hedef: testler/motor/veri/D250_gorunus_fugasi_beklenen.json (girdi testler/motor/veri/D250_TK21_r07.json). Fuga ölçüsünün kaynağı 62 m² montaj rehberi.",
+    "olcuyle": "Fugalı görünüşte fuga çizgisi sayısı ve yeri hedefle aynı (fark 0); fugasız görünüşte fuga çizgisi 0; karolajlı pencere bloğunda çıta sayısı hedefle aynı; anahtarsız İş Emri'nin çizim izi aynı."
+  },
+  "tasiyan_evler": {
+    "testler/motor/veri/D250_TK21_r07.json": "Bahadır Gardaşım 60 m² evi: ön cephe fugalı, iki ön 180/180 pencere Fransız karolajlı"
+  },
+  "kapsam_disi": "250 cm dışındaki duvar yüksekliğinde fuga dizilimi (kural yok, Motor açık hata verir). Bölmesiz ve sürgülü pencerede karolaj. Yükleme listesinde yalnız bir cephenin fugası. Montaj rehberinde karolaj. Fuga ve karolaj için ölçü yazısı.",
+  "kod": "motor/dxf_out.py › Cizici._cephe_fugasi, Cizici._bolmeli_blok; motor/geometry.py › GORUNUS_FUGASI",
+  "test": "testler/motor/test_d250_gorunus_fugasi.py"
+}

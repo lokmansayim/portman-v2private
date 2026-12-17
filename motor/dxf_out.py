@@ -1248,7 +1248,7 @@ class Cizici:
             b.add_line((x1, y), (x1 - 4, y + dy), dxfattribs={"layer": "0", "color": 1})
         return ad
 
-    def _bolmeli_blok(self, olcu: str, bolmeler=None) -> str:
+    def _bolmeli_blok(self, olcu: str, bolmeler=None, karolaj=None) -> str:
         """İE-29 (Lokman, 4 Kasım 2026 05:17, AP-27 paftasının pencere detayı: "pencereleri bu şekilde çizmen gerekiyor"): bölmeleri pencere
         veri tabanında yazılı pencere (`modeller[].bolmeler`: soldan sağa kanat ve sabit, cm) görünüşte bölmeleriyle. Çift kasa; her bölmede
         kasa içi çerçeve (iki bölmenin çerçevesi arası kayıt); kanatta çift çizgili kanat ve açılım (kırmızı kesik, menteşe yanının iki
@@ -1260,6 +1260,9 @@ class Cizici:
         ad = f"on-pencere-{olcu}" if bolmeler == PENCERE_BOLMELERI.get(olcu) else \
             f"on-pencere-{olcu}-" + "-".join((f"{'su' if b['tur'] == 'surgulu' else b['tur'][0]}{float(b['en_cm']):g}".replace(".", "p")
                                               + (b.get("mentese") or b.get("yon") or "")[:2]) for b in bolmeler)   # D-52: sürgülü "su", vasistas "v"
+        kr = G.GORUNUS_FUGASI["karolaj"][karolaj] if karolaj else None    # BK-143 (D-250): her bölmenin camı `sutun` × `satir` cama bölünür
+        if kr:
+            ad += f"-kr{kr['sutun']}x{kr['satir']}"
         if ad in self.doc.blocks:
             return ad
         pk = G.pencere_kurali(olcu)
@@ -1277,6 +1280,15 @@ class Cizici:
             x0 = ic if a < 1e-6 else a + kayit
             x1 = en - ic if abs(c - en) < 1e-6 else c - kayit
             kutu(x0, y0, x1, y1)
+            if kr:                                                                            # BK-143 (D-250): karolaj çıtaları camın içinde (kanatta kanadın içinde)
+                q = 0.0 if bl["tur"] == "sabit" else kanat
+                gx0, gx1, gy0, gy1 = x0 + q, x1 - q, y0 + q, y1 - q
+                for i in range(1, kr["sutun"]):
+                    b.add_line((gx0 + (gx1 - gx0) * i / kr["sutun"], gy0), (gx0 + (gx1 - gx0) * i / kr["sutun"], gy1), dxfattribs=cizgi)
+                for i in range(1, kr["satir"]):
+                    b.add_line((gx0, gy0 + (gy1 - gy0) * i / kr["satir"]), (gx1, gy0 + (gy1 - gy0) * i / kr["satir"]), dxfattribs=cizgi)
+                if bl["tur"] == "sabit":                                                      # karolajlı sabitte cam işareti yok (onaylı eskiz)
+                    continue
             if bl["tur"] == "sabit":                                                          # cam işareti: üç eğik çizgi
                 cx, cy, o = (x0 + x1) / 2, (y0 + y1) / 2, min(2.2, (x1 - x0) / 18)
                 for (u0, v0, u1, v1) in ((-2.0, 9.0, -6.5, 3.0), (1.5, 7.5, -5.5, -3.5), (1.5, -1.0, -5.5, -12.5)):
@@ -1355,13 +1367,13 @@ class Cizici:
         else:
             self.msp.add_blockref("kaynak-on-kapi", (u0, z0), dxfattribs={"xscale": w / 68.697, "yscale": h / 133.557, "layer": "ON_DOGRAMA"})
 
-    def _on_pencere(self, u0, z0, w, h, olcu, acilis=None, bolmeler=None):
+    def _on_pencere(self, u0, z0, w, h, olcu, acilis=None, bolmeler=None, karolaj=None):
         """Görünüşte pencere: bölmeleri yazılı pencere (İş Emri'nde açıklığın kendi bölmeleri, D-52 ile sürgülü bölme de; ya da veri
         tabanındaki model, İE-29) bölmeli blokla (`_bolmeli_blok`), sürgülü bloğu (`acilis: surgulu`, D-31 madde 11), 60×40 vasistas bloğu
         (D-31 madde 6), öteki ölçüler kaynak ön pencere bloğu (Güncel Şablon 2024); açıklığa ölçekli."""
         if bolmeler:                                                # D-52: açıklığın kendi bölmeleri önce (280/210 sürgülü bölmeli)
             pk = G.pencere_kurali(olcu)
-            self.msp.add_blockref(self._bolmeli_blok(olcu, list(bolmeler)), (u0, z0), dxfattribs={"xscale": w / pk.en, "yscale": h / pk.boy, "layer": "ON_DOGRAMA"})
+            self.msp.add_blockref(self._bolmeli_blok(olcu, list(bolmeler), karolaj), (u0, z0), dxfattribs={"xscale": w / pk.en, "yscale": h / pk.boy, "layer": "ON_DOGRAMA"})
         elif acilis == "surgulu":
             _, en, boy, _ = SURGULU_BLOK
             self.msp.add_blockref(self._surgulu_blok(), (u0, z0), dxfattribs={"xscale": w / en, "yscale": h / boy, "layer": "ON_DOGRAMA"})
@@ -1370,9 +1382,30 @@ class Cizici:
             self.msp.add_blockref(self._vasistas_blok(), (u0, z0), dxfattribs={"xscale": w / en, "yscale": h / boy, "layer": "ON_DOGRAMA"})
         elif olcu in PENCERE_BOLMELERI:                             # İE-29: veri tabanında bölmeleri yazılı pencere (AP-27 pencere detayı)
             pk = G.pencere_kurali(olcu)
-            self.msp.add_blockref(self._bolmeli_blok(olcu), (u0, z0), dxfattribs={"xscale": w / pk.en, "yscale": h / pk.boy, "layer": "ON_DOGRAMA"})
+            self.msp.add_blockref(self._bolmeli_blok(olcu, None, karolaj), (u0, z0), dxfattribs={"xscale": w / pk.en, "yscale": h / pk.boy, "layer": "ON_DOGRAMA"})
         else:
             self.msp.add_blockref("kaynak-on-pencere", (u0, z0), dxfattribs={"xscale": w / 77.101, "yscale": h / 116.017, "layer": "ON_DOGRAMA"})
+
+    def _cephe_fugasi(self, taraf, ox, bot, W, hy, engeller):
+        """BK-143 (D-250; Lokman, 17 Aralık 2026 23:10:42 UTC: "görünüşlerde ön cepheye aynı ölçülerde fuga deseni atar mısın?"; 23:16:33 UTC
+        "seçenek B doğru"): İş Emri cepheyi `yapi.fugali_cepheler`'e yazarsa o görünüşte yatay fuga çizgileri (ON_FUGA). Dizilim 62 m² montaj
+        rehberinin fugası (`kurallar/prefabrik/gorunus_fugasi.json`): her fuganın alt ve üst kenarı. Çizgi `engeller`de ((u0, u1, z0, z1):
+        pencere, kapı, öndeki kolon) kesilir. Anahtarsız İş Emri'nde hiçbir şey çizilmez, katman da açılmaz (çıktı bayt bayt aynı)."""
+        if taraf not in (self.plan.is_emri["yapi"].get("fugali_cepheler") or []):
+            return
+        if "ON_FUGA" not in self.doc.layers:
+            self.doc.layers.add("ON_FUGA", color=8, linetype="Continuous")
+        fg = G.GORUNUS_FUGASI["fuga"]
+        for zf in fg["bant_cm"]:
+            for z in (float(zf), float(zf) + float(fg["fuga_cm"])):
+                if z >= hy - 1e-6:
+                    continue
+                kes = sorted((max(e0, 0.0), min(e1, W)) for e0, e1, z0, z1 in engeller if z0 - 1e-6 < z < z1 + 1e-6 and e1 > 0 and e0 < W)
+                u = 0.0
+                for e0, e1 in kes + [(W, W)]:
+                    if e0 - u > 0.5:
+                        self.msp.add_line((u + ox, bot + z), (e0 + ox, bot + z), dxfattribs={"layer": "ON_FUGA"})
+                    u = max(u, e1)
 
     def ciz_on_gorunus(self, ox, top):
         plan, msp = self.plan, self.msp
@@ -1389,12 +1422,21 @@ class Cizici:
             if d.tur == "dis" and d.yon == "y": xs.add(d.c - d.h); xs.add(d.c + d.h)
         for x in sorted(xs):
             if 1e-6 < x < W - 1e-6: msp.add_line((x + ox, bot), (x + ox, top), dxfattribs={"layer": "ON_DERZ"})
+        _fc = plan.is_emri["yapi"].get("fugali_cepheler") or []
+        if set(_fc) - {"on"}:                                 # BK-143 (K21): bu çatı tipinde yalnız ön görünüş çizilir; öteki cephe sessizce düşmez
+            raise G.IsEmriHatasi(f"yapi.fugali_cepheler: bu çatı tipinde yalnız ön görünüş çizilir; yalnız \"on\" yazılabilir: {_fc}")
+        _kolon = [p["u"] for p in VR.gorunus_parcalari(plan, plan.is_emri, "on") if p["tur"] == "kolon" and not p.get("acik")] \
+            if _fc and any(v["cephe"] != "arka" for v in plan.dis_verandalar) else []
+        self._cephe_fugasi("on", ox, bot, W, hy, [(g[0], g[2], G.pencere_kurali(a_.olcu).esik, G.pencere_kurali(a_.olcu).ust) if a_.tur == "pencere"
+                                                  else (g[0], g[2], 0.0, hy - lento) for d in on_duvarlar for p in d.panolar
+                                                  for a_, g in ((a_, p.bosluk_dortgeni(a_)) for a_ in p.aciklar) if a_.tur in ("pencere", "dis_kapi")]
+                           + [(min(u for u, _ in k), max(u for u, _ in k), min(z for _, z in k), max(z for _, z in k)) for k in _kolon])
         for d in on_duvarlar:
             for p, a_, g in ((p, a_, p.bosluk_dortgeni(a_)) for p in d.panolar for a_ in p.aciklar):
                 x0, x1 = g[0], g[2]; w = x1 - x0
                 if a_.tur == "pencere":
                     h = a_.yukseklik; alt = G.pencere_kurali(a_.olcu).esik   # İE-27: 200'ü geçen pencere döşemeden
-                    self._on_pencere(x0 + ox, bot + alt, w, h, a_.olcu, a_.acilis, a_.bolmeler)
+                    self._on_pencere(x0 + ox, bot + alt, w, h, a_.olcu, a_.acilis, a_.bolmeler, a_.karolaj)
                 elif a_.tur == "dis_kapi":
                     h = hy - lento
                     men = None
@@ -1503,10 +1545,13 @@ class Cizici:
             msp.add_lwpolyline([(ox, bot), (W + ox, bot), (W + ox, top), (ox, top)], close=True, dxfattribs={"layer": "ON_GORUNUS"})
             for u in g["derz"]:
                 msp.add_line((u + ox, bot), (u + ox, top), dxfattribs={"layer": "ON_DERZ"})
+            self._cephe_fugasi(taraf, ox, bot, W, hy, [(a["u0"], a["u1"], a["z0"] if a["tur"] == "pencere" else 0.0, a["z1"]) for a in g["acikliklar"]]
+                               + [(min(u for u, _ in p["u"]), max(u for u, _ in p["u"]), min(z for _, z in p["u"]), max(z for _, z in p["u"]))
+                                  for p in vp if p["tur"] == "kolon" and not p.get("acik")])
             for a in g["acikliklar"]:
                 w, h = a["u1"] - a["u0"], a["z1"] - a["z0"]
                 if a["tur"] == "pencere":
-                    self._on_pencere(a["u0"] + ox, bot + a["z0"], w, h, a["olcu"], a.get("acilis"), a.get("bolmeler"))
+                    self._on_pencere(a["u0"] + ox, bot + a["z0"], w, h, a["olcu"], a.get("acilis"), a.get("bolmeler"), a.get("karolaj"))
                 else:
                     self._on_kapi(a["u0"] + ox, bot, w, h, a.get("kapi_turu"), a.get("mentese"))
             for y_ in g.get("yarim", []):                         # İE-29 (AP-12): yarım duvar önde, ardındaki duvarın altını örter
