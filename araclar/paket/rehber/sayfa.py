@@ -38,8 +38,10 @@ def dis_renk_tablosu(kod: str | None) -> dict:
     t = json.loads(DIS_RENK.read_text(encoding="utf-8"))
     if kod not in t["evler"]:
         return {}
+    pn = t["pencere"]                                        # pencere rengi satırı (D-245): beyaz, antrasit gri, altın meşe
     return {"dis_renkler": {**t["metin"], "renkler": t["renkler"],
-                            "metal_anahtarlar": [y["anahtar"] for y in t["yuzeyler"] if y["metal"]]}}
+                            "metal_anahtarlar": [y["anahtar"] for y in t["yuzeyler"] if y["metal"]],
+                            "pencere": {k: pn[k] for k in ("anahtar", "baslik", "duvar_baslik", "aciklama", "renkler")}}}
 
 
 SAC = D.parents[2] / "kurallar" / "rehber" / "sac_parcalari.json"

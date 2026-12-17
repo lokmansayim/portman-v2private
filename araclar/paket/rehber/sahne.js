@@ -2733,6 +2733,8 @@ $('roofTog').addEventListener('click', () => { cutaway = !cutaway; applyVisibili
 /* Dış Renkler sekmesi (BK-139, D-242): bitmiş binada dış yüzeyleri Polisan dış cephe kartelasındaki renkle gösterir. Parça, adım ve
    yazı değişmez; sekme yalnız `D.dis_renkler` varsa kurulur (kural dosyasının `evler` listesi). */
 if (DR) {
+  const PN = DR.pencere || null, pMats = PN ? [...matCache.values()].filter(m => m.name === PN.anahtar) : [];
+  pMats.forEach(m => { m.userData.pstd = m.userData.canli.clone(); });
   const RK = DR.renkler, METAL = DR.metal_anahtarlar, panel = document.querySelector('.panel'), adim = [...panel.children];
   const st = document.createElement('style');
   st.textContent = `.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;flex:0 0 auto}
@@ -2749,6 +2751,7 @@ if (DR) {
 .kartela i{display:block;height:40px;border-radius:6px;border:1px solid var(--line);margin-bottom:3px}
 .kartela button[aria-pressed="true"] i{outline:3px solid var(--accent);outline-offset:1px}
 .kartela small{display:block;font-family:var(--f-mono);font-size:9.5px;color:var(--muted)}
+.rkalt{margin:10px 0 6px}
 .dikkat{font-size:12.5px;line-height:1.45;margin:12px 0 0!important;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 14%,transparent)}`;
   document.head.appendChild(st);
   const tabs = document.createElement('div'); tabs.className = 'tabs'; tabs.setAttribute('role', 'tablist');
@@ -2758,10 +2761,17 @@ if (DR) {
 <div class="secili"><i id="rkKutu"></i><div><b id="rkAd"></b><span id="rkKod"></span></div></div>
 <label class="rkmetal"><input type="checkbox" id="rkMetal" checked> ${DR.metal_kutusu}</label>
 <button class="rkstd" id="rkStd" type="button">Standart renge dön</button>
+${PN ? `<div class="eyebrow rkalt">${PN.baslik} · ${PN.renkler.length} renk</div><ul class="kartela" id="pkartela">${PN.renkler.map((r, k) => `<li><button type="button" data-k="${k}" aria-pressed="false" title="${r.ad}"><i style="background:${r.hex}"></i>${r.ad}</button></li>`).join('')}</ul><div class="eyebrow rkalt">${PN.duvar_baslik}</div>` : ''}
 <ul class="kartela" id="kartela">${RK.map((r, k) => `<li><button type="button" data-k="${k}" aria-pressed="false" title="${r.kod} / ${r.cd} ${r.ad}"><i style="background:${r.hex}"></i>${r.ad}<small>${r.kod}</small></button></li>`).join('')}</ul>
-<p class="dikkat"><b>DİKKAT:</b> ${DR.dikkat}</p><p class="note" style="margin-top:8px">${DR.aciklama}</p>`;
+<p class="dikkat"><b>DİKKAT:</b> ${DR.dikkat}</p><p class="note" style="margin-top:8px">${DR.aciklama}${PN ? ' ' + PN.aciklama : ''}</p>`;
   panel.prepend(tabs); tabs.after(pane);
-  let secili = -1;
+  let secili = -1, pSecili = -1;                              // pSecili < 0: pencere evin kendi renginde
+  const pUygula = () => {                                    // pencere rengi (D-245): yalnız pencere doğraması malzemesi
+    pMats.forEach(m => { const c = pSecili < 0 ? m.userData.pstd : new THREE.Color(PN.renkler[pSecili].hex);
+      m.userData.canli = c.clone(); m.userData.soluk = c.clone().lerp(new THREE.Color(0xffffff), D.soluk || 0); m.color.copy(c); });
+    const std = pMats.length ? '#' + pMats[0].userData.pstd.getHexString() : '';
+    [...$('pkartela').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-pressed', String(pSecili < 0 ? PN.renkler[k].hex.toLowerCase() === std : k === pSecili)));
+  };
   const uygula = () => {
     const cs = secili < 0 ? null : new THREE.Color(RK[secili].hex);
     boyaMats.forEach(m => { const c = cs && (!METAL.includes(m.userData.boya) || $('rkMetal').checked) ? cs : m.userData.std;
@@ -2773,7 +2783,8 @@ if (DR) {
   };
   $('kartela').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; secili = +b.dataset.k; uygula(); });
   $('rkMetal').addEventListener('change', uygula);
-  $('rkStd').addEventListener('click', () => { secili = -1; uygula(); });
+  $('rkStd').addEventListener('click', () => { secili = -1; uygula(); if (PN) { pSecili = -1; pUygula(); } });
+  if (PN) { $('pkartela').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pSecili = +b.dataset.k; pUygula(); }); pUygula(); }
   const sekme = renk => { pane.style.display = renk ? '' : 'none'; adim.forEach(el => { el.style.display = renk ? 'none' : ''; });
     $('tabRenk').setAttribute('aria-selected', String(renk)); $('tabAdim').setAttribute('aria-selected', String(!renk));
     if (renk) { playing = false; goTo(0, false); } };
