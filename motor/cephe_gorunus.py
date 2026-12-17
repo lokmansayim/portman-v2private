@@ -177,6 +177,7 @@ def cati_cizgileri(plan: G.Plan, ie: dict, taraf: str) -> dict:
     from . import cati_prefabrik as CP
     from .genel import cati_genel
     mc = []
+    ie = G.vadili_veranda(ie)                      # BK-139 (D-242): saçak duvarındaki veranda beşiği ana çatının cumbası
     if (ie.get("cati") or {}).get("tip", "besik") == "besik":       # D-31: beşik de dört görünüşte (Motor'un IFC'siyle aynı düzlemler);
         from . import sunum                                          # taşan verandanın çatısı `dxf_out`'ta ayrı çizilir (`veranda`)
         tanim = sunum.cati_tanimi(plan, ie)
@@ -437,6 +438,7 @@ def mahal_cati_parcalari(plan: G.Plan, ie: dict, taraf: str) -> list[dict]:
     yüzünün içinde kalan kiriş yüzü (köşede birleşen iki kirişin ucu) bir kez çizilir."""
     from shapely.geometry import MultiPoint, Polygon as P_, box
     from . import cati_serit, sunum
+    ie = G.vadili_veranda(ie)                      # BK-139 (D-242): saçak duvarındaki veranda beşiği ana çatının cumbası
     if (ie.get("cati") or {}).get("tip", "besik") != "besik":
         if not (ie.get("cati") or {}).get("veranda_panelleri"):
             return []

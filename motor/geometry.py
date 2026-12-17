@@ -615,8 +615,46 @@ def kur(is_emri: dict) -> Plan:
         raise
 
 
+def vadili_veranda(is_emri: dict) -> dict:
+    """BK-139 (D-242; Lokman, 17 Aralık 2026 11:00:56 UTC: "cumbalar her zaman ana çatı ile birleşir yani vadi oluşur"; 11:01:14 UTC, ana
+    çatıdan kopuk veranda çatısına: "böyle bir şey yok bunu kim üretiyorsa sil"): beşik ana çatının SAÇAK duvarındaki taşan verandanın
+    beşiği (`verandalar[].cati.tip: besik` ya da yazılmamış) ayrı küçük çatı değildir; ana çatının cumbasıdır, iki vadiyle ana çatıya girer.
+    İş Emri'nin eşdeğerini döndürür: ana çatı `besik_cumba`, `cumbalar` [{cephe, veranda}], verandada `cati.tip: cumba` (onaylı 52 m² ve
+    55 m² evin yolu, PC-38 eki). Kalkan duvarındaki veranda beşiği (90 m² ev, M-02), tek eğim ve teras paneli aynen. Değişecek bir şey yoksa
+    aynı nesne döner; varsa kopya (girdi değişmez). İki kez çağırmak sonucu değiştirmez. Verandanın yazdığı eğim ya da saçak ana çatınınkinden
+    farklıysa açık hata (K21: cumbada eğim, saçak ve topuk ana çatınındır)."""
+    ana = is_emri.get("cati") or {}
+    vs = is_emri.get("verandalar")
+    if ana.get("tip", "besik") != "besik" or not isinstance(vs, list):
+        return is_emri
+    mahya_y = ana.get("makas_ekseni", "x") == "x"                       # makaslar x'i geçiyorsa mahya y boyunca: saçak duvarları sol ve sağ
+    sacak_cepheleri = ("sol", "sag") if mahya_y else ("on", "arka")
+    secilen = [i for i, v in enumerate(vs) if isinstance(v, dict) and v.get("cephe") in sacak_cepheleri
+               and isinstance(v.get("cati") or {}, dict) and (v.get("cati") or {}).get("tip", "besik") == "besik"]
+    if not secilen:
+        return is_emri
+    import copy
+    ie = copy.deepcopy(is_emri)
+    c = ie.setdefault("cati", {})
+    cumbalar = []
+    for i in secilen:
+        v = ie["verandalar"][i]
+        ad = v.get("ad", v.get("nis"))
+        vc = v.get("cati") or {}
+        for alan, varsayilan in (("egim_yuzde", None), ("sacak_cm", 30)):
+            if alan in vc and abs(float(vc[alan]) - float(ana.get(alan, vc[alan] if varsayilan is None else varsayilan))) > 1e-9:
+                raise IsEmriHatasi(f"Veranda {ad}: saçak duvarındaki veranda beşiği ana çatının cumbasıdır (vadiyle girer; D-242); {alan} ana "
+                                   f"çatınınki olur ({vc[alan]:g} yazılmış, ana çatıda {ana.get(alan, varsayilan)})")
+        v["cati"] = {"tip": "cumba"}
+        cumbalar.append({"cephe": v.get("cephe"), "veranda": ad})
+    c["tip"] = "besik_cumba"
+    c["cumbalar"] = cumbalar
+    return ie
+
+
 def _kur(is_emri: dict) -> Plan:
     global AYNA_Y
+    is_emri = vadili_veranda(is_emri)                      # BK-139 (D-242): saçak duvarındaki veranda beşiği ana çatının cumbası
     aks_durumu_sifirla()                                   # önceki (hatalı bitmiş) kurulumun tablosu ve kesimi sızmasın
     yapi = is_emri["yapi"]
     _k = yapi.get("duvar_kalinligi_cm") or {}

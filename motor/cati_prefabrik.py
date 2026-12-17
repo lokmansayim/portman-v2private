@@ -170,9 +170,6 @@ def _kose_verandasi_cumbasi(u: dict, kutu: tuple, plan: G.Plan | None) -> list[f
     iki vadiyle ana çatıya girer). Başka taşan verandada gövde cumbası olmadan veranda cumbası PC-38'in hatası (K21)."""
     r = _veranda_cumbasi(u, plan)
     v = next(v for v in plan.dis_verandalar if v["ad"] == u["veranda"])
-    if not v.get("nis"):
-        raise PrefabrikCatiHatasi("verandanın cumbası yalnız gövdenin çıkıntılı cumbasıyla birlikte, ikinci cumba olarak yazılır (PC-38); gövde "
-                                  "cumbası olmadan tek veranda cumbası yalnız köşe boşluğundan taşan verandada (`nis`, D-109)")
     x0, y0, x1, y1 = kutu
     bitisik = {"on": r[3] == y0, "arka": r[1] == y1, "sol": r[2] == x0, "sag": r[0] == x1}[u["cephe"]]
     if not bitisik:
@@ -463,6 +460,7 @@ def cati(plan: G.Plan, ie: dict) -> dict:
     """Beşik dışı ana çatı → genel motorun `cati` biçimi. Dönen sözlük `sunum.cati_tanimi`'nin beşik çatısının anahtarlarında,
     ek olarak `tip_adi`, `ust_pay` ve `kalkanlar` (`cati_genel.cati_kur` ve `cephe_gorunus` okur)."""
     from .genel import cati_uretici as CU
+    ie = G.vadili_veranda(ie)                      # BK-139 (D-242): saçak duvarındaki veranda beşiği ana çatının cumbası
     c = ie.get("cati") or {}
     tip = c.get("tip", "besik")
     if tip not in TIPLER:
