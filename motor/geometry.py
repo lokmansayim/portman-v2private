@@ -622,7 +622,8 @@ def vadili_veranda(is_emri: dict) -> dict:
     İş Emri'nin eşdeğerini döndürür: ana çatı `besik_cumba`, `cumbalar` [{cephe, veranda}], verandada `cati.tip: cumba` (onaylı 52 m² ve
     55 m² evin yolu, PC-38 eki). Kalkan duvarındaki veranda beşiği (90 m² ev, M-02), tek eğim ve teras paneli aynen. Değişecek bir şey yoksa
     aynı nesne döner; varsa kopya (girdi değişmez). İki kez çağırmak sonucu değiştirmez. Verandanın yazdığı eğim ya da saçak ana çatınınkinden
-    farklıysa açık hata (K21: cumbada eğim, saçak ve topuk ana çatınındır)."""
+    farklıysa açık hata (K21: cumbada eğim, saçak ve topuk ana çatınındır). Evde başka taşan veranda da varsa açık hata: o birleşimin onaylı
+    örneği yok; kopuk beşik çizilmez, kural uydurulmaz."""
     ana = is_emri.get("cati") or {}
     vs = is_emri.get("verandalar")
     if ana.get("tip", "besik") != "besik" or not isinstance(vs, list):
@@ -633,6 +634,10 @@ def vadili_veranda(is_emri: dict) -> dict:
                and isinstance(v.get("cati") or {}, dict) and (v.get("cati") or {}).get("tip", "besik") == "besik"]
     if not secilen:
         return is_emri
+    if len(vs) > 1:                                                     # K21: öteki verandayla birlikte cumbanın onaylı örneği ve kuralı yok; kopuk beşik de çizilmez
+        adlar = ", ".join(str(vs[i].get("ad", vs[i].get("nis"))) for i in secilen)
+        raise IsEmriHatasi(f"Veranda {adlar}: saçak duvarındaki veranda beşiği ana çatının cumbasıdır (vadiyle girer; D-244); evde başka "
+                           f"taşan veranda da var ({len(vs)} veranda), bu birleşimin kuralı yok. Verandaya tek eğimli çatı yazın ya da Lokman'a sorun")
     import copy
     ie = copy.deepcopy(is_emri)
     c = ie.setdefault("cati", {})
