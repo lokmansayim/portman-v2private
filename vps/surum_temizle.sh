@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# PORTMAN · eski sürüm dizinlerini kaldırır (İE-06; SİLME KAPISI: Lokman ayrı onayla koşar). En yeni PM_TUT (3) sürüm ile 'guncel'
-# ve 'onceki' bağlantılarının hedefleri her zaman kalır. PM_ONAY=evet verilmezse yalnız listeler, hiçbir şey silmez.
-#   ssh portman-vps 'bash /opt/portman/guncel/vps/surum_temizle.sh'                 (liste)
-#   ssh portman-vps 'PM_ONAY=evet bash /opt/portman/guncel/vps/surum_temizle.sh'    (sil)
-# Sınama: PM_KOK, PM_TUT.
+# PORTMAN · eski sürüm dizinlerini kaldırır (İE-06). En yeni PM_TUT (3) sürüm ile 'guncel' ve 'onceki' bağlantılarının hedefleri
+# her zaman kalır. PM_ONAY=evet verilmezse yalnız listeler, hiçbir şey silmez.
+# KURAL (D-240, BK-137; Lokman 17 Aralık 2026 08:21:22 UTC "evet onaylıyorum"): guncelle.sh her sürüm kurulumunda sağlık kapısı
+# geçtikten sonra bu betiği PM_TUT=3 PM_ONAY=evet PM_YARIM=birak ile koşar. Elle koşu (başka sayı, yarım dizinler) Lokman'ın ayrı onayıyla:
+#   ssh -n portman-vps 'bash /opt/portman/guncel/vps/surum_temizle.sh'                 (liste)
+#   ssh -n portman-vps 'PM_ONAY=evet bash /opt/portman/guncel/vps/surum_temizle.sh'    (sil; yarım kalmış '.yarim-…' dizinleri dahil)
+# Sınama: PM_KOK, PM_TUT, PM_YARIM=birak (yarım kalmış dizinlere dokunmaz).
 set -euo pipefail
 KOK="${PM_KOK:-/opt/portman}"; TUT="${PM_TUT:-3}"; ONAY="${PM_ONAY:-}"
 [[ "$TUT" =~ ^[1-9][0-9]?$ ]] || { echo "DUR: PM_TUT 1–99 olmalı" >&2; exit 1; }
@@ -18,7 +20,9 @@ while IFS= read -r d; do
   tam="$(readlink -f "$d")"
   if [ $n -le "$TUT" ] || [[ " $KORU " == *" $tam "* ]]; then echo "   kalır: $(basename "$d")"; else ADAYLAR+=("$d"); fi
 done < <(ls -1dt "$KOK/surumler"/v*/ 2>/dev/null | sed 's:/$::' || true)
-for d in "$KOK/surumler"/.yarim-*/; do                   # yarım kalmış dizinler "en yeni N" sayımına girmez; bağlı değilse her zaman aday
+[ "${PM_YARIM:-}" = "birak" ] && echo "   PM_YARIM=birak: yarım kalmış dizinlere dokunulmaz"
+for d in "$KOK/surumler"/.yarim-*/; do                   # yarım kalmış dizinler "en yeni N" sayımına girmez; bağlı değilse aday
+  [ "${PM_YARIM:-}" = "birak" ] && break
   [ -d "$d" ] || continue
   d="${d%/}"; tam="$(readlink -f "$d")"
   if [[ " $KORU " == *" $tam "* ]]; then echo "   kalır: $(basename "$d")"; else ADAYLAR+=("$d"); fi
