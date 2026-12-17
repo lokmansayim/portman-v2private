@@ -15,6 +15,21 @@
     "HD-480",
     "HD-581"
    ]
+  },
+  "P4": {
+   "karar": "Lokman kart 17 Aralık 2026 08:45:21 UTC \"Onaylıyorum, bu 10 ev\" (soru: \"Dördüncü parti bu 10 evle başlasın mı?\"); liste düzeltmesi: Lokman kart 17 Aralık 2026 10:57:31 UTC \"Onaylıyorum, dördünü değiştir\" (soru: \"Listedeki 4 evi önerdiğim 4 evle değiştireyim mi?\"; HD-002, HD-295, HD-514, HD-625 çıktı: ikisi havuzdaki kampanya gövdesi, biri 33 m², birinin montaj paftası yok; HD-163, HD-421, HD-434, HD-509 girdi)",
+   "evler": [
+    "HD-048",
+    "HD-142",
+    "HD-163",
+    "HD-277",
+    "HD-384",
+    "HD-421",
+    "HD-429",
+    "HD-434",
+    "HD-509",
+    "HD-606"
+   ]
   }
  },
  "elenen": {}
