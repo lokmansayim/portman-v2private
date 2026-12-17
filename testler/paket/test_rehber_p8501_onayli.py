@@ -1,4 +1,4 @@
-"""85 m² 2+1 katalog evinin (P8501 r07) montaj rehberinin bütünü onaylı hedef örnektir (BK-141, D-246; D-28 madde 2 ve 3, D-183 madde 4).
+"""85 m² 2+1 katalog evinin (P8501 r07) montaj rehberinin bütünü onaylı hedef örnektir (BK-141, D-247; D-28 madde 2 ve 3, D-183 madde 4).
 
 Lokman, 17 Aralık 2026 19:36:11 UTC: "onaylıyorum". Rehber 21 adım ve bitmiş bina, 578 parçadır.
 
@@ -30,7 +30,7 @@ def test_kayit():
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
     assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (21, 578, 578, 22, [])
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
-    for s in ("17 Aralık 2026 19:36:11 UTC", "onaylıyorum", "araclar/paket/girdi/P8501_r07_rehber.json", "D-246",
+    for s in ("17 Aralık 2026 19:36:11 UTC", "onaylıyorum", "araclar/paket/girdi/P8501_r07_rehber.json", "D-247",
               "ff39d4aae49fcfef1b27da927ea4893ed902973870ee1173c4d2777dc89cbb4c"):
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
@@ -56,7 +56,7 @@ def test_onayli_parcalar_hedefte():
 @pytest.mark.skipif(iz.hazir() is not None, reason=f"rehber izi: {iz.hazir()}")
 def test_rehberin_butunu_onayli_ornek(tmp_path):
     """Komut (`python -m araclar.paket KP-85 <çıktı> --is-emri araclar/paket/girdi/P8501_r07_rehber.json`) sayfayı yazar; sayfanın izi
-    Lokman'ın onayladığı sayfanın iziyle aynıdır (D-246)."""
+    Lokman'ın onayladığı sayfanın iziyle aynıdır (D-247)."""
     from motor import geometry as G
     from araclar.paket import uret
     try:

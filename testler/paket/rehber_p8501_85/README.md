@@ -1,4 +1,4 @@
-# Montaj rehberinin hedef örneği: 85 m² 2+1 katalog evi (82,91 m² brüt), 17 Aralık 2026 onayı (D-246; D-28 madde 2)
+# Montaj rehberinin hedef örneği: 85 m² 2+1 katalog evi (82,91 m² brüt), 17 Aralık 2026 onayı (D-247; D-28 madde 2)
 
 | | |
 |---|---|
