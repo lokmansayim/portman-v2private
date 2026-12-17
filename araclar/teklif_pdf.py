@@ -213,10 +213,54 @@ def teknik_ekleri(teknik: list[list[str]], kapsam: list[str], kalin: dict[str, s
     return teknik, [f"{a}: {v}" for a, v in cik] + list(kapsam), k
 
 
+def standart_satirlara_topla(form: dict, teknik: list[list[str]], kalin: dict) -> tuple[list[list[str]], dict]:
+    """04 yalnız formun standart satırlarını basar (`form.json › teknik`); İş Emri'nin ek özelliği ayrı satır olmaz, kural tablosundaki
+    yerine yazılır (`form.json › ozellik_yeri`). Hakem Lokman'ın verdiği gerçek formlardır (Drive "Portman Arşiv" › Teklif örnekleri ›
+    Verilen teklifler; 20 Ağustos 2026, 87 m²: "Çatı Şekli: Beşik Çatı, CUMBA - Nem Bariyeri + 11mm OSB + Trapez (paslanmaya karşı
+    yüksek dirençli, üzeri polyester boyalı galvanizli çelik sac) - Antrasit Gri", "Dereler, Saçaklar: Renkli Metal - ANTRASİT GRİ").
+    Biçimler: `kaplama` "<satır> - <değer>", değer "trapez" içeriyorsa formun standart yazısındaki açıklama parantezi eklenir, satır
+    formun standart yazısıysa yalnız başı kalır; `ek` "<satır> - <değer>"; `deger` satırın değeri olur; `yazilmaz` forma girmez.
+    Hedef satır yoksa (alıcıya ait), değer "Alıcıya ait" ise ya da satır değeri zaten yazıyorsa bir şey eklenmez. Kalın kısımlar
+    hedef satıra taşınır. Tabloda yeri olmayan ek satır kalırsa ValueError: form basılmaz, önce kural satırı yazılır."""
+    kural = (form.get("ozellik_yeri") or {}).get("satirlar") or {}
+    std = {kucuk(a): m for a, m in form["teknik"]}
+    teknik = [list(r) for r in teknik]
+    kalin = {a: ([v] if isinstance(v, str) else list(v)) for a, v in kalin.items()}
+    sonuc = [r for r in teknik if kucuk(r[0]) in std]
+    yer = {kucuk(r[0]): r for r in sonuc}
+    yersiz = []
+    for ad, v in [r for r in teknik if kucuk(r[0]) not in std]:
+        k = next((x for a, x in kural.items() if kucuk(a) == kucuk(ad)), None)
+        if k is None:
+            yersiz.append(ad)
+            continue
+        tasinan = kalin.pop(ad, [])
+        hedef = yer.get(kucuk(k.get("satir") or ""))
+        if k["bicim"] == "yazilmaz" or hedef is None or kucuk(v) == kucuk("Alıcıya ait"):
+            continue
+        if k["bicim"] == "deger":
+            hedef[1] = v
+        elif kucuk(v) not in kucuk(hedef[1]):
+            s0 = std[kucuk(hedef[0])]
+            if k["bicim"] == "kaplama":
+                hedef[1] = f"{(s0.split(' - ')[0] if hedef[1] == s0 else hedef[1])} - {v}"
+                if "trapez" in kucuk(v) and "(" in s0:
+                    hedef[1] += " (" + s0.split("(", 1)[1]
+            else:
+                hedef[1] = f"{hedef[1]} - {v}"
+        if tasinan:
+            kalin[hedef[0]] = list(kalin.get(hedef[0]) or []) + [x for x in tasinan if x in hedef[1]]
+    if yersiz:
+        raise ValueError(f"teklif formu: 04'te standart dışı satır {yersiz}; kurallar/teklif/form.json › ozellik_yeri'nde yeri yok. "
+                         f"Standart satırlar: {[a for a, _ in form['teknik']]}")
+    return sonuc, kalin
+
+
 def _teknik_kapsam(form: dict, ie: dict, sec: dict, ek: dict | None = None) -> str:
     """04 (standart dışı kalın) ve 05; `ek` bayi formunun ekleri (D-77, `teknik_ekleri`)."""
     teknik, kapsam = teknik_ve_kapsam(form, ie, sec["ozellikler"])
     teknik, kapsam, kalin = teknik_ekleri(teknik, kapsam, standart_disi(form, ie, teknik), ek)
+    teknik, kalin = standart_satirlara_topla(form, teknik, kalin)
     k = ["<h2>04 &nbsp; PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLERİ</h2><table>"]
     k += [satir(ad, v, kalin.get(ad)) for ad, v in teknik]
     k.append("</table><h2>05 &nbsp; KAPSAM DIŞI İŞLER (BAYİ/SAHA SORUMLULUKLARI)</h2><table>")
