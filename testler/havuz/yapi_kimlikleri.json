@@ -1,7 +1,7 @@
 {
  "sema": "portman.havuz_kimlik_tablosu/0.1",
  "aciklama": "Havuz evlerinin yapı kimliği tablosu. Elle yazılmaz: python3 araclar/havuz_kimlik.py kur. Ad yok, yalnız havuz kodu. Prefabrikte alan Motor'un net alanı, çelikte genel motorun metrajı; derinlik girişten kapı sayısı.",
- "ev": 72,
+ "ev": 73,
  "evler": [
   {
    "kod": "KT05",
@@ -17714,6 +17714,300 @@
     "cati_yuzey_orani": null,
     "derinlik_en_cok": 3,
     "derinlik_ortalama": 2.4
+   }
+  },
+  {
+   "kod": "PA72",
+   "gosterim": "PA-72",
+   "yapi_turu": "prefabrik",
+   "kaynak": "is_emri/adaylar/PA72.json",
+   "kaynak_sha256": "ed86d402347047781d910dfdde8b4ccf61b5e758c2a3587823cbf1b522da7968",
+   "alan_olcusu": "motor_net",
+   "oda_programi": "3+1",
+   "dis_olcu_cm": [
+    1275.0,
+    868.8
+   ],
+   "oturum_m2": 108.55,
+   "kapali_m2": 89.74,
+   "veranda_m2": 18.81,
+   "cati": "besik",
+   "duzen": "hol_merkezli",
+   "merkez": "HOL",
+   "imza": "5cb36f0808dc6eaa",
+   "mahaller": [
+    {
+     "ad": "YATAK ODASI 1",
+     "islev": [
+      "yatak_odasi"
+     ],
+     "sinif": "ic",
+     "alan_m2": 12.95,
+     "derinlik": 3,
+     "cepheler": [
+      "K",
+      "B"
+     ],
+     "pencere": 1
+    },
+    {
+     "ad": "WC",
+     "islev": [
+      "banyo"
+     ],
+     "sinif": "ic",
+     "alan_m2": 5.95,
+     "derinlik": 3,
+     "cepheler": [
+      "K"
+     ],
+     "pencere": 1
+    },
+    {
+     "ad": "YATAK ODASI 2",
+     "islev": [
+      "yatak_odasi"
+     ],
+     "sinif": "ic",
+     "alan_m2": 9.0,
+     "derinlik": 3,
+     "cepheler": [
+      "K"
+     ],
+     "pencere": 1
+    },
+    {
+     "ad": "YATAK ODASI 3",
+     "islev": [
+      "yatak_odasi"
+     ],
+     "sinif": "ic",
+     "alan_m2": 11.41,
+     "derinlik": 3,
+     "cepheler": [
+      "K",
+      "D"
+     ],
+     "pencere": 1
+    },
+    {
+     "ad": "HOL",
+     "islev": [
+      "hol"
+     ],
+     "sinif": "ic",
+     "alan_m2": 11.61,
+     "derinlik": 2,
+     "cepheler": [],
+     "pencere": 0
+    },
+    {
+     "ad": "MUTFAK",
+     "islev": [
+      "mutfak"
+     ],
+     "sinif": "ic",
+     "alan_m2": 11.18,
+     "derinlik": 3,
+     "cepheler": [],
+     "pencere": 2
+    },
+    {
+     "ad": "SALON",
+     "islev": [
+      "salon"
+     ],
+     "sinif": "ic",
+     "alan_m2": 22.7,
+     "derinlik": 3,
+     "cepheler": [
+      "G",
+      "B"
+     ],
+     "pencere": 1
+    },
+    {
+     "ad": "VERANDA",
+     "islev": [
+      "veranda"
+     ],
+     "sinif": "veranda",
+     "alan_m2": 18.81,
+     "derinlik": 1,
+     "cepheler": [
+      "G",
+      "B",
+      "D"
+     ],
+     "pencere": 0
+    }
+   ],
+   "baglantilar": [
+    {
+     "a": "HOL",
+     "b": "MUTFAK",
+     "kapi": 1,
+     "acik": false,
+     "ortak_duvar_cm": 561.8
+    },
+    {
+     "a": "HOL",
+     "b": "SALON",
+     "kapi": 1,
+     "acik": false,
+     "ortak_duvar_cm": 379.5
+    },
+    {
+     "a": "HOL",
+     "b": "VERANDA",
+     "kapi": 1,
+     "acik": false,
+     "ortak_duvar_cm": 188.2
+    },
+    {
+     "a": "HOL",
+     "b": "WC",
+     "kapi": 1,
+     "acik": false,
+     "ortak_duvar_cm": 125.5
+    },
+    {
+     "a": "HOL",
+     "b": "YATAK ODASI 1",
+     "kapi": 1,
+     "acik": false,
+     "ortak_duvar_cm": 125.5
+    },
+    {
+     "a": "HOL",
+     "b": "YATAK ODASI 2",
+     "kapi": 1,
+     "acik": false,
+     "ortak_duvar_cm": 376.5
+    },
+    {
+     "a": "HOL",
+     "b": "YATAK ODASI 3",
+     "kapi": 1,
+     "acik": false,
+     "ortak_duvar_cm": 125.5
+    },
+    {
+     "a": "MUTFAK",
+     "b": "VERANDA",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 687.2
+    },
+    {
+     "a": "MUTFAK",
+     "b": "YATAK ODASI 3",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 125.5
+    },
+    {
+     "a": "SALON",
+     "b": "VERANDA",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 125.5
+    },
+    {
+     "a": "SALON",
+     "b": "YATAK ODASI 1",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 439.2
+    },
+    {
+     "a": "SALON",
+     "b": "dis",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 944.2
+    },
+    {
+     "a": "VERANDA",
+     "b": "YATAK ODASI 3",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 188.2
+    },
+    {
+     "a": "VERANDA",
+     "b": "dis",
+     "kapi": 0,
+     "acik": true,
+     "ortak_duvar_cm": 1275.2
+    },
+    {
+     "a": "WC",
+     "b": "YATAK ODASI 1",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 376.5
+    },
+    {
+     "a": "WC",
+     "b": "YATAK ODASI 2",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 251.0
+    },
+    {
+     "a": "WC",
+     "b": "dis",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 251.0
+    },
+    {
+     "a": "YATAK ODASI 1",
+     "b": "dis",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 690.2
+    },
+    {
+     "a": "YATAK ODASI 2",
+     "b": "YATAK ODASI 3",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 251.0
+    },
+    {
+     "a": "YATAK ODASI 2",
+     "b": "dis",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 376.5
+    },
+    {
+     "a": "YATAK ODASI 3",
+     "b": "dis",
+     "kapi": 0,
+     "acik": false,
+     "ortak_duvar_cm": 690.2
+    }
+   ],
+   "sayisal": {
+    "oturum_m2": 108.55,
+    "kapali_m2": 89.74,
+    "veranda_orani": 0.173,
+    "en_boy": 1.468,
+    "kompaktlik": 0.986,
+    "yatak": 3,
+    "banyo": 1,
+    "mahal": 8,
+    "kapi": 7,
+    "pencere": 7,
+    "islak_orani": 0.07,
+    "pencere_taban_orani": 0.11,
+    "dis_duvar_m_m2": null,
+    "cati_yuzey_orani": null,
+    "derinlik_en_cok": 3,
+    "derinlik_ortalama": 2.62
    }
   }
  ]

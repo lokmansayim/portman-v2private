@@ -27,8 +27,8 @@ def test_628_proje_birer_satir():
 
 
 def test_onayli_ev_sayisi():
-    assert len(ONAYLI) == 32
-    assert sum(1 for r in TABLO["projeler"] if r["pafta"]["guven"] == "onayli") == 32
+    assert len(ONAYLI) == 33
+    assert sum(1 for r in TABLO["projeler"] if r["pafta"]["guven"] == "onayli") == 33
 
 
 @pytest.mark.parametrize("kod", sorted(ONAYLI))

@@ -2,8 +2,8 @@
  "aciklama": "Disk arşivi ↔ havuz kıyası (İE-43 PR-10, D-201). Elle yazılmaz: python3 araclar/hdd_kalan.py kur. Sınıf tahmindir (testler/hdd/sinif_tahmini.json). Ad yok, yalnız HD kodu.",
  "sayilar": {
   "proje": 628,
-  "havuzda": 32,
-  "partide": 7,
+  "havuzda": 33,
+  "partide": 6,
   "elendi": 0,
   "kalan": 589,
   "kalan_sinif": {
@@ -18,6 +18,9 @@
  "havuzda": {
   "HD-012": [
    "PA-57"
+  ],
+  "HD-048": [
+   "PA-72"
   ],
   "HD-054": [
    "PA-67"
@@ -115,7 +118,6 @@
  },
  "partide": {
   "HD-004": "P3",
-  "HD-048": "P4",
   "HD-142": "P4",
   "HD-226": "P3",
   "HD-429": "P4",

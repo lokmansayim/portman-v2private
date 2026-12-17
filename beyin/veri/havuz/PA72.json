@@ -1,0 +1,83 @@
+{
+ "kod": "PA72",
+ "gosterim": "PA-72",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA72.json",
+ "gorsel": "adaylar/PA72.png",
+ "referans_model": "PA-72",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "3+1",
+ "katalog_m2": 109.0,
+ "kapali_m2": 89.7,
+ "veranda_m2": 18.81,
+ "ozet": {
+  "grid": {
+   "x_pano": 10.0,
+   "y_pano": 7
+  },
+  "dis_olcu_cm": [
+   1275.0,
+   868.75
+  ],
+  "brut_m2": 108.55,
+  "pano": 63,
+  "pencere": 7,
+  "kapi": 7,
+  "odalar": {
+   "YATAK ODASI 1": 12.95,
+   "WC": 5.95,
+   "YATAK ODASI 2": 9.0,
+   "YATAK ODASI 3": 11.41,
+   "HOL": 11.61,
+   "MUTFAK": 11.18,
+   "SALON": 22.7,
+   "VERANDA": 18.81
+  }
+ },
+ "kaynak": {
+  "metin": "",
+  "dosya": "testler/havuz/is_emirleri/HD048.json",
+  "ayna": null,
+  "karar": "D-248",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-048",
+   "kart_sha256": "8f46f13aae1ac4c2d810614420421e00bbf0745dbe5e15ae2cb419316e2f725e",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     1275.0,
+     868.75
+    ],
+    "acikla_olcu_cm": [
+     1275.0,
+     868.75
+    ],
+    "brut_m2": 108.55,
+    "kubbe_m2": 1.13,
+    "yatak_odasi": 3,
+    "pencereler": {
+     "105x170": 1,
+     "120x100": 1,
+     "120x120": 4,
+     "120x180": 1,
+     "59x170": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 6,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-02: Makas y'yi geçiyor ama kisa_kenar x: montaj paftalarında köşe makasın oturduğu duvarlardadır; pano ızgarası iki yönde 5 cm kayık olabilir, kisa_kenar: y doğrulanmalı"
+   ]
+  }
+ },
+ "not": ""
+}

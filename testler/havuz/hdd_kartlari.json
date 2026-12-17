@@ -1157,6 +1157,46 @@
     "Veranda gövdenin köşesinde açık mahal. Brüt oturum Motor'un ölçümü (gövde 951,25 × 699 cm; başlık 66 m²).",
     "Çatı: paftada 724 cm makas ve kesik uçlu (kargaburun) 716 cm makaslar, cumba baş makası 436,5 cm. Kayıtta beşik + ön sağda cumba (564,75–951,25 cm, çıkıntısız), 68 m² evdeki gibi (Lokman kartı 17 Aralık 2026 20:55:31 UTC; D-248)."
    ]
+  },
+  "HD-048": {
+   "dis_olcu_cm": [
+    1275.0,
+    868.75
+   ],
+   "brut_oturum_m2": 109.68,
+   "baslik_m2": 110.0,
+   "oda_sayisi": "3+1",
+   "yatak_odasi": 3,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "105/170": 1,
+    "120/100": 1,
+    "120/120": 4,
+    "120/180": 1,
+    "59/170": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 7,
+   "veranda_adedi": 1,
+   "kart_sha256": "8f46f13aae1ac4c2d810614420421e00bbf0745dbe5e15ae2cb419316e2f725e",
+   "kaynak": {
+    "dosya": "HD-048;50",
+    "plan_sirasi": 0,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "elle, paftadan (İE-43 PR-13)"
+   },
+   "varsayim": [
+    "Kart paftadan elle: okuyucu salon ile verandayı ayıramadı; oda programı ve açıklıklar paftadan.",
+    "Veranda gövdenin köşesinde açık mahal, ön şerit 43 cm taşar. Brüt oturum Motor'un ölçümü, kubbe dahil (dış ölçü 1275 × 868,75 cm; başlık 110 m²).",
+    "Çatı: beşik + salonun önünde çapraz cumba + köşeyi dönen veranda paneli + kubbe, Yakup Toyran 101 m² evindeki gibi (D-209). Lokman 17 Aralık 2026 23:19:51 UTC: \"tamam onaylıyorum sorun yok 110 m² için\" (D-248)."
+   ]
   }
  }
 }

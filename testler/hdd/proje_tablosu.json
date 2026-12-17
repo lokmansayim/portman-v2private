@@ -5,13 +5,13 @@
   "proje": 628,
   "durum": {
    "aday": 38,
-   "havuzda": 32,
+   "havuzda": 33,
    "kalan": 551,
-   "partide": 7
+   "partide": 6
   },
   "pafta_guveni": {
-   "belirsiz": 60,
-   "onayli": 32,
+   "belirsiz": 59,
+   "onayli": 33,
    "otomatik": 133,
    "yok": 403
   }
@@ -2223,9 +2223,11 @@
   },
   {
    "kod": "HD-048",
-   "durum": "partide",
-   "parti": "P4",
-   "havuz": [],
+   "durum": "havuzda",
+   "parti": null,
+   "havuz": [
+    "PA-72"
+   ],
    "dizin": {
     "dosya": 52,
     "uzantilar": {
@@ -2255,29 +2257,46 @@
     "yil_son": 2020
    },
    "pafta": {
-    "guven": "belirsiz",
-    "neden": "adı eşleşen 10 plan 4 ayrı dış ölçüde",
-    "aday_plan": 264,
-    "aday_olculer": [
-     [
-      1170.87,
-      851.5
-     ],
-     [
-      1202.25,
-      828.0
-     ],
-     [
-      1202.25,
-      860.0
-     ],
-     [
-      1202.25,
-      868.0
-     ]
+    "guven": "onayli",
+    "secim": "havuz",
+    "kaynak": "HD-048;50 · plan 0",
+    "dis_olcu_cm": [
+     1275.0,
+     868.75
+    ],
+    "baslik_m2": 110.0,
+    "net_m2": null,
+    "oda_sayisi": "3+1",
+    "yatak_odasi": 3,
+    "veranda_adedi": 1,
+    "kapi_adedi": 7,
+    "cati_sekli": null,
+    "dis_duvar": null,
+    "ic_duvar": null,
+    "acikliklar": {
+     "105/170": 1,
+     "120/100": 1,
+     "120/120": 4,
+     "120/180": 1,
+     "59/170": 2,
+     "60/40": 1
+    },
+    "brut_oturum_m2": 109.68,
+    "varsayim": [
+     "Kart paftadan elle: okuyucu salon ile verandayı ayıramadı; oda programı ve açıklıklar paftadan.",
+     "Veranda gövdenin köşesinde açık mahal, ön şerit 43 cm taşar. Brüt oturum Motor'un ölçümü, kubbe dahil (dış ölçü 1275 × 868,75 cm; başlık 110 m²).",
+     "Çatı: beşik + salonun önünde çapraz cumba + köşeyi dönen veranda paneli + kubbe, Yakup Toyran 101 m² evindeki gibi (D-209). Lokman 17 Aralık 2026 23:19:51 UTC: \"tamam onaylıyorum sorun yok 110 m² için\" (D-248)."
     ]
    },
-   "kimlik": []
+   "kimlik": [
+    {
+     "havuz": "PA-72",
+     "oda_programi": "3+1",
+     "oturum_m2": 108.55,
+     "duzen": "hol_merkezli",
+     "imza": "5cb36f0808dc6eaa"
+    }
+   ]
   },
   {
    "kod": "HD-049",
