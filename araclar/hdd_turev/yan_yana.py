@@ -66,6 +66,20 @@ for d in mplan.duvarlar:
         sinif[id(pn)] = "ayni" if fark <= 1.6 else ("kaydi" if fark <= 5.1 else "degisti")
 n = {k: sum(1 for v in sinif.values() if v == k) for k in ("ayni", "kaydi", "degisti")}
 DK.ciz(axs[1], mplan, sinif, f"Motor'un pano dizilimi · {DK.tr(mplan.W)} × {DK.tr(mplan.H)} cm · {len(mplan.panolar)} pano")
+from matplotlib.patches import Polygon as _Cokgen
+for kb in getattr(mplan, "kubbeler", None) or []:      # kubbe: Motor'un plan geometrisi (üç pano, üçü de pencereli); pano dizilimi çizimi düz çiziyordu
+    axs[1].add_patch(_Cokgen(kb["ic_alan"], closed=True, fc="#ffffff", ec="none", zorder=1))
+    axs[1].add_patch(_Cokgen(kb["bant"], closed=True, fc="#d9d9d9", ec="#777777", lw=0.8, zorder=3))
+    for q in kb["panolar"]:
+        (a0, a1), (b0, b1) = q["dis_kenar"], q["ic_kenar"]
+        pay = (q["boy"] - float(q["pencere"].split("x")[0])) / 2.0 / q["boy"]
+        ara = lambda p0, p1, t: (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t)
+        axs[1].add_patch(_Cokgen([ara(a0, a1, pay), ara(a0, a1, 1 - pay), ara(b0, b1, 1 - pay), ara(b0, b1, pay)], closed=True,
+                                 fc="#ffffff", ec="#d40000", lw=1.6, zorder=4))
+        o, n_ = q["orta"], q["disari"]
+        axs[1].text(o[0] + n_[0] * 30, o[1] + n_[1] * 30, q["pencere"].replace("x", "/"), ha="center", va="center", fontsize=8, color="#d40000", zorder=5)
+    for (p0, p1) in kb["derzler"]:
+        axs[1].plot([p0[0], p1[0]], [p0[1], p1[1]], color="#000000", lw=0.7, zorder=4)
 axs[1].set_xlim(-vd["sol"] - 60 - 110, mplan.W + vd["sag"] + 60)
 axs[1].set_ylim(-vd["on"] - 60 - 60, mplan.H + vd["arka"] + 60)
 import uydur as UY
