@@ -36,6 +36,12 @@ const fs = require('fs');
     iz.metalsiz = await oku();
     await p.check('#rkMetal'); await p.click('#rkStd'); await p.waitForTimeout(1500);
     iz.standart = await oku();
+    iz.pencere_sayisi = await p.evaluate(() => document.querySelectorAll('#pkartela button').length);
+    const basili = () => p.evaluate(() => [...document.querySelectorAll('#pkartela button')].map(x => x.getAttribute('aria-pressed') === 'true'));
+    iz.pencere_once = await basili(); iz.pencere = [];
+    for (let k = 0; k < iz.pencere_sayisi; k++) { await p.click(`#pkartela button[data-k="${k}"]`); await p.waitForTimeout(800); iz.pencere.push({ renk: await oku(), basili: await basili() }); }
+    await p.click('#rkStd'); await p.waitForTimeout(800);
+    iz.pencere_standart = await oku();
     await p.click('#tabAdim');
     iz.adim_gorunur = await p.evaluate(() => document.getElementById('stepList').offsetParent !== null && document.getElementById('renkPane').offsetParent === null);
   }

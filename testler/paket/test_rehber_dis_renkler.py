@@ -109,3 +109,33 @@ def test_63m2_metal_kutusu_ve_standart(sekme_izi):
     for k in ("pdis", "betopan"):
         assert s["metalsiz"][k]["boya"] == [renk], k
     assert s["standart"] == s["once"]
+
+
+def test_pencere_kaydi():
+    """D-245: pencere rengi üç renktir (beyaz, antrasit gri, altın meşe; Lokman'ın sözü). Malzeme anahtarı sahnenin pencere doğramasıdır;
+    beyaz ve antrasit gri rehberin bugünkü pencere renkleridir. Altın meşenin ekran değeri varsayımdır ve kayıt bunu yazar."""
+    pn = TABLO["pencere"]
+    assert [r["ad"] for r in pn["renkler"]] == ["Beyaz", "Antrasit gri", "Altın meşe"]
+    assert all(re.fullmatch(r"#[0-9A-F]{6}", r["hex"]) for r in pn["renkler"])
+    assert pn["durum"] == "lokman" and "16:42:59" in pn["kaynak"] and "altın meşe" in pn["kaynak"] and "16:47:49" in pn["kaynak"]
+    assert pn["hex"]["durum"] == "varsayim"
+    m = re.search(r"^  pvc:\s+\{ color: 0x([0-9a-f]{6}),", SAHNE, re.M)
+    assert pn["anahtar"] == "pvc" and m and "#" + m.group(1).upper() == pn["renkler"][1]["hex"]
+    veri = (KOK / "araclar" / "paket" / "rehber" / "veri.py").read_text(encoding="utf-8")
+    assert '"renk": {"pvc": 0x%s} if pvc_beyaz' % pn["renkler"][0]["hex"][1:] in veri
+    assert "matB('pvc'," not in SAHNE                         # pencere boya yüzeyi değildir; duvar rengi pencereye işlenmez
+    d = sayfa.dis_renk_tablosu("TK-11")["dis_renkler"]["pencere"]
+    assert d["renkler"] == pn["renkler"] and d["baslik"] == "Pencere rengi"
+
+
+def test_63m2_pencere_rengi_yalniz_dogramada(sekme_izi):
+    """Açılışta pencere evin kendi rengindedir (63 m²: beyaz kutusu basılı). Seçilen pencere rengi yalnız pencere doğramasının
+    malzemesindedir; öteki bütün malzemeler aynı kalır. "Standart renge dön" pencereyi de ilk rengine getirir."""
+    s, pn = sekme_izi, TABLO["pencere"]
+    assert s["hatalar"] == [] and s["pencere_sayisi"] == 3 and s["pencere_once"] == [True, False, False]
+    assert s["once"]["pvc"] == {"boya": [], "oteki": [pn["renkler"][0]["hex"].lower()]}
+    for k, kayit in enumerate(s["pencere"]):
+        assert kayit["basili"] == [j == k for j in range(3)]
+        assert kayit["renk"]["pvc"]["oteki"] == [pn["renkler"][k]["hex"].lower()], k
+        assert {a: v for a, v in kayit["renk"].items() if a != "pvc"} == {a: v for a, v in s["once"].items() if a != "pvc"}, k
+    assert s["pencere_standart"] == s["once"]
