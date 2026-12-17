@@ -1,0 +1,299 @@
+{
+ "is_emri_no": "PM-ADAY-PA71",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "ADAY",
+   "ad": "Aday kaydı"
+  },
+  "musteri_adi": "ADAY PA71",
+  "metin": "İE-43: HD-509 montaj paftasından elle kuruldu (D-248). Pafta düzeltilmedi; farklar varsayımlarda."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6.0
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 951.25,
+   "y": 699.0
+  },
+  "referans_model": "PA-71",
+  "grid": {
+   "x_pano": 7.5,
+   "y_pano": 5.5
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "kapi_yeri": "ortada",
+   "dis_pano_dayanagi": [
+    {
+     "y": 135.5,
+     "aralik_cm": [
+      135.5,
+      261.0
+     ],
+     "cephe": "sol"
+    },
+    {
+     "y": 689.0,
+     "aralik_cm": [
+      10.0,
+      689.0
+     ],
+     "cephe": "sag"
+    },
+    {
+     "x": 67.75,
+     "aralik_cm": [
+      67.75,
+      193.25
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 193.25,
+     "aralik_cm": [
+      193.25,
+      318.75
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 318.75,
+     "aralik_cm": [
+      318.75,
+      444.25
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 569.75,
+     "aralik_cm": [
+      569.75,
+      695.25
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 695.25,
+     "aralik_cm": [
+      695.25,
+      820.75
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 67.75,
+     "aralik_cm": [
+      5.0,
+      444.25
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 569.75,
+     "aralik_cm": [
+      569.75,
+      946.25
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 318.75,
+     "aralik_cm": [
+      318.75,
+      569.75
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 512.0
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "SALON+MUTFAK",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5.0,
+     10.0,
+     381.5,
+     261.0
+    ],
+    [
+     5.0,
+     261.0,
+     569.75,
+     512.0
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     381.5,
+     10.0,
+     569.75,
+     261.0
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 1",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     569.75,
+     10.0,
+     946.25,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     569.75,
+     386.5,
+     946.25,
+     689.0
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     5.0,
+     512.0,
+     569.75,
+     689.0
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON+MUTFAK",
+   "duvar": "sol"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 1",
+   "duvar": "sag"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "YATAK ODASI 2",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "SALON+MUTFAK",
+   "duvar": "on",
+   "pano": 1
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "SALON+MUTFAK"
+   ],
+   "pano": 3
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON+MUTFAK",
+    "WC"
+   ],
+   "duvar": "on"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON+MUTFAK",
+    "YATAK ODASI 1"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON+MUTFAK",
+    "YATAK ODASI 2"
+   ]
+  }
+ ],
+ "cati": {
+  "tip": "besik_cumba",
+  "egim_yuzde": 32.9,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y",
+  "cumbalar": [
+   {
+    "cephe": "on",
+    "bas_cm": 564.75,
+    "bit_cm": 951.25,
+    "cikinti_cm": 0
+   }
+  ]
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan"
+  ]
+ },
+ "varsayimlar": [
+  "İş Emri paftadan elle kuruldu (okuyucu `plan_geometri` bu planı tam okuyamadı); Lokman pafta ↔ Motor görselinde gördü ve onayladı (D-248).",
+  "Okuyucunun yazdığı girinti kaldırıldı; SALON + MUTFAK L biçimli, veranda gövdenin köşesinde açık mahal.",
+  "Çatı: beşik + ön sağda cumba (564,75–951,25 cm, çıkıntısız), 68 m² evdeki (HD-163) gibi. Paftadaki kesik uçlu (kargaburun) makas kayıtta yok.",
+  "Eğim %32,9, saçak 30 cm, topuk 10 cm (paftanın planında eğim yok; prefabrik standardı).",
+  "İç duvar kalınlıkları karışık {6.0: 4, 10.0: 2}; çoğunluk 6 cm yazıldı.",
+  "Pano dizilimi paftadan: sol hattında y 135.5'dan 125,5; sag hattında y 689'dan 125,5; arka hattında x 67.75'dan 125,5; arka hattında x 193.25'dan 125,5; arka hattında x 318.75'dan 125,5; arka hattında x 569.75'dan 125,5; arka hattında x 695.25'dan 125,5; arka hattında x 67.75'dan 125,5; arka hattında x 569.75'dan 125,5; 512.0 hattında x 318.75'dan 125,5 (dizilim.dis_pano_dayanagi)."
+ ]
+}

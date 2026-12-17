@@ -1202,6 +1202,42 @@
    ]
   ]
  },
+ "is_emri/adaylar/PA66.json": {
+  "VERANDA": [
+   [
+    376.5,
+    0
+   ],
+   [
+    193.25,
+    1
+   ]
+  ]
+ },
+ "is_emri/adaylar/PA67.json": {
+  "VERANDA": [
+   [
+    256.0,
+    0
+   ],
+   [
+    251.0,
+    1
+   ]
+  ]
+ },
+ "is_emri/adaylar/PA71.json": {
+  "VERANDA": [
+   [
+    564.75,
+    1
+   ],
+   [
+    182.0,
+    1
+   ]
+  ]
+ },
  "is_emri/adaylar/TEST01.json": {
   "VERANDA": [
    [

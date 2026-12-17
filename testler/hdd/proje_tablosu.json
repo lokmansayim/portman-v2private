@@ -5,20 +5,21 @@
   "proje": 628,
   "durum": {
    "aday": 38,
-   "havuzda": 26,
+   "havuzda": 32,
    "kalan": 551,
-   "partide": 13
+   "partide": 7
   },
   "pafta_guveni": {
-   "belirsiz": 62,
-   "onayli": 26,
-   "otomatik": 137,
+   "belirsiz": 60,
+   "onayli": 32,
+   "otomatik": 133,
    "yok": 403
   }
  },
  "otomatik_okuma_isabeti": {
   "ev": [
    "HD-012",
+   "HD-054",
    "HD-055",
    "HD-118",
    "HD-130",
@@ -31,42 +32,45 @@
    "HD-251",
    "HD-252",
    "HD-259",
+   "HD-277",
+   "HD-290",
    "HD-390",
    "HD-392",
    "HD-420",
    "HD-469",
    "HD-471",
    "HD-506",
+   "HD-509",
    "HD-596"
   ],
   "alanlar": {
    "dis_olcu_cm": [
-    19,
-    20
+    22,
+    24
    ],
    "baslik_m2": [
-    19,
-    20
+    23,
+    24
    ],
    "oda_sayisi": [
-    19,
-    19
+    21,
+    22
    ],
    "yatak_odasi": [
-    19,
-    19
+    21,
+    22
    ],
    "veranda_adedi": [
-    18,
-    19
+    20,
+    22
    ],
    "kapi_adedi": [
-    18,
-    19
+    22,
+    23
    ],
    "acikliklar": [
-    19,
-    20
+    20,
+    24
    ]
   }
  },
@@ -2496,9 +2500,11 @@
   },
   {
    "kod": "HD-054",
-   "durum": "partide",
-   "parti": "P4",
-   "havuz": [],
+   "durum": "havuzda",
+   "parti": null,
+   "havuz": [
+    "PA-67"
+   ],
    "dizin": {
     "dosya": 11,
     "uzantilar": {
@@ -2524,15 +2530,15 @@
     "yil_son": 2020
    },
    "pafta": {
-    "guven": "otomatik",
-    "secim": "ad_eslesti",
-    "kaynak": "HD-054;11 · plan 1",
+    "guven": "onayli",
+    "secim": "havuz",
+    "kaynak": "HD-054;10 · plan 1",
     "dis_olcu_cm": [
      773.0,
      888.5
     ],
     "baslik_m2": 70.0,
-    "net_m2": 64.6,
+    "net_m2": null,
     "oda_sayisi": "3+1",
     "yatak_odasi": 3,
     "veranda_adedi": 1,
@@ -2544,40 +2550,23 @@
      "120/120": 6,
      "60/40": 1
     },
-    "pano_sayisi": 22,
-    "sablon": "bantli",
-    "mahaller": [
-     [
-      "WC",
-      4.42
-     ],
-     [
-      "Y.ODASI",
-      9.34
-     ],
-     [
-      "Y.ODASI",
-      11.45
-     ],
-     [
-      "HOL",
-      2.29
-     ],
-     [
-      "ODA",
-      6.02
-     ],
-     [
-      "SALON",
-      24.53
-     ],
-     [
-      "VERANDA",
-      6.55
-     ]
+    "brut_oturum_m2": 68.86,
+    "varsayim": [
+     "Gövde 773 × 888,5 cm; paftadaki 823 cm saçağın ölçüsü (gövde + 2 × 25). Brüt oturum Motor'un ölçümü (başlık 70 m²).",
+     "Oda programı: 2 yatak odası + 6 m² ODA + salon; kart ODA'yı yatak odası sayar (3+1).",
+     "Pencereler standart panoyla; paftaya göre 10 cm sağda (paftada ilk pano 52,75 cm; Lokman kartı 17 Aralık 2026 13:56:54 UTC; D-248).",
+     "Çatı: gerçek listede düz beşik, 2 baş + 6 orta makas L 7850; kayıtta beşik, makas ekseni x (Lokman kartı 14:00:03 UTC)."
     ]
    },
-   "kimlik": []
+   "kimlik": [
+    {
+     "havuz": "PA-67",
+     "oda_programi": "3+1",
+     "oturum_m2": 68.86,
+     "duzen": "hol_merkezli",
+     "imza": "b6367079cdd81678"
+    }
+   ]
   },
   {
    "kod": "HD-055",
@@ -7206,9 +7195,11 @@
   },
   {
    "kod": "HD-163",
-   "durum": "partide",
-   "parti": "P4",
-   "havuz": [],
+   "durum": "havuzda",
+   "parti": null,
+   "havuz": [
+    "PA-66"
+   ],
    "dizin": {
     "dosya": 31,
     "uzantilar": {
@@ -7237,11 +7228,43 @@
     "yil_son": 2019
    },
    "pafta": {
-    "guven": "belirsiz",
-    "neden": "16 plan var, hiçbirinin adı projeyle eşleşmedi",
-    "aday_plan": 16
+    "guven": "onayli",
+    "secim": "havuz",
+    "kaynak": "HD-163;9 · plan 10",
+    "dis_olcu_cm": [
+     763.0,
+     898.5
+    ],
+    "baslik_m2": 68.0,
+    "net_m2": null,
+    "oda_sayisi": "2+1",
+    "yatak_odasi": 2,
+    "veranda_adedi": 1,
+    "kapi_adedi": 4,
+    "cati_sekli": null,
+    "dis_duvar": null,
+    "ic_duvar": null,
+    "acikliklar": {
+     "120/120": 3,
+     "120/180": 2,
+     "60/40": 1
+    },
+    "brut_oturum_m2": 68.74,
+    "varsayim": [
+     "Paftada oda sayısı yazısı okunmadı: 2 yatak odası + salon (2+1), veranda gövdenin içinde; elle.",
+     "Brüt oturum Motor'un ölçümü (gövde 763 × 898,5 cm; paftanın başlığı 68 m²). Paftadaki 948,5 cm saçağın ölçüsü.",
+     "Çatı: paftada ana makas 760,25 cm ve kesik uçlu (kargaburun) makaslar, cumba makası 431,5 cm. Kayıtta beşik + ön solda cumba (0–381,5 cm, çıkıntısız), ana çatı bütün gövdede (Lokman kartı 17 Aralık 2026 13:51:46 UTC \"A: ana çatı bütün gövdede\"; D-248). Motor kargaburun çizmez."
+    ]
    },
-   "kimlik": []
+   "kimlik": [
+    {
+     "havuz": "PA-66",
+     "oda_programi": "2+1",
+     "oturum_m2": 68.74,
+     "duzen": "salon_merkezli",
+     "imza": "9540e72333712236"
+    }
+   ]
   },
   {
    "kod": "HD-164",
@@ -12172,9 +12195,11 @@
   },
   {
    "kod": "HD-277",
-   "durum": "partide",
-   "parti": "P4",
-   "havuz": [],
+   "durum": "havuzda",
+   "parti": null,
+   "havuz": [
+    "PA-68"
+   ],
    "dizin": {
     "dosya": 19,
     "uzantilar": {
@@ -12203,15 +12228,15 @@
     "yil_son": 2019
    },
    "pafta": {
-    "guven": "otomatik",
-    "secim": "ad_eslesti",
+    "guven": "onayli",
+    "secim": "havuz",
     "kaynak": "HD-277;12 · plan 12",
     "dis_olcu_cm": [
      888.5,
-     847.5
+     647.5
     ],
     "baslik_m2": 70.0,
-    "net_m2": 64.9,
+    "net_m2": null,
     "oda_sayisi": "2+1",
     "yatak_odasi": 2,
     "veranda_adedi": 1,
@@ -12220,36 +12245,28 @@
     "dis_duvar": null,
     "ic_duvar": null,
     "acikliklar": {
+     "105/170": 1,
      "120/120": 3,
      "180/180": 1,
+     "59/170": 2,
      "60/40": 1
     },
-    "pano_sayisi": 36,
-    "sablon": "bantli",
-    "mahaller": [
-     [
-      "WC",
-      3.32
-     ],
-     [
-      "Y.ODASI",
-      9.5
-     ],
-     [
-      "Y.ODASI",
-      11.45
-     ],
-     [
-      "SALON",
-      30.41
-     ],
-     [
-      "VERANDA",
-      10.22
-     ]
+    "brut_oturum_m2": 68.26,
+    "varsayim": [
+     "Kart paftadan elle: okuyucu salonu ve taşan verandayı birleştirdi. Dış ölçü gövde (888,5 × 647,5 cm); veranda öne 192 cm taşar. Brüt oturum gövde + taşan veranda + kubbe (1,13 m²), Motor'un ölçümü.",
+     "Kubbe pencereleri paftada 120/170 1 ve 40/170 2 yazar; kayıtta 63 m² evin kubbesi (105/170 1, 59/170 2; Lokman 17 Aralık 2026 16:24:44 UTC \"kubbe yok 63 m² nin özellikle alman gereken yer burası\").",
+     "Veranda çatısı yan kirişli sundurma paneli, onaylı 80 m² evin (PA-48) ayarıyla (Lokman 16:52:51 UTC \"verandayı panelli yap\", 17:09:58 UTC; kart 17:11:08 UTC; D-248)."
     ]
    },
-   "kimlik": []
+   "kimlik": [
+    {
+     "havuz": "PA-68",
+     "oda_programi": "2+1",
+     "oturum_m2": 67.13,
+     "duzen": "hol_merkezli",
+     "imza": "bb5280f311840fb5"
+    }
+   ]
   },
   {
    "kod": "HD-278",
@@ -12767,9 +12784,11 @@
   },
   {
    "kod": "HD-290",
-   "durum": "partide",
-   "parti": "P4",
-   "havuz": [],
+   "durum": "havuzda",
+   "parti": null,
+   "havuz": [
+    "PA-70"
+   ],
    "dizin": {
     "dosya": 15,
     "uzantilar": {
@@ -12796,38 +12815,46 @@
     "yil_son": 2019
    },
    "pafta": {
-    "guven": "otomatik",
-    "secim": "ad_eslesti",
+    "guven": "onayli",
+    "secim": "havuz",
     "kaynak": "HD-290;15 · plan 9",
     "dis_olcu_cm": [
      898.5,
      888.5
     ],
     "baslik_m2": 95.0,
-    "net_m2": 4.3,
-    "oda_sayisi": "0+0",
-    "yatak_odasi": 0,
-    "veranda_adedi": 0,
+    "net_m2": null,
+    "oda_sayisi": "3+1",
+    "yatak_odasi": 3,
+    "veranda_adedi": 1,
     "kapi_adedi": 8,
     "cati_sekli": null,
     "dis_duvar": null,
     "ic_duvar": null,
     "acikliklar": {
-     "120/120": 8,
+     "105/170": 1,
+     "120/120": 6,
      "40/170": 1,
-     "60/40": 1,
-     "90/200": 1
+     "59/170": 2,
+     "60/40": 1
     },
-    "pano_sayisi": 37,
-    "sablon": "bantli",
-    "mahaller": [
-     [
-      "WC",
-      4.3
-     ]
+    "brut_oturum_m2": 90.32,
+    "varsayim": [
+     "Kart paftadan elle: okuyucu bu planda odaları okuyamadı (oda 0+0, net 4,3 m²). Açıklık sayıları Lokman'ın onayladığı İş Emri'nden.",
+     "Dış ölçü gövde (898,5 × 888,5 cm); veranda öne 184,5 cm taşar. Brüt oturum gövde + taşan veranda + kubbe (1,13 m²), Motor'un ölçümü (başlık 95 m²).",
+     "Kubbe pencereleri paftada 120/170 1 ve 40/170 2 yazar; kayıtta 63 m² evin kubbesi (105/170 1, 59/170 2). Mutfağın 40/170 penceresi pencere veri tabanında yok (Motor uyarısı).",
+     "Çatı: paftada ana makas veranda duvarına kadar, öne çıkan salonda alçak beşik; kayıtta tek beşik (makas ekseni x), veranda çatısı beşik (Lokman 17 Aralık 2026 20:50:15 UTC, kart 20:50:36 UTC; D-248)."
     ]
    },
-   "kimlik": []
+   "kimlik": [
+    {
+     "havuz": "PA-70",
+     "oda_programi": "3+1",
+     "oturum_m2": 89.19,
+     "duzen": "hol_merkezli",
+     "imza": "7aa3c0d36af1101a"
+    }
+   ]
   },
   {
    "kod": "HD-291",
@@ -16717,9 +16744,11 @@
   },
   {
    "kod": "HD-384",
-   "durum": "partide",
-   "parti": "P4",
-   "havuz": [],
+   "durum": "havuzda",
+   "parti": null,
+   "havuz": [
+    "PA-69"
+   ],
    "dizin": {
     "dosya": 14,
     "uzantilar": {
@@ -16747,11 +16776,46 @@
     "yil_son": 2020
    },
    "pafta": {
-    "guven": "belirsiz",
-    "neden": "12 plan var, hiçbirinin adı projeyle eşleşmedi",
-    "aday_plan": 12
+    "guven": "onayli",
+    "secim": "havuz",
+    "kaynak": "HD-384;8 · plan 13",
+    "dis_olcu_cm": [
+     647.5,
+     1014.0
+    ],
+    "baslik_m2": 66.0,
+    "net_m2": null,
+    "oda_sayisi": "2+1",
+    "yatak_odasi": 2,
+    "veranda_adedi": 1,
+    "kapi_adedi": 4,
+    "cati_sekli": null,
+    "dis_duvar": null,
+    "ic_duvar": null,
+    "acikliklar": {
+     "105/170": 1,
+     "120/120": 3,
+     "120/180": 1,
+     "59/170": 2,
+     "60/40": 1
+    },
+    "brut_oturum_m2": 70.45,
+    "varsayim": [
+     "Kart paftadan elle: okuyucu oda programını 3+0 okudu. Paftada kubbeli bölüme Y.ODASI yazılı ama arada duvar yok; tek salon sayıldı (2+1). Başlık 66 m² elle.",
+     "Dış ölçü gövde (647,5 × 1014 cm); veranda öne 113,75 cm taşar. Brüt oturum gövde + taşan veranda + kubbe (1,13 m²), Motor'un ölçümü.",
+     "Kubbe pencereleri paftada 120/180 1 ve 40/180 2 yazar; kayıtta 63 m² evin kubbesi (105/170 1, 59/170 2).",
+     "Çatı: paftada öne çıkan salonda alçak ikinci beşik var; kayıtta tek beşik (makas ekseni x), veranda çatısı beşik, onaylı 74 m² 3+1 evdeki (PA-62) gibi (Lokman 17 Aralık 2026 20:50:15 UTC \"onaylıyorum\", kart 20:50:36 UTC; D-248)."
+    ]
    },
-   "kimlik": []
+   "kimlik": [
+    {
+     "havuz": "PA-69",
+     "oda_programi": "2+1",
+     "oturum_m2": 69.32,
+     "duzen": "hol_merkezli",
+     "imza": "2c95ca6d7130dab5"
+    }
+   ]
   },
   {
    "kod": "HD-385",
@@ -22353,9 +22417,11 @@
   },
   {
    "kod": "HD-509",
-   "durum": "partide",
-   "parti": "P4",
-   "havuz": [],
+   "durum": "havuzda",
+   "parti": null,
+   "havuz": [
+    "PA-71"
+   ],
    "dizin": {
     "dosya": 44,
     "uzantilar": {
@@ -22384,8 +22450,8 @@
     "yil_son": 2019
    },
    "pafta": {
-    "guven": "otomatik",
-    "secim": "ad_eslesti",
+    "guven": "onayli",
+    "secim": "havuz",
     "kaynak": "HD-509;5 · plan 8",
     "dis_olcu_cm": [
      951.25,
@@ -22393,9 +22459,9 @@
     ],
     "baslik_m2": 66.0,
     "net_m2": null,
-    "oda_sayisi": null,
-    "yatak_odasi": null,
-    "veranda_adedi": null,
+    "oda_sayisi": "2+1",
+    "yatak_odasi": 2,
+    "veranda_adedi": 1,
     "kapi_adedi": 4,
     "cati_sekli": null,
     "dis_duvar": null,
@@ -22403,13 +22469,25 @@
     "acikliklar": {
      "120/120": 1,
      "120/180": 1,
-     "180/180": 2
+     "180/180": 2,
+     "60/40": 1
     },
-    "pano_sayisi": 2,
-    "sablon": "bantli",
-    "mahaller": []
+    "brut_oturum_m2": 66.49,
+    "varsayim": [
+     "Kart paftadan elle: okuyucu oda programını ve verandayı okuyamadı; WC vasistası (60/40) elle eklendi.",
+     "Veranda gövdenin köşesinde açık mahal. Brüt oturum Motor'un ölçümü (gövde 951,25 × 699 cm; başlık 66 m²).",
+     "Çatı: paftada 724 cm makas ve kesik uçlu (kargaburun) 716 cm makaslar, cumba baş makası 436,5 cm. Kayıtta beşik + ön sağda cumba (564,75–951,25 cm, çıkıntısız), 68 m² evdeki gibi (Lokman kartı 17 Aralık 2026 20:55:31 UTC; D-248)."
+    ]
    },
-   "kimlik": []
+   "kimlik": [
+    {
+     "havuz": "PA-71",
+     "oda_programi": "2+1",
+     "oturum_m2": 66.49,
+     "duzen": "salon_merkezli",
+     "imza": "3b1156f122ade59b"
+    }
+   ]
   },
   {
    "kod": "HD-510",

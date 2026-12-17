@@ -1,0 +1,300 @@
+{
+ "is_emri_no": "HDD-HD-384",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "HD-384",
+   "ad": "Arşiv HD-384"
+  },
+  "musteri_adi": "HD-384",
+  "metin": "İE-43: HD-384 montaj paftasından elle kuruldu (D-248). Pafta düzeltilmedi; farklar varsayımlarda."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6.0
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 647.5,
+   "y": 1014.0
+  },
+  "referans_model": "HD-384",
+  "grid": {
+   "x_pano": 5.0,
+   "y_pano": 8.0
+  },
+  "kisa_kenar": "x",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "kapi_yeri": "ortada",
+   "dis_pano_dayanagi": [
+    {
+     "y": 5.0,
+     "aralik_cm": [
+      5.0,
+      1009.0
+     ],
+     "cephe": "sol"
+    },
+    {
+     "y": 5.0,
+     "aralik_cm": [
+      5.0,
+      507.0
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 323.75
+    },
+    {
+     "x": 452.21,
+     "aralik_cm": [
+      323.75,
+      637.5
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 318.75
+    },
+    {
+     "x": 72.75,
+     "aralik_cm": [
+      10.0,
+      323.75
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 507.0
+    },
+    {
+     "x": 452.21,
+     "aralik_cm": [
+      452.21,
+      637.5
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 507.0
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [
+    452.21
+   ],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "Y.ODASI",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     10.0,
+     5.0,
+     323.75,
+     507.0
+    ]
+   ]
+  },
+  {
+   "ad": "Y.ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     323.75,
+     5.0,
+     637.5,
+     318.75
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "tur": "antre_hol",
+   "konum_cm": [
+    [
+     323.75,
+     318.75,
+     452.21,
+     507.0
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     452.21,
+     318.75,
+     637.5,
+     507.0
+    ]
+   ]
+  },
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     10.0,
+     507.0,
+     637.5,
+     820.75
+    ],
+    [
+     10.0,
+     820.75,
+     323.75,
+     1009.0
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     323.75,
+     820.75,
+     637.5,
+     1009.0
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [
+  [
+   "HOL",
+   "SALON"
+  ]
+ ],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "Y.ODASI",
+   "duvar": "sol",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "Y.ODASI 2",
+   "duvar": "sag",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "sag",
+   "pano": 0
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "Y.ODASI"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "Y.ODASI 2"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "WC"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "sol"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "SALON"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON",
+   "duvar": "on"
+  }
+ ],
+ "cati": {
+  "tip": "besik",
+  "egim_yuzde": 32.9,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "x"
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan"
+  ]
+ },
+ "varsayimlar": [
+  "İş Emri paftadan elle kuruldu (okuyucu `plan_geometri` bu planı tam okuyamadı); Lokman pafta ↔ Motor görselinde gördü ve onayladı (D-248).",
+  "Paftada kubbeli bölüme Y.ODASI yazılı ama arada duvar yok; tek SALON sayıldı (2+1).",
+  "Kubbe 63 m² evin ayarıyla; paftada 40/180 + 120/180 + 40/180.",
+  "Veranda gövdenin içinde köşede, öne 113,75 cm taşar; veranda çatısı beşik (onaylı 74 m² 3+1 ev, PA-62).",
+  "Çatı: tek beşik, makas ekseni x; paftada öne çıkan salonda alçak ikinci beşik var (kayıtta yok).",
+  "Eğim %32,9, saçak 30 cm, topuk 10 cm (paftanın planında eğim yok; prefabrik standardı).",
+  "İç duvar kalınlıkları karışık {6.0: 6, 10.0: 2}; çoğunluk 6 cm yazıldı.",
+  "Pano dizilimi paftadan: sol hattında y 5'dan 125,5; 323.75 hattında y 5'dan 125,5; 318.75 hattında x 452.21'dan 125,5; 507.0 hattında x 72.75'dan 125,5; 507.0 hattında x 452.21'dan 125,5 (dizilim.dis_pano_dayanagi)."
+ ],
+ "verandalar": [
+  {
+   "ad": "VERANDA",
+   "cephe": "on",
+   "bas_cm": 325.75,
+   "bit_cm": 647.5,
+   "derinlik_cm": 113.75,
+   "cati": {
+    "tip": "besik",
+    "egim_yuzde": 32.9,
+    "sacak_cm": 25
+   },
+   "nis": "VERANDA"
+  }
+ ],
+ "kubbeler": [
+  {
+   "cephe": "on",
+   "mahal": "SALON",
+   "bas_cm": 36.375
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "kod": "PA70",
+ "gosterim": "PA-70",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA70.json",
+ "gorsel": "adaylar/PA70.png",
+ "referans_model": "PA-70",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "3+1",
+ "katalog_m2": 89.0,
+ "kapali_m2": 73.5,
+ "veranda_m2": 15.68,
+ "ozet": {
+  "grid": {
+   "x_pano": 7.0,
+   "y_pano": 7.0
+  },
+  "dis_olcu_cm": [
+   898.5,
+   888.5
+  ],
+  "brut_m2": 89.19,
+  "pano": 55,
+  "pencere": 8,
+  "kapi": 8,
+  "odalar": {
+   "YATAK ODASI 1": 10.7,
+   "YATAK ODASI 2": 7.49,
+   "YATAK ODASI 3": 11.42,
+   "HOL": 8.53,
+   "WC": 4.28,
+   "SALON": 17.29,
+   "MUTFAK": 9.6,
+   "VERANDA": 15.68
+  }
+ },
+ "kaynak": {
+  "metin": "",
+  "dosya": "testler/havuz/is_emirleri/HD290.json",
+  "ayna": null,
+  "karar": "D-248",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-290",
+   "kart_sha256": "d6113f76b4ea14523d0d9849da4b820f8e9dd5089620f88003db3affae6553ef",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     898.5,
+     888.5
+    ],
+    "acikla_olcu_cm": [
+     898.5,
+     1073.0
+    ],
+    "brut_m2": 89.19,
+    "kubbe_m2": 1.13,
+    "yatak_odasi": 3,
+    "pencereler": {
+     "105x170": 1,
+     "120x120": 6,
+     "40x170": 1,
+     "59x170": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 2,
+    "ic_kapi": 6,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-09: veranda çatısı: listede 3 makas, 3D modelde bu parçanın makası yok"
+   ]
+  }
+ },
+ "not": ""
+}
