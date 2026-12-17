@@ -1,0 +1,539 @@
+{
+ "ad": "Montaj rehberi · Dış Renkler sekmesi (Polisan dış cephe kartelası)",
+ "karar": "D-242",
+ "is_emri": "BK-139",
+ "durum": "lokman",
+ "kaynak": "Lokman, 17 Aralık 2026 UTC: 08:31:41 \"yine mühürlü 63 m² üzerinden gidersek Polisan kataloğundaki renkleri dış renkler diye bir sekme oluşturup yapıyı boyayabilir miyiz?\"; 08:31:47 \"montaj rehberinde\"; 08:49:01 \"içteki panoyu ve baş makas betopanlarınıda aynı renge boya metal aksama şimdilik dokunma\"; 10:25:21 \"güzel duruyor hiç bir sorun yok ama birde H'ları ve Profil direkleri boyasak aynı renge nasıl durur ona bakabilir miyiz?\"; 10:58:45 \"tamam bu seviye güzel bunuda alalım uygulamaya\".",
+ "kod": "araclar/paket/rehber/sayfa.py › dis_renk_tablosu; araclar/paket/rehber/sahne.js › matB, odaIci, Dış Renkler sekmesi",
+ "test": "testler/paket/test_rehber_dis_renkler.py",
+ "kural": "Rehberde 'Dış Renkler' sekmesi yalnız `evler` listesindeki evde açılır. Sekme bitmiş binayı gösterir; seçilen renk `yuzeyler` listesindeki yüzeylere işlenir. Parçaların adı, adımı, sırası, yazısı ve ölçüsü değişmez. Sekmede DİKKAT notu durur.",
+ "evler": [
+  "TK-11"
+ ],
+ "evler_aciklama": "Şimdilik yalnız 63 m² ev (yeni özellik önce mihenk evine; Lokman, 6 Aralık 2026 11:51:57 UTC). Öteki eve yayma ayrı iş ve ayrı onaydır.",
+ "yuzeyler": [
+  {
+   "anahtar": "pdis",
+   "terim": "dış duvar panosu",
+   "yer": "betopanın önü oda değilse: dış yüz ve verandaya bakan yüz; kubbenin karkaslı pano kaplaması",
+   "metal": false
+  },
+  {
+   "anahtar": "betopan",
+   "terim": "baş makas betopanı",
+   "yer": "kalkanlar",
+   "metal": false
+  },
+  {
+   "anahtar": "steel",
+   "terim": "H profili",
+   "yer": "panoların arasındaki H profilleri",
+   "metal": true
+  },
+  {
+   "anahtar": "post",
+   "terim": "köşe direği",
+   "yer": "köşe direkleri",
+   "metal": true
+  }
+ ],
+ "boyanmayan": "Veranda kolonu ve kirişi, kubbenin açılı köşe direkleri, çatı, saçak ve alın sacı, dere, PVC, cam, kapı.",
+ "metin": {
+  "sekme": "Dış Renkler",
+  "baslik": "Polisan dış cephe kartelası",
+  "standart": "Standart (boyasız pano)",
+  "metal_kutusu": "H profillerini ve köşe direklerini de boya",
+  "dikkat": "Ekrandaki renk gerçek boyayla aynı görünmez. Kesin renk için Polisan satış noktasındaki basılı kartelaya bakın.",
+  "aciklama": "Boyanan yüzeyler: dış duvar panolarının dış yüzü, verandaya bakan pano yüzü, baş makas betopanları; kutu işaretliyse H profilleri ve köşe direkleri. Kaynak: Polisan E-Kartela › Dış Cephe (17 Aralık 2026)."
+ },
+ "kartela": {
+  "kaynak": "https://www.kansaipolisan.com/fikir-atolyesi/e-kartela › Dış Cephe; okuma 17 Aralık 2026",
+  "ad_ve_kod": "Kod, CD kodu ve ad resmî sayfadaki yazıdır (80 renk, sayfadaki sırayla).",
+  "hex": {
+   "durum": "olcum",
+   "aciklama": "Polisan sayısal renk değeri yayımlamıyor. `hex` resmî sayfadaki renk kutusundan ölçüldü (kutu tek düz renk). Polisan'ın notu: karteladaki renkler ekran ayarı nedeniyle asıl renkten farklı görünebilir."
+  }
+ },
+ "renkler": [
+  {
+   "kod": "4961",
+   "cd": "CD-8250",
+   "ad": "Kuru Çiçek",
+   "hex": "#F1EEE0"
+  },
+  {
+   "kod": "4840",
+   "cd": "CD-8110",
+   "ad": "Köpük Beyazı",
+   "hex": "#E3D8C0"
+  },
+  {
+   "kod": "4842",
+   "cd": "CD-8112",
+   "ad": "Çöl Kumu",
+   "hex": "#DBBF95"
+  },
+  {
+   "kod": "4843",
+   "cd": "CD-8113",
+   "ad": "Başak Tarlası",
+   "hex": "#C9AB85"
+  },
+  {
+   "kod": "4849",
+   "cd": "CD-8119",
+   "ad": "Safran",
+   "hex": "#C29064"
+  },
+  {
+   "kod": "5032",
+   "cd": "CD-8095",
+   "ad": "Kar Beyazı",
+   "hex": "#DFCFC0"
+  },
+  {
+   "kod": "4827",
+   "cd": "CD-8096",
+   "ad": "Açık Şampanya",
+   "hex": "#E5CBB7"
+  },
+  {
+   "kod": "4828",
+   "cd": "CD-8097",
+   "ad": "Açık Somon",
+   "hex": "#CFA891"
+  },
+  {
+   "kod": "4829",
+   "cd": "CD-8098",
+   "ad": "Çöl Çiçeği",
+   "hex": "#BA846E"
+  },
+  {
+   "kod": "4770",
+   "cd": "CD-8023",
+   "ad": "Kiremit Kırmızısı",
+   "hex": "#8F5950"
+  },
+  {
+   "kod": "4811",
+   "cd": "CD-8073",
+   "ad": "Kemik",
+   "hex": "#DDCABE"
+  },
+  {
+   "kod": "5061",
+   "cd": "CD-8064",
+   "ad": "Maldivler Pembesi",
+   "hex": "#C5B0A9"
+  },
+  {
+   "kod": "4786",
+   "cd": "CD-8041",
+   "ad": "Güz Akşamı",
+   "hex": "#B0938B"
+  },
+  {
+   "kod": "4753",
+   "cd": "CD-8003",
+   "ad": "Kızıl Gezegen",
+   "hex": "#986561"
+  },
+  {
+   "kod": "741",
+   "cd": "CD-8004",
+   "ad": "Lal",
+   "hex": "#764646"
+  },
+  {
+   "kod": "4766",
+   "cd": "CD-8019",
+   "ad": "Pembe Pudra",
+   "hex": "#DBCBC4"
+  },
+  {
+   "kod": "4804",
+   "cd": "CD-8065",
+   "ad": "Ilgaz Kızılı",
+   "hex": "#A59592"
+  },
+  {
+   "kod": "4805",
+   "cd": "CD-8066",
+   "ad": "Erciyes",
+   "hex": "#826F6C"
+  },
+  {
+   "kod": "5060",
+   "cd": "CD-8067",
+   "ad": "Kenya Kahvesi",
+   "hex": "#705856"
+  },
+  {
+   "kod": "5175",
+   "cd": "CD-8011",
+   "ad": "Olympos",
+   "hex": "#624444"
+  },
+  {
+   "kod": "5133",
+   "cd": "CD-8217",
+   "ad": "Sis Beyazı",
+   "hex": "#CBC3BD"
+  },
+  {
+   "kod": "5083",
+   "cd": "CD-8081",
+   "ad": "Ürgüp",
+   "hex": "#A39487"
+  },
+  {
+   "kod": "5176",
+   "cd": "CD-8076",
+   "ad": "Tibet",
+   "hex": "#92857F"
+  },
+  {
+   "kod": "4815",
+   "cd": "CD-8078",
+   "ad": "Nemrut Kahvesi",
+   "hex": "#7B655C"
+  },
+  {
+   "kod": "5177",
+   "cd": "CD-8060",
+   "ad": "Bitter",
+   "hex": "#5A4A45"
+  },
+  {
+   "kod": "5082",
+   "cd": "CD-8080",
+   "ad": "Fildişi Sahili",
+   "hex": "#CABAAD"
+  },
+  {
+   "kod": "022",
+   "cd": "CD-8085",
+   "ad": "Çöl Beyazı",
+   "hex": "#C8B6A8"
+  },
+  {
+   "kod": "5076",
+   "cd": "CD-8057",
+   "ad": "Patara",
+   "hex": "#C8B3A3"
+  },
+  {
+   "kod": "035",
+   "cd": "CD-8058",
+   "ad": "Kum",
+   "hex": "#B39887"
+  },
+  {
+   "kod": "730",
+   "cd": "CD-8061",
+   "ad": "Çikolata",
+   "hex": "#775B51"
+  },
+  {
+   "kod": "4879",
+   "cd": "CD-8150",
+   "ad": "Kanvas",
+   "hex": "#C7BFB0"
+  },
+  {
+   "kod": "4880",
+   "cd": "CD-8151",
+   "ad": "Meyan Kökü",
+   "hex": "#BDB19D"
+  },
+  {
+   "kod": "4876",
+   "cd": "CD-8147",
+   "ad": "Orman Sisi",
+   "hex": "#998B79"
+  },
+  {
+   "kod": "4877",
+   "cd": "CD-8148",
+   "ad": "Dağ Kekiği",
+   "hex": "#887A6B"
+  },
+  {
+   "kod": "4878",
+   "cd": "CD-8149",
+   "ad": "Abanoz",
+   "hex": "#665B50"
+  },
+  {
+   "kod": "5137",
+   "cd": "CD-8213",
+   "ad": "Bahama Beyazı",
+   "hex": "#D5D2CA"
+  },
+  {
+   "kod": "4905",
+   "cd": "CD-8178",
+   "ad": "Ihlamur Yaprağı",
+   "hex": "#AFA99E"
+  },
+  {
+   "kod": "4906",
+   "cd": "CD-8179",
+   "ad": "Soğuk Vizon",
+   "hex": "#A19990"
+  },
+  {
+   "kod": "4908",
+   "cd": "CD-8181",
+   "ad": "Ankara Kalesi",
+   "hex": "#837D74"
+  },
+  {
+   "kod": "4909",
+   "cd": "CD-8182",
+   "ad": "Fırtına Sisi",
+   "hex": "#6C675F"
+  },
+  {
+   "kod": "4893",
+   "cd": "CD-8166",
+   "ad": "Sümela Manastırı",
+   "hex": "#C5C2B9"
+  },
+  {
+   "kod": "4913",
+   "cd": "CD-8186",
+   "ad": "Süet Gri",
+   "hex": "#A7A49D"
+  },
+  {
+   "kod": "4912",
+   "cd": "CD-8185",
+   "ad": "Buzul Sis",
+   "hex": "#A5A59F"
+  },
+  {
+   "kod": "4915",
+   "cd": "CD-8188",
+   "ad": "Kaplumbağa Kabuğu",
+   "hex": "#80817B"
+  },
+  {
+   "kod": "4916",
+   "cd": "CD-8189",
+   "ad": "Okyanus Dalgası",
+   "hex": "#545552"
+  },
+  {
+   "kod": "4956",
+   "cd": "CD-8245",
+   "ad": "Atlantis İncisi",
+   "hex": "#D7D8D8"
+  },
+  {
+   "kod": "4957",
+   "cd": "CD-8246",
+   "ad": "Deniz Buğusu",
+   "hex": "#BCBEC0"
+  },
+  {
+   "kod": "4958",
+   "cd": "CD-8247",
+   "ad": "Kış Akşamı",
+   "hex": "#9E9FA0"
+  },
+  {
+   "kod": "4959",
+   "cd": "CD-8248",
+   "ad": "Zigana Sisi",
+   "hex": "#8C8D8F"
+  },
+  {
+   "kod": "4960",
+   "cd": "CD-8249",
+   "ad": "Akşam Sisi",
+   "hex": "#595B5C"
+  },
+  {
+   "kod": "4941",
+   "cd": "CD-8219",
+   "ad": "Taş Grisi",
+   "hex": "#CBCBC8"
+  },
+  {
+   "kod": "5134",
+   "cd": "CD-8218",
+   "ad": "Fırtına Grisi",
+   "hex": "#979795"
+  },
+  {
+   "kod": "4943",
+   "cd": "CD-8221",
+   "ad": "Kaya Grisi",
+   "hex": "#8E8C8C"
+  },
+  {
+   "kod": "4942",
+   "cd": "CD-8220",
+   "ad": "Tayfun Grisi",
+   "hex": "#6E6C6C"
+  },
+  {
+   "kod": "2000",
+   "cd": "CD-8216",
+   "ad": "Kasırga Grisi",
+   "hex": "#535151"
+  },
+  {
+   "kod": "4932",
+   "cd": "CD-8205",
+   "ad": "Bulut Grisi",
+   "hex": "#B1B5B6"
+  },
+  {
+   "kod": "4937",
+   "cd": "CD-8211",
+   "ad": "Toros Grisi",
+   "hex": "#9FA4A3"
+  },
+  {
+   "kod": "4939",
+   "cd": "CD-8214",
+   "ad": "Ağrı Grisi",
+   "hex": "#8E9497"
+  },
+  {
+   "kod": "5167",
+   "cd": "CD-8209",
+   "ad": "Deniz Mavisi",
+   "hex": "#889195"
+  },
+  {
+   "kod": "4938",
+   "cd": "CD-8212",
+   "ad": "Poyraz",
+   "hex": "#696D71"
+  },
+  {
+   "kod": "4917",
+   "cd": "CD-8190",
+   "ad": "Buzul Beyazı",
+   "hex": "#D8DAD3"
+  },
+  {
+   "kod": "4923",
+   "cd": "CD-8196",
+   "ad": "Sakin Gümüş",
+   "hex": "#B1B6B4"
+  },
+  {
+   "kod": "4931",
+   "cd": "CD-8204",
+   "ad": "Atlas Mavisi",
+   "hex": "#7A8795"
+  },
+  {
+   "kod": "4933",
+   "cd": "CD-8206",
+   "ad": "Deniz Ruhu",
+   "hex": "#69717A"
+  },
+  {
+   "kod": "4934",
+   "cd": "CD-8207",
+   "ad": "Alacakaranlık",
+   "hex": "#515760"
+  },
+  {
+   "kod": "4927",
+   "cd": "CD-8200",
+   "ad": "Kristal Mavi",
+   "hex": "#B4BEBE"
+  },
+  {
+   "kod": "4935",
+   "cd": "CD-8208",
+   "ad": "Dağ Buzulu",
+   "hex": "#A4AFB1"
+  },
+  {
+   "kod": "4924",
+   "cd": "CD-8197",
+   "ad": "Nehir Sisi",
+   "hex": "#94A2A7"
+  },
+  {
+   "kod": "4920",
+   "cd": "CD-8193",
+   "ad": "Adrasan Mavisi",
+   "hex": "#708287"
+  },
+  {
+   "kod": "4926",
+   "cd": "CD-8199",
+   "ad": "Çakraz",
+   "hex": "#606F77"
+  },
+  {
+   "kod": "4922",
+   "cd": "CD-8195",
+   "ad": "Buzlu Yeşil",
+   "hex": "#C7CEC6"
+  },
+  {
+   "kod": "4894",
+   "cd": "CD-8167",
+   "ad": "Sisli Orman",
+   "hex": "#AEB2A6"
+  },
+  {
+   "kod": "4897",
+   "cd": "CD-8170",
+   "ad": "Çamlıca Yeşili",
+   "hex": "#91A39B"
+  },
+  {
+   "kod": "4898",
+   "cd": "CD-8171",
+   "ad": "Belgrad Yeşili",
+   "hex": "#6F817A"
+  },
+  {
+   "kod": "4899",
+   "cd": "CD-8172",
+   "ad": "Amazon Yeşili",
+   "hex": "#54625D"
+  },
+  {
+   "kod": "4896",
+   "cd": "CD-8169",
+   "ad": "Ilgaz Yeşili",
+   "hex": "#C2C3AD"
+  },
+  {
+   "kod": "4890",
+   "cd": "CD-8163",
+   "ad": "Borçka",
+   "hex": "#A8AA92"
+  },
+  {
+   "kod": "4891",
+   "cd": "CD-8164",
+   "ad": "Toros Yeşili",
+   "hex": "#989878"
+  },
+  {
+   "kod": "4892",
+   "cd": "CD-8165",
+   "ad": "Zeytin Yaprağı",
+   "hex": "#72715A"
+  },
+  {
+   "kod": "4884",
+   "cd": "CD-8156",
+   "ad": "Sonsuz Güven",
+   "hex": "#53564D"
+  }
+ ]
+}
