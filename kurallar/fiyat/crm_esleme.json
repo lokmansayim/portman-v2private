@@ -1,9 +1,9 @@
 {
  "sema": 1,
- "surum": "2026-12-11-r19",
+ "surum": "2026-12-17-r20",
  "karar": "D-72",
  "muhur": "M-15",
- "aciklama": "Fiyat defteri kaleminin CRM stok fiyatları API'sindeki karşılığı ve fiyatın nasıl hesaplandığı (İE-35). Fiyat yazmaz: fiyat her gün CRM'den gelir, `araclar/crm_fiyat.py` bu dosyayla defter üretir. Anahtarlar ve birimler fiyat defterinin (defter_2026-11 r13) kalemleri; Motor'un listesindeki anahtar. D-72'den sonra defter kapandı: Motor'un yeni anahtarı yalnız buraya, hattın kalemlerinin sonuna girer (r05, TK-06); yeni bant aralığı da bantların sonuna (r07, 280 ve 300 cm yükseklik). Eşleme değişikliği (yeni kalem, Lokman'ın birim cevabı, Samet'in CRM'e eklediği ürün) bu dosyaya PR'la girer; `kaynak` bölümü mühürlü (M-15).",
+ "aciklama": "Fiyat defteri kaleminin CRM stok fiyatları API'sindeki karşılığı ve fiyatın nasıl hesaplandığı (İE-35). Fiyat yazmaz: fiyat her gün CRM'den gelir, `araclar/crm_fiyat.py` bu dosyayla defter üretir. Anahtarlar ve birimler fiyat defterinin (defter_2026-11 r13) kalemleri; Motor'un listesindeki anahtar. D-72'den sonra defter kapandı: Motor'un yeni anahtarı yalnız buraya, hattın kalemlerinin sonuna girer (r05, TK-06); yeni bant aralığı da bantların sonuna (r07, 280 ve 300 cm yükseklik; r20, D-249: çeyrek pano aralığı yarım pano sınırının altına kadar, 9 bant). Eşleme değişikliği (yeni kalem, Lokman'ın birim cevabı, Samet'in CRM'e eklediği ürün) bu dosyaya PR'la girer; `kaynak` bölümü mühürlü (M-15).",
  "kaynak": {
   "tek_kaynak": "CRM",
   "ad": "CRM stok fiyatları API",
@@ -2195,8 +2195,8 @@
        "kod": "YP1",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: tam panonun dörtte biri; CRM'de çeyrek pano yok"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
       }
      ]
     },
@@ -2236,8 +2236,8 @@
        "kod": "YP7",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: tam panonun dörtte biri; CRM'de çeyrek pano yok"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
       }
      ]
     },
@@ -2331,8 +2331,8 @@
        "kod": "YP2",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: h:2800 tam panonun dörtte biri; CRM'de çeyrek pano yok (2500'ün bandı gibi, r07)"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
       }
      ]
     },
@@ -2372,8 +2372,8 @@
        "kod": "YP8",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: h:2800 tam panonun dörtte biri; CRM'de çeyrek pano yok (2500'ün bandı gibi, r07)"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
       }
      ]
     },
@@ -2467,8 +2467,8 @@
        "kod": "YP3",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: h:3000 tam panonun dörtte biri; CRM'de çeyrek pano yok (2500'ün bandı gibi, r07)"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
       }
      ]
     },
@@ -2508,8 +2508,8 @@
        "kod": "YP9",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: h:3000 tam panonun dörtte biri; CRM'de çeyrek pano yok (2500'ün bandı gibi, r07)"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
       }
      ]
     },
@@ -2603,8 +2603,8 @@
        "kod": "YP19",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: fugalı düz desen tam panonun dörtte biri; CRM'de çeyrek pano yok (r08)"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
       }
      ]
     },
@@ -2644,8 +2644,8 @@
        "kod": "YP20",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: fugalı düz desen tam panonun dörtte biri; CRM'de çeyrek pano yok (r08)"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
       }
      ]
     },
@@ -2685,8 +2685,179 @@
        "kod": "YP21",
        "hesap": "carp",
        "carpan": 0.25,
-       "esleme": "yakın",
-       "not": "öneri: fugalı düz desen tam panonun dörtte biri; CRM'de çeyrek pano yok (r08)"
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); r20'ye kadar öneriydi; CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "100'lük yapıştırma dolu pano",
+     "kalinlik_mm": 100,
+     "yukseklik_mm": 2500,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        340
+       ],
+       "alt_haric": false,
+       "kod": "YP1",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (340 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "60'lık yapıştırma dolu pano",
+     "kalinlik_mm": 60,
+     "yukseklik_mm": 2500,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        350
+       ],
+       "alt_haric": false,
+       "kod": "YP7",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (350 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "100'lük yapıştırma dolu pano",
+     "kalinlik_mm": 100,
+     "yukseklik_mm": 2800,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        340
+       ],
+       "alt_haric": false,
+       "kod": "YP2",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (340 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "60'lık yapıştırma dolu pano",
+     "kalinlik_mm": 60,
+     "yukseklik_mm": 2800,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        350
+       ],
+       "alt_haric": false,
+       "kod": "YP8",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (350 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "100'lük yapıştırma dolu pano",
+     "kalinlik_mm": 100,
+     "yukseklik_mm": 3000,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        340
+       ],
+       "alt_haric": false,
+       "kod": "YP3",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (340 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "60'lık yapıştırma dolu pano",
+     "kalinlik_mm": 60,
+     "yukseklik_mm": 3000,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        350
+       ],
+       "alt_haric": false,
+       "kod": "YP9",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (350 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "100'lük yapıştırma dolu pano (FUGALI)",
+     "kalinlik_mm": 100,
+     "yukseklik_mm": 2500,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        340
+       ],
+       "alt_haric": false,
+       "kod": "YP19",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (340 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "100'lük yapıştırma dolu pano (FUGALI)",
+     "kalinlik_mm": 100,
+     "yukseklik_mm": 2800,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        340
+       ],
+       "alt_haric": false,
+       "kod": "YP20",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (340 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
+      }
+     ]
+    },
+    {
+     "kalem": "100'lük yapıştırma dolu pano (FUGALI)",
+     "kalinlik_mm": 100,
+     "yukseklik_mm": 3000,
+     "araliklar": [
+      {
+       "en_mm": [
+        175,
+        340
+       ],
+       "alt_haric": false,
+       "kod": "YP21",
+       "hesap": "carp",
+       "carpan": 0.25,
+       "esleme": "kural",
+       "not": "çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249; Lokman 17 Aralık 2026 22:51:00 UTC \"çeyrek panolara tam panoyu 4'e böl öyle fiyat ver bunu kural olarak işle\"); yarım pano sınırından (340 mm) dar her pano; sınırın kendisi yukarıdaki yarım aralığındadır (ilk uyan aralık geçer); CRM'de çeyrek pano yok"
       }
      ]
     }
