@@ -386,6 +386,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"teklif: {e.neden}", file=sys.stderr)
         return 1
     from araclar import teklif_pdf
+    try:                                                        # form standardı: 04'te standart dışı satır varsa dosya yazılmadan durur
+        _f = teklif_pdf.form_oku()
+        for _s in T["secenekler"]:
+            _t, _ = teklif_pdf.teknik_ve_kapsam(_f, ie, _s["ozellikler"])
+            teklif_pdf.standart_satirlara_topla(_f, _t, {})
+    except ValueError as h:
+        print(f"DUR: {h}", file=sys.stderr)
+        return 1
     bayi = None
     if o.bayi:
         if len(T["secenekler"]) != 1:
