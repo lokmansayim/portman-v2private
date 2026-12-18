@@ -44,6 +44,9 @@ PENCERE_EN_SINIRI = tuple(_PK["en_cm"])         # (30, 999): üst sınır yok; p
 PENCERE_BOY_SINIRI = tuple(_PK["boy_cm"])       # (20, 240): üst kotu (200) geçen pencere döşemeden (eşik 0), üst kotu boyu kadar
 PENCERE_PANO_PAYI_CM = float(_PK["pano_payi_cm"])   # açıklık panodan en az 4 cm dar
 PENCERE_MODELLERI = frozenset(m["olcu"] for m in PENCERE_VT["modeller"])
+# BK-143 (D-250): ön onay görünüşünde cephe fugası ve pencere karolajı; sayılar kural satırından (`kurallar/prefabrik/gorunus_fugasi.json`)
+GORUNUS_FUGASI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "gorunus_fugasi.json").read_text(encoding="utf-8"))["deger"]
+CEPHE_ADLARI = ("on", "arka", "sol", "sag")
 PENCERE_BOLMELERI = {m["olcu"]: m["bolmeler"] for m in PENCERE_VT["modeller"] if m.get("bolmeler")}   # İE-29: kayıtta bölmeleri yazılı model; görünüş (`dxf_out`) ve montaj rehberi (`araclar/paket/rehber/veri.py`) buradan okur (tek kaynak, D-28)
 KAPI_GENISLIK = {"ic_kapi": 82.0, "dis_kapi": 97.0, "gecis": 82.0}
 # İE-11 (PK-01 montaj paftası, 13.10.2026; yalnız `dizilim.pencere` / `dizilim.kapi` anahtarıyla):
@@ -439,6 +442,7 @@ class Acilim:
     acilis: Optional[str] = None            # D-31 madde 11: pencerenin açılışı; None (ölçünün bloğu) | "surgulu" (görünüşte sürgülü kanat)
     bolmeler: Optional[tuple] = None        # İE-29: açıklığın kendi bölmeleri (İş Emri'nde; veri tabanındakini ezer), görünüşte soldan sağa
     kapi_turu: Optional[str] = None         # D-52: dış kapının türü; None (çelik kapı) | "pvc_cam" (beyaz, komple cam PVC kapı)
+    karolaj: Optional[str] = None           # BK-143 (D-250): pencerenin karolajı; None | "fransiz" (görünüşte her bölme çıtalarla camlara bölünür)
 
 
 @dataclass
@@ -673,6 +677,14 @@ def _kur(is_emri: dict) -> Plan:
     if not any(abs(_hy - h) < 1e-9 for h in PANO_YUKSEKLIKLERI_CM):   # K21: sessizce 2500 koduna düşmez
         raise IsEmriHatasi(f"Prefabrik pano yüksekliği {_hy:g} cm tanımlı değil; yalnız 250 / 280 / 300 cm (Lokman 13.10.2026)")
     lento_ayarla(yapi)                                     # BK-23 (D-55): `yapi.lento_cm` yoksa üst kot 200 (eski yol)
+    _fc = is_emri["yapi"].get("fugali_cepheler")   # BK-143 (D-250): görünüşte fugalı cepheler; kural yalnız onaylı yükseklikte (K21)
+    if _fc is not None:
+        if not isinstance(_fc, list) or not _fc or len(set(_fc)) != len(_fc) or any(c not in CEPHE_ADLARI for c in _fc):
+            raise IsEmriHatasi(f"yapi.fugali_cepheler {' | '.join(CEPHE_ADLARI)} adlarının listesi olur: {_fc}")
+        _fh = float(is_emri["yapi"].get("duvar_yuksekligi_cm", 250))
+        if abs(_fh - float(GORUNUS_FUGASI["fuga"]["duvar_yuksekligi_cm"])) > 1e-6:
+            raise IsEmriHatasi(f"yapi.fugali_cepheler: fuga dizilimi yalnız {GORUNUS_FUGASI['fuga']['duvar_yuksekligi_cm']} cm duvarda "
+                               f"onaylı (kurallar/prefabrik/gorunus_fugasi.json); {_fh:g} cm için kural yok")
     if (is_emri.get("cikti") or {}).get("plan_olcusu") not in (None, "en_boy"):   # BK-23 madde 3: K21, bilinmeyen değer sessizce yutulmaz
         raise IsEmriHatasi(f"cikti.plan_olcusu yalnız en_boy olabilir: {is_emri['cikti']['plan_olcusu']!r}")
     if int(yapi.get("kat_sayisi", 1)) != 1:
@@ -1701,6 +1713,12 @@ def _kur(is_emri: dict) -> Plan:
             if any(b["tur"] == "surgulu" for b in acl.bolmeler) != (ac.get("acilis") == "surgulu"):   # D-52: sürgülü bölmeli pencere sürgülüdür
                 raise IsEmriHatasi(f"Açıklıkta bolmeler yalnız pencerede ve acilis'siz yazılır; sürgülü bölmesi olan pencere "
                                    f"acilis: surgulu ile (D-52): {ac}")
+        if ac.get("karolaj") is not None:         # BK-143 (D-250): geometri değil; görünüşte bölmeli pencere bloğuna çıta ekler (K21)
+            _bol = acl.bolmeler or (PENCERE_BOLMELERI.get(acl.olcu) if tur == "pencere" and not acl.acilis else None)
+            if tur != "pencere" or ac["karolaj"] not in GORUNUS_FUGASI["karolaj"] or not _bol or any(b["tur"] not in ("kanat", "sabit") for b in _bol):
+                raise IsEmriHatasi(f"Açıklıkta karolaj yalnız bölmeleri kanat ve sabit olan pencerede ve "
+                                   f"{' | '.join(GORUNUS_FUGASI['karolaj'])} olabilir: {ac}")
+            acl.karolaj = ac["karolaj"]
         if ac.get("kapi_turu") is not None:       # D-52: paftanın kapı detayı (AP-26: komple cam PVC kapı)
             if tur != "dis_kapi" or ac["kapi_turu"] not in DIS_KAPI_TURLERI:
                 raise IsEmriHatasi(f"Açıklıkta kapi_turu yalnız dış kapıda ve {' | '.join(DIS_KAPI_TURLERI)} olabilir: {ac}")
