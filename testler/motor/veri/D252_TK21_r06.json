@@ -1,0 +1,283 @@
+{
+ "is_emri_no": "PM-TK21-60M2",
+ "revizyon": 6,
+ "talep": {
+  "bayi": {
+   "kod": "TEST",
+   "ad": "Lokman"
+  },
+  "musteri_adi": "Bahadır Gardaşım",
+  "metin": "60 m² katalog evi; mutfak ve salon duvarla ayrılır, mutfağa 1 pencere ve kapı; ön pencereler 180/180"
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "olcu_kaynagi": "serbest",
+  "referans_model": "P6001",
+  "grid": {
+   "x_pano": 6,
+   "y_pano": 6
+  },
+  "kisa_kenar": "x",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "ek_akslar_cm": {
+   "x": [],
+   "y": [],
+   "x_yardimci": [
+    41.375,
+    292.375,
+    480.625,
+    731.625
+   ]
+  },
+  "dizilim": {
+   "dis_pano_dayanagi": [
+    {
+     "x": 41.375,
+     "aralik_cm": [
+      10,
+      323.75
+     ],
+     "cephe": "on"
+    },
+    {
+     "x": 480.625,
+     "aralik_cm": [
+      449.25,
+      763
+     ],
+     "cephe": "on"
+    },
+    {
+     "y": 569.75,
+     "aralik_cm": [
+      507,
+      758
+     ],
+     "cephe": "sag"
+    },
+    {
+     "y": 256.0,
+     "aralik_cm": [
+      193.25,
+      507
+     ],
+     "cephe": "sag"
+    }
+   ],
+   "kapi": "mantik",
+   "kapi_yeri": "ortada"
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_pano": [
+    [
+     2.5,
+     1.5,
+     6,
+     4
+    ],
+    [
+     1.5,
+     2,
+     2.5,
+     3.5
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_pano": [
+    [
+     2.5,
+     4,
+     6,
+     6
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_pano": [
+    [
+     2.5,
+     0,
+     6,
+     1.5
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 1",
+   "tur": "yatak_odasi",
+   "konum_pano": [
+    [
+     0,
+     3.5,
+     2.5,
+     6
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO",
+   "tur": "banyo",
+   "konum_pano": [
+    [
+     0,
+     2,
+     1.5,
+     3.5
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_pano": [
+    [
+     0,
+     0,
+     2.5,
+     2
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "sag",
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "SALON",
+   "duvar": "on",
+   "pano": 2
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 1",
+   "duvar": "sol"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "BANYO",
+   "duvar": "sol"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "YATAK ODASI 2",
+   "duvar": "on",
+   "pano": 1
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "SALON"
+   ],
+   "mentese": "sol",
+   "duvar_ucu": "sol"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "YATAK ODASI 1"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "BANYO"
+   ],
+   "mentese": "sol"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "YATAK ODASI 2"
+   ],
+   "mentese": "sol"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x100",
+   "mahal": "MUTFAK",
+   "duvar": "sag",
+   "pano": 0,
+   "acilis": "surgulu",
+   "bolmeler": [
+    {
+     "tur": "surgulu",
+     "en_cm": 60,
+     "yon": "sag"
+    },
+    {
+     "tur": "surgulu",
+     "en_cm": 60,
+     "yon": "sol"
+    }
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "MUTFAK"
+   ],
+   "duvar_ucu": "sol",
+   "mentese": "sol"
+  }
+ ],
+ "cati": {
+  "tip": "besik",
+  "egim_yuzde": 33,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar"
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ],
+  "plan_olcusu": "en_boy",
+  "oda_olcu_zinciri": [
+   "on",
+   "sol"
+  ]
+ },
+ "varsayimlar": [],
+ "eksikler": []
+}
