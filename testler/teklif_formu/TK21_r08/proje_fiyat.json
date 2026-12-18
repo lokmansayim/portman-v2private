@@ -1,0 +1,17 @@
+{
+ "sema": "portman.proje_fiyat/1",
+ "kod": "TK-21",
+ "dayanak": "Lokman, 17 Aralık 2026 22:51:27 UTC: \"120/100 pencereye'de 120/120 fiyatı ver\" (PVC pencere 120/120, 17.12.2026 fiyatı: 6.500 TL). Çeyrek pano artık eşleme kuralından (D-249).",
+ "kaynak": {
+  "kisa": "Lokman 17.12.2026",
+  "tarih": "2026-12-17"
+ },
+ "fiyatlar": [
+  {
+   "anahtar": "PVC pencere | 120/100",
+   "fiyat": 6500.0,
+   "kdv": 0.2,
+   "not": "PVC pencere 120/120 fiyatı; Lokman 17.12.2026 22:51:27 UTC"
+  }
+ ]
+}

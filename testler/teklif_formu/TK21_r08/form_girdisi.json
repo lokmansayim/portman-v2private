@@ -1,0 +1,27 @@
+{
+ "sema": "portman.bayi_formu_girdi/1",
+ "aciklama": "TK-21 bayi teklif formu girdisi (Bahadır Gardaşım, 60 m² katalog evi P6001 tabanı). İş Emri r07 = r06 (Lokman 17 Aralık 2026 22:44:32 UTC \"tamamdır bu halini onaylıyorum\") + ön görünüşte fuga ve karolaj (D-250). Kâr %25 (Lokman 22:56:16 UTC \"%25 ile ver teklifi\"); fuga %25'in içinde (Lokman 23:12:36 UTC \"tamam teklif bu ben %25'in içine takriben fuga maliyetini koydum son teklif bitti\"). KDV yazılmaz (D-136). Teslim 15 gün: pencere var. Ürün tanımı ve dere-saçak satırı Lokman 23:00:06 UTC. Çatı tek satır (D-251 form standardı). Bayi satırı, teslim ve ödeme şekli oturumun önerisi. Depoya girmez.",
+ "pazar": "yurt_ici",
+ "bilgi": {
+  "Bayi": "Bahadır Gardaşım",
+  "Müşteri / proje": "Bahadır Gardaşım - 60 m² 2+1"
+ },
+ "kosullar": {
+  "Teslim süresi": "15 gün",
+  "Teslim şekli": "Fabrika Teslim",
+  "Ödeme şekli": "Nakit"
+ },
+ "kalin": [
+  "Çatı Kaplaması",
+  "Saçak Rengi"
+ ],
+ "on_onay_paftasi": true,
+ "sabit_fiyat": {
+  "kar_orani": 0.25,
+  "kdv_orani": 0
+ },
+ "urun_ek_satirlari": [
+  "Ön Cephe Sık Fugalı",
+  "Ön Cephe Pencerelerinde Fransız Karolaj (2 adet 180/180)"
+ ]
+}
