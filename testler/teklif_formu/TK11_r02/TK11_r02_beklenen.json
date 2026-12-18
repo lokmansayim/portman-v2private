@@ -1,7 +1,7 @@
 {
  "sema": "portman.teklif_formu_hedef/1",
  "aciklama": "D-154 · Mehmet Kapaklı Tek 63 m² (TK-11) teklif formunun r02 hedef örneği: 14 makas (cumbanın iç ucunda 1 makas daha). Mühürlü r01 hedefi (testler/teklif_formu/TK11/, 452.301,89 TL) aynen durur. Sayfa metinleri Lokman'ın onayladığı taslakla aynı koddan (iş dalı, 26 Kasım 2026); tutar girdide yazmaz, tabandan hesaplanır (kâr %25). Yalnız Lokman'ın onayıyla ve yeni kararla değişir (D-02).",
- "duzeltme": "D-250 (18 Aralık 2026): 04 yalnız standart satırları basar, çatı tek satırdır (kurallar/teklif/form.json › ozellik_yeri). Sayfa 1 metni yeni kuralla yeniden donduruldu; Çatı Şekli \"Beşik + Cumba + Kubbe\" (Lokman, 17 Aralık 2026 23:15:40 UTC). Fiyat, alan ve 2. sayfa aynı. Müşteriye gitmiş mühürlü PDF değişmez; PF'de durur.",
+ "duzeltme": "D-251 (18 Aralık 2026): 04 yalnız standart satırları basar, çatı tek satırdır (kurallar/teklif/form.json › ozellik_yeri). Sayfa 1 metni yeni kuralla yeniden donduruldu; Çatı Şekli \"Beşik + Cumba + Kubbe\" (Lokman, 17 Aralık 2026 23:15:40 UTC). Fiyat, alan ve 2. sayfa aynı. Müşteriye gitmiş mühürlü PDF değişmez; PF'de durur.",
  "onay": "Lokman, 26 Kasım 2026 05:56:53 UTC kart 'Soru 3: 63 m2 evin yükleme listesi 13 makas sayıyor, rehber 14 makas gösterecek. Liste ve teklif ne olsun?' → 'B: Listeye 1 cumba makası ekle'; 06:14:46 UTC kart 'Soru 5: 63 m2 evin 14 makaslı yeni teklif formunu onaylıyor musunuz?' → 'Onaylıyorum, 454.607,96 TL' (\"Form kuralın hesabıyla kurulur (363.686,37 × 1,25). Taslaktaki tutar 1 kuruş düşer.\"). Seçimleri koordinatör bildirdi; kartlar cmsg_01UAFvcnfVuTR1wfFux5fQPP8ZZ7AyjYbpCGr6MVn4wcuh, cmsg_01UAFvcnfVuTR1wfFux5fQPPQ2v7xFSTZE9cipUDEKi3tt.",
  "girdi": {
   "is_emri": "testler/teklif_formu/TK11_r02/is_emri.json",

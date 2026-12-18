@@ -118,7 +118,7 @@ def cati_sekli_yazisi(form: dict, ie: dict) -> str | None:
         k = s["kosul"]
         if c.get("tip", "besik") != k.get("tip") or bool(c.get("veranda_panelleri")) != bool(k.get("veranda_panelleri")):
             continue
-        if "ozellik" in k and (ie.get("ozellikler") or {}).get("Çatı Şekli") != k["ozellik"]:      # D-250: İş Emri'nin yazdığı şekil
+        if "ozellik" in k and (ie.get("ozellikler") or {}).get("Çatı Şekli") != k["ozellik"]:      # D-251: İş Emri'nin yazdığı şekil
             continue
         if "mahal_catisi" in k and k["mahal_catisi"] not in [m.get("tip") for m in c.get("mahal_catilari") or []]:
             continue

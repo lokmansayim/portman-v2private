@@ -1,4 +1,4 @@
-"""BK-143 (D-250) · Teklif formunun 04 bölümü yalnız standart satırları basar; çatı tek satırdır.
+"""BK-144 (D-251) · Teklif formunun 04 bölümü yalnız standart satırları basar; çatı tek satırdır.
 
 Hakem Lokman'ın verdiği gerçek formlardır (Drive "Portman Arşiv" › 01 Hedef örnekler › Teklif örnekleri › Verilen teklifler). 20 Ağustos
 2026, 87 m²: "Çatı Şekli: Beşik Çatı, CUMBA - Nem Bariyeri + 11mm OSB + Trapez (paslanmaya karşı yüksek dirençli, üzeri polyester boyalı
