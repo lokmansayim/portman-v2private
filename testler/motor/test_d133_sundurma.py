@@ -125,7 +125,7 @@ def test_45m2_egim():
 
 
 def test_tarama_duvar_alti_yalniz_80m2():
-    """`duvar_alti_cm` depoda yalnız 80 m²'de (havuz İş Emri'si ve aday şablonu); taşan verandada tek eğimli çatı kalmadı. Öteki evler aynen."""
+    """`duvar_alti_cm` depoda yalnız 80 m²'de ve onun ayarını alan 70 m² kubbeli evde (havuz İş Emri'si ve aday şablonu); taşan verandada tek eğimli çatı kalmadı. Öteki evler aynen."""
     bul, tek = [], []
     for yol in sorted(KOK.rglob("*.json")):
         if ".git" in yol.parts or "node_modules" in yol.parts:
@@ -139,5 +139,7 @@ def test_tarama_duvar_alti_yalniz_80m2():
             bul.append(yol.relative_to(KOK).as_posix())
         if any((v.get("cati") or {}).get("tip") == "tek_yon" for v in ver):
             tek.append(yol.relative_to(KOK).as_posix())
-    assert bul == ["is_emri/adaylar/PA48.json", "testler/havuz/is_emirleri/HD420.json"]
+    # D-248 (Lokman kartı 17 Aralık 2026 17:11:08 UTC): 70 m² 2+1 kubbeli ev (PA-68, HD-277) 80 m² evin sundurma paneli ayarıyla.
+    assert bul == ["is_emri/adaylar/PA48.json", "is_emri/adaylar/PA68.json", "testler/havuz/is_emirleri/HD277.json",
+                   "testler/havuz/is_emirleri/HD420.json"]
     assert tek == []
