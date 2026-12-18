@@ -1,7 +1,7 @@
 {
   "sema": "portman.prefabrik_oda_olcu_zinciri/1",
-  "kural": "D-251",
-  "is": "BK-144",
+  "kural": "D-252",
+  "is": "BK-145",
   "durum": "onaylı",
   "tanim": "Ön onay çiziminin kat planında oda ölçüleri dıştan. İş Emri cepheyi `cikti.oda_olcu_zinciri` listesine yazarsa Motor o kenarda, aks adları ile toplam ölçünün arasına oda ölçü zincirini çizer. Zincir dış yüzden başlar, o cepheye ulaşan her duvarın ekseninde bölünür, öteki dış yüzde biter; parçaların toplamı genel ölçüye eşittir. Ölçü yazısı ölçü çizgisinin ortasındadır. Akslar 125,5 ızgarada kalır. Anahtarı yazmayan İş Emri'nin çizimi aynen kalır.",
   "soz": [
@@ -21,13 +21,13 @@
     "aciklama": "Uzaklıklar dış yüzden dışarıya, cm. olcu_noktasi_cm: uzatma çizgisinin başladığı yer (aks adını kesmez). zincir_cm: zincirin ölçü çizgisi. toplam_cm: genel ölçünün çizgisi (önde zincire yer açmak için 85'ten 100'e iner; solda 115'te kalır)."
   },
   "hakem": {
-    "neyle": "Lokman'ın onayladığı eskiz (Teklif_Calisma/TK-21/oda_olcu_zinciri_ESKIZ/TK21_r06_oda_olcu_zinciri_ESKIZ.png) ve ondan dondurulan hedef: testler/motor/veri/D251_oda_olcu_zinciri_beklenen.json (girdi testler/motor/veri/D251_TK21_r06.json).",
+    "neyle": "Lokman'ın onayladığı eskiz (Teklif_Calisma/TK-21/oda_olcu_zinciri_ESKIZ/TK21_r06_oda_olcu_zinciri_ESKIZ.png) ve ondan dondurulan hedef: testler/motor/veri/D252_oda_olcu_zinciri_beklenen.json (girdi testler/motor/veri/D252_TK21_r06.json).",
     "olcuyle": "Zincir parçalarının sayısı, ölçüsü ve yeri hedefle aynı (fark 0); her kenarda parçaların toplamı genel ölçüye eşit; ölçü yazısı çizginin ortasında; aks adlarında üssülü ad 0; anahtarsız İş Emri'nin çizim izi aynı."
   },
   "tasiyan_evler": {
-    "testler/motor/veri/D251_TK21_r06.json": "Bahadır Gardaşım 60 m² evi: önde 323,75 + 449,25 = 773; solda 256 + 188,25 + 318,75 = 763"
+    "testler/motor/veri/D252_TK21_r06.json": "Bahadır Gardaşım 60 m² evi: önde 323,75 + 449,25 = 773; solda 256 + 188,25 + 318,75 = 763"
   },
   "kapsam_disi": "Arka ve sağ kenarda zincir (onaylı eskizde yok, Motor açık hata verir). Girintili gövde ve taşan verandalı ev (kural yok, Motor açık hata verir). İç pano ölçüleri açık planda zincir (yalnız `plan_olcusu: en_boy` ile). Odanın net iç ölçüsü. Duvarsız oda sınırı (açık sınır) zinciri bölmez. Kenara ulaşan iç duvarı olmayan ev (kural yok, Motor açık hata verir). Bayi plan görseli, montaj kopyası ve net alan planı.",
   "kod": "motor/dxf_out.py › Cizici._oda_olcu_zinciri; motor/geometry.py › ODA_OLCU_ZINCIRI, oda_zinciri_noktalari",
-  "test": "testler/motor/test_d251_oda_olcu_zinciri.py"
+  "test": "testler/motor/test_d252_oda_olcu_zinciri.py"
 }

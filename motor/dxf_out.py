@@ -678,7 +678,7 @@ class Cizici:
                 msp.add_line((-35 - sol + ox, y + oy), (W + 35 + sag + ox, y + oy), dxfattribs={"layer": "AKS"})
                 self.text(str(j // 2 + 1), (-53 - sol + ox, y + oy), 14, "AKS_YAZI")
         # ölçüler
-        oda_zinciri = ((plan.is_emri.get("cikti") or {}).get("oda_olcu_zinciri") or []) if aks else []   # BK-144 (D-251): yalnız akslı kat planında
+        oda_zinciri = ((plan.is_emri.get("cikti") or {}).get("oda_olcu_zinciri") or []) if aks else []   # BK-145 (D-252): yalnız akslı kat planında
         if oda_zinciri:
             self._oda_olcu_zinciri(oda_zinciri, ox, oy)
         oz = G.ODA_OLCU_ZINCIRI
@@ -1171,7 +1171,7 @@ class Cizici:
             self.dim((vx0 + ox, y_o + oy), (vx1 + ox, y_o + oy), (0, y_o - 40 * yon + oy), 0)
 
     def _oda_olcu_zinciri(self, cepheler: list, ox: float, oy: float) -> None:
-        """BK-144 (D-251; Lokman, 17 Aralık 2026 22:38:01 UTC: "gerçek mimari çizimlerdeki gibi oda ölçülerini dıştan verebilirsin"; 22:40:42
+        """BK-145 (D-252; Lokman, 17 Aralık 2026 22:38:01 UTC: "gerçek mimari çizimlerdeki gibi oda ölçülerini dıştan verebilirsin"; 22:40:42
         UTC: "tam buradan koy ölçü yazıları ölçü çizgilerinin ortasında kalsın"; eskiz onayı 18 Aralık 2026 05:10:52 UTC): İş Emri
         `cikti.oda_olcu_zinciri`'ne cepheyi yazarsa akslı kat planının o kenarında, aks adları ile toplam ölçünün arasında oda ölçü zinciri
         (ODA_OLCU): dış yüzden cepheye ulaşan duvarların eksenine, oradan öteki dış yüze (`G.oda_zinciri_noktalari`). Yazı çizginin
@@ -1228,7 +1228,7 @@ class Cizici:
         ozel = {"dimtxt": 14, "dimasz": 9, "dimexe": 6, "dimexo": 5, "dimdec": 2, "dimzin": 8, "dimdsep": ord(",")}
         if layer in MOR_OLCU_KATMANLARI:                          # D-34: çizgiler mor (ölçü bloğunun çizgileri 0 katmanında; renk açık yazılır), yazı siyah
             ozel.update(dimclrd=OLCU_MOR, dimclre=OLCU_MOR, dimclrt=OLCU_YAZI_RENGI)
-        if layer in ("DIS_PARCA_OLCU", "ODA_OLCU"):               # yazı çizginin ortasında: duvarın yanındaki pencere yazısına binmez; D-251
+        if layer in ("DIS_PARCA_OLCU", "ODA_OLCU"):               # yazı çizginin ortasında: duvarın yanındaki pencere yazısına binmez; D-252
             ozel["dimtad"] = 0
         d = self.msp.add_linear_dim(base=base, p1=p1, p2=p2, angle=angle, dimstyle="PORTMAN", dxfattribs={"layer": layer}, override=ozel)
         d.render()

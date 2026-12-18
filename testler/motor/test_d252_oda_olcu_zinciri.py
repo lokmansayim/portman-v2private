@@ -1,9 +1,9 @@
-"""D-251 (BK-144; Lokman, 17 Aralık 2026 22:38:01 UTC): "gerçek mimari çizimlerdeki gibi oda ölçülerini dıştan verebilirsin"; 22:40:42 UTC:
+"""D-252 (BK-145; Lokman, 17 Aralık 2026 22:38:01 UTC): "gerçek mimari çizimlerdeki gibi oda ölçülerini dıştan verebilirsin"; 22:40:42 UTC:
 "tam buradan koy ölçü yazıları ölçü çizgilerinin ortasında kalsın"; eskiz onayı 18 Aralık 2026 05:10:52 UTC: "onaylıyorum".
 
 İş Emri cepheyi `cikti.oda_olcu_zinciri`'ne yazarsa akslı kat planının o kenarında oda ölçü zinciri çizilir: dış yüzden cepheye ulaşan
 duvarların eksenine, oradan öteki dış yüze. Kural satırı `kurallar/prefabrik/oda_olcu_zinciri.json`; uzaklıklar oradan okunur. Hedef
-`testler/motor/veri/D251_oda_olcu_zinciri_beklenen.json` onaylı eskizin çiziminden donduruldu. Anahtarı yazmayan İş Emri'nin çizimi aynen
+`testler/motor/veri/D252_oda_olcu_zinciri_beklenen.json` onaylı eskizin çiziminden donduruldu. Anahtarı yazmayan İş Emri'nin çizimi aynen
 kalır (M-02). Akslar 125,5 ızgarada kalır (Lokman, 17 Aralık 2026 22:34:13 UTC: "dış aksları bozma yani her zaman 125,5 ızgara kalsın").
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ KOK = Path(__file__).resolve().parents[2]
 KURAL = json.loads((KOK / "kurallar" / "prefabrik" / "oda_olcu_zinciri.json").read_text(encoding="utf-8"))
 DEGER = KURAL["deger"]
 GIRDI = sorted(KURAL["tasiyan_evler"])
-BEKLENEN = KOK / "testler" / "motor" / "veri" / "D251_oda_olcu_zinciri_beklenen.json"
+BEKLENEN = KOK / "testler" / "motor" / "veri" / "D252_oda_olcu_zinciri_beklenen.json"
 TARANAN = ("is_emri/*.json", "is_emri/adaylar/*.json", "araclar/paket/girdi/*.json", "testler/motor/veri/*.json",
            "testler/havuz/is_emirleri/*.json")
 
@@ -57,7 +57,7 @@ def _toplam(doc, deger: float):
 
 @pytest.fixture(scope="module")
 def cizim(tmp_path_factory):
-    return {yol: _ciz(_ie(yol), tmp_path_factory.mktemp("d251")) for yol in GIRDI}
+    return {yol: _ciz(_ie(yol), tmp_path_factory.mktemp("d252")) for yol in GIRDI}
 
 
 def test_kural_satiri_kodla_ayni():
