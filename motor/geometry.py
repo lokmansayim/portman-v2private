@@ -46,6 +46,8 @@ PENCERE_PANO_PAYI_CM = float(_PK["pano_payi_cm"])   # açıklık panodan en az 4
 PENCERE_MODELLERI = frozenset(m["olcu"] for m in PENCERE_VT["modeller"])
 # BK-143 (D-250): ön onay görünüşünde cephe fugası ve pencere karolajı; sayılar kural satırından (`kurallar/prefabrik/gorunus_fugasi.json`)
 GORUNUS_FUGASI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "gorunus_fugasi.json").read_text(encoding="utf-8"))["deger"]
+# BK-144 (D-251): kat planında oda ölçüleri dıştan; uzaklıklar kural satırından (`kurallar/prefabrik/oda_olcu_zinciri.json`)
+ODA_OLCU_ZINCIRI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "oda_olcu_zinciri.json").read_text(encoding="utf-8"))["deger"]
 CEPHE_ADLARI = ("on", "arka", "sol", "sag")
 PENCERE_BOLMELERI = {m["olcu"]: m["bolmeler"] for m in PENCERE_VT["modeller"] if m.get("bolmeler")}   # İE-29: kayıtta bölmeleri yazılı model; görünüş (`dxf_out`) ve montaj rehberi (`araclar/paket/rehber/veri.py`) buradan okur (tek kaynak, D-28)
 KAPI_GENISLIK = {"ic_kapi": 82.0, "dis_kapi": 97.0, "gecis": 82.0}
@@ -619,6 +621,17 @@ def kur(is_emri: dict) -> Plan:
         raise
 
 
+def oda_zinciri_noktalari(plan, cephe: str) -> list:
+    """BK-144 (D-251): kat planının `cephe` kenarındaki oda ölçü zincirinin noktaları (cm, kenar boyunca): dış yüz, o cepheye ulaşan her
+    duvarın ekseni, öteki dış yüz. Duvar cepheye ulaşır: ucu cephedeki dış duvarın içinde ya da yüzündedir (uç ≤ 2 × dış duvar).
+    Kenardaki dış duvarların kendi eksenleri nokta değildir (zincir dış yüzden dış yüze). Parçaların toplamı genel ölçüdür."""
+    yon = "y" if cephe == "on" else "x"                      # zinciri bölen duvarların yönü: öne ulaşan düşey, sola ulaşan yatay duvar
+    boy = plan.W if cephe == "on" else plan.H
+    ic = sorted({round(d.c, 4) for d in plan.duvarlar
+                 if d.yon == yon and 2 * T_DIS < d.c < boy - 2 * T_DIS and min(d.p0, d.p1) <= 2 * T_DIS})
+    return [0.0] + ic + [float(boy)]
+
+
 def vadili_veranda(is_emri: dict, coklu_hata: bool = True) -> dict:
     """BK-140 (D-244; Lokman, 17 Aralık 2026 11:00:56 UTC: "cumbalar her zaman ana çatı ile birleşir yani vadi oluşur"; 11:01:14 UTC, ana
     çatıdan kopuk veranda çatısına: "böyle bir şey yok bunu kim üretiyorsa sil"): beşik ana çatının SAÇAK duvarındaki taşan verandanın
@@ -687,6 +700,12 @@ def _kur(is_emri: dict) -> Plan:
                                f"onaylı (kurallar/prefabrik/gorunus_fugasi.json); {_fh:g} cm için kural yok")
     if (is_emri.get("cikti") or {}).get("plan_olcusu") not in (None, "en_boy"):   # BK-23 madde 3: K21, bilinmeyen değer sessizce yutulmaz
         raise IsEmriHatasi(f"cikti.plan_olcusu yalnız en_boy olabilir: {is_emri['cikti']['plan_olcusu']!r}")
+    _oz = (is_emri.get("cikti") or {}).get("oda_olcu_zinciri")   # BK-144 (D-251): kat planında oda ölçüleri dıştan; yalnız onaylı durumda (K21)
+    if _oz is not None:
+        if not isinstance(_oz, list) or not _oz or len(set(_oz)) != len(_oz) or any(c not in ODA_OLCU_ZINCIRI["cepheler"] for c in _oz):
+            raise IsEmriHatasi(f"cikti.oda_olcu_zinciri {' | '.join(ODA_OLCU_ZINCIRI['cepheler'])} adlarının listesi olur: {_oz}")
+        if (is_emri.get("cikti") or {}).get("plan_olcusu") != ODA_OLCU_ZINCIRI["plan_olcusu"]:
+            raise IsEmriHatasi("cikti.oda_olcu_zinciri yalnız cikti.plan_olcusu: en_boy ile onaylı (kurallar/prefabrik/oda_olcu_zinciri.json)")
     if int(yapi.get("kat_sayisi", 1)) != 1:
         raise IsEmriHatasi("v1 yalnız tek kat destekler")
     global KISA_KENAR
