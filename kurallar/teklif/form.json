@@ -28,7 +28,11 @@
   "satirlar": [
    {"kosul": {"tip": "besik_cumba", "veranda_panelleri": true}, "yazi": "Çapraz Cumba + Veranda Panelli", "durum": "lokman",
     "lokman": {"tarih": "2026-12-01", "saat": "14:19", "soz": "Çatı şekli Çapraz Cumba + Veranda Panelli yaz bu senin kuralın olsun"},
-    "test": "testler/test_teklif_cati_sekli.py::test_capraz_cumba_veranda_panelli"}
+    "test": "testler/test_teklif_cati_sekli.py::test_capraz_cumba_veranda_panelli"},
+   {"kosul": {"tip": "besik", "ozellik": "Beşik + Kubbe", "mahal_catisi": "kirma"}, "yazi": "Beşik + Cumba + Kubbe", "durum": "lokman",
+    "lokman": {"tarih": "2026-12-17", "saat": "23:15", "soz": "Beşik + Cumba + Kubbe - ... ve Trapez sacın özellikleri olacak teklif formunda vardı"},
+    "aciklama": "63 m² ev (TK-11): İş Emri 'Beşik + Kubbe' yazar, çatıda kırma cumba da var. İş Emri değişmez (rehber ve liste girdisiyle aynı dosya); şekli form kurar. 'ozellik' İş Emri'nin 'Çatı Şekli' özelliğiyle, 'mahal_catisi' cati.mahal_catilari'ndaki tiple kıyaslanır; yazılmayan koşul aranmaz.",
+    "test": "testler/test_teklif_form_standardi.py::test_63_m2_cati_tek_satir"}
   ]
  },
  "ozellik_yeri": {

@@ -116,8 +116,13 @@ def cati_sekli_yazisi(form: dict, ie: dict) -> str | None:
     c = ie.get("cati") or {}
     for s in (form.get("cati_sekli") or {}).get("satirlar") or []:
         k = s["kosul"]
-        if c.get("tip", "besik") == k.get("tip") and bool(c.get("veranda_panelleri")) == bool(k.get("veranda_panelleri")):
-            return s["yazi"]
+        if c.get("tip", "besik") != k.get("tip") or bool(c.get("veranda_panelleri")) != bool(k.get("veranda_panelleri")):
+            continue
+        if "ozellik" in k and (ie.get("ozellikler") or {}).get("Çatı Şekli") != k["ozellik"]:      # D-250: İş Emri'nin yazdığı şekil
+            continue
+        if "mahal_catisi" in k and k["mahal_catisi"] not in [m.get("tip") for m in c.get("mahal_catilari") or []]:
+            continue
+        return s["yazi"]
     return None
 
 
