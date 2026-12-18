@@ -28,8 +28,45 @@
   "satirlar": [
    {"kosul": {"tip": "besik_cumba", "veranda_panelleri": true}, "yazi": "Çapraz Cumba + Veranda Panelli", "durum": "lokman",
     "lokman": {"tarih": "2026-12-01", "saat": "14:19", "soz": "Çatı şekli Çapraz Cumba + Veranda Panelli yaz bu senin kuralın olsun"},
-    "test": "testler/test_teklif_cati_sekli.py::test_capraz_cumba_veranda_panelli"}
+    "test": "testler/test_teklif_cati_sekli.py::test_capraz_cumba_veranda_panelli"},
+   {"kosul": {"tip": "besik", "ozellik": "Beşik + Kubbe", "mahal_catisi": "kirma"}, "yazi": "Beşik + Cumba + Kubbe", "durum": "lokman",
+    "lokman": {"tarih": "2026-12-17", "saat": "23:15", "soz": "Beşik + Cumba + Kubbe - ... ve Trapez sacın özellikleri olacak teklif formunda vardı"},
+    "aciklama": "63 m² ev (TK-11): İş Emri 'Beşik + Kubbe' yazar, çatıda kırma cumba da var. İş Emri değişmez (rehber ve liste girdisiyle aynı dosya); şekli form kurar. 'ozellik' İş Emri'nin 'Çatı Şekli' özelliğiyle, 'mahal_catisi' cati.mahal_catilari'ndaki tiple kıyaslanır; yazılmayan koşul aranmaz.",
+    "test": "testler/test_teklif_form_standardi.py::test_63_m2_cati_tek_satir"}
   ]
+ },
+ "ozellik_yeri": {
+  "aciklama": "04 yalnız 'teknik'teki standart satırları basar; İş Emri'nin ek özelliği ayrı satır olmaz (araclar/teklif_pdf.py › standart_satirlara_topla). Her ek özelliğin yeri burada: 'kaplama' ve 'ek' hedef satırın sonuna ' - <değer>' yazar (kaplama trapezse formun standart açıklaması parantezde eklenir), 'deger' hedef satırın değeri olur, 'yazilmaz' forma girmez. Burada yeri olmayan özellik formu durdurur.",
+  "hakem": "Lokman'ın verdiği gerçek formlar: Drive 'Portman Arşiv' › 01 Hedef örnekler › Teklif örnekleri › Verilen teklifler. Okunan satırlar (20 Ağustos 2026, 87 m²): 'Çatı Şekli: Beşik Çatı, CUMBA - Nem Bariyeri + 11mm OSB + Trapez (paslanmaya karşı yüksek dirençli, üzeri polyester boyalı galvanizli çelik sac) - Antrasit Gri'; 'Dereler, Saçaklar: Renkli Metal - ANTRASİT GRİ'; 'Tavan: Alçıpan TERS'. (29 Haziran 2026, 91 m²): 'Çatı Şekli: Cumbalı Beşik Çatı - Trapez (…) - ANTRASİT'; 'Pencereler: … Çift Isıcam. - ANTRASİT'. İki formda da 04'te standart satırların dışında satır yok.",
+  "lokman": [
+   {"tarih": "2026-12-17", "saat": "23:03:20", "soz": "her zaman bizim daha önce verdiğimiz Standart teklif Formlarına bir bak kıyaslama yap bunun kodu var mı"},
+   {"tarih": "2026-12-17", "saat": "23:03:47", "soz": "Çatı Kaplaması diye bir satırımız yok Çatı Şekli kısmında bu kısımı dolduruyoruz"},
+   {"tarih": "2026-12-17", "saat": "23:05:53", "soz": "Çatı Kaplaması satırı hiç olmayacak mükerrer iş yapma kafayımı yedin gece gece benimi yiyorsun"},
+   {"tarih": "2026-12-17", "saat": "23:15:40", "soz": "Beşik + Cumba + Kubbe - ... ve Trapez sacın özellikleri olacak teklif formunda vardı"},
+   {"tarih": "2026-12-17", "saat": "23:20:48", "soz": "Kaplama Rengide yazmayacak"},
+   {"tarih": "2026-12-17", "saat": "23:21:19", "soz": "sana verdiğim teklif formlarına baksan"},
+   {"tarih": "2026-12-17", "saat": "23:23:12", "soz": "bunu kodla çözemezsen seninle bu şekilde çalışamam beni çok yoruyorsun devamlı bir yeri yapıp diğer yeri bozuyorsun"}
+  ],
+  "test": "testler/test_teklif_form_standardi.py",
+  "satirlar": {
+   "Çatı Kaplaması": {"satir": "Çatı Şekli", "bicim": "kaplama", "durum": "lokman"},
+   "Çatı Kaplama Rengi": {"satir": "Çatı Şekli", "bicim": "ek", "durum": "gercek_form"},
+   "Saçak Rengi": {"satir": "Dereler, Saçaklar", "bicim": "ek", "durum": "gercek_form"},
+   "Saçak ve Alın Rengi": {"satir": "Dereler, Saçaklar", "bicim": "ek", "durum": "gercek_form"},
+   "Yağmur Oluğu Rengi": {"satir": "Dereler, Saçaklar", "bicim": "ek", "durum": "gercek_form"},
+   "Pencere Rengi": {"satir": "Pencereler", "bicim": "ek", "durum": "gercek_form"},
+   "İç Kapılar": {"satir": "İç Kapı", "bicim": "deger", "durum": "varsayim"},
+   "Tavan Şekli": {"satir": "Tavan", "bicim": "deger", "durum": "varsayim"},
+   "Dış Cephe Boya": {"satir": "Boya", "bicim": "ek", "durum": "varsayim"},
+   "İç Cephe Boya": {"satir": "Boya", "bicim": "ek", "durum": "varsayim"},
+   "Panel Türü": {"bicim": "yazilmaz", "durum": "gercek_form"},
+   "Saçak Çıkması": {"bicim": "yazilmaz", "durum": "gercek_form"},
+   "Yağmur Oluğu": {"bicim": "yazilmaz", "durum": "gercek_form"},
+   "Yağmur İniş Borusu": {"bicim": "yazilmaz", "durum": "gercek_form"},
+   "Açıklama": {"bicim": "yazilmaz", "durum": "gercek_form"},
+   "İç Cephe Kaplaması": {"bicim": "yazilmaz", "durum": "lokman", "not": "02 ürün detayına girdiyle yazılır (Lokman, 7 Aralık 2026 12:21:54)"},
+   "Dış Cephe Kaplaması": {"bicim": "yazilmaz", "durum": "lokman", "not": "02 ürün detayına girdiyle yazılır (Lokman, 7 Aralık 2026 12:21:54)"}
+  }
  },
  "deger_yazisi": {
   "Tavan": {"Asma": "Alçıpan Dizme (Asma)", "Ters": "Ters Tavan"}
