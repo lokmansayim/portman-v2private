@@ -44,6 +44,7 @@ IC_PROFILLER = {
     "testler/kor/projeler/AP18/is_emri.json": [("D-137", (386.5, 225.0, 888.5, 225.0))],
     "testler/motor/veri/BK64_PA17_kirma.json": [("D-137", (386.5, 225.0, 888.5, 225.0))],   # BK-64: aynı ev, kenar yöntemli kırma
     "testler/motor/veri/YT101_bk115_is_emri.json": [("D-137", (441.25, 0.0, 441.25, 92.0))],   # BK-115: Yakup Toyran 101 m², salonun yanındaki 82 cm kiriş (2020 listesi 900 × 1)
+    "testler/motor/veri/BK151_HD429_72m2.json": [("D-137", (135.5, 0.0, 135.5, 313.75))],     # BK-151: 72 m² 2+1 kubbeli ev, verandanın sol yan kirişi (gövdenin dış çizgisinde)
     # BK-116 (D-229): aynı evin onaylı rehber girdisi; panel 8 cm yukarıda (Lokman 7 Aralık 2026 12:18:50 UTC "boşluk doğru"), kiriş 105,5 cm
     "araclar/paket/girdi/YT101_r01_rehber.json": [("D-137", (441.25, 0.0, 441.25, 105.5))],
     # BK-136 (D-239): 37 m² 1+1 (Eren Aykut) onaylı rehber girdisi; veranda kirişi 37,5 cm içeride (D-237, M-24)

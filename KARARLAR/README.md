@@ -58,6 +58,8 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 
 ## D-01 ve sonrası · Bu depoda alınan kararlar
 
+> **19 Aralık 2026'dan sonra bu tabloya satır yazılmaz (D-262, BK-154).** Güncel ve eksiksiz karar listesi karar dosyalarından kodla üretilir: `python3 araclar/karar_listesi.py`. Aşağıdaki satırlar o güne kadar elle yazılmış kayıttır; silinmedi, eksikleri vardır.
+
 | No | Karar | Tarih |
 |---|---|---|
 | [D-01](D-01.md) | B2: taslak 2 saatten eskiyse ve mesaj model koduyla başlıyorsa sistem sorar (yeni talep mi, değişiklik mi) | 28.09 |
@@ -238,6 +240,7 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-256](D-256.md) | 63 m² montaj rehberinde "Pencere düzeni" sekmesi: pencereye dokun, kamera yaklaşır, düzen seç (tek kanat açılır; iki kanat ortadan iki yana; sürgülü); "Ön pencereler", "Bütün pencereler", "Evin tamamı"; 6 pencere seçilebilir (`kurallar/rehber/pencere_duzeni.json`). Kubbe ön penceresi (105/170) binanın pencere kodundan (`rehber.kubbe_on_penceresi: "bina_kodu"`); 508 parça, izde 1 parça değişti; M-21 ve M-22 bu kararla kapandı (BK-149; Lokman 19.12 06:03:36 "aynı koddan üretilsin", 06:28:25 "süper onaylıyorum") |
 | [D-257](D-257.md) | 63 m² montaj rehberinde iç kapıya 2 menteşe, aynalı kol ve gömme kilit; lamba çıkıntısı 2,5 → 1,5 cm (BK-148 eki; kural satırı `sac_parcalari.json › ic_kapi_kanadi`; kasa aynı; Lokman 19 Aralık 2026 06:30:33 UTC, karttan "Doğru, koda al ve mührü aç"); M-22 bu kararla kapandı; menteşe, kol ve kilit ölçüleri oturumun okuması |
 | [D-258](D-258.md) | Yükleme listesinde fuga tek cepheye sınırlanır: Açıklama fugalı yazıyorsa ve `yapi.fugali_cepheler` doluysa fugalı pano ve latalar yalnız o cephenin duvarlarından (cepheye açılan verandanın içine bakan duvar dahil); 60 m² evde ön cephe 9 pano, H latası 9, köşe latası 4 + 4, pencere latası 6 + 1; anahtarsız liste aynen; kural satırı `kurallar/prefabrik/liste_fugasi.json` (BK-150; Lokman 19.12 06:32:56 "evet doğrusu bu bütünlük arz ediyor 9 pano fugalı", kart 06:35:11 "Bu sayımla girsin") |
+| [D-259](D-259.md) | Tek eğimli veranda panelinin açık yanı gövdenin dış çizgisinde olabilir (`cati.mahal_catilari › acik_yan_girintide: true`): panel kenarı dayandığı duvarın dış yüzünde, onaylı 71 m² evdeki gibi; 72 m² 2+1 kubbeli evin çatı düzeni (küçük oda çapraz cumba); kural `kurallar/prefabrik/girintili_veranda_paneli.json`, test `testler/motor/test_d259_girintili_veranda_paneli.py`; mühür açılmadı (BK-151; Lokman 19.12 06:51:30, 16:48:49 "evet onaylıyorum") |
 | [D-199](D-199.md) | Kerimoğlu 54 m² evin montaj rehberi onaylı (21 adım, 384 parça; hedef örnek `testler/paket/rehber_tk14_54/`); rehber sitesinde adı "53 m² 2+1"; dere köşesi farkı bu evde de bilinen açık (BK-108; Lokman 2.12 05:03:53, kartlar 05:07:36 ve 05:08:06) |
 | [D-198](D-198.md) | Kerimoğlu 54 m²: tek eğimli veranda paneli duvar üstünün 20 cm altında (`duvar_alti_cm`); panelin üretim çerçevesi makasla aynı profilden, çubuklar eğim yönünde 60 cm, yatay ara parça 120 cm (`kurallar/uretim/cati_paneli.json`); cumbanın makas yerleri `makas_yerleri_cm` ile evin planından; 3D model panelli beşik + cumbayı kurar (BK-106) | 1.12 (Lokman kart 20:51:12 "20 cm"; 20:55:25 "paneli kabul ediyorum kurabilirsin") |
 | [D-195](D-195.md) | Teklif formunun 04 bölümünde çatısı beşik + cumba ve verandası panelli evde "Çatı Şekli" = "Çapraz Cumba + Veranda Panelli" (`form.json › cati_sekli`); öteki evlerde satır aynen |
@@ -251,6 +254,8 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-197](D-197.md) | Montaj rehberinde parça türü renk tablosu (`kurallar/rehber/renkler.json`; 13 tür canlı renk): bütün rehberler aynı tablo; adımın parçası canlı, önceki adımlar soluk; Z damlalığın kırmızısı tek; pano, trapez sac, PVC ve cam gerçek renginde | 01.12 (Lokman, kart 20:14:28 UTC "Onaylıyorum, resimdeki gibi"; `main`'den üretilen rehbere 21:24:19 "onaylıyorum") | BK-105, PR #353 |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
+
+> **19 Aralık 2026'dan sonra bu deftere satır yazılmaz (D-262, BK-154).** Sıradaki boş D, BK ve İE numarasını kod verir: `python3 araclar/karar_listesi.py numara` (çalışma ağacına ve açık PR'lara bakar). Aşağıdaki satırlar o güne kadar elle yazılmış kayıttır; "sıradaki boş" satırları güncel değildir.
 
 Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye burada ayrılır. `/is-emri` yalnız o dalın `docs/is_emirleri/` klasörüne bakar; yeni numara almadan önce bu tabloya bakılır, alınan numara aynı commit'te buraya yazılır.
 
