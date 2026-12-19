@@ -91,8 +91,12 @@ def _t_orta_yerleri(plan) -> list[tuple[float, float]]:
 # (pay 1,5 cm). Lokman, 3 Aralık 2026 21:42:16 UTC, kart "67 m2 evde bir iç duvar birleşimindeki fark nasıl ele alınsın?": "Bilinen açık
 # olarak kabul". Düzeltmesi ayrı Motor bakımında.
 _PA60_T = [(449.25, 761.0)]
+_PA70_T = [(650.5, 569.75)]
 BILINEN = {"testler/motor/veri/TK03.json": [(548.5, 349.45), (831.95, 349.45), (1009.0, 349.45)],
-           "is_emri/adaylar/PA60.json": _PA60_T, "testler/havuz/is_emirleri/HD471.json": _PA60_T}
+           "is_emri/adaylar/PA60.json": _PA60_T, "testler/havuz/is_emirleri/HD471.json": _PA60_T,
+           # 95 m² 3+1 kubbeli (PA-70; D-248): aynı açık, WC duvarının yatak odası duvarına geldiği eksiz iç T. Lokman, 18 Aralık 2026
+           # 09:38:27 UTC "onaylıyorum"; kart 20:59:28 UTC "95 m2 evdeki 1 parça farkı" (soru "Onayınız hangi konu için geçerli?").
+           "is_emri/adaylar/PA70.json": _PA70_T, "testler/havuz/is_emirleri/HD290.json": _PA70_T}
 
 
 def _hs(plan) -> list[tuple[float, float]]:

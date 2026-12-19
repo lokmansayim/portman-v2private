@@ -1,0 +1,78 @@
+{
+ "kod": "PA68",
+ "gosterim": "PA-68",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA68.json",
+ "gorsel": "adaylar/PA68.png",
+ "referans_model": "PA-68",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 67.0,
+ "kapali_m2": 57.5,
+ "veranda_m2": 9.6,
+ "ozet": {
+  "grid": {
+   "x_pano": 7.0,
+   "y_pano": 5.0
+  },
+  "dis_olcu_cm": [
+   888.5,
+   647.5
+  ],
+  "brut_m2": 67.13,
+  "pano": 37,
+  "pencere": 5,
+  "kapi": 4,
+  "odalar": {
+   "Y.ODASI": 9.5,
+   "WC": 3.32,
+   "Y.ODASI 2": 11.45,
+   "SALON": 28.07,
+   "HOL": 2.34,
+   "VERANDA": 9.6
+  }
+ },
+ "kaynak": {
+  "metin": "",
+  "dosya": "testler/havuz/is_emirleri/HD277.json",
+  "ayna": null,
+  "karar": "D-248",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-277",
+   "kart_sha256": "47bb74a6948d589b3c59706f36b062402e2ff6017439d78141e98cb6bbe2b737",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     888.5,
+     647.5
+    ],
+    "acikla_olcu_cm": [
+     888.5,
+     839.5
+    ],
+    "brut_m2": 67.13,
+    "kubbe_m2": 1.13,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "105x170": 1,
+     "120x120": 3,
+     "180x180": 1,
+     "59x170": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 3,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": []
+  }
+ },
+ "not": ""
+}

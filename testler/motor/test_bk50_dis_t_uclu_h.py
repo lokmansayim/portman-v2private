@@ -27,7 +27,9 @@ TK03 = KOK / "testler" / "motor" / "veri" / "TK03.json"
 # 88 m²'nin üç iç T'si: Motor'un planı panonun ortasında olmayan eksiz iç T'ye 3'lü H koyuyor, liste orada çektirme U'su sayıyor. BK-38'in
 # açığı (`geometry.ortadaki_h`: "TK-03'ün üç yeri Lokman'ın sözünde yok, dokunulmaz"); bu iş dokunmadı.
 # 67 m² 2+1 (PA-60; D-202): aynı açık, bir yerde (x 449,25 · y 190,25). Lokman, 3 Aralık 2026 21:42:16 UTC, kart: "Bilinen açık olarak kabul".
-IC_T_ACIK = {"TK03": (1, 4), "PA60": (3, 4)}
+# 95 m² 3+1 kubbeli (PA-70; D-248): aynı açık, bir yerde (WC duvarı, yatak odası duvarında). Lokman, 18 Aralık 2026 09:38:27 UTC "onaylıyorum";
+# kart 20:59:28 UTC: "95 m2 evdeki 1 parça farkı".
+IC_T_ACIK = {"TK03": (1, 4), "PA60": (3, 4), "PA70": (4, 5)}
 
 
 def _oku(p: Path) -> dict:

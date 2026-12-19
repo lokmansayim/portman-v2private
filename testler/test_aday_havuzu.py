@@ -162,9 +162,20 @@ HDD12_EVLERI = {                                                                
     "PA64": ("HD-469", "testler/havuz/is_emirleri/HD469.json", "2+1", 80.0),     # 80 m² 2+1 (brüt 79,50); çapraz cumba
     "PA65": ("HD-144", "testler/havuz/is_emirleri/HD144.json", "2+1", 84.0),     # 84 m² 2+1 (brüt 83,53); girintili gövde, makas ekseni x
 }
+KARAR_HDD13 = "D-248"
+DHDD13 = (KOK / "KARARLAR" / f"{KARAR_HDD13}.md").read_text(encoding="utf-8")
+HDD13_EVLERI = {                                                                   # disk arşivi Parti 4'ün yedi evi (İE-43 PR-13)
+    "PA66": ("HD-163", "testler/havuz/is_emirleri/HD163.json", "2+1", 69.0),     # 68 m² 2+1 (brüt 68,74); beşik + cumba
+    "PA67": ("HD-054", "testler/havuz/is_emirleri/HD054.json", "3+1", 69.0),     # 70 m² 2+1 + oda (brüt 68,86; başlık 70); beşik, makas ekseni x
+    "PA68": ("HD-277", "testler/havuz/is_emirleri/HD277.json", "2+1", 67.0),     # 70 m² 2+1 (brüt 67,13; kubbeyle 68,26; başlık 70); kubbe, sundurma paneli
+    "PA69": ("HD-384", "testler/havuz/is_emirleri/HD384.json", "2+1", 69.0),     # 66 m² 2+1 (brüt 69,32; kubbeyle 70,45; başlık 66); kubbe, taşan veranda
+    "PA70": ("HD-290", "testler/havuz/is_emirleri/HD290.json", "3+1", 89.0),     # 95 m² 3+1 (brüt 89,19; kubbeyle 90,32; başlık 95); kubbe, taşan veranda
+    "PA71": ("HD-509", "testler/havuz/is_emirleri/HD509.json", "2+1", 66.0),     # 66 m² 2+1 (brüt 66,49); beşik + cumba
+    "PA72": ("HD-048", "testler/havuz/is_emirleri/HD048.json", "3+1", 109.0),    # 110 m² 3+1 kubbeli (brüt 108,55); çapraz cumba + köşe paneli (Yakup Toyran 101 m² gibi)
+}
 HAVUZ_EVLERI = {**EVLER, **STANDART_HAL, **SILME_HAL, **UCLU_H_HAL, **TEK_PANO_HAL, **HDD_EVLERI, **HDD2_EVLERI, **HDD3_EVLERI, **HDD4_EVLERI,
                 **HDD5_EVLERI, **HDD6_EVLERI, **HDD7_EVLERI, **HDD8_EVLERI, **HDD9_EVLERI, **HDD10_EVLERI, **HDD11_EVLERI,
-                **HDD12_EVLERI}
+                **HDD12_EVLERI, **HDD13_EVLERI}
 # D-92 › Havuz evlerine uygulama: 95 m²'nin (PA-10) tek özel pano anahtarlı kaydı 15 Kasım 21:56:57 kartıyla PA-38'e geçti (TEK_PANO_HAL);
 # PA-10 asıl hâline döndü (D-87, kör İş Emri). Ayrıntı test_havuz_tek_pano.py.
 D92 = (KOK / "KARARLAR" / "D-92.md").read_text(encoding="utf-8")
@@ -197,6 +208,8 @@ def _kayit_kaynagi(kod: str) -> tuple[str, str, str]:
         return HDD11_EVLERI[kod][1], KARAR_HDD11, DHDD11
     if kod in HDD12_EVLERI:
         return HDD12_EVLERI[kod][1], KARAR_HDD12, DHDD12
+    if kod in HDD13_EVLERI:
+        return HDD13_EVLERI[kod][1], KARAR_HDD13, DHDD13
     if kod in TEK_PANO_HAL:
         return TEK_PANO_HAL[kod][1], "D-92", D92
     if kod in UCLU_H_YENI:
@@ -441,17 +454,17 @@ SETLER = {
     (40, "1+1"): ["PA29", "PA39"],                                                    # D-91 kısalt (39,61 m²); PA-39: disk arşivinin 37 m²'si (D-111)
     (45, "1+1"): ["PA27", "PA40", "PA45", "PA28"],                                    # eski hâl ve en yakın standart (D-91); PA-40, PA-45: disk arşivinin 45 m²'leri (D-111, D-132)
     (60, "2+1"): ["PA01", "PA14", "PA18", "PA58", "PA25", "PA31", "PA41", "PA36", "PA56", "PA02", "PA09", "PA20"],  # PA-31 silinmiş hâl (59 m²); PA-36 geniş hâl (62 m²); PA-41 disk arşivi (59 m², D-111); PA-56 disk arşivi 58 m² standart hâli (57 m², D-175); PA-58 disk arşivi köşe verandalı 55 m² (brüt 60, D-184) dördüncü
-    (65, "2+1"): ["PA02", "PA09", "PA20", "PA51", "PA36", "PA60", "PA25", "PA32", "PA35", "PA53"],  # PA-60 disk arşivi Parti 3'ün 67 m²'si (brüt 68, D-202) altıncı, PA-01 10 sınırıyla düştü; PA-51 disk arşivinin 67 m²'si (D-165) dördüncü; PA-36 (62 m²) beşinci; PA-53 (70 m², D-170) dokuzuncu, PA-03 düştü; liste 10
-    (71, "2+1"): ["PA26", "PA03", "PA15", "PA32", "PA35", "PA53", "PA57", "PA47", "PA60", "PA63"],  # PA-63 disk arşivi Parti 3'ün 75 m²'si (brüt 74, D-205) onuncu, PA-51 ve PA-24 düştü; PA-60 disk arşivi Parti 3 (brüt 68, D-202) dokuzuncu, PA-24 on birinci, PA-02 düştü; PA-35: 71 m²'nin üçlü H'lı hâli (69 m²); PA-53 disk arşivi (70 m², D-170) altıncı; PA-57 disk arşivi köşe verandalı 52 m² (brüt 73, D-184); PA-47 disk arşivi (74 m², D-132); PA-51 disk arşivi (67 m², D-165); PA-04, PA-34, PA-20, PA-09 10 sınırıyla düştü
+    (65, "2+1"): ["PA02", "PA09", "PA20", "PA71", "PA51", "PA68", "PA36", "PA60", "PA25", "PA32"],  # PA-71 Parti 4'ün 66 m² cumbalısı dördüncü, PA-68 70 m² kubbelisi (brüt 67) altıncı (D-248); PA-35 ve PA-53 10 sınırıyla düştü; PA-60 disk arşivi Parti 3'ün 67 m²'si (brüt 68, D-202) altıncı, PA-01 10 sınırıyla düştü; PA-51 disk arşivinin 67 m²'si (D-165) dördüncü; PA-36 (62 m²) beşinci; PA-53 (70 m², D-170) dokuzuncu, PA-03 düştü; liste 10
+    (71, "2+1"): ["PA26", "PA03", "PA15", "PA32", "PA35", "PA53", "PA57", "PA66", "PA69", "PA47"],  # PA-66 Parti 4'ün 68 m²'si (brüt 69) sekizinci, PA-69 66 m² kubbelisi (brüt 69) dokuzuncu (D-248); PA-60 ve PA-63 düştü; PA-63 disk arşivi Parti 3'ün 75 m²'si (brüt 74, D-205) onuncu, PA-51 ve PA-24 düştü; PA-60 disk arşivi Parti 3 (brüt 68, D-202) dokuzuncu, PA-24 on birinci, PA-02 düştü; PA-35: 71 m²'nin üçlü H'lı hâli (69 m²); PA-53 disk arşivi (70 m², D-170) altıncı; PA-57 disk arşivi köşe verandalı 52 m² (brüt 73, D-184); PA-47 disk arşivi (74 m², D-132); PA-51 disk arşivi (67 m², D-165); PA-04, PA-34, PA-20, PA-09 10 sınırıyla düştü
     (77, "2+1"): ["PA24", "PA04", "PA34", "PA16", "PA47", "PA48", "PA63", "PA64", "PA57", "PA05"],  # PA-63 (74 m²) ve PA-64 (80 m²) Parti 3 (D-205) yedinci ve sekizinci; PA-26, PA-03, PA-15 düştü; PA-34: 77 m²'nin büyüyen hâli (D-92); PA-47, PA-48 disk arşivi (D-132); PA-57 köşe verandalı 52 m² (73 m², D-184); PA-19 10 sınırıyla düştü
     (80, "2+1"): ["PA16", "PA48", "PA64", "PA04", "PA05", "PA34", "PA24", "PA19", "PA65", "PA47"],  # PA-64 Parti 3'ün 80 m²'si üçüncü, PA-65 84 m²'si dokuzuncu (D-205); PA-06 ve PA-57 düştü; PA-48 disk arşivinin 80 m²'si, PA-47 74 m² (D-132); PA-57 73 m² (D-184)
     (75, "2+1"): ["PA47", "PA63", "PA24", "PA57", "PA04", "PA34", "PA26", "PA03", "PA15", "PA16"],  # PA-63 Parti 3'ün 75 m²'si (brüt 74, D-205) ikinci, PA-48 ve PA-32 düştü; PA-47 disk arşivinin 76 m² başlıklı evi (74 m², D-132); PA-57 köşe verandalı 52 m² (73 m², D-184)
-    (75, "3+1"): ["PA46", "PA62", "PA21", "PA52"],  # PA-62 Parti 3'ün 74 m² 3+1'i (brüt 72, D-205) ikinci; PA-46 disk arşivinin 75 m² başlıklı evi (74 m², D-132); PA-52 70 m² 3+1 (69 m², D-168)
+    (75, "3+1"): ["PA46", "PA62", "PA21", "PA52", "PA67"],  # PA-67 Parti 4'ün 70 m² 2+1 + odalı evi (brüt 69, D-248) beşinci; PA-62 Parti 3'ün 74 m² 3+1'i (brüt 72, D-205) ikinci; PA-46 disk arşivinin 75 m² başlıklı evi (74 m², D-132); PA-52 70 m² 3+1 (69 m², D-168)
     (80, "3+1"): ["PA21", "PA30", "PA42", "PA12", "PA46", "PA62"],  # PA-62 Parti 3'ün 74 m² 3+1'i (brüt 72, D-205) altıncı; PA-30: 85 m²'nin silinmiş hâli (83 m², D-92); PA-42 disk arşivi (84 m², D-111); PA-46 (74 m², D-132)
-    (90, "3+1"): ["PA07", "PA11", "PA17", "PA37", "PA43", "PA10", "PA12", "PA38", "PA42", "PA30"],  # PA-37: 91 m² üçlü H'lı hâl (D-96); PA-38: 95 m² 48 panolu; PA-43, PA-42 disk arşivi (D-111)
+    (90, "3+1"): ["PA07", "PA11", "PA17", "PA37", "PA70", "PA43", "PA10", "PA12", "PA38", "PA42"],  # PA-70 Parti 4'ün 95 m² 3+1'i (brüt 89, D-248) beşinci, PA-30 düştü; PA-37: 91 m² üçlü H'lı hâl (D-96); PA-38: 95 m² 48 panolu; PA-43, PA-42 disk arşivi (D-111)
     (100, "2+1"): ["PA22", "PA55", "PA61"],  # PA-61 Parti 3'ün 91 m²'si (D-205) üçüncü; PA-55 disk arşivi 97 m² (D-173)
-    (110, "3+1"): ["PA49", "PA50"],                                                   # disk arşivinin 110 ve 120 m²'si, ana çatı verandayı da örter (D-134)
-    (120, "3+1"): ["PA50", "PA49"],                                                   # PA-50 120 m² başlıklı ev (119 m², D-134)
+    (110, "3+1"): ["PA49", "PA72", "PA50"],  # PA-72 Parti 4'ün 110 m² kubbelisi (brüt 109, D-248) ikinci;                                                 # disk arşivinin 110 ve 120 m²'si, ana çatı verandayı da örter (D-134)
+    (120, "3+1"): ["PA50", "PA49", "PA72"],  # PA-72 (D-248) üçüncü;                                                 # PA-50 120 m² başlıklı ev (119 m², D-134)
     (140, "3+1"): ["PA08", "PA33"],                                                   # PA-33: 140 m²'nin büyüyen hâli (142 m², D-92)
     (140, "4+1"): ["PA13"],
 }
