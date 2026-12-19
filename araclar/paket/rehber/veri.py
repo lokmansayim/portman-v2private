@@ -89,7 +89,7 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "cati_birlesimi": ("standart", "kalkan_damlaligi"), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar", "kisa_kol_duvarda"), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
                       "panel_iskeleti": ("makas_adimi",), "panel_cerceveleri": None, "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",), "panel_kenar_saci": ("sundurma_saclari",), "kose_deresi": ("alin_onunde",),
-                      "surum": ("D-212",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",), "cumba_izolasyonu": ("on_duvardan",), "yavru_makas_ucu": ("dereye_kadar",), "vadi_tepesi": ("mahya_altinda",), "ic_kapi": ("lambali",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
+                      "surum": ("D-212",), "kubbe_on_penceresi": ("bina_kodu",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",), "cumba_izolasyonu": ("on_duvardan",), "yavru_makas_ucu": ("dereye_kadar",), "vadi_tepesi": ("mahya_altinda",), "ic_kapi": ("lambali",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -102,6 +102,9 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
       6 Aralık 2026 düzeltmeleri (D-212) yalnız bu anahtarı yazan evde açılır. Kart modeli de bu anahtarı okur (kulaksız H, veranda tavan
       omegasının yönü; `motor/kart_model.py`, `motor/yerlesim/girdi.py`); yükleme listesi ve teklif okumaz.
     - `kubbe: "karkasli_pano"`: kubbenin parçaları karkaslı pano, odanın diziliminde art arda (`ek._kubbe_karkasli`).
+    - `kubbe_on_penceresi: "bina_kodu"` (BK-149, D-256; Lokman, 19 Aralık 2026 06:03:36 UTC: "farklı bir koddan üretme aynı koddan
+      üretilsin"): karkaslı kubbenin karşıdaki penceresini şablon binanın pencere koduyla kurar (`ek._bina_penceresi`, `sahne.js › pencereKur`).
+      Ölçü, ad, adım, sıra ve kart yazısı aynı kalır. Anahtarsız evde pencere hazır gövdeyle gelir.
     - `adimsiz_oda` (BK-97, D-181): kendi adımı olmayan odalar (duvarları önceki odalarla kurulan hol). `oda_sirasi` ile birlikte evin
       odalarını birer kez yazar; bu odaya düşen pano, H ya da direk varsa rehber kurulmaz.
     - `makas: "sirayla"`: üretim çizimlerinden gelen makaslar (kubbe makasları dahil) öteki rehberlerdeki gibi sırayla düşer.
@@ -673,7 +676,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     if KARKASLI_KUBBE and len(_kss) != 1:
         raise Desteklenmiyor(f"karkaslı kubbenin saçak payı yükleme listesindeki kubbe saçak sacı satırından okunur; listede {len(_kss)} ölçü var"
                              + (f": {', '.join(_kss)}" if _kss else ""))
-    _ek_k, _ = EKM.kubbe(HZ, kart / f"{kart_kodu}_model.ifc", ls, karkasli=KARKASLI_KUBBE, sacak_saci_olcusu=_kss[0] if _kss else None)
+    _ek_k, _ = EKM.kubbe(HZ, kart / f"{kart_kodu}_model.ifc", ls, karkasli=KARKASLI_KUBBE, sacak_saci_olcusu=_kss[0] if _kss else None,
+                         on_penceresi_bina_kodu=RH.get("kubbe_on_penceresi") == "bina_kodu")
     if KARKASLI_KUBBE and not OSB_VAR:                                         # BK-116: ana çatısında OSB olmayan evde (trapez sac) "OSB ve nem bariyeri"
         for e_ in _ek_k:                                                       # adımı yok; kubbenin OSB'si ve membranı çatı kaplaması adımında gelir
             if e_["adim"] == "osb":

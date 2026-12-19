@@ -2289,12 +2289,18 @@ D.doors.forEach((d, i) => {
 });
 /* Pencereler ve dış kapı (doğrama adımında kanatlar ve kapılar sırayla açılıp kapanır, Lokman 26.10.2026). Pencere tipleri veriden (D.pencere):
    b180 = Lokman'ın 180/180 çizimi (4 bölme), acilir = ilk kanat içe döner, surgulu = ikinci kanat kayar, vasistas = alttan devrilir. */
+/* Pencere düzeni sekmesi (BK-149, D-256; `kurallar/rehber/pencere_duzeni.json`): `PDZ` yalnız kural dosyasının `evler` listesindeki evde
+   vardır. O evde düzeni seçilebilen her pencere üç düzeniyle birlikte kurulur ve `PD` listesine yazılır; sahnede evin kendi düzeni durur. */
+const PDZ = D.pencere_duzeni || null, PD = [];
+let pencereKur = null;
 {
   const MK = M.dis_kapi_kanat;
   let wo = 3;
-  D.panels.flatMap(p => (p.ops || (p.op ? [p.op] : [])).map(op => [p, op])).filter(([p, op]) => op.kind === 'win' || op.kind === 'door_ext').forEach(([p, op]) => {   // D-46: karkaslı panoda her açıklık
+  // Bir açıklığı (pencere ya da dış kapı) kurar; `ekle(grup, kimlik, hareket)` parçayı rehbere yazar. Binanın açıklıkları aşağıdaki döngüden,
+  // kubbenin ön penceresi ek parçalardan (`e.bina_penceresi`; BK-149, D-256) aynı kodla gelir.
+  const acikliKur = (p, op, ekle) => {
     const [x0, y0, x1, y1] = p.rect, g = new THREE.Group(), c = p.o === 'h' ? (y0 + y1) / 2 : (x0 + x1) / 2;
-    const out = p.o === 'h' ? (c > D.dis[1] / 2 ? 1 : -1) : (c > D.dis[0] / 2 ? 1 : -1), ic = -out;   // ic: odanın içine doğru (plan)
+    const out = p.out || (p.o === 'h' ? (c > D.dis[1] / 2 ? 1 : -1) : (c > D.dis[0] / 2 ? 1 : -1)), ic = -out;   // ic: odanın içine doğru (plan)
     const kutu = (hedef, a0, a1, d0, d1, h0, h1, m, sh = true) => {
       const o = p.o === 'h' ? bp(a0, a1, d0, d1, h0, h1, m) : bp(d0, d1, a0, a1, h0, h1, m); o.castShadow = sh;
       if (hedef !== g) o.position.sub(hedef.position);
@@ -2313,7 +2319,29 @@ D.doors.forEach((d, i) => {
       kutu(v, b0 + kf, b1 - kf, d - 3.25, d + 3.25, i1 - kf, i1, fm); kutu(v, b0 + kf, b1 - kf, d - 3.25, d + 3.25, i0, i0 + kf, fm);
       kutu(v, b0 + kf, b1 - kf, d - 0.3, d + 0.3, i0 + kf, i1 - kf, gm, false);
     };
-    const W = op.kind === 'win' ? PW[op.size] : null;
+    const W = op.kind === 'win' ? (op.W || PW[op.size]) : null;
+    // Pencere düzeni seçenekleri (BK-149): evin kendi düzeni (`n0`'dan sonra kurulan gövdeler) bir alt gruba alınır; üç düzen ayrı alt
+    // gruplarda kurulur ve sahneye takılmaz. Sekme seçilen alt grubu takar. `hk` parçanın açılıp kapanan kanatlarıdır; seçimle değişir.
+    const PDkur = (n0, hk) => {
+      if (!(PDZ && W && W.tip !== 'vasistas' && a1 - a0 > PDZ.en[0] && a1 - a0 < PDZ.en[1])) return;
+      const V0 = new THREE.Group(); g.children.slice(n0).forEach(o => V0.add(o)); g.add(V0);
+      const i0 = sill + f, i1 = top - f, am = (a0 + a1) / 2;
+      const yap = (kayit, fn) => { const V = new THREE.Group(), L = [];
+        const bx = (...a) => kutu(V, ...a), mt = (al, ac, h) => { const v = mentese(al, ac, h); V.add(v); return v; };
+        if (kayit) bx(am - 3, am + 3, c - dpt + 0.5, c + dpt - 0.5, i0, i1, fm);
+        fn(bx, mt, L); return { V, L }; };
+      const P = [[a0 + f, am - 3], [am + 3, a1 - f]];
+      const KUR = {
+        tek_kanat: () => yap(true, (bx, mt, L) => { const v = mt(P[0][0], c + ic * 3.85, 0); kanatKur(v, P[0][0], P[0][1], c + ic * 0.6, i0, i1, 4); L.push(don(v, 1, 1.2));
+          bx(P[1][0], P[1][1], c - 0.3, c + 0.3, i0, i1, gm, false); }),
+        iki_kanat_ortadan: () => yap(false, (bx, mt, L) => { [[a0 + f, am], [am, a1 - f]].forEach(([b0, b1], j) => { const v = mt(j ? b1 : b0, c + ic * 3.85, 0);
+          kanatKur(v, b0, b1, c + ic * 0.6, i0, i1, 4); L.push(don(v, j ? -1 : 1, 1.2)); }); }),
+        surgulu: () => yap(true, (bx, mt, L) => { bx(P[0][0], P[0][1], c - 0.3, c + 0.3, i0, i1, gm, false);
+          const v = mt(0, 0, 0); kanatKur(v, P[1][0], P[1][1], c + ic * 4.2, i0, i1, 3.5); L.push(kay(v, -(P[1][1] - P[1][0]) * 0.8)); }),
+      };
+      const SEC = PDZ.duzenler.map(q => KUR[q.anahtar]());
+      PD.push({ g, hk, V: [V0, ...SEC.map(q => q.V)], L: [hk.slice(), ...SEC.map(q => q.L)], sec: 0, oda: op.etiket || roomName(p.room), olcu: op.size, o: p.o, out });
+    };
     if (W && W.tip === 'b180') {   // Lokman çizimi (26.10.2026): 178 × 178 (iki yanda 1'er cm pervaz payı), 4 bölme: iki yanda sabit, ortada iki açılır kanat
       const dis = c + out * p.t / 2;
       const W0 = a0 + 1, W1 = a1 - 1, H0 = sill + 1, H1 = top - 1, ff = 5, mw = 8, bw = (W1 - W0 - 2 * ff - 2 * mw) / 4, kf = 4.5;
@@ -2332,7 +2360,7 @@ D.doors.forEach((d, i) => {
       const pv = 5, pt = 0.6, e0 = Math.min(dis, dis + out * pt), e1 = Math.max(dis, dis + out * pt);   // dış pervaz: 1 cm payın ve kasanın 1 cm'sinin üstüne biner
       box(a0 - 3, a0 + 2, e0, e1, sill - 3, top + 3, fm); box(a1 - 2, a1 + 3, e0, e1, sill - 3, top + 3, fm);
       box(a0 + 2, a1 - 2, e0, e1, top - 2, top + 3, fm); box(a0 + 2, a1 - 2, e0, e1, sill - 3, sill + 2, fm);
-      add(AD.dograma, g, wo++, { kod: W.kod || null, ad: kart(W.kod || null, W.ad), satir: [['Bu parça', `boşluk 180 × 180 · pencere 178 × 178 (iki yanda 1’er cm pervaz payı) · eşik ${op.s} cm`], ['Bölme', '4 bölme: iki yanda sabit cam, ortada iki açılır kanat (çift açılım)'], ['Renk', M.pvc_renk], ['Pervaz', 'orta kayıttan, dıştan biner; içte pervaz matik'], ['Not', 'verilen ölçüler iç ölçüdür'], ['Oda', roomName(p.room)], ['Liste', W.liste], ['Kaynak', 'Lokman çizimi 180/180 (26.10.2026)']] }, { ackapa: hk });
+      ekle(g, { kod: W.kod || null, ad: kart(W.kod || null, W.ad), satir: [['Bu parça', `boşluk 180 × 180 · pencere 178 × 178 (iki yanda 1’er cm pervaz payı) · eşik ${op.s} cm`], ['Bölme', '4 bölme: iki yanda sabit cam, ortada iki açılır kanat (çift açılım)'], ['Renk', M.pvc_renk], ['Pervaz', 'orta kayıttan, dıştan biner; içte pervaz matik'], ['Not', 'verilen ölçüler iç ölçüdür'], ['Oda', roomName(p.room)], ['Liste', W.liste], ['Kaynak', 'Lokman çizimi 180/180 (26.10.2026)']] }, { ackapa: hk });
       return;
     }
     const DERIN = KAPI_DERIN && op.kind === 'door_ext';
@@ -2352,6 +2380,7 @@ D.doors.forEach((d, i) => {
         box(a0, a0 + IC, ...gy, sill, top, fm); box(a1 - IC, a1, ...gy, sill, top, fm);               // kör kasayı örter
         box(a0 + IC, a1 - IC, ...gp, top - IC, top, fm); box(a0 + IC, a1 - IC, ...gp, sill, sill + IC, fm);
       }
+      const pd0 = g.children.length;
       if (op.bolmeler) {   // açıklığın kendi bölmeleri (İş Emri; ön onay çizimindeki gibi, dışarıdan bakınca soldan sağa): kanat, sabit, sürgülü, vasistas
         const i0 = sill + f, i1 = top - f, hk = [], ters = p.o === 'h' ? out > 0 : out < 0, kay_ = 3, BL = ters ? [...op.bolmeler].reverse() : op.bolmeler;
         const olc = (a1 - a0) / BL.reduce((t, q) => t + q.en_cm, 0); let u = a0;
@@ -2370,7 +2399,8 @@ D.doors.forEach((d, i) => {
         });
         const kod = W.kod || null, say = t => BL.filter(q => q.tur === t).length;
         const bolme = [['kanat', 'açılır kanat'], ['sabit', 'sabit cam'], ['surgulu', 'sürgülü kanat'], ['vasistas', 'vasistas']].filter(([t]) => say(t)).map(([t, a_]) => `${say(t)} ${a_}`).join(', ');
-        add(AD.dograma, g, wo++, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Bölme', `${BL.length} bölme: ${bolme}`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
+        PDkur(pd0, hk);
+        ekle(g, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Bölme', `${BL.length} bölme: ${bolme}`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
         return;
       }
       const wide = a1 - a0 > 100, am = (a0 + a1) / 2, i0 = sill + f, i1 = top - f, hk = [];
@@ -2386,7 +2416,8 @@ D.doors.forEach((d, i) => {
         } else box(b0, b1, c - 0.3, c + 0.3, i0, i1, gm, false);
       });
       const kod = W.kod || null;
-      add(AD.dograma, g, wo++, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
+      PDkur(pd0, hk);
+      ekle(g, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
     } else if (DERIN) {
       // TASLAK: derinlikli çelik kapı. Kasa duvar kalınlığınca; dış yanda bini; kanat 7 cm (çelik gövde + iki yüzde MDF panel, kabartmalı);
       // iki yüzde pervaz; eşik, kol, rozet, dürbün, 3 menteşe. Ölçüler kesit resminin oranından ve marka sayfasından; kural satırı değil.
@@ -2442,14 +2473,17 @@ D.doors.forEach((d, i) => {
       }
       const mx = sol ? L0 : L1;
       [22, 100, 176].forEach(h => kutu(v, mx - 1.1, mx + 1.1, ...sr(k1, k1 + ic * 2.2), h, h + 12, sm));                                   // menteşe
-      add(AD.dograma, g, wo++, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
+      ekle(g, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
     } else {   // çelik dış kapı: içe açılır; menteşe verideki yanda (op.mentese; 62 m²: sağ), kol öbür yanda
       const sol = op.mentese === 'sol', v = mentese(sol ? a0 + f : a1 - f, c + ic * 2.25, 0);
       kutu(v, a0 + f, a1 - f, c - 2.25, c + 2.25, 0, top - f, mat('cdoor', AD.dograma));
       const hx = sol ? a1 - f - 8.5 : a0 + f + 6; kutu(v, hx, hx + 2.5, c - 4.5, c + 4.5, 98, 112, mat('steel', AD.dograma));
-      add(AD.dograma, g, wo++, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
+      ekle(g, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
     }
-  });
+  };
+  D.panels.flatMap(p => (p.ops || (p.op ? [p.op] : [])).map(op => [p, op])).filter(([p, op]) => op.kind === 'win' || op.kind === 'door_ext')   // D-46: karkaslı panoda her açıklık
+    .forEach(([p, op]) => acikliKur(p, op, (g, kim, anim) => add(AD.dograma, g, wo++, kim, anim)));
+  pencereKur = acikliKur;
 }
 
 /* Oda zemin vurgusu */
@@ -2564,6 +2598,11 @@ function ekCubuk(c, m) {
 (D.ek || []).forEach(e => {
   const g = new THREE.Group(), m = mat(e.mat, e.adim);
   let anim;
+  if (e.bina_penceresi) {   // BK-149, D-256 (Lokman, 19.12.2026 06:03:36 UTC: "farklı bir koddan üretme aynı koddan üretilsin"): kubbenin ön
+    // penceresi binanın pencere koduyla kurulur; karşıdaki pano bir duvar panosu, pencere bir açıklık gibi verilir (`ek.py › _bina_penceresi`).
+    const B = e.bina_penceresi;
+    pencereKur(B.pano, { ...B.aciklik, W: { kod: null, ad: e.ad, liste: null, tip: 'acilir', karkas: false }, etiket: PDZ ? PDZ.kubbe : '' }, (pg, _kim, an) => { g.add(pg); anim = an; });
+  }
   if (e.kanat) {   // açılır kanat (kubbe penceresi): çerçevenin ve camın kanada ait gövdeleri menteşede içe döner, binanın pencereleri gibi
     // (Lokman, 4.12.2026 21:57:18 UTC: "kubbenin öndeki pencere … diğer pencereler gibi açılıp kapanmıyor"). Bir gövde 36 köşe sırasıdır
     // (`ek.py › _prizma`); açı binanın açılır kanadınınki (› pencereler: don(v, 1, 1.2)).
@@ -2829,6 +2868,81 @@ ${PN ? `<div class="eyebrow rkalt">${PN.baslik} · ${PN.renkler.length} renk</di
   uygula();
   window.__disRenk = { RK, boyaMats, sec: k => { secili = k; uygula(); }, sekme };
 }
+/* Pencere düzeni sekmesi (BK-149, D-256; `kurallar/rehber/pencere_duzeni.json`): bitmiş binada bir pencereye dokunulur, kamera o cepheye
+   yaklaşır, seçilen düzen yalnız seçili pencereye işlenir. Parça, adım ve yazı değişmez; sekme yalnız `D.pencere_duzeni` varsa kurulur
+   (kural dosyasının `evler` listesi) ve Dış Renkler sekmesinin düğme satırına eklenir. */
+if (PDZ && PD.length && DR && renderer) {
+  const IKON = { tek_kanat: `<svg viewBox="0 0 64 48" width="64" height="48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="60" height="44"/><line x1="32" y1="2" x2="32" y2="46"/><path d="M4 4 30 24 4 44" stroke="#d33" stroke-dasharray="3 2"/><path d="M42 30l6-9M46 32l6-9"/></svg>`, iki_kanat_ortadan: `<svg viewBox="0 0 64 48" width="64" height="48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="60" height="44"/><line x1="32" y1="2" x2="32" y2="46"/><path d="M4 4 30 24 4 44M60 4 34 24 60 44" stroke="#d33" stroke-dasharray="3 2"/></svg>`, surgulu: `<svg viewBox="0 0 64 48" width="64" height="48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="60" height="44"/><line x1="32" y1="2" x2="32" y2="46"/><path d="M12 30l6-9M16 32l6-9"/><path d="M56 24H38m5-4-5 4 5 4" stroke="#d33"/></svg>` };
+  const tabs = document.querySelector('.tabs'), KM = PDZ.kamera;
+  const CEPHE = w => PDZ.cepheler[w.o + (w.out > 0 ? '+' : '-')];
+  const st = document.createElement('style');
+  st.textContent = `.pdsec{display:grid;gap:8px;margin:10px 0;padding:0;list-style:none}
+.pdsec button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);padding:8px 10px;cursor:pointer;font:inherit}
+.pdsec button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.pdsec b{display:block;font-family:var(--f-display);font-size:16px;font-weight:600}.pdsec span{font-size:12px;color:var(--muted)}
+.pdkim{margin:10px 0;padding:10px 12px;border-radius:10px;border:1px dashed var(--line)}
+.pdkim b{display:block;font-family:var(--f-display);font-size:18px;font-weight:600}.pdkim span{font-size:12.5px;color:var(--muted)}
+#penPane .rkstd[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.tabs button{font-size:13.5px;padding:7px 6px}`;
+  document.head.appendChild(st);
+  const tb = document.createElement('button'); tb.type = 'button'; tb.setAttribute('role', 'tab'); tb.id = 'tabPen'; tb.setAttribute('aria-selected', 'false'); tb.textContent = PDZ.sekme;
+  tabs.appendChild(tb);
+  const pane = document.createElement('section'); pane.className = 'card'; pane.id = 'penPane'; pane.style.display = 'none';
+  pane.innerHTML = `<div class="eyebrow">${PD.length} pencere</div><h2>${PDZ.sekme}</h2>
+<p class="note">${PDZ.aciklama}</p>
+<button class="rkstd" id="pdOn" type="button" aria-pressed="false">${PDZ.on}</button> <button class="rkstd" id="pdHep" type="button" aria-pressed="false">${PDZ.hepsi}</button> <button class="rkstd" id="pdTam" type="button">${PDZ.tamami}</button>
+<div class="pdkim"><b id="pdAd"></b><span id="pdAlt"></span></div>
+<ul class="pdsec" id="pdsec">${PDZ.duzenler.map((r, k) => `<li><button type="button" data-k="${k + 1}" aria-pressed="false">${IKON[r.anahtar] || ''}<div><b>${k + 1} · ${r.ad}</b><span>${r.aciklama}</span></div></button></li>`).join('')}</ul>
+<button class="rkstd" id="pdStd" type="button">${PDZ.kendi}</button> <button class="rkstd" id="pdAc" type="button">${PDZ.ac_kapat}</button>
+<p class="dikkat"><b>DİKKAT:</b> ${PDZ.dikkat}</p>`;
+  $('renkPane').after(pane);
+  let S = [], acik = false, t0 = 0, kip = '';
+  const yardimci = [];
+  const isaret = () => { yardimci.splice(0).forEach(h => { scene.remove(h); h.geometry.dispose(); });
+    if (acik) S.forEach(i => { const h = new THREE.BoxHelper(PD[i].g, 0xf0a020); scene.add(h); yardimci.push(h); }); };
+  const yaz = () => {
+    const ws = S.map(i => PD[i]);
+    $('pdAd').textContent = !ws.length ? PDZ.secilmedi : ws.length === 1 ? `${ws[0].oda} · ${ws[0].olcu}` : `${kip === 'on' ? PDZ.on : PDZ.hepsi} · ${ws.length} pencere`;
+    $('pdAlt').textContent = !ws.length ? PDZ.dokun : ws.length === 1 ? `${CEPHE(ws[0])} cephe` : ws.map(w => `${w.oda} ${w.olcu}`).join(' · ');
+    const ort = ws.length && ws.every(w => w.sec === ws[0].sec) ? ws[0].sec : -1;
+    [...$('pdsec').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === ort)));
+    $('pdOn').setAttribute('aria-pressed', String(kip === 'on')); $('pdHep').setAttribute('aria-pressed', String(kip === 'hep'));
+    isaret(); };
+  const oynat = () => { const L = S.map(i => PD[i].hk).flat(), b = performance.now(); t0 = b;
+    const adim = () => { if (t0 !== b) return; const t = (performance.now() - b) / (PDZ.oynatma_sn * 1000), a = t >= 1 ? 0 : Math.sin(Math.PI * t); ackapaAyarla(L, a); if (t < 1) requestAnimationFrame(adim); }; adim(); };
+  const kapat = () => { t0 = 0; PD.forEach(w => ackapaAyarla(w.hk, 0)); };
+  // seçilen düzenin alt grubu takılır; parçanın açılıp kapanan kanatları (`hk`) da o düzeninkiler olur: adım oynatması seçili düzeni oynatır
+  const uygula = k => { if (!S.length) { yaz(); return; } kapat();
+    S.forEach(i => { const w = PD[i]; w.V.forEach(v => w.g.remove(v)); w.g.add(w.V[k]); w.sec = k; w.hk.splice(0, w.hk.length, ...w.L[k]); });
+    yaz(); oynat(); };
+  const sec = (L, k = '') => { kapat(); S = L; kip = k; yaz(); };
+  $('pdsec').addEventListener('click', e => { const b = e.target.closest('button'); if (b) uygula(+b.dataset.k); });
+  $('pdStd').addEventListener('click', () => uygula(0)); $('pdAc').addEventListener('click', oynat);
+  $('pdOn').addEventListener('click', () => sec(PD.map((w, i) => i).filter(i => CEPHE(PD[i]) === PDZ.on_cephe), 'on'));
+  $('pdHep').addEventListener('click', () => sec(PD.map((w, i) => i), 'hep'));
+  $('pdTam').addEventListener('click', () => goTo(0, false));
+  const yaklas = i => {   // kamera pencerenin cephesine yaklaşır: cephe ekrana oturur, pencere ortada (ölçüler kural dosyasından: `kamera`)
+    const c = new THREE.Box3().setFromObject(PD[i].g).getCenter(new THREE.Vector3()), all = new THREE.Box3(); PD.forEach(w => all.expandByObject(w.g));
+    const o = all.getCenter(new THREE.Vector3()), d = new THREE.Vector3(c.x - o.x, 0, c.z - o.z);
+    if (PD[i].o === 'v') d.set(Math.sign(d.x) || 1, 0, 0); else d.set(0, 0, Math.sign(d.z) || 1);
+    const yan = new THREE.Vector3(-d.z, 0, d.x), to = c.clone().addScaledVector(d, KM.uzaklik_m).addScaledVector(yan, KM.yan_m); to.y = c.y + KM.yukari_m;
+    tween = { t0: now(), from: camera.position.clone(), fromT: controls.target.clone(), to, toT: c.clone(), dur: KM.sure_sn }; };
+  const rc = new THREE.Raycaster(), pt = new THREE.Vector2(); let dn = null;
+  renderer.domElement.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!acik || !dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6) return;
+    const r = renderer.domElement.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    rc.setFromCamera(pt, camera);
+    const h = rc.intersectObjects(PD.map(w => w.g), true)[0];
+    if (!h) return;
+    const i = PD.findIndex(w => { for (let o = h.object; o; o = o.parent) if (o === w.g) return true; return false; });
+    if (i >= 0) { sec([i]); yaklas(i); }
+  });
+  const ac = () => { window.__disRenk.sekme(true); $('renkPane').style.display = 'none'; $('tabRenk').setAttribute('aria-selected', 'false'); pane.style.display = ''; tb.setAttribute('aria-selected', 'true'); acik = true; clearSel(); yaz(); };
+  const kapa = () => { pane.style.display = 'none'; tb.setAttribute('aria-selected', 'false'); acik = false; kapat(); isaret(); };
+  tb.addEventListener('click', ac); $('tabRenk').addEventListener('click', kapa); $('tabAdim').addEventListener('click', kapa);
+  window.__penDuzen = { uygula, sec, ac, PD, CEPHE, yaklas, acik: () => acik };
+}
 /* Render görselleri (Blender Cycles; montaj hâli, ham malzeme) */
 const GORSELLER = __GORSELLER__;
 {
@@ -2871,6 +2985,7 @@ if (renderer) {
   el.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || now() - down.t > 0.5) { down = null; return; }
     down = null;
+    if (window.__penDuzen && window.__penDuzen.acik()) return;   // Pencere düzeni sekmesi açıkken dokunuş pencere seçer; kimlik kartı açılmaz (BK-149)
     const r = el.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
