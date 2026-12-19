@@ -89,7 +89,7 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "cati_birlesimi": ("standart", "kalkan_damlaligi"), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar", "kisa_kol_duvarda"), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
                       "panel_iskeleti": ("makas_adimi",), "panel_cerceveleri": None, "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",), "panel_kenar_saci": ("sundurma_saclari",), "kose_deresi": ("alin_onunde",),
-                      "surum": ("D-212",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",), "cumba_izolasyonu": ("on_duvardan",), "yavru_makas_ucu": ("dereye_kadar",), "vadi_tepesi": ("mahya_altinda",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
+                      "surum": ("D-212",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",), "cumba_izolasyonu": ("on_duvardan",), "yavru_makas_ucu": ("dereye_kadar",), "vadi_tepesi": ("mahya_altinda",), "ic_kapi": ("lambali",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -181,7 +181,7 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi", "panel_iskeleti", "cumba_ic_ucu", "kiris_omegasi", "surum", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu", "kartsiz_parca", "cumba_izolasyonu", "yavru_makas_ucu", "vadi_tepesi"):
+    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi", "panel_iskeleti", "cumba_ic_ucu", "kiris_omegasi", "surum", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu", "kartsiz_parca", "cumba_izolasyonu", "yavru_makas_ucu", "vadi_tepesi", "ic_kapi"):
         if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
             raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
@@ -608,6 +608,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     ICB = RH.get("ic_bas_makas_omegasi") == "yok"                               # D-220: gövdenin içinde, altında destek olmayan baş makas omegası yok
     OKT = RH.get("osb_kalkan_ucu") == "tam"                                     # D-220: cumba mahyasının ötesinde ana çatı yüzünün OSB'si kalkana kadar
     AUC = RH.get("alin_ucu") == "catiya_gore"                                   # D-220 (Karar 5): ucu cumba mahyasına dayanan kalkanda alın sacı çatıya göre kesilir, 5 cm uzar
+    LMB = RH.get("ic_kapi") == "lambali"                                        # D-255 (BK-148): iç kapı kanadı lambalı (yalnız bu anahtarı yazan ev; 63 m²)
     KBV = RH.get("kartsiz_parca") == "var_olan_kart"                            # D-222 (BK-127): kartsız 84 parçaya var olan kart (yalnız bu anahtarı yazan ev; 63 m²)
     SOA = RH.get("sacak_saci") == "omega_altinda"                               # D-220: saçak altı saçak omegasının 1 mm altında, alın o kadar uzun
     ADIMSIZ = list(RH.get("adimsiz_oda", []))  # kendi adımı olmayan odalar (BK-97, D-181): duvarları önceki odalarla kurulur
@@ -3068,6 +3069,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                             "yan_kesit": "üst kanat 110 mm (ucunda 30 mm eğik kıvrım ve 10 mm dudak) · alın 170 mm · altta 20 mm basamak ve 20 mm damlalık ucu"}
     return {
         **({"d212": True} if D212 else {}),
+        **({"ic_kapi_lamba": True} if LMB else {}),
         **({"vadi_tepesi": RH["vadi_tepesi"]} if RH.get("vadi_tepesi") else {}),
         **({"bmk": True} if BMK else {}),
         **({"soa": True} if SOA else {}),
