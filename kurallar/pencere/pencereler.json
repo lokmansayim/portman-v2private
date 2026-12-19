@@ -31,6 +31,41 @@
     240
    ],
    "kaynak": "BK-13 alt sınırı 20 (en alçak eşik değil, en kısa pencere); 240 bildiğimiz en uzun pencere (şablonda 200/240), 250'lik panoda 10 cm kalır; daha uzunu yazım hatası sayılır"
+  },
+  "genis_pencere": {
+   "deger": {
+    "uc_bolme": [
+     {
+      "tur": "sabit"
+     },
+     {
+      "tur": "kanat",
+      "mentese": "sol"
+     },
+     {
+      "tur": "sabit"
+     }
+    ],
+    "dort_bolme_en_cm": 240,
+    "dort_bolme": [
+     {
+      "tur": "sabit"
+     },
+     {
+      "tur": "kanat",
+      "mentese": "sol"
+     },
+     {
+      "tur": "kanat",
+      "mentese": "sag"
+     },
+     {
+      "tur": "sabit"
+     }
+    ]
+   },
+   "durum": "onaylı",
+   "kaynak": "D-254, BK-147. Lokman, 19 Aralık 2026 05:31:20 UTC, 50 m² evin çatı görselinde 240/180 ön pencereye iğneli yorum: \"belki 4-5 kere ön pencerelerin 3 kanat olacağını söyledim ama yinede 2 kanat çiziyorsun bunu acil olarak kalıcı olarak çözelim\". 05:36:22 UTC, \"Onaylıyor musunuz: geniş pencereler ekteki gibi üç bölmeli çizilsin?\" kartında seçim: \"240 ve üstü dört bölme olsun\" (kartın açıklaması: 240 cm ve daha geniş pencere dört bölmeli: sabit 60, açılır 60, açılır 60, sabit 60 cm; daha dar olanlar üç bölmeli kalır). Kayıtta bölmesi olmayan, tek panoya sığmayan (en + pano payı > 125,5 cm) her pencere eşit bölünür: üç bölme sabit + açılır orta kanat + sabit (180/180'in düzeni, D-203); 240 cm ve üstü dört bölme sabit + açılır + açılır + sabit. İş Emri'nin kendi bölmesi ve `acilis: surgulu` önce gelir. Menteşe yanı varsayım (üç bölmede D-203'teki gibi solda; dört bölmede showroom evindeki gibi kanatlar sabit yanından menteşeli)."
   }
  },
  "modeller": [

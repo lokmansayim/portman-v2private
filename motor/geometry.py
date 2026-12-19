@@ -49,7 +49,43 @@ GORUNUS_FUGASI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / 
 # BK-145 (D-252): kat planında oda ölçüleri dıştan; uzaklıklar kural satırından (`kurallar/prefabrik/oda_olcu_zinciri.json`)
 ODA_OLCU_ZINCIRI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "oda_olcu_zinciri.json").read_text(encoding="utf-8"))["deger"]
 CEPHE_ADLARI = ("on", "arka", "sol", "sag")
-PENCERE_BOLMELERI = {m["olcu"]: m["bolmeler"] for m in PENCERE_VT["modeller"] if m.get("bolmeler")}   # İE-29: kayıtta bölmeleri yazılı model; görünüş (`dxf_out`) ve montaj rehberi (`araclar/paket/rehber/veri.py`) buradan okur (tek kaynak, D-28)
+_GENIS_PENCERE = _PK["genis_pencere"]            # BK-147 (D-254): tek panoya sığmayan pencere üç eşit bölmeli, 240 cm ve üstü dört eşit bölmeli; kural satırı pencere kaydında
+_VASISTAS_MODELLERI = frozenset(m["olcu"] for m in PENCERE_VT["modeller"] if m.get("tur") == "vasistas")
+
+
+class _PencereBolmeleri(dict):
+    """Kayıtta bölmeleri yazılı model (İE-29) + genel kural (BK-147, D-254): kayıtta bölmesi olmayan, eni tek panoya sığmayan
+    (en + pano payı > 125,5 cm) her pencere eşit bölünür: üç bölme (sabit + açılır orta kanat + sabit); 240 cm ve üstü dört bölme
+    (sabit + açılır + açılır + sabit). Düzen kural satırından (`kural.genis_pencere`). Görünüş (`dxf_out`), karolaj denetimi
+    ve montaj rehberi (`araclar/paket/rehber/veri.py`) aynı sözlükten okur (tek kaynak, D-28). Sözlüğün kendi kayıtları yalnız yazılı
+    modellerdir (`==` ve döngü kaydı verir); `get`, `in` ve `[]` genel kuralı da uygular."""
+
+    def _genel(self, olcu):
+        if olcu in _VASISTAS_MODELLERI or not isinstance(olcu, str):
+            return None
+        try:
+            en = float(olcu.split("x")[0])
+        except ValueError:
+            return None
+        if en + PENCERE_PANO_PAYI_CM <= MOD:
+            return None
+        duzen = _GENIS_PENCERE["dort_bolme"] if en >= _GENIS_PENCERE["dort_bolme_en_cm"] else _GENIS_PENCERE["uc_bolme"]
+        return [dict(b, en_cm=(int(en / len(duzen)) if en % len(duzen) == 0 else en / len(duzen))) for b in duzen]
+
+    def get(self, olcu, varsayilan=None):
+        return dict.get(self, olcu) or self._genel(olcu) or varsayilan
+
+    def __contains__(self, olcu):
+        return self.get(olcu) is not None
+
+    def __missing__(self, olcu):
+        b = self._genel(olcu)
+        if b is None:
+            raise KeyError(olcu)
+        return b
+
+
+PENCERE_BOLMELERI = _PencereBolmeleri({m["olcu"]: m["bolmeler"] for m in PENCERE_VT["modeller"] if m.get("bolmeler")})   # İE-29: kayıtta bölmeleri yazılı model; görünüş (`dxf_out`) ve montaj rehberi (`araclar/paket/rehber/veri.py`) buradan okur (tek kaynak, D-28)
 KAPI_GENISLIK = {"ic_kapi": 82.0, "dis_kapi": 97.0, "gecis": 82.0}
 # İE-11 (PK-01 montaj paftası, 13.10.2026; yalnız `dizilim.pencere` / `dizilim.kapi` anahtarıyla):
 PENCERE_ORTALAMA_ESIGI_CM = MOD / 4.0   # oda ortası ızgara panosunun ortasından en çok ¼ pano kaçıyorsa ızgara kalır (paftada 6 pencerenin 4'ü), yoksa pencereli pano odaya ortalanır

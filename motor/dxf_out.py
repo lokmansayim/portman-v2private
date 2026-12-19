@@ -177,6 +177,8 @@ class Cizici:
             doc.layers.add("KUBBE", color=30, linetype="Continuous")
         if any(v["cati"]["tip"] == "teras_paneli" for v in plan.dis_verandalar):   # D-52: katman yalnız teras panelli planda (öteki DXF'ler aynı)
             doc.layers.add("VERANDA_PANEL", color=8, linetype="Continuous")
+        if (plan.is_emri.get("cati") or {}).get("parapet") is not None:             # BK-152 (D-260): katman yalnız parapetli planda
+            doc.layers.add("ON_PARAPET", color=7, linetype="Continuous")
         doc.styles.add("PORTMAN", font=FONT)
         for style in doc.styles:
             style.dxf.font = FONT
@@ -1560,6 +1562,8 @@ class Cizici:
         hy = float(ie["yapi"].get("duvar_yuksekligi_cm", 250)); cati = ie["cati"]
         topuk = float(cati.get("topuk_cm", 10)); sacak = float(cati.get("sacak_cm", 30))
         bot = top - hy; lento = hy - G.ust_kot()             # BK-23 (D-55): `yapi.lento_cm` yoksa hy − 200
+        from . import cati_prefabrik as _CP
+        par = _CP.parapet(ie)                                # BK-152 (D-260): parapetli kırma çatı; anahtar yoksa None
         ox, sag_uc = 0.0, 0.0
         for k, taraf in enumerate(CG.TARAFLAR):
             n0 = len(msp)
@@ -1568,6 +1572,8 @@ class Cizici:
             ku = r.get("kubbe") or {}                                  # İE-29: kubbe görünüşte (`CG._kubbe_gorunusu`)
             ku_uc = [v for v in (ku.get("u0"), ku.get("u1")) if v is not None]
             sol_uc = min([r["u0"]] + [u for p in vp for u, _z in p["u"]] + ku_uc)
+            if par:
+                sol_uc = min(sol_uc, -par["cikma"])
             if k:
                 ox = sag_uc + 360.0 - sol_uc
             W = g["en"]
@@ -1593,12 +1599,16 @@ class Cizici:
                     msp.add_line((u + ox, bot), (u + ox, bot + y_["z1"]), dxfattribs={"layer": "ON_DERZ"})
                 self.text(f"YARIM DUVAR h:{fmt(y_['z1'])}", ((y_["u0"] + y_["u1"]) / 2 + ox, bot + y_["z1"] / 2), 12, "ON_YAZI")
             xl, xr = r["u0"] + ox, r["u1"] + ox
-            msp.add_line((xl, top), (xr, top), dxfattribs={"layer": "ON_CATI"})
-            msp.add_line((xl, top), (xl, top + topuk), dxfattribs={"layer": "ON_TOPUK"}); msp.add_line((xr, top), (xr, top + topuk), dxfattribs={"layer": "ON_TOPUK"})
-            for ut in r["topuklar"]:                              # D-34: cumbanın görünen saçak ucunda da topuk (taşan verandadaki gibi)
-                msp.add_line((ut + ox, top), (ut + ox, top + topuk), dxfattribs={"layer": "ON_TOPUK"})
-            for c in r["cizgiler"]:
-                msp.add_lwpolyline([(u + ox, bot + z) for u, z in c], dxfattribs={"layer": "ON_CATI"})
+            if par:                                               # BK-152 (D-260): parapet çatının önünde; saçak altı çizgisi ve topuk yok
+                xl, xr = ox - par["cikma"], W + ox + par["cikma"]
+                self._parapet_gorunusu(par, r["cizgiler"], ox, bot, hy, W)
+            else:
+                msp.add_line((xl, top), (xr, top), dxfattribs={"layer": "ON_CATI"})
+                msp.add_line((xl, top), (xl, top + topuk), dxfattribs={"layer": "ON_TOPUK"}); msp.add_line((xr, top), (xr, top + topuk), dxfattribs={"layer": "ON_TOPUK"})
+                for ut in r["topuklar"]:                          # D-34: cumbanın görünen saçak ucunda da topuk (taşan verandadaki gibi)
+                    msp.add_line((ut + ox, top), (ut + ox, top + topuk), dxfattribs={"layer": "ON_TOPUK"})
+                for c in r["cizgiler"]:
+                    msp.add_lwpolyline([(u + ox, bot + z) for u, z in c], dxfattribs={"layer": "ON_CATI"})
             for p in vp:
                 pts = [(u + ox, bot + z) for u, z in p["u"]]
                 if p["tur"] == "kolon" and not p.get("acik"):   # D-31 madde 9: kolon soluk dolgulu, duvarın önünde (köşedeki kolon görünsün)
@@ -1620,9 +1630,14 @@ class Cizici:
                 for a in ku["pencereler"]:
                     self._on_pencere(a["u0"] + ox, bot + a["z0"], a["u1"] - a["u0"], a["z1"] - a["z0"], a["olcu"])
             tu, tz = r["tepe"]; rise = tz - hy
-            ud = max([W] + [u for p in vp for u, _z in p["u"]] + ku_uc) + 77      # sağdaki yükseklik ölçüleri verandanın da (ve kubbenin) dışında
+            if par:                                               # BK-152: başlık çatının da parapetin de üstünde
+                rise = max(rise, par["ust"])
+            ud = max([W] + [u for p in vp for u, _z in p["u"]] + ku_uc + ([W + par["cikma"]] if par else [])) + 77      # sağdaki yükseklik ölçüleri verandanın da (ve kubbenin) dışında
             self.dim((xl, top), (xr, top), (0, bot - 110), 0, "ON_OLCU"); self.dim((ox, bot), (W + ox, bot), (0, bot - 67), 0, "ON_OLCU")
-            if taraf in KOT_GORUNUSLERI:                          # D-31 madde 14
+            if taraf in KOT_GORUNUSLERI and par:                  # BK-152: duvar yüksekliği ve parapetin dıştan toplam ölçüsü (duvar üstünden
+                self.dim((W + ox, bot), (W + ox, top), (ud + ox, 0), 90, "ON_OLCU")     # parapet üstüne; Lokman kart 19.12.2026 16:52:27)
+                self.dim((xr, top), (xr, top + par["ust"]), (ud + ox, 0), 90, "ON_OLCU")
+            elif taraf in KOT_GORUNUSLERI:                        # D-31 madde 14
                 self.dim((W + ox, bot), (W + ox, top), (ud + ox, 0), 90, "ON_OLCU"); self.dim((xr, top), (tu + ox, bot + tz), (ud + ox, 0), 90, "ON_OLCU")
             sag_uc = max(xr, ud + 33 + ox)
             pen = [a for a in g["acikliklar"] if a["tur"] == "pencere"]
@@ -1633,7 +1648,7 @@ class Cizici:
                 self.dim((a["u0"] + ox, bot + a["z1"]), (a["u0"] + ox, top), (a["u0"] - 33 + ox, 0), 90, "ON_OLCU")
             yazilan = set()
             for u, z, e in r["egimler"]:                          # D-31 madde 10: aynı eğim görünüşte bir kez, soldaki yüzde
-                if round(e * 100, 2) in yazilan:
+                if round(e * 100, 2) in yazilan or par:           # BK-152: parapetin ardındaki yüzün eğimi görünüşe yazılmaz (özellik tablosunda)
                     continue
                 yazilan.add(round(e * 100, 2))
                 self.text("%" + fmt(e * 100), (u + ox, bot + z + 30), 18, "ON_YAZI")
@@ -1641,6 +1656,23 @@ class Cizici:
             if taraf == "on":
                 self.text(self._ust_kot_yazisi(hy, lento), (W / 2 + ox, bot - 150), 15, "ON_YAZI")
             self._bolge(taraf, n0)                                # D-31 madde 12: A4 sayfasında üstte ön ve arka, altta sol ve sağ
+
+    def _parapet_gorunusu(self, par: dict, cizgiler: list, ox: float, bot: float, hy: float, W: float) -> None:
+        """BK-152 (D-260; onaylı eskiz r09): görünüşte parapet. Tavan panelinin kenarı duvar üstünden `alt` (8) cm, parapet onun üstünde
+        `yukseklik` kadar; ikisi cephenin iki ucundan `cikma` (40) cm taşar. Çatının çizgilerinden yalnız parapet üstünden yukarıda kalan
+        parça çizilir (parapet çatının önünde)."""
+        from shapely.geometry import LineString, MultiLineString, box
+        msp = self.msp
+        x0, x1 = ox - par["cikma"], W + ox + par["cikma"]
+        z0, z1, z2 = bot + hy, bot + hy + par["alt"], bot + hy + par["ust"]
+        msp.add_lwpolyline([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], close=True, dxfattribs={"layer": "ON_PARAPET"})
+        msp.add_lwpolyline([(x0, z1), (x1, z1), (x1, z2), (x0, z2)], close=True, dxfattribs={"layer": "ON_PARAPET"})
+        ortu = box(-1e6, -1e6, 1e6, hy + par["ust"])
+        for c in cizgiler:
+            g = LineString(c).difference(ortu)
+            for parca in (g.geoms if isinstance(g, MultiLineString) else [g]):
+                if isinstance(parca, LineString) and parca.length > 0.5:
+                    msp.add_lwpolyline([(u + ox, bot + z) for u, z in parca.coords], dxfattribs={"layer": "ON_CATI"})
 
     def ciz_ozellik_tablosu(self, ox, oy, satirlar):
         msp = self.msp; w1, w2, rh = 300.0, 640.0, 34.0; n = len(satirlar) + 1
@@ -1835,10 +1867,12 @@ def uret(is_emri: dict, cikti_dir: Path, ad_govde: str | None = None, pdf_hatada
     for i, s in enumerate(notlar):
         c.text(s, (gap + W / 2, -145 - py["alt"] - 30 * i), 13, "ODA_ADLARI")
     _cati = is_emri.get("cati", {})
-    from .cati_prefabrik import TIPLER as _PREFABRIK_CATI
+    from .cati_prefabrik import TIPLER as _PREFABRIK_CATI, PARAPET as _PARAPET
     _dort = (is_emri.get("cati") or {}).get("tip", "besik") in _PREFABRIK_CATI + ("besik",)      # D-31: beşik de dört görünüş
     _en = W if (not _dort or _cati.get("makas_ekseni", "x") == "x") else H     # İE-17: beşik dışında makasın geçtiği boy
     _rise = float(_cati.get("topuk_cm", 10)) + (_en + 2 * float(_cati.get("sacak_cm", 30))) / 2 * float(_cati.get("egim_yuzde", 33)) / 100.0
+    if _cati.get("parapet") is not None:                    # BK-152 (D-260): parapet mahyayı aşarsa görünüş o kadar aşağıdan başlar
+        _rise = max(_rise, _PARAPET["tavan_paneli_cm"] + float(_cati["parapet"]["yukseklik_cm"]))
     kay = (max(0.0, _rise - 147.445) if _yeni else 0.0) + py["alt"]   # İE-11: eski İş Emri'nde pafta yerleşimi değişmez; BK-14: ön veranda kadar aşağı
     kay2 = kay + max(0.0, float(yapi.get("duvar_yuksekligi_cm", 250)) - 250.0)     # 280 / 300'de ön görünüş uzar, alt yazılar iner
     if _dort:                                               # İE-17: beşik + cumba, kırma; D-31: beşik de → dört görünüş, ön görünüşün biçimiyle
@@ -1853,7 +1887,9 @@ def uret(is_emri: dict, cikti_dir: Path, ad_govde: str | None = None, pdf_hatada
     tab = [("Bina / pano grid", f"{_grid_yazi(yapi, ' × ', ' pano')} — {fmt(W)} × {fmt(H)} cm"),
            ("Sistem", "Prefabrik panel (8 mm fibercement)"), ("Duvar yüksekliği", f"{fmt(hy)} cm"), ("Dış duvar / iç duvar", f"{G._mm(G.T_DIS)} mm / {G._mm(G.T_IC)} mm"),
            ("Pano modülü", "125,5 cm (isteğe bağlı yarım pano 62,75 cm)"),
-           ("Çatı", f"{_cati_adi(cati)} — %{fmt(float(cati.get('egim_yuzde',33)))} eğim, {fmt(float(cati.get('sacak_cm',30)))} cm saçak, {fmt(float(cati.get('topuk_cm',10)))} cm topuk"),
+           ("Çatı", f"{_cati_adi(cati)} — %{fmt(float(cati.get('egim_yuzde',33)))} eğim, {fmt(float(cati.get('sacak_cm',30)))} cm saçak, {fmt(float(cati.get('topuk_cm',10)))} cm topuk")
+           if cati.get("parapet") is None else                # BK-152 (D-260)
+           ("Çatı", f"Parapetli {_cati_adi(cati).lower()} — %{fmt(float(cati['egim_yuzde']))} eğim, parapet {fmt(float(cati['parapet']['yukseklik_cm']))} cm, dört cephede {fmt(_PARAPET['cikma_cm'])} cm dışarıda"),
            *[(f"{g['mahal'].capitalize()} çatısı", f"Ana çatıyla köşe kırması — %{fmt(float(g.get('yuz_egimi_yuzde', cati.get('egim_yuzde', 33))))} eğim"   # AP-03; AP-24 kendi eğimi
               if g.get("tip") == "kirma" else f"Tek eğim panel çatı — %{fmt(float(g['egim_yuzde']))} eğim")      # İE-17 PR-2 (AP-09)
              for g in cati.get("mahal_catilari") or []],
