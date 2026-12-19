@@ -157,9 +157,10 @@ def cati_izi(plan: G.Plan, ie: dict | None = None):
 
 MAKAS_KALINLIGI = 8.0      # cm · D-156: makas çerçevesi üstten 8 cm (çubuğun sırtı 80 mm, makas düzlemine dik; `araclar/uretim/makas.py` PROFIL)
 MAHAL_CATI_ALANLARI = {"mahal", "tip", "egim_yuzde", "yuksek_yan", "sacak_cm", "yuz_egimi_yuzde", "kisa_makas_yerleri_cm", "duvar_alti_cm",
-                       "kollar"}
+                       "kollar", "acik_yan_girintide"}
 KOSE_KOL_ALANLARI = {"yuksek_yan"}         # BK-115 (D-209): köşe panelinin kolu
 DUVAR_ALTI_SINIRI_CM = 50.0      # BK-106 (D-198): panelin üstü duvarda duvar üstünün en çok bu kadar altında (teras panelinin sınırı, D-133)
+GIRINTI_SERIDI_CM = 10.0       # BK-151 (D-259): girintiye bakan açık yanın dışında bakılan şerit (dış duvarın kalınlığı; panel en çok bu kadar uzar)
 PANEL_KALINLIGI_CM = 8.0      # tek eğimli panelin kalınlığı (8 cm C; D-52, UP-01)
 KIRIS_CM = 10.0      # mahal çatısının kirişi 10 × 10 (dikme gibi; `veranda.KIRIS_CM`)
 _YAN_YON = {"on": (0, -1), "arka": (0, 1), "sol": (-1, 0), "sag": (1, 0)}      # yanın dışarı yönü (gerçek çerçeve: ön y = 0)
@@ -231,6 +232,9 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
     kapali = G.govde_cokgeni(plan).difference(unary_union([m.poly for m in acik.values()]))
     c = ie.get("cati") or {}
     out = []
+    govde_m = G.govde_cokgeni(plan)
+    if plan.dikmeler:
+        govde_m = govde_m.difference(unary_union([box(*d) for d in plan.dikmeler]))
     for g, (x0, y0, x1, y1) in zip(lst, kutular):
         ad = g["mahal"]
         tip = g.get("tip")
@@ -282,8 +286,17 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
             return {"on": box(x0, y0 - d, x1, y0), "arka": box(x0, y1, x1, y1 + d),
                     "sol": box(x0 - d, y0, x0, y1), "sag": box(x1, y0, x1 + d, y1)}[y_]
 
+        # BK-151 (D-259) · `acik_yan_girintide: true` (yalnız yazılırsa; yazmayan İş Emri eski yoldan, M-07 aynen): mahalin kenarına binen
+        # dikme (yarısı mahalde, yarısı dışında; girintili gövdede köşe dikmesi duvarın hizasında durur) kapalı gövde sayılmaz.
+        gir_acik = g.get("acik_yan_girintide")
+        if "acik_yan_girintide" in g and (gir_acik is not True or tip != "tek_yon"):
+            raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): acik_yan_girintide yalnız true olur ve yalnız tek eğimli panelde (tek_yon) yazılır "
+                                      f"(yok sayılmaz): {gir_acik!r}")
+        binen = [] if not gir_acik else [box(*d) for d in plan.dikmeler if box(*d).intersection(acik[ad].poly).area > 1e-6 and box(*d).difference(acik[ad].poly).area > 1e-6]
+        kapali_m = kapali.difference(unary_union(binen)) if binen else kapali
+
         def bitisik(y_):                                                   # yanı boyunca kapalı gövde var mı (1 cm şeridin dolu oranı)
-            return kapali.intersection(serit(y_)).area / serit(y_).area
+            return kapali_m.intersection(serit(y_)).area / serit(y_).area
         karsi = {"on": "arka", "arka": "on", "sol": "sag", "sag": "sol"}[yan]
         if bitisik(yan) < 0.99:
             raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): yüksek yanı ({yan}) boyunca kapalı gövde yok; çatı dayanmaz")
@@ -297,7 +310,27 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
         ac = {y_: bitisik(y_) < 0.01 for y_ in _YAN_YON}                   # açık yan: saçak orada
         dis = {"sol": abs(x0) < 1e-6, "sag": abs(x1 - plan.W) < 1e-6, "on": abs(y0) < 1e-6, "arka": abs(y1 - plan.H) < 1e-6}
         for y_ in (y_ for y_ in _YAN_YON if ac[y_] and not dis[y_]):      # kirişi planın veranda profilidir (`dxf_out`, IFC): dış ölçüde olur
-            raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): açık {y_} yanı dış ölçüde değil; kirişinin planda profili yok (geometri hakemi, 1 Kasım)")
+            # BK-151 (D-259) · `acik_yan_girintide: true`: tek eğimli panelin eğim boyunca açık yanı gövdenin girintisine bakıyorsa da kurulur (72 m² 2+1 kubbeli ev:
+            # arka solda taşan küçük oda gövdeyi girintili yapar; veranda evin dış ölçüsünde değil, gövdenin dış çizgisindedir). Panelin
+            # kenarı, dayandığı duvarın dış yüzüne kadar uzar (onaylı 71 m² evdeki gibi: panel kenarı = duvarın ve dikmenin dış yüzü).
+            if not gir_acik or y_ in (yan, karsi) or govde_m.intersection(serit(y_, GIRINTI_SERIDI_CM)).area > 1e-6:
+                raise PrefabrikCatiHatasi(f"mahal çatısı ({ad}): açık {y_} yanı dış ölçüde değil; kirişinin planda profili yok (geometri hakemi, 1 Kasım)")
+            d_ = GIRINTI_SERIDI_CM
+            arka_ = {("sol", "arka"): box(x0 - d_, y1, x0, y1 + 1), ("sol", "on"): box(x0 - d_, y0 - 1, x0, y0),
+                     ("sag", "arka"): box(x1, y1, x1 + d_, y1 + 1), ("sag", "on"): box(x1, y0 - 1, x1 + d_, y0),
+                     ("on", "sol"): box(x0 - 1, y0 - d_, x0, y0), ("on", "sag"): box(x1, y0 - d_, x1 + 1, y0),
+                     ("arka", "sol"): box(x0 - 1, y1, x0, y1 + d_), ("arka", "sag"): box(x1, y1, x1 + 1, y1 + d_)}[(y_, yan)]
+            yuz = kapali_m.intersection(arka_)                             # dayandığı duvarın girintiye taşan ucu (aks ile dış yüz arası)
+            if not yuz.is_empty and yuz.area > 1e-6:
+                bx0, by0, bx1, by1 = yuz.bounds
+                if y_ == "sol":
+                    x0 = bx0
+                elif y_ == "sag":
+                    x1 = bx1
+                elif y_ == "on":
+                    y0 = by0
+                else:
+                    y1 = by1
         X0, Y0, X1, Y1 = x0 - s * ac["sol"], y0 - s * ac["on"], x1 + s * ac["sag"], y1 + s * ac["arka"]
         ux, uy = _YAN_YON[yan]                                             # yukarı yönü: yüksek yana doğru
         derin = (Y1 - Y0) if uy else (X1 - X0)
@@ -335,7 +368,7 @@ def mahal_catilari(plan: G.Plan, ie: dict) -> list[dict]:
         kolon = []                                                         # dikme: gövdenin duvar ucundaki profil (AP-09 paftası A) duvar üstüne,
         for d in plan.dikmeler:                                            # serbest dikme kirişin altına
             if box(*d).distance(acik[ad].poly) < 0.5:
-                kolon.append((*d, H0 if kapali.intersection(box(*d)).area > 1e-6 else round(ust(d) - pk - K, 4)))
+                kolon.append((*d, H0 if kapali_m.intersection(box(*d)).area > 1e-6 else round(ust(d) - pk - K, 4)))
         out.append({"ad": dz["ad"], "mahal": ad, "tip": "tek_yon", "kutu": (x0, y0, x1, y1), "yuksek_yan": yan, "duzlem": dz, "egim": eg,
                     "sacak": s, "ust_kot": ust_d, "alt_kot": round(alt, 4), "kolonlar": kolon, "kirisler": kiris, "egik_kirisler": egik,
                     **({"duvar_alti": float(da), "panel_kalinligi": pk} if "duvar_alti_cm" in g else {})})
