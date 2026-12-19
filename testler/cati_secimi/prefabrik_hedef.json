@@ -2,10 +2,10 @@
  "onay": {
   "komut": "python -m testler.cati_secimi.ornek_prefabrik <klasör> [--ciz PA06C]",
   "kim": "Lokman",
-  "tarih": "2026-11-29T08:40:31Z",
-  "dayanak": "Proje thread'i \"WhatsApp bayi deneyimi\" (cmsg_01UAFvcnfVuTR1wfFux5fQPPDqubA3nWUf9BTaBKnw65v5), karar kartı cmsg_01UAFvcnfVuTR1wfFux5fQPPKhobn8bae85Fac9K4Jaqgz: \"Prefabrik çatı hedefinde de yalnız seçenek mesajının yazısı değişsin mi?\" → \"Evet, yalnız yazı değişsin\". Değişen yalnız alan_seti.mesaj (D-172 madde 6); akış, düğmeler, adaylar ve görseller aynı.",
-  "kod": "dal claude/project-thread-b0ab0v (BK-94, D-172)",
-  "karar": "D-172 (KARARLAR/D-172.md), BK-94; hedefin kökü İE-37 ve İE-42, D-83, D-94; seçenek kartı resimleri D-110 (KARARLAR/D-110.md, BK-42); D-28 madde 2-3; yeniden dondurma yalnız Lokman'ın onayıyla ve gerekçeli kararla (D-02)"
+  "tarih": "2026-12-19T07:14:14Z",
+  "dayanak": "Proje thread'i \"Ön pencereleri üç kanatlı çizmek\" (cmsg_01UAFvcnfVuTR1wfFux5fQPP6MsWHDx19espyfnMLriHDi), karar kartı cmsg_01UAFvcnfVuTR1wfFux5fQPP8gwqYhHHFCMWLKhsbE6brb: \"Onaylıyor musunuz: 61 m2 evin çatı seçim görselinde 160/180 pencere üç bölmeli olsun?\" → \"Onaylıyorum\". Değişen yalnız cati_seti.gorsel_izi (üç çatı görselinde 160/180 pencere 2 kanat → 3 bölme, D-254); akış, mesajlar, düğmeler ve adaylar aynı. Önceki onay: 29 Kasım 2026 08:40:31 UTC, D-172 (yalnız alan_seti.mesaj).",
+  "kod": "dal claude/project-thread-t9g6n5 (BK-147, D-254)",
+  "karar": "D-254 (KARARLAR/D-254.md), BK-147; önceki D-172, BK-94; hedefin kökü İE-37 ve İE-42, D-83, D-94; seçenek kartı resimleri D-110 (KARARLAR/D-110.md, BK-42); D-28 madde 2-3; yeniden dondurma yalnız Lokman'ın onayıyla ve gerekçeli kararla (D-02)"
  },
  "ozet": {
   "talep": "85 m² 2+1 prefabrik",
@@ -83,7 +83,7 @@
      "3. PA-06-C"
     ]
    ],
-   "gorsel_izi": "b6e79d3d06553705e81e5945955bdb9329485bc85cc1328629aec380b4152093",
+   "gorsel_izi": "3948bdc97c1f4c2b0521f811be8c8e9e9521f7562007351bc6b4da7a02229c71",
    "asama": "onay_bekliyor"
   },
   "secim": {
