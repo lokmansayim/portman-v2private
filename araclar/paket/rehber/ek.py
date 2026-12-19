@@ -847,7 +847,8 @@ def _kubbe_karkasli(HZ: dict, kb: dict, FR: dict, ls) -> tuple[list[dict], list[
     return ek, pen_yeri
 
 
-def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcusu: str | None = None) -> tuple[list[dict], set[str]]:
+def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcusu: str | None = None,
+          on_penceresi_bina_kodu: bool = False) -> tuple[list[dict], set[str]]:
     """Kubbenin parçaları: duvar, bant ve makas üretim çizimlerinden; pencere ve çatı kart modelinden. Dönen: (ek parçalar, motorun
     kubbe parçalarından şablonun çizmediği adlar (bilgi)).
 
@@ -967,6 +968,13 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
                             ["Yer", f"kubbede, dışarıdan bakınca {gm['yan']} panonun boşluğunda"],
                             ["Kanat", "bir yanı açılır kanat, öteki yanı sabit cam" if kanat else "sabit cam; açılmaz"],
                             ["Kaynak", "ölçü üretim karkasının boşluğundan; kasa, çerçeve ve cam binanın pencereleriyle aynı (Lokman, 3.12.2026)"]])
+            if kanat and on_penceresi_bina_kodu:
+                # BK-149, D-256 (Lokman, 19 Aralık 2026 06:03:36 UTC: "kubbe ön penceresini aynı diğer pencereler gibi 120/180 gibi yap farklı
+                # bir koddan üretme aynı koddan üretilsin"): `rehber.kubbe_on_penceresi: "bina_kodu"` yazan evde kubbenin karşıdaki penceresi
+                # hazır gövdeyle gelmez; `sahne.js` onu binanın pencere koduyla kurar (› pencereKur). Veri yalnız yeri ve ölçüyü taşır.
+                for k_ in ("mesh", "cam", "kanat"):
+                    del e[k_]
+                e["bina_penceresi"] = _bina_penceresi(gm, n.split("_")[1].replace("x", "/"))
         ek.append(e)
     if karkasli:
         esler = sorted(e["kubbe_pano"] for e in ek if "kubbe_pano" in e)        # her boşluğa bir pencere: eksik ya da çift pencereyle rehber kurulmaz
@@ -985,6 +993,22 @@ def kubbe(HZ: dict, ifc_yolu: Path, ls, karkasli: bool = False, sacak_saci_olcus
                    "satir": [["Bu parça", n], ["Liste", f"{ls('Kubbe OSB 11 mm')}; {ls('Kubbe üstü membran')}; {ls('Kubbe antrasit shingle')}"],
                              ["Kaynak", "kart modelinin kubbe çatısı"]]})
     return ek, {n for n in pen}
+
+
+def _bina_penceresi(g: dict, olcu: str) -> dict:
+    """Kubbenin karşıdaki penceresinin yeri, binanın pencere kodunun okuduğu biçimde (BK-149, D-256): `pano` bir duvar panosu gibidir
+    (plandaki dikdörtgeni, yönü, kalınlığı, dışarı yönü), `aciklik` bir pencere açıklığıdır (duvar boyunca iki ucu, alt ve üst kot, ölçü).
+    Yer ve ölçü karkasın boşluğundan (`g`; `_kubbe_karkasli`). Pano plan eksenlerinden birine paralel olmalıdır; değilse rehber kurulmaz."""
+    (ox, oy), (ux, uy), (dx, dy), T, en = g["bas"], g["u"], g["d"], g["T"], g["en"]
+    if min(abs(ux), abs(uy)) > 1e-6:
+        raise ValueError("kubbe ön penceresi binanın pencere koduyla kurulamaz: karşıdaki pano plan eksenine paralel değil")
+    o = "h" if abs(ux) > abs(uy) else "v"
+    bas, uc = (ox, ox + ux * en) if o == "h" else (oy, oy + uy * en)
+    c = (oy - dy * T / 2) if o == "h" else (ox - dx * T / 2)                    # duvarın ekseni; `d` dışarı bakar
+    a0, a1 = round(min(bas, uc), 2), round(max(bas, uc), 2)
+    rect = [a0, round(c - T / 2, 2), a1, round(c + T / 2, 2)] if o == "h" else [round(c - T / 2, 2), a0, round(c + T / 2, 2), a1]
+    return {"pano": {"rect": rect, "o": o, "t": T, "out": 1 if (dy if o == "h" else dx) > 0 else -1},
+            "aciklik": {"kind": "win", "size": olcu, "a0": a0, "a1": a1, "s": g["z0"], "top": g["z1"]}}
 
 
 def _kubbe_penceresi(g: dict) -> tuple[dict, dict]:

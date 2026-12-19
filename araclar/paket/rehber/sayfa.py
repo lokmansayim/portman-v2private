@@ -44,6 +44,20 @@ def dis_renk_tablosu(kod: str | None) -> dict:
                             "pencere": {k: pn[k] for k in ("anahtar", "baslik", "duvar_baslik", "aciklama", "renkler")}}}
 
 
+PEN_DUZEN = D.parents[2] / "kurallar" / "rehber" / "pencere_duzeni.json"
+
+
+def pencere_duzeni_tablosu(kod: str | None) -> dict:
+    """Pencere düzeni sekmesi (BK-149, D-256): yalnız kural dosyasının `evler` listesindeki evin sayfa verisine `pencere_duzeni` eklenir
+    (düzenler, sekmenin yazıları, seçilebilen pencerenin en sınırı, cephe adları, kamera). Öteki evlerde boş döner; sayfaları aynı kalır."""
+    t = json.loads(PEN_DUZEN.read_text(encoding="utf-8"))
+    if kod not in t["evler"]:
+        return {}
+    return {"pencere_duzeni": {**t["metin"], "duzenler": t["duzenler"], "en": [t["secilebilir"]["en_alt_cm"], t["secilebilir"]["en_ust_cm"]],
+                               "cepheler": {k: t["cepheler"][k] for k in ("h+", "h-", "v+", "v-")}, "on_cephe": t["cepheler"]["on"],
+                               "kamera": {k: t["kamera"][k] for k in ("uzaklik_m", "yan_m", "yukari_m", "sure_sn")}, "oynatma_sn": t["oynatma_sn"]}}
+
+
 SAC = D.parents[2] / "kurallar" / "rehber" / "sac_parcalari.json"
 
 
@@ -59,7 +73,7 @@ def metin(d: dict, gorseller: list | None = None, kagit: dict | None = None) -> 
     """`gorseller`: galerinin [[src, başlık], …]'ı (`galeri.uret`; boşsa "Render görselleri" düğmesi görünmez). `kagit`: evin altına serilen
     ön onay sayfası (`kagit.kur`; yoksa temel plak görünür, İE-15 K6)."""
     k = d["kabuk"]
-    d = {**d, **renk_tablosu(), **sac_tablosu(), **dis_renk_tablosu(d.get("kod"))}
+    d = {**d, **renk_tablosu(), **sac_tablosu(), **dis_renk_tablosu(d.get("kod")), **pencere_duzeni_tablosu(d.get("kod"))}
     s = (D / "kabuk.html").read_text(encoding="utf-8").replace("__SCRIPT__", (D / "sahne.js").read_text(encoding="utf-8"))
     s = s.replace("__DATA__", json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     gal = json.dumps(gorseller or [], ensure_ascii=False).replace("</", "<\\/")
