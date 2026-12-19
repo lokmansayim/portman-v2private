@@ -1,0 +1,36 @@
+{
+ "aciklama": "46 m² ofis parapet karkası: dıştan dışa 968,5 × 602 cm, kalınlık 8 cm. Uzun cephe 2 parça (4842,5), kısa cephe 1 parça (5860, uzun cephelerin arasında). Parapet tavan panelinin üstüne oturur (Lokman 19 Aralık 2026 17:26:37 UTC). Karkas 810 mm (tavan paneli üstünden 82 cm = karkas + 1 cm üst kaplama; 1 cm varsayım). Dikme arası 60 cm. Lokman kart 19 Aralık 2026 17:18:33 UTC 'Doğru, böyle üretilsin'.",
+ "proje": "EA_46M2_OFIS",
+ "paneller": [
+  {
+   "ad": "PR1",
+   "duvar_boyunca_mm": 4842.5,
+   "egim_boyunca_mm": 810.0
+  },
+  {
+   "ad": "PR2",
+   "duvar_boyunca_mm": 4842.5,
+   "egim_boyunca_mm": 810.0
+  },
+  {
+   "ad": "PR3",
+   "duvar_boyunca_mm": 4842.5,
+   "egim_boyunca_mm": 810.0
+  },
+  {
+   "ad": "PR4",
+   "duvar_boyunca_mm": 4842.5,
+   "egim_boyunca_mm": 810.0
+  },
+  {
+   "ad": "PR5",
+   "duvar_boyunca_mm": 5860.0,
+   "egim_boyunca_mm": 810.0
+  },
+  {
+   "ad": "PR6",
+   "duvar_boyunca_mm": 5860.0,
+   "egim_boyunca_mm": 810.0
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-"""Plandan çelik makas çerçevesi (BK-78 Parça 2): beşik, tek eğim (kısa) ve çapraz makas.
+"""Plandan çelik makas çerçevesi (BK-78 Parça 2): beşik, tek eğim (kısa) ve çapraz makas; kesik makas (BK-153).
 
 Kalıp 90 m² çelik evin onaylı makas üretim dosyasıdır (`testler/uretim/veri/celik_90m2/80X0,8_MAKAS_PANELLERI.bde`;
 Lokman 25 Kasım 2026 21:14:35 UTC "sadece çatı üretim dosyasın alacaksın 63 m² uyduracaksın"):
@@ -130,6 +130,58 @@ def besik(L, egim, topuk=100.0, sacak=300.0, panel=606.6):
     return k.cubuklar, {"tur": "beşik", "panel": n, "aralik": p}
 
 
+def kesik(L, egim, kesik_x, topuk=100.0, sacak=300.0, panel=606.6):
+    """Kesik (üstü düz) makas: kırma çatının ucunda, mahyaya dik (BK-153, D-261). İki uçta eğimli üst başlık saçak ucundan
+    kesik_x'e yükselir; arada üst başlık yataydır (dış yükseklik topuk + egim · kesik_x). Kırık noktalarda birer düşey çubuk.
+    Örgü beşik makasın düzeniyle: eğimli kısımda ve düz kısımda en yakın tam sayıda eşit göz (kalıp aralığı 606,6 mm)."""
+    if not 2 * kesik_x < L - 2 * panel / 2:
+        raise ValueError(f"kesik makas: düz kısım çok kısa (L {L}, kesik_x {kesik_x})")
+    y0 = _ust_ekseni(topuk, egim)
+    yd = topuk + egim * kesik_x - YARIM                       # düz üst başlığın ekseni
+    ust_y = lambda x: min(y0 + egim * min(x, L - x), yd)      # noqa: E731
+    k = _Kur(L, ust_y, egim)
+    c = math.cos(math.atan(egim))
+    sl = sacak - YARIM
+    dik = math.pi / 2 - math.atan(egim)
+    b0, b0_yari, bd_ust = sl + 366.6, 63.4, sl + 93.8
+
+    def gozler(x0, x1):
+        n = max(1, round((x1 - x0) / panel))
+        return [x0 + j * (x1 - x0) / n for j in range(n + 1)]
+
+    def w(B, s):
+        """B alt düğümleri soldan sağa; her gözde bir çıkan (BR) bir inen (BL) örgü. s: üst başlığın eğimi."""
+        cub = []
+        for j in range(len(B) - 1):
+            t = (B[j] + B[j + 1]) / 2
+            cub.append(("BR", B[j] + _alt_yari(_alt_dugum(B[j], t, ust_y)), t - UST_ARA / 2, s, False))
+            cub.append(("BL", B[j + 1] - _alt_yari(_alt_dugum(B[j + 1], t, ust_y)), t + UST_ARA / 2, s, True))
+        return cub
+
+    sol = w(gozler(b0 - b0_yari, kesik_x - YARIM), egim)
+    orta = w(gozler(kesik_x + YARIM, L - kesik_x - YARIM), 0.0)
+    k.ekle("PR", "LABEL_INV", YARIM, DUSEY_ALT_Y, YARIM, ust_y(YARIM) + _ust_gec(dik))
+    k.ekle("PD", "LABEL_INV", YARIM - TOPUK_UCU * c, ust_y(YARIM - TOPUK_UCU * c), kesik_x, y0 + egim * kesik_x)
+    k.ekle("PU", "LABEL_NRM", 0.0, YARIM, L, YARIM)
+    k.dusey("SL", "LABEL_NRM", sl, egim)
+    k.orgu("BD", b0 - b0_yari, bd_ust, egim, True)
+    for ad, bx, tx, s, asagi in sol:
+        k.orgu(ad, bx, tx, s, asagi)
+    k.dusey("ST", "LABEL_NRM", kesik_x, 0.0)
+    k.ekle("PD", "LABEL_INV", kesik_x - YARIM, yd, L - kesik_x + YARIM, yd)
+    for ad, bx, tx, s, asagi in orta:
+        k.orgu(ad, bx, tx, s, asagi)
+    k.dusey("ST", "LABEL_INV", L - kesik_x, 0.0)
+    for ad, bx, tx, s, asagi in reversed(sol):
+        k.orgu("BL" if ad == "BR" else "BR", L - bx, L - tx, -egim, not asagi)
+    k.ekle("PD", "LABEL_INV", L - kesik_x, y0 + egim * kesik_x, L - YARIM + TOPUK_UCU * c, ust_y(YARIM - TOPUK_UCU * c))
+    k.orgu("BD", L - b0 + b0_yari, L - bd_ust, -egim, False)
+    k.dusey("SR", "LABEL_INV", L - sl, -egim)
+    k.ekle("PL", "LABEL_NRM", L - YARIM, DUSEY_ALT_Y, L - YARIM, ust_y(YARIM) + _ust_gec(dik))
+    return k.cubuklar, {"tur": "kesik", "panel": len(sol) // 2 * 2 + len(orta) // 2, "duz_mm": L - 2 * kesik_x,
+                        "yukseklik": topuk + egim * kesik_x}
+
+
 def _tek_egim(L, H, topuk, egim_isaret, bas_ilk, bas_son, panel, e_bas, e_son, sacak_x=None, sacak_basta=False):
     """Ortak tek eğim kurucu. egim_isaret −1: yüksek uç x=0'da (kısa); +1: alçak uç x=0'da (çapraz)."""
     egim = (H - topuk) / L
@@ -207,6 +259,8 @@ def girdiden(girdi: dict) -> list[dict]:
         L = m["alt_baslik_mm"]
         if m["tur"] in ("ana", "cumba"):
             cub, bilgi = besik(L, m.get("egim", cati["egim"]), topuk, sacak)
+        elif m["tur"] == "kesik":
+            cub, bilgi = kesik(L, m.get("egim", cati["egim"]), m["kesik_mm"], topuk, sacak)
         elif m["tur"] == "kisa":
             cub, bilgi = tek(L, m["egim"], topuk, sacak)
         elif m["tur"] == "capraz":
