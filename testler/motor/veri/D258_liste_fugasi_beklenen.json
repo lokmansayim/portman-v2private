@@ -1,0 +1,99 @@
+{
+ "kural": "D-258",
+ "is": "BK-150",
+ "onay": {
+  "zaman": "2026-12-19T06:35:11Z",
+  "soz": "Bu sayımla girsin"
+ },
+ "kaynak": "Lokman'ın onayladığı eskiz (Okuma 2; 19 Aralık 2026 06:32:56 UTC \"evet doğrusu bu bütünlük arz ediyor 9 pano fugalı\") ve karttaki sayım tablosu: 9 pano fugalı, H latası 6 + 3 yedek = 9, köşe latası 150'lik 4 ve 130'luk 4, pencere latası 2,80 m 6 ve 2,50 m 1.",
+ "girdi": {
+  "is_emri": "testler/teklif_formu/TK21_r08/is_emri.json",
+  "aciklama": "Ön cephe fugalı",
+  "fugali_cepheler": [
+   "on"
+  ]
+ },
+ "duvarlar": [
+  [
+   "x",
+   5.0,
+   3
+  ],
+  [
+   "x",
+   193.25,
+   4
+  ],
+  [
+   "y",
+   323.75,
+   2
+  ]
+ ],
+ "h_eki": 6,
+ "kose_diregi": {
+  "dis": 4
+ },
+ "pano": [
+  [
+   "100'lük yapıştırma dolu pano (FUGALI)",
+   "100 × 1200 × 2500",
+   1
+  ],
+  [
+   "100'lük yapıştırma dolu pano (FUGALI)",
+   "100 × 310 × 2500",
+   4
+  ],
+  [
+   "100'lük yapıştırma dolu pano (FUGALI)",
+   "100 × 575 × 2500",
+   1
+  ],
+  [
+   "Karkaslı çelik kapı panosu (FUGALI)",
+   "100 × 1250 × 2500",
+   1
+  ],
+  [
+   "Karkaslı özel pencere panosu (180/180) (FUGALI)",
+   "100 × 2500 × 2500",
+   2
+  ]
+ ],
+ "lata": [
+  [
+   "H'lar için lata (10 mm betopan, oymalı)",
+   "100 × 2500",
+   9
+  ],
+  [
+   "Köşe latası",
+   "150 × 2500",
+   4
+  ],
+  [
+   "Köşe latası",
+   "130 × 2500",
+   4
+  ],
+  [
+   "Pencere latası",
+   "100 × 2800",
+   6
+  ],
+  [
+   "Pencere latası",
+   "100 × 2500",
+   1
+  ]
+ ],
+ "fugasiz_satir": 120,
+ "butun_cephe_lata": [
+  24,
+  6,
+  6,
+  12,
+  1
+ ]
+}
