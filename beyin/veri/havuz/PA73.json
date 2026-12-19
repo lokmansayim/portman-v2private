@@ -1,0 +1,80 @@
+{
+ "kod": "PA73",
+ "gosterim": "PA-73",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA73.json",
+ "gorsel": "adaylar/PA73.png",
+ "referans_model": "PA-73",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 70.0,
+ "kapali_m2": 58.7,
+ "veranda_m2": 11.66,
+ "ozet": {
+  "grid": {
+   "x_pano": 6.5,
+   "y_pano": 7.5
+  },
+  "dis_olcu_cm": [
+   835.75,
+   951.25
+  ],
+  "brut_m2": 70.34,
+  "pano": 47,
+  "pencere": 6,
+  "kapi": 5,
+  "odalar": {
+   "ODA": 2.95,
+   "Y.ODASI": 9.0,
+   "WC": 3.29,
+   "Y.ODASI 2": 10.28,
+   "HOL": 2.25,
+   "SALON+ MUTFAK": 27.42,
+   "VERANDA": 11.66
+  }
+ },
+ "kaynak": {
+  "metin": "",
+  "dosya": "testler/havuz/is_emirleri/HD429.json",
+  "ayna": null,
+  "karar": "D-263",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-429",
+   "kart_sha256": "e76cca0857822919cff8fb7191fa0dde5e512ac5874f0d9bb83bdafd7ba26d3e",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     835.75,
+     951.25
+    ],
+    "acikla_olcu_cm": [
+     835.75,
+     951.25
+    ],
+    "brut_m2": 70.34,
+    "kubbe_m2": 1.13,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "105x170": 1,
+     "120x100": 1,
+     "120x120": 3,
+     "120x180": 1,
+     "59x170": 2,
+     "60x40": 1
+    },
+    "dis_kapi": 2,
+    "ic_kapi": 3,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": []
+  }
+ },
+ "not": ""
+}

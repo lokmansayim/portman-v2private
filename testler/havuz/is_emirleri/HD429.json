@@ -1,0 +1,374 @@
+{
+ "is_emri_no": "HDD-HD-429",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "HD-429",
+   "ad": "Arşiv HD-429"
+  },
+  "musteri_adi": "HD-429",
+  "metin": "İE-43: HD-429 montaj paftasından okundu, çatı elle (D-263). Pafta düzeltilmedi; farklar varsayımlarda."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6.0
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 835.75,
+   "y": 951.25
+  },
+  "referans_model": "HD-429",
+  "grid": {
+   "x_pano": 6.5,
+   "y_pano": 7.5
+  },
+  "kisa_kenar": "x",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "kapi_yeri": "ortada",
+   "dis_pano_dayanagi": [
+    {
+     "y": 5.0,
+     "aralik_cm": [
+      5.0,
+      381.5
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 386.5
+    },
+    {
+     "y": 256.0,
+     "aralik_cm": [
+      256.0,
+      381.5
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 512.0
+    },
+    {
+     "y": 67.75,
+     "aralik_cm": [
+      67.75,
+      193.25
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 574.75
+    },
+    {
+     "y": 5.0,
+     "aralik_cm": [
+      5.0,
+      946.25
+     ],
+     "cephe": "sag"
+    },
+    {
+     "x": 637.5,
+     "aralik_cm": [
+      637.5,
+      763.0
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 512.0,
+     "aralik_cm": [
+      386.5,
+      574.75
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 193.25
+    },
+    {
+     "x": 512.0,
+     "aralik_cm": [
+      512.0,
+      825.75
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 381.5
+    },
+    {
+     "x": 198.25,
+     "aralik_cm": [
+      135.5,
+      386.5
+     ],
+     "ic_duvarlar": true,
+     "duvar_cm": 632.5
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [
+    512.0
+   ],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "ODA",
+   "tur": "depo",
+   "konum_cm": [
+    [
+     10.0,
+     5.0,
+     135.5,
+     256.0
+    ]
+   ]
+  },
+  {
+   "ad": "Y.ODASI",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     135.5,
+     5.0,
+     386.5,
+     381.5
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     386.5,
+     5.0,
+     574.75,
+     193.25
+    ]
+   ]
+  },
+  {
+   "ad": "Y.ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     574.75,
+     5.0,
+     825.75,
+     193.25
+    ],
+    [
+     512.0,
+     193.25,
+     825.75,
+     381.5
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "tur": "antre_hol",
+   "konum_cm": [
+    [
+     386.5,
+     193.25,
+     512.0,
+     381.5
+    ]
+   ]
+  },
+  {
+   "ad": "SALON+ MUTFAK",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     135.5,
+     381.5,
+     825.75,
+     632.5
+    ],
+    [
+     512.0,
+     632.5,
+     825.75,
+     946.25
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     135.5,
+     632.5,
+     512.0,
+     946.25
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [
+  [
+   "HOL",
+   "SALON+ MUTFAK"
+  ]
+ ],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "Y.ODASI",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "Y.ODASI 2",
+   "duvar": "sag"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "arka"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "Y.ODASI"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "Y.ODASI 2"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "WC"
+   ]
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "__DIS__",
+    "ODA"
+   ],
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x100",
+   "mahal": "SALON+ MUTFAK",
+   "duvar": "sol",
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON+ MUTFAK",
+   "duvar": "sag",
+   "pano": 1
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "SALON+ MUTFAK"
+   ],
+   "pano": 2
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON+ MUTFAK",
+   "duvar": "on"
+  }
+ ],
+ "cati": {
+  "tip": "besik",
+  "egim_yuzde": 32.9,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "x",
+  "mahal_catilari": [
+   {
+    "mahal": "VERANDA",
+    "tip": "tek_yon",
+    "egim_yuzde": 10,
+    "yuksek_yan": "arka",
+    "sacak_cm": 0,
+    "duvar_alti_cm": 20,
+    "acik_yan_girintide": true
+   }
+  ],
+  "capraz_cumbalar": [
+   {
+    "cephe": "sol",
+    "bas_cm": 690.25,
+    "bit_cm": 951.25,
+    "cikinti_cm": 130.5
+   }
+  ]
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan"
+  ]
+ },
+ "varsayimlar": [
+  "Kat planı okuyucudan (`araclar/hdd_turev/ev.py`); Lokman pafta ↔ Motor görselinde gördü ve onayladı (D-263).",
+  "Örnek alınan onaylı ev: 71 m² 2+1 (HD-004; `araclar/paket/girdi/HD004_r01_rehber.json`, D-210). Çatı ondan aynen: beşik, makas ekseni x (kalkan önde); verandada tek eğimli panel (%10, duvar altı 20 cm).",
+  "Veranda gövdenin ön sol köşesinde açık mahal; açık sol yanı gövdenin dış ölçüsünde değil (`acik_yan_girintide`, D-259).",
+  "Arka soldaki küçük oda gövdeden taşar; çatısı çapraz cumba (çıkıntı 130,5 cm; paftada 125,5 cm, duvar aksa ortalandığı için 5 cm fark). Dikme [130,5, 0].",
+  "Kubbe salonun ön duvarında, 63 m² evin ayarıyla (pencereler 59/170 + 105/170 + 59/170).",
+  "İç aks x 512 cm (okuyucu 515 cm okudu; 3 cm'lik pano parçası çıkmasın diye pano hizasına alındı).",
+  "Eğim %32,9, saçak 30 cm, topuk 10 cm (paftanın planında eğim yok; prefabrik standardı).",
+  "İç duvar kalınlıkları karışık {6.0: 8, 10.0: 3}; çoğunluk 6 cm yazıldı."
+ ],
+ "dikmeler": [
+  [
+   130.5,
+   0.0
+  ]
+ ],
+ "girintiler": [
+  [
+   10.0,
+   256.0,
+   135.5,
+   946.25
+  ]
+ ],
+ "kubbeler": [
+  {
+   "cephe": "on",
+   "mahal": "SALON+ MUTFAK",
+   "bas_cm": 548.375
+  }
+ ]
+}

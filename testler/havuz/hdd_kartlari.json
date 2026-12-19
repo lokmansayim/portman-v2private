@@ -1197,6 +1197,46 @@
     "Veranda gövdenin köşesinde açık mahal, ön şerit 43 cm taşar. Brüt oturum Motor'un ölçümü, kubbe dahil (dış ölçü 1275 × 868,75 cm; başlık 110 m²).",
     "Çatı: beşik + salonun önünde çapraz cumba + köşeyi dönen veranda paneli + kubbe, Yakup Toyran 101 m² evindeki gibi (D-209). Lokman 17 Aralık 2026 23:19:51 UTC: \"tamam onaylıyorum sorun yok 110 m² için\" (D-248)."
    ]
+  },
+  "HD-429": {
+   "dis_olcu_cm": [
+    835.75,
+    951.25
+   ],
+   "brut_oturum_m2": 71.47,
+   "baslik_m2": 72.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "105/170": 1,
+    "120/100": 1,
+    "120/120": 3,
+    "120/180": 1,
+    "59/170": 2,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 5,
+   "veranda_adedi": 1,
+   "kart_sha256": "e76cca0857822919cff8fb7191fa0dde5e512ac5874f0d9bb83bdafd7ba26d3e",
+   "kaynak": {
+    "dosya": "HD-429;31",
+    "plan_sirasi": 56,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "plan_geometri v1; çatı elle (İE-43 PR-15)"
+   },
+   "varsayim": [
+    "Oda programı paftadan: 2 yatak odası + salon-mutfak + arka solda 2,95 m² küçük oda (okuyucu 3+1 saydı).",
+    "Veranda gövdenin ön sol köşesinde açık mahal. Brüt oturum Motor'un ölçümü, kubbe dahil (dış ölçü 835,75 × 951,25 cm; başlık 72 m²).",
+    "Çatı: beşik (kalkan önde) + verandada tek eğimli panel, onaylı 71 m² evdeki gibi (D-210); küçük odada çapraz cumba; salonun önünde kubbe. Lokman 19 Aralık 2026 16:48:49 UTC: \"evet onaylıyorum\" (D-259, D-263)."
+   ]
   }
  }
 }
