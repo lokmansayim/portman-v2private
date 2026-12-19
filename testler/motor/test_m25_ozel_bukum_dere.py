@@ -1,8 +1,9 @@
 """M-25 (D-260; Lokman, 19 Aralık 2026 18:17:13 UTC: "özel büküm dere sacını şimdi mühürle"): parapetli çatının gizli deresinin kesiti.
 Kesit sözleri: 18:11:30 (1. parça toplam 100 cm, 2. parça toplam 50 cm, sac 100 × 200), 18:13:51 "burayı 15 yap" (makas üstü),
-18:14:00 "burayı 43 olsun" (parapet yüzü), 18:14:51 "süpersin aynen bu" (eskiz r04).
+18:14:00 "burayı 43 olsun" (parapet yüzü), 18:14:51 "süpersin aynen bu" (eskiz r04); 18:34:45 "önce aşık geliyor sonra özel büküm
+dere geliyor yani yükseklik 1 tık daha artacak", kart 18:36:36 "A: 11 + 24 + 22 + 43" (eskiz r05), kart 18:41:13 "Evet, yeni kesitle mühürle".
 
-1. parça 100 cm: makasın üstünde eğimde 15 + makas ucunda derinlik 20 + taban 22 + parapet yüzünde 43.
+1. parça 100 cm: aşıkların üstünde eğimde 11 + makas ucunda yukarı 24 + taban 22 + parapet yüzünde 43.
 2. parça 50 cm: parapet yüzünde 45 (3 bindirme + 42) + parapetin üstünde 5. Sac 1 mm galvaniz, 100 × 200 cm.
 Mühürde olmayanlar: parça boyu, uç uca bindirme, adet, iniş, köşe birleşimi, fiyat; makas, panel ve parapet satırları.
 """
@@ -22,7 +23,7 @@ GIRDI = KOK / "testler" / "motor" / "veri" / "D260_parapet_ofis.json"
 
 def test_kesit():
     d = DERE["deger"]
-    assert d["parca_1_acinim_cm"] == [15.0, 20.0, 22.0, 43.0] and sum(d["parca_1_acinim_cm"]) == 100.0
+    assert d["parca_1_acinim_cm"] == [11.0, 24.0, 22.0, 43.0] and sum(d["parca_1_acinim_cm"]) == 100.0
     assert d["parca_2_acinim_cm"] == [45.0, 5.0] and sum(d["parca_2_acinim_cm"]) == 50.0
     assert (d["sac_mm"], d["sac_cm"], d["parcalar_arasi_bindirme_cm"], d["parapet_yuzu_cm"]) == (1.0, [100.0, 200.0], 3.0, 82.0)
     assert d["parca_1_acinim_cm"][2] == KURAL["deger"]["dere_boslugu_cm"]            # taban = gizli dere boşluğu (22)
@@ -31,7 +32,7 @@ def test_kesit():
 
 def test_soz_ve_muhur():
     soz = " ".join(DERE["soz"])
-    assert DERE["muhur"] == "M-25" and "özel büküm dere sacını şimdi mühürle" in soz and "süpersin aynen bu" in soz
+    assert DERE["muhur"] == "M-25" and "özel büküm dere sacını şimdi mühürle" in soz and "Evet, yeni kesitle mühürle" in soz
 
 
 def test_listede_kesit():
