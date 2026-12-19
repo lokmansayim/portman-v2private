@@ -6,7 +6,7 @@ Parapetli kırma çatı (`cati.tip: kirma` + `cati.parapet: {yukseklik_cm}`): ö
 (8 cm) ve parapet çizilir; ikisi cephenin iki ucundan 40 cm taşar. Çatıdan yalnız parapetin üstünde kalan parça görünür. Sayılar kural
 satırından (`kurallar/prefabrik/parapet.json`). Hedef `testler/motor/veri/D260_parapet_beklenen.json` onaylı eskizin (r09) ölçüleriyle
 donduruldu. Girdi 46 m² ofisin İş Emri'dir; bu evin kat planı taslaktır, hedef yalnız parapeti ve çatı çizgilerini tutar. Anahtarı
-yazmayan İş Emri'nin çizimi aynen kalır (M-02). Yükleme listesi bu testte değil (liste kuralları Lokman'ın cevabını bekliyor).
+yazmayan İş Emri'nin çizimi aynen kalır (M-02). Yükleme listesi `test_d260_parapet_liste.py`'de.
 """
 from __future__ import annotations
 
@@ -128,15 +128,14 @@ def test_acik_mahal_ve_kubbeyle_parapet_cizilmez(alan, deger):
         CP.parapet(ie)
 
 
-def test_parapetli_evde_liste_ve_model_parapetsiz_uretilmez(tmp_path):
-    """Geometri hakemi (19 Aralık 2026): parapeti bilmeyen çıktı parapetsiz çatı kurmaz; liste yazılmaz, 3D model ve kart hata verir."""
-    from motor import geometry as G, ifc_uret, prefabrik_liste as PL
+def test_parapetli_evde_model_parapetsiz_uretilmez(tmp_path):
+    """Geometri hakemi (19 Aralık 2026): parapeti bilmeyen çıktı parapetsiz çatı kurmaz; 3D model ve kart hata verir. Liste parapeti bilir
+    (`test_d260_parapet_liste.py`)."""
+    from motor import geometry as G, ifc_uret
     ie = _ie()
     with pytest.raises(CP.PrefabrikCatiHatasi):
         CP.cati(G.kur(copy.deepcopy(ie)), ie)
     assert CP.cati(G.kur(copy.deepcopy(ie)), ie, parapetli=True)["tip"] == "kirma"
-    with pytest.raises((PL.ListeYazilmaz, G.IsEmriHatasi)):
-        PL.is_emrinden(copy.deepcopy(ie))
     with pytest.raises(G.IsEmriHatasi):
         ifc_uret.uret(copy.deepcopy(ie), tmp_path / "ev.ifc")
 
