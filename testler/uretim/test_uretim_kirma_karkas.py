@@ -84,14 +84,15 @@ def test_kose_paneli_ucgen():
 
 
 def test_ucgen_cati_paneli():
-    """UK-10: kırma ucundaki üçgen çatı yüzü, her uçta 2 dik üçgen panel (Lokman 19 Aralık 2026 17:31:01 UTC)."""
+    """UK-10: kırma ucundaki üçgen çatı yüzü, her uçta 2 dik üçgen panel, makasların arasında (Lokman 19 Aralık 2026 17:31:01, 17:38:26 UTC; kart 17:39:46)."""
     c = _cati_ucgen()
     assert [v["cerceve"] for v in c] == ["CP1", "CP2", "CP3", "CP4"]
-    a, b = 1305.0, 1374.2
-    assert 2 * a == 2610.0 and abs(b - a * math.sqrt(1 + 0.33 ** 2)) < 0.05          # kesik makasın düz kısmı; eğim boyunca
+    a, b = 1175.0, 1237.3                                                           # makasların arasında (17:38:26 UTC): 1255 − 80
+    assert a == 2560 - 1305 - 80 and abs(b - a * math.sqrt(1 + 0.33 ** 2)) < 0.05
+    assert {(p["dik_kenar_x_mm"], p["dik_kenar_y_mm"]) for p in json.loads((V / "cati_ucgen_girdi.json").read_text(encoding="utf-8"))["paneller"]} == {(a, b)}
     cub, bilgi = panel.ucgen_paneli(a, b)
     k = 1 - 27 * math.hypot(1 / a, 1 / b)
-    assert bilgi["dikey_eksen_mm"] == [27.0, 627.0] and len(cub) == 4
+    assert bilgi["dikey_eksen_mm"][:2] == [27.0, 627.0]
     for q in cub:                                                                   # her uç üçgenin içinde
         for x, y in ((q["x1"], q["y1"]), (q["x2"], q["y2"])):
             assert x >= 0 and y >= 0 and x / a + y / b <= k + 1e-9

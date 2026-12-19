@@ -112,17 +112,20 @@
   },
   {
    "kod": "UK-10",
-   "baslik": "Kırma ucundaki üçgen çatı yüzüne üçgen panel: her uçta 2 dik üçgen",
+   "baslik": "Kırma ucundaki üçgen çatı yüzüne üçgen panel: her uçta 2 düz dik üçgen, kesik makas ile ilk tam makasın arasında, üst yüz makasla sıfır",
    "deger": {
     "bicim": "dik üçgen",
     "uc_basina_adet": 2,
-    "dik_kenar_x_mm": 1305.0,
-    "dik_kenar_y_mm": 1374.2
+    "yer": "makaslarin_arasinda",
+    "ust_yuz": "makas_ust_yuzuyle_ayni",
+    "dik_kenar_x_mm": 1175.0,
+    "dik_kenar_y_mm": 1237.3,
+    "kirma_cizgisinde_bos_serit_mm": 90.0
    },
    "durum": "lokman",
    "soz": "süper soru aynı köşelere koyduğun köşeli panelinden koyacaksın iki tarafada buda vardı özellikle beste hanım çatısı öyleydi",
    "saat": "2026-12-19T17:31:01Z",
-   "not": "17:32:17Z eskize 'aynen bu' (TK22_ucgen_cati_paneli_r01_ESKIZ: her uçta 2 dik üçgen, dik kenar 130,5 × 137,4 cm, eğimli yüzde). Karttan seçim yapılmadı; söz eskizin ana çizimine okundu. 'Beste Hanım çatısı' depoda bulunamadı. 4 çerçeve onay.soz kapsamında değil; Lokman'ın bakmasını bekliyor.",
+   "not": "17:32:17Z eskize 'aynen bu'. 17:38:26Z düzeltme: 'bir sıkıntı var yüzey seviyesi bozulmamalı yani kesik makas ile tam makasın altında kalmalı üstüne çıkmamalı istersen bir bak kaplama gelirse yüksek atar' (panel makasın üstüne konmuştu). Kart 17:39:46Z 'A: düz üçgen, arada' (eskiz r02: 117,5 × 123,7 cm, kırma çizgisinde 9 cm şerit panelsiz). 'Beste Hanım çatısı' depoda bulunamadı. Panelin makasa bağlantısı tanımlı değil. 4 çerçeve onay.soz kapsamında değil.",
    "kod_yeri": "araclar/uretim/panel.py › ucgen_paneli"
   }
  ],

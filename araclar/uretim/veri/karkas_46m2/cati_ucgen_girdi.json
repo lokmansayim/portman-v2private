@@ -1,10 +1,10 @@
 {
- "aciklama": "46 m² ofis, kırma ucundaki üçgen çatı yüzü: kesik makasın düz üst başlığı (2610 mm) ile mahya ucu arasında. Her uçta 2 dik üçgen panel; dik kenar 1305 mm (kesik makasın üstünde) × 1374,2 mm (eğim boyunca; 1305 × √(1 + 0,33²)). Panel eğimli yüzde durur. Lokman 19 Aralık 2026 17:31:01 UTC 'aynı köşelere koyduğun köşeli panelinden koyacaksın iki tarafada'; 17:32:17 UTC eskize 'aynen bu'.",
+ "aciklama": "46 m² ofis, kırma ucundaki üçgen çatı yüzü: kesik makasın düz üst başlığı (2610 mm) ile mahya ucu arasında. Her uçta 2 dik üçgen panel, kesik makas ile ilk tam makasın ARASINDA; üst yüzü makasların üst yüzüyle aynı düzlemde, makasın üstüne çıkmaz (Lokman 19 Aralık 2026 17:38:26 UTC). Dik kenar 1175 mm (kesik makas boyunca) × 1237,3 mm (eğim boyunca; 1175 × √(1 + 0,33²); 1175 = 1255 − 80 makas kalınlığı). Kırma çizgisinde 90 mm enli şerit panelsiz kalır. Lokman 19 Aralık 2026 17:31:01 UTC 'aynı köşelere koyduğun köşeli panelinden koyacaksın iki tarafada'; 17:32:17 UTC eskize 'aynen bu'; kart 17:39:46 UTC 'A: düz üçgen, arada'.",
  "proje": "EA_46M2_OFIS",
  "paneller": [
-  {"ad": "CP1", "tur": "ucgen", "dik_kenar_x_mm": 1305.0, "dik_kenar_y_mm": 1374.2},
-  {"ad": "CP2", "tur": "ucgen", "dik_kenar_x_mm": 1305.0, "dik_kenar_y_mm": 1374.2},
-  {"ad": "CP3", "tur": "ucgen", "dik_kenar_x_mm": 1305.0, "dik_kenar_y_mm": 1374.2},
-  {"ad": "CP4", "tur": "ucgen", "dik_kenar_x_mm": 1305.0, "dik_kenar_y_mm": 1374.2}
+  {"ad": "CP1", "tur": "ucgen", "dik_kenar_x_mm": 1175.0, "dik_kenar_y_mm": 1237.3},
+  {"ad": "CP2", "tur": "ucgen", "dik_kenar_x_mm": 1175.0, "dik_kenar_y_mm": 1237.3},
+  {"ad": "CP3", "tur": "ucgen", "dik_kenar_x_mm": 1175.0, "dik_kenar_y_mm": 1237.3},
+  {"ad": "CP4", "tur": "ucgen", "dik_kenar_x_mm": 1175.0, "dik_kenar_y_mm": 1237.3}
  ]
 }
