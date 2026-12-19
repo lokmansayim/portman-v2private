@@ -46,7 +46,9 @@ def test_kayit():
               '6 Aralık 2026 12:47:34 UTC', '"Evet, yeniden dondur"', "D-212", "80e2a5d1", "790ea032fb008bb5a66afb79e876fef59e47e9f05f1ca66557035b704af2366f",
               '6 Aralık 2026 18:12:19 UTC', '"Evet, aç ve yeniden dondur"', "D-213", "770fa3fcfcb4fd1c257f7f7fccd86173aaeaaff38d98be25973d080f8b5fac91",
               '6 Aralık 2026 19:53:26 UTC', '"Evet, doğru; dondur"', "a7163e03700ff55942fee61a23fc5bfa2ad191d2583e6b77e73cafe8c89e2923",
-              '8 Aralık 2026 04:51:04 UTC', '"Evet, bağla"', "D-222", "45c3c6635c17e2e29d9396bea090366669e5f155babd561c1f5c471b072e971d"):                       # son satır: önceki onay kayıtta durur
+              '8 Aralık 2026 04:51:04 UTC', '"Evet, bağla"', "D-222", "45c3c6635c17e2e29d9396bea090366669e5f155babd561c1f5c471b072e971d",
+              '19 Aralık 2026 05:43:37 UTC', '"bunu onaylıyorum"', "D-255", "a8feffc8ebf5527ed1a0f74ba976b08aa837e4cc0e051612bf75bf67957742a8",
+              '19 Aralık 2026 06:30:33 UTC', '"Doğru, koda al ve mührü aç"', "D-257", "e674633e6c0a6884c74aa89e271f78d10b789c9c8a65fd280460f1a356f5059a"):                       # son satır: önceki onay kayıtta durur
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
     assert ie["rehber"]["cati_birlesimi"] == "standart"
