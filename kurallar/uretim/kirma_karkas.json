@@ -126,7 +126,7 @@
    "durum": "lokman",
    "soz": "süper soru aynı köşelere koyduğun köşeli panelinden koyacaksın iki tarafada buda vardı özellikle beste hanım çatısı öyleydi",
    "saat": "2026-12-19T17:31:01Z",
-   "not": "17:32:17Z eskize 'aynen bu'. 17:38:26Z düzeltme: 'bir sıkıntı var yüzey seviyesi bozulmamalı yani kesik makas ile tam makasın altında kalmalı üstüne çıkmamalı istersen bir bak kaplama gelirse yüksek atar' (panel makasın üstüne konmuştu). Kart 17:39:46Z 'A: düz üçgen, arada' (eskiz r02: 117,5 × 123,7 cm, kırma çizgisinde 9 cm şerit panelsiz). 'Beste Hanım çatısı' depoda bulunamadı. Panelin makasa bağlantısı tanımlı değil. 4 çerçeve onay.soz kapsamında değil. 18:17:13Z düzeltme: 'sonradan eklediğin üçgenler tam makasa değmiyordu kesik makasa değiyordu orayı düzeltebilir misin?' → ilk dikme ve eğik çubuk tam makasın yüzüne kadar gider.",
+   "not": "17:32:17Z eskize 'aynen bu'. 17:38:26Z düzeltme: 'bir sıkıntı var yüzey seviyesi bozulmamalı yani kesik makas ile tam makasın altında kalmalı üstüne çıkmamalı istersen bir bak kaplama gelirse yüksek atar' (panel makasın üstüne konmuştu). Kart 17:39:46Z 'A: düz üçgen, arada' (eskiz r02: 117,5 × 123,7 cm, kırma çizgisinde 9 cm şerit panelsiz). 'Beste Hanım çatısı' depoda bulunamadı. Panelin makasa bağlantısı tanımlı değil. 4 çerçeve onay.soz kapsamında değil. 18:17:13Z düzeltme: 'sonradan eklediğin üçgenler tam makasa değmiyordu kesik makasa değiyordu orayı düzeltebilir misin?' → ilk dikme ve eğik çubuk tam makasın yüzüne kadar gider. Eskiz r03'e 18:20:10Z 'evet değsin'.",
    "kod_yeri": "araclar/uretim/panel.py › ucgen_paneli"
   }
  ],
