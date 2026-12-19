@@ -69,12 +69,44 @@ def kose_paneli(a: float) -> tuple[list[dict], dict]:
                  "ara_parca": 0, "dik_kenar_mm": a}
 
 
+def ucgen_paneli(a: float, b: float) -> tuple[list[dict], dict]:
+    """Kırma ucundaki üçgen çatı yüzünün paneli: dik üçgen, dik kenarları eşit değil (BK-153, D-261; Lokman 19 Aralık 2026
+    17:31:01 UTC "aynı köşelere koyduğun köşeli panelinden koyacaksın iki tarafada"). a: x boyunca dik kenar (kesik makasın
+    düz üst başlığı boyunca), b: y boyunca dik kenar (eğim boyunca), mm. Dik açı (0, 0)'da; eğik kenar (a, 0)–(0, b).
+    Çubuklar y yönünde, UP-02 arayla; eğik kenar çubuğunun ekseninde biter. Köşe paneli (`kose_paneli`) aynen durur."""
+    K = kurallar()
+    ara, uc = K["UP-02"]["dikey_ara_mm"], K["UP-05"]["dikme_uc_mm"]
+    Y = makas.YARIM
+    k = 1 - Y * (1 / a ** 2 + 1 / b ** 2) ** 0.5              # eğik kenar çubuğunun ekseni: x / a + y / b = k
+
+    def f(x: float) -> float:
+        return b * (k - x / a)
+
+    xu = a * (k - Y / b)                                      # eksenin y = Y'yi kestiği yer
+    if xu - Y < ara / 2 or f(Y) - Y < ara / 2:
+        raise ValueError(f"üçgen panel: dik kenar {a} × {b} mm çok kısa")
+    cub = [{"ad": "PU", "yon": "LABEL_NRM", "x1": 0.0, "y1": Y, "x2": xu, "y2": Y},
+           {"ad": "ST", "yon": "LABEL_INV", "x1": Y, "y1": uc, "x2": Y, "y2": f(Y)}]
+    xs, x = [], Y + ara
+    while f(x) - Y > ara / 4:
+        xs.append(x)
+        x += ara
+    for x in xs:
+        cub.append({"ad": "ST", "yon": "LABEL_INV", "x1": x, "y1": uc, "x2": x, "y2": f(x)})
+    cub.append({"ad": "PD", "yon": "LABEL_NRM", "x1": xu, "y1": Y, "x2": Y, "y2": f(Y)})
+    return cub, {"tur": "üçgen panel", "dikey": len(xs) + 1, "dikey_eksen_mm": [Y] + [round(v, 2) for v in xs], "yatay_sira_mm": [],
+                 "ara_parca": 0, "dik_kenar_mm": [a, b]}
+
+
 def girdiden(girdi: dict) -> list[dict]:
-    """Girdi: {"proje", "paneller": [{ad, duvar_boyunca_mm, egim_boyunca_mm} | {ad, tur: "kose", dik_kenar_mm}]}. Çıktı MRD çerçeveleri."""
+    """Girdi: {"proje", "paneller": [{ad, duvar_boyunca_mm, egim_boyunca_mm} | {ad, tur: "kose", dik_kenar_mm} |
+    {ad, tur: "ucgen", dik_kenar_x_mm, dik_kenar_y_mm}]}. Çıktı MRD çerçeveleri."""
     sonuc = []
     for p in girdi["paneller"]:
         if p.get("tur") == "kose":
             cub, bilgi = kose_paneli(p["dik_kenar_mm"])
+        elif p.get("tur") == "ucgen":
+            cub, bilgi = ucgen_paneli(p["dik_kenar_x_mm"], p["dik_kenar_y_mm"])
         else:
             cub, bilgi = cati_paneli(p["duvar_boyunca_mm"], p["egim_boyunca_mm"])
         v = makas.mrd_cercevesi(p["ad"], cub, girdi.get("proje", "TASLAK"))

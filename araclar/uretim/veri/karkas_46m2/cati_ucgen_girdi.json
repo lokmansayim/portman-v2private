@@ -1,0 +1,10 @@
+{
+ "aciklama": "46 m² ofis, kırma ucundaki üçgen çatı yüzü: kesik makasın düz üst başlığı (2610 mm) ile mahya ucu arasında. Her uçta 2 dik üçgen panel; dik kenar 1305 mm (kesik makasın üstünde) × 1374,2 mm (eğim boyunca; 1305 × √(1 + 0,33²)). Panel eğimli yüzde durur. Lokman 19 Aralık 2026 17:31:01 UTC 'aynı köşelere koyduğun köşeli panelinden koyacaksın iki tarafada'; 17:32:17 UTC eskize 'aynen bu'.",
+ "proje": "EA_46M2_OFIS",
+ "paneller": [
+  {"ad": "CP1", "tur": "ucgen", "dik_kenar_x_mm": 1305.0, "dik_kenar_y_mm": 1374.2},
+  {"ad": "CP2", "tur": "ucgen", "dik_kenar_x_mm": 1305.0, "dik_kenar_y_mm": 1374.2},
+  {"ad": "CP3", "tur": "ucgen", "dik_kenar_x_mm": 1305.0, "dik_kenar_y_mm": 1374.2},
+  {"ad": "CP4", "tur": "ucgen", "dik_kenar_x_mm": 1305.0, "dik_kenar_y_mm": 1374.2}
+ ]
+}

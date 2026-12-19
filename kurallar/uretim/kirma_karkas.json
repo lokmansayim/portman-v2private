@@ -109,6 +109,21 @@
    "soz": null,
    "saat": null,
    "not": "Kaplamanın kalınlığı bilinmiyor (D-260 'bilinmiyor' listesi)."
+  },
+  {
+   "kod": "UK-10",
+   "baslik": "Kırma ucundaki üçgen çatı yüzüne üçgen panel: her uçta 2 dik üçgen",
+   "deger": {
+    "bicim": "dik üçgen",
+    "uc_basina_adet": 2,
+    "dik_kenar_x_mm": 1305.0,
+    "dik_kenar_y_mm": 1374.2
+   },
+   "durum": "lokman",
+   "soz": "süper soru aynı köşelere koyduğun köşeli panelinden koyacaksın iki tarafada buda vardı özellikle beste hanım çatısı öyleydi",
+   "saat": "2026-12-19T17:31:01Z",
+   "not": "17:32:17Z eskize 'aynen bu' (TK22_ucgen_cati_paneli_r01_ESKIZ: her uçta 2 dik üçgen, dik kenar 130,5 × 137,4 cm, eğimli yüzde). Karttan seçim yapılmadı; söz eskizin ana çizimine okundu. 'Beste Hanım çatısı' depoda bulunamadı. 4 çerçeve onay.soz kapsamında değil; Lokman'ın bakmasını bekliyor.",
+   "kod_yeri": "araclar/uretim/panel.py › ucgen_paneli"
   }
  ],
  "onay": {

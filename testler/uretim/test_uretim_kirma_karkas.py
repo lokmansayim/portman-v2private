@@ -22,6 +22,10 @@ def _paneller():
     return panel.girdiden(json.loads((V / "panel_girdi.json").read_text(encoding="utf-8")))
 
 
+def _cati_ucgen():
+    return panel.girdiden(json.loads((V / "cati_ucgen_girdi.json").read_text(encoding="utf-8")))
+
+
 def _parapet():
     return panel.girdiden(json.loads((V / "parapet_girdi.json").read_text(encoding="utf-8")))
 
@@ -37,7 +41,7 @@ def test_parapet_karkasi():
 
 
 def test_dosyalar_koddan_bayt_bayt():
-    for alt, cerceveler in (("makas", _makaslar()), ("panel", _paneller()), ("parapet", _parapet())):
+    for alt, cerceveler in (("makas", _makaslar()), ("panel", _paneller()), ("parapet", _parapet()), ("cati", _cati_ucgen())):
         adlar = set()
         for v in cerceveler:
             adlar.add(v["cerceve"] + ".csv")
@@ -77,6 +81,23 @@ def test_kose_paneli_ucgen():
                 assert x >= 0 and y >= 0 and x + y <= e + 0.01
         egik = [c for c in cub if c["x1"] != c["x2"] and c["y1"] != c["y2"]]
         assert len(egik) == 1 and abs(abs(egik[0]["x2"] - egik[0]["x1"]) - abs(egik[0]["y2"] - egik[0]["y1"])) < 1e-9   # 45°
+
+
+def test_ucgen_cati_paneli():
+    """UK-10: kırma ucundaki üçgen çatı yüzü, her uçta 2 dik üçgen panel (Lokman 19 Aralık 2026 17:31:01 UTC)."""
+    c = _cati_ucgen()
+    assert [v["cerceve"] for v in c] == ["CP1", "CP2", "CP3", "CP4"]
+    a, b = 1305.0, 1374.2
+    assert 2 * a == 2610.0 and abs(b - a * math.sqrt(1 + 0.33 ** 2)) < 0.05          # kesik makasın düz kısmı; eğim boyunca
+    cub, bilgi = panel.ucgen_paneli(a, b)
+    k = 1 - 27 * math.hypot(1 / a, 1 / b)
+    assert bilgi["dikey_eksen_mm"] == [27.0, 627.0] and len(cub) == 4
+    for q in cub:                                                                   # her uç üçgenin içinde
+        for x, y in ((q["x1"], q["y1"]), (q["x2"], q["y2"])):
+            assert x >= 0 and y >= 0 and x / a + y / b <= k + 1e-9
+    for e in (1590.0, 1640.0):                                                      # eşit dik kenarda köşe paneliyle aynı geometri
+        for q, r in zip(panel.kose_paneli(e)[0], panel.ucgen_paneli(e, e)[0]):
+            assert all(abs(q[m] - r[m]) < 1e-6 for m in ("x1", "y1", "x2", "y2"))
 
 
 def test_eski_cerceveler_aynen():
