@@ -186,7 +186,7 @@ def cati_cizgileri(plan: G.Plan, ie: dict, taraf: str) -> dict:
     elif any(v["cati"]["tip"] != "cumba" for v in plan.dis_verandalar):   # cumbalı veranda ana çatının parçası (14 Kasım 2026)
         raise CP.PrefabrikCatiHatasi("beşik dışı ana çatıyla taşan veranda görünüşte çizilmez (iki çatının birleşimi; İE-17 PR-2)")
     else:
-        tanim = CP.cati(plan, ie)
+        tanim = CP.cati(plan, ie, parapetli=True)                     # BK-152 (D-260): parapeti `dxf_out` çizer
         ck = cati_genel.cati_kur(tanim)
         mc = tanim.get("mahal_catilari") or []                        # BK-102 (D-193): çapraz cumbalı çatıda gömme verandanın paneli
     u, d, _ = eksen(plan, taraf)
