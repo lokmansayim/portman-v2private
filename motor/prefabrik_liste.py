@@ -64,6 +64,15 @@ SURUM = "1.23 (22 Kasım 2026; D-144, BK-69, Lokman 22 Kasım 05:08 \"evet 1 ade
 GRUPLAR = {"1001": "Panel", "1002": "Metal aksam", "1003": "Kapı ve pencere", "1004": "Tavan", "1005": "Makas", "1006": "Çatı",
            "1007": "Elektrik", "1008": "Vida", "1009": "Depo", "1010": "Sıhhi tesisat", "1011": "Dere", "1012": "Boya"}
 TAVAN = lambda x: int(math.ceil(x - 1e-9))
+CEPHE_YAZISI = {"on": "ön", "arka": "arka", "sol": "sol", "sag": "sağ"}   # BK-150 (D-258): fugalı cephenin satır yazısındaki adı
+# BK-150 (D-258): listede fuganın tek cepheye sınırı; kural satırı (`kurallar/prefabrik/liste_fugasi.json`)
+LISTE_FUGASI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "liste_fugasi.json").read_text(encoding="utf-8"))["deger"]
+
+
+def aciklama_fugali(ozellikler: dict | None) -> bool:
+    """İş Emri'nin Açıklama'sı fugalı cephe yazıyor mu (O1; liste ve `model_motor` aynı yerden okur)."""
+    a = next((_kucuk(v) for k, v in (ozellikler or {}).items() if _kucuk(k) == "açıklama"), "")
+    return "fugalı" in a or "fugali" in a
 ASAGI = lambda x: int(math.floor(x + 1e-9))
 MOD = 125.5                                                     # pano modülü (`geometry.MOD`); kural değil, sistemin ızgarası
 IKI_YUZ = ("besik", "kirma")                                    # iki eğimli yüzü ve mahyası olan çatı (İE-29: tek uçlu kırma da)
@@ -305,6 +314,61 @@ def ek_yerleri(plan, t_uclari: dict | None = None) -> list[dict]:
     return cik + [dict(k) for k in G.uc_uca_ekler(plan)]   # D-29: giriş nişinde yan duvarın hol duvarıyla eki (kapı duvarının 3'lü H'ı)
 
 
+def fugali_duvarlar(plan, cepheler) -> dict:
+    """BK-150 (D-258; Lokman, 19 Aralık 2026 06:32:56 UTC "evet doğrusu bu bütünlük arz ediyor 9 pano fugalı"; kart 06:35:11 UTC "Bu sayımla
+    girsin"): fuga yalnız `yapi.fugali_cepheler`'deki cephelerde. Bir cephenin duvarları: dış yüzü o cepheye bakan dış duvarlar ve o cepheye
+    açılan açık mahalin (veranda) içine bakan dış duvarlar (60 m² evde verandanın yan duvarı; `LISTE_FUGASI["veranda_duvari"]`). Açık mahale
+    bakan duvar yalnız mahalin açıldığı cephelere girer (nişin yan duvarı yan cepheye girmez). Kural satırı
+    `kurallar/prefabrik/liste_fugasi.json`. Hedefi olmayan evde liste yazılmaz (K21, D-183): taşan verandalı ev, kubbeli ev. Döner: {"duvarlar": duvar kimlikleri, "h": o duvarların ekleri, "kose": {"dis": n, "ic": n} o duvarların ucundaki
+    köşe direkleri}. Cephe yönleri gerçek çerçevede: ön −y, arka +y, sol −x, sağ +x."""
+    from . import geometry as G
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import unary_union
+    if plan.dis_verandalar or plan.kubbeler:                    # hedefi yok: sayı uydurulmaz (geometri hakemi, 19 Aralık 2026)
+        raise ListeYazilmaz("fuga tek cephede (yapi.fugali_cepheler + Açıklama fugalı): "
+                            f"{'taşan verandalı' if plan.dis_verandalar else 'kubbeli'} evde sayımın onaylı kuralı yok (D-258); liste yazılmaz")
+    _fp = plan.footprint()                                      # kapalı kısım: ayak izinin dış sınırı, içi dolu (odalar çokgende delik)
+    fp = unary_union([Polygon(g_.exterior) for g_ in getattr(_fp, "geoms", [_fp])])
+    acik = [m for m in plan.mahaller.values() if (m.acik or m.tur in G.ACIK_MAHAL_TURLERI) and m.poly is not None]
+
+    def acilir(m, cephe):                                       # açık mahalin o cephedeki kenarı açık mı (`plan.acik_kenarlar`)
+        x0, y0, x1, y1 = m.poly.bounds
+        for (ax0, ay0, ax1, ay1, *_r) in plan.acik_kenarlar:
+            ox, oy = (ax0 + ax1) / 2, (ay0 + ay1) / 2
+            yatay = abs(ay0 - ay1) < 1e-6
+            if cephe in ("on", "arka") and yatay and x0 - 12 <= ox <= x1 + 12 and abs(oy - (y0 if cephe == "on" else y1)) <= 12:
+                return True
+            if cephe in ("sol", "sag") and not yatay and y0 - 12 <= oy <= y1 + 12 and abs(ox - (x0 if cephe == "sol" else x1)) <= 12:
+                return True
+        return False
+
+    def bakar(d, p):                                            # panonun dış yüzü hangi cephelere bakar
+        orta = (p.a0 + p.a1) / 2
+        cik = set()
+        for isaret in (-1, 1):
+            q = (orta, d.c + isaret * (d.h + 3.0)) if d.yon == "x" else (d.c + isaret * (d.h + 3.0), orta)
+            ote = (orta, d.c - isaret * (d.h + 3.0)) if d.yon == "x" else (d.c - isaret * (d.h + 3.0), orta)
+            if fp.contains(Point(q)) or not fp.contains(Point(ote)):
+                continue                                        # dış yüz: bu yanı kapalı kısmın dışında, öteki yanı içinde
+            onunde = [m for m in acik if m.poly.buffer(1.0).contains(Point(q))]
+            if not onunde:                                      # dış yüzü açıkta: baktığı cephe
+                cik.add({("x", -1): "on", ("x", 1): "arka", ("y", -1): "sol", ("y", 1): "sag"}[(d.yon, isaret)])
+            elif LISTE_FUGASI["veranda_duvari"]:                # dış yüzü açık mahalin içinde: mahalin açıldığı cepheler
+                cik |= {c for m in onunde for c in G.CEPHE_ADLARI if acilir(m, c)}
+        return cik
+
+    secili = set(cepheler)
+    duvarlar = [d for d in plan.duvarlar if d.tur == "dis" and any(bakar(d, p) & secili for p in d.panolar)]
+    ustunde = lambda d, yon, c, e, pay: yon == d.yon and abs(c - d.c) <= pay and d.panolar[0].a0 - pay <= e <= d.panolar[-1].a1 + pay   # noqa: E731
+    h = sum(1 for k in ek_yerleri(plan) if k["duvar"] == "dis" and any(ustunde(d, k["yon"], k["c"], k["e"], 1.0) for d in duvarlar))
+    kose = Counter()
+    for kk in plan.koseler:                                     # köşe direği: fugalı bir duvarın ucunda (direğin ortası duvarın hattında)
+        kx, ky = (kk.rect[0] + kk.rect[2]) / 2, (kk.rect[1] + kk.rect[3]) / 2
+        if any(ustunde(d, d.yon, ky if d.yon == "x" else kx, kx if d.yon == "x" else ky, d.h + 7.0) for d in duvarlar):
+            kose["dis" if kk.tur == "dis" else "ic"] += 1
+    return {"duvarlar": sorted(d.id for d in duvarlar), "h": h, "kose": dict(kose)}
+
+
 def _kenar_parcalari(dikmeler, e: str, hat: float, a0: float, a1: float) -> list[float]:
     """D-129 (BK-59; Lokman, kart 19 Kasım 2026 21:39:45 "Eskizdeki gibi, yüzden yüze"; 110 m² HD-380): gövdedeki açık mahalin (ana çatının
     örttüğü veranda) bir açık kenarının ortasında kolon (ara kolon) varsa kiriş ara kolonlarda bölünür, her parça kolonun yüzünden yüzüne.
@@ -471,6 +535,8 @@ def model_motor(ie: dict) -> dict:
     ac_ = lambda a: {"tur": a.tur, "olcu": a.olcu, "genislik": a.genislik, "mentese": a.mentese, "dograma": a.dograma,
                      **({"kapi_turu": a.kapi_turu} if getattr(a, "kapi_turu", None) else {})}       # D-52: cam PVC kapı
     kubbe_tabani = lambda p: p.acilim is not None and p.acilim.tur == "kubbe"   # noqa: E731
+    # BK-150 (D-258): fuga yalnız `yapi.fugali_cepheler`'de; anahtarsız İş Emri'nde `fuga` yok, liste bütün dış cepheyi sayar (aynen)
+    fuga = fugali_duvarlar(plan, y["fugali_cepheler"]) if y.get("fugali_cepheler") and aciklama_fugali(ie.get("ozellikler")) else None
     for d in plan.duvarlar:
         for p in d.panolar:
             a = p.acilim
@@ -479,6 +545,8 @@ def model_motor(ie: dict) -> dict:
             panolar.append({"duvar": d.tur, "kal_mm": round(2 * d.h * 10), "boy": p.boy, "aciklik": None if a is None else ac_(a)})
             if p.karkasli:                                      # D-46: karkaslı kaplama duvar panosu ve içindeki bütün açıklıklar
                 panolar[-1].update({"karkasli": True, "aciklar": [ac_(x) for x in p.aciklar]})
+            if fuga and d.id in fuga["duvarlar"]:
+                panolar[-1]["fugali"] = True
     for kb in plan.kubbeler:                                   # İE-29 (D-54): kubbenin üç panosu (yan 79, ön 125,5), kendi pencereleriyle, 203 boyunda
         for q in kb["panolar"]:
             pk_ = G.pencere_kurali(q["pencere"])
@@ -588,6 +656,7 @@ def model_motor(ie: dict) -> dict:
     return {"kaynak": "Motor", "H0": float(y.get("duvar_yuksekligi_cm", 250)), "W": W, "D": D, "brut_m2": round(brut / 1e4, 3),
             "dis_cevre_m": dis_duvar_m, "ic_kalan_dis_duvar_m": ic_kalan_m, "ic_kirisler_cm": ic_kirisler, "t_dis": t_dis, "panolar": panolar, "ekler": ekler,
             "koseler": dict(Counter("dis" if kk.tur == "dis" else "ic" for kk in plan.koseler)), "cektirme_yerleri": cektirme,
+            **({"fuga_siniri": {"h": fuga["h"], "kose": fuga["kose"], "cepheler": list(y["fugali_cepheler"])}} if fuga else {}),
             "dikmeler": len(plan.dikmeler), **({"kose_kolonlari": len(plan.kose_kolonlari)} if plan.kose_kolonlari else {}),
             **_teras_kolon_boylari(plan, ie),
             "veranda_kenarlari_cm": kirisler, **({"veranda_dis_kenar_sira": dis_kenar_sira} if dis_kenar_sira else {}),
@@ -1805,7 +1874,8 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
     # iki modüllük ve karkaslı kaplama panosundakiler hariç)
 
     # ── 1001 Panel ──────────────────────────────────────────────────────────
-    fugali = "fugalı" in oz.get("açıklama", "") or "fugali" in oz.get("açıklama", "")
+    fugali = aciklama_fugali(N.get("ozellikler"))
+    fs = N.get("fuga_siniri") if fugali else None                # BK-150 (D-258): fuga yalnız yazılan cephelerde; yoksa bütün dış cephe
     ic_kal = ic_duvar_kalinligi_mm(N, kurallar)
     dk = dis_duvar_kalinligi_mm(N, kurallar)                   # BK-25 (D-60): 160 / 100 seçeneğinde dış duvarın profilleri 160'lık
     dka = kalinlik_adi(dk)
@@ -1819,7 +1889,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
     for p in N["panolar"]:
         kal_mm = p["kal_mm"]
         kal = kalinlik_adi(kal_mm)                              # 6.1: iç duvar 100 mm olabilir (PK-07 özellik tablosu)
-        fg = " (FUGALI)" if (fugali and p["duvar"] == "dis") else ""   # O1: fugalı dış cephede dış panolar ayrı satır (PK-07)
+        fg = " (FUGALI)" if (fugali and p["duvar"] == "dis" and (fs is None or p.get("fugali"))) else ""   # O1: fugalı dış panolar ayrı satır (PK-07)
         L = siparis(p["boy"], R); a = p["aciklik"]
         if p.get("karkasli"):                                   # D-46 (İE-28): paftadaki tek parça pano; içindeki açıklıklar kaynakta
             ic_ = ", ".join(x["olcu"].replace("x", "/") if x["tur"] == "pencere" else f"kapı {x['olcu']}" for x in p["aciklar"]) or "açıklıksız"
@@ -2261,14 +2331,21 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
         fc = r("fugali_cephe")
         kose_n = kc.get("dis", 0) + (kc.get("ic", 0) if ic_kal >= 100 else 0)
         dis_ek = ec[("dis", "pano_eki")] + ec[("dis", "uclu")]
+        acl_f = acl; yer = ""                                   # BK-150 (D-258): fuga yalnız yazılan cephelerde; ek, köşe ve açıklık o duvarlardan
+        if fs is not None:
+            kose_n = fs["kose"].get("dis", 0) + (fs["kose"].get("ic", 0) if ic_kal >= 100 else 0)
+            dis_ek = fs["h"]
+            acl_f = [a_ for p in N["panolar"] if p.get("fugali") for a_ in (p.get("aciklar") if p.get("karkasli") else [p["aciklik"]] if p["aciklik"] else [])]
+            yer = f"; yalnız fugalı cephe ({', '.join(CEPHE_YAZISI[c_] for c_ in fs['cepheler'])}; D-258)"
         ekle("1004", "H'lar için lata (10 mm betopan, oymalı)", "100 × 2500", dis_ek + fc["h_lata_yedek"], "Kural (Lokman 13.10, R5)",
-             f"dış 100'lük duvar H'ları {dis_ek} (dış H + dış 3'lü H) + {fc['h_lata_yedek']} yedek", "PK-07 30 tuttu")
-        ekle("1004", "Köşe latası", "150 × 2500", kose_n, "Kural (O1)", "10'luk köşe direği başına", "PK-07 5 tuttu")
-        ekle("1004", "Köşe latası", "130 × 2500", kose_n, "Kural (O1)", "10'luk köşe direği başına", "PK-07 5 tuttu")
-        cevre_l = sum(2 * sum(pencere_olcusu(a_["olcu"])) / 100 for a_ in pen) + sum(2 * fc["kapi_boy_m"] + fc["kapi_en_m"] for a_ in acl if a_["tur"] == "dis_kapi")
+             f"dış 100'lük duvar H'ları {dis_ek} (dış H + dış 3'lü H) + {fc['h_lata_yedek']} yedek{yer}", "PK-07 30 tuttu")
+        ekle("1004", "Köşe latası", "150 × 2500", kose_n, "Kural (O1)", f"10'luk köşe direği başına{yer}", "PK-07 5 tuttu")
+        ekle("1004", "Köşe latası", "130 × 2500", kose_n, "Kural (O1)", f"10'luk köşe direği başına{yer}", "PK-07 5 tuttu")
+        cevre_l = (sum(2 * sum(pencere_olcusu(a_["olcu"])) / 100 for a_ in (pen if fs is None else acl_f) if a_["tur"] == "pencere")
+                   + sum(2 * fc["kapi_boy_m"] + fc["kapi_en_m"] for a_ in acl_f if a_["tur"] == "dis_kapi"))
         n28 = ASAGI(cevre_l / fc["lata_boyu_m"] + 1e-9); kalan = cevre_l - n28 * fc["lata_boyu_m"]
         ekle("1004", "Pencere latası", f"100 × {mm_m(fc['lata_boyu_m'])}", n28, "Kural (O1)",
-             f"pencere çevreleri + dış kapı (2 × {sy(fc['kapi_boy_m'])} + {sy(fc['kapi_en_m'])}) = {od(cevre_l)} m ÷ {sy(fc['lata_boyu_m'])}, aşağı", "PK-07 10 tuttu")
+             f"pencere çevreleri + dış kapı (2 × {sy(fc['kapi_boy_m'])} + {sy(fc['kapi_en_m'])}) = {od(cevre_l)} m ÷ {sy(fc['lata_boyu_m'])}, aşağı{yer}", "PK-07 10 tuttu")
         ekle("1004", "Pencere latası", f"100 × {mm_m(fc['lata_kisa_boyu_m'])}", TAVAN(kalan / fc["lata_kisa_boyu_m"]) if kalan > fc["artik_esik_m"] else 0,
              "Kural (O1)", f"artan {od(kalan)} m ({sy(fc['artik_esik_m'])} m'yi geçerse) ÷ {sy(fc['lata_kisa_boyu_m'])}", "PK-07 1 tuttu")
     yal = r("yalipan_dis_cephe")                                # D-214 (BK-119): İş Emri dış cepheyi Yalıpan yazarsa; yazmayan liste aynen
