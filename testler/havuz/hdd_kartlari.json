@@ -1237,6 +1237,44 @@
     "Veranda gövdenin ön sol köşesinde açık mahal. Brüt oturum Motor'un ölçümü, kubbe dahil (dış ölçü 835,75 × 951,25 cm; başlık 72 m²).",
     "Çatı: beşik (kalkan önde) + verandada tek eğimli panel, onaylı 71 m² evdeki gibi (D-210); küçük odada çapraz cumba; salonun önünde kubbe. Lokman 19 Aralık 2026 16:48:49 UTC: \"evet onaylıyorum\" (D-259, D-263)."
    ]
+  },
+  "HD-142": {
+   "dis_olcu_cm": [
+    946.25,
+    584.75
+   ],
+   "brut_oturum_m2": 55.33,
+   "baslik_m2": 50.0,
+   "oda_sayisi": "2+1",
+   "yatak_odasi": 2,
+   "kat_adedi": 1,
+   "cati_sekli": null,
+   "acikliklar": {
+    "120/120": 2,
+    "180/120": 1,
+    "240/180": 1,
+    "60/40": 1
+   },
+   "dis_kapi_adedi": null,
+   "ic_kapi_adedi": null,
+   "kapi_adedi": 4,
+   "veranda_adedi": 1,
+   "kart_sha256": "0af44a2976c8b8cb584ccdd73fe06f23a7a724b2fe041404c55674bedeae764c",
+   "kaynak": {
+    "dosya": "HD-142;6",
+    "plan_sirasi": 77,
+    "sablon": "bantli",
+    "sacak_olcusu_cm": [
+     null,
+     null
+    ],
+    "okuyucu": "plan_geometri v1; çatı elle (İE-43 PR-15)"
+   },
+   "varsayim": [
+    "Paftada veranda salonun önünde 46 cm taşar (dış ölçü 1014 × 584,75 okunur); kayıtta veranda gövdenin içinde, taşmasız (dış ölçü 946,25 × 584,75 cm).",
+    "Brüt oturum Motor'un ölçümü (başlık 50 m²).",
+    "Çatı: gerçek yükleme listesi kırma çatı yazar; kayıtta beşik + ön sağda cumba, vadili. Lokman 19 Aralık 2026 05:31:53 UTC kartta: \"Taşmasız cumbalı, ekteki gibi\"; 18:27:46 UTC kartta: \"Onaylıyorum, böyle kaydet\" (D-265)."
+   ]
   }
  }
 }

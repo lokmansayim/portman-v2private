@@ -5,14 +5,14 @@
   "proje": 628,
   "durum": {
    "aday": 38,
-   "havuzda": 34,
+   "havuzda": 35,
    "kalan": 551,
-   "partide": 5
+   "partide": 4
   },
   "pafta_guveni": {
    "belirsiz": 59,
-   "onayli": 34,
-   "otomatik": 132,
+   "onayli": 35,
+   "otomatik": 131,
    "yok": 403
   }
  },
@@ -24,6 +24,7 @@
    "HD-118",
    "HD-130",
    "HD-137",
+   "HD-142",
    "HD-143",
    "HD-144",
    "HD-217",
@@ -47,31 +48,31 @@
   "alanlar": {
    "dis_olcu_cm": [
     23,
-    25
+    26
    ],
    "baslik_m2": [
+    25,
+    26
+   ],
+   "oda_sayisi": [
+    22,
+    24
+   ],
+   "yatak_odasi": [
+    22,
+    24
+   ],
+   "veranda_adedi": [
+    22,
+    24
+   ],
+   "kapi_adedi": [
     24,
     25
    ],
-   "oda_sayisi": [
-    21,
-    23
-   ],
-   "yatak_odasi": [
-    21,
-    23
-   ],
-   "veranda_adedi": [
-    21,
-    23
-   ],
-   "kapi_adedi": [
-    23,
-    24
-   ],
    "acikliklar": [
-    21,
-    25
+    22,
+    26
    ]
   }
  },
@@ -6275,9 +6276,11 @@
   },
   {
    "kod": "HD-142",
-   "durum": "partide",
-   "parti": "P4",
-   "havuz": [],
+   "durum": "havuzda",
+   "parti": null,
+   "havuz": [
+    "PA-74"
+   ],
    "dizin": {
     "dosya": 21,
     "uzantilar": {
@@ -6305,15 +6308,15 @@
     "yil_son": 2020
    },
    "pafta": {
-    "guven": "otomatik",
-    "secim": "ad_eslesti",
+    "guven": "onayli",
+    "secim": "havuz",
     "kaynak": "HD-142;6 · plan 77",
     "dis_olcu_cm": [
-     1014.0,
+     946.25,
      584.75
     ],
     "baslik_m2": 50.0,
-    "net_m2": 55.73,
+    "net_m2": null,
     "oda_sayisi": "2+1",
     "yatak_odasi": 2,
     "veranda_adedi": 1,
@@ -6327,32 +6330,22 @@
      "240/180": 1,
      "60/40": 1
     },
-    "pano_sayisi": 21,
-    "sablon": "bantli",
-    "mahaller": [
-     [
-      "WC",
-      3.0
-     ],
-     [
-      "Y.ODASI",
-      6.0
-     ],
-     [
-      "SALON",
-      25.37
-     ],
-     [
-      "Y.ODASI",
-      9.47
-     ],
-     [
-      "VERANDA",
-      11.89
-     ]
+    "brut_oturum_m2": 55.33,
+    "varsayim": [
+     "Paftada veranda salonun önünde 46 cm taşar (dış ölçü 1014 × 584,75 okunur); kayıtta veranda gövdenin içinde, taşmasız (dış ölçü 946,25 × 584,75 cm).",
+     "Brüt oturum Motor'un ölçümü (başlık 50 m²).",
+     "Çatı: gerçek yükleme listesi kırma çatı yazar; kayıtta beşik + ön sağda cumba, vadili. Lokman 19 Aralık 2026 05:31:53 UTC kartta: \"Taşmasız cumbalı, ekteki gibi\"; 18:27:46 UTC kartta: \"Onaylıyorum, böyle kaydet\" (D-265)."
     ]
    },
-   "kimlik": []
+   "kimlik": [
+    {
+     "havuz": "PA-74",
+     "oda_programi": "2+1",
+     "oturum_m2": 55.33,
+     "duzen": "salon_merkezli",
+     "imza": "3b1156f122ade59b"
+    }
+   ]
   },
   {
    "kod": "HD-143",
