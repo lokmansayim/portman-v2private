@@ -102,13 +102,13 @@ def sayfa_izi(tmp_path_factory):
 
 
 def test_63m2_kubbe_on_penceresi_veride_yer_ve_olcu(sayfa_izi):
-    """63 m² sayfa verisinde kubbenin ön penceresi hazır gövde taşımaz; yeri ve ölçüsü vardır (105 × 170 cm, alt kenar 13 cm). Adı, adımı ve
+    """63 m² sayfa verisinde kubbenin ön penceresi hazır gövde taşımaz; yeri ve ölçüsü vardır (karkasın boşluğu 105,2 cm, 13–183 cm). Adı, adımı ve
     kart yazısı aynıdır. Kubbenin iki yan penceresi (59/170, sabit cam) eskisi gibi hazır gövdeyle gelir."""
     _, d = sayfa_izi
     k = [e for e in d["ek"] if e["ad"] == "PVC pencere 105/170 (kubbe)"]
     assert len(k) == 1 and not {"mesh", "cam", "kanat"} & set(k[0]) and k[0]["adim"] == d["S"]["dograma"] and k[0]["sirali"] == "sonda"
     b = k[0]["bina_penceresi"]
-    assert (b["aciklik"]["size"], b["aciklik"]["s"], b["aciklik"]["top"], round(b["aciklik"]["a1"] - b["aciklik"]["a0"], 1)) == ("105/170", 13, 183, 105.0)
+    assert (b["aciklik"]["size"], b["aciklik"]["s"], b["aciklik"]["top"], round(b["aciklik"]["a1"] - b["aciklik"]["a0"], 1)) == ("105/170", 13, 183, 105.2)
     assert b["pano"]["o"] == "v" and b["pano"]["out"] == 1
     assert ["Kanat", "bir yanı açılır kanat, öteki yanı sabit cam"] in k[0]["satir"]
     yan = [e for e in d["ek"] if e["ad"] == "PVC pencere 59/170 (kubbe)"]
@@ -145,13 +145,13 @@ def test_63m2_dokununca_kamera_yaklasir_kart_acilmaz(sayfa_izi):
     s, _ = sayfa_izi
     u, km = s["uzaktan"], TABLO["kamera"]
     assert u["ad"] == "Kubbe ön penceresi · 105/170" and u["kamera"] != u["kamera_once"]
-    assert u["kamera"][3:] == u["hedef"]
-    fark = [round(u["kamera"][i] - u["hedef"][i], 2) for i in range(3)]
-    assert fark == [km["uzaklik_m"], km["yukari_m"], km["yan_m"]]            # kubbe sağ cephede: dışarı +x, yana +z
+    yakin = lambda a, b: all(abs(x - y) <= 0.03 for x, y in zip(a, b))         # noqa: E731  m; kamera süzülerek durur
+    assert yakin(u["kamera"][3:], u["hedef"])
+    assert yakin([u["kamera"][i] - u["hedef"][i] for i in range(3)], [km["uzaklik_m"], km["yukari_m"], km["yan_m"]])   # kubbe sağ cephede: dışarı +x, yana +z
     assert [q["ad"] for q in s["dokunus"]] == [f"{o} · {ol}" for o, ol, _ in PENCERELER]
     assert [q["alt"] for q in s["dokunus"]] == [f"{c} cephe" for _, _, c in PENCERELER]
     assert not any(q["kart"] for q in s["dokunus"])
-    assert s["tamami"] == s["bitmis"] != u["kamera"]
+    assert yakin(s["tamami"], s["bitmis"]) and not yakin(s["tamami"], u["kamera"])
     assert s["adim_gorunur"] and s["adim_karti"] == "PVC pencere 120/120"
 
 
