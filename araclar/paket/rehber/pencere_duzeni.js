@@ -33,10 +33,14 @@ const fs = require('fs');
     if (!acildi && b) { await b.close().catch(() => {}); b = null; }
   }
   if (!acildi) { console.error('pencere düzeni izi: hiçbir başlatma ayarıyla çizim açılamadı (WebGL)\n' + JSON.stringify(nedenler, null, 1)); process.exit(3); }
+  // PD_YAVAS=<kat>: işlemci o kat yavaşlatılır (yavaş çalıştırıcıyı yerelde denemek için; varsayılan kapalı)
+  if (process.env.PD_YAVAS) { const c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: +process.env.PD_YAVAS }); }
   const iz = { sekme: await p.evaluate(() => !!document.getElementById('tabPen')), hatalar };
   const kamera = () => p.evaluate(() => { const m = window.__montaj; return [...m.camera.position.toArray(), ...m.controls.target.toArray()].map(v => +v.toFixed(2)); });
-  // kamera süzülerek durur; yavaş çalıştırıcıda süre uzar: iki okuma aynı olana kadar beklenir (en çok 20 sn)
-  const dursun = async () => { let a = await kamera(); for (let t = 0; t < 50; t++) { await p.waitForTimeout(400); const c = await kamera(); if (c.every((v, q) => v === a[q])) return; a = c; } };
+  // kamera süzülerek durur; yavaş çalıştırıcıda bir kare 400 ms'den uzun sürebilir: iki okuma arasında en az 4 kare çizilir ve 300 ms geçer,
+  // iki okuma aynı olana kadar beklenir (en çok 100 tur)
+  const kare = () => p.evaluate(() => new Promise(r => { let n = 0; const f = () => { if (++n >= 4) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+  const dursun = async () => { await kare(); let a = await kamera(); for (let t = 0; t < 100; t++) { await kare(); await p.waitForTimeout(300); const c = await kamera(); if (c.every((v, q) => v === a[q])) return; a = c; } };
   const yazi = () => p.evaluate(() => [document.getElementById('pdAd').textContent, document.getElementById('pdAlt').textContent]);
   const durum = () => p.evaluate(() => window.__penDuzen.PD.map(w => [w.V.findIndex(v => v.parent === w.g), w.V.filter(v => v.parent === w.g).length, w.hk.length, w.hk.map(h => h.tip).join()]));
   // pencerenin ekrandaki yeri: gövdelerinin merkezi kameradan görünen yüzde
