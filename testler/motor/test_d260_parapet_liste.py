@@ -63,6 +63,14 @@ def test_sacak_alti_boardex(satirlar):
     assert "Düşsün, saçak altı Boardex" in " ".join(KURAL["liste"]["soz"])
 
 
+def test_asma_dizme_tavan_yok(satirlar):
+    """Lokman kart 19 Aralık 2026 21:40:47 UTC "Düşsün, tavan panelin altı": tavan alçıpanı tavan panelinin altına vidalanır."""
+    adlar = {r["kalem"] for r in satirlar}
+    assert not any("asma dizme tavan" in a for a in adlar)
+    assert {"Tavan beyaz alçıpan", "Tavan yeşil alçıpan"} <= adlar
+    assert "Düşsün, tavan panelin altı" in " ".join(KURAL["liste"]["soz"])
+
+
 def test_dusen_satirlar(satirlar):
     adlar = {r["kalem"] for r in satirlar}
     assert not adlar & set(BEKLENEN["yok"])

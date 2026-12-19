@@ -59,7 +59,8 @@
       "Lokman, 19 Aralık 2026 17:58:33 UTC, kart \"Seçin: Gizli derenin suyu kaç inişle ve nereden insin?\" → \"Dört köşeden, 4 iniş\"",
       "Lokman, 19 Aralık 2026 18:00:33 UTC, kart \"Onaylayın: 46 m2 ofisin çatı satırları listeye düzeltilmiş tabloyla girsin mi?\" → \"Onaylıyorum, böyle girsin\"",
       "Lokman, 19 Aralık 2026 20:55:11 UTC, kart \"Seçin: parapetin iki yüzü ve üstü neyle kaplanacak?\" → \"Boardex (çelik korkuluk gibi)\" (seçeneğin metni: \"Listeye iki yüz ve üst için Boardex satırı yazarım; çelik evdeki korkuluk kaplamasının aynısı.\")",
-      "Lokman, 19 Aralık 2026 21:30:15 UTC, kart \"Seçin: parapetli çatıda 30'luk saçak sacı (bugün 13 adet) ne olsun?\" → \"Düşsün, saçak altı Boardex\" (seçeneğin metni: \"13 saçak sacı listeden çıkar; 40 cm çıkmanın altı Boardex'le kaplanır (çatı panelli ek yapının saçak altı gibi), levha adedini hesaplarım.\")"
+      "Lokman, 19 Aralık 2026 21:30:15 UTC, kart \"Seçin: parapetli çatıda 30'luk saçak sacı (bugün 13 adet) ne olsun?\" → \"Düşsün, saçak altı Boardex\" (seçeneğin metni: \"13 saçak sacı listeden çıkar; 40 cm çıkmanın altı Boardex'le kaplanır (çatı panelli ek yapının saçak altı gibi), levha adedini hesaplarım.\")",
+      "Lokman, 19 Aralık 2026 21:40:47 UTC, kart \"Seçin: parapetli çatıda tavan paneli varken asma dizme tavan parçaları kalsın mı?\" → \"Düşsün, tavan panelin altı\" (seçeneğin metni: \"Bu üç satır listeden çıkar; tavan alçıpanı tavan panelinin altına doğrudan vidalanır.\")"
     ],
     "tablo": "46 m² ofis (onaylı tablo): makas ana tam 4, ana kesik 2, kısa 6 (140,5), çapraz 4 (198,7); tavan paneli dikdörtgen 9 (orta 602, uç 166,5), üçgen köşe 8 (dik kenar 159 ve 164); çatı paneli üçgen 4 (117,5 × 123,7); parapet çerçevesi 6 (484,25 × 4, 586 × 2; karkas 81); özel büküm dere 1. parça 17 (açınım 100, boy 200), 2. parça 17 (açınım 50, boy 200) [tabloda 27 + 27 × 125 idi; kesit 18:11–18:14 UTC sözleriyle değişti]; iniş takımı 4. Düşen: metal dere, dere kelepçesi, dere kapağı, alın sacı.",
     "okuma": "Oturumun okuması (söz değil): üst kaplama 1 cm (karkas işinin kabulü; tabloda karkas 81 cm onaylandı); parapet çerçevesi 6 m'yi aşan cephede eşit ikiye bölünür (968,5 → 2 × 484,25); uç uca eklerde 5 cm bindirme sayılması karkas işinin okuması (söz: \"sacıda 5 cm bindirsek yeter\"); \"süpersin aynen bu\" eskize söylendi, kart tıklanmadı.",
@@ -83,6 +84,11 @@
       "kural": "Saçak sacı yazılmaz. 40 cm çıkmanın altı Boardex (grup 1004, kitabın ürün adıyla): çıkma × orta çevre × zayiat ÷ levha alanı, yukarı. Örnek: çatı panelli ek yapının saçak altı (`kurallar/liste/kurallar.json › ek_yapi_ve_korkuluk.cati_panelli_cati.sacak_kaplamasi`).",
       "okuma": "Oturumun okuması (söz değil): orta çevre = parapetin dış çevresi − 4 × çıkma (duvar dış yüzü ile parapet dış yüzünün ortası).",
       "ornek": "46 m² ofis: 0,40 m × 29,81 m = 11,92 m² × 1,08 ÷ 2,88 → 5 levha"
+    },
+    "tavan": {
+      "kural": "Asma dizme tavan kurulmaz: 60'lık duvar omegası (asma dizme tavan), tavan H'ı ve PVC omega kapak yazılmaz. Tavan alçıpanı (beyaz, yeşil) bugünkü kuralla sayılır; tavan panelinin altına vidalanır.",
+      "okuma": "Oturumun okuması (söz değil): 60'lık iç duvarın üstündeki omega kartta sorulmadı; böyle evde satır adetsiz \"Kural yok\" yazar (46 m² ofiste iç duvarlar 100'lük, satır yok). Trapez vida 5,5 × 25 kendi formülüyle azalır (omega parçası yok).",
+      "ornek": "46 m² ofis: 60'lık duvar omegası 15, tavan H'ı 59, PVC omega kapak 13 düştü; trapez vida 5,5 × 25 600 → 450"
     }
   },
   "ozel_bukum_dere": {

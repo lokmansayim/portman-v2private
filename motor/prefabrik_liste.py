@@ -2089,6 +2089,14 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
              f"(oda içi hatlar {od(L_hat)} m [{n_hat} hat, her {sy(TERS_OMEGA_ARALIK_M * 100)} cm'de bir] + iç duvar üstleri {od(L_duvar)} m) ÷ {sy(to_b)} + {to['ek']}",
              "tavan: " + tavan_tipi + "; duvar üstleri PK-03 tavan planında da var", pafta=("tavan_omegasi",),
              aday=TAVAN((L_hat + L_duvar) / to_b), aday_notu=f"Şablon B (PK-02): \"+{to['ek']}\" eklenmeden")
+    elif ana.get("parapet"):
+        # BK-152 (D-260): parapetli çatıda tavan paneli var; asma dizme tavan kurulmaz, tavan alçıpanı tavan panelinin altına vidalanır (Lokman kart
+        # 19 Aralık 2026 21:40:47 UTC "Düşsün, tavan panelin altı"): 60'lık duvar omegası, tavan H'ı ve PVC omega kapak yazılmaz
+        L_hat, n_hat = omega_hatlari(N["kapali"], ASMA_OMEGA_ARALIK_M)
+        L_ic = 0.0 if ic_kal >= 100 else L_duvar
+        if L_ic:                                                # 60'lık iç duvarın üstü: kart yalnız tavanın parçalarını sordu
+            ekle("1002", "60'lık duvar omegası (iç duvar üstü)", f"60 × {mm_m(pb('tavan_omegasi'))}", None, "Kural yok",
+                 f"iç duvar üstleri {od(L_ic)} m; parapetli çatıda asma dizme tavan yok (D-260), iç duvar üstünün omegası sorulmadı")
     else:
         L_hat, n_hat = omega_hatlari(N["kapali"], ASMA_OMEGA_ARALIK_M)
         L_ic = 0.0 if ic_kal >= 100 else L_duvar                # D-32 ek: 100'lük iç duvarın üstü 100'lük duvar omegasında (aşağıda)
@@ -2390,7 +2398,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
              f"dış duvar {od(N['dis_cevre_m'])} m × {sy(H0 / 100)} = {od(brut_d, 1)} m² − pencereler {od(pen_m2)} − dış kapı {n_dk} × "
              f"{sy(yal['kapi_en_m'])} × {sy(yal['kapi_boy_m'])} = {od(net_d, 1)} m² ÷ {sy(yal['levha_m2'])}, yukarı; zayiat ve lata yok",
              "aynı dış ölçülü 91 m² evin (2020) gerçek listesinde 200")
-    if not ters:
+    if not ters and not ana.get("parapet"):                    # D-260: parapetli çatıda asma dizme tavan yok (kart 21:40:47 UTC)
         okap = r("omega_kapak")
         okb = round(okap["parca_m"] - okap["pay_m"], 4)
         ekle("1004", "Tavan H'ı L 1185 (asma dizme tavan)", "adet", TAVAN(tavan_net / (ASMA_OMEGA_ARALIK_M * TAVAN_H_ARALIK_M) + r("tavan_h_ek")), "Şablon formülü (Portatifev)",
