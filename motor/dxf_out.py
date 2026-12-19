@@ -1634,9 +1634,9 @@ class Cizici:
                 rise = max(rise, par["ust"])
             ud = max([W] + [u for p in vp for u, _z in p["u"]] + ku_uc + ([W + par["cikma"]] if par else [])) + 77      # sağdaki yükseklik ölçüleri verandanın da (ve kubbenin) dışında
             self.dim((xl, top), (xr, top), (0, bot - 110), 0, "ON_OLCU"); self.dim((ox, bot), (W + ox, bot), (0, bot - 67), 0, "ON_OLCU")
-            if taraf in KOT_GORUNUSLERI and par:                  # BK-152 (onaylı eskiz r09): duvar yüksekliği ve parapetin yüksekliği
-                self.dim((W + ox, bot), (W + ox, top), (ud + ox, 0), 90, "ON_OLCU")
-                self.dim((xr, top + par["alt"]), (xr, top + par["ust"]), (ud + ox, 0), 90, "ON_OLCU")
+            if taraf in KOT_GORUNUSLERI and par:                  # BK-152: duvar yüksekliği ve parapetin dıştan toplam ölçüsü (duvar üstünden
+                self.dim((W + ox, bot), (W + ox, top), (ud + ox, 0), 90, "ON_OLCU")     # parapet üstüne; Lokman kart 19.12.2026 16:52:27)
+                self.dim((xr, top), (xr, top + par["ust"]), (ud + ox, 0), 90, "ON_OLCU")
             elif taraf in KOT_GORUNUSLERI:                        # D-31 madde 14
                 self.dim((W + ox, bot), (W + ox, top), (ud + ox, 0), 90, "ON_OLCU"); self.dim((xr, top), (tu + ox, bot + tz), (ud + ox, 0), 90, "ON_OLCU")
             sag_uc = max(xr, ud + 33 + ox)

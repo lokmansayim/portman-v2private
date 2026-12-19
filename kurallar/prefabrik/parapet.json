@@ -3,7 +3,7 @@
   "kural": "D-260",
   "is": "BK-152",
   "durum": "onaylı (çizim); liste satırları bu dosyada yok, Lokman'ın kart cevaplarıyla ayrı işte girer",
-  "tanim": "Parapetli kırma çatı (`cati.tip: kirma` + `cati.parapet`), eğim %33, kapalı dikdörtgen gövdede. Parapet dört cephededir; dış yüzü dış duvarın dış yüzünden 40 cm dışarıdadır. Makasın ucu dış duvarın dış yüzünden 10 cm dışarıdadır; makas topuğu duvar üstünden 28 cm'dir. Makas ucu ile parapet arasında 22 cm gizli dere boşluğu kalır. Parapet 8 cm kalındır. 8 cm tavan paneli yataydır, makasların arasındadır ve parapete kadar uzar; parapet tavan panelinin üstünden başlar. Parapetin yüksekliği İş Emri'nde yazılır (`cati.parapet.yukseklik_cm`).",
+  "tanim": "Parapetli kırma çatı (`cati.tip: kirma` + `cati.parapet`), eğim %33, kapalı dikdörtgen gövdede. Parapet dört cephededir; dış yüzü dış duvarın dış yüzünden 40 cm dışarıdadır. Makasın ucu dış duvarın dış yüzünden 10 cm dışarıdadır; makas topuğu duvar üstünden 28 cm'dir. Makas ucu ile parapet arasında 22 cm gizli dere boşluğu kalır. Parapet 8 cm kalındır. 8 cm tavan paneli yataydır, makasların arasındadır ve parapete kadar uzar; parapet tavan panelinin üstünden başlar. 46 m² ofiste parapet dıştan toplam 90 cm'dir: 8 cm tavan paneli kenarı + 82 cm parapet (karkas ve üst kaplama birlikte). İş Emri parapetin tavan paneli üstünden üst kaplamanın üstüne yüksekliğini yazar (`cati.parapet.yukseklik_cm`, 46 m² ofiste 82); çizimde ölçü duvar üstünden parapet üstüne yazılır (90).",
   "soz": [
     "Lokman, 19 Aralık 2026 08:39:23 UTC: \"çatı parapet olacak\"",
     "Lokman, 19 Aralık 2026 08:51:54 UTC: \"topukları yükseltip makas aralarına çatı paneli koyman gerekiyor bu arada çatı paneli tavan paneli aynı sen topuğu 208 cm yap\"; 08:52:01 UTC: \"pardon 28 cm\"",
@@ -11,7 +11,9 @@
     "Lokman, 19 Aralık 2026 09:02:41 UTC: \"doğru ama şu karışmasın tavan paneli makasların arasına geliyor yani makasların topukları 28 cm\"",
     "Lokman, 19 Aralık 2026 09:05:11 UTC (kesit eskizi r08): \"onaylıyorum\"",
     "Lokman, 19 Aralık 2026 09:05:24 UTC: \"ama çatıyı zarf çatı yap yani kır\"; 09:05:36 UTC: \"çünkü 4 taraftan 40 cm çıkma yapacağız\"",
-    "Lokman, 19 Aralık 2026 09:07:02 UTC (kırma eskizi r09): \"evet doğru\""
+    "Lokman, 19 Aralık 2026 09:07:02 UTC (kırma eskizi r09): \"evet doğru\"",
+    "Lokman, 19 Aralık 2026 16:52:01 UTC: \"toplam dıştan net parapet ölçüsü 8 cm + kaplamalarla 90 cm'i geçiyor\"; 16:52:07 UTC (Motor çizimi): \"çizim doğru\"; kart 16:52:27 UTC \"Seçin: Parapet kaplamayla 90 cm'i geçiyor; ne yapayım?\" → \"Dıştan toplam 90 cm olsun\" (seçeneğin metni: \"Karkası kısaltırım: 8 cm panel kenarı, karkas ve üst kaplama birlikte dıştan 90 cm olur.\")",
+    "Lokman, 19 Aralık 2026 16:50:12 UTC, kart \"Seçin: 46 m² ofiste 8 cm parapet neyle yapılır?\" → \"Çelik karkas + iki yüz kaplama\"; 16:51:26 UTC, kart \"Parapetin arkasındaki 22 cm boşluğa hangi dere konur?\" → \"Özel büküm sac dere\" (ikisi liste içindir; liste satırları ayrı işte)"
   ],
   "kaynak": "Lokman'ın el çizimi kesiti (19 Aralık 2026 08:58 UTC) ve onayladığı eskizler r08 (kesit) ve r09 (çatı planı, görünüşler, saçak detayı): proje dosyaları `Teklif_Calisma/TK-22/cati_parapet_ESKIZ/`. Sözler 46 m² ofis teklif sohbetinde söylendi.",
   "deger": {
@@ -22,10 +24,12 @@
     "kalinlik_cm": 8.0,
     "topuk_cm": 28.0,
     "tavan_paneli_cm": 8.0,
-    "yukseklik_en_cok_cm": 200.0
+    "yukseklik_en_cok_cm": 200.0,
+    "distan_toplam_cm": 90.0
   },
-  "okuma": "Oturumun okuması (söz değil): 46 m² ofiste parapet yüksekliği 81 cm, Lokman'ın el çizimindeki \"81\" yazısından; r09 eskizinde 81 çizili ve Lokman eskize \"evet doğru\" dedi, yüksekliği ayrıca seçmedi. Değer İş Emri'ndedir, bu dosyada değildir.",
+  "okuma": "Oturumun okuması (söz değil): `distan_toplam_cm` 46 m² ofisin kartından; başka evde yükseklik İş Emri'nden okunur, kod bu değeri zorlamaz. Parapetin kalınlığı çizimde 8 cm'dir (karkas); iki yüz kaplamanın kalınlığı çizime girmedi: kaplamalı kalınlık, çıkmanın (40 cm) ve dere boşluğunun (22 cm) kaplamaya göre yeri bilinmiyor.",
   "bilinmiyor": [
+    "Kaplamanın kalınlığı; kaplamayla parapetin kalınlığı ve karkasın net yüksekliği",
     "Parapetin malzemesi ve liste satırı",
     "Gizli derenin sacı, inişlerin yeri ve sayısı",
     "Tavan panelinin liste satırı ve tavan paneli olan evde listeden düşen satırlar",

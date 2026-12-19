@@ -1,5 +1,6 @@
 """D-260 (BK-152; Lokman, 19 Aralık 2026 UTC): 09:05:11 "onaylıyorum" (kesit eskizi r08), 09:05:24 "ama çatıyı zarf çatı yap yani kır",
-09:05:36 "çünkü 4 taraftan 40 cm çıkma yapacağız", 09:07:02 "evet doğru" (kırma eskizi r09).
+09:05:36 "çünkü 4 taraftan 40 cm çıkma yapacağız", 09:07:02 "evet doğru" (kırma eskizi r09); 16:52:07 "çizim doğru" (Motor çizimi);
+kart 16:52:27 "Dıştan toplam 90 cm olsun" (8 cm tavan paneli kenarı + parapet, kaplamalarıyla).
 
 Parapetli kırma çatı (`cati.tip: kirma` + `cati.parapet: {yukseklik_cm}`): ön onay çiziminin dört görünüşünde tavan panelinin kenarı
 (8 cm) ve parapet çizilir; ikisi cephenin iki ucundan 40 cm taşar. Çatıdan yalnız parapetin üstünde kalan parça görünür. Sayılar kural
@@ -71,13 +72,14 @@ def test_kural_satiri_tutarli():
 
 def test_parapet_olculeri_is_emrinden():
     p = CP.parapet(_ie())
-    assert p == {"cikma": 40.0, "kalinlik": 8.0, "tavan_paneli": 8.0, "alt": 8.0, "yukseklik": 81.0, "ust": 89.0}
+    assert p == {"cikma": 40.0, "kalinlik": 8.0, "tavan_paneli": 8.0, "alt": 8.0, "yukseklik": 82.0, "ust": 90.0}
     ie = _ie(); del ie["cati"]["parapet"]
     assert CP.parapet(ie) is None
 
 
 def test_hedefle_ayni(cizim):
-    """Onaylı eskizin (r09) ölçüleri: parapet dıştan dışa 968,5 ve 602; tavan paneli 0–8, parapet 8–89; mahya 117,43 (fark 0)."""
+    """Onaylı eskizin (r09) ölçüleri: parapet dıştan dışa 968,5 ve 602; tavan paneli 0–8, mahya 117,43. Parapet 8–90: dıştan toplam
+    90 cm (Lokman, kart 19 Aralık 2026 16:52:27 UTC "Dıştan toplam 90 cm olsun"). Fark 0."""
     assert _ozet(cizim, 280.0) == json.loads(BEKLENEN.read_text(encoding="utf-8"))
 
 
@@ -137,3 +139,9 @@ def test_parapetli_evde_liste_ve_model_parapetsiz_uretilmez(tmp_path):
         PL.is_emrinden(copy.deepcopy(ie))
     with pytest.raises(G.IsEmriHatasi):
         ifc_uret.uret(copy.deepcopy(ie), tmp_path / "ev.ifc")
+
+
+def test_olcu_yazisi_distan_toplam(cizim):
+    """Görünüşte parapetin ölçüsü duvar üstünden parapet üstüne: 90 (Lokman, kart 16:52:27 UTC)."""
+    olcu = sorted(round(e.get_measurement(), 2) for e in cizim.modelspace() if e.dxftype() == "DIMENSION" and e.dxf.layer == "ON_OLCU")
+    assert olcu.count(90.0) == 2 and 81.0 not in olcu and 82.0 not in olcu
