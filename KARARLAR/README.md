@@ -58,6 +58,8 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 
 ## D-01 ve sonrası · Bu depoda alınan kararlar
 
+> **19 Aralık 2026'dan sonra bu tabloya satır yazılmaz (D-262, BK-154).** Güncel ve eksiksiz karar listesi karar dosyalarından kodla üretilir: `python3 araclar/karar_listesi.py`. Aşağıdaki satırlar o güne kadar elle yazılmış kayıttır; silinmedi, eksikleri vardır.
+
 | No | Karar | Tarih |
 |---|---|---|
 | [D-01](D-01.md) | B2: taslak 2 saatten eskiyse ve mesaj model koduyla başlıyorsa sistem sorar (yeni talep mi, değişiklik mi) | 28.09 |
@@ -251,6 +253,8 @@ Biçim: karar · gerekçe · reddedilen seçenekler · geri alma yolu · kim ve 
 | [D-197](D-197.md) | Montaj rehberinde parça türü renk tablosu (`kurallar/rehber/renkler.json`; 13 tür canlı renk): bütün rehberler aynı tablo; adımın parçası canlı, önceki adımlar soluk; Z damlalığın kırmızısı tek; pano, trapez sac, PVC ve cam gerçek renginde | 01.12 (Lokman, kart 20:14:28 UTC "Onaylıyorum, resimdeki gibi"; `main`'den üretilen rehbere 21:24:19 "onaylıyorum") | BK-105, PR #353 |
 
 ## Numara defteri (14 Ekim 2026, BK-08; CIO planı › Görev 3)
+
+> **19 Aralık 2026'dan sonra bu deftere satır yazılmaz (D-262, BK-154).** Sıradaki boş D, BK ve İE numarasını kod verir: `python3 araclar/karar_listesi.py numara` (çalışma ağacına ve açık PR'lara bakar). Aşağıdaki satırlar o güne kadar elle yazılmış kayıttır; "sıradaki boş" satırları güncel değildir.
 
 Karar (D) ve iş emri (İE, BK) numaraları dallar arasında çakışmasın diye burada ayrılır. `/is-emri` yalnız o dalın `docs/is_emirleri/` klasörüne bakar; yeni numara almadan önce bu tabloya bakılır, alınan numara aynı commit'te buraya yazılır.
 
