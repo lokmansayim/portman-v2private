@@ -1943,6 +1943,68 @@
    ],
    "durum": "mühürlü",
    "gecmis": []
+  },
+  {
+   "kod": "M-25",
+   "konu": "Parapetli çatıda özel büküm gizli derenin kesiti",
+   "kural": "Parapetli kırma çatının gizli deresi iki parça özel büküm sacdır. 1. parça açınım 100 cm: aşıkların üstünde eğimde 11 + makas ucunda yukarı 24 + taban 22 + parapet yüzünde 43. 2. parça açınım 50 cm: parapet yüzünde 45 (3 bindirme + 42) + parapetin üstünde 5. Sac 1 mm galvaniz, 100 × 200 cm. Kesit 82 cm parapet yüzü içindir. Sıra: önce aşık, sonra derenin 1. parçası. Hakem eskiz r05, sol (A) (proje dosyaları `Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/`). Kural satırı `kurallar/prefabrik/parapet.json › ozel_bukum_dere`, test `testler/motor/test_m25_ozel_bukum_dere.py`. Parça boyu, uç uca bindirme, adet, iniş, köşe birleşimi ve fiyat; makas, tavan paneli, çatı paneli ve parapet satırları; parapetli çatının çizimi bu mühürde değil.",
+   "kararlar": [
+    "D-260"
+   ],
+   "pr": [],
+   "lokman": [
+    {
+     "tarih": "2026-12-19 18:11",
+     "soz": "özel dereyi şöyle yapalım 1. parç 20 cm makas üstüne 20 cm derinlik 22 cm genişlik 38 cm de parapet yüzeyine toplam 100 cm olsun 2. parça: 3 cm 1. parçanın üstüne binsin + 42 cm parapet yukarı yüzeyinde devam etsin parapetin üstüne de 5 cm binsin yani 2. praça toplam 50 cm olsun sacıda 100*200 olarak hesapla",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPBbAwUbngnSCzAtv47DXrXh"
+    },
+    {
+     "tarih": "2026-12-19 18:13",
+     "soz": "burayı 15 yap",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP11asjt6aSuAFJVfsBAkeWA"
+    },
+    {
+     "tarih": "2026-12-19 18:14",
+     "soz": "burayı 43 olsun",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3m7iqPax2gj7mYu2x6yK2R"
+    },
+    {
+     "tarih": "2026-12-19 18:14",
+     "soz": "süpersin aynen bu",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPLFnzALEH9apPQ645RvUrUi"
+    },
+    {
+     "tarih": "2026-12-19 18:17",
+     "soz": "özel büküm dere sacını şimdi mühürle ama çatı makaslarında birşey kafama takıldı çok büyük bir sorun değil ama sonradan eklediğin üçgenler tam makasa değmiyordu kesik makasa değiyordu orayı düzeltebilir misin?",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPVfLbDrNhiQNPsqUNUCbNQk"
+    },
+    {
+     "tarih": "2026-12-19 18:34",
+     "soz": "güzel olmuşta ben bir yeri kaçırdım önce aşık geliyor sonra özel büküm dere geliyor yani yükseklik 1 tık daha artacak nasıl yapalım özel dereyi",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPPpT9Q1CjLTkhSzxuWQvGcV"
+    },
+    {
+     "tarih": "2026-12-19 18:36",
+     "soz": "A: 11 + 24 + 22 + 43 (kart, montaj rehberi sohbeti; eskiz r05)"
+    },
+    {
+     "tarih": "2026-12-19 18:41",
+     "soz": "Evet, yeni kesitle mühürle (kart: \"Onaylayın: özel büküm dere mührü yeni kesitle (11 + 24 + 22 + 43) yazılsın mı?\")",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3BmK5QrsUFgpAtpSJi48JT"
+    }
+   ],
+   "kilitler": [
+    {
+     "yer": "kurallar/prefabrik/parapet.json#ozel_bukum_dere",
+     "iz": "f4dba1de02692618"
+    },
+    {
+     "yer": "testler/motor/test_m25_ozel_bukum_dere.py",
+     "iz": "9d8d29e587980d03"
+    }
+   ],
+   "durum": "mühürlü",
+   "gecmis": []
   }
  ]
 }

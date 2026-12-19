@@ -57,7 +57,10 @@ ANA_MAKAS = ("cumba_makasindan",)   # İE-15 K6, D-53 madde 7: ana makaslar cumb
 
 
 # BK-152 (D-260): parapetli kırma çatı; sayılar kural satırından (`kurallar/prefabrik/parapet.json`), yükseklik İş Emri'nden
-PARAPET = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "parapet.json").read_text(encoding="utf-8"))["deger"]
+_PARAPET_KURALI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "parapet.json").read_text(encoding="utf-8"))
+PARAPET = _PARAPET_KURALI["deger"]
+PARAPET_LISTE = _PARAPET_KURALI["liste"]["deger"]              # liste satırlarının sayıları (D-260, liste)
+PARAPET_DERE = _PARAPET_KURALI["ozel_bukum_dere"]["deger"]      # özel büküm derenin kesiti (M-25)
 PARAPET_ALANLARI = {"yukseklik_cm"}
 
 
