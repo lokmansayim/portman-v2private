@@ -307,6 +307,20 @@
       "kural": "Cumbanın iç ucundaki makas son ana makasın önünde durur. Makasın önde durduğu yerde baş makas betopanı yoktur. Betopan cumba çatısının üstünde açıkta kalan yerde ve kalkanın öteki yarısında kalır.",
       "okuma": "Oturumun okuması, Lokman'ın sözü değil; eskizde gösterildi: (1) Betopanın kalktığı yer makasın dış çizgisinin içi ve altıdır (üst başlığın dış çizgisi, topuklar dahil); betopanın omegaya giren alt ucu da orada kalkar. (2) Makasın yeri değişmedi (D-154): makasla son ana makas arasında betopanın yeri (0,8 cm) boş kalır. (3) Yükleme listesi değişmedi (63 m² evde baş makas betopanı 9 adet). Bu evde çizilen betopan 7,47 m²'den 5,26 m²'ye indi (eskizdeki sayılar). (4) Cumba çatısı ile kalkan arasındaki damlalık betopanın kalan yüzündedir. (5) Kod yalnız sağ kalkanı kurar; iç uç makası başka bir kalkanın önündeyse rehber durur (13 evde yalnız 63 m² evde var).",
       "kod": "araclar/paket/rehber/veri.py › kalkan (onde); araclar/paket/rehber/sahne.js › ondeLevha"
+    },
+    "ic_kapi_kanadi": {
+      "deger": {
+        "kanat_kalinligi_mm": 46,
+        "lamba_cikinti_mm": 25,
+        "lamba_kalinligi_mm": 15,
+        "kasa_boslugu_mm": 2,
+        "alt_bosluk_mm": 10
+      },
+      "durum": "lokman",
+      "kaynak": "Lokman, 19 Aralık 2026 (UTC; D-255). 05:29:10 (cmsg_01UAFvcnfVuTR1wfFux5fQPP4U6NFe3dZ6awAgKsdxmfKT): \"iç kapılarda boşluk var bizim iç kapılarımız 3 taraftan lambalı alt taraf kesik 1 cm parke boşluğu var lamba eskizinide attım yani 3 taraftan lamba yap alt taraftan 1 cm boşluk bırak kapı genişliği 5 cm lamba dış çıkıntısı 1,5 cm dış çıkıntısı yüksekli 1,5 cm olsun\". Eskizlere iğneli notlar: 05:38:59 \"3 taraftanda 2 şer mm boşluk bıraksan yeter\"; 05:39:26 \"1,5 cm mi 2,5 cm yap\"; 05:41:34 (lamba ile kasa yüzü arasına) \"burasıda 2 mm tama kanatın genişliğin 4,6 cm e de düşürebilirsin\"; 05:41:41 (gövde ile kasa arasına) \"burası 2mm\"; 05:41:54 (çıkıntı ölçüsüne) \"2,5 doğru\". Onay: 05:43:37 (cmsg_01UAFvcnfVuTR1wfFux5fQPPFLtJbykWhagvp8Y2BgLQMc; üçüncü eskize): \"bunu onaylıyorum\"; 05:44:16 (cmsg_01UAFvcnfVuTR1wfFux5fQPP55Lkfu3jqe6bresvy9A9Vu): \"orjinal kasa böyle değil sonra hata olmasın eskiz diye böyle gösterdiğini düşünüyorum yani ben kasayı değil amerikan panel kapıyı onayladım\".",
+      "kural": "İç kapının kanadı lambalıdır. Lamba iki yanda ve üstte kasanın yüzünü örter; altta lamba yoktur. Kanat yerden `alt_bosluk_mm` yukarıda başlar (parke boşluğu). Gövde kademeye girer. Gövde ile kasa, gövde ile bini, lamba ile kasa yüzü arası `kasa_boslugu_mm`'dir. Kasa (`kapi_kasasi`) değişmez. Şimdilik yalnız iş emrinde `rehber.ic_kapi: \"lambali\"` yazan evde (63 m²).",
+      "okuma": "Oturumun okuması, Lokman'ın sözü değil: (1) \"kapı genişliği\" kanadın kalınlığıdır. (2) Lambanın kalınlığı 1,5 cm kaldı; 2,5 cm lambanın çıkıntısıdır (iğnenin yeri ve \"2,5 doğru\" sözü). (3) Gövdenin kalınlığı 31 mm çıkar: kademenin net derinliği (32 − 1) kadar. (4) Menteşe ekseni lambanın dış yüzünde, menteşe kenarındadır. (5) Kol çizimi öncekiyle aynı biçimdedir. (6) Kartın ölçü yazısı (82 × 196) ve yükleme listesi değişmedi.",
+      "kod": "araclar/paket/rehber/sahne.js › İç kapılar (LAMBALI)"
     }
   }
 }

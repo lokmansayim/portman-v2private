@@ -7,6 +7,8 @@ const D212 = !!D.d212;
 // TASLAK (çelik kapıya derinlik; Lokman, 6 Aralık 2026 18:48:25 UTC): veride `kapi_derin` yokken kapalıdır (hiçbir evde yok; 63 m²'nin mühürlü izi aynı kalır).
 // Lokman'ın onayından sonra yalnız 63 m² evin verisine yazılır (M-22 onun sözüyle açılır, iz D-02 ile yeniden alınır).
 const KAPI_DERIN = D212;
+// BK-148 (D-255): lambalı iç kapı yalnız İş Emri'nde `rehber.ic_kapi: "lambali"` yazan evde (63 m²); öteki evlerin kanadı aynen kalır.
+const LAMBALI = !!D.ic_kapi_lamba;
 const $ = id => document.getElementById(id);
 const now = () => performance.now() / 1000;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2242,13 +2244,27 @@ D.doors.forEach((d, i) => {
   const kal = kp ? KK.kanat_kalinligi_mm / 10 : 4, kay = kp ? kkYari(kp.t) - KK.kademe_mm / 10 + KK_T + kal : 0;   // cm
   const zy = kp ? -(d.open[0] * d.closed[1] - d.open[1] * d.closed[0]) * kal / 200 : 0;
   g.position.set(X(d.hinge[0] + d.open[0] * kay), 0, Z(d.hinge[1] + d.open[1] * kay));
-  const leaf = mesh(new THREE.BoxGeometry(0.80, 1.96, kal / 100), mat('door', AD.dograma));
-  leaf.position.set(0.41, 0.98, zy); g.add(leaf);
-  const kn = mesh(new THREE.BoxGeometry(0.025, 0.12, 0.08), mat('steel', AD.dograma)); kn.position.set(0.72, 1.02, zy); g.add(kn);
+  const A = LAMBALI && kp ? (kp.ops && kp.ops.length > 1 ? kp.ops : [kp.op]).find(o => o.kind === 'door' && kapiKanadi(kp, o) === d) : null;
+  if (A) {
+    // Lambalı iç kapı (`ic_kapi_kanadi`; BK-148, D-255; Lokman, 19.12.2026 05:43:37 UTC, eskize: "bunu onaylıyorum"). Gövde kademeye girer; lamba iki yanda ve üstte
+    // kasanın yüzünü örter; altta parke boşluğu, lamba yok. Gövde ile kasa, gövde ile bini, lamba ile kasa yüzü arasında aynı boşluk. Menteşe ekseni lambanın dış yüzünde, kenarında.
+    const L = D.sac.ic_kapi_kanadi, kl = L.kanat_kalinligi_mm / 10, lc = L.lamba_cikinti_mm / 10, lk = L.lamba_kalinligi_mm / 10, bs = L.kasa_boslugu_mm / 10, alt = L.alt_bosluk_mm / 10;
+    const zb = -(d.open[0] * d.closed[1] - d.open[1] * d.closed[0]) / 100;   // cm başına: dış yüzden duvar eksenine doğru
+    const gen = A.a1 - A.a0 - 2 * (KK_T + bs), ust = A.top - KK_T - bs, w = kkYari(kp.t) + bs + lk, u = KK_T + bs - lc;   // gövdenin eni, üstü; dış yüzün eksenden uzaklığı; lambanın kenarı (pano ucundan)
+    g.position.set(X(d.hinge[0] + d.open[0] * w + d.closed[0] * u), 0, Z(d.hinge[1] + d.open[1] * w + d.closed[1] * u));
+    const dm = mat('door', AD.dograma);
+    const govde = mesh(new THREE.BoxGeometry(gen / 100, (ust - alt) / 100, (kl - lk) / 100), dm); govde.position.set((lc + gen / 2) / 100, (ust + alt) / 200, zb * (lk + (kl - lk) / 2)); g.add(govde);
+    const lamba = mesh(new THREE.BoxGeometry((gen + 2 * lc) / 100, (ust + lc - alt) / 100, lk / 100), dm); lamba.position.set((lc + gen / 2) / 100, (ust + lc + alt) / 200, zb * lk / 2); g.add(lamba);
+    const kn = mesh(new THREE.BoxGeometry(0.025, 0.12, (kl + 5) / 100), mat('steel', AD.dograma)); kn.position.set((lc + gen - 9) / 100, 1.02, zb * kl / 2); g.add(kn);
+  } else {
+    const leaf = mesh(new THREE.BoxGeometry(0.80, 1.96, kal / 100), mat('door', AD.dograma));
+    leaf.position.set(0.41, 0.98, zy); g.add(leaf);
+    const kn = mesh(new THREE.BoxGeometry(0.025, 0.12, 0.08), mat('steel', AD.dograma)); kn.position.set(0.72, 1.02, zy); g.add(kn);
+  }
   const a0 = Math.atan2(d.closed[1], d.closed[0]);
   let da = Math.atan2(d.open[1], d.open[0]) - a0; da = Math.atan2(Math.sin(da), Math.cos(da));
   g.rotation.y = a0;
-  add(AD.dograma, g, i, { kod: M.ic_kapi.kod, ad: kart(M.ic_kapi.kod), satir: [['Oda', roomName(d.room)], ['Bu proje', M.ic_kapi.not], ...kartSat(M.ic_kapi.kod)] }, { ackapa: [{ el: g, tip: 'don', taban: a0, max: da * 0.9 }] });
+  add(AD.dograma, g, i, { kod: M.ic_kapi.kod, ad: kart(M.ic_kapi.kod), satir: [['Oda', roomName(d.room)], ['Bu proje', M.ic_kapi.not], ...(A ? [['Kanat', (L => `lambalı · kalınlık ${fmtc(L.kanat_kalinligi_mm / 10)} cm · lamba ${fmtc(L.lamba_cikinti_mm / 10)} × ${fmtc(L.lamba_kalinligi_mm / 10)} cm, iki yanda ve üstte · kasayla arası ${fmtc(L.kasa_boslugu_mm)} mm · altta ${fmtc(L.alt_bosluk_mm / 10)} cm parke boşluğu`)(D.sac.ic_kapi_kanadi)]] : []), ...kartSat(M.ic_kapi.kod)] }, { ackapa: [{ el: g, tip: 'don', taban: a0, max: da * 0.9 }] });
 });
 /* Pencereler ve dış kapı (doğrama adımında kanatlar ve kapılar sırayla açılıp kapanır, Lokman 26.10.2026). Pencere tipleri veriden (D.pencere):
    b180 = Lokman'ın 180/180 çizimi (4 bölme), acilir = ilk kanat içe döner, surgulu = ikinci kanat kayar, vasistas = alttan devrilir. */

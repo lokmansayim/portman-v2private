@@ -1566,7 +1566,8 @@
     "D-213",
     "D-218",
     "D-220",
-    "D-222"
+    "D-222",
+    "D-255"
    ],
    "pr": [
     360
@@ -1652,20 +1653,27 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPAXaUqexz3aXbdQ8m5ciprD",
      "kapanis": "2026-12-08T05:13Z",
      "karar": "D-222"
+    },
+    {
+     "tarih": "2026-12-19T05:43:37Z",
+     "soz": "bunu onaylıyorum; karar kartı: Doğru, koda al ve mührü aç",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPFLtJbykWhagvp8Y2BgLQMc",
+     "kapanis": "2026-12-19T05:49Z",
+     "karar": "D-255"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "2a46d68478b4fcbf"
+     "iz": "cc334c5a3de55699"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "d3c8c8ef224e6f67"
+     "iz": "96b2b736eee776ec"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "114c8143a0e57785"
+     "iz": "465f98f397a9ca93"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
