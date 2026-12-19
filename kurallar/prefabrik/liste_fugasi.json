@@ -1,0 +1,32 @@
+{
+  "sema": "portman.prefabrik_liste_fugasi/1",
+  "kural": "D-258",
+  "is": "BK-150",
+  "durum": "onaylı",
+  "tanim": "Yükleme listesinde fuga tek cepheye sınırlanır. İş Emri'nin Açıklama'sı \"fugalı\" yazıyorsa ve `yapi.fugali_cepheler` doluysa liste fugayı yalnız o cephelerin duvarlarında sayar. Bir cephenin duvarları: dış yüzü o cepheye bakan dış duvarlar ve o cepheye açılan verandanın içine bakan dış duvarlar. O duvarların panoları (FUGALI) adını alır. H latası o duvarların H'larından, köşe latası o duvarların ucundaki köşe direklerinden, pencere latası o duvarlardaki pencere ve dış kapıdan sayılır. Açık mahale bakan duvar yalnız mahalin açıldığı cephelere girer. Açıklama fugalı yazmıyorsa listede fuga yoktur. `yapi.fugali_cepheler` yoksa liste bütün dış cepheyi sayar (eski yol).",
+  "soz": [
+    "Lokman, 17 Aralık 2026 22:18:32 UTC: \"birde ön cephe suga desen fuga araları sık olsun\"",
+    "Lokman, 17 Aralık 2026 22:45:40 UTC (teklif sohbeti, karttan seçim): \"Yalnız ön cephe fugalı\"",
+    "Lokman, 19 Aralık 2026 06:32:56 UTC (eskizde Okuma 2'nin üstüne): \"evet doğrusu bu bütünlük arz ediyor 9 pano fugalı\"",
+    "Lokman, 19 Aralık 2026 06:35:11 UTC (soru: \"Yükleme listesine tek cephe fuga kuralı bu sayımla girsin mi?\"): \"Bu sayımla girsin\""
+  ],
+  "deger": {
+    "veranda_duvari": true,
+    "h_lata_yedek": 3,
+    "kose_latasi_kose_basina": {
+      "150": 1,
+      "130": 1
+    },
+    "kaynak": "Yedek ve köşe başına lata `kurallar/liste/prefabrik.json › fugali_cephe` satırından okunur (Lokman 13 Ekim 2026); tek cephede de aynı sayı kartla onaylandı. `veranda_duvari`: cepheye açılan verandanın içine bakan duvar da o cephenin duvarıdır (onaylı eskiz, Okuma 2)."
+  },
+  "hakem": {
+    "neyle": "Lokman'ın onayladığı eskiz (Okuma 2) ve karttaki sayım tablosu; ondan dondurulan hedef testler/motor/veri/D258_liste_fugasi_beklenen.json. Girdi onaylı evin İş Emri'dir: testler/teklif_formu/TK21_r08/is_emri.json + Açıklama \"Ön cephe fugalı\". Gerçek yalnız ön cephesi fugalı yükleme listesi depoda ve disk arşivinde yok.",
+    "olcuyle": "Fugalı pano 9, H latası 9, köşe latası 4 + 4, pencere latası 6 + 1; hedefle fark 0. Açıklama'sı fugalı yazmayan aynı evin listesi aynı (120 satır). Cephe anahtarı olmayan fugalı listenin sayımı aynı."
+  },
+  "tasiyan_evler": {
+    "testler/teklif_formu/TK21_r08/is_emri.json": "Bahadır Gardaşım 60 m² evi: ön cephe fugalı; test Açıklama'yı kendisi ekler (onaylı teklifte fuga listede yok, D-253)"
+  },
+  "kapsam_disi": "Taşan verandalı ev ve kubbeli ev: sayımın onaylı kuralı yok, liste yazılmaz (açık hata). Nişli ve L verandalı evde sayım tanımdan çıkar ama hedefi yok: bilinmiyor. Fugalı karkaslı pencere panosu, fugalı karkaslı çelik kapı panosu ve H latasının fiyatı (CRM'de karşılığı yok; fiyatsız kalır). Pafta kipi (`--yapi`): cephe bilgisi yok, bütün dış cephe sayılır. 250 cm dışındaki duvar yüksekliği (`yapi.fugali_cepheler` yalnız 250 cm'de, D-250). Montaj rehberi ve teklif formu.",
+  "kod": "motor/prefabrik_liste.py › LISTE_FUGASI, aciklama_fugali, fugali_duvarlar, model_motor (`fuga_siniri`, pano `fugali`), liste (`fs`)",
+  "test": "testler/motor/test_d258_liste_fugasi.py"
+}
