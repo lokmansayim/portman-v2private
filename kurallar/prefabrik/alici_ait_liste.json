@@ -1,0 +1,34 @@
+{
+  "sema": "portman.prefabrik_alici_ait_liste/1",
+  "kural": "D-264",
+  "is": "BK-155",
+  "durum": "onaylı",
+  "tanim": "İş Emri'nin `alici_ait.kalemler`'i çatı kaplamasını alıcıya ait yazarsa yükleme listesi trapez sac ve trapez sac mahyası satırlarını adet 0, formül \"alıcıya ait\" yazar; mahya bandı, trapez vida 5,5 × 60, ters mahya, metal tahta, 8'lik trapez uç ve dayson gider. Kalemler tavan alçıpanını yazarsa tavan beyaz alçıpan ve tavan yeşil alçıpan satırları adet 0 yazılır; alçıpan vidası yalnız kalan levhalardan sayılır; tavan omegası gider. Satırlar listede kalır, adları değişmez (çatı şiltesindeki gibi, D-126).",
+  "soz": [
+    "Lokman, 19 Aralık 2026 18:00:29 UTC (soru: \"46 m2 ofis listesinde tablodaki satırlar alıcıya ait diye 0 yazılsın mı?\"; karttan seçim): \"Tablodaki gibi düşsün\" (seçeneğin metni: \"Trapez sac, trapez mahya ve tavan alçıpanı 0 yazılır. Mahya bandı, 5,5 × 60 vida ve tavan omegası gider.\")"
+  ],
+  "deger": {
+    "cati_kaplamasi": {
+      "tanima": [["çatı", "kaplama"], ["trapez", "saç"], ["trapez", "sac"]],
+      "sifirlanan_satirlar": ["Trapez sac"],
+      "giden_satirlar": ["Mahya bandı", "Trapez vida 5,5 × 60 (trapez sac)", "Ters mahya (dere içi)", "8'lik trapez uç", "Dayson (çatı renginde)"],
+      "kaplama": "trapez"
+    },
+    "tavan_alcipani": {
+      "tanima": [["tavan", "alçıpan"]],
+      "sifirlanan_satirlar": ["Tavan beyaz alçıpan", "Tavan yeşil alçıpan"],
+      "giden_satirlar": ["60'lık tavan omegası (ters tavan)"]
+    },
+    "kaynak": "`tanima`: kalemde (Türkçe küçük harfle) bir gruptaki bütün kelimeler geçerse kalem tanınır. `sifirlanan_satirlar`: 1006 Çatı ve 1004 Tavan grubunda adı bununla başlayan satırlar. `giden_satirlar`: adedi değişmeyen satırlar (testin denetlediği)."
+  },
+  "hakem": {
+    "neyle": "Gerçek yükleme listesi: Drive AIPrefabrik › NEHIR PREFABRIK 82M2 YUKLEME LISTESI.pdf (paftanın açıklaması: \"Trapez saç ve mahya alıcıya ait. Ters mahya gidecek.\"). Listede trapez sac (4400, 3400) ve trapez sac mahyası satırlarının adedi boş; ters mahya 4, metal tahta 8, mahya bandı 3, trapez vida 5,5 × 60 1000, 8'lik trapez uç 6, dayson 4 gider. Tavan alçıpanı için gerçek örnek yok: Lokman'ın 19 Aralık 2026 kartındaki tablo (46 m² ofis paftası: \"tavan alçıpanı gitmez\").",
+    "olcuyle": "Kalemli İş Emri'nin listesinde yalnız kuralın satırları değişir; satır sayısı, sırası ve öteki satırlar aynı; fark 0. Kalemsiz İş Emri'nin listesi aynı."
+  },
+  "tasiyan_evler": {
+    "testler/kor/projeler/AP22/is_emri.json": "82 m² çapraz cumbalı ev: kalem \"trapez saç ve mahya\""
+  },
+  "kapsam_disi": "Trapez sac dışındaki çatı kaplaması (sandviç panel, tek kat panel, metal kiremit, OSB + shingle): onaylı örnek yok, liste yazılmaz (açık hata). Tavan omegasının, asma tavan profillerinin ve tavan boyasının alıcıya ait hâli. Çelik liste. Montaj rehberi ve kart modeli. Teklif formunun metni.",
+  "kod": "motor/prefabrik_liste.py › ALICI_AIT_LISTE, alici_kalemi, liste (1004 Tavan, 1006 Çatı)",
+  "test": "testler/motor/test_d264_alici_ait_liste.py"
+}
