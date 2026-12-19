@@ -10,7 +10,10 @@ bütün parçaları atılır ve yerlerine bu dosyanın parçaları konur. Rehber
 - **Adım sırası, aşık ve dere** kural dosyasından (`kurallar/rehber/parapet_cati.json`): Lokman'ın 19 Aralık 2026 sözleri.
 - **Aşık sıraları** liste ve kart modelinin kuralından (`motor.prefabrik_liste.asik_mesafeleri`).
 
-Bilinmeyen parça çizilmez: parapet kaplaması, tavan omegası ve tavan, çatı izolasyonu.
+- **Tavan omegası ve çatı izolasyonu** 63 m²'nin kuralıyla (Lokman kartı 19 Aralık 2026 21:23:19 UTC: "Olsun, standart evdeki gibi").
+- **Çatı örtüsü** 63 m²'nin kubbesi gibi: OSB + bitüm izolasyon + yaprak shingle (Lokman, 19 Aralık 2026 21:24:13 UTC).
+
+Bilinmeyen parça çizilmez: parapet kaplaması, tavan H'ları ve alçıpan, mahyada ve kırma çizgisinde shingle kapağı.
 """
 from __future__ import annotations
 
@@ -222,42 +225,150 @@ def _dere(W: float, D: float, zb: float, KR: dict) -> list[dict]:
     return out
 
 
-def _kaplama(W: float, D: float, zb: float, C: dict, KR: dict) -> list[dict]:
-    """Çatı kaplaması (Lokman kartı 19 Aralık 2026 21:02:42 UTC: "Olsun, dereden sonra"): her yüzde tek düz levha, aşıkların üstünde; sonra
-    mahya ve dört kırma çizgisinde mahya sacı. Hadve ve levha dizilimi çizilmez (gösterim; kural dosyası `cati_kaplamasi`)."""
-    G = KR["cati_kaplamasi"]["deger"]["gosterim"]
+def _yuzler(W: float, D: float, zb: float, C: dict):
+    """Kırmanın dört yüzü kendi düzleminde: u saçak boyunca, s eğim boyunca makas ucundan (cm). `p3(c, u, s, h)` binadaki nokta; h makasın üst
+    düzleminden yüzeye dik yükseklik. Kot düşey kaydırmayla bulunur (z + h / cos): komşu yüzlerin katmanları kırma çizgisinde ve mahyada tam
+    buluşur (kubbedeki yol, `ek._kubbe_catisi`)."""
+    from shapely.geometry import Polygon
     tan = C["egim_yuzde"] / 100
     k = math.hypot(1, tan)
     co, si = 1 / k, tan / k
     uc = C["sacak_cm"]
-    rect = (-uc, -uc, W + uc, D + uc)
+    x0, y0, x1, y1 = -uc, -uc, W + uc, D + uc
     yari = (D + 2 * uc) / 2
     egik = yari * k
     z_uc = zb + C["topuk_cm"]
-    n0 = SS.parcalar()["asik"]["deger"]["yukseklik_mm"] / 10 + G["asik_ustunden_cm"]
-    n1 = n0 + G["sac_kalinlik_cm"]
-    P = lambda s, n: (s * co - n * si, z_uc + s * si + n * co)
-    dort = [[P(0, n0), P(egik, n0), P(egik, n1), P(0, n1)]]
-    out = []
-    for cephe in range(4):
+
+    def p3(c: int, u: float, s: float, h: float):
+        d, z = s * co, z_uc + s * si + h / co
+        return ((x0 + u, y0 + d, z), (x1 - d, y0 + u, z), (x0 + u, y1 - d, z), (x0 + d, y0 + u, z))[c]
+
+    yuz = []
+    for c in range(4):
+        Lc = (x1 - x0) if c in (0, 2) else (y1 - y0)
+        q = [(0.0, 0.0), (Lc, 0.0), (Lc - yari, egik), (yari, egik)]
+        yuz.append(Polygon(q[:3] if abs(Lc - 2 * yari) < 1e-6 else q))
+    return yuz, p3, egik
+
+
+def _dere_kenari(C: dict, KR: dict) -> float:
+    """Derenin 1. parçasının aşıkların üstündeki 11 cm'lik kenarı: üst yüzünün makasın üst düzleminden yüzeye dik yüksekliği (cm). OSB bu
+    kenarın üstüne biner (kubbede kapamanın üst şeridinin üstüne bindiği gibi)."""
+    DK = KR["ozel_bukum_dere"]["deger"]
+    tan = C["egim_yuzde"] / 100
+    co = 1 / math.hypot(1, tan)
+    kay = DK["parapet_dis_yuzu_cm"] - C["sacak_cm"]          # kesitin d'si parapetin dış yüzünden; makasın ucu bundan bu kadar içeride
+    return max((z - (C["topuk_cm"] + (d - kay) * tan)) * co for d, z in DK["parca_1"]["kesit_cm"][-2:]) + DK["sac_mm"] / 20
+
+
+def _ortu(W: float, D: float, zb: float, C: dict, KR: dict) -> list[dict]:
+    """Çatı örtüsü: OSB + bitüm izolasyon + yaprak shingle (Lokman, 19 Aralık 2026 21:24:13 UTC: "çatı kaplamasını 63 m² nin Kubbesindeki gibi
+    OSB + Ziftli Membran + Shingle yap"). Katmanlar ve ölçüler 63 m²'nin kubbesinden (`ek.KUBBE_KATMAN`, `ek.KUBBE_YAPRAK`, kural tablosu
+    `kubbe_kaplamasi`, `kubbe_bitum`); OSB levhaları ana çatının dizilim kuralıyla (`osb_dizilimi`: 122 × 244 cm, uzun kenar eğim boyunca,
+    komşu sütun yarım levha şaşırtmalı). Mahyada ve kırma çizgisinde kapak yoktur: kubbede de yok."""
+    from shapely.geometry import Polygon, box
+    K, Y_ = EK.KUBBE_KATMAN, EK.KUBBE_YAPRAK
+    OD = SS.parcalar()["osb_dizilimi"]["deger"]
+    EN, BOY, ALAN = OD["levha_en_cm"], OD["levha_boy_cm"], OD["en_kucuk_parca_cm2"]
+    yuz, p3, egik = _yuzler(W, D, zb, C)
+    h_osb = max(K["asik"] + EK.SAC, _dere_kenari(C, KR))
+    h_kiv = h_osb + K["osb"]
+    h_mem = h_kiv + K["membran"]
+    hz, hy = h_mem + K["shingle"] / 2, h_mem + K["shingle"]
+    soz = KR["cati_kaplamasi"]["soz"]
+
+    def govde(M, P, c, ha, hb):
+        r = list(P.exterior.coords)[:-1]
+        EK._govde(M, [p3(c, u, s, ha) for u, s in r], [p3(c, u, s, hb) for u, s in r])
+
+    osb, bit, shi = [], [], []
+    for c, P in enumerate(yuz):
+        u0, s0, u1, s1 = P.bounds
+        n, sut, a0 = 0, 0, u0
+        while a0 < u1 - 0.01:
+            sira, b0 = 0, s0 - (BOY / 2 if sut % 2 else 0)
+            while b0 < s1 - 0.01:
+                Q = P.intersection(box(a0, b0, a0 + EN, b0 + BOY))
+                Q = [g for g in getattr(Q, "geoms", [Q]) if g.geom_type == "Polygon" and g.area > ALAN]
+                if Q:
+                    sira += 1
+                    M = {"v": [], "f": []}
+                    for g in Q:
+                        govde(M, g, c, h_osb, h_kiv)
+                    tam = len(Q) == 1 and abs(Q[0].area - EN * BOY) < 1
+                    osb.append({"adim": "osb", "sira": c * 100 + n, "sirali": True, "ad": "OSB 11 mm", "kod": None, "mat": "osb", "mesh": M,
+                                "satir": [["Bu parça", f"{CEPHE[c]} yüz · {sut + 1}. sütun {sira}. levha · " +
+                                           (f"tam levha {_cm(EN)} × {_cm(BOY)} cm" if tam else f"{_cm(EN)} × {_cm(BOY)} cm levhadan kesilir")],
+                                          ["Oturma", "uzun kenarı aşıklara dik; aşıkların üstüne vidalanır"],
+                                          ["Alt kenar", "saçakta derenin 11 cm'lik kenarının üstüne biner"], ["Kural", soz]]})
+                    n += 1
+                b0 += BOY
+            a0 += EN
+            sut += 1
         M = {"v": [], "f": []}
-        _supur(M, rect, cephe, dort)
-        out.append({"adim": "kaplama", "sira": cephe, "sirali": True, "ad": "Trapez sac", "kod": None, "mat": "roof", "mesh": M,
-                    "satir": [["Bu parça", f"{CEPHE[cephe]} yüz · eğim boyunca {_cm(egik)} cm"], ["Sıra", "derenin 2. parçasından sonra"],
-                              ["Alt kenar", "derenin 11 cm'lik kenarının üstüne biner"], ["Gösterim", "yüz tek levha çizildi; hadveler ve levha dizilimi çizilmedi"],
-                              ["Kural", KR["cati_kaplamasi"]["soz"]]]})
-    zt = z_uc + egik * si + (n1 + G["mahya_kalinlik_cm"] / 2) * co
-    zk = z_uc + (n1 + G["mahya_kalinlik_cm"] / 2) * co
-    x0, y0, x1, y1 = rect
-    hatlar = [("mahya", (x0 + yari, y0 + yari, zt), (x1 - yari, y0 + yari, zt))] + [
-        ("kırma çizgisi", (cx, cy, zk), (tx, y0 + yari, zt)) for cx, cy, tx in
-        ((x0, y0, x0 + yari), (x1, y0, x1 - yari), (x1, y1, x1 - yari), (x0, y1, x0 + yari))]
-    for i, (yer, a, b) in enumerate(hatlar):
-        L = math.dist(a, b)
-        out.append({"adim": "kaplama", "sira": 10 + i, "sirali": True, "ad": "Trapez sac mahyası", "kod": None, "mat": "ridge",
-                    "cubuk": [[round(v, 2) for v in (*a, *b)] + [2 * G["mahya_kanat_cm"], G["mahya_kalinlik_cm"], 0, 0, 1]],
-                    "satir": [["Bu parça", f"{yer} · {_cm(L)} cm"], ["Sıra", "trapez sacdan sonra; altına mahya bandı"],
-                              ["Gösterim", "mahya düz şerit çizildi"]]})
+        govde(M, P, c, h_kiv, h_mem)
+        bit.append({"adim": "kaplama", "sira": c, "sirali": True, "ad": "Bitüm izolasyon", "kod": None, "mat": "bitum", "surme": True, "mesh": M,
+                    "satir": [["Bu parça", f"{CEPHE[c]} yüz · OSB'nin üstüne fırçayla sürülür, siyah"], ["Sıra", "OSB'den sonra, yaprak shingle'dan önce"],
+                              ["Kural", soz]]})
+        # Yaprak shingle: kubbedeki desen (`ek._kubbe_catisi`): altıgen yapraklar sıra sıra, her sıra yarım yaprak kaydırılır; zemin koyu
+        YP, Z = {"v": [], "f": []}, {"v": [], "f": []}
+        govde(Z, P, c, h_mem, hz)
+        p_, e_, bo = Y_["adim"], Y_["sira"], Y_["bosluk"]
+        for r in range(int(s1 // e_) + 2):
+            k0 = math.floor((u0 - (p_ / 2 if r % 2 else 0)) / p_) - 1
+            for k in range(k0, int((u1 - u0) // p_) + k0 + 4):
+                um, sb = k * p_ + (p_ / 2 if r % 2 else 0), r * e_ - e_ * Y_["sarkma"]
+                alti = Polygon([(um - p_ / 6, sb), (um + p_ / 6, sb), (um + p_ / 3, sb + e_), (um + p_ / 6, sb + 2 * e_), (um - p_ / 6, sb + 2 * e_),
+                                (um - p_ / 3, sb + e_)]).buffer(-bo / 2, join_style=2)
+                gor = alti.intersection(box(u0 - 1, sb, u1 + 1, sb + 2 * e_ * (1 - Y_["golge"]))).intersection(P)
+                for g in getattr(gor, "geoms", [gor]):
+                    if g.geom_type == "Polygon" and g.area > 1.0:
+                        govde(YP, g, c, hz, hy)
+        shi.append({"adim": "kaplama", "sira": 10 + c, "sirali": True, "ad": "Yaprak shingle (antrasit)", "kod": None, "mat": "shingle", "mesh": YP,
+                    "zemin": Z, "zemin_mat": "golge",
+                    "satir": [["Bu parça", f"{CEPHE[c]} yüz · bitüm izolasyonun üstünde"],
+                              ["Desen", "altıgen yaprak; her sıra yarım yaprak kaydırılır. Yaprak ölçüsü gösterimdir (kubbedeki gibi)"],
+                              ["Mahya ve kırma", "kapak çizilmedi (kubbede de yok)"], ["Kural", soz]]})
+    return osb + bit + shi
+
+
+def _yalitim(W: float, D: float, zb: float, K: dict, FR: dict, ic: tuple[float, float], KR: dict) -> list[dict]:
+    """Çatı izolasyonu: 10 cm rulo cam yünü, makasların arasındaki gözlere (63 m² kuralı: `sahne.js` › çatı izolasyonu; şerit tavan omegalarının
+    üstünde, makas tabanından 0,1 cm yukarıda, 10 cm kalın; makasın yan yüzünden 0,2 cm boşluk). Gözler makasların planından çıkar: iç duvar
+    yüzlerinin içi, ana, kısa ve çapraz makasların dışı. Köşe gözünü çapraz makas iki üçgene böler. Göz sayısı tavan paneli sayısını tutmazsa
+    rehber kurulmaz."""
+    from shapely.geometry import LineString, box
+    from shapely.ops import unary_union
+    T, H0 = 10.0, 0.1
+    a, b = ic                                                   # iç yüz: duvarın dış yüzünden a, boy b (vekil ev, `izo.ana`)
+    hat = []
+    for r in K["yerlesim"]:
+        if r["grup"] not in ("tam", "kesik", "kisa", "capraz"):
+            continue
+        fr = FR[r["cerceve"]]
+        xs = [x for p in fr["parcalar"] for x in (p["x1"], p["x2"])]
+        o, u = r["o"], r["u"]
+        uclar = [((o[0] + u[0] * x) / 10, (o[1] + u[1] * x) / 10) for x in (min(xs), max(xs))]
+        sirt = max(p["sirt"] for p in fr["parcalar"]) / 10
+        hat.append(LineString(uclar).buffer(sirt / 2 + 0.2, cap_style=2))
+    G = box(a, a, W - a, a + b).difference(unary_union(hat))
+    G = sorted((g for g in getattr(G, "geoms", [G]) if g.area > 100), key=lambda g: (round(g.bounds[0]), round(g.bounds[1])))
+    n_panel = K["adet"]["tavan"] + K["adet"]["kose"]
+    if len(G) != n_panel:
+        raise ValueError(f"çatı izolasyonu: makasların arasında {len(G)} göz, tavan paneli {n_panel}")
+    out = []
+    for i, g in enumerate(G):
+        r_ = list(g.simplify(0.01).exterior.coords)[:-1]
+        M = {"v": [], "f": []}
+        EK._govde(M, [(x, y, zb + H0) for x, y in r_], [(x, y, zb + H0 + T) for x, y in r_])
+        x0_, y0_, x1_, y1_ = g.bounds
+        tur = ("köşede, çapraz makasın yanında; yün üçgen kesilir" if len(r_) == 3 else
+               "iki ana makasın arasında" if y1_ - y0_ > b - 1 else "uçta, iki kısa makasın arasında")
+        out.append({"adim": "yalitim", "sira": i, "sirali": True, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "kod": None, "mat": "izocam",
+                    "mesh": M, "alan_m2": round(g.area / 1e4, 2),
+                    "satir": [["Bu parça", f"{i + 1}. göz · {tur} · {_cm(round(g.area / 1e4, 2))} m²"],
+                              ["Serme", "tavan omegalarının üstüne; tavan panelinin gözünü doldurur"],
+                              ["Kural", KR["yalitim"]["soz"]]]})
     return out
 
 
@@ -301,9 +412,10 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     for i, a in enumerate(sira):
         S[a] = 3 + n_oda + i
     S["dograma"] = 3 + n_oda + len(sira)
-    # Şablon bu adımların malzemesini parça olmasa da kurar (`sahne.js`: tavan); adım numarası olmalı. Parçası yoktur.
-    S["tomega"] = S["alcipan"] = S["omega"]
+    # Şablon bu adımın malzemesini parça olmasa da kurar (`sahne.js`: tavan alçıpanı); adım numarası olmalı. Parçası yoktur.
+    S["alcipan"] = S["omega"]
     eski = d["S"]
+    iz = d["izo"]["ana"]                                  # vekil evin iç yüzleri: çatı izolasyonunun gözleri bunun içinde
 
     # --- ek parçalar
     ek, say, boy = [], {}, {}
@@ -321,15 +433,19 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     ek += _asiklar(W, D, zb, C, KR)
     ek += _dere(W, D, zb, KR)
     ek += _inisler(W, D, zb, KR)
-    ek += _kaplama(W, D, zb, C, KR)
+    ek += _yalitim(W, D, zb, K, FR, (iz["bas"], iz["L"]), KR)
+    ek += _ortu(W, D, zb, C, KR)
     for e in ek:
         e["adim"] = S[e["adim"]]
     n_asik = sum(1 for e in ek if e["ad"].startswith("Aşık"))
+    n_izo = sum(1 for e in ek if e["adim"] == S["yalitim"])
+    n_osb = sum(1 for e in ek if e["adim"] == S["osb"])
 
     # --- beşik çatının parçaları atılır
     d["S"], d["N"] = S, S["dograma"]
     d["ek"] = ek
-    d["makas"], d["kalkan"], d["sacak"], d["omega"], d["sundurma"] = [], [], [], [], []
+    d["makas"], d["kalkan"], d["sacak"], d["sundurma"] = [], [], [], []
+    # tavan omegaları (`d["omega"]`) vekil evin hatlarıdır: 63 m² kuralı, odalarda mahyaya paralel (Lokman kartı 19 Aralık 2026 21:23:19 UTC)
     d["yuz"] = {}
     d["asik"] = {"yuzler": {}}
     d["dere"] = {"hatlar": [], "inisler": []}
@@ -369,14 +485,19 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
         "asik": [["-", "Aşık (omega)", f"{n_asik} hat"], ["-", "Kesit", EK.ASIK_YAZI], ["-", "Sıra aralığı", "mahyadan 60 cm"]],
         "dere": [["-", "Özel büküm dere · 1. parça", KR["ozel_bukum_dere"]["deger"]["parca_1"]["adet_yazi"]], ["-", "İniş", "4 köşede"],
                  ["-", "Kesit", KR["ozel_bukum_dere"]["deger"]["parca_1"]["yazi"]], ["-", "Sac", KR["ozel_bukum_dere"]["deger"]["sac_yazi"]]],
-        "kaplama": [["-", "Trapez sac", "4 yüz"], ["-", "Trapez sac mahyası", "1 mahya + 4 kırma çizgisi"]],
+        "tomega": [r_ for r_ in A[eski["tomega"]]["rows"] if r_[0] not in (None, "-")],
+        "yalitim": [["-", "Çatı izolasyonu", f"{n_izo} göz · {_cm(round(sum(e['alan_m2'] for e in ek if e['adim'] == S['yalitim']), 1))} m²"],
+                    ["-", "Malzeme", "10 cm rulo cam yünü"]],
+        "osb": [["-", "OSB 11 mm", f"{n_osb} levha · {_cm(SS.parcalar()['osb_dizilimi']['deger']['levha_en_cm'])} × "
+                 f"{_cm(SS.parcalar()['osb_dizilimi']['deger']['levha_boy_cm'])} cm levhadan"]],
+        "kaplama": [["-", "Bitüm izolasyon", "4 yüz · fırçayla sürülür"], ["-", "Yaprak shingle (antrasit)", "4 yüz"]],
         "dere2": [["-", "Özel büküm dere · 2. parça", KR["ozel_bukum_dere"]["deger"]["parca_2"]["adet_yazi"]],
                   ["-", "Kesit", KR["ozel_bukum_dere"]["deger"]["parca_2"]["yazi"]], ["-", "Sac", KR["ozel_bukum_dere"]["deger"]["sac_yazi"]]],
     }
     # Yükleme listesi (D-260): çatı satırları adımlara bağlanır. Listenin adedi üretim dosyasının adediyle tutmazsa rehber kurulmaz
     # (aynı sayıyı iki kaynak verir: D-28 madde 1).
     LS = {"makas": ("Makas (ana",), "kisa": ("Makas (kısa", "Makas (çapraz"), "tavanp": ("Tavan paneli",), "catip": ("Çatı paneli",),
-          "parapet": ("Parapet çerçevesi",), "asik": ("Aşık",), "kaplama": ("Trapez sac", "Mahya bandı"), "dere": ("Özel büküm dere · 1.", "Metal dere inişi", "70 mm PVC dere iniş", "Açık dirsek", "Kapalı dirsek", "PVC iniş kelepçesi"), "dere2": ("Özel büküm dere · 2.",)}
+          "parapet": ("Parapet çerçevesi",), "asik": ("Aşık",), "tomega": ("60'lık duvar omegası (asma",), "yalitim": ("Çatı şiltesi",), "dere": ("Özel büküm dere · 1.", "Metal dere inişi", "70 mm PVC dere iniş", "Açık dirsek", "Kapalı dirsek", "PVC iniş kelepçesi"), "dere2": ("Özel büküm dere · 2.",)}
     UR = {"makas": say["tam"] + say["kesik"], "kisa": say["kisa"] + say["capraz"], "tavanp": say["tavan"] + say["kose"], "catip": say["cati"],
           "parapet": say["parapet"]}
     liste_bagli = False
@@ -389,14 +510,15 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
             raise Hata(f"parapetli kırma çatı, {yazi[a_]['ad']}: yükleme listesinde {sum(r_['adet'] for r_ in sat)} adet, üretim dosyasında {UR[a_]}")
         adlar = {x.split(" · ")[0] if a_ not in ("dere", "dere2") else x for x in
                  ("Makas (tam)", "Makas (kesik)", "Kısa makas", "Çapraz makas", "Tavan paneli", "Tavan paneli (üçgen köşe)", "Çatı paneli (üçgen)",
-                  "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça", "Trapez sac", "Trapez sac mahyası")}
+                  "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça")}
         rows[a_] = [[None, f"{r_['kalem'].split(' · ana çatı')[0]} {r_['olcu']}", f"{r_['adet']} {r_.get('birim') or 'adet'}", "liste"] for r_ in sat] + \
                    [x for x in rows[a_] if x[1] not in adlar]
     d["liste_bagli"] = liste_bagli
-    cati = [{"ad": yazi[a]["ad"], "t": yazi[a]["ad"], "p": yazi[a]["metin"], "kamera": copy.deepcopy(ust if a in ("tavanp", "catip") else kam),
-             "rows": rows[a], "drop": 1.4} for a in sira]
+    kamera = {"tomega": A[eski["tomega"]]["kamera"], "yalitim": A[eski["izo"]]["kamera"]}
+    cati = [{"ad": yazi[a]["ad"], "t": yazi[a]["ad"], "p": yazi[a]["metin"],
+             "kamera": copy.deepcopy(kamera.get(a) or (ust if a in ("tavanp", "catip") else kam)),
+             "rows": rows[a], "drop": {"tomega": 0.5, "yalitim": 0.6}.get(a, 1.4)} for a in sira]
     dg = copy.deepcopy(A[eski["dograma"]])
-    dg["p"] = dg["p"].replace("Bu adımda çatı, tavan ve izolasyon gizlenir", "Bu adımda çatı gizlenir")
     d["adimlar"] = duvar + [om] + cati + [dg]
     A0 = d["adimlar"][0]
     A0["p"] = (f"__PROJE__: gövde {_cm(W)} × {_cm(D)} cm, " + ", ".join(a["oda"] for a in duvar if "oda" in a) +
@@ -412,7 +534,8 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
             if catida:
                 yeni += [r_ for a in sira for r_ in rows[a] if r_[0] is None or r_[1].split(" · ")[0] in
                          {"Makas (tam)", "Makas (kesik)", "Kısa makas", "Çapraz makas", "Tavan paneli", "Tavan paneli (üçgen köşe)",
-                          "Çatı paneli (üçgen)", "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere", "Trapez sac", "Trapez sac mahyası"}]
+                          "Çatı paneli (üçgen)", "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere", "OSB 11 mm",
+                          "Bitüm izolasyon", "Yaprak shingle (antrasit)"}]
             continue
         if catida and not (isinstance(x, list) and "dübel" in x[1]):
             continue
@@ -422,12 +545,13 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     # --- kabuk
     kb = d["kabuk"]
     kb["spec"][3] = f"parapetli kırma %{C['egim_yuzde']}"
-    kb["spec"][4] = "gizli dere · özel büküm sac"
+    kb["spec"][4] = "OSB + bitüm + yaprak shingle · gizli dere"
     kb["note"] = (f"Kaynak: İş Emri {ie.get('is_emri_no')} r{int(ie.get('revizyon', 1)):02d} → motorun planı (pano, açıklık, köşe direği, H, oda) ve kimlik "
                   "kartlı modeli (duvar kartları). Çatının çelik karkası orijinal üretim dosyasından: "
                   f"{sum(say[g_] for g_ in ('tam', 'kesik', 'kisa', 'capraz'))} makas, {say['tavan'] + say['kose']} tavan paneli, {say['cati']} üçgen çatı paneli, "
                   f"{say['parapet']} parapet çerçevesi. Adım sırası, aşık ve özel büküm dere kesiti Lokman'ın 19 Aralık 2026 onaylarından. "
-                  "Bu rehberde çizilmeyenler: parapet kaplaması, tavan ve çatı izolasyonu. Trapez sac her yüzde tek levha çizildi.")
+                  "Çatı örtüsü 63 m²'nin kubbesi gibi: OSB, bitüm izolasyon, yaprak shingle. Bu rehberde çizilmeyenler: parapet kaplaması, tavan H'ları "
+                  "ve alçıpan, mahyada ve kırma çizgisinde shingle kapağı.")
     d["parapet"] = {"cerceve": sum(say.values()), "cubuk": sum(len(e["cubuk"]) for e in ek if "uretim" in e),
                     "profil_m": round(sum(boy.values()), 1), "adet": say, "asik_hat": n_asik}
     return d
