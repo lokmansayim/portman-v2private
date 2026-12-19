@@ -2,9 +2,13 @@
   "sema": "portman.prefabrik_girintili_veranda_paneli/1",
   "kural": "D-259",
   "is": "BK-151",
-  "durum": "onay bekliyor",
+  "durum": "onaylı",
   "tanim": "Tek eğimli veranda panelinin eğim boyunca açık yanı evin dış ölçüsünde olmayabilir; gövdenin dış çizgisinde (girintide) olabilir. İş Emri bunu `cati.mahal_catilari › acik_yan_girintide: true` ile yazar. Panelin o kenarı, dayandığı duvarın dış yüzüne kadar uzar; köşe dikmesi, alçak kenardaki kiriş ve eğimli yan kiriş aynı yüzdedir (onaylı 71 m² evdeki gibi). Kenara binen köşe dikmesi kapalı gövde sayılmaz. Anahtarı yazmayan İş Emri eski yoldan gider.",
-  "soz": [],
+  "soz": [
+    "Lokman, 19 Aralık 2026 06:34:39 UTC (çapraz cumbalı eskize): \"çapraz cumbalı değil yanlışın var rehberde yapmıştık bir kaç modelin birleşmesi olacak 71 m² montaj rehberindeki mantıla olacak\"",
+    "Lokman, 19 Aralık 2026 06:51:30 UTC (ilk eskizde küçük odaya): \"bu kısmı bir önceki çizimdeki gibi cumbalı yap yani bu kısım bir önceki gibi ama diğer taraf çatı paneli ve çift çatı olayı doğru\"",
+    "Lokman, 19 Aralık 2026 16:48:49 UTC (kart: \"72 m2 evin çatısı bu yeni çizimdeki gibi mi olsun?\"): \"evet onaylıyorum\""
+  ],
   "deger": {
     "panel_kenari_duvar_dis_yuzunden_cm": 0,
     "dikme_kiris_altinda": true,
