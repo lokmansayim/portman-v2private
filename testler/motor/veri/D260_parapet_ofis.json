@@ -1,0 +1,237 @@
+{
+ "is_emri_no": "PM-TK22-46M2",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "TK22",
+   "ad": "Aykut Prefabrik"
+  },
+  "musteri_adi": "D-260 test",
+  "metin": "D-260 test girdisi: 46 m² ofisin gövdesi (dış 888,5 × 522, yükseklik 2800), parapetli kırma çatı. Evin kat planı taslaktır; sol duvardaki 200/150 pencere pencere kaydında olmadığı için bu girdide yoktur. Hedef yalnız parapeti ve çatı çizgilerini tutar."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 280,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 10
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 888.5,
+   "y": 522
+  },
+  "referans_model": "CIZIM",
+  "grid": {
+   "x_pano": 7,
+   "y_pano": 4
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": true,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "dik_duvar_pencere": "tam_orta",
+   "dis_pano_dayanagi": [
+    {
+     "x": 67.75,
+     "aralik_cm": [
+      5,
+      381.5
+     ],
+     "cephe": "on"
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "OFİS",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5,
+     10,
+     507,
+     512
+    ]
+   ]
+  },
+  {
+   "ad": "MESCİT",
+   "tur": "calisma",
+   "konum_cm": [
+    [
+     507,
+     10,
+     758,
+     135.5
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_cm": [
+    [
+     507,
+     135.5,
+     758,
+     512
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "wc",
+   "konum_cm": [
+    [
+     758,
+     10,
+     883.5,
+     261
+    ]
+   ]
+  },
+  {
+   "ad": "DEPO",
+   "tur": "depo",
+   "konum_cm": [
+    [
+     758,
+     261,
+     883.5,
+     512
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "240x200",
+   "mahal": "OFİS",
+   "duvar": "on",
+   "pano": 0
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "__DIS__",
+    "OFİS"
+   ],
+   "duvar": "on",
+   "pano": 3,
+   "mentese": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "OFİS",
+    "MUTFAK"
+   ],
+   "pano": 2
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "MUTFAK",
+    "MESCİT"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "MUTFAK",
+    "WC"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "MUTFAK",
+    "DEPO"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "MUTFAK",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "MESCİT",
+   "duvar": "arka",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "DEPO",
+   "duvar": "sag",
+   "pano": 1
+  }
+ ],
+ "cati": {
+  "tip": "kirma",
+  "egim_yuzde": 33,
+  "sacak_cm": 10,
+  "topuk_cm": 28,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y",
+  "parapet": {
+   "yukseklik_cm": 81
+  }
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ]
+ },
+ "ozellikler": {
+  "Çatı Şekli": "Kırma + Parapet"
+ },
+ "alici_ait": {
+  "kalemler": [],
+  "kaynak": "—"
+ },
+ "pafta_uyarilari": [],
+ "varsayimlar": [],
+ "eksikler": [],
+ "dikmeler": [],
+ "verandalar": []
+}
