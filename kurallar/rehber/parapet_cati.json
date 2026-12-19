@@ -1,0 +1,125 @@
+{
+ "ad": "Parapetli kırma çatı: montaj rehberinin kuralları",
+ "karar": "D-266",
+ "is_emri": "BK-156",
+ "durum": "taslak: rehberin bütünü Lokman'ın onayını bekliyor; aşağıdaki üç satır onaylı sözlerden",
+ "kod": "araclar/paket/rehber/parapet.py",
+ "test": "testler/paket/test_d266_parapet_rehberi.py",
+ "kurallar": {
+  "adim_sirasi": {
+   "durum": "lokman",
+   "soz": "Lokman, 19 Aralık 2026 18:39:59 UTC (sıra eskizi r02'ye): \"evet sıralama doğru aşığın alt kulağını makasın bittiğiye yere sıfır koy köşelerde de daha önce 63 m² de yaptığımız gibi çapraz makasın üzerinde birbirini öpçek şekilde çapraz kes aşıkları\". Öncesinde 18:34:45 UTC: \"önce aşık geliyor sonra özel büküm dere geliyor\".",
+   "hakem_eskiz": "PF Montaj_Rehberleri/2026-12-19_46m2_ofis_parapet_ESKIZ/TK22_montaj_sirasi_r02_ESKIZ.png",
+   "deger": [
+    {
+     "anahtar": "makas",
+     "ad": "Ana makaslar",
+     "metin": "Ana makasları duvarların üstüne dizin: 4 tam makas ortada, 2 kesik makas iki uçta. Makas aralığı 125,5 cm'dir. Makasın ucu duvarın dış yüzünden 10 cm dışarı çıkar. Makasın ucundaki topuk 28 cm'dir."
+    },
+    {
+     "anahtar": "kisa",
+     "ad": "Kısa ve çapraz makaslar",
+     "metin": "Her kesik makastan kısa cepheye 3 kısa makas takın. Sonra her köşeden kesik makasa 1 çapraz makas takın. Toplam 6 kısa makas ve 4 çapraz makas vardır."
+    },
+    {
+     "anahtar": "tavanp",
+     "ad": "Tavan panelleri",
+     "metin": "Tavan panellerini makasların arasına yerleştirin. Panel duvarın dış yüzünden 40 cm dışarı çıkar. Köşelerde çapraz makasın iki yanına üçgen panel koyun. Çapraz makasın hizası panelsiz kalır. Panel makasın üst yüzünü geçmez."
+    },
+    {
+     "anahtar": "catip",
+     "ad": "Üçgen çatı panelleri",
+     "metin": "Kesik makas ile ilk tam makasın arasına üçgen çatı panellerini takın. Her uçta 2 panel vardır. Panelin üst yüzü makasın üst yüzüyle sıfırdır."
+    },
+    {
+     "anahtar": "parapet",
+     "ad": "Parapet çerçeveleri",
+     "metin": "Parapet çerçevelerini tavan panellerinin üstüne, dış kenara oturtun. Çerçeveyi panelin alnına takmayın. Uzun cephede 2, kısa cephede 1 çerçeve vardır."
+    },
+    {
+     "anahtar": "asik",
+     "ad": "Aşıklar",
+     "metin": "Aşıkları makasların üstüne vidalayın. Saçaktaki aşığın alt kulağını makasın ucuyla sıfır koyun. Köşede aşıkları çapraz makasın üstünde açılı kesin. İki yüzün aşığı uç uca değer."
+    },
+    {
+     "anahtar": "dere",
+     "ad": "Özel büküm dere · 1. parça",
+     "metin": "DİKKAT: Dereyi aşıklardan sonra takın. Derenin 1. parçasını parapet ile makas uçlarının arasına yerleştirin. Sacın üst kenarı aşıkların üstüne 11 cm biner. Öteki kenarı parapetin iç yüzünde 43 cm yukarı çıkar."
+    },
+    {
+     "anahtar": "dere2",
+     "ad": "Özel büküm dere · 2. parça",
+     "metin": "Derenin 2. parçasını parapetin iç yüzüne takın. Sac 1. parçanın üstüne biner. Üst kenarı parapetin üstüne 5 cm döner."
+    }
+   ]
+  },
+  "asik": {
+   "durum": "lokman",
+   "soz": "Lokman, 19 Aralık 2026 18:39:59 UTC: \"aşığın alt kulağını makasın bittiğiye yere sıfır koy köşelerde de daha önce 63 m² de yaptığımız gibi çapraz makasın üzerinde birbirini öpçek şekilde çapraz kes aşıkları\"",
+   "deger": {
+    "sacak_sirasi": "alt kulak makas ucuyla sıfır",
+    "kose": "çapraz makasın üstünde açılı kesim, uç uca",
+    "sira_araligi": "liste kuralından (kurallar/liste/kurallar.json › asik.aralik_m)"
+   }
+  },
+  "ozel_bukum_dere": {
+   "durum": "lokman",
+   "soz": "Lokman, 19 Aralık 2026 18:36:36 UTC, kart: \"A: 11 + 24 + 22 + 43\" (soru: \"Seçin: aşık girince dere sacının 1. parçası hangi ölçüyle bükülsün?\"). 2. parça ve sac 18:11:30 UTC: \"2. parça: 3 cm 1. parçanın üstüne binsin + 42 cm parapet yukarı yüzeyinde devam etsin parapetin üstüne de 5 cm binsin yani 2. praça toplam 50 cm olsun sacıda 100*200 olarak hesapla\".",
+   "hakem_eskiz": "PF Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/TK22_ozel_bukum_dere_r05_ESKIZ.png (sol, A)",
+   "deger": {
+    "parapet_dis_yuzu_cm": 40,
+    "sac_mm": 1.0,
+    "sac_yazi": "1 mm galvaniz sac, 100 × 200 cm",
+    "parca_yazi": "parça boyu 200 cm; uç uca 5 cm bindirme",
+    "parca_1": {
+     "acinim_cm": 100,
+     "yazi": "11 (aşıkların üstünde) + 24 (makas ucunda) + 22 (taban) + 43 (parapet yüzü) = 100 cm",
+     "adet_yazi": "17 adet × 200 cm",
+     "sira_yazi": "aşıklardan sonra, 2. parçadan önce",
+     "kesit_cm": [
+      [
+       8.2,
+       51.2
+      ],
+      [
+       8.2,
+       8.2
+      ],
+      [
+       30.2,
+       8.2
+      ],
+      [
+       30.2,
+       32.2
+      ],
+      [
+       40.65,
+       35.65
+      ]
+     ]
+    },
+    "parca_2": {
+     "acinim_cm": 50,
+     "yazi": "45 (parapet yüzü) + 5 (parapet üstü) = 50 cm",
+     "adet_yazi": "17 adet × 200 cm",
+     "sira_yazi": "1. parçanın üstüne biner; en son takılır",
+     "kesit_cm": [
+      [
+       3.6,
+       90.3
+      ],
+      [
+       8.6,
+       90.3
+      ],
+      [
+       8.6,
+       45.3
+      ]
+     ]
+    }
+   }
+  }
+ }
+}
