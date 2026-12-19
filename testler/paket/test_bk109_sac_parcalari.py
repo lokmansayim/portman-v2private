@@ -1263,6 +1263,21 @@ def test_kapi_kasasi(olcum, i):
                     farklar.append(("ic_kapi_kanadi", ev, f"{yer}, kanat", f"{ad}: boyunca {_f(bek[0])}…{_f(bek[1])}, eksenden {_f(bek[2])}…{_f(bek[3])} cm, yerden {_f(bek[4])}…{_f(bek[5])} cm; 1 gövde", f"{n} gövde"))
             if not _yakin(lk + yari + bs - (yari - kd + t + bs), kl):
                 farklar.append(("ic_kapi_kanadi", ev, f"{yer}, kanat", f"kalınlık {_f(kl)} cm", f"{_f(lk + kd - t)} cm"))
+            # D-257 (Lokman, 19.12.2026 06:30:33 UTC, karttan: "Doğru, koda al ve mührü aç"): menteşeler, aynalı kol, kilit aynası
+            adet, mb, mu, cap = L["mentese_adet"], L["mentese_boyu_mm"] / 10, L["mentese_uctan_mm"] / 10, L["mentese_capi_mm"] / 10
+            ae, ab, ak, kb, ky, kx, le, lb = (L[k] / 10 for k in ("kol_aynasi_en_mm", "kol_aynasi_boy_mm", "kol_aynasi_kalinlik_mm", "kol_boyu_mm", "kol_yuksekligi_mm", "kol_kenardan_mm", "kilit_aynasi_en_mm", "kilit_aynasi_boy_mm"))
+            boy, en, der = (lambda k: k[5] - k[4]), (lambda k: k[1] - k[0]), (lambda k: k[3] - k[2])
+            ayak = sorted(k[4] for k in kutular if _yakin(boy(k), mb + 3) and _yakin(en(k), cap))               # menteşenin kasadaki yaprağı
+            mafsal = [k for k in kutular if _yakin(en(k), cap) and _yakin(der(k), cap) and boy(k) < mb / 3]
+            ayna = [k for k in kutular if _yakin(en(k), ae) and _yakin(boy(k), ab) and _yakin(der(k), ak)]
+            kol = [k for k in kutular if _yakin(en(k), kb) and boy(k) < 3]
+            kilit = [k for k in kutular if _yakin(boy(k), lb) and _yakin(der(k), le)]
+            for ad, bek, cik in (("menteşe", f"{adet} menteşe: yaprak altı yerden {_f(alt + mu - 1.5)} ve {_f(gu + lc - mu - mb - 1.5)} cm; {3 * adet} mafsal", (len(ayak) == adet and len(mafsal) == 3 * adet and _yakin(ayak[0], alt + mu - 1.5) and _yakin(ayak[-1], gu + lc - mu - mb - 1.5), f"{len(ayak)} yaprak {[_f(a) for a in ayak]}, {len(mafsal)} mafsal")),
+                                 ("kol aynası", f"iki yüzde {_f(ae)} × {_f(ab)} × {_f(ak)} cm; üstü yerden {_f(ky + 7)} cm; ekseni gövdenin kenarından {_f(kx)} cm", (len(ayna) == 2 and all(_yakin(k[5], ky + 7) and _yakin(min((k[0] + k[1]) / 2 - g0, g1 - (k[0] + k[1]) / 2), kx) for k in ayna), f"{len(ayna)} ayna {[[_f(x) for x in k] for k in ayna]}")),
+                                 ("kol", f"iki yüzde {_f(kb)} cm; ekseni yerden {_f(ky)} cm", (len(kol) == 2 and all(_yakin((k[4] + k[5]) / 2, ky) for k in kol), f"{len(kol)} kol")),
+                                 ("kilit aynası", f"gövdenin kenarında {_f(le)} × {_f(lb)} cm; 1 gövde", (len(kilit) == 1 and all(min(abs(k[0] - g0), abs(k[1] - g0), abs(k[0] - g1), abs(k[1] - g1)) < 0.2 for k in kilit), f"{len(kilit)} gövde"))):
+                if not cik[0]:
+                    farklar.append(("ic_kapi_kanadi", ev, f"{yer}, {ad}", bek, cik[1]))
         else:
             g, q = kn[0]
             if not (_yakin(g[0], kanat_t) and _yakin(q[2], yari - kd + t) and q[3] <= yari + EPS and q[0] >= b["a0"] + t - EPS and q[1] <= b["a1"] - t + EPS):

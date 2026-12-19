@@ -311,15 +311,27 @@
     "ic_kapi_kanadi": {
       "deger": {
         "kanat_kalinligi_mm": 46,
-        "lamba_cikinti_mm": 25,
+        "lamba_cikinti_mm": 15,
         "lamba_kalinligi_mm": 15,
         "kasa_boslugu_mm": 2,
-        "alt_bosluk_mm": 10
+        "alt_bosluk_mm": 10,
+        "mentese_adet": 2,
+        "mentese_boyu_mm": 120,
+        "mentese_capi_mm": 14,
+        "mentese_uctan_mm": 200,
+        "kol_aynasi_en_mm": 40,
+        "kol_aynasi_boy_mm": 220,
+        "kol_aynasi_kalinlik_mm": 8,
+        "kol_boyu_mm": 120,
+        "kol_yuksekligi_mm": 1020,
+        "kol_kenardan_mm": 50,
+        "kilit_aynasi_en_mm": 22,
+        "kilit_aynasi_boy_mm": 235
       },
       "durum": "lokman",
-      "kaynak": "Lokman, 19 Aralık 2026 (UTC; D-255). 05:29:10 (cmsg_01UAFvcnfVuTR1wfFux5fQPP4U6NFe3dZ6awAgKsdxmfKT): \"iç kapılarda boşluk var bizim iç kapılarımız 3 taraftan lambalı alt taraf kesik 1 cm parke boşluğu var lamba eskizinide attım yani 3 taraftan lamba yap alt taraftan 1 cm boşluk bırak kapı genişliği 5 cm lamba dış çıkıntısı 1,5 cm dış çıkıntısı yüksekli 1,5 cm olsun\". Eskizlere iğneli notlar: 05:38:59 \"3 taraftanda 2 şer mm boşluk bıraksan yeter\"; 05:39:26 \"1,5 cm mi 2,5 cm yap\"; 05:41:34 (lamba ile kasa yüzü arasına) \"burasıda 2 mm tama kanatın genişliğin 4,6 cm e de düşürebilirsin\"; 05:41:41 (gövde ile kasa arasına) \"burası 2mm\"; 05:41:54 (çıkıntı ölçüsüne) \"2,5 doğru\". Onay: 05:43:37 (cmsg_01UAFvcnfVuTR1wfFux5fQPPFLtJbykWhagvp8Y2BgLQMc; üçüncü eskize): \"bunu onaylıyorum\"; 05:44:16 (cmsg_01UAFvcnfVuTR1wfFux5fQPP55Lkfu3jqe6bresvy9A9Vu): \"orjinal kasa böyle değil sonra hata olmasın eskiz diye böyle gösterdiğini düşünüyorum yani ben kasayı değil amerikan panel kapıyı onayladım\".",
-      "kural": "İç kapının kanadı lambalıdır. Lamba iki yanda ve üstte kasanın yüzünü örter; altta lamba yoktur. Kanat yerden `alt_bosluk_mm` yukarıda başlar (parke boşluğu). Gövde kademeye girer. Gövde ile kasa, gövde ile bini, lamba ile kasa yüzü arası `kasa_boslugu_mm`'dir. Kasa (`kapi_kasasi`) değişmez. Şimdilik yalnız iş emrinde `rehber.ic_kapi: \"lambali\"` yazan evde (63 m²).",
-      "okuma": "Oturumun okuması, Lokman'ın sözü değil: (1) \"kapı genişliği\" kanadın kalınlığıdır. (2) Lambanın kalınlığı 1,5 cm kaldı; 2,5 cm lambanın çıkıntısıdır (iğnenin yeri ve \"2,5 doğru\" sözü). (3) Gövdenin kalınlığı 31 mm çıkar: kademenin net derinliği (32 − 1) kadar. (4) Menteşe ekseni lambanın dış yüzünde, menteşe kenarındadır. (5) Kol çizimi öncekiyle aynı biçimdedir. (6) Kartın ölçü yazısı (82 × 196) ve yükleme listesi değişmedi.",
+      "kaynak": "Lokman, 19 Aralık 2026 (UTC; D-255). 05:29:10 (cmsg_01UAFvcnfVuTR1wfFux5fQPP4U6NFe3dZ6awAgKsdxmfKT): \"iç kapılarda boşluk var bizim iç kapılarımız 3 taraftan lambalı alt taraf kesik 1 cm parke boşluğu var lamba eskizinide attım yani 3 taraftan lamba yap alt taraftan 1 cm boşluk bırak kapı genişliği 5 cm lamba dış çıkıntısı 1,5 cm dış çıkıntısı yüksekli 1,5 cm olsun\". Eskizlere iğneli notlar: 05:38:59 \"3 taraftanda 2 şer mm boşluk bıraksan yeter\"; 05:39:26 \"1,5 cm mi 2,5 cm yap\"; 05:41:34 (lamba ile kasa yüzü arasına) \"burasıda 2 mm tama kanatın genişliğin 4,6 cm e de düşürebilirsin\"; 05:41:41 (gövde ile kasa arasına) \"burası 2mm\"; 05:41:54 (çıkıntı ölçüsüne) \"2,5 doğru\". Onay: 05:43:37 (cmsg_01UAFvcnfVuTR1wfFux5fQPPFLtJbykWhagvp8Y2BgLQMc; üçüncü eskize): \"bunu onaylıyorum\"; 05:44:16 (cmsg_01UAFvcnfVuTR1wfFux5fQPP55Lkfu3jqe6bresvy9A9Vu): \"orjinal kasa böyle değil sonra hata olmasın eskiz diye böyle gösterdiğini düşünüyorum yani ben kasayı değil amerikan panel kapıyı onayladım\". Ek (D-257): 06:12:14 (cmsg_01UAFvcnfVuTR1wfFux5fQPPEQqHAFTwqNzEmhYfFhsg6G; menteşe fotoğraflarıyla): \"2 tanede menteşe ekleyebilir misin?\"; 06:15:02 (cmsg_01UAFvcnfVuTR1wfFux5fQPP2wSDdDWkmeH4PDUVNXVJZM): \"bence menteşenin tam oturabilmesi için lamba çıkıntısın 1,5 cm'e düşürmen lazım bende sonradan fark ettim 2,5 cm çok oldu\"; 06:15:50 (cmsg_01UAFvcnfVuTR1wfFux5fQPPBsG1zL3AnnJaP7TrBCChUD): \"hatta 1 cm de olur sen ayarla menteşe ile birlikte\"; 06:24:40 (cmsg_01UAFvcnfVuTR1wfFux5fQPPHt54snqdNo6BfZJUWseXbS; kol ve kilit fotoğraflarıyla): \"süpersin basit bir istek daha kapı kolu mümkünse kilit sistemide hafiften görünsün\". Onay: 06:30:33, karttan seçim \"Doğru, koda al ve mührü aç\" (kart cmsg_01UAFvcnfVuTR1wfFux5fQPPRVMvdHCNrLLCnpQfPyCATK: \"Onaylayın: kol, kilit, 2 menteşe ve 1,5 cm lamba koda girsin mi?\"; taslak resim `21_ic_kapi_kol_kilit_mentese_TASLAK.png`).",
+      "kural": "İç kapının kanadı lambalıdır. Lamba iki yanda ve üstte kasanın yüzünü örter; altta lamba yoktur. Kanat yerden `alt_bosluk_mm` yukarıda başlar (parke boşluğu). Gövde kademeye girer. Gövde ile kasa, gövde ile bini, lamba ile kasa yüzü arası `kasa_boslugu_mm`'dir. Kanadı `mentese_adet` menteşe taşır: menteşe kasanın yüzünde, lambanın menteşe kenarındadır; üstteki kanadın üstünden, alttaki kanadın altından `mentese_uctan_mm` içeridedir. Kanadın iki yüzünde aynalı kol, gövdenin kilit kenarında gömme kilidin aynası vardır. Kasa (`kapi_kasasi`) değişmez. Şimdilik yalnız iş emrinde `rehber.ic_kapi: \"lambali\"` yazan evde (63 m²).",
+      "okuma": "Oturumun okuması, Lokman'ın sözü değil: (1) \"kapı genişliği\" kanadın kalınlığıdır. (2) Lambanın kalınlığı 1,5 cm kaldı; 2,5 cm lambanın çıkıntısıdır (iğnenin yeri ve \"2,5 doğru\" sözü). (3) Gövdenin kalınlığı 31 mm çıkar: kademenin net derinliği (32 − 1) kadar. (4) Menteşe ekseni lambanın dış yüzünde, menteşe kenarındadır. (5) Kol çizimi öncekiyle aynı biçimdedir. (5) D-257 ile kalktı: kol aynalıdır. (6) Kartın ölçü yazısı (82 × 196) ve yükleme listesi değişmedi. (7) D-257: Lokman çıkıntı için \"1,5\" ve \"1 cm de olur sen ayarla\" dedi; oturum 1,5 cm seçti (kasanın yüzünde menteşeye 2,4 cm yer kalır), Lokman resimde onayladı. (8) Menteşenin boyu 12 cm ürün resminden; çapı 14 mm, uçtan 200 mm, kol aynası 40 × 220 × 8 mm, kol boyu 120 mm, kolun yerden yüksekliği 1020 mm, gövde kenarından 50 mm, kilit aynası 22 × 235 mm fotoğraflardan oturumun okumasıdır; Lokman bu sayıları söylemedi, taslak resmi onayladı. (9) Menteşe kanatla dönmez; kanat lambanın dış yüzündeki eksende döner.",
       "kod": "araclar/paket/rehber/sahne.js › İç kapılar (LAMBALI)"
     }
   }

@@ -1567,7 +1567,8 @@
     "D-218",
     "D-220",
     "D-222",
-    "D-255"
+    "D-255",
+    "D-257"
    ],
    "pr": [
     360
@@ -1660,16 +1661,30 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPFLtJbykWhagvp8Y2BgLQMc",
      "kapanis": "2026-12-19T05:49Z",
      "karar": "D-255"
+    },
+    {
+     "tarih": "2026-12-19 06:30",
+     "soz": "Doğru, koda al ve mührü aç",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRVMvdHCNrLLCnpQfPyCATK",
+     "kapanis": "2026-12-19T06:33Z",
+     "karar": "D-257"
+    },
+    {
+     "tarih": "2026-12-19 06:30",
+     "soz": "Doğru, koda al ve mührü aç",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRVMvdHCNrLLCnpQfPyCATK",
+     "kapanis": "2026-12-19T06:47Z",
+     "karar": "D-257"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "cc334c5a3de55699"
+     "iz": "3320760e88e1d6c7"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "96b2b736eee776ec"
+     "iz": "9e090f16a691f624"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",

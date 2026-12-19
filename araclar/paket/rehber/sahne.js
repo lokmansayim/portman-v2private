@@ -2238,7 +2238,7 @@ D.dere.inisler.forEach((p, i) => {
 
 /* İç kapılar (kanat yeri ve açılışı paftadan) */
 D.doors.forEach((d, i) => {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); let kok = g;
   // Kanat kasanın kademesine girer ve bine dayanır (`kapi_kasasi`). Menteşe ekseni kanadın dış yüzündedir; kanat eksenden içeri doğru durur.
   const kp = D.panels.find(p => (p.ops && p.ops.length > 1 ? p.ops : p.op ? [p.op] : []).some(o => o.kind === 'door' && kapiKanadi(p, o) === d));
   const kal = kp ? KK.kanat_kalinligi_mm / 10 : 4, kay = kp ? kkYari(kp.t) - KK.kademe_mm / 10 + KK_T + kal : 0;   // cm
@@ -2255,7 +2255,28 @@ D.doors.forEach((d, i) => {
     const dm = mat('door', AD.dograma);
     const govde = mesh(new THREE.BoxGeometry(gen / 100, (ust - alt) / 100, (kl - lk) / 100), dm); govde.position.set((lc + gen / 2) / 100, (ust + alt) / 200, zb * (lk + (kl - lk) / 2)); g.add(govde);
     const lamba = mesh(new THREE.BoxGeometry((gen + 2 * lc) / 100, (ust + lc - alt) / 100, lk / 100), dm); lamba.position.set((lc + gen / 2) / 100, (ust + lc + alt) / 200, zb * lk / 2); g.add(lamba);
-    const kn = mesh(new THREE.BoxGeometry(0.025, 0.12, (kl + 5) / 100), mat('steel', AD.dograma)); kn.position.set((lc + gen - 9) / 100, 1.02, zb * kl / 2); g.add(kn);
+    if (L.kol_aynasi_en_mm) {   // D-257: aynalı kol iki yüzde, gömme kilit gövdenin kilit kenarında (Lokman'ın fotoğrafları, 19.12.2026 06:24:40 UTC; kart 06:30:33 UTC)
+      const [ae, ab, ak] = [L.kol_aynasi_en_mm, L.kol_aynasi_boy_mm, L.kol_aynasi_kalinlik_mm].map(v => v / 10), kb = L.kol_boyu_mm / 10, ky = L.kol_yuksekligi_mm / 10, kx = lc + gen - L.kol_kenardan_mm / 10, sm = mat('steel', AD.dograma);
+      const kut = (w, h, t, x, y, z, m) => { const q = mesh(new THREE.BoxGeometry(w / 100, h / 100, t / 100), m || sm); q.position.set(x / 100, y / 100, zb * z / 100); g.add(q); return q; };
+      [[-1, 0], [1, kl]].forEach(([yn, z0]) => {   // yn: yüzden dışarı
+        kut(ae, ab, ak, kx, ky - ab / 2 + 7, z0 + yn * ak / 2);                                    // ayna
+        const by = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.035, 16), sm); by.rotation.x = Math.PI / 2; by.position.set(kx / 100, ky / 100, zb * (z0 + yn * (ak + 1.75)) / 100); g.add(by);   // boyun
+        kut(kb, 1.8, 1.2, kx - kb / 2 + 0.9, ky, z0 + yn * (ak + 3.5 + 0.6));                      // kol: menteşe yanına doğru
+        kut(0.7, 1.8, 0.1, kx, ky - 9, z0 + yn * (ak + 0.05), dm);                                 // anahtar deliği
+      });
+      const [le, lb] = [L.kilit_aynasi_en_mm, L.kilit_aynasi_boy_mm].map(v => v / 10), zo = lk + (kl - lk) / 2;
+      kut(0.1, lb, le, lc + gen + 0.05, ky - 4, zo);                                               // kilit aynası
+      kut(0.1, 3, 1.4, lc + gen + 0.15, ky, zo);                                                   // dil
+      kut(0.1, 4, 1.0, lc + gen + 0.12, ky - 9, zo, dm);                                           // kilit dilinin yuvası
+    } else { const kn = mesh(new THREE.BoxGeometry(0.025, 0.12, (kl + 5) / 100), mat('steel', AD.dograma)); kn.position.set((lc + gen - 9) / 100, 1.02, zb * kl / 2); g.add(kn); }
+    if (L.mentese_adet) {   // D-257: menteşe kasanın yüzünde, lambanın kenarında durur; kanatla dönmez (kök grupta)
+      kok = new THREE.Group(); kok.position.copy(g.position); g.position.set(0, 0, 0); kok.add(g);
+      const mb = L.mentese_boyu_mm / 10, mr = L.mentese_capi_mm / 20, mu = L.mentese_uctan_mm / 10, sm = mat('steel', AD.dograma), yz = lk + bs;   // yz: kasanın yüzü, lambanın dış yüzünden
+      [ust + lc - mu - mb / 2, alt + mu + mb / 2].slice(0, L.mentese_adet).forEach(h => {
+        const pl = mesh(new THREE.BoxGeometry(2 * mr / 100, (mb + 3) / 100, 0.002), sm); pl.position.set(-(mr + 0.05) / 100, h / 100, zb * (yz - 0.1)); kok.add(pl);
+        [-1, 0, 1].forEach(k => { const c = mesh(new THREE.CylinderGeometry(mr / 100, mr / 100, (mb / 3 - 0.2) / 100, 16), sm); c.position.set(-(mr + 0.05) / 100, (h + k * mb / 3) / 100, zb * (yz - 0.2 - mr)); kok.add(c); });
+      });
+    }
   } else {
     const leaf = mesh(new THREE.BoxGeometry(0.80, 1.96, kal / 100), mat('door', AD.dograma));
     leaf.position.set(0.41, 0.98, zy); g.add(leaf);
@@ -2263,8 +2284,8 @@ D.doors.forEach((d, i) => {
   }
   const a0 = Math.atan2(d.closed[1], d.closed[0]);
   let da = Math.atan2(d.open[1], d.open[0]) - a0; da = Math.atan2(Math.sin(da), Math.cos(da));
-  g.rotation.y = a0;
-  add(AD.dograma, g, i, { kod: M.ic_kapi.kod, ad: kart(M.ic_kapi.kod), satir: [['Oda', roomName(d.room)], ['Bu proje', M.ic_kapi.not], ...(A ? [['Kanat', (L => `lambalı · kalınlık ${fmtc(L.kanat_kalinligi_mm / 10)} cm · lamba ${fmtc(L.lamba_cikinti_mm / 10)} × ${fmtc(L.lamba_kalinligi_mm / 10)} cm, iki yanda ve üstte · kasayla arası ${fmtc(L.kasa_boslugu_mm)} mm · altta ${fmtc(L.alt_bosluk_mm / 10)} cm parke boşluğu`)(D.sac.ic_kapi_kanadi)]] : []), ...kartSat(M.ic_kapi.kod)] }, { ackapa: [{ el: g, tip: 'don', taban: a0, max: da * 0.9 }] });
+  kok.rotation.y = a0;
+  add(AD.dograma, kok, i, { kod: M.ic_kapi.kod, ad: kart(M.ic_kapi.kod), satir: [['Oda', roomName(d.room)], ['Bu proje', M.ic_kapi.not], ...(A ? [['Kanat', (L => `lambalı · kalınlık ${fmtc(L.kanat_kalinligi_mm / 10)} cm · lamba ${fmtc(L.lamba_cikinti_mm / 10)} × ${fmtc(L.lamba_kalinligi_mm / 10)} cm, iki yanda ve üstte · kasayla arası ${fmtc(L.kasa_boslugu_mm)} mm · altta ${fmtc(L.alt_bosluk_mm / 10)} cm parke boşluğu${L.mentese_adet ? ` · ${L.mentese_adet} menteşe` : ''}${L.kol_aynasi_en_mm ? ' · aynalı kol, gömme kilit' : ''}`)(D.sac.ic_kapi_kanadi)]] : []), ...kartSat(M.ic_kapi.kod)] }, { ackapa: [{ el: g, tip: 'don', taban: kok === g ? a0 : 0, max: da * 0.9 }] });
 });
 /* Pencereler ve dış kapı (doğrama adımında kanatlar ve kapılar sırayla açılıp kapanır, Lokman 26.10.2026). Pencere tipleri veriden (D.pencere):
    b180 = Lokman'ın 180/180 çizimi (4 bölme), acilir = ilk kanat içe döner, surgulu = ikinci kanat kayar, vasistas = alttan devrilir. */
