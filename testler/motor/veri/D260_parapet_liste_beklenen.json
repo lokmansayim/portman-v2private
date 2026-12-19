@@ -1,5 +1,5 @@
 {
- "aciklama": "D-260 liste hedefi: Lokman'ın 19 Aralık 2026 18:00:33 UTC kartıyla (\"Onaylıyorum, böyle girsin\") onayladığı çatı satırları tablosu, 46 m² ofis. Makas, panel, parapet ve dere satırları tablodan; iniş takımının parçaları 4 inişten, bugünkü iniş kuralıyla. Aşık, çatı kaplaması ve öteki satırlar bu hedefte değil. Özel büküm derenin iki satırı tablodan sonra değişti: Lokman'ın 18:11:30, 18:13:51, 18:14:00 ve 18:14:51 UTC sözleriyle 1. parça açınım 100 cm, 2. parça 50 cm, parça boyu 200 cm, 17 + 17 adet (tabloda 27 + 27 × 125 cm idi).",
+ "aciklama": "D-260 liste hedefi: Lokman'ın 19 Aralık 2026 18:00:33 UTC kartıyla (\"Onaylıyorum, böyle girsin\") onayladığı çatı satırları tablosu, 46 m² ofis. Makas, panel, parapet ve dere satırları tablodan; iniş takımının parçaları 4 inişten, bugünkü iniş kuralıyla. Aşık, çatı kaplaması ve öteki satırlar bu hedefte değil. Özel büküm derenin iki satırı tablodan sonra değişti: Lokman'ın 18:11:30, 18:13:51, 18:14:00 ve 18:14:51 UTC sözleriyle 1. parça açınım 100 cm, 2. parça 50 cm, parça boyu 200 cm, 17 + 17 adet (tabloda 27 + 27 × 125 cm idi). Parapet kaplaması (Boardex, kitabın ürün adıyla) Lokman'ın 20:55:11 UTC kartından. Saçak sacı yazılmaz; 40 cm çıkmanın altı Boardex (`ek_satirlar`, grup 1004): Lokman'ın 21:30:15 UTC kartı \"Düşsün, saçak altı Boardex\".",
  "satirlar": [
   [
    "Makas (ana, tam) · ana çatı",
@@ -62,7 +62,7 @@
    2
   ],
   [
-   "Parapet kaplaması (Boardex, iki yüz ve üst) · ana çatı",
+   "Parapet kaplaması (OUTWEAR Dış Cephe Levhası, iki yüz ve üst) · ana çatı",
    "12,5 × 1200 × 2400",
    20
   ],
@@ -111,6 +111,14 @@
   "Metal dere",
   "Dere kelepçesi",
   "Dere kapağı",
-  "Alın sacı (30'luk)"
+  "Alın sacı (30'luk)",
+  "Saçak sacı (30'luk, 3'ü menfezli)"
+ ],
+ "ek_satirlar": [
+  [
+   "OUTWEAR Dış Cephe Levhası (parapetli çatının saçak altı)",
+   "12,5 × 1200 × 2400",
+   5
+  ]
  ]
 }

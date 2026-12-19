@@ -56,6 +56,13 @@ def test_tablonun_sayilari(satirlar):
     assert (top("Özel büküm dere · 1. parça"), top("Özel büküm dere · 2. parça"), top("Metal dere inişi aparatı")) == (17, 17, 4)
 
 
+def test_sacak_alti_boardex(satirlar):
+    """Lokman kart 19 Aralık 2026 21:30:15 UTC "Düşsün, saçak altı Boardex": saçak sacı yok; 40 cm çıkmanın altı Boardex (1004)."""
+    cikan = [[r["kalem"], r["olcu"], r["adet"]] for r in satirlar if "saçak altı" in r["kalem"]]
+    assert cikan == BEKLENEN["ek_satirlar"]
+    assert "Düşsün, saçak altı Boardex" in " ".join(KURAL["liste"]["soz"])
+
+
 def test_dusen_satirlar(satirlar):
     adlar = {r["kalem"] for r in satirlar}
     assert not adlar & set(BEKLENEN["yok"])
@@ -64,7 +71,7 @@ def test_dusen_satirlar(satirlar):
 def test_kaplama_boardex(satirlar):
     """Lokman kart 19 Aralık 2026 20:55:11 UTC "Boardex (çelik korkuluk gibi)": iki yüz kendi çevresiyle, üst kitaptaki 8 cm ile."""
     r = next(r for r in satirlar if r["kalem"].startswith("Parapet kaplaması"))
-    assert (r["kalem"], r["olcu"], r["adet"]) == ("Parapet kaplaması (Boardex, iki yüz ve üst) · ana çatı", "12,5 × 1200 × 2400", 20)
+    assert (r["kalem"], r["olcu"], r["adet"]) == ("Parapet kaplaması (OUTWEAR Dış Cephe Levhası, iki yüz ve üst) · ana çatı", "12,5 × 1200 × 2400", 20)
     assert "31,41 m × 0,81 m" in r["formul"] and "30,77 m × 0,81 m" in r["formul"] and "× 0,08 m" in r["formul"]
     assert "Boardex (çelik korkuluk gibi)" in " ".join(KURAL["liste"]["soz"])
 

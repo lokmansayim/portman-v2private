@@ -58,7 +58,8 @@
       "Lokman, 19 Aralık 2026 18:11:30 UTC (karkas sohbeti): \"özel dereyi şöyle yapalım 1. parç 20 cm makas üstüne 20 cm derinlik 22 cm genişlik 38 cm de parapet yüzeyine toplam 100 cm olsun 2. parça: 3 cm 1. parçanın üstüne binsin + 42 cm parapet yukarı yüzeyinde devam etsin parapetin üstüne de 5 cm binsin yani 2. praça toplam 50 cm olsun sacıda 100*200 olarak hesapla\"; 18:13:51 UTC (eskize, makas üstü): \"burayı 15 yap\"; 18:14:00 UTC (parapet yüzü): \"burayı 43 olsun\"; 18:14:51 UTC (eskiz r04): \"süpersin aynen bu\"",
       "Lokman, 19 Aralık 2026 17:58:33 UTC, kart \"Seçin: Gizli derenin suyu kaç inişle ve nereden insin?\" → \"Dört köşeden, 4 iniş\"",
       "Lokman, 19 Aralık 2026 18:00:33 UTC, kart \"Onaylayın: 46 m2 ofisin çatı satırları listeye düzeltilmiş tabloyla girsin mi?\" → \"Onaylıyorum, böyle girsin\"",
-      "Lokman, 19 Aralık 2026 20:55:11 UTC, kart \"Seçin: parapetin iki yüzü ve üstü neyle kaplanacak?\" → \"Boardex (çelik korkuluk gibi)\" (seçeneğin metni: \"Listeye iki yüz ve üst için Boardex satırı yazarım; çelik evdeki korkuluk kaplamasının aynısı.\")"
+      "Lokman, 19 Aralık 2026 20:55:11 UTC, kart \"Seçin: parapetin iki yüzü ve üstü neyle kaplanacak?\" → \"Boardex (çelik korkuluk gibi)\" (seçeneğin metni: \"Listeye iki yüz ve üst için Boardex satırı yazarım; çelik evdeki korkuluk kaplamasının aynısı.\")",
+      "Lokman, 19 Aralık 2026 21:30:15 UTC, kart \"Seçin: parapetli çatıda 30'luk saçak sacı (bugün 13 adet) ne olsun?\" → \"Düşsün, saçak altı Boardex\" (seçeneğin metni: \"13 saçak sacı listeden çıkar; 40 cm çıkmanın altı Boardex'le kaplanır (çatı panelli ek yapının saçak altı gibi), levha adedini hesaplarım.\")"
     ],
     "tablo": "46 m² ofis (onaylı tablo): makas ana tam 4, ana kesik 2, kısa 6 (140,5), çapraz 4 (198,7); tavan paneli dikdörtgen 9 (orta 602, uç 166,5), üçgen köşe 8 (dik kenar 159 ve 164); çatı paneli üçgen 4 (117,5 × 123,7); parapet çerçevesi 6 (484,25 × 4, 586 × 2; karkas 81); özel büküm dere 1. parça 17 (açınım 100, boy 200), 2. parça 17 (açınım 50, boy 200) [tabloda 27 + 27 × 125 idi; kesit 18:11–18:14 UTC sözleriyle değişti]; iniş takımı 4. Düşen: metal dere, dere kelepçesi, dere kapağı, alın sacı.",
     "okuma": "Oturumun okuması (söz değil): üst kaplama 1 cm (karkas işinin kabulü; tabloda karkas 81 cm onaylandı); parapet çerçevesi 6 m'yi aşan cephede eşit ikiye bölünür (968,5 → 2 × 484,25); uç uca eklerde 5 cm bindirme sayılması karkas işinin okuması (söz: \"sacıda 5 cm bindirsek yeter\"); \"süpersin aynen bu\" eskize söylendi, kart tıklanmadı.",
@@ -66,8 +67,8 @@
       "Saçak sacı ve saçak omegası parapetli çatıda gider mi (bugünkü kırma kuralıyla sayılıyor)",
       "Köşede derenin gönye kesimi ve firesi",
       "Yeni satırların fiyat eşlemesi (CRM'de 1 mm galvaniz plaka yok)",
-      "Parapet kaplamasının vidası (alçıpan vidası satırına Boardex levhaları eklenmedi)",
-      "Kaplamalı parapetin kalınlığı"
+      "Kaplamalı parapetin kalınlığı",
+      "Parapet kaplamasının ve saçak altı Boardex'inin vidası (alçıpan vidası satırına bu levhalar eklenmedi)"
     ],
     "kod": "motor/prefabrik_liste.py › `_iki_uclu_kirma_catilari` (parapet dalı), `_parapet_cati_satirlari`, `_parapet_dere_satirlari`",
     "test": "testler/motor/test_d260_parapet_liste.py",
@@ -77,6 +78,11 @@
       "hesap": "dış yüz = dış çevre × karkas yüksekliği; iç yüz = iç çevre × karkas yüksekliği; üst = orta çevre × 0,08 m; toplam × Boardex zayiatı ÷ levha alanı, yukarı",
       "okuma": "Oturumun okuması (söz değil): iki yüzün yüksekliği karkas yüksekliğidir (81 cm); tavan panelinin 8 cm kenarı bu satırda sayılmaz.",
       "ornek": "46 m² ofis: 31,41 × 0,81 + 30,77 × 0,81 + 31,09 × 0,08 = 52,85 m² → 20 levha (12,5 × 1200 × 2400)"
+    },
+    "sacak_alti": {
+      "kural": "Saçak sacı yazılmaz. 40 cm çıkmanın altı Boardex (grup 1004, kitabın ürün adıyla): çıkma × orta çevre × zayiat ÷ levha alanı, yukarı. Örnek: çatı panelli ek yapının saçak altı (`kurallar/liste/kurallar.json › ek_yapi_ve_korkuluk.cati_panelli_cati.sacak_kaplamasi`).",
+      "okuma": "Oturumun okuması (söz değil): orta çevre = parapetin dış çevresi − 4 × çıkma (duvar dış yüzü ile parapet dış yüzünün ortası).",
+      "ornek": "46 m² ofis: 0,40 m × 29,81 m = 11,92 m² × 1,08 ÷ 2,88 → 5 levha"
     }
   },
   "ozel_bukum_dere": {

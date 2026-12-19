@@ -2152,9 +2152,21 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
           "üstü ayrılmıyor, satır 100'lük sayıldı; Lokman'a sorulur. " if karma else "")
          + f"saçak kenarları {od(sacak_om)} m{haric(sacak_om, sacak_m)}{kb_not} ÷ {sy(sob)}, bir kez yukarı", "PK-01 9, PK-02 7 tuttu")
     ps, bs = _ortak(k, "parca_boyu_m", "sacak_saci"), _ortak(k, "bindirme_m", "sacak_saci")
-    ekle("1002", "Saçak sacı (30'luk, 3'ü menfezli)", f"300 × {mm_m(ps)}", TAVAN(sacak_sc / (ps - bs)) - ob.get("sacak", 0), "Kural",
-         f"saçak kenarları {od(sacak_sc)} m{haric(sacak_sc, sacak_m)} ÷ {sy(ps - bs)}" + (f" − özel büküm {ob['sacak']}" if ob.get("sacak") else ""),
-         "PK-01 ve PK-02'de tuttu; PK-07 9 + 2")
+    par_s = ana.get("parapet")
+    if par_s:
+        # BK-152 (D-260): parapetli çatıda saçak sacı yok; 40 cm çıkmanın altı Boardex (Lokman kart 19 Aralık 2026 21:30:15 UTC "Düşsün, saçak altı
+        # Boardex"; örnek çatı panelli ek yapının saçak altı, `ek_yapi_ve_korkuluk.cati_panelli_cati.sacak_kaplamasi`). Şerit: çıkma × orta çevre
+        cik_ = par_s["cikma"] / 100
+        orta_ = 2 * sum(par_s["dis_cm"]) / 100 - 4 * cik_
+        fire_s, lev_s = zay("boardex"), lev("boardex")
+        ekle("1004", urun_adi("Dış cephe Boardex (parapetli çatının saçak altı)"),
+             levha(f"{sy(_ortak(k, 'levha_kalinligi_mm', 'boardex'))} × 1200 × 2400", lev_s), TAVAN(orta_ * cik_ * fire_s / lev_s), "Kural (D-260)",
+             f"çıkma {sy(par_s['cikma'])} cm × orta çevre {od(orta_)} m = {od(orta_ * cik_)} m² × {sy(fire_s)} ÷ {sy(lev_s)}; saçak sacı yazılmaz",
+             "Lokman'ın kartı 19 Aralık 2026 21:30:15 UTC \"Düşsün, saçak altı Boardex\"")
+    else:
+        ekle("1002", "Saçak sacı (30'luk, 3'ü menfezli)", f"300 × {mm_m(ps)}", TAVAN(sacak_sc / (ps - bs)) - ob.get("sacak", 0), "Kural",
+             f"saçak kenarları {od(sacak_sc)} m{haric(sacak_sc, sacak_m)} ÷ {sy(ps - bs)}" + (f" − özel büküm {ob['sacak']}" if ob.get("sacak") else ""),
+             "PK-01 ve PK-02'de tuttu; PK-07 9 + 2")
     if ob.get("sacak"):
         ekle("1002", "Özel büküm saçak sacı", f"L {mm_m(ps)}", ob["sacak"], "Pafta", "özel büküm saçlar paftası", "PK-07 2 tuttu")
     alin_hepsi = sum(alin_boy(c, o) for c, o in C)
@@ -2505,7 +2517,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
             cev_o = (cev_d + cev_i) / 2
             fire_p, lev_p = zay("boardex"), lev("boardex")
             alan_p = (cev_d + cev_i) * kark / 100 + cev_o * kk_["ust_m"]
-            ekle("1005", f"Parapet kaplaması (Boardex, iki yüz ve üst) · {ad}",
+            ekle("1005", urun_adi(f"Parapet kaplaması (Boardex, iki yüz ve üst) · {ad}"),
                  levha(f"{sy(_ortak(k, 'levha_kalinligi_mm', 'boardex'))} × 1200 × 2400", lev_p), TAVAN(alan_p * fire_p / lev_p), "Kural (D-260)",
                  f"dış yüz {od(cev_d)} m × {od(kark / 100)} m + iç yüz {od(cev_i)} m × {od(kark / 100)} m + üst {od(cev_o)} m × {sy(kk_['ust_m'])} m "
                  f"= {od(alan_p)} m² × {sy(fire_p)} ÷ {sy(lev_p)}; çelik evdeki korkuluk kaplaması kuralı", kay_)
