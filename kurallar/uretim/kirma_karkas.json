@@ -65,6 +65,18 @@
    "kod_yeri": "araclar/uretim/veri/karkas_46m2/parapet_girdi.json"
   },
   {
+   "kod": "UK-09",
+   "baslik": "Tavan paneli 40 cm dışarı çıkar; parapet panelin üstüne oturur, alnına değil",
+   "deger": {
+    "cikma_mm": 400.0,
+    "parapet": "panelin ustunde"
+   },
+   "durum": "lokman",
+   "soz": "parapet çatı çıkmalar 40 cm yani tavan panellerini 40 cm çıkartıp parapet panellerini onun üstüne koyacaktık anlına değil anlına koyarsak taşıtamayız",
+   "saat": "2026-12-19T17:26:37Z",
+   "kod_yeri": "araclar/uretim/veri/karkas_46m2/panel_girdi.json"
+  },
+  {
    "kod": "UK-05",
    "baslik": "Panel eni: makas aralığı − makas kalınlığı; köşe panelinin çapraz makasla payı",
    "deger": {
@@ -103,6 +115,6 @@
   "soz": "Onaylıyorum",
   "saat": "2026-12-19T17:19:05Z",
   "hedef": "araclar/uretim/veri/karkas_46m2/makas/M1.csv",
-  "not": "Kart: 'üretim çerçeveleri çizimdeki gibi hedef örnek olsun mu?' 16 makas + 17 tavan paneli (33 çerçeve). Parapetin 6 çerçevesi eskiz kartıyla (17:18:33Z). Üretime gönderme ayrı onay."
+  "not": "Kart: 'üretim çerçeveleri çizimdeki gibi hedef örnek olsun mu?' 16 makas + 17 tavan paneli. Tavan panellerinin boyu 17:26:37Z düzeltmesiyle uzadı (UK-09); uzayan 17 panelin çerçevesi Lokman'ın yeniden bakmasını bekliyor. Parapetin 6 çerçevesi eskiz kartıyla (17:18:33Z). Üretime gönderme ayrı onay."
  }
 }

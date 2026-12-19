@@ -68,7 +68,7 @@ def test_kesik_makas():
 
 
 def test_kose_paneli_ucgen():
-    for a in (1510.0, 1560.0):
+    for a in (1590.0, 1640.0):
         cub, b = panel.kose_paneli(a)
         e = a - 27 * math.sqrt(2)
         assert b["dikey_eksen_mm"][:3] == [27.0, 627.0, 1227.0]                                             # UP-02: 60 cm

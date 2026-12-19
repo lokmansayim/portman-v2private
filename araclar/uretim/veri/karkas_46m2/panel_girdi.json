@@ -1,91 +1,91 @@
 {
- "aciklama": "46 m² ofis tavan panelleri (yatay, makasların arasında, parapetin iç yüzüne kadar). Orta göz 5860 × 1175, uç göz 1585 × 1175 (1175 = 1255 − 80 makas kalınlığı; varsayım). Köşe gözünde çapraz makasın iki yanında 2 üçgen panel, makas hizası boş (Lokman 19 Aralık 2026 17:10:27, 17:10:54, 17:11:31 UTC).",
+ "aciklama": "46 m² ofis tavan panelleri (yatay, makasların arasında). Panel duvarın dış yüzünden 40 cm dışarı çıkar, parapetin dış yüzünde biter; parapet panelin üstüne oturur (Lokman 19 Aralık 2026 17:26:37 UTC). Orta göz 6020 × 1175, uç göz 1665 × 1175 (1175 = 1255 − 80 makas kalınlığı; varsayım). Köşe gözünde çapraz makasın iki yanında 2 üçgen panel (dik kenar 1590 ve 1640), makas hizası boş (Lokman 17:10:27, 17:10:54, 17:11:31 UTC).",
  "proje": "EA_46M2_OFIS",
  "paneller": [
   {
    "ad": "TP05",
-   "duvar_boyunca_mm": 5860.0,
+   "duvar_boyunca_mm": 6020.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP06",
-   "duvar_boyunca_mm": 5860.0,
+   "duvar_boyunca_mm": 6020.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP07",
-   "duvar_boyunca_mm": 5860.0,
+   "duvar_boyunca_mm": 6020.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP08",
-   "duvar_boyunca_mm": 5860.0,
+   "duvar_boyunca_mm": 6020.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP09",
-   "duvar_boyunca_mm": 5860.0,
+   "duvar_boyunca_mm": 6020.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP02",
-   "duvar_boyunca_mm": 1585.0,
+   "duvar_boyunca_mm": 1665.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP03",
-   "duvar_boyunca_mm": 1585.0,
+   "duvar_boyunca_mm": 1665.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP11",
-   "duvar_boyunca_mm": 1585.0,
+   "duvar_boyunca_mm": 1665.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP12",
-   "duvar_boyunca_mm": 1585.0,
+   "duvar_boyunca_mm": 1665.0,
    "egim_boyunca_mm": 1175.0
   },
   {
    "ad": "TP01A",
    "tur": "kose",
-   "dik_kenar_mm": 1510.0
+   "dik_kenar_mm": 1590.0
   },
   {
    "ad": "TP01B",
    "tur": "kose",
-   "dik_kenar_mm": 1560.0
+   "dik_kenar_mm": 1640.0
   },
   {
    "ad": "TP04A",
    "tur": "kose",
-   "dik_kenar_mm": 1510.0
+   "dik_kenar_mm": 1590.0
   },
   {
    "ad": "TP04B",
    "tur": "kose",
-   "dik_kenar_mm": 1560.0
+   "dik_kenar_mm": 1640.0
   },
   {
    "ad": "TP10A",
    "tur": "kose",
-   "dik_kenar_mm": 1510.0
+   "dik_kenar_mm": 1590.0
   },
   {
    "ad": "TP10B",
    "tur": "kose",
-   "dik_kenar_mm": 1560.0
+   "dik_kenar_mm": 1640.0
   },
   {
    "ad": "TP13A",
    "tur": "kose",
-   "dik_kenar_mm": 1510.0
+   "dik_kenar_mm": 1590.0
   },
   {
    "ad": "TP13B",
    "tur": "kose",
-   "dik_kenar_mm": 1560.0
+   "dik_kenar_mm": 1640.0
   }
  ]
 }
