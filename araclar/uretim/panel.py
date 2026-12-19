@@ -46,11 +46,37 @@ def cati_paneli(W: float, E: float) -> tuple[list[dict], dict]:
                  "yatay_sira_mm": [round(v, 2) for v in ys], "ara_parca": len(ys) * (len(xs) - 1)}
 
 
+def kose_paneli(a: float) -> tuple[list[dict], dict]:
+    """Kırma çatının köşe gözünde çapraz makasın yanındaki yatay tavan paneli: ikizkenar dik üçgen (BK-153, D-261; Lokman
+    19 Aralık 2026 17:10:27 UTC "köşe panelleri sadece üçgen"). a: dik kenar, mm. Dik açı (0, 0)'da; kenarlar x ve y boyunca;
+    eğik kenar (a, 0)–(0, a). Çubuklar y yönünde, x ekseninden eksene UP-02 arayla; eğik kenar çubuğunun ekseninde biter."""
+    K = kurallar()
+    ara, uc = K["UP-02"]["dikey_ara_mm"], K["UP-05"]["dikme_uc_mm"]
+    Y = makas.YARIM
+    e = a - Y * 2 ** 0.5                                      # eğik kenar çubuğunun ekseni: x + y = e
+    if e - 2 * Y < ara / 2:
+        raise ValueError(f"köşe paneli: dik kenar {a} mm çok kısa")
+    cub = [{"ad": "PU", "yon": "LABEL_NRM", "x1": 0.0, "y1": Y, "x2": e - Y, "y2": Y},
+           {"ad": "ST", "yon": "LABEL_INV", "x1": Y, "y1": uc, "x2": Y, "y2": e - Y}]
+    xs, x = [], Y + ara
+    while e - x - Y > ara / 4:
+        xs.append(x)
+        x += ara
+    for x in xs:
+        cub.append({"ad": "ST", "yon": "LABEL_INV", "x1": x, "y1": uc, "x2": x, "y2": e - x})
+    cub.append({"ad": "PD", "yon": "LABEL_NRM", "x1": e - Y, "y1": Y, "x2": Y, "y2": e - Y})
+    return cub, {"tur": "köşe paneli", "dikey": len(xs) + 1, "dikey_eksen_mm": [Y] + [round(v, 2) for v in xs], "yatay_sira_mm": [],
+                 "ara_parca": 0, "dik_kenar_mm": a}
+
+
 def girdiden(girdi: dict) -> list[dict]:
-    """Girdi: {"proje", "paneller": [{ad, duvar_boyunca_mm, egim_boyunca_mm}]}. Çıktı MRD çerçeveleri."""
+    """Girdi: {"proje", "paneller": [{ad, duvar_boyunca_mm, egim_boyunca_mm} | {ad, tur: "kose", dik_kenar_mm}]}. Çıktı MRD çerçeveleri."""
     sonuc = []
     for p in girdi["paneller"]:
-        cub, bilgi = cati_paneli(p["duvar_boyunca_mm"], p["egim_boyunca_mm"])
+        if p.get("tur") == "kose":
+            cub, bilgi = kose_paneli(p["dik_kenar_mm"])
+        else:
+            cub, bilgi = cati_paneli(p["duvar_boyunca_mm"], p["egim_boyunca_mm"])
         v = makas.mrd_cercevesi(p["ad"], cub, girdi.get("proje", "TASLAK"))
         v["bilgi"] = bilgi
         sonuc.append(v)
