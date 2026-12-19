@@ -226,7 +226,7 @@ def _cm(x: float) -> str:
     return f"{x:.1f}".replace(".", ",").removesuffix(",0")
 
 
-def kur(d: dict, ie: dict, Hata=ValueError) -> dict:
+def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict:
     """Vekil beşik çatıyla kurulmuş rehber verisini (`veri.kur`) parapetli kırma çatıya çevirir. Duvar adımlarına dokunmaz."""
     K, KR = kayit(ie, Hata), kural()
     C = ie["cati"]
@@ -309,6 +309,26 @@ def kur(d: dict, ie: dict, Hata=ValueError) -> dict:
         "dere2": [["-", "Özel büküm dere · 2. parça", KR["ozel_bukum_dere"]["deger"]["parca_2"]["adet_yazi"]],
                   ["-", "Kesit", KR["ozel_bukum_dere"]["deger"]["parca_2"]["yazi"]], ["-", "Sac", KR["ozel_bukum_dere"]["deger"]["sac_yazi"]]],
     }
+    # Yükleme listesi (D-260): çatı satırları adımlara bağlanır. Listenin adedi üretim dosyasının adediyle tutmazsa rehber kurulmaz
+    # (aynı sayıyı iki kaynak verir: D-28 madde 1).
+    LS = {"makas": ("Makas (ana",), "kisa": ("Makas (kısa", "Makas (çapraz"), "tavanp": ("Tavan paneli",), "catip": ("Çatı paneli",),
+          "parapet": ("Parapet çerçevesi",), "asik": ("Aşık",), "dere": ("Özel büküm dere · 1.",), "dere2": ("Özel büküm dere · 2.",)}
+    UR = {"makas": say["tam"] + say["kesik"], "kisa": say["kisa"] + say["capraz"], "tavanp": say["tavan"] + say["kose"], "catip": say["cati"],
+          "parapet": say["parapet"]}
+    liste_bagli = False
+    for a_, onek in LS.items():
+        sat = [r_ for r_ in (L or []) if r_.get("kalem", "").startswith(onek) and r_.get("adet")]
+        if not sat:
+            continue
+        liste_bagli = True
+        if a_ in UR and sum(r_["adet"] for r_ in sat) != UR[a_]:
+            raise Hata(f"parapetli kırma çatı, {yazi[a_]['ad']}: yükleme listesinde {sum(r_['adet'] for r_ in sat)} adet, üretim dosyasında {UR[a_]}")
+        adlar = {x.split(" · ")[0] if a_ not in ("dere", "dere2") else x for x in
+                 ("Makas (tam)", "Makas (kesik)", "Kısa makas", "Çapraz makas", "Tavan paneli", "Tavan paneli (üçgen köşe)", "Çatı paneli (üçgen)",
+                  "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça")}
+        rows[a_] = [[None, f"{r_['kalem'].split(' · ana çatı')[0]} {r_['olcu']}", f"{r_['adet']} {r_.get('birim') or 'adet'}", "liste"] for r_ in sat] + \
+                   [x for x in rows[a_] if x[1] not in adlar]
+    d["liste_bagli"] = liste_bagli
     cati = [{"ad": yazi[a]["ad"], "t": yazi[a]["ad"], "p": yazi[a]["metin"], "kamera": copy.deepcopy(ust if a in ("tavanp", "catip") else kam),
              "rows": rows[a], "drop": 1.4} for a in sira]
     dg = copy.deepcopy(A[eski["dograma"]])
@@ -326,7 +346,7 @@ def kur(d: dict, ie: dict, Hata=ValueError) -> dict:
             catida = x["grp"] == d["metin"].get("bolum_cati", "Çatı")
             yeni.append(x)
             if catida:
-                yeni += [r_ for a in sira for r_ in rows[a] if r_[1].split(" · ")[0] in
+                yeni += [r_ for a in sira for r_ in rows[a] if r_[0] is None or r_[1].split(" · ")[0] in
                          {"Makas (tam)", "Makas (kesik)", "Kısa makas", "Çapraz makas", "Tavan paneli", "Tavan paneli (üçgen köşe)",
                           "Çatı paneli (üçgen)", "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere"}]
             continue

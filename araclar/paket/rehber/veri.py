@@ -479,7 +479,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
 
     from . import parapet as PRP           # BK-156 (D-266): parapetli kırma çatı; duvarlar vekil beşik çatıyla bu işlevden, çatı ek parça
     if PRP.gerekli(ie):
-        return PRP.kur(kur(PRP.vekil(ie), kart, kart_kodu, L, kod), ie, Desteklenmiyor)
+        return PRP.kur(kur(PRP.vekil(ie), kart, kart_kodu, L, kod), ie, Desteklenmiyor, L)
     kart = Path(kart)
     SAYIM = json.loads((kart / f"{kart_kodu}_kart_sayim.json").read_text(encoding="utf-8"))
     KARTLAR = {k["kod"]: k for k in json.loads((KOK / "kurallar" / "urun" / "kartlar.json").read_text(encoding="utf-8"))["kartlar"]}

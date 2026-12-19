@@ -462,9 +462,9 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                 except Exception as e:                                      # noqa: BLE001 — hata nedenle yazılır
                     kmv = {"neden": f"kart modeli hata verdi ({type(e).__name__}: {str(e)[:160]})"}
                 if "neden" not in Lv and "neden" not in kmv:
-                    L, km = Lv, kmv
-                    notlar.append("Rehberin duvar adımları vekil beşik çatılı İş Emri'nin listesi ve kart modeliyle kuruldu; çatı adımları çelik üretim "
-                                  "dosyasından (BK-156, D-266). Vekil liste ve vekil model teslim edilmedi")
+                    L, km = (L or Lv), (km or kmv)      # evin kendi listesi varsa (D-260) rehberin adetleri ondan
+                    notlar.append("Rehberin duvar adımları vekil beşik çatılı İş Emri'nin kart modeliyle kuruldu; çatı adımları çelik üretim "
+                                  "dosyasından (BK-156, D-266). Vekil model teslim edilmedi")
             # rehber
             if km is None:
                 durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_paftasi", "pdf")] = durum[ad("rehber_konu_paftasi", "pdf")] = durum[ad("rehber_konu_paftasi", "dxf")] = durum[ad("rehber_modeli", "ifc")] = durum[ad("model", "ifc")]

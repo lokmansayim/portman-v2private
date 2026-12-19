@@ -76,3 +76,18 @@ def test_ozel_bukum_dere_kesiti():
     assert boy(DK["parca_1"]["kesit_cm"]) == [43.0, 22.0, 24.0, 11.0]
     assert boy(DK["parca_2"]["kesit_cm"]) == [5.0, 45.0]
     assert DK["sac_mm"] == 1.0
+
+
+def test_cati_adetleri_yukleme_listesinden():
+    """D-260 listesi çatı adımlarına bağlanır; adet üretim dosyasıyla tutmazsa rehber kurulmaz."""
+    import pytest
+    from araclar.paket import uret
+    L = uret.listeler(copy.deepcopy(IE), None)[""]["satirlar"]
+    d = P.kur(_vekil_veri(), copy.deepcopy(IE), L=L)
+    satir = {a["ad"]: [r for r in a.get("rows", []) if r[0] is None] for a in d["adimlar"] if "ad" in a}
+    assert [r[2] for r in satir["Ana makaslar"]] == ["4 adet", "2 adet"]
+    assert sum(int(r[2].split()[0]) for r in satir["Tavan panelleri"]) == 17
+    assert [r[2] for r in satir["Özel büküm dere · 1. parça"]] == ["17 adet"] and d["liste_bagli"]
+    bozuk = [dict(r, adet=5) if r["kalem"].startswith("Makas (ana, tam)") else r for r in L]
+    with pytest.raises(ValueError, match="üretim dosyasında 6"):
+        P.kur(_vekil_veri(), copy.deepcopy(IE), L=bozuk)
