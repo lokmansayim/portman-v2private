@@ -1,0 +1,27 @@
+{
+  "sema": "portman.prefabrik_girintili_veranda_paneli/1",
+  "kural": "D-259",
+  "is": "BK-151",
+  "durum": "onay bekliyor",
+  "tanim": "Tek eğimli veranda panelinin eğim boyunca açık yanı evin dış ölçüsünde olmayabilir; gövdenin dış çizgisinde (girintide) olabilir. İş Emri bunu `cati.mahal_catilari › acik_yan_girintide: true` ile yazar. Panelin o kenarı, dayandığı duvarın dış yüzüne kadar uzar; köşe dikmesi, alçak kenardaki kiriş ve eğimli yan kiriş aynı yüzdedir (onaylı 71 m² evdeki gibi). Kenara binen köşe dikmesi kapalı gövde sayılmaz. Anahtarı yazmayan İş Emri eski yoldan gider.",
+  "soz": [],
+  "deger": {
+    "panel_kenari_duvar_dis_yuzunden_cm": 0,
+    "dikme_kiris_altinda": true,
+    "egimli_yan_kiris": 1,
+    "en_cok_uzama_cm": 10
+  },
+  "hakem": {
+    "neyle": "Onaylı 71 m² evin veranda paneli (araclar/paket/girdi/HD004_r01_rehber.json; D-210): panel kenarı, köşe dikmesi ve eğimli yan kiriş duvarın dış yüzünde. 72 m² evin eskizi (Motor_Bakim/Girintili_Veranda_Paneli/02_72m2_kucuk_oda_cumbali_veranda_panelli_ESKIZ_20261219.png).",
+    "olcuyle": "Panelin açık yan kenarı ile dayandığı duvarın dış yüzü arasındaki fark 0 cm; köşe dikmesinin üstü kirişin altında; eğimli yan kiriş 1 adet, dikmenin üstünde. Eşikler `deger`'den okunur."
+  },
+  "tasiyan_evler": {
+    "testler/motor/veri/BK151_HD429_72m2.json": "72 m² 2+1 kubbeli ev (disk arşivi), arka solda taşan küçük odasıyla (çatısı çapraz cumba, D-209); veranda 371,5 × 313,75 cm, ön solda"
+  },
+  "hedef_ornekler": {
+    "araclar/paket/girdi/HD004_r01_rehber.json": "71 m² 2+1 ev"
+  },
+  "kapsam_disi": "Panelin alçak kenarı girintiye bakan veranda. Köşe kırması (kirma) ve köşe paneli (kose_paneli). Girintiye bakan yanda saçak (sacak_cm > 0). Bu çatıda montaj rehberi.",
+  "kod": "motor/cati_serit.py › mahal_catilari (acik_yan_girintide)",
+  "test": "testler/motor/test_d259_girintili_veranda_paneli.py"
+}
