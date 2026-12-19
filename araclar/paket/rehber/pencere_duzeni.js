@@ -6,14 +6,33 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
   const [html, out] = process.argv.slice(2), T = process.env.THREE_DIR;
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], env: { ...process.env, TMPDIR: '/tmp' } });
-  const p = await b.newPage({ viewport: { width: 1200, height: 800 } });
-  await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', r => r.fulfill({ path: T + '/' + r.request().url().replace('https://cdn.jsdelivr.net/npm/three@0.160.0/', ''), contentType: 'application/javascript' }));
-  await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
-  const hatalar = [];
-  p.on('pageerror', e => hatalar.push(String(e)));
-  await p.goto('file://' + html);
-  await p.waitForFunction(() => window.__montaj, null, { timeout: 60000 });
+  // WebGL yazılım ekran kartıyla açılır; çalıştırıcıda ilk ayar çizimi açamazsa sıradaki denenir (derinlik.js'teki sıra).
+  const SS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  const BASLATMA = [
+    { ad: 'başsız kabuk', args: SS },
+    { ad: 'başsız kabuk, ekran kartı süreci tarayıcının içinde', args: [...SS, '--ignore-gpu-blocklist', '--in-process-gpu'] },
+    { ad: 'başsız kabuk, ekran kartı süreci kum havuzsuz', args: [...SS, '--ignore-gpu-blocklist', '--disable-gpu-sandbox'] },
+    { ad: 'Chromium, yeni başsız kip', channel: 'chromium', args: [...SS, '--ignore-gpu-blocklist'] },
+  ];
+  const hatalar = [], nedenler = [];
+  let b = null, p = null, acildi = false;
+  for (let i = 0; i < BASLATMA.length && !acildi; i++) {
+    const d = BASLATMA[i];
+    try {
+      b = await chromium.launch({ args: d.args, channel: d.channel, env: { ...process.env, TMPDIR: '/tmp' } });
+      p = await b.newPage({ viewport: { width: 1200, height: 800 } });
+      await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', r => r.fulfill({ path: T + '/' + r.request().url().replace('https://cdn.jsdelivr.net/npm/three@0.160.0/', ''), contentType: 'application/javascript' }));
+      await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
+      hatalar.length = 0;
+      p.on('pageerror', e => hatalar.push(String(e)));
+      await p.goto('file://' + html);
+      await p.waitForFunction(() => window.__montaj && window.__montaj.parts, null, { timeout: 60000 });
+      acildi = await p.evaluate(() => !!window.__montaj.controls);          // çizim açıldı mı (WebGL)
+      if (!acildi) nedenler.push({ ad: d.ad, neden: 'sayfa çizimi açamadı' });
+    } catch (e) { nedenler.push({ ad: d.ad, neden: String(e).slice(0, 600) }); }
+    if (!acildi && b) { await b.close().catch(() => {}); b = null; }
+  }
+  if (!acildi) { console.error('pencere düzeni izi: hiçbir başlatma ayarıyla çizim açılamadı (WebGL)\n' + JSON.stringify(nedenler, null, 1)); process.exit(3); }
   const iz = { sekme: await p.evaluate(() => !!document.getElementById('tabPen')), hatalar };
   const kamera = () => p.evaluate(() => { const m = window.__montaj; return [...m.camera.position.toArray(), ...m.controls.target.toArray()].map(v => +v.toFixed(2)); });
   const yazi = () => p.evaluate(() => [document.getElementById('pdAd').textContent, document.getElementById('pdAlt').textContent]);
