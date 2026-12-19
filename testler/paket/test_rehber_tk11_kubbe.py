@@ -179,7 +179,7 @@ def test_girdi_onayli_girdi_ve_rehber_anahtari():
     from araclar.paket import uret
     yeni, onceki = (json.loads(y.read_text(encoding="utf-8")) for y in (IE, IE_ONCEKI))
     rehber = yeni.pop("rehber")
-    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim", "surum", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu", "kartsiz_parca"}
+    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim", "surum", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu", "kartsiz_parca", "kubbe_on_penceresi"}
     assert rehber["kartsiz_parca"] == "var_olan_kart"   # BK-127 (D-222): Lokman 8 Aralık 2026 04:51:04 UTC kart "Evet, bağla"
     assert (rehber["sacak_saci"], rehber["ic_bas_makas_omegasi"], rehber["osb_kalkan_ucu"], rehber["alin_ucu"]) == ("omega_altinda", "yok", "tam", "catiya_gore")   # BK-125 (D-220): Lokman 7 Aralık 2026 19:24:59, 19:36:03 ve 20:34:28 UTC
     assert rehber["bas_makas_omegasi"] == "kulak_kesik"   # BK-123 (D-218): saçağa çıkan baş makas omegasında iç kulak kesik (Lokman kart 7 Aralık 2026 17:01:54 UTC)
@@ -370,7 +370,9 @@ def test_kubbe_penceresi_karkasin_boslugunda(ek):
     pen = ek["PVC pencere"]
     BN = EKM.PENCERE_KASA["binme"]
     assert EKM.PENCERE_KASA == {"binme": 2.5, "ic": 2.5, "kanat": 0.6, "yanak": 0.2}
-    assert len(pen) == 3 and all(_kutu(e["mesh"])[2::3] == [13.0 - BN, 183.0 + BN] for e in pen)
+    assert len(pen) == 3 and all(_kutu(e["mesh"])[2::3] == [13.0 - BN, 183.0 + BN] for e in pen if "mesh" in e)
+    bp = [e["bina_penceresi"]["aciklik"] for e in pen if "bina_penceresi" in e]    # BK-149, D-256: ön pencere binanın pencere kodundan; veri boşluğu taşır
+    assert [(a["s"], a["top"], round(a["a1"] - a["a0"], 1)) for a in bp] == [(13.0, 183.0, 105.2)]   # kasa sahnede biner (`test_rehber_pencere_duzeni.py`)
     assert all(dict(e["satir"])["Bu parça"].endswith(" · alt kenar 13 cm") for e in pen)
     for e in ek[PANO]:                                                          # kaplamada boşluğun altı 13, üstü 183
         assert {13.0, 183.0} <= {round(z, 2) for z in e["kap"]["v"][2::3]}
@@ -390,19 +392,23 @@ def test_kubbe_pencereleri_son_adimda(d, ek):
     assert [(e["ad"], e["adim"], e["sirali"]) for e in pen] == [(ad, d["S"]["dograma"], "sonda") for ad in KUBBE_PENCERELERI]
     assert not [e for e in d["ek"] if e["adim"] == salon and "pencere" in e["ad"].lower() and not e["ad"].startswith(PANO)]
     assert [dict(e["satir"])["Yer"] for e in pen] == [f"kubbede, dışarıdan bakınca {y} panonun boşluğunda" for y in ("sağdaki açılı", "karşıdaki", "soldaki açılı")]
-    ym = lambda m: sum(m["v"][1::3]) / len(m["v"][1::3])                       # noqa: E731
-    assert ym(pen[0]["mesh"]) > ym(pen[1]["mesh"]) > ym(pen[2]["mesh"])          # panoların sırası (sağdaki açılı pano planda y'si büyük olan)
+    ym = lambda e: sum(e["mesh"]["v"][1::3]) / len(e["mesh"]["v"][1::3]) if "mesh" in e else (e["bina_penceresi"]["aciklik"]["a0"] + e["bina_penceresi"]["aciklik"]["a1"]) / 2   # noqa: E731
+    assert ym(pen[0]) > ym(pen[1]) > ym(pen[2])                                  # panoların sırası (sağdaki açılı pano planda y'si büyük olan)
     for e, pano in zip(pen, sorted(ek[PANO], key=lambda e: e["sira"])):
+        if "bina_penceresi" in e:                                               # BK-149, D-256: ön pencereyi sahne binanın pencere koduyla kurar; veride gövde yok
+            continue
         k, c, kp = _kutu(e["mesh"]), _kutu(e["cam"]), _kutu(pano["kap"])
         assert e["mat"] == "pvc" and e["cam"]["f"] and _hacim(e["mesh"]) > 0 and _hacim(e["cam"]) > 0
         assert all(k[i] <= c[i] for i in range(3)) and all(c[i] <= k[i] for i in range(3, 6))            # cam çerçevenin içinde
         assert all(kp[i] - 0.01 <= k[i] for i in range(2)) and all(k[i] <= kp[i] + tasma + 0.01 for i in range(3, 5))   # çerçeve panonun içinde; dışa yalnız kasanın kanadı taşar
     # karşıdaki pencere (105/170): kasa boşluğun eninde (105,2 cm) ve iki yanda 2,5 cm binili; kör kasa 7 cm derin, duvarın ortasında; iki göz
     # (orta kayıt), cam 3 parça. Derinlik: panonun dış yüzünden 0,8 cm dışarıdan, açılır kanadın iç yüzüne (5 + 0,6 + 3,25 = 8,85 cm).
-    k, kp = _kutu(pen[1]["mesh"]), _kutu(sorted(ek[PANO], key=lambda e: e["sira"])[1]["kap"])
-    assert (round(k[4] - k[1], 1), round(k[3] - k[0], 2)) == (round(105.2 + 2 * KS["binme"], 1), round(8.85 + tasma, 2)) == (110.2, 9.65)
-    assert k[3] == pytest.approx(kp[3] + tasma, abs=0.011)                      # kasanın kanadı panonun dış yüzünde
-    assert len(pen[1]["cam"]["v"]) // 24 == 2 and len(pen[0]["cam"]["v"]) // 24 == 1 and len(pen[2]["cam"]["v"]) // 24 == 1
+    # BK-149, D-256 (Lokman, 19 Aralık 2026 06:03:36 UTC: "farklı bir koddan üretme aynı koddan üretilsin"): bu ölçüler artık sahnede, binanın
+    # pencere kodunun kurduğu gövdede ölçülür (`test_rehber_pencere_duzeni.py::test_63m2_kubbe_on_penceresi_sahnede`); veri panoyu ve boşluğu taşır.
+    b, kp = pen[1]["bina_penceresi"], _kutu(sorted(ek[PANO], key=lambda e: e["sira"])[1]["kap"])
+    assert (round(b["aciklik"]["a1"] - b["aciklik"]["a0"], 1), round(105.2 + 2 * KS["binme"], 1), round(8.85 + tasma, 2)) == (105.2, 110.2, 9.65)
+    assert b["pano"]["rect"][2] == pytest.approx(kp[3], abs=0.011) and b["pano"]["out"] == 1   # panonun dış yüzü kaplamanın dış yüzü
+    assert "mesh" not in pen[1] and len(pen[0]["cam"]["v"]) // 24 == 1 and len(pen[2]["cam"]["v"]) // 24 == 1
     assert "if (e.cam) { const c = ekMesh(e.cam, mat('glass', e.adim));" in SAHNE.read_text(encoding="utf-8")
 
 
@@ -417,9 +423,14 @@ def test_kubbe_penceresinin_kanadi_acilir(ek, kb):
     import math
     pen = ek["PVC pencere"]
     assert [e["ad"] for e in pen] == ["PVC pencere 59/170 (kubbe)", "PVC pencere 105/170 (kubbe)", "PVC pencere 59/170 (kubbe)"]
-    assert ["kanat" in e for e in pen] == [False, True, False]
+    assert ["kanat" in e for e in pen] == [False, False, False] and ["bina_penceresi" in e for e in pen] == [False, True, False]
+    # BK-149, D-256: 63 m² evde ön pencerenin kanadını sahne binanın pencere koduyla kurar ve döndürür (`pencereKur`; kanadın içe döndüğünü
+    # `test_rehber_pencere_duzeni.py::test_63m2_kubbe_on_penceresi_sahnede` sahnede ölçer). Hazır gövdeli kanat (`e.kanat`) anahtarsız evde durur.
+    assert dict(pen[1]["satir"])["Kanat"] == "bir yanı açılır kanat, öteki yanı sabit cam"
     ic = (kb["taban"][0] - 100, (kb["taban"][1] + kb["taban"][3]) / 2)          # binanın içinde bir nokta (`ek.py`: kb_ic)
     for e in pen:
+        if "bina_penceresi" in e:
+            continue
         if "kanat" not in e:                                                    # sabit cam
             assert len(e["mesh"]["v"]) // 24 == 12 and len(e["cam"]["v"]) // 24 == 1 and dict(e["satir"])["Kanat"] == "sabit cam; açılmaz"
             zs, zc = e["mesh"]["v"][2::3], e["cam"]["v"][2::3]

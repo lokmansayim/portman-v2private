@@ -45,7 +45,7 @@ sys.path.insert(0, str(KOK))
 HEDEF = Path(__file__).with_name("rehber_tk11_kubbe") / "hedef.json"
 DIREK = "Özel açılı köşe direği + kapaması"                       # kubbenin adında "kubbe" geçmeyen tek parçası
 PAY = 0.011                                                      # cm: rehber verisi 0,01 cm'ye yuvarlanır
-SAYILAR = ("cubuk", "kap", "mesh", "cam")                        # koordinat taşıyan alanlar
+SAYILAR = ("cubuk", "kap", "mesh", "cam", "bina_penceresi")      # koordinat taşıyan alanlar; `bina_penceresi`: kubbe ön penceresinin yeri ve ölçüsü (BK-149, D-256)
 
 
 def kubbe_parcalari(d: dict) -> list[dict]:
@@ -114,7 +114,7 @@ def d(tmp_path_factory):
 
 
 def test_hedef_onayli(H):
-    assert H["sema"] == "portman.rehber_kubbe_hedef/1" and H["muhur"] == "M-21" and H["karar"] == "D-213"   # BK-118: Lokman, 6 Aralık 2026 19:53:26 UTC, karttan "Evet, doğru; dondur" (kubbede bitüm izolasyon; önce D-212, D-200)
+    assert H["sema"] == "portman.rehber_kubbe_hedef/1" and H["muhur"] == "M-21" and H["karar"] == "D-256"   # BK-149: Lokman, 19 Aralık 2026 06:28:25 UTC "süper onaylıyorum" (kubbe ön penceresi binanın pencere kodundan; `yeniden_alinis`); önce D-213. BK-118: Lokman, 6 Aralık 2026 19:53:26 UTC, karttan "Evet, doğru; dondur" (kubbede bitüm izolasyon; önce D-212, D-200)
     assert (KOK / "KARARLAR" / "D-213.md").is_file() and (KOK / "KARARLAR" / "D-212.md").is_file() and (KOK / "KARARLAR" / "D-200.md").is_file() and (KOK / "KARARLAR" / "D-181.md").is_file()
     assert H["onay"] == {"zaman": "2026-12-05T09:20:15Z", "soz": "hepsini onaylıyorum mühürle",
                          "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq"}
@@ -126,6 +126,11 @@ def test_hedef_onayli(H):
     assert o["mesaj"] == "cmsg_01UAFvcnfVuTR1wfFux5fQPPNoyaHyjZuPByt4EewJKYLn"
     assert json.loads((KOK / H["girdi"]["is_emri"]).read_text(encoding="utf-8"))["rehber"]["kubbe"] == "karkasli_pano"
     assert H["parca"] == len(H["parcalar"]) == 38
+    y = H["yeniden_alinis"]                                        # D-256: 38 parçadan yalnız kubbe ön penceresi değişti
+    assert (y["karar"], y["zaman"], y["soz"], y["mesaj"]) == ("D-256", "2026-12-19T06:28:25Z", "süper onaylıyorum", "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB")
+    assert "aynı koddan üretilsin" in y["istek"] and (KOK / "KARARLAR" / "D-256.md").is_file()
+    pen = [p for p in H["parcalar"] if p["ad"] == "PVC pencere 105/170 (kubbe)"]
+    assert len(pen) == 1 and "mesh" not in pen[0] and pen[0]["bina_penceresi"]["aciklik"]["size"] == "105/170"
 
 
 def test_kubbe_hedefle_ayni(H, d):
