@@ -39,7 +39,7 @@ def test_karkas_uretim_dosyasiyla_ayni():
     assert len(FR) == 43 and sum(len(f["parcalar"]) for f in FR.values()) == 489
     assert K["adet"] == {"tam": 4, "kesik": 2, "kisa": 6, "capraz": 4, "tavan": 9, "kose": 8, "cati": 4, "parapet": 6}
     d = P.kur(_vekil_veri(), copy.deepcopy(IE))
-    cb = [c for e in d["ek"] for c in e.get("cubuk", [])]
+    cb = [c for e in d["ek"] if "uretim" in e for c in e["cubuk"]]
     assert len(cb) == 489 and d["parapet"]["profil_m"] == 571.7
     for c in cb:                                   # her çubuk parapetin dış yüzünün içinde, duvar üstü ile parapet üstü arasında
         for x, y, z in (c[0:3], c[3:6]):
@@ -51,12 +51,12 @@ def test_adim_sirasi_onayli_sira():
     d = P.kur(_vekil_veri(), copy.deepcopy(IE))
     assert [a.get("ad") for a in d["adimlar"][7:]] == [
         "Duvar omegası", "Ana makaslar", "Kısa ve çapraz makaslar", "Tavan panelleri", "Üçgen çatı panelleri", "Parapet çerçeveleri", "Aşıklar",
-        "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça", "Kapı ve pencereler"]
-    assert d["N"] == 16 == len(d["adimlar"]) - 1
+        "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça", "Trapez sac ve mahya", "Kapı ve pencereler"]
+    assert d["N"] == 17 == len(d["adimlar"]) - 1
     say = {}
     for e in d["ek"]:
         say[e["adim"]] = say.get(e["adim"], 0) + 1
-    assert say == {8: 6, 9: 10, 10: 17, 11: 4, 12: 6, 13: 22, 14: 4, 15: 4}
+    assert say == {8: 6, 9: 10, 10: 17, 11: 4, 12: 6, 13: 22, 14: 8, 15: 4, 16: 9}      # 14: dere 4 hat + 4 iniş; 16: 4 yüz + mahya + 4 kırma
     assert d["makas"] == [] and d["kalkan"] == [] and d["dere"]["hatlar"] == []      # beşik çatının parçası kalmaz
     assert [x for x in d["genel"] if isinstance(x, list) and x[1] == "Makas (baş)"] == []
 
@@ -87,7 +87,9 @@ def test_cati_adetleri_yukleme_listesinden():
     satir = {a["ad"]: [r for r in a.get("rows", []) if r[0] is None] for a in d["adimlar"] if "ad" in a}
     assert [r[2] for r in satir["Ana makaslar"]] == ["4 adet", "2 adet"]
     assert sum(int(r[2].split()[0]) for r in satir["Tavan panelleri"]) == 17
-    assert [r[2] for r in satir["Özel büküm dere · 1. parça"]] == ["17 adet"] and d["liste_bagli"]
+    assert satir["Özel büküm dere · 1. parça"][0][2] == "17 adet" and d["liste_bagli"]
+    assert [r[2] for r in satir["Özel büküm dere · 1. parça"] if r[1].startswith("Metal dere inişi")] == ["4 adet"]
+    assert [r[2] for r in satir["Trapez sac ve mahya"] if r[1].startswith("Trapez sac mahyası")] == ["20 adet"]
     bozuk = [dict(r, adet=5) if r["kalem"].startswith("Makas (ana, tam)") else r for r in L]
     with pytest.raises(ValueError, match="üretim dosyasında 6"):
         P.kur(_vekil_veri(), copy.deepcopy(IE), L=bozuk)

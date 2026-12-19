@@ -10,7 +10,7 @@ bütün parçaları atılır ve yerlerine bu dosyanın parçaları konur. Rehber
 - **Adım sırası, aşık ve dere** kural dosyasından (`kurallar/rehber/parapet_cati.json`): Lokman'ın 19 Aralık 2026 sözleri.
 - **Aşık sıraları** liste ve kart modelinin kuralından (`motor.prefabrik_liste.asik_mesafeleri`).
 
-Bilinmeyen parça çizilmez: parapet kaplaması, çatı kaplaması, inişlerin yeri, tavan omegası ve tavan, çatı izolasyonu.
+Bilinmeyen parça çizilmez: parapet kaplaması, tavan omegası ve tavan, çatı izolasyonu.
 """
 from __future__ import annotations
 
@@ -222,6 +222,67 @@ def _dere(W: float, D: float, zb: float, KR: dict) -> list[dict]:
     return out
 
 
+def _kaplama(W: float, D: float, zb: float, C: dict, KR: dict) -> list[dict]:
+    """Çatı kaplaması (Lokman kartı 19 Aralık 2026 21:02:42 UTC: "Olsun, dereden sonra"): her yüzde tek düz levha, aşıkların üstünde; sonra
+    mahya ve dört kırma çizgisinde mahya sacı. Hadve ve levha dizilimi çizilmez (gösterim; kural dosyası `cati_kaplamasi`)."""
+    G = KR["cati_kaplamasi"]["deger"]["gosterim"]
+    tan = C["egim_yuzde"] / 100
+    k = math.hypot(1, tan)
+    co, si = 1 / k, tan / k
+    uc = C["sacak_cm"]
+    rect = (-uc, -uc, W + uc, D + uc)
+    yari = (D + 2 * uc) / 2
+    egik = yari * k
+    z_uc = zb + C["topuk_cm"]
+    n0 = SS.parcalar()["asik"]["deger"]["yukseklik_mm"] / 10 + G["asik_ustunden_cm"]
+    n1 = n0 + G["sac_kalinlik_cm"]
+    P = lambda s, n: (s * co - n * si, z_uc + s * si + n * co)
+    dort = [[P(0, n0), P(egik, n0), P(egik, n1), P(0, n1)]]
+    out = []
+    for cephe in range(4):
+        M = {"v": [], "f": []}
+        _supur(M, rect, cephe, dort)
+        out.append({"adim": "kaplama", "sira": cephe, "sirali": True, "ad": "Trapez sac", "kod": None, "mat": "roof", "mesh": M,
+                    "satir": [["Bu parça", f"{CEPHE[cephe]} yüz · eğim boyunca {_cm(egik)} cm"], ["Sıra", "derenin 2. parçasından sonra"],
+                              ["Alt kenar", "derenin 11 cm'lik kenarının üstüne biner"], ["Gösterim", "yüz tek levha çizildi; hadveler ve levha dizilimi çizilmedi"],
+                              ["Kural", KR["cati_kaplamasi"]["soz"]]]})
+    zt = z_uc + egik * si + (n1 + G["mahya_kalinlik_cm"] / 2) * co
+    zk = z_uc + (n1 + G["mahya_kalinlik_cm"] / 2) * co
+    x0, y0, x1, y1 = rect
+    hatlar = [("mahya", (x0 + yari, y0 + yari, zt), (x1 - yari, y0 + yari, zt))] + [
+        ("kırma çizgisi", (cx, cy, zk), (tx, y0 + yari, zt)) for cx, cy, tx in
+        ((x0, y0, x0 + yari), (x1, y0, x1 - yari), (x1, y1, x1 - yari), (x0, y1, x0 + yari))]
+    for i, (yer, a, b) in enumerate(hatlar):
+        L = math.dist(a, b)
+        out.append({"adim": "kaplama", "sira": 10 + i, "sirali": True, "ad": "Trapez sac mahyası", "kod": None, "mat": "ridge",
+                    "cubuk": [[round(v, 2) for v in (*a, *b)] + [2 * G["mahya_kanat_cm"], G["mahya_kalinlik_cm"], 0, 0, 1]],
+                    "satir": [["Bu parça", f"{yer} · {_cm(L)} cm"], ["Sıra", "trapez sacdan sonra; altına mahya bandı"],
+                              ["Gösterim", "mahya düz şerit çizildi"]]})
+    return out
+
+
+def _inisler(W: float, D: float, zb: float, KR: dict) -> list[dict]:
+    """Dört köşede iniş (Lokman kartı 19 Aralık 2026 21:03:01 UTC): boru dere tabanından çıkar, tavan panelinin çıkmasını geçer, köşe
+    direğinin hizasında duvarın dışından iner. Boru kare kesitli çubukla gösterilir (gösterim ölçüleri kural dosyasında)."""
+    G, DK = KR["inis"]["deger"]["gosterim"], KR["ozel_bukum_dere"]["deger"]
+    cik = DK["parapet_dis_yuzu_cm"]
+    taban = DK["parca_1"]["kesit_cm"]
+    orta = cik - (taban[1][0] + taban[2][0]) / 2          # dere tabanının ortası, duvarın dış yüzünden dışarı
+    zt = zb + taban[1][1]
+    b = G["boru_cm"]
+    out = []
+    for i, (x, yon, yduvar) in enumerate(((G["kose_diregi_ekseni_cm"], -1, 0.0), (W - G["kose_diregi_ekseni_cm"], -1, 0.0),
+                                          (W - G["kose_diregi_ekseni_cm"], 1, D), (G["kose_diregi_ekseni_cm"], 1, D))):
+        y0, y1 = yduvar + yon * orta, yduvar + yon * G["duvardan_cm"]
+        noktalar = [(x, y0, zt), (x, y0, zb - G["dirsek_ust_cm"]), (x, y1, zb - G["dirsek_alt_cm"]), (x, y1, G["alt_kot_cm"])]
+        out.append({"adim": "dere", "sira": 100 + i, "sirali": True, "ad": "İniş borusu (70 mm PVC)", "kod": None, "mat": "gutter",
+                    "cubuk": [[round(v, 2) for v in (*p_, *q_)] + [b, b, 1, 0, 0] for p_, q_ in zip(noktalar, noktalar[1:])],
+                    "satir": [["Bu parça", f"{('sol ön', 'sağ ön', 'sağ arka', 'sol arka')[i]} köşe"],
+                              ["Yer", "ağız dere tabanında; boru tavan panelinin çıkmasını geçer, köşe direğinin hizasında duvarın dışından iner"],
+                              ["Gösterim", "boru ve dirsek düz çubukla çizildi"], ["Kural", KR["inis"]["soz"]]]})
+    return out
+
+
 def _cm(x: float) -> str:
     return f"{x:.1f}".replace(".", ",").removesuffix(",0")
 
@@ -259,6 +320,8 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
                              ["Kaynak", "orijinal üretim çizimi (çelik üretim dosyası)"]]})
     ek += _asiklar(W, D, zb, C, KR)
     ek += _dere(W, D, zb, KR)
+    ek += _inisler(W, D, zb, KR)
+    ek += _kaplama(W, D, zb, C, KR)
     for e in ek:
         e["adim"] = S[e["adim"]]
     n_asik = sum(1 for e in ek if e["ad"].startswith("Aşık"))
@@ -304,15 +367,16 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
         "parapet": [["-", "Parapet çerçevesi", f"{say['parapet']} adet"], ["-", "Karkas yüksekliği", "81 cm"],
                     ["-", "Dıştan toplam yükseklik", "90 cm"]],
         "asik": [["-", "Aşık (omega)", f"{n_asik} hat"], ["-", "Kesit", EK.ASIK_YAZI], ["-", "Sıra aralığı", "mahyadan 60 cm"]],
-        "dere": [["-", "Özel büküm dere · 1. parça", KR["ozel_bukum_dere"]["deger"]["parca_1"]["adet_yazi"]],
+        "dere": [["-", "Özel büküm dere · 1. parça", KR["ozel_bukum_dere"]["deger"]["parca_1"]["adet_yazi"]], ["-", "İniş", "4 köşede"],
                  ["-", "Kesit", KR["ozel_bukum_dere"]["deger"]["parca_1"]["yazi"]], ["-", "Sac", KR["ozel_bukum_dere"]["deger"]["sac_yazi"]]],
+        "kaplama": [["-", "Trapez sac", "4 yüz"], ["-", "Trapez sac mahyası", "1 mahya + 4 kırma çizgisi"]],
         "dere2": [["-", "Özel büküm dere · 2. parça", KR["ozel_bukum_dere"]["deger"]["parca_2"]["adet_yazi"]],
                   ["-", "Kesit", KR["ozel_bukum_dere"]["deger"]["parca_2"]["yazi"]], ["-", "Sac", KR["ozel_bukum_dere"]["deger"]["sac_yazi"]]],
     }
     # Yükleme listesi (D-260): çatı satırları adımlara bağlanır. Listenin adedi üretim dosyasının adediyle tutmazsa rehber kurulmaz
     # (aynı sayıyı iki kaynak verir: D-28 madde 1).
     LS = {"makas": ("Makas (ana",), "kisa": ("Makas (kısa", "Makas (çapraz"), "tavanp": ("Tavan paneli",), "catip": ("Çatı paneli",),
-          "parapet": ("Parapet çerçevesi",), "asik": ("Aşık",), "dere": ("Özel büküm dere · 1.",), "dere2": ("Özel büküm dere · 2.",)}
+          "parapet": ("Parapet çerçevesi",), "asik": ("Aşık",), "kaplama": ("Trapez sac", "Mahya bandı"), "dere": ("Özel büküm dere · 1.", "Metal dere inişi", "70 mm PVC dere iniş", "Açık dirsek", "Kapalı dirsek", "PVC iniş kelepçesi"), "dere2": ("Özel büküm dere · 2.",)}
     UR = {"makas": say["tam"] + say["kesik"], "kisa": say["kisa"] + say["capraz"], "tavanp": say["tavan"] + say["kose"], "catip": say["cati"],
           "parapet": say["parapet"]}
     liste_bagli = False
@@ -325,7 +389,7 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
             raise Hata(f"parapetli kırma çatı, {yazi[a_]['ad']}: yükleme listesinde {sum(r_['adet'] for r_ in sat)} adet, üretim dosyasında {UR[a_]}")
         adlar = {x.split(" · ")[0] if a_ not in ("dere", "dere2") else x for x in
                  ("Makas (tam)", "Makas (kesik)", "Kısa makas", "Çapraz makas", "Tavan paneli", "Tavan paneli (üçgen köşe)", "Çatı paneli (üçgen)",
-                  "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça")}
+                  "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça", "Trapez sac", "Trapez sac mahyası")}
         rows[a_] = [[None, f"{r_['kalem'].split(' · ana çatı')[0]} {r_['olcu']}", f"{r_['adet']} {r_.get('birim') or 'adet'}", "liste"] for r_ in sat] + \
                    [x for x in rows[a_] if x[1] not in adlar]
     d["liste_bagli"] = liste_bagli
@@ -348,7 +412,7 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
             if catida:
                 yeni += [r_ for a in sira for r_ in rows[a] if r_[0] is None or r_[1].split(" · ")[0] in
                          {"Makas (tam)", "Makas (kesik)", "Kısa makas", "Çapraz makas", "Tavan paneli", "Tavan paneli (üçgen köşe)",
-                          "Çatı paneli (üçgen)", "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere"}]
+                          "Çatı paneli (üçgen)", "Parapet çerçevesi", "Aşık (omega)", "Özel büküm dere", "Trapez sac", "Trapez sac mahyası"}]
             continue
         if catida and not (isinstance(x, list) and "dübel" in x[1]):
             continue
@@ -363,7 +427,7 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
                   "kartlı modeli (duvar kartları). Çatının çelik karkası orijinal üretim dosyasından: "
                   f"{sum(say[g_] for g_ in ('tam', 'kesik', 'kisa', 'capraz'))} makas, {say['tavan'] + say['kose']} tavan paneli, {say['cati']} üçgen çatı paneli, "
                   f"{say['parapet']} parapet çerçevesi. Adım sırası, aşık ve özel büküm dere kesiti Lokman'ın 19 Aralık 2026 onaylarından. "
-                  "Bu rehberde çizilmeyenler: parapet kaplaması, çatı kaplaması, inişler, tavan ve çatı izolasyonu.")
-    d["parapet"] = {"cerceve": sum(say.values()), "cubuk": sum(len(e["cubuk"]) for e in ek if "cubuk" in e),
+                  "Bu rehberde çizilmeyenler: parapet kaplaması, tavan ve çatı izolasyonu. Trapez sac her yüzde tek levha çizildi.")
+    d["parapet"] = {"cerceve": sum(say.values()), "cubuk": sum(len(e["cubuk"]) for e in ek if "uretim" in e),
                     "profil_m": round(sum(boy.values()), 1), "adet": say, "asik_hat": n_asik}
     return d

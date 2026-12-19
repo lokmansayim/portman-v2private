@@ -8,7 +8,7 @@
  "kurallar": {
   "adim_sirasi": {
    "durum": "lokman",
-   "soz": "Lokman, 19 Aralık 2026 18:39:59 UTC (sıra eskizi r02'ye): \"evet sıralama doğru aşığın alt kulağını makasın bittiğiye yere sıfır koy köşelerde de daha önce 63 m² de yaptığımız gibi çapraz makasın üzerinde birbirini öpçek şekilde çapraz kes aşıkları\". Öncesinde 18:34:45 UTC: \"önce aşık geliyor sonra özel büküm dere geliyor\".",
+   "soz": "Lokman, 19 Aralık 2026 18:39:59 UTC (sıra eskizi r02'ye): \"evet sıralama doğru aşığın alt kulağını makasın bittiğiye yere sıfır koy köşelerde de daha önce 63 m² de yaptığımız gibi çapraz makasın üzerinde birbirini öpçek şekilde çapraz kes aşıkları\". Öncesinde 18:34:45 UTC: \"önce aşık geliyor sonra özel büküm dere geliyor\". Çatı kaplaması adımı: Lokman, 19 Aralık 2026 21:02:42 UTC, kart: \"Olsun, dereden sonra\" (soru: \"Seçin: 46 m2 ofis rehberinde çatı kaplaması adımı olsun mu?\"; seçeneğin metni: \"Trapez sac ve mahya adımını derenin 2. parçasından sonra eklerim; sac derenin 11 cm'lik kenarının üstüne biner.\").",
    "hakem_eskiz": "PF Montaj_Rehberleri/2026-12-19_46m2_ofis_parapet_ESKIZ/TK22_montaj_sirasi_r02_ESKIZ.png",
    "deger": [
     {
@@ -44,12 +44,17 @@
     {
      "anahtar": "dere",
      "ad": "Özel büküm dere · 1. parça",
-     "metin": "DİKKAT: Dereyi aşıklardan sonra takın. Derenin 1. parçasını parapet ile makas uçlarının arasına yerleştirin. Sacın üst kenarı aşıkların üstüne 11 cm biner. Öteki kenarı parapetin iç yüzünde 43 cm yukarı çıkar."
+     "metin": "DİKKAT: Dereyi aşıklardan sonra takın. Derenin 1. parçasını parapet ile makas uçlarının arasına yerleştirin. Sacın üst kenarı aşıkların üstüne 11 cm biner. Öteki kenarı parapetin iç yüzünde 43 cm yukarı çıkar. Sonra dört köşede dere tabanına iniş ağzını takın. Boru tavan panelinin çıkmasını geçer ve köşe direğinin hizasında iner."
     },
     {
      "anahtar": "dere2",
      "ad": "Özel büküm dere · 2. parça",
      "metin": "Derenin 2. parçasını parapetin iç yüzüne takın. Sac 1. parçanın üstüne biner. Üst kenarı parapetin üstüne 5 cm döner."
+    },
+    {
+     "anahtar": "kaplama",
+     "ad": "Trapez sac ve mahya",
+     "metin": "Trapez sacı aşıkların üstüne serin ve vidalayın. Sacın alt kenarı derenin 11 cm'lik kenarının üstüne biner. Sonra mahyaya ve dört kırma çizgisine trapez sac mahyası takın. Mahyanın altını mahya bandıyla kapatın."
     }
    ]
   },
@@ -118,6 +123,38 @@
        45.3
       ]
      ]
+    }
+   }
+  },
+  "cati_kaplamasi": {
+   "durum": "lokman (adım ve sıra); gösterim ölçüleri varsayım",
+   "soz": "Lokman, 19 Aralık 2026 21:02:42 UTC, kart: \"Olsun, dereden sonra\"",
+   "deger": {
+    "sira": "derenin 2. parçasından sonra",
+    "alt_kenar": "derenin 11 cm'lik kenarının üstünde, makas ucunun hizasında (gösterim)",
+    "gosterim": {
+     "sac_kalinlik_cm": 0.4,
+     "asik_ustunden_cm": 0.2,
+     "mahya_kanat_cm": 17.5,
+     "mahya_kalinlik_cm": 0.6
+    },
+    "not": "Rehber sacı her yüzde tek düz levha çizer; hadveler ve levha dizilimi çizilmez (kırma yüzünde levha kesimi için onaylı örnek yok)."
+   }
+  },
+  "inis": {
+   "durum": "lokman (yer); boru ve dirsek ölçüleri gösterim",
+   "soz": "Lokman, 19 Aralık 2026 21:03:01 UTC, kart: \"Evet, köşe direğinin yanından\" (soru: \"Onaylayın: 4 iniş borusu dere tabanından köşe direğinin yanına mı insin?\"; seçeneğin metni: \"Her köşede boru dere tabanından çıkar, tavan panelinin çıkmasını geçer, köşe direğinin hizasında duvarın dışından iner.\"). Adet: Lokman, 19 Aralık 2026 17:58:33 UTC, kart: \"Dört köşeden, 4 iniş\".",
+   "deger": {
+    "adet": 4,
+    "yer": "dört köşe; uzun cephede, köşe direğinin hizasında",
+    "adim": "özel büküm dere 1. parça adımının sonunda",
+    "gosterim": {
+     "boru_cm": 7.0,
+     "kose_diregi_ekseni_cm": 5.0,
+     "duvardan_cm": 4.5,
+     "dirsek_ust_cm": 12.0,
+     "dirsek_alt_cm": 40.0,
+     "alt_kot_cm": 15.0
     }
    }
   }
