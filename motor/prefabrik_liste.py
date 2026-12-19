@@ -2495,8 +2495,20 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
                      f"dört cephede, tavan panelinin üstünde; uzun cephe {od(dis_boy)} cm, kısa cephe parapetlerin arasında "
                      f"{od(dis_ac - 2 * pr_['kalinlik'])} cm; {od(PL['parapet_cerceve_en_cok_cm'])} cm'yi aşan cephe eşit bölünür; karkas "
                      f"{od(pr_['yukseklik'])} − üst kaplama {od(PL['ust_kaplama_cm'])}", kay_)
-            ekle("1005", f"Parapet kaplaması (iki yüz ve üst) · {ad}", "—", None, "Kural yok",
-                 "kaplamanın türü ve levha ölçüsü bilinmiyor (Lokman'ın kartı: \"Çelik karkas + iki yüz kaplama\")", kay_)
+            # parapet kaplaması: çelik evdeki korkuluk kaplamasının aynısı (kitap `korkuluk_kaplamasi`; Lokman kart 19 Aralık 2026 20:55:11 UTC
+            # "Boardex (çelik korkuluk gibi)"): dış ve iç yüz kendi ölçüsüyle, üstü kitaptaki genişlikte, parapetin boyu boyunca
+            kk_ = _ortak(k, "korkuluk_kaplamasi")
+            if kk_.get("malzeme") != "boardex" or kk_.get("yuzler") != "ic_ve_dis":
+                raise ListeYazilmaz(f"parapet kaplaması yalnız iki yüzü Boardex olarak hesaplanıyor; kitaptaki korkuluk kaplaması: {kk_!r}")
+            cev_d = 2 * (dis_boy + dis_ac) / 100
+            cev_i = cev_d - 8 * pr_["kalinlik"] / 100
+            cev_o = (cev_d + cev_i) / 2
+            fire_p, lev_p = zay("boardex"), lev("boardex")
+            alan_p = (cev_d + cev_i) * kark / 100 + cev_o * kk_["ust_m"]
+            ekle("1005", f"Parapet kaplaması (Boardex, iki yüz ve üst) · {ad}",
+                 levha(f"{sy(_ortak(k, 'levha_kalinligi_mm', 'boardex'))} × 1200 × 2400", lev_p), TAVAN(alan_p * fire_p / lev_p), "Kural (D-260)",
+                 f"dış yüz {od(cev_d)} m × {od(kark / 100)} m + iç yüz {od(cev_i)} m × {od(kark / 100)} m + üst {od(cev_o)} m × {sy(kk_['ust_m'])} m "
+                 f"= {od(alan_p)} m² × {sy(fire_p)} ÷ {sy(lev_p)}; çelik evdeki korkuluk kaplaması kuralı", kay_)
         elif km and km.get("tur") == "iki_uclu":                 # İE-33: iki uçlu kırma, makas planı AP-01 paftasından (M01–M29, CP1–CP6)
             kay_ = "İE-33: AP-01 paftasının makas ve dere yerleşim planı (M01–M29: 11 ana, 14 kısa, 4 çapraz; CP1–CP6)"
             ekle("1005", f"Makas (ana, mahyaya dik) · {ad}", f"açıklık {mm(c['aciklik_cm'])}", km["ana"], "Kural (İE-33, pafta)",
