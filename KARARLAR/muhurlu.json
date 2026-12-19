@@ -1482,7 +1482,8 @@
     "D-181",
     "D-200",
     "D-212",
-    "D-213"
+    "D-213",
+    "D-256"
    ],
    "pr": [
     327,
@@ -1520,11 +1521,11 @@
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_kubbe/hedef.json",
-     "iz": "81938858a23c6891"
+     "iz": "d117a6f18137f2a8"
     },
     {
      "yer": "testler/paket/test_m21_tk11_kubbe.py",
-     "iz": "4fce891a4b8b7a33"
+     "iz": "7a3339a248469c8b"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json#rehber.kubbe",
@@ -1553,6 +1554,13 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP9eum83ypj3E6MCkZDX29Cz",
      "kapanis": "2026-12-06T20:25Z",
      "karar": "D-213"
+    },
+    {
+     "tarih": "2026-12-19T06:43Z",
+     "soz": "kubbe ön penceresini aynı diğer pencereler gibi 120/180 gibi yap farklı bir koddan üretme aynı koddan üretilsin; süper onaylıyorum",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB",
+     "kapanis": "2026-12-19T06:47Z",
+     "karar": "D-256"
     }
    ]
   },
@@ -1566,7 +1574,8 @@
     "D-213",
     "D-218",
     "D-220",
-    "D-222"
+    "D-222",
+    "D-256"
    ],
    "pr": [
     360
@@ -1652,20 +1661,27 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPAXaUqexz3aXbdQ8m5ciprD",
      "kapanis": "2026-12-08T05:13Z",
      "karar": "D-222"
+    },
+    {
+     "tarih": "2026-12-19T06:43Z",
+     "soz": "kubbe ön penceresini aynı diğer pencereler gibi 120/180 gibi yap farklı bir koddan üretme aynı koddan üretilsin; süper onaylıyorum",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB",
+     "kapanis": "2026-12-19T06:47Z",
+     "karar": "D-256"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "2a46d68478b4fcbf"
+     "iz": "2b76e2370979da65"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "d3c8c8ef224e6f67"
+     "iz": "1185374afb4f5e15"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "114c8143a0e57785"
+     "iz": "07cc858bc545a0f0"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
