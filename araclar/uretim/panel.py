@@ -73,16 +73,20 @@ def ucgen_paneli(a: float, b: float) -> tuple[list[dict], dict]:
     """Kırma ucundaki üçgen çatı yüzünün paneli: dik üçgen, dik kenarları eşit değil (BK-153, D-261; Lokman 19 Aralık 2026
     17:31:01 UTC "aynı köşelere koyduğun köşeli panelinden koyacaksın iki tarafada"). a: x boyunca dik kenar (kesik makasın
     düz üst başlığı boyunca), b: y boyunca dik kenar (eğim boyunca), mm. Dik açı (0, 0)'da; eğik kenar (a, 0)–(0, b).
-    Çubuklar y yönünde, UP-02 arayla; eğik kenar çubuğunun ekseninde biter. Köşe paneli (`kose_paneli`) aynen durur."""
+    Çubuklar y yönünde, UP-02 arayla; eğik kenar çubuğunun ekseninde biter. Köşe paneli (`kose_paneli`) aynen durur.
+    Panel iki makasa da değer (Lokman 18:17:13 UTC "üçgenler tam makasa değmiyordu"): eğik çubuğun ekseni eğik çubuğun iki ucundaki
+    köşe a ve b kenarına uc payıyla (UP-05) gelir; çerçeve a × b üçgeninin dik kenarlarını aşmaz."""
     K = kurallar()
     ara, uc = K["UP-02"]["dikey_ara_mm"], K["UP-05"]["dikme_uc_mm"]
     Y = makas.YARIM
-    k = 1 - Y * (1 / a ** 2 + 1 / b ** 2) ** 0.5              # eğik kenar çubuğunun ekseni: x / a + y / b = k
+    xu, yt = a - Y, b - Y                                     # eğik çubuğun ekseni (xu, Y) – (Y, yt); çubuk uçları a × b'yi
+    for _ in range(8):                                        # eğik çubuğun köşesi (eksenden Y yana) kenara uc payıyla gelir
+        boy = ((xu - Y) ** 2 + (yt - Y) ** 2) ** 0.5
+        xu, yt = a - uc - Y * (yt - Y) / boy, b - uc - Y * (xu - Y) / boy
 
     def f(x: float) -> float:
-        return b * (k - x / a)
+        return Y + (yt - Y) * (xu - x) / (xu - Y)
 
-    xu = a * (k - Y / b)                                      # eksenin y = Y'yi kestiği yer
     if xu - Y < ara / 2 or f(Y) - Y < ara / 2:
         raise ValueError(f"üçgen panel: dik kenar {a} × {b} mm çok kısa")
     cub = [{"ad": "PU", "yon": "LABEL_NRM", "x1": 0.0, "y1": Y, "x2": xu, "y2": Y},

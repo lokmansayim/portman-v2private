@@ -91,14 +91,15 @@ def test_ucgen_cati_paneli():
     assert a == 2560 - 1305 - 80 and abs(b - a * math.sqrt(1 + 0.33 ** 2)) < 0.05
     assert {(p["dik_kenar_x_mm"], p["dik_kenar_y_mm"]) for p in json.loads((V / "cati_ucgen_girdi.json").read_text(encoding="utf-8"))["paneller"]} == {(a, b)}
     cub, bilgi = panel.ucgen_paneli(a, b)
-    k = 1 - 27 * math.hypot(1 / a, 1 / b)
     assert bilgi["dikey_eksen_mm"][:2] == [27.0, 627.0]
-    for q in cub:                                                                   # her uç üçgenin içinde
+    for q in cub:                                                                   # her uç a × b kutusunun içinde
         for x, y in ((q["x1"], q["y1"]), (q["x2"], q["y2"])):
-            assert x >= 0 and y >= 0 and x / a + y / b <= k + 1e-9
-    for e in (1590.0, 1640.0):                                                      # eşit dik kenarda köşe paneliyle aynı geometri
-        for q, r in zip(panel.kose_paneli(e)[0], panel.ucgen_paneli(e, e)[0]):
-            assert all(abs(q[m] - r[m]) < 1e-6 for m in ("x1", "y1", "x2", "y2"))
+            assert 0 <= x <= a and 0 <= y <= b
+    pd = cub[-1]                                                                    # eğik çubuk: köşeleri eksenden 27 mm yana
+    boy = math.hypot(pd["x2"] - pd["x1"], pd["y2"] - pd["y1"])
+    nx, ny = abs(pd["y2"] - pd["y1"]) / boy * 27, abs(pd["x2"] - pd["x1"]) / boy * 27
+    assert abs(pd["x1"] + nx - (a - 5)) < 0.01                                      # kesik makas boyunca kenara 5 mm payla
+    assert abs(pd["y2"] + ny - (b - 5)) < 0.01                                      # ilk tam makasa 5 mm payla değer (18:17:13 UTC)
 
 
 def test_eski_cerceveler_aynen():
