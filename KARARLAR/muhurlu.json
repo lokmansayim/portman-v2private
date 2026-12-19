@@ -1556,10 +1556,10 @@
      "karar": "D-213"
     },
     {
-     "tarih": "2026-12-19T06:43Z",
+     "tarih": "2026-12-19T16:57Z",
      "soz": "kubbe ön penceresini aynı diğer pencereler gibi 120/180 gibi yap farklı bir koddan üretme aynı koddan üretilsin; süper onaylıyorum",
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB",
-     "kapanis": "2026-12-19T06:47Z",
+     "kapanis": "2026-12-19T16:57Z",
      "karar": "D-256"
     }
    ]
@@ -1575,6 +1575,8 @@
     "D-218",
     "D-220",
     "D-222",
+    "D-255",
+    "D-257",
     "D-256"
    ],
    "pr": [
@@ -1663,25 +1665,46 @@
      "karar": "D-222"
     },
     {
-     "tarih": "2026-12-19T06:43Z",
+     "tarih": "2026-12-19T05:43:37Z",
+     "soz": "bunu onaylıyorum; karar kartı: Doğru, koda al ve mührü aç",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPFLtJbykWhagvp8Y2BgLQMc",
+     "kapanis": "2026-12-19T05:49Z",
+     "karar": "D-255"
+    },
+    {
+     "tarih": "2026-12-19 06:30",
+     "soz": "Doğru, koda al ve mührü aç",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRVMvdHCNrLLCnpQfPyCATK",
+     "kapanis": "2026-12-19T06:33Z",
+     "karar": "D-257"
+    },
+    {
+     "tarih": "2026-12-19 06:30",
+     "soz": "Doğru, koda al ve mührü aç",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRVMvdHCNrLLCnpQfPyCATK",
+     "kapanis": "2026-12-19T06:47Z",
+     "karar": "D-257"
+    },
+    {
+     "tarih": "2026-12-19T16:57Z",
      "soz": "kubbe ön penceresini aynı diğer pencereler gibi 120/180 gibi yap farklı bir koddan üretme aynı koddan üretilsin; süper onaylıyorum",
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB",
-     "kapanis": "2026-12-19T06:47Z",
+     "kapanis": "2026-12-19T16:57Z",
      "karar": "D-256"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "2b76e2370979da65"
+     "iz": "24c6c3be8457d581"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "1185374afb4f5e15"
+     "iz": "5ade4a98e1fc4080"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "07cc858bc545a0f0"
+     "iz": "c192c9aa134e2861"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
