@@ -1,24 +1,108 @@
 {
  "_aciklama": "Kırma çatının çelik karkası: kesik makas ve üçgen köşe tavan paneli (BK-153, D-261). Okuyan: araclar/uretim/makas.py › kesik, araclar/uretim/panel.py › kose_paneli. Test: testler/uretim/test_uretim_kirma_karkas.py.",
  "kurallar": [
-  {"kod": "UK-01", "baslik": "Makaslar 125,5 cm arayla; baş makas yok; iki uçta dik kısa makas; her köşede çapraz makas",
-   "deger": {"makas_ara_mm": 1255.0, "bas_makas": false, "capraz": true}, "durum": "lokman",
+  {
+   "kod": "UK-01",
+   "baslik": "Makaslar 125,5 cm arayla; baş makas yok; iki uçta dik kısa makas; her köşede çapraz makas",
+   "deger": {
+    "makas_ara_mm": 1255.0,
+    "bas_makas": false,
+    "capraz": true
+   },
+   "durum": "lokman",
    "soz": "makasları aynı prefabrik mantığıyla 125,5 cm aralıklarla yerleştireceksin baş makasları koymayacaksın sonra sağa ve sola dikey makasları koyacaksın",
-   "saat": "2026-12-19T17:01:21Z", "not": "Çapraz makas: kart 2026-12-19T17:04:42Z 'Doğru, çapraz makas da olsun'.", "kod_yeri": "araclar/uretim/veri/karkas_46m2/makas_girdi.json"},
-  {"kod": "UK-02", "baslik": "Kesik makas: uçlarda eğimli, ortada düz üst başlık; kırık noktalarda düşey çubuk",
-   "deger": {"kirik_noktada_dusey": true}, "durum": "lokman", "soz": "Doğru, koda girsin", "saat": "2026-12-19T17:12:23Z",
-   "not": "Kart seçimi; eskiz PF Teklif_Calisma/TK-22/celik_karkas_ESKIZ/TK22_kesik_makas_kose_paneli_r01_ESKIZ.png.", "kod_yeri": "araclar/uretim/makas.py › kesik"},
-  {"kod": "UK-03", "baslik": "Köşe tavan paneli düz dik üçgen; çapraz makasın iki yanında; makas hizası boş",
-   "deger": {"bicim": "ikizkenar dik üçgen", "makas_hizasi": "bos"}, "durum": "lokman",
+   "saat": "2026-12-19T17:01:21Z",
+   "not": "Çapraz makas: kart 2026-12-19T17:04:42Z 'Doğru, çapraz makas da olsun'.",
+   "kod_yeri": "araclar/uretim/veri/karkas_46m2/makas_girdi.json"
+  },
+  {
+   "kod": "UK-02",
+   "baslik": "Kesik makas: uçlarda eğimli, ortada düz üst başlık; kırık noktalarda düşey çubuk",
+   "deger": {
+    "kirik_noktada_dusey": true
+   },
+   "durum": "lokman",
+   "soz": "Doğru, koda girsin",
+   "saat": "2026-12-19T17:12:23Z",
+   "not": "Kart seçimi; eskiz PF Teklif_Calisma/TK-22/celik_karkas_ESKIZ/TK22_kesik_makas_kose_paneli_r01_ESKIZ.png.",
+   "kod_yeri": "araclar/uretim/makas.py › kesik"
+  },
+  {
+   "kod": "UK-03",
+   "baslik": "Köşe tavan paneli düz dik üçgen; çapraz makasın iki yanında; makas hizası boş",
+   "deger": {
+    "bicim": "ikizkenar dik üçgen",
+    "makas_hizasi": "bos"
+   },
+   "durum": "lokman",
    "soz": "köşe panelleri düz gelsin makinaya böyle bir eğim yaptıramıyoruz yani çapraz makas aynı şekilde ortada ama köşe panelleri sadece üçgen",
-   "saat": "2026-12-19T17:10:27Z", "not": "17:10:54Z 'makas hizası boşta kalsın'; 17:11:31Z 'aynen bu' (eskiz r02).", "kod_yeri": "araclar/uretim/panel.py › kose_paneli"},
-  {"kod": "UK-04", "baslik": "Tavan paneli makasların arasında, veranda paneli gibi", "deger": {"panel_kurali": "kurallar/uretim/cati_paneli.json"}, "durum": "lokman",
+   "saat": "2026-12-19T17:10:27Z",
+   "not": "17:10:54Z 'makas hizası boşta kalsın'; 17:11:31Z 'aynen bu' (eskiz r02).",
+   "kod_yeri": "araclar/uretim/panel.py › kose_paneli"
+  },
+  {
+   "kod": "UK-04",
+   "baslik": "Tavan paneli makasların arasında, veranda paneli gibi",
+   "deger": {
+    "panel_kurali": "kurallar/uretim/cati_paneli.json"
+   },
+   "durum": "lokman",
    "soz": "makasların aralarına veranda paneli gibi tavan paneli gelecek 40 cm saçak gibi eskizde çizdik dışarı çıkacak üstünede parapet gelecek",
-   "saat": "2026-12-19T17:01:21Z", "kod_yeri": "araclar/uretim/panel.py › cati_paneli"},
-  {"kod": "UK-05", "baslik": "Panel eni: makas aralığı − makas kalınlığı; köşe panelinin çapraz makasla payı", "deger": {"makas_kalinligi_mm": 80.0, "capraz_pay_mm": 75.0},
-   "durum": "varsayim", "soz": null, "saat": null, "not": "Oturumun seçimi; Lokman çizimi gördü, sayıya ayrı söz yok."},
-  {"kod": "UK-06", "baslik": "Kesik makasta örgü düzeni ve üst başlık birleşimi", "deger": {"goz_mm": 606.6}, "durum": "varsayim", "soz": null, "saat": null,
-   "not": "Beşik makasın kalıp aralığı; kırık noktada üst başlıkların birleşim payı için onaylı üretim dosyası yok."}
+   "saat": "2026-12-19T17:01:21Z",
+   "kod_yeri": "araclar/uretim/panel.py › cati_paneli"
+  },
+  {
+   "kod": "UK-07",
+   "baslik": "Parapet karkası: cephe çerçeveleri, dikme arası 60 cm; uzun cephe 2 parça, kısa cephe 1 parça",
+   "deger": {
+    "dikme_ara_mm": 600.0,
+    "panel_kurali": "kurallar/uretim/cati_paneli.json"
+   },
+   "durum": "lokman",
+   "soz": "Doğru, böyle üretilsin",
+   "saat": "2026-12-19T17:18:33Z",
+   "not": "Kart seçimi; eskiz PF Teklif_Calisma/TK-22/celik_karkas_ESKIZ/TK22_parapet_karkasi_r01_ESKIZ.png. Yükseklik D-260 (dıştan toplam 90 cm).",
+   "kod_yeri": "araclar/uretim/veri/karkas_46m2/parapet_girdi.json"
+  },
+  {
+   "kod": "UK-05",
+   "baslik": "Panel eni: makas aralığı − makas kalınlığı; köşe panelinin çapraz makasla payı",
+   "deger": {
+    "makas_kalinligi_mm": 80.0,
+    "capraz_pay_mm": 75.0
+   },
+   "durum": "varsayim",
+   "soz": null,
+   "saat": null,
+   "not": "Oturumun seçimi; Lokman çizimi gördü, sayıya ayrı söz yok."
+  },
+  {
+   "kod": "UK-06",
+   "baslik": "Kesik makasta örgü düzeni ve üst başlık birleşimi",
+   "deger": {
+    "goz_mm": 606.6
+   },
+   "durum": "varsayim",
+   "soz": null,
+   "saat": null,
+   "not": "Beşik makasın kalıp aralığı; kırık noktada üst başlıkların birleşim payı için onaylı üretim dosyası yok."
+  },
+  {
+   "kod": "UK-08",
+   "baslik": "Parapet karkasının net yüksekliği: 82 cm − üst kaplama",
+   "deger": {
+    "ust_kaplama_mm": 10.0
+   },
+   "durum": "varsayim",
+   "soz": null,
+   "saat": null,
+   "not": "Kaplamanın kalınlığı bilinmiyor (D-260 'bilinmiyor' listesi)."
+  }
  ],
- "onay": {"soz": null, "saat": null, "hedef": "araclar/uretim/veri/karkas_46m2/makas/M1.csv", "not": "Üretim çerçeveleri TASLAK; Lokman'ın üretim onayı bekleniyor."}
+ "onay": {
+  "soz": "Onaylıyorum",
+  "saat": "2026-12-19T17:19:05Z",
+  "hedef": "araclar/uretim/veri/karkas_46m2/makas/M1.csv",
+  "not": "Kart: 'üretim çerçeveleri çizimdeki gibi hedef örnek olsun mu?' 16 makas + 17 tavan paneli (33 çerçeve). Parapetin 6 çerçevesi eskiz kartıyla (17:18:33Z). Üretime gönderme ayrı onay."
+ }
 }

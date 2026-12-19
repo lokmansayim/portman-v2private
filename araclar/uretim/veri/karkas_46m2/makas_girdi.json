@@ -1,7 +1,7 @@
 {
- "aciklama": "TASLAK 46 m² ofis (Eren Aykut) parapetli kırma çatının makasları. Gövde 888,5 × 522 cm; makas duvarın dış yüzünden 10 cm dışarıda, topuk 28 cm, eğim %33. Yerleşim: Lokman'ın 19 Aralık 2026 17:01:21 UTC tarifi ve 17:04:42 UTC kart seçimi (D-261). M1 ve M6 kesik makas (x = 130,5 ve 758 cm), M2…M5 tam makas (256 … 632,5), K1…K6 dik kısa makas, C1…C4 çapraz makas.",
+ "aciklama": "46 m² ofis (Eren Aykut) parapetli kırma çatının makasları. Gövde 888,5 × 522 cm; makas duvarın dış yüzünden 10 cm dışarıda, topuk 28 cm, eğim %33. Yerleşim: Lokman'ın 19 Aralık 2026 17:01:21 UTC tarifi ve 17:04:42 UTC kart seçimi (D-261). M1 ve M6 kesik makas (x = 130,5 ve 758 cm), M2…M5 tam makas (256 … 632,5), K1…K6 dik kısa makas, C1…C4 çapraz makas.",
  "proje": "EA_46M2_OFIS",
- "onay": "TASLAK (üretim çerçeveleri Lokman'ın onayını bekliyor)",
+ "onay": "Lokman kart 19 Aralık 2026 17:19:05 UTC 'Onaylıyorum' (hedef örnek); üretime gönderme ayrı onay",
  "cati": {
   "egim": 0.33,
   "topuk_mm": 280.0,

@@ -22,8 +22,22 @@ def _paneller():
     return panel.girdiden(json.loads((V / "panel_girdi.json").read_text(encoding="utf-8")))
 
 
+def _parapet():
+    return panel.girdiden(json.loads((V / "parapet_girdi.json").read_text(encoding="utf-8")))
+
+
+def test_parapet_karkasi():
+    p = _parapet()
+    assert [v["cerceve"] for v in p] == [f"PR{i}" for i in range(1, 7)]                                    # UK-07: 6 çerçeve
+    assert 2 * 4842.5 == 9685.0 and 5860.0 + 2 * 80 == 6020.0                                              # dıştan dışa 968,5 × 602
+    for v in p:
+        eks = v["bilgi"]["dikey_eksen_mm"]
+        assert max(b - a for a, b in zip(eks, eks[1:])) <= 600.0 + 1e-6 and v["bilgi"]["ara_parca"] == 0
+        assert {q["boy"] for q in v["parcalar"] if q["x1"] == q["x2"]} == {800.0}                          # karkas 810 − 2 × 5
+
+
 def test_dosyalar_koddan_bayt_bayt():
-    for alt, cerceveler in (("makas", _makaslar()), ("panel", _paneller())):
+    for alt, cerceveler in (("makas", _makaslar()), ("panel", _paneller()), ("parapet", _parapet())):
         adlar = set()
         for v in cerceveler:
             adlar.add(v["cerceve"] + ".csv")
