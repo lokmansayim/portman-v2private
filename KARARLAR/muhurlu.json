@@ -2042,7 +2042,7 @@
   {
    "kod": "M-25",
    "konu": "Parapetli çatıda özel büküm gizli derenin kesiti",
-   "kural": "Parapetli kırma çatının gizli deresi iki parça özel büküm sacdır. 1. parça açınım 100 cm: aşıkların üstünde eğimde 11 + makas ucunda yukarı 24 + taban 22 + parapet yüzünde 43. 2. parça açınım 50 cm: parapet yüzünde 45 (3 bindirme + 42) + parapetin üstünde 5. Sac 1 mm galvaniz, 100 × 200 cm. Kesit 82 cm parapet yüzü içindir. Sıra: önce aşık, sonra derenin 1. parçası. Hakem eskiz r05, sol (A) (proje dosyaları `Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/`). Kural satırı `kurallar/prefabrik/parapet.json › ozel_bukum_dere`, test `testler/motor/test_m25_ozel_bukum_dere.py`. Parça boyu, uç uca bindirme, adet, iniş, köşe birleşimi ve fiyat; makas, tavan paneli, çatı paneli ve parapet satırları; parapetli çatının çizimi bu mühürde değil.",
+   "kural": "Parapetli kırma çatının gizli deresi iki parça özel büküm sacdır. 1. parça açınım 100 cm: aşıkların üstünde eğimde 11 + makas ucunda yukarı 24 + taban 22 + parapet yüzünde 43. 2. parça açınım 50 cm: parapet yüzünde 45 (3 bindirme + 42) + parapetin üstünde 5. Sac 1,5 mm galvaniz, 100 × 200 cm (20 Aralık 2026'dan beri; önce 1 mm). Kesit 82 cm parapet yüzü içindir. Sıra: önce aşık, sonra derenin 1. parçası. Hakem eskiz r05, sol (A) (proje dosyaları `Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/`). Kural satırı `kurallar/prefabrik/parapet.json › ozel_bukum_dere`, test `testler/motor/test_m25_ozel_bukum_dere.py`. Parça boyu, uç uca bindirme, adet, iniş, köşe birleşimi ve fiyat; makas, tavan paneli, çatı paneli ve parapet satırları; parapetli çatının çizimi bu mühürde değil.",
    "kararlar": [
     "D-260"
    ],
@@ -2086,20 +2086,38 @@
      "tarih": "2026-12-19 18:41",
      "soz": "Evet, yeni kesitle mühürle (kart: \"Onaylayın: özel büküm dere mührü yeni kesitle (11 + 24 + 22 + 43) yazılsın mı?\")",
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3BmK5QrsUFgpAtpSJi48JT"
+    },
+    {
+     "tarih": "2026-12-20 06:08",
+     "soz": "Özel büküm dere yi 1,5mm kalınlığa çıkar doğal olarak da fiyatınıda %50 arttır diğer taraftan bekleme (teklif sohbeti)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPJwoksWcVr8Ui1YayYuZoCP"
+    },
+    {
+     "tarih": "2026-12-20 06:09",
+     "soz": "Evet, 1,5 mm ile mühürle (kart: \"Onaylayın: dere mührü 1,5 mm sacla yenilensin mi?\")",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3UxbVLP23yYnA1UNaPVjXC"
     }
    ],
    "kilitler": [
     {
      "yer": "kurallar/prefabrik/parapet.json#ozel_bukum_dere",
-     "iz": "f4dba1de02692618"
+     "iz": "eefcf1259ac69010"
     },
     {
      "yer": "testler/motor/test_m25_ozel_bukum_dere.py",
-     "iz": "9d8d29e587980d03"
+     "iz": "13eeedf826eb819b"
     }
    ],
    "durum": "mühürlü",
-   "gecmis": []
+   "gecmis": [
+    {
+     "tarih": "2026-12-20 06:09",
+     "soz": "Evet, 1,5 mm ile mühürle (kart: \"Onaylayın: dere mührü 1,5 mm sacla yenilensin mi?\"); öncesi 06:08:46 UTC, teklif sohbeti: \"Özel büküm dere yi 1,5mm kalınlığa çıkar doğal olarak da fiyatınıda %50 arttır diğer taraftan bekleme\"",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3UxbVLP23yYnA1UNaPVjXC",
+     "kapanis": "2026-12-20T06:13Z",
+     "karar": "D-260"
+    }
+   ]
   }
  ]
 }
