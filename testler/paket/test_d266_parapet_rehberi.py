@@ -166,7 +166,8 @@ def test_katman_adimi_onizlemedeki_gibi():
 def test_render_galerisi_derenin_birlesimi():
     """Render görselleri (Lokman, 20 Aralık 2026 06:52:56 UTC: "… birleşim elemanlarının rander'lı halleri vardı yine yapabilir misin özellikle
     derenin makas tavan paneli parapet aşık ve en önemlisi derelerin 2 parçasını gösterebilir misin …"): parapetli çatıda çatı katmanı yerine
-    derenin kesiti ve köşesi; etiketlenen her parça rehberde var; çatısız görünüş duvar omegasından derenin 2. parçasına kadar gizler."""
+    derenin kesiti ve köşesi, 16. adımın renkleriyle; etiketlenen her parça rehberde var; çatısız görünüş duvar omegasından derenin 2. parçasına
+    kadar gizler."""
     from araclar.paket.rehber import galeri as G
     d = P.kur(_vekil_veri(), copy.deepcopy(IE))
     s = G.sahne(d)
@@ -174,7 +175,12 @@ def test_render_galerisi_derenin_birlesimi():
     assert s["catisiz"] == list(range(d["S"]["omega"], d["S"]["dere2"] + 1)) == list(range(7, 16))
     assert list(s["detay_etiket"])[:2] == ["Dere · 2. parça", "Dere · 1. parça"]       # derenin iki parçası önce etiketlenir
     adlar = {e["ad"] for e in d["ek"]}
-    for et, parcalar in s["detay_etiket"].items():
+    for et, parcalar in G.DETAY_ETIKET.items():
         assert parcalar and set(parcalar) <= adlar, (et, set(parcalar) - adlar)
+    assert s["detay_etiket"] == {**G.DETAY_ETIKET, "Yağmur suyu → iniş": ["Su"]}       # su yalnız görselde (rehberin parçası değil)
+    # anlatıcı görünüş (Lokman 07:44:04 UTC "renkli … daha keskin renkler ama bu kadar gerçekçi olmasın"): renkler 16. adımın katmanlarından
+    assert s["anlatici"]["su"] is True
+    assert [(k["adim"], k["parca"], k["renk"]) for k in s["anlatici"]["renk"]] == [
+        (k["adim"], k.get("parca"), k.get("renk")) for k in d["katman"]["katmanlar"]]
     b = G.basliklar(d)
     assert set(b) == set(s["gorunumler"]) | {"pafta"} and "1. ve 2. parçası" in b["dere_kesiti"]
