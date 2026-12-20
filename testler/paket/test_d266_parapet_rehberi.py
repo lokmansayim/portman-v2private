@@ -84,7 +84,10 @@ def test_ozel_bukum_dere_kesiti():
     boy = lambda h: [round(math.hypot(b[0] - a[0], b[1] - a[1]), 1) for a, b in zip(h, h[1:])]
     assert boy(DK["parca_1"]["kesit_cm"]) == [43.0, 22.0, 24.0, 11.0]
     assert boy(DK["parca_2"]["kesit_cm"]) == [5.0, 45.0]
-    assert DK["sac_mm"] == 1.0
+    # sac kalınlığı mühürlü kesitle aynı (M-25; Lokman 20.12.2026 06:08:46 UTC "Özel büküm dere yi 1,5mm kalınlığa çıkar")
+    muhur = json.loads((KOK / "kurallar" / "prefabrik" / "parapet.json").read_text(encoding="utf-8"))["ozel_bukum_dere"]["deger"]
+    assert DK["sac_mm"] == muhur["sac_mm"] == 1.5
+    assert DK["sac_yazi"].startswith("1,5 mm galvaniz sac")
 
 
 def test_cati_adetleri_yukleme_listesinden():
@@ -121,7 +124,8 @@ def test_ortu_kubbedeki_gibi_osb_bitum_shingle():
     alan = sum(g.area for g in yuz)
     assert abs(alan - 2 * (W + 20) * egik) < 1                                       # 2 yamuk + 2 üçgen = 2 × saçak boyu × eğik boy
     K = EK.KUBBE_KATMAN
-    assert abs(P._dere_kenari(C, KR) - 3.98) < 0.01 and P._dere_kenari(C, KR) > K["asik"] + EK.SAC
+    # sac 1,5 mm (M-25, 20.12.2026); 1 mm sacla 3,98
+    assert abs(P._dere_kenari(C, KR) - 4.00) < 0.01 and P._dere_kenari(C, KR) > K["asik"] + EK.SAC
     nokta = lambda e: {tuple(e["mesh"]["v"][i:i + 3]) for i in range(0, len(e["mesh"]["v"]), 3)}
     kirma = lambda q: abs(q[0] - q[1]) < 0.011 and q[0] < 150                       # sol ön kırma çizgisi (köşegen x = y)
     on, sol = (next(e for e in bit if e["sira"] == c) for c in (0, 3))
@@ -166,7 +170,8 @@ def test_katman_adimi_onizlemedeki_gibi():
 def test_render_galerisi_derenin_birlesimi():
     """Render görselleri (Lokman, 20 Aralık 2026 06:52:56 UTC: "… birleşim elemanlarının rander'lı halleri vardı yine yapabilir misin özellikle
     derenin makas tavan paneli parapet aşık ve en önemlisi derelerin 2 parçasını gösterebilir misin …"): parapetli çatıda çatı katmanı yerine
-    derenin kesiti ve köşesi; etiketlenen her parça rehberde var; çatısız görünüş duvar omegasından derenin 2. parçasına kadar gizler."""
+    derenin kesiti ve köşesi, 16. adımın renkleriyle; etiketlenen her parça rehberde var; çatısız görünüş duvar omegasından derenin 2. parçasına
+    kadar gizler."""
     from araclar.paket.rehber import galeri as G
     d = P.kur(_vekil_veri(), copy.deepcopy(IE))
     s = G.sahne(d)
@@ -174,7 +179,12 @@ def test_render_galerisi_derenin_birlesimi():
     assert s["catisiz"] == list(range(d["S"]["omega"], d["S"]["dere2"] + 1)) == list(range(7, 16))
     assert list(s["detay_etiket"])[:2] == ["Dere · 2. parça", "Dere · 1. parça"]       # derenin iki parçası önce etiketlenir
     adlar = {e["ad"] for e in d["ek"]}
-    for et, parcalar in s["detay_etiket"].items():
+    for et, parcalar in G.DETAY_ETIKET.items():
         assert parcalar and set(parcalar) <= adlar, (et, set(parcalar) - adlar)
+    assert s["detay_etiket"] == {**G.DETAY_ETIKET, "Yağmur suyu → iniş": ["Su"]}       # su yalnız görselde (rehberin parçası değil)
+    # anlatıcı görünüş (Lokman 07:44:04 UTC "renkli … daha keskin renkler ama bu kadar gerçekçi olmasın"): renkler 16. adımın katmanlarından
+    assert s["anlatici"]["su"] is True
+    assert [(k["adim"], k["parca"], k["renk"]) for k in s["anlatici"]["renk"]] == [
+        (k["adim"], k.get("parca"), k.get("renk")) for k in d["katman"]["katmanlar"]]
     b = G.basliklar(d)
     assert set(b) == set(s["gorunumler"]) | {"pafta"} and "1. ve 2. parçası" in b["dere_kesiti"]
