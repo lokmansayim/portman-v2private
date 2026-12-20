@@ -56,15 +56,16 @@ def test_adim_sirasi_onayli_sira():
     d = P.kur(_vekil_veri(), copy.deepcopy(IE))
     assert [a.get("ad") for a in d["adimlar"][7:]] == [
         "Duvar omegası", "Ana makaslar", "Kısa ve çapraz makaslar", "Tavan panelleri", "Üçgen çatı panelleri", "Parapet çerçeveleri", "Aşıklar",
-        "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça", "OSB", "Bitüm izolasyon ve yaprak shingle", "Kapı ve pencereler"]
-    assert d["N"] == 18 == len(d["adimlar"]) - 1
+        "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça", "Katmanlar (3B)"]
+    # 15. adım son montaj adımı; 16. adım katmanlı 3B (Lokman, 20 Aralık 2026 06:22:17 UTC: "15. adım son 16. ve diğer adımları sil …")
+    assert d["N"] == 16 == len(d["adimlar"]) - 1
     say = {}
     for e in d["ek"]:
         say[e["adim"]] = say.get(e["adim"], 0) + 1
-    # 14: dere 4 hat + 4 iniş; 16: 42 OSB levhası; 17: 4 yüz bitüm + 4 yüz shingle
-    assert say == {8: 6, 9: 10, 10: 17, 11: 4, 12: 6, 13: 22, 14: 8, 15: 4, 16: 42, 17: 8}
-    # tavan omegası yok (Lokman, 20 Aralık 2026 05:49:27 UTC); çatı izolasyonu şimdilik yok (05:49:59 UTC, yeri soruldu)
+    assert say == {8: 6, 9: 10, 10: 17, 11: 4, 12: 6, 13: 22, 14: 8, 15: 4}            # 14: dere 4 hat + 4 iniş
+    # tavan omegası yok (Lokman, 20 Aralık 2026 05:49:27 UTC); çatı izolasyonu şimdilik yok (05:49:59 UTC, yeri soruldu); örtü yok (06:22:17 UTC)
     assert d["omega"] == [] and d["S"]["tomega"] == d["S"]["omega"] and "izo" not in d["S"] and "yalitim" not in d["S"]
+    assert "osb" not in d["S"] and "kaplama" not in d["S"]
     assert d["makas"] == [] and d["kalkan"] == [] and d["dere"]["hatlar"] == []      # beşik çatının parçası kalmaz
     assert [x for x in d["genel"] if isinstance(x, list) and x[1] == "Makas (baş)"] == []
 
@@ -104,14 +105,14 @@ def test_cati_adetleri_yukleme_listesinden():
 
 
 def test_ortu_kubbedeki_gibi_osb_bitum_shingle():
-    """Çatı örtüsü 63 m²'nin kubbesi gibi (Lokman, 19 Aralık 2026 21:24:13 UTC): OSB 122 × 244 levhalar, bitüm izolasyon fırçayla, yaprak shingle.
-    Katmanlar dört yüzü örter, kırma çizgisinde iki yüzün katmanı aynı noktalarda buluşur; OSB derenin 11 cm'lik kenarının üstünde."""
+    """Çatı örtüsünün kodu (rehberde 20 Aralık 2026 06:22:17 UTC'den beri çizilmez): 63 m²'nin kubbesi gibi (Lokman, 19 Aralık 2026 21:24:13 UTC)
+    OSB 122 × 244 levhalar, bitüm izolasyon fırçayla, yaprak shingle. Katmanlar dört yüzü örter, kırma çizgisinde iki yüzün katmanı aynı
+    noktalarda buluşur; OSB derenin 11 cm'lik kenarının üstünde."""
     from araclar.paket.rehber import ek as EK
-    d = P.kur(_vekil_veri(), copy.deepcopy(IE))
-    S = d["S"]
-    osb = [e for e in d["ek"] if e["adim"] == S["osb"]]
-    bit = [e for e in d["ek"] if e["adim"] == S["kaplama"] and e["ad"] == "Bitüm izolasyon"]
-    shi = [e for e in d["ek"] if e["adim"] == S["kaplama"] and e["ad"] == "Yaprak shingle (antrasit)"]
+    o = P._ortu(W, D, H + 0.25, IE["cati"], P.kural())
+    osb = [e for e in o if e["adim"] == "osb"]
+    bit = [e for e in o if e["adim"] == "kaplama" and e["ad"] == "Bitüm izolasyon"]
+    shi = [e for e in o if e["adim"] == "kaplama" and e["ad"] == "Yaprak shingle (antrasit)"]
     assert len(osb) == 42 and all(e["mat"] == "osb" for e in osb) and sum("tam levha 122 × 244" in e["satir"][0][1] for e in osb) == 4
     assert len(bit) == 4 and all(e["surme"] and e["mat"] == "bitum" for e in bit)
     assert len(shi) == 4 and all(e["zemin_mat"] == "golge" and e["mat"] == "shingle" for e in shi)
@@ -140,3 +141,23 @@ def test_yalitim_gozleri_makaslarin_arasinda():
         assert {round(z, 2) for z in v[2::3]} == {round(zb + 0.1, 2), round(zb + 10.1, 2)}
         assert min(v[0::3]) >= 10 and max(v[0::3]) <= W - 10 and min(v[1::3]) >= 10 and max(v[1::3]) <= D - 10
     assert 38 < sum(e["alan_m2"] for e in y) < 43.6                                 # iç alan 43,6 m²; makasların yeri düşer
+
+
+def test_katman_adimi_onizlemedeki_gibi():
+    """16. adım katmanlı 3B (Lokman, 20 Aralık 2026 06:22:17, 06:22:39, 06:23:50 UTC): her parça tek bir katmandadır; karkasın renkleri çatı
+    karkası önizlemesinin renkleri (hakem: PF `TK-22/celik_karkas_ESKIZ/3B_onizleme/index.html` › RENK); aşık katmanı vardır."""
+    d = P.kur(_vekil_veri(), copy.deepcopy(IE))
+    K = d["katman"]
+    assert K["adim"] == d["N"] == 16 == d["S"]["dograma"]                              # kapı ve pencere adımı yok; parçaları bu adımda katman
+    st = d["adimlar"][16]
+    assert st["ad"] == "Katmanlar (3B)" and st["rows"] == [] and st["drop"] == 0
+    kat = {k["ad"]: k for k in K["katmanlar"]}
+    assert kat["Duvar panoları"]["adim"] == [2, 3, 4, 5, 6] and kat["Kapı ve pencereler"]["adim"] == [16]
+    onizleme = {"Tam makas": "#1f4e9c", "Kesik makas": "#c0392b", "Dik kısa makas": "#1e8449", "Çapraz makas": "#8e44ad", "Tavan paneli": "#e0a11b",
+                "Köşe paneli": "#d35400", "Çatı paneli": "#1f8a70", "Parapet": "#3c4248", "Dere sacı 1. parça": "#a9b6c2", "Dere sacı 2. parça": "#2ca02c"}
+    assert {a: kat[a]["renk"] for a in onizleme} == onizleme
+    assert kat["Aşık"]["adim"] == [13] and kat["Aşık"]["renk"] not in onizleme.values()
+    uy = lambda k, e: e["adim"] in k["adim"] and (not k["parca"] or e["ad"] in k["parca"])
+    for e in d["ek"]:                                                                   # her ek parça tam bir katmanda
+        assert sum(uy(k, e) for k in K["katmanlar"]) == 1, e["ad"]
+    assert set(range(1, 17)) == {n for k in K["katmanlar"] for n in k["adim"]}        # her adımın parçası bir katmanda

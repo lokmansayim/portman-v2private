@@ -10,11 +10,14 @@ bütün parçaları atılır ve yerlerine bu dosyanın parçaları konur. Rehber
 - **Adım sırası, aşık ve dere** kural dosyasından (`kurallar/rehber/parapet_cati.json`): Lokman'ın 19 Aralık 2026 sözleri.
 - **Aşık sıraları** liste ve kart modelinin kuralından (`motor.prefabrik_liste.asik_mesafeleri`).
 
-- **Çatı izolasyonu** 63 m²'nin kuralıyla (Lokman kartı 19 Aralık 2026 21:23:19 UTC: "Olsun, standart evdeki gibi"). Tavan omegası yok
-  (Lokman, 20 Aralık 2026 05:49:27 UTC: "10 adım tavan omegaları hiç gelmesin").
-- **Çatı örtüsü** 63 m²'nin kubbesi gibi: OSB + bitüm izolasyon + yaprak shingle (Lokman, 19 Aralık 2026 21:24:13 UTC).
+- **Tavan omegası yok** (Lokman, 20 Aralık 2026 05:49:27 UTC: "10 adım tavan omegaları hiç gelmesin"). **Çatı izolasyonu** şimdilik yok
+  (05:49:59 UTC; yeri kartla soruldu): kodu (`_yalitim`) durur, adım sırasına girerse çizilir.
+- **Son adım katmanlı 3B görünüştür** (Lokman, 20 Aralık 2026 06:22:17 UTC: "15. adım son 16. ve diğer adımları sil ama senden şunu istiyorum
+  bana verdiğin 3B layerli yapalım …"; 06:23:50 UTC: "16. adım makasları renklendir aynı bana verdiğin gibi layer koy … aşık layeride ekler
+  misin?"). Katmanlar ve renkleri kural dosyasının `katman_adimi` satırından; şablon `D.katman`'ı okur. Çatı örtüsü (OSB + bitüm + yaprak
+  shingle, 19 Aralık 21:24:13 UTC) o sözle adım sırasından çıktı; kodu (`_ortu`) durur.
 
-Bilinmeyen parça çizilmez: parapet kaplaması, tavan alçıpanı, mahyada ve kırma çizgisinde shingle kapağı.
+Bilinmeyen parça çizilmez: parapet kaplaması, tavan alçıpanı.
 """
 from __future__ import annotations
 
@@ -412,7 +415,9 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     S = {"alt": 1, "omega": 2 + n_oda}
     for i, a in enumerate(sira):
         S[a] = 3 + n_oda + i
-    S["dograma"] = 3 + n_oda + len(sira)
+    # Son adım katman adımıdır (Lokman, 20 Aralık 2026 06:22:17 UTC: "15. adım son 16. ve diğer adımları sil … bana verdiğin 3B layerli yapalım …
+    # ekler misin 16. adıma"). Kapı ve pencere adımı yoktur; şablon kapıyı ve pencereyi bu adıma kurar, katmanlardan biri olur (oturumun okuması).
+    S["katman"] = S["dograma"] = 3 + n_oda + len(sira)
     # Şablon bu adımların malzemesini parça olmasa da kurar (`sahne.js`: tavan); adım numarası olmalı. Parçası yoktur: tavan omegası
     # yok (Lokman, 20 Aralık 2026 05:49:27 UTC: "10 adım tavan omegaları hiç gelmesin"; liste kartı 19 Aralık 21:40:47 UTC "Düşsün, tavan panelin altı").
     S["tomega"] = S["alcipan"] = S["omega"]
@@ -437,15 +442,16 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     ek += _inisler(W, D, zb, KR)
     if "yalitim" in sira:                                 # çatı izolasyonu yalnız kural dosyasının adım sırasında varsa (yeri Lokman'a soruldu, 20.12.2026)
         ek += _yalitim(W, D, zb, K, FR, (iz["bas"], iz["L"]), KR)
-    ek += _ortu(W, D, zb, C, KR)
+    if "osb" in sira:                                     # çatı örtüsü yalnız adım sırasında varsa (20.12.2026 06:22:17 UTC'den beri yok)
+        ek += _ortu(W, D, zb, C, KR)
     for e in ek:
         e["adim"] = S[e["adim"]]
     n_asik = sum(1 for e in ek if e["ad"].startswith("Aşık"))
     n_izo = sum(1 for e in ek if e["adim"] == S.get("yalitim"))
-    n_osb = sum(1 for e in ek if e["adim"] == S["osb"])
+    n_osb = sum(1 for e in ek if e["adim"] == S.get("osb"))
 
     # --- beşik çatının parçaları atılır
-    d["S"], d["N"] = S, S["dograma"]
+    d["S"], d["N"] = S, S["katman"]
     d["ek"] = ek
     d["makas"], d["kalkan"], d["sacak"], d["omega"], d["sundurma"] = [], [], [], [], []
     d["yuz"] = {}
@@ -519,8 +525,14 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     cati = [{"ad": yazi[a]["ad"], "t": yazi[a]["ad"], "p": yazi[a]["metin"],
              "kamera": copy.deepcopy(kamera.get(a) or (ust if a in ("tavanp", "catip") else kam)),
              "rows": rows[a], "drop": {"yalitim": 0.6}.get(a, 1.4)} for a in sira]
-    dg = copy.deepcopy(A[eski["dograma"]])
-    d["adimlar"] = duvar + [om] + cati + [dg]
+    KT = KR["katman_adimi"]["deger"]
+    ka = {"ad": KT["ad"], "t": KT["ad"], "p": KT["metin"], "head": KT["baslik"], "kamera": copy.deepcopy(KT["kamera"]), "rows": [], "drop": 0}
+    d["adimlar"] = duvar + [om] + cati + [ka]
+    adim_no = {**S, "oda": list(range(2, 2 + n_oda))}
+    d["katman"] = {"adim": S["katman"], "bolum": KT["bolum"],
+                   "katmanlar": [{"ad": k["ad"], "renk": k.get("renk"), "parca": k.get("parca"),
+                                  "adim": [n for a in k["adimlar"] for n in (adim_no[a] if isinstance(adim_no[a], list) else [adim_no[a]])]}
+                                 for k in KT["katmanlar"]]}
     A0 = d["adimlar"][0]
     A0["p"] = (f"__PROJE__: gövde {_cm(W)} × {_cm(D)} cm, " + ", ".join(a["oda"] for a in duvar if "oda" in a) +
                f". Parapetli kırma çatı, %{C['egim_yuzde']}; çatının çelik karkası orijinal üretim dosyasından. Parapetin içinde gizli dere var. "
@@ -546,13 +558,13 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     # --- kabuk
     kb = d["kabuk"]
     kb["spec"][3] = f"parapetli kırma %{C['egim_yuzde']}"
-    kb["spec"][4] = "OSB + bitüm + yaprak shingle · gizli dere"
+    kb["spec"][4] = "özel büküm gizli dere" if "osb" not in sira else "OSB + bitüm + yaprak shingle · gizli dere"
     kb["note"] = (f"Kaynak: İş Emri {ie.get('is_emri_no')} r{int(ie.get('revizyon', 1)):02d} → motorun planı (pano, açıklık, köşe direği, H, oda) ve kimlik "
                   "kartlı modeli (duvar kartları). Çatının çelik karkası orijinal üretim dosyasından: "
                   f"{sum(say[g_] for g_ in ('tam', 'kesik', 'kisa', 'capraz'))} makas, {say['tavan'] + say['kose']} tavan paneli, {say['cati']} üçgen çatı paneli, "
                   f"{say['parapet']} parapet çerçevesi. Adım sırası, aşık ve özel büküm dere kesiti Lokman'ın 19 Aralık 2026 onaylarından. "
-                  "Çatı örtüsü 63 m²'nin kubbesi gibi: OSB, bitüm izolasyon, yaprak shingle. Bu rehberde çizilmeyenler: parapet kaplaması, tavan "
-                  "alçıpanı, mahyada ve kırma çizgisinde shingle kapağı.")
+                  f"Son adım ({S['katman']}) katmanlı 3B görünüştür: katmanlar açılıp kapanır, karkas çatı karkası önizlemesinin renklerindedir. "
+                  "Bu rehberde çizilmeyenler: çatı örtüsü (OSB, bitüm, shingle), çatı izolasyonu, parapet kaplaması, tavan alçıpanı.")
     d["parapet"] = {"cerceve": sum(say.values()), "cubuk": sum(len(e["cubuk"]) for e in ek if "uretim" in e),
                     "profil_m": round(sum(boy.values()), 1), "adet": say, "asik_hat": n_asik}
     return d
