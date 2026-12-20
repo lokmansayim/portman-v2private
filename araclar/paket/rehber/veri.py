@@ -89,7 +89,7 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "cati_birlesimi": ("standart", "kalkan_damlaligi"), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar", "kisa_kol_duvarda"), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
                       "panel_iskeleti": ("makas_adimi",), "panel_cerceveleri": None, "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",), "panel_kenar_saci": ("sundurma_saclari",), "kose_deresi": ("alin_onunde",),
-                      "surum": ("D-212",), "kubbe_on_penceresi": ("bina_kodu",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",), "cumba_izolasyonu": ("on_duvardan",), "yavru_makas_ucu": ("dereye_kadar",), "vadi_tepesi": ("mahya_altinda",), "ic_kapi": ("lambali",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
+                      "surum": ("D-212",), "kubbe_on_penceresi": ("bina_kodu",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",), "cumba_izolasyonu": ("on_duvardan",), "yavru_makas_ucu": ("dereye_kadar",), "vadi_tepesi": ("mahya_altinda",), "ic_kapi": ("lambali",), "alin_kosesi": ("surekli",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -114,6 +114,14 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
       köşede birleşir; kart modelinin kutu deresi ve inişi çizilmez.
     - `cati_birlesimi: "standart"` (BK-100, D-189): köşe kırmasının ana çatı ve cumbayla birleştiği üç yerin parçaları çizilir: kırma hattında
       kulaklı düz mahya, ana çatının kalkan duvarı boyunca Z damlalık, vadi hattında ters mahya (`girinti._birlesimler`).
+
+    - `alin_kosesi: "surekli"` (63 m²; BK-157, D-267; Lokman, 20 Aralık 2026 05:47:35 UTC: "aynı binanın sol taraftaki sacak ve alın
+      sacının birleştiği yer doğru tam göz önündeki bu bölge niye sıkıntı çıkardı"; 06:36:40 UTC: "alın sacı burada kırılıyor"): kalkanın
+      ucunda dere hattı kalkanın devamında sürüyorsa (63 m²: sağ cumbanın sağ kalkanı ile veranda çatısının saçağı) alın sacı 101 m²'deki
+      gibi (BK-116) alttan uzun kalır, saçak sacının alnını örter, üstü kalkanın eğimiyle iner ve derenin üstünde biter; saçak altı uçta
+      makasın yüzünde aşağı bükülür; dere alın sacının önüne asılır (`sahne.js › hizaliSacak`). Vadi bandında alın sacı damlalık gibi
+      basamak yapmaz, sacla birlikte eğimle iner (`vadiBindir`). Anahtarsız evde alın köşede düz biter, derenin ucu açık kalır (Lokman,
+      10.11.2026 21:26 UTC); vadi bandının sonunda basamak yapar.
 
     - `kose_inisi: "kose_diregi"` (BK-108): çapraz cumbalı evde duvarın ucundaki iniş borusu köşe direğinin üstünde, evin köşesinde iner
       (`capraz._cati`; Lokman, 2 Aralık 2026 16:53:53 UTC: "dereyi köşe direğine koy").
@@ -3085,7 +3093,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
         "kod": kod, "dis": [W, DY], "h": H, "N": N, "S": S, "zemin": [-12, W + 12, min([0] + [v["rect"][1] for v in VR] + [r[1] for r in VR_Z]) - 12, max([DY] + [v["rect"][3] for v in VR] + [r[3] for r in VR_Z]) + 12],
         "renk": {"pvc": 0xF1F1EE} if pvc_beyaz else {}, "R": RF, "sacak": sacak, "kalkan": kalkan, "yuz": yuz, "asik": {"yuzler": asik}, "kaplama": dict(kaplama, **({"osb": {"kal": 1.1, "nem": 0.05}} if OSB_VAR else {})), "ek": EK,
         "izo": izo, "tavan": tavan, "verandalar": verandalar, "rooms": rooms, "panels": panels, "posts": posts, "ceku": ceku, "hs": hs, "alt": alt, "alt_m": alt_m,
-        "omega_duvar": omega_duvar, "makas": makas, "omega": omega, "dere": {"hatlar": dere_hat, "inisler": inisler}, **({"dere_alin_onu": True} if RH.get("kose_deresi") == "alin_onunde" else {}), "doors": doors, "cards": cards,
+        "omega_duvar": omega_duvar, "makas": makas, "omega": omega, "dere": {"hatlar": dere_hat, "inisler": inisler}, **({"dere_alin_onu": True} if RH.get("kose_deresi") == "alin_onunde" else {}), **({"alin_surekli": True} if RH.get("alin_kosesi") == "surekli" else {}), "doors": doors, "cards": cards,
         "pencere": pencere, "metin": metin, "adimlar": adim, "kart_bag": kart_bag, "genel": genel, "cati_adim": list(range(S["makas"], S["alin"] + 1)) + ([S["sundurma"]] if TPV or VPN or VPK else []),
         "sundurma": sundurma, **({"asik_c": ASIK_C} if ASIK_C else {}), **({"birlesim": birlesim} if birlesim else {}),
         "rozet": f"{fmtc(W)} × {fmtc(DY)} · {baslik_alani(plan).split(' · ')[0]}", "kabuk": kabuk,   # D-95: brüt
