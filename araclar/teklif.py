@@ -386,11 +386,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"teklif: {e.neden}", file=sys.stderr)
         return 1
     from araclar import teklif_pdf
-    try:                                                        # form standardı: 04'te standart dışı satır varsa dosya yazılmadan durur
-        _f = teklif_pdf.form_oku()
+    try:                                                        # form standardı: 04'te standart dışı satır ya da kapsam dışı kalem varsa
+        _f = teklif_pdf.form_oku()                              # dosya yazılmadan durur (D-251, D-234)
         for _s in T["secenekler"]:
-            _t, _ = teklif_pdf.teknik_ve_kapsam(_f, ie, _s["ozellikler"])
-            teklif_pdf.standart_satirlara_topla(_f, _t, {})
+            teklif_pdf.teknik_kapsam_hazirla(_f, ie, _s)
     except ValueError as h:
         print(f"DUR: {h}", file=sys.stderr)
         return 1
@@ -404,9 +403,8 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as h:
             print(f"DUR: {h}", file=sys.stderr)
             return 1
-        try:                                                    # D-77: ekin satır adı 04'te yoksa dosya yazılmadan durur
-            teklif_pdf.teknik_ekleri(*teklif_pdf.teknik_ve_kapsam(teklif_pdf.form_oku(), ie, T["secenekler"][0]["ozellikler"]), {},
-                                     bayi["ekler"])
+        try:                                                    # D-77: ekin satır adı 04'te yoksa, D-234: girdinin çıkardığı kalem 04'te
+            teklif_pdf.teknik_kapsam_hazirla(teklif_pdf.form_oku(), ie, T["secenekler"][0], bayi["ekler"])  # yazıyorsa durur
         except ValueError as h:
             print(f"DUR: {h}", file=sys.stderr)
             return 1
