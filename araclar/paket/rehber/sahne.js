@@ -347,9 +347,12 @@ function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; 
   const ic = [vadiDuzlem(Y, dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-SRT_UZ, 1), boyu(el + SRT_UZ, -1)];   // şeridin içi (kopya için)
   // üst kanat ve tırnak (`ustKanat`) şeritte bütünüyle yukarı alınır: yükselen sac asıl parçanın içine girmez (M-17: değer, girmez)
   const disOf = tam => [tam ? ic[0] : ic[1].clone().negate(), vadiDuzlem(Y, -60), ic[2], ic[3]].map(pl => pl.clone().negate()), dis = disOf(!mod), disK = disOf(true), ms = []; g.traverse(o => { if (o.isMesh && !o.userData.vadiDisi) ms.push(o); });   // asıl parça vadinin öte yanında 60 cm'ye kadar da kesilir; aşağı bükülen kapak (BK-116) vadiyle yükselmez
+  // BK-157 (D-267; `D.alin_surekli`, yalnız 63 m²): alın sacı da damlalık gibi basamak yapmaz (Lokman, 20.12.2026 06:36:40 UTC: "alın sacı burada
+  // kırılıyor"): yükselen bandın sonunda (dO…dK) sacla birlikte eğimle iner; üst kanadında açıklık kalmaz. Anahtarsız evde bant sonunda basamak.
+  const rampa = !mod || (mod === 'ust' && D.alin_surekli);
   ms.forEach(o => { if (mod !== 'kes') { const c = o.clone(); c.material = matKopya(o.material); c.material.clippingPlanes = ic;
     const w = new THREE.Group(); w.userData.vadiKopya = true; w.position.copy(new THREE.Vector3(0, VK.YUK / Y.R.cos / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w);
-    if (!mod) {   // damlalık basamak yapmaz (Lokman 6.12.2026 15:55): sacın yükseldiği bantta (dO…dK) sacla birlikte eğimle çıkar; düz kopya dO'da biter
+    if (rampa) {   // damlalık basamak yapmaz (Lokman 6.12.2026 15:55): sacın yükseldiği bantta (dO…dK) sacla birlikte eğimle çıkar; düz kopya dO'da biter
       c.material.clippingPlanes = [vadiDuzlem(Y, dO).negate(), ic[1], ic[2], ic[3]];
       const r = o.clone(); r.material = matKopya(o.material); r.material.clippingPlanes = [ic[0], vadiDuzlem(Y, dO), ic[2], ic[3]];
       const pl = vadiDuzlem(Y, 0), A = VK.YUK / Y.R.cos / 100 / (dK - dO), P = o.parent.matrixWorld;
@@ -2012,6 +2015,17 @@ function hizaliDere(G, end) {
 }
 function basOmegaUcu(G, end) {   // kalkanın bu ucuna dik gelen baş makas omegası: kesitinin s aralığı (iç ayaktan dış U'ya) ve altı
   if (G.ucMakas && G.ucMakas[end] != null) return { s: [G.ucMakas[end] - 4, G.ucMakas[end] + 4], alt: H - 0.3 };   // omega yok: kapak makasın arka yüzünde, makasın altına kadar
+  // BK-157 (D-267): dere hattı kalkanın devamında sürüyorsa (`hizaliSacak`) kapak, o hattın çatısının uçtaki makasının arka yüzünde, makasın altına
+  // kadar iner (BK-116'daki gibi). Makasın yüzü kalkan betopanlarındaki makas yarığının kalkanın ucundaki kenarıdır (`yarik`; yan yana yarıklar
+  // birleşik gelir); makas 8 cm (C sırtı 80 mm), yarığın içine doğru.
+  if (hizaliSacak(G, end)) {
+    const { P, boyY } = ucPlan(G, end), q = boyY ? P[1] : P[0];
+    for (const K2 of KALKAN) for (const y of (K2.yarik || [])) {
+      const a = [y[0] * K2.p, y[1] * K2.p].sort((u, v) => u - v), i = [0, 1].find(k => Math.abs(a[k] - q) < 1);
+      if (i !== undefined) { const f = a[i], m = i === 0 ? [f, f + 8] : [f - 8, f]; return { s: m.map(v => v / G.p).sort((u, v) => u - v), alt: H - 0.3 }; }
+    }
+    return null;
+  }
   const { P, boyY } = ucPlan(G, end);
   const sg = D.omega_duvar.find(o => o.tur === 'bas' && (o.o === 'h') === boyY && [o.a0, o.a1].some(a => Math.abs(a - (boyY ? P[0] : P[1])) < 0.6));
   if (!sg) return null;
@@ -2021,6 +2035,11 @@ function basOmegaUcu(G, end) {   // kalkanın bu ucuna dik gelen baş makas omeg
   if (Math.min(...s.map(v => Math.abs(v - G.uc[end]))) > 60) return null;
   return { s, alt: H - BAS_KANAT - SAC };
 }
+function hizaliSacak(G, end) {   // BK-157 (D-267): dere hattı kalkanın devamında sürüyorsa o hattın saçağı (yalnız `D.alin_surekli`)
+  if (!D.alin_surekli || (G.ucMakas && G.ucMakas[end] != null)) return null;
+  const { P, boyY } = ucPlan(G, end);
+  return SACAK.find(e => (e.o === 'v') === boyY && e.R !== G.R && [e.a0, e.a1].some(a => Math.abs(a - (boyY ? P[1] : P[0])) < 4.2)) || null;
+}
 function alinUzun(G, end, K, ot) {   // alın: kalkanın ucunda düz biter; dere biçiminde kesilmez, derenin ucu açık kalır
   const dir = Math.sign(G.sm - G.uc[end]), sA = G.uc[end] - dir * 0.2, m = mat('trim', AD.alin);
   const ust = s => G.h(s) + PTOP / G.R.cos, alt = s => G.h(s) + ALIN_ALT / G.R.cos, c = [];
@@ -2029,9 +2048,11 @@ function alinUzun(G, end, K, ot) {   // alın: kalkanın ucunda düz biter; dere
   // BK-116 (Lokman, 8.12.2026 07:41:07 UTC: "alın sacının alnını uzatacaksın üstü dereye geliyorsa keseceksin ... alın sacının alnı saçak sacının
   // alnını kapatacak"): uç cumbanın iç makasındaysa alın uçtan öteye, cumbanın saçak sacının alnının önünde sürer; üstü kalkanın eğimiyle iner,
   // saçak sacının alnının üstüne (derenin üstü) gelince biter. Montajcı sahada spiralle keser.
+  // BK-157 (D-267; `rehber.alin_kosesi: "surekli"`, yalnız 63 m²): kalkanın ucu cumbanın iç makasında değil ama dere hattı kalkanın
+  // devamında sürüyorsa (63 m²: sağ cumbanın sağ kalkanı veranda çatısının saçağıyla) alın aynı biçimde uzar; saçak bu hattın saçağıdır.
   const um = G.ucMakas && G.ucMakas[end];
-  if (um != null) {
-    const e = SACAK.find(e => [e.a0, e.a1].some(a => Math.abs(a - Math.abs(um)) < 4.2));
+  {
+    const e = um != null ? SACAK.find(e => [e.a0, e.a1].some(a => Math.abs(a - Math.abs(um)) < 4.2)) : hizaliSacak(G, end);
     if (e) {
       const ht = TB + HEEL - 0.2 * e.R.tan + (AH - SAC / 2) / e.R.cos + SAC;
       let sX = sA; for (let d = 0; d < 80 && ust(sX) > ht; d += 0.25) sX = sA - dir * d;
@@ -2040,7 +2061,14 @@ function alinUzun(G, end, K, ot) {   // alın: kalkanın ucunda düz biter; dere
         const ekle = (os, q) => { const c2 = []; os.forEach(o => q.forEach(([s, y]) => c2.push([s, y, o]))); const o_ = mesh(hex(c2), m); o_.userData.vadiDisi = true; K.w.add(o_); };
         ekle([ot, ot + SAC], [[sU, alt(sU)], [sA, alt(sA)], [sA, ust(sA)], [sU, ust(sU)]]);
         ekle(o1, [[sA, alt(sA)], [sX, alt(sX)], [sX, ht], [sA, ht]]);
-        ekle(o1, [[sA, lo], [sX, ht], [sX, ht + 0.01], [sA, ust(sA)]]); }
+        // BK-157 (D-267): dere hattı kalkanın devamındaysa öteki çatının vadisi (63 m²: veranda çatısının ters mahyası) uzantının üstünde
+        // saçak kıvrımının düzleminde yatar. Uzantının üstü o düzlemin 1 mm altında düz kesilir; kalkanın eğimi oradan aşağısında sürer.
+        const kes = um != null ? Infinity : TB + HEEL + ((e.kay || 0) - 0.2 - (o1[1] - ot)) * e.R.tan + (D212 && OSBK ? AH + OSBK + SAC : AH - SAC / 2) / e.R.cos - 0.1;
+        if (ust(sA) > kes && kes > lo) {
+          const t = (ust(sA) - kes) / (ust(sA) - ht - 0.01), sC = sA + (sX - sA) * t, lC = lo + (ht - lo) * t;
+          ekle(o1, [[sA, lo], [sC, lC], [sC, kes], [sA, kes]]);
+          ekle(o1, [[sC, lC], [sX, ht], [sX, ht + 0.01], [sC, kes]]);
+        } else ekle(o1, [[sA, lo], [sX, ht], [sX, ht + 0.01], [sA, ust(sA)]]); }
     }
   }
 }
@@ -2058,7 +2086,7 @@ function alinKapak(G, end) {
   const altZ = o => ZT0[1] - SAC / 2 * Math.sin(Z_ACI) + (o - (ZT0[0] + SAC / 2 * Math.cos(Z_ACI))) * k;   // alt yüzü
   const oI = G.ob + SAC, oU = ZT1[0] + SAC, oL = G.oT + BAS_U + SAC;   // saçak altının iç kenarı, Z tırnağının ucunun dışı, duvar omegasının U yanağının dışı
   const ciz = K => {
-    const m = mat('trim', AD.alin), vd = !!(G.ucMakas && G.ucMakas[end] != null), plaka = q => { const c = []; [sB, sF].forEach(s => q(s).forEach(([o, yy]) => c.push([s, yy, o]))); const o_ = mesh(hex(c), m); if (vd) o_.userData.vadiDisi = true; K.w.add(o_); };
+    const m = mat('trim', AD.alin), vd = !!(G.ucMakas && G.ucMakas[end] != null) || !!hizaliSacak(G, end), plaka = q => { const c = []; [sB, sF].forEach(s => q(s).forEach(([o, yy]) => c.push([s, yy, o]))); const o_ = mesh(hex(c), m); if (vd) o_.userData.vadiDisi = true; K.w.add(o_); };
     const kolon = (o0, o1, alt, ust) => plaka(s => [[o0, alt(s, o0)], [o1, alt(s, o1)], [o1, ust(s, o1)], [o0, ust(s, o0)]]);   // o0..o1 arası, alttan üste
     const sabit = v => () => v, sacak = s => y(s, SACAK_ALTI), zUstu = (s, o) => y(s, ustZ(o)) + g, zAlti = (s, o) => y(s, altZ(o)) - g;
     kolon(oU, G.oTip, sabit(OM.alt), sacak);                                         // dış: omeganın altından saçak altına, dışı alına değer
@@ -2111,7 +2139,11 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
   const K = rake(G, end, mat('trim', AD.alin), 0, true), ot = G.oTip, kose = G.altUc[end], hiz = kose && hizaliDere(G, end), kap = hiz ? alinKapak(G, end) : null;
   const xk = !kap ? [] : K.dir < 0 ? [-K.Ls / 2, K.xOf(kap.sB, SACAK_ALTI - SAC / 2)] : [K.xOf(kap.sB, SACAK_ALTI - SAC / 2), K.Ls / 2];   // köşede bükülen yerde biter
   K.lev(G.ob + SAC, G.ob + 2 * SAC, TIRNAK_ALT, SACAK_ALTI, ...xk); // tırnak: Z'nin gövdesi boyunca, alt ucu Z'nin tırnağına değer (Lokman, 9.11.2026)
+  const es0 = new Set(); K.w.traverse(o => es0.add(o));
   K.lev(G.ob + SAC, ot, SACAK_ALTI - SAC, SACAK_ALTI, ...xk);       // saçak altı: tırnağın üst ucundan alına
+  // BK-157 (D-267): dere hattı kalkanın devamında sürüyorsa saçak altı vadi şeridinde hiç kesilmez (alttan bakınca açıklık kalmaz); tek şerit,
+  // 101 m²'deki gibi 40 cm'lik ikinci şerit çizilmez.
+  if (kap && !(G.ucMakas && G.ucMakas[end] != null) && hizaliSacak(G, end)) K.w.traverse(o => { if (!es0.has(o)) o.userData.vadiDisi = true; });
   if (kap) kap.ciz(K);                                              // köşede saçak altı dik aşağı bükülür
   if (kap && G.ucMakas && G.ucMakas[end] != null) {   // BK-116: uçtaki 40 cm'de saçak altı vadi şeridinde kesilmez (alın uçtan öteye sürer; Lokman, 8.12.2026 07:41:07 UTC)
     const es = new Set(); K.w.traverse(o => es.add(o)); const xe = K.xOf(kap.sB, SACAK_ALTI - SAC / 2), x2 = xe + (K.dir < 0 ? -40 : 40);
@@ -2167,7 +2199,7 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
   // BK-117 (D-212) (Lokman 6 Aralık 07:55, 08:27): alın sacının üst kanadı vadi boyunca trapez sacın kesim hizasında açılı kesilir; yükselen sacın üstünde YUK yukarıda durur
   kalkanVadisi(G, KU, ot).forEach(Y => { KU.w.updateMatrixWorld(true); KU.w.traverse(o => { if (o.isMesh && !o.userData.alinYuzu) o.userData.ustKanat = true; }); [KU.w, K.w].forEach(w => vadiBindir(Y, w, vadiKenari(Y).dS, 'ust')); });
   const nm = `${G.ad} · ${end === 'A' ? 'ön/sol' : 'arka/sağ'} yüz`;
-  add(AD.alin, KU.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · alın ve üst kıvrımlar${hiz ? '; köşede düz biter, derenin ucu açık kalır' : kose ? '; köşede derenin ucunu örter, ucu derenin biçiminde kesilir' : ''}`], ['Alın', yaz(MA.alin, { h: ALIN_H })], ['Kaynak', MA.kaynak], ...kartSat(KB('alin'))] });
+  add(AD.alin, KU.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · alın ve üst kıvrımlar${hiz ? (hizaliSacak(G, end) ? '; köşede alttan uzun kalır, saçak sacının alnını örter; üstü ters mahyanın altında düz kesilir, sonra kalkanın eğimiyle iner, derenin üstünde biter' : '; köşede düz biter, derenin ucu açık kalır') : kose ? '; köşede derenin ucunu örter, ucu derenin biçiminde kesilir' : ''}`], ['Alın', yaz(MA.alin, { h: ALIN_H })], ['Kaynak', MA.kaynak], ...kartSat(KB('alin'))] });
   add(AD.alin, K.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · L ${Math.round(K.Ls)} cm`], ['Profil', MA.profil], ['Uçta', MA.uc], ...(kap ? [['Köşede', `saçak altı baş makas omegasının arka yüzünde dik aşağı bükülür, omeganın altına iner (${fmt(kap.boy, 1)} cm); arkadan bakınca omega ve cumba makası görünmez (Lokman, 11.11.2026)`]] : []), ['Bu proje', yaz(MA.proje, { h: ALIN_H })], ['Liste', MA.liste], ...kartSat(KB('alin'))] });
   // Ayrı alt uç parçası yok (Lokman, 26.10.2026): alın sacının kendisi dereyi de örter
 }));
@@ -2175,8 +2207,10 @@ const HAT = Object.fromEntries(D.dere.hatlar.map(h => [h.ad, h]));
 const dereSerit = h => serit(h.yon === 'x' ? 'h' : 'v', h.kenar, h.out);   // yerel x dışa: 0 = saçak sacının alnı
 // BK-116 (`rehber.kose_deresi: "alin_onunde"`): kalkanın ucu cumbanın iç makasındaysa alın sacı alttan uzun kalır, saçak sacının alnını örter
 // (Lokman, 10.11.2026 21:26 UTC; 8.12.2026 07:41:07 UTC). Bu hattın deresi alın sacının önüne asılır: arka duvarı alın sacına değer (5 mm dışarı).
-const dereAlinOnu = h => !D.dere_alin_onu ? 0 : KALKAN.some(G => G.ucMakas && ['A', 'B'].some(end => {
-  if (G.ucMakas[end] == null) return false;
+// BK-157 (D-267; `D.alin_surekli`, 63 m²): dere hattı kalkanın devamında sürüyorsa da (alın uzar, `hizaliSacak`) dere alın sacının önüne asılır.
+const dereAlinOnu = h => !D.dere_alin_onu && !D.alin_surekli ? 0 : KALKAN.some(G => ['A', 'B'].some(end => {
+  const um = G.ucMakas && G.ucMakas[end] != null;
+  if (!(D.dere_alin_onu && um) && !(!um && G.altUc[end] && hizaliDere(G, end) && hizaliSacak(G, end))) return false;
   const { P, boyY } = ucPlan(G, end);   // hattın bir ucu kalkanın ucunda (vadi uzaması ve kapak payıyla 20 cm içinde)
   return (h.yon === 'y') === boyY && Math.abs(h.kenar - (boyY ? P[0] : P[1])) < 0.5 && ['a0', 'a1'].some(u => Math.abs(h[u] - (boyY ? P[1] : P[0])) < 20);
 })) ? 0.5 : 0;

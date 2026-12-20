@@ -1577,7 +1577,8 @@
     "D-222",
     "D-255",
     "D-257",
-    "D-256"
+    "D-256",
+    "D-267"
    ],
    "pr": [
     360
@@ -1691,20 +1692,34 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB",
      "kapanis": "2026-12-19T16:57Z",
      "karar": "D-256"
+    },
+    {
+     "tarih": "2026-12-20T07:24Z",
+     "soz": "Doğru, koda al ve canlıya kur",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3WUfC3zRxLZAXz1WDZFFXy",
+     "kapanis": "2026-12-20T07:27Z",
+     "karar": "D-267"
+    },
+    {
+     "tarih": "2026-12-20T08:25Z",
+     "soz": "Doğru, koda al ve canlıya kur",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3WUfC3zRxLZAXz1WDZFFXy",
+     "kapanis": "2026-12-20T08:25Z",
+     "karar": "D-267"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "24c6c3be8457d581"
+     "iz": "4bf3e699a363ab9a"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "5ade4a98e1fc4080"
+     "iz": "9c6404098ba9e5e3"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "c192c9aa134e2861"
+     "iz": "7ad1f6382ef76656"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
