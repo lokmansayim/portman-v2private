@@ -34,14 +34,18 @@ def test_hakem_sacak_dere(ev):
 
 
 def test_liste_rehber_sitesini_kapsar():
-    """Sitede yayında olan her rehber listede (girdi ve tavan aynı)."""
+    """Sitede yayında olan her rehber listede (girdi ve tavan aynı). Hakemin ölçemediği rehber listede değil, `hakem_disi`'ndadır:
+    nedeni ve Lokman'ın sözü yazılıdır; sonucu "bilinmiyor"dur (D-183), "doğru" sayılmaz."""
     site = json.loads((KOK / "araclar/paket/site/rehberler.json").read_text(encoding="utf-8"))["rehberler"]
     liste = H.evler()
     girdiler = {(e.get("is_emri") or e.get("veri")) for e in liste}
+    disi = json.loads(H.LISTE.read_text(encoding="utf-8")).get("hakem_disi", [])
+    for e in disi:
+        assert e["is_emri"] not in girdiler and e["neden"] and e["soz"].startswith("Lokman"), e
     for r in site:
         if r.get("rehber"):
             continue   # oyun: başka rehberin sayfası
-        assert (r.get("is_emri") or r.get("veri")) in girdiler, r["klasor"]
+        assert (r.get("is_emri") or r.get("veri")) in girdiler | {e["is_emri"] for e in disi}, r["klasor"]
 
 
 def test_saçak_omegası_dudagi():
