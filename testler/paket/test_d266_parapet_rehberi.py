@@ -161,3 +161,20 @@ def test_katman_adimi_onizlemedeki_gibi():
     for e in d["ek"]:                                                                   # her ek parça tam bir katmanda
         assert sum(uy(k, e) for k in K["katmanlar"]) == 1, e["ad"]
     assert set(range(1, 17)) == {n for k in K["katmanlar"] for n in k["adim"]}        # her adımın parçası bir katmanda
+
+
+def test_render_galerisi_derenin_birlesimi():
+    """Render görselleri (Lokman, 20 Aralık 2026 06:52:56 UTC: "… birleşim elemanlarının rander'lı halleri vardı yine yapabilir misin özellikle
+    derenin makas tavan paneli parapet aşık ve en önemlisi derelerin 2 parçasını gösterebilir misin …"): parapetli çatıda çatı katmanı yerine
+    derenin kesiti ve köşesi; etiketlenen her parça rehberde var; çatısız görünüş duvar omegasından derenin 2. parçasına kadar gizler."""
+    from araclar.paket.rehber import galeri as G
+    d = P.kur(_vekil_veri(), copy.deepcopy(IE))
+    s = G.sahne(d)
+    assert s["gorunumler"] == ["on_sol", "on_sag", "arka_sol", "catisiz", "dere_kesiti", "dere_kose"] == list(G.gorunumler(d))
+    assert s["catisiz"] == list(range(d["S"]["omega"], d["S"]["dere2"] + 1)) == list(range(7, 16))
+    assert list(s["detay_etiket"])[:2] == ["Dere · 2. parça", "Dere · 1. parça"]       # derenin iki parçası önce etiketlenir
+    adlar = {e["ad"] for e in d["ek"]}
+    for et, parcalar in s["detay_etiket"].items():
+        assert parcalar and set(parcalar) <= adlar, (et, set(parcalar) - adlar)
+    b = G.basliklar(d)
+    assert set(b) == set(s["gorunumler"]) | {"pafta"} and "1. ve 2. parçası" in b["dere_kesiti"]

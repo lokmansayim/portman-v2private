@@ -8,6 +8,11 @@ temel plak GLB'den (rehberin sahnesindeki plak), gizlenecek adımlar `sahne.json
 `sahne.json` (`galeri.sahne`): {"catisiz": [gizlenen adımlar], "gorunumler": [ad, ...]}. Çıktı: `<klasör>/<ad>.png`, her biri
 bittiğinde `RENDER_BITTI <ad>` yazar; çatı katmanlarında etiket yerleri `<klasör>/cati_katman.json` ({anahtar: [x, y] piksel}: kaplama,
 aşık, cam yünü, makas). Etiket noktası o türün kameradan görünen bir yüzeyidir (kameradan atılan ışın önce o türe çarpar).
+
+Parapetli kırma çatı (BK-156, D-266): `dere_kesiti` ve `dere_kose` derenin birleşimini yakından gösterir. Kamera ön cephenin derisinden
+(`Özel büküm dere · 1. parça`) ve makaslardan kurulur. Kesitte kameranın yakın kırpma düzlemi iki tam makasın ortasından geçer; düzlemin
+önü çizilmez. Etiket yerleri `<klasör>/<ad>_etiket.json` ({etiket: [x, y]}; parçalar `sahne.json › detay_etiket`'ten, parça adıyla).
+Özel büküm dere 1 mm galvaniz sacdır (M-25): render'da galvaniz görünür.
 """
 import json
 import math
@@ -126,6 +131,36 @@ def main(glb, sahne_yolu, cikti, ornek=64, olcek=1.0):
                 if b is not None:
                     b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value = RENKLI[k]
 
+    def parca(o):
+        """Nesnenin rehberdeki parçası: adım grubunun altındaki düğümün adı (Blender'ın .001 eki atılır)."""
+        p = o
+        while p.parent is not None and not re.match(r"\d\d ", p.parent.name):
+            p = p.parent
+        return re.sub(r"\.\d{3}$", "", p.name), p
+
+    import bmesh
+    sac = doku(*principled("dere_sac", (0.74, 0.76, 0.78), 0.45, 0.42), 900, 0.05)
+    for o in nesneler:                          # özel büküm dere 1 mm galvaniz sac (M-25)
+        if not parca(o)[0].startswith("Özel büküm dere"):
+            continue
+        for s_ in o.material_slots:
+            s_.material = sac
+        # GLB'de sac iki yüzlü: her yüzün tersi aynı yerde. Cycles'ta üst üste iki yüz birbirini gölgeler, sac kara çıkar.
+        # Yüzün tersi atılır, sac 2 mm kalınlık alır (görünsün diye), yüzler düz gölgelenir.
+        with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o], selected_editable_objects=[o]):
+            bpy.ops.mesh.customdata_custom_splitnormals_clear()
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+        gor, cift = set(), []
+        for f in bm.faces:
+            k = frozenset(v.index for v in f.verts)
+            (cift.append(f) if k in gor else gor.add(k))
+        bmesh.ops.delete(bm, geom=cift, context="FACES")
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bm.to_mesh(o.data); bm.free()
+        o.data.shade_flat()
+        kal = o.modifiers.new("kalinlik", "SOLIDIFY"); kal.thickness = 0.002; kal.offset = 0.0
+
     # evin kutusu (Blender: x = plan x / 100 − dış x / 2; y = plan y / 100 − dış y / 2, ön cephe y < 0; z yukarı)
     noktalar = [o.matrix_world @ Vector(c) for o in nesneler for c in o.bound_box]
     x0, x1 = min(v.x for v in noktalar), max(v.x for v in noktalar)
@@ -176,7 +211,114 @@ def main(glb, sahne_yolu, cikti, ornek=64, olcek=1.0):
         "cati_katman": ((0.62, 0.78), 0.95, 0.64, 0.80, 38, (60, 48)),
     }
     h_duvar = 2.5
+    DETAY = S.get("detay_etiket") or {}
+
+    def kutu(dugum):
+        bb = [m.matrix_world @ Vector(c) for m in dugum.children_recursive + [dugum] if m.type == "MESH" for c in m.bound_box]
+        return (min(v.x for v in bb), max(v.x for v in bb)), (min(v.y for v in bb), max(v.y for v in bb)), (min(v.z for v in bb), max(v.z for v in bb))
+
+    def detay_kamera(ad):
+        """Derenin yakın görünüşü: (konum, hedef, objektif, kırpma uzaklığı, güneş). Ön cephenin derisi ve makaslardan."""
+        dugum = {}
+        for o in nesneler:
+            a_, p_ = parca(o)
+            dugum.setdefault(a_, set()).add(p_)
+        dere = min(dugum["Özel büküm dere · 1. parça"], key=lambda p_: sum(kutu(p_)[1]))        # ön cephe: en küçük y
+        (dx0, dx1), (dy0, dy1), (dz0, dz1) = kutu(dere)
+        if ad == "dere_kesiti":
+            # kesit düzlemi x = sabit, ikinci tam makasın 15 cm önünde (`kes`): makasın ucu kesitin hemen arkasında görünür.
+            # Kamera kesitin önünde, çatının içinden ve yukarıdan ön dereye bakar: parapet sağda, çatının içi solda.
+            mx = sorted(sum(kutu(p_)[0]) / 2 for p_ in dugum["Makas (tam)"])
+            x_kes = mx[1] - 0.15
+            T = Vector((x_kes + 0.05, dy0 + 0.12, dz0 + 0.28))
+            return T + Vector((-2.0, 1.35, 0.95)), T, 36, x_kes, (150, 42)
+        # köşe: ön-sol köşede iki dere buluşur; kamera çatının içinden, yukarıdan köşeye bakar
+        T = Vector((dx0 + 0.25, dy0 + 0.25, dz0 + 0.18))
+        return T + Vector((1.75, 1.40, 1.35)), T, 28, None, (45, 55)
+
+    def kes(x_kes):
+        """Kesit: binanın x < x_kes yanı silinir (bmesh ile, parça parça). Kapalı parçaların kesiti kapatılır; dere sacı kendi
+        kalınlığıyla görünür. Geri alınmaz: kesit görünüşü en sona render edilir."""
+        for o in nesneler + plak:
+            bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+            xa, xb = min(v.x for v in bb), max(v.x for v in bb)
+            if xb <= x_kes:
+                o.hide_render = o.hide_viewport = True
+                continue
+            if xa >= x_kes:
+                continue
+            o.data = o.data.copy()                                    # GLB'de aynı mesh birçok parçada; yalnız bu parça kesilir
+            if o.data.has_custom_normals:
+                with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o], selected_editable_objects=[o]):
+                    bpy.ops.mesh.customdata_custom_splitnormals_clear()
+            M = o.matrix_world
+            co = M.inverted() @ Vector((x_kes, 0.0, 0.0))
+            no = (M.to_3x3().transposed() @ Vector((1.0, 0.0, 0.0))).normalized()
+            bm = bmesh.new(); bm.from_mesh(o.data)
+            r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no, clear_inner=True)
+            if not parca(o)[0].startswith("Özel büküm dere"):
+                ac = [e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge) and e.is_valid and e.is_boundary]
+                if ac:
+                    bmesh.ops.holes_fill(bm, edges=ac, sides=0)
+            bm.to_mesh(o.data); bm.free()
+            o.data.shade_flat()
+
+    def detay_etiket(ad, C, yon):
+        """Etiket yerleri: her etiketin parçalarından kameradan görünen noktalar; görüntünün ortasına yakın olan seçilir. Etiket
+        noktaları birbirinden en az görüntü eninin %7'si uzak olur (aynı köşede üst üste binmesin); sıra `detay_etiket`'teki sıra."""
+        dg = bpy.context.evaluated_depsgraph_get()
+        P = {o.name: parca(o)[0] for o in nesneler}
+        oran = sc.render.resolution_y / sc.render.resolution_x
+        etiket, secilen = {}, []
+        for et, adlar in DETAY.items():
+            aday = []
+            for o in nesneler:
+                if P[o.name] not in adlar or o.hide_render:
+                    continue
+                bb = [o.matrix_world @ Vector(c) for c in o.bound_box]                  # kameraya 4 m'den uzak parça aranmaz
+                en_yakin = Vector([min(max(C[i], min(v[i] for v in bb)), max(v[i] for v in bb)) for i in range(3)])
+                if (en_yakin - C).length > 4.0:
+                    continue
+                M, ver = o.matrix_world, o.data.vertices
+                noktalar_ = []
+                for f in o.data.polygons:                 # yüzün ortası ve köşelerine yakın noktalar (uzun yüzün ortası görünmeyebilir)
+                    c = f.center
+                    noktalar_ += [M @ c] + [M @ (ver[k].co * 0.9 + c * 0.1) for k in f.vertices]
+                for p in noktalar_:
+                    r = p - C
+                    if r.normalized().dot(yon) <= 0:
+                        continue
+                    var, yer, _n, _i, vurulan, _m = sc.ray_cast(dg, C, r.normalized(), distance=r.length + 0.02)
+                    if not var or P.get(vurulan.name) not in adlar:
+                        continue
+                    v = world_to_camera_view(sc, kam, yer)
+                    if not (0.06 < v.x < 0.94 and 0.08 < v.y < 0.92 and v.z > 0):
+                        continue
+                    aday.append(((v.x - 0.5) ** 2 + ((v.y - 0.5) * oran) ** 2, v.x, v.y * oran))
+            aday.sort()
+            uygun = [a_ for a_ in aday if all((a_[1] - x2) ** 2 + (a_[2] - y2) ** 2 > 0.07 ** 2 for x2, y2 in secilen)]
+            if uygun or aday:
+                _u, x, y = (uygun or aday)[0]
+                secilen.append((x, y))
+                etiket[et] = [round(x * sc.render.resolution_x), round((1 - y / oran) * sc.render.resolution_y)]
+        return etiket
+
+    gorunumler = sorted(gorunumler, key=lambda a: a == "dere_kesiti")     # kesit binayı keser: en sona
     for ad in gorunumler:
+        if ad in ("dere_kesiti", "dere_kose"):
+            for o in nesneler:
+                o.hide_render = o.hide_viewport = False
+            konum, hedef, lens, x_kes, (az, gy) = detay_kamera(ad)
+            if x_kes is not None:
+                kes(x_kes)
+            kam.data.lens = lens; bak(konum, hedef); gunes(az, gy)
+            bpy.context.view_layer.update()
+            et = detay_etiket(ad, kam.location, (hedef - konum).normalized())
+            json.dump(et, open(os.path.join(cikti, f"{ad}_etiket.json"), "w"), ensure_ascii=False)
+            sc.render.filepath = os.path.join(cikti, f"{ad}.png")
+            bpy.ops.render.render(write_still=True)
+            print("RENDER_BITTI", ad, flush=True)
+            continue
         (dx, dy), uz, yuk, hy, lens, (az, gy) = KAM[ad]
         gizle = set(S.get("catisiz") or []) if ad == "catisiz" else set()
         for o in nesneler:
