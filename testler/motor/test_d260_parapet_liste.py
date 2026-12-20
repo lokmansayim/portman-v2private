@@ -7,7 +7,7 @@ iniş". Dere kesiti tablodan sonra değişti: 18:11:30 (1. parça 100 cm, 2. par
 Parapetli kırma çatının yükleme listesi: makas planı (ana tam, ana kesik, kısa, çapraz), makas arası tavan panelleri, üçgen çatı
 panelleri, parapet çerçeveleri, iki parçalı özel büküm dere ve dört iniş. Metal dere, dere kelepçesi, dere kapağı ve alın sacı satırı
 yazılmaz. Sayılar kural satırından (`kurallar/prefabrik/parapet.json › liste`). Hedef onaylı tablodur
-(`testler/motor/veri/D260_parapet_liste_beklenen.json`). Parapet kaplamasının türü bilinmiyor: satırı "Kural yok" yazar.
+(`testler/motor/veri/D260_parapet_liste_beklenen.json`). Parapet kaplaması Boardex (kart 20:55:11 UTC), çelik evdeki korkuluk kuralıyla.
 Parapet anahtarı olmayan kırma evin listesi aynen kalır.
 """
 from __future__ import annotations
@@ -56,14 +56,32 @@ def test_tablonun_sayilari(satirlar):
     assert (top("Özel büküm dere · 1. parça"), top("Özel büküm dere · 2. parça"), top("Metal dere inişi aparatı")) == (17, 17, 4)
 
 
+def test_sacak_alti_boardex(satirlar):
+    """Lokman kart 19 Aralık 2026 21:30:15 UTC "Düşsün, saçak altı Boardex": saçak sacı yok; 40 cm çıkmanın altı Boardex (1004)."""
+    cikan = [[r["kalem"], r["olcu"], r["adet"]] for r in satirlar if "saçak altı" in r["kalem"]]
+    assert cikan == BEKLENEN["ek_satirlar"]
+    assert "Düşsün, saçak altı Boardex" in " ".join(KURAL["liste"]["soz"])
+
+
+def test_asma_dizme_tavan_yok(satirlar):
+    """Lokman kart 19 Aralık 2026 21:40:47 UTC "Düşsün, tavan panelin altı": tavan alçıpanı tavan panelinin altına vidalanır."""
+    adlar = {r["kalem"] for r in satirlar}
+    assert not any("asma dizme tavan" in a for a in adlar)
+    assert {"Tavan beyaz alçıpan", "Tavan yeşil alçıpan"} <= adlar
+    assert "Düşsün, tavan panelin altı" in " ".join(KURAL["liste"]["soz"])
+
+
 def test_dusen_satirlar(satirlar):
     adlar = {r["kalem"] for r in satirlar}
     assert not adlar & set(BEKLENEN["yok"])
 
 
-def test_kaplama_bilinmiyor(satirlar):
+def test_kaplama_boardex(satirlar):
+    """Lokman kart 19 Aralık 2026 20:55:11 UTC "Boardex (çelik korkuluk gibi)": iki yüz kendi çevresiyle, üst kitaptaki 8 cm ile."""
     r = next(r for r in satirlar if r["kalem"].startswith("Parapet kaplaması"))
-    assert r["adet"] is None and r["dayanak"] == "Kural yok"
+    assert (r["kalem"], r["olcu"], r["adet"]) == ("Parapet kaplaması (OUTWEAR Dış Cephe Levhası, iki yüz ve üst) · ana çatı", "12,5 × 1200 × 2400", 20)
+    assert "31,41 m × 0,81 m" in r["formul"] and "30,77 m × 0,81 m" in r["formul"] and "× 0,08 m" in r["formul"]
+    assert "Boardex (çelik korkuluk gibi)" in " ".join(KURAL["liste"]["soz"])
 
 
 def test_dere_kesiti_yalniz_onayli_yukseklikte():
