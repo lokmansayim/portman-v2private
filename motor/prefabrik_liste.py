@@ -2732,12 +2732,12 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
              "AP-06, AP-11, AP-14, AP-15, AP-16, AP-26, PK-03, PK-08 gerçek listelerinin adedi tuttu (eski ÷ 0,6 yalnız AP-25)" + std_notu)
         if kaplama_alici:
             # D-264 (BK-155; Lokman 19 Aralık 2026 18:00:29, kart "Tablodaki gibi düşsün"): trapez sac ve trapez sac mahyası satırları kalır,
-            # adet 0. Mahya bandı, trapez vida, ters mahya ve metal tahta gider (Nehir Prefabrik 82 m² gerçek listesi); vida aşağıda sacın
-            # hesabından sayılır, bu satırların adedinden değil
+            # adet 0. Ters mahya ve metal tahta gider (Nehir Prefabrik 82 m² gerçek listesi). Mahya bandı ve trapez vida 5,5 × 60 aşağıda
+            # 0 yazılır (Lokman 19 Aralık 2026 21:20:07, kart "Vida ve mahya bandı düşsün")
             for s_ in satirlar:
                 if s_["grup"] == "1006" and any(s_["kalem"].startswith(b) for b in ALICI_AIT_LISTE["cati_kaplamasi"]["sifirlanan_satirlar"]):
                     s_.update(adet=0, dayanak="İş Emri", formul="alıcıya ait", aday=None, aday_notu="",
-                              kaynak="D-264 (Lokman 19 Aralık 2026 18:00:29): çatı kaplaması alıcıya ait; mahya bandı ve trapez vida gider")
+                              kaynak="D-264 (Lokman 19 Aralık 2026 18:00:29): çatı kaplaması alıcıya ait")
     else:
         mahya = TAVAN(sum(o["mahya_boy"] for c, o in C if c["tip"] in IKI_YUZ) / (pm - bm))   # O10: toplam ÷ 2,6 (PK-06 6, PK-07 4)
         ekle("1006", "Metal kiremit mahyası", f"L {mm_m(pm)}", mahya, "Kural (O10)", f"beşik mahyalarının toplamı ÷ {sy(pm - bm)}", "PK-01, PK-02, PK-06, PK-07 tuttu")
@@ -2891,6 +2891,14 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
          "adet", int(math.ceil(L_vida / ky - 1e-9) * ky),
          "Şablon formülü (Portatifev)", f"panel boyu ÷ {Vk['trapez_panel_boyu_bolu_mm']} × panel adedi = {L_vida:.0f}, {ye(ky)} yukarı", "PK-01 385 → 400",
          aday=int(math.ceil(L_vida / va - 1e-9) * va), aday_notu=f"Şablon B (PK-02 500 ✓): {ye(va)} yukarı")
+    if kaplama_alici and any(all(w in x for w in grup) for x in alici for grup in ALICI_AIT_LISTE["cati_kaplamasi"]["baglanti_tanima"]):
+        # Kalem yalnız sacı ve mahyayı sayıyorsa ("trapez saç ve mahya"; Nehir Prefabrik 82 m² gerçek listesi) vida ve bant gider.
+        # D-264 eki (Lokman 19 Aralık 2026 21:14:38: "bir ürünü koymuyorsak vidasını koyma"; 21:20:07, kart "Vida ve mahya bandı düşsün"):
+        # trapez sac alıcıya aitken sacın vidası ve mahya bandı da adet 0. Ters mahya, metal tahta, 8'lik trapez uç ve dayson gider
+        for s_ in satirlar:
+            if s_["grup"] in ("1006", "1008") and s_["kalem"] in ALICI_AIT_LISTE["cati_kaplamasi"]["sifirlanan_baglanti"]:
+                s_.update(adet=0, dayanak="İş Emri", formul="alıcıya ait", aday=None, aday_notu="",
+                          kaynak="D-264 (Lokman 19 Aralık 2026 21:20:07): çatı kaplaması alıcıya ait; vidası ve mahya bandı da gitmez")
     # İE-27 (Lokman, 3 Kasım 2026 09:52, madde 9: "nasıl olmaz sen ekle onu"): 5,5 × 25 trapez vida, çalışma kitabının vida notuyla (aşık
     # başına 10, 3,75'lik omega başına 10, 2,5'lik omega ve profil başına 6), 50'ye yukarı. Adetler listenin kendi satırlarından
     t25 = r("trapez_vida_5_5x25")
