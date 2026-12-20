@@ -1,6 +1,6 @@
 {
  "sema": 1,
- "surum": "2026-12-19-r21",
+ "surum": "2026-12-20-r22",
  "karar": "D-72",
  "muhur": "M-15",
  "aciklama": "Fiyat defteri kaleminin CRM stok fiyatları API'sindeki karşılığı ve fiyatın nasıl hesaplandığı (İE-35). Fiyat yazmaz: fiyat her gün CRM'den gelir, `araclar/crm_fiyat.py` bu dosyayla defter üretir. Anahtarlar ve birimler fiyat defterinin (defter_2026-11 r13) kalemleri; Motor'un listesindeki anahtar. D-72'den sonra defter kapandı: Motor'un yeni anahtarı yalnız buraya, hattın kalemlerinin sonuna girer (r05, TK-06); yeni bant aralığı da bantların sonuna (r07, 280 ve 300 cm yükseklik; r20, D-249: çeyrek pano aralığı yarım pano sınırının altına kadar, 9 bant). Eşleme değişikliği (yeni kalem, Lokman'ın birim cevabı, Samet'in CRM'e eklediği ürün) bu dosyaya PR'la girer; `kaynak` bölümü mühürlü (M-15).",
@@ -2157,19 +2157,12 @@
      "birim": "adet",
      "not": "CRM adı: Yalıpan 8mm, ölçü 0,4 (levha başına m²; liste adedi bu alanla hesaplanır), Adet; D-214 (Lokman kartı 7 Aralık 2026 10:36:31 UTC) (r18)"
     },
-    "Parapet kaplaması (OUTWEAR Dış Cephe Levhası, iki yüz ve üst) · ana çatı | 12,5 × 1200 × 2400": {
+    "Parapet Boardex Kaplama | 12,5 × 1200 × 2400": {
      "kod": "HM40",
      "hesap": "ayni",
      "esleme": "birebir",
      "birim": "adet",
-     "not": "CRM adı Boardex (HM40), 12,5 × 1200 × 2400, adet; çelik evdeki Boardex satırları gibi. D-260 (Lokman kartı 19 Aralık 2026 20:55:11 UTC \"Boardex (çelik korkuluk gibi)\") (r21)"
-    },
-    "OUTWEAR Dış Cephe Levhası (parapetli çatının saçak altı) | 12,5 × 1200 × 2400": {
-     "kod": "HM40",
-     "hesap": "ayni",
-     "esleme": "birebir",
-     "birim": "adet",
-     "not": "CRM adı Boardex (HM40), 12,5 × 1200 × 2400, adet; çelik evdeki saçak Boardex'i gibi. D-260 (Lokman kartı 19 Aralık 2026 21:30:15 UTC \"Düşsün, saçak altı Boardex\") (r21)"
+     "not": "CRM adı Boardex (HM40), 12,5 × 1200 × 2400, adet; çelik evdeki Boardex satırları gibi. D-260: parapetin dış yüzü ve 40 cm çıkmanın altı tek satır (Lokman 20 Aralık 2026 06:05:46 UTC \"parapet kaplamayı Tek satırda 'Parapet Boardex Kaplama' satırı aç\"); r21'in iki anahtarının yerine (r22)"
     }
    },
    "bantlar": [
