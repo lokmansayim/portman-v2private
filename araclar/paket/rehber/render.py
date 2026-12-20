@@ -12,7 +12,7 @@ aşık, cam yünü, makas). Etiket noktası o türün kameradan görünen bir y�
 Parapetli kırma çatı (BK-156, D-266): `dere_kesiti` ve `dere_kose` derenin birleşimini yakından gösterir. Kamera ön cephenin derisinden
 (`Özel büküm dere · 1. parça`) ve makaslardan kurulur. Kesitte kameranın yakın kırpma düzlemi iki tam makasın ortasından geçer; düzlemin
 önü çizilmez. Etiket yerleri `<klasör>/<ad>_etiket.json` ({etiket: [x, y]}; parçalar `sahne.json › detay_etiket`'ten, parça adıyla).
-Özel büküm dere 1 mm galvaniz sacdır (M-25): render'da galvaniz görünür.
+Özel büküm dere 1,5 mm galvaniz sacdır (M-25): render'da galvaniz görünür.
 """
 import json
 import math
@@ -140,7 +140,7 @@ def main(glb, sahne_yolu, cikti, ornek=64, olcek=1.0):
 
     import bmesh
     sac = doku(*principled("dere_sac", (0.74, 0.76, 0.78), 0.45, 0.42), 900, 0.05)
-    for o in nesneler:                          # özel büküm dere 1 mm galvaniz sac (M-25)
+    for o in nesneler:                          # özel büküm dere 1,5 mm galvaniz sac (M-25)
         if not parca(o)[0].startswith("Özel büküm dere"):
             continue
         for s_ in o.material_slots:

@@ -64,12 +64,12 @@
   },
   "ozel_bukum_dere": {
    "durum": "lokman",
-   "soz": "Lokman, 19 Aralık 2026 18:36:36 UTC, kart: \"A: 11 + 24 + 22 + 43\" (soru: \"Seçin: aşık girince dere sacının 1. parçası hangi ölçüyle bükülsün?\"). 2. parça ve sac 18:11:30 UTC: \"2. parça: 3 cm 1. parçanın üstüne binsin + 42 cm parapet yukarı yüzeyinde devam etsin parapetin üstüne de 5 cm binsin yani 2. praça toplam 50 cm olsun sacıda 100*200 olarak hesapla\".",
+   "soz": "Lokman, 19 Aralık 2026 18:36:36 UTC, kart: \"A: 11 + 24 + 22 + 43\" (soru: \"Seçin: aşık girince dere sacının 1. parçası hangi ölçüyle bükülsün?\"). 2. parça ve sac 18:11:30 UTC: \"2. parça: 3 cm 1. parçanın üstüne binsin + 42 cm parapet yukarı yüzeyinde devam etsin parapetin üstüne de 5 cm binsin yani 2. praça toplam 50 cm olsun sacıda 100*200 olarak hesapla\". Sac kalınlığı 20 Aralık 2026 06:08:46 UTC (teklif sohbeti): \"Özel büküm dere yi 1,5mm kalınlığa çıkar …\"; kart 06:09:52 UTC \"Evet, 1,5 mm ile mühürle\" (M-25; değer `kurallar/prefabrik/parapet.json › ozel_bukum_dere.deger.sac_mm` ile aynı olmalı, test).",
    "hakem_eskiz": "PF Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/TK22_ozel_bukum_dere_r05_ESKIZ.png (sol, A)",
    "deger": {
     "parapet_dis_yuzu_cm": 40,
-    "sac_mm": 1.0,
-    "sac_yazi": "1 mm galvaniz sac, 100 × 200 cm",
+    "sac_mm": 1.5,
+    "sac_yazi": "1,5 mm galvaniz sac, 100 × 200 cm",
     "parca_yazi": "parça boyu 200 cm; uç uca 5 cm bindirme",
     "parca_1": {
      "acinim_cm": 100,

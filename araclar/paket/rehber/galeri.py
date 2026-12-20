@@ -197,5 +197,6 @@ def uret(glb: Path, d: dict, gec: Path, ornek: int = 64, olcek: float = 1.0, zam
         if yer.exists():
             res[a] = etiketle(res[a], json.loads(yer.read_text(encoding="utf-8")), d, {e: e for e in {**DETAY_ETIKET, **SU_ETIKET}})
     out = [[_uri(res[a]), basl[a]] for a in G]
-    out.append([_uri(pafta(res, basl, f"{d.get('kod', '')} · render görselleri"), 80), basl["pafta"]])
+    # paftanın başlığında iç kod yazılmaz: resim rehber sitesinde de yayımlanır (site iç kodu göstermez)
+    out.append([_uri(pafta(res, basl, "Render görselleri"), 80), basl["pafta"]])
     return out

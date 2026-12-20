@@ -84,7 +84,10 @@ def test_ozel_bukum_dere_kesiti():
     boy = lambda h: [round(math.hypot(b[0] - a[0], b[1] - a[1]), 1) for a, b in zip(h, h[1:])]
     assert boy(DK["parca_1"]["kesit_cm"]) == [43.0, 22.0, 24.0, 11.0]
     assert boy(DK["parca_2"]["kesit_cm"]) == [5.0, 45.0]
-    assert DK["sac_mm"] == 1.0
+    # sac kalınlığı mühürlü kesitle aynı (M-25; Lokman 20.12.2026 06:08:46 UTC "Özel büküm dere yi 1,5mm kalınlığa çıkar")
+    muhur = json.loads((KOK / "kurallar" / "prefabrik" / "parapet.json").read_text(encoding="utf-8"))["ozel_bukum_dere"]["deger"]
+    assert DK["sac_mm"] == muhur["sac_mm"] == 1.5
+    assert DK["sac_yazi"].startswith("1,5 mm galvaniz sac")
 
 
 def test_cati_adetleri_yukleme_listesinden():
@@ -121,7 +124,8 @@ def test_ortu_kubbedeki_gibi_osb_bitum_shingle():
     alan = sum(g.area for g in yuz)
     assert abs(alan - 2 * (W + 20) * egik) < 1                                       # 2 yamuk + 2 üçgen = 2 × saçak boyu × eğik boy
     K = EK.KUBBE_KATMAN
-    assert abs(P._dere_kenari(C, KR) - 3.98) < 0.01 and P._dere_kenari(C, KR) > K["asik"] + EK.SAC
+    # sac 1,5 mm (M-25, 20.12.2026); 1 mm sacla 3,98
+    assert abs(P._dere_kenari(C, KR) - 4.00) < 0.01 and P._dere_kenari(C, KR) > K["asik"] + EK.SAC
     nokta = lambda e: {tuple(e["mesh"]["v"][i:i + 3]) for i in range(0, len(e["mesh"]["v"]), 3)}
     kirma = lambda q: abs(q[0] - q[1]) < 0.011 and q[0] < 150                       # sol ön kırma çizgisi (köşegen x = y)
     on, sol = (next(e for e in bit if e["sira"] == c) for c in (0, 3))
