@@ -31,6 +31,10 @@ DETAY_ETIKET = {
     "Tavan paneli (8 cm)": ["Tavan paneli", "Tavan paneli (üçgen köşe)"],
     "İniş borusu": ["İniş borusu (70 mm PVC)"],
 }
+# Yakın görünüşler anlatıcı (Lokman, 20 Aralık 2026 07:44:04 UTC: "… renkli yapamaz mıydın? yada hızlı olsun diye daha keskin renkler ama bu kadar
+# gerçekçi olmasın mesala bazı animasyonlar gerçeğinden daha anlatıcı …"): 16. adımın katman renkleri, koyu kenar çizgisi; derede mavi yağmur suyu
+# ve en yakın inişe doğru beyaz oklar (`render.py › anlatici`). Su rehberin parçası değil, yalnız görselde.
+SU_ETIKET = {"Yağmur suyu → iniş": ["Su"]}
 VURGU, KOYU = (176, 62, 38), (28, 32, 38)
 
 
@@ -54,7 +58,9 @@ def sahne(d: dict) -> dict:
     omegasından derenin 2. parçasına; derenin iki yakın görünüşünde etiketlenecek parçalar `detay_etiket`."""
     S = d["S"]
     if d.get("parapet"):
-        return {"catisiz": list(range(S["omega"], S["dere2"] + 1)), "gorunumler": list(PARAPET_GORUNUMLER), "detay_etiket": DETAY_ETIKET}
+        renk = [{"adim": k["adim"], "parca": k.get("parca"), "renk": k.get("renk")} for k in (d.get("katman") or {}).get("katmanlar", [])]
+        return {"catisiz": list(range(S["omega"], S["dere2"] + 1)), "gorunumler": list(PARAPET_GORUNUMLER),
+                "detay_etiket": {**DETAY_ETIKET, **SU_ETIKET}, "anlatici": {"renk": renk, "su": True}}
     return {"catisiz": list(range(S["omega"], S["alin"] + 1)), "gorunumler": list(GORUNUMLER)}
 
 
@@ -79,8 +85,8 @@ def basliklar(d: dict) -> dict[str, str]:
             "on_sag": "Ön-sağdan: parapet ve köşe inişleri",
             "arka_sol": "Arka-soldan: parapet ve köşe inişleri",
             "catisiz": "Çatısız: oda oda dizilim, iç kapılar, pencereler ve dış kapı",
-            "dere_kesiti": "Dere kesiti: makas, tavan paneli, aşık ve parapet; özel büküm derenin 1. ve 2. parçası",
-            "dere_kose": "Köşede dere: derenin iki parçası parapetin köşesini döner; aşıklar çapraz makasın üstünde",
+            "dere_kesiti": "Dere kesiti (16. adımın renkleri): makas, tavan paneli, aşık, parapet; derenin 1. ve 2. parçası; mavi su inişe akar",
+            "dere_kose": "Köşede dere (16. adımın renkleri): derenin iki parçası köşeyi döner; su iki yandan köşedeki inişe akar",
             "pafta": "Hepsi tek paftada",
         }
     return {
@@ -189,7 +195,8 @@ def uret(glb: Path, d: dict, gec: Path, ornek: int = 64, olcek: float = 1.0, zam
     for a in G:
         yer = k / f"{a}_etiket.json"                         # derenin yakın görünüşleri: parça adlarıyla etiket
         if yer.exists():
-            res[a] = etiketle(res[a], json.loads(yer.read_text(encoding="utf-8")), d, {e: e for e in DETAY_ETIKET})
+            res[a] = etiketle(res[a], json.loads(yer.read_text(encoding="utf-8")), d, {e: e for e in {**DETAY_ETIKET, **SU_ETIKET}})
     out = [[_uri(res[a]), basl[a]] for a in G]
-    out.append([_uri(pafta(res, basl, f"{d.get('kod', '')} · render görselleri"), 80), basl["pafta"]])
+    # paftanın başlığında iç kod yazılmaz: resim rehber sitesinde de yayımlanır (site iç kodu göstermez)
+    out.append([_uri(pafta(res, basl, "Render görselleri"), 80), basl["pafta"]])
     return out
