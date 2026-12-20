@@ -1,0 +1,330 @@
+{
+ "ad": "Parapetli kırma çatı: montaj rehberinin kuralları",
+ "karar": "D-266",
+ "is_emri": "BK-156",
+ "durum": "taslak: rehberin bütünü Lokman'ın onayını bekliyor; aşağıdaki üç satır onaylı sözlerden",
+ "kod": "araclar/paket/rehber/parapet.py",
+ "test": "testler/paket/test_d266_parapet_rehberi.py",
+ "kurallar": {
+  "adim_sirasi": {
+   "durum": "lokman",
+   "soz": "Lokman, 19 Aralık 2026 18:39:59 UTC (sıra eskizi r02'ye): \"evet sıralama doğru aşığın alt kulağını makasın bittiğiye yere sıfır koy köşelerde de daha önce 63 m² de yaptığımız gibi çapraz makasın üzerinde birbirini öpçek şekilde çapraz kes aşıkları\". Öncesinde 18:34:45 UTC: \"önce aşık geliyor sonra özel büküm dere geliyor\". Çatı kaplaması adımı: Lokman, 19 Aralık 2026 21:02:42 UTC, kart: \"Olsun, dereden sonra\" (soru: \"Seçin: 46 m2 ofis rehberinde çatı kaplaması adımı olsun mu?\"; seçeneğin metni: \"Trapez sac ve mahya adımını derenin 2. parçasından sonra eklerim; sac derenin 11 cm'lik kenarının üstüne biner.\"). Tavan omegası ve çatı izolasyonu: Lokman, 19 Aralık 2026 21:23:19 UTC, kart: \"Olsun, standart evdeki gibi\" (seçeneğin metni: \"60'lık tavan omegalarını ve çatı izolasyonunu 63 m2 rehberindeki kuralla, tavan panellerinden önce eklerim; tavan alçıpanı çizilmez.\"). Çatı örtüsü: Lokman, 19 Aralık 2026 21:24:13 UTC: \"çatı kaplamasını 63 m² nin Kubbesindeki gibi OSB + Ziftli Membran + Shingle yap\". Tavan omegası adımı yok: Lokman, 20 Aralık 2026 05:49:27 UTC: \"10 adım tavan omegaları hiç gelmesin\" (yükleme listesinde de asma dizme tavan yok: kart 19 Aralık 2026 21:40:47 UTC \"Düşsün, tavan panelin altı\", D-260). Çatı izolasyonu adımı şimdilik yok: Lokman, 20 Aralık 2026 05:49:59 UTC: \"12. adım çatı izolasyonun 15. evde hatalı yapıyorsun nasıl olacak bilmiyoru\"; yeri kartla soruldu. Son adım: Lokman, 20 Aralık 2026 06:22:17 UTC: \"bunda farklı çalışalım 15. adım son 16. ve diğer adımları sil ama senden şunu istiyorum bana verdiğin 3B layerli yapalım yani katmanları açıp kapayabilelim zaten yapmıştın onu ekler misin 16. adıma\" (OSB, bitüm ve shingle, kapı ve pencereler adımları çıktı; 16. adım `katman_adimi`).",
+   "hakem_eskiz": "PF Montaj_Rehberleri/2026-12-19_46m2_ofis_parapet_ESKIZ/TK22_montaj_sirasi_r02_ESKIZ.png",
+   "deger": [
+    {
+     "anahtar": "makas",
+     "ad": "Ana makaslar",
+     "metin": "Ana makasları duvarların üstüne dizin: 4 tam makas ortada, 2 kesik makas iki uçta. Makas aralığı 125,5 cm'dir. Makasın ucu duvarın dış yüzünden 10 cm dışarı çıkar. Makasın ucundaki topuk 28 cm'dir."
+    },
+    {
+     "anahtar": "kisa",
+     "ad": "Kısa ve çapraz makaslar",
+     "metin": "Her kesik makastan kısa cepheye 3 kısa makas takın. Sonra her köşeden kesik makasa 1 çapraz makas takın. Toplam 6 kısa makas ve 4 çapraz makas vardır."
+    },
+    {
+     "anahtar": "tavanp",
+     "ad": "Tavan panelleri",
+     "metin": "Tavan panellerini makasların arasına yerleştirin. Panel duvarın dış yüzünden 40 cm dışarı çıkar. Köşelerde çapraz makasın iki yanına üçgen panel koyun. Çapraz makasın hizası panelsiz kalır. Panel makasın üst yüzünü geçmez."
+    },
+    {
+     "anahtar": "catip",
+     "ad": "Üçgen çatı panelleri",
+     "metin": "Kesik makas ile ilk tam makasın arasına üçgen çatı panellerini takın. Her uçta 2 panel vardır. Panelin üst yüzü makasın üst yüzüyle sıfırdır."
+    },
+    {
+     "anahtar": "parapet",
+     "ad": "Parapet çerçeveleri",
+     "metin": "Parapet çerçevelerini tavan panellerinin üstüne, dış kenara oturtun. Çerçeveyi panelin alnına takmayın. Uzun cephede 2, kısa cephede 1 çerçeve vardır."
+    },
+    {
+     "anahtar": "asik",
+     "ad": "Aşıklar",
+     "metin": "Aşıkları makasların üstüne vidalayın. Saçaktaki aşığın alt kulağını makasın ucuyla sıfır koyun. Köşede aşıkları çapraz makasın üstünde açılı kesin. İki yüzün aşığı uç uca değer."
+    },
+    {
+     "anahtar": "dere",
+     "ad": "Özel büküm dere · 1. parça",
+     "metin": "DİKKAT: Dereyi aşıklardan sonra takın. Derenin 1. parçasını parapet ile makas uçlarının arasına yerleştirin. Sacın üst kenarı aşıkların üstüne 11 cm biner. Öteki kenarı parapetin iç yüzünde 43 cm yukarı çıkar. Sonra dört köşede dere tabanına iniş ağzını takın. Boru tavan panelinin çıkmasını geçer ve köşe direğinin hizasında iner."
+    },
+    {
+     "anahtar": "dere2",
+     "ad": "Özel büküm dere · 2. parça",
+     "metin": "Derenin 2. parçasını parapetin iç yüzüne takın. Sac 1. parçanın üstüne biner. Üst kenarı parapetin üstüne 5 cm döner."
+    }
+   ]
+  },
+  "asik": {
+   "durum": "lokman",
+   "soz": "Lokman, 19 Aralık 2026 18:39:59 UTC: \"aşığın alt kulağını makasın bittiğiye yere sıfır koy köşelerde de daha önce 63 m² de yaptığımız gibi çapraz makasın üzerinde birbirini öpçek şekilde çapraz kes aşıkları\"",
+   "deger": {
+    "sacak_sirasi": "alt kulak makas ucuyla sıfır",
+    "kose": "çapraz makasın üstünde açılı kesim, uç uca",
+    "sira_araligi": "liste kuralından (kurallar/liste/kurallar.json › asik.aralik_m)"
+   }
+  },
+  "ozel_bukum_dere": {
+   "durum": "lokman",
+   "soz": "Lokman, 19 Aralık 2026 18:36:36 UTC, kart: \"A: 11 + 24 + 22 + 43\" (soru: \"Seçin: aşık girince dere sacının 1. parçası hangi ölçüyle bükülsün?\"). 2. parça ve sac 18:11:30 UTC: \"2. parça: 3 cm 1. parçanın üstüne binsin + 42 cm parapet yukarı yüzeyinde devam etsin parapetin üstüne de 5 cm binsin yani 2. praça toplam 50 cm olsun sacıda 100*200 olarak hesapla\".",
+   "hakem_eskiz": "PF Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/TK22_ozel_bukum_dere_r05_ESKIZ.png (sol, A)",
+   "deger": {
+    "parapet_dis_yuzu_cm": 40,
+    "sac_mm": 1.0,
+    "sac_yazi": "1 mm galvaniz sac, 100 × 200 cm",
+    "parca_yazi": "parça boyu 200 cm; uç uca 5 cm bindirme",
+    "parca_1": {
+     "acinim_cm": 100,
+     "yazi": "11 (aşıkların üstünde) + 24 (makas ucunda) + 22 (taban) + 43 (parapet yüzü) = 100 cm",
+     "adet_yazi": "17 adet × 200 cm",
+     "sira_yazi": "aşıklardan sonra, 2. parçadan önce",
+     "kesit_cm": [
+      [
+       8.2,
+       51.2
+      ],
+      [
+       8.2,
+       8.2
+      ],
+      [
+       30.2,
+       8.2
+      ],
+      [
+       30.2,
+       32.2
+      ],
+      [
+       40.65,
+       35.65
+      ]
+     ]
+    },
+    "parca_2": {
+     "acinim_cm": 50,
+     "yazi": "45 (parapet yüzü) + 5 (parapet üstü) = 50 cm",
+     "adet_yazi": "17 adet × 200 cm",
+     "sira_yazi": "1. parçanın üstüne biner; en son takılır",
+     "kesit_cm": [
+      [
+       3.6,
+       90.3
+      ],
+      [
+       8.6,
+       90.3
+      ],
+      [
+       8.6,
+       45.3
+      ]
+     ]
+    }
+   }
+  },
+  "cati_kaplamasi": {
+   "durum": "rehberde çizilmez: Lokman, 20 Aralık 2026 06:22:17 UTC \"15. adım son 16. ve diğer adımları sil\" (OSB ve kaplama adımları 16 ve 17'ydi). Aşağıdaki değer o güne kadarki gösterimdir; kod (`parapet._ortu`) durur.",
+   "soz": "Lokman, 19 Aralık 2026 21:24:13 UTC: \"çatı kaplamasını 63 m² nin Kubbesindeki gibi OSB + Ziftli Membran + Shingle yap\". Adım ve sıra: 21:02:42 UTC, kart: \"Olsun, dereden sonra\".",
+   "deger": {
+    "katmanlar": "aşıkların üstünde OSB 11 mm, üstünde bitüm izolasyon (fırçayla sürülür), üstünde yaprak shingle (antrasit)",
+    "kaynak": "63 m² kubbesi: `ek.KUBBE_KATMAN`, `ek.KUBBE_YAPRAK`; kural tablosu `kubbe_kaplamasi`, `kubbe_bitum`",
+    "osb_dizilimi": "kural tablosu `osb_dizilimi` (122 × 244 cm, uzun kenar eğim boyunca, komşu sütun yarım levha şaşırtmalı)",
+    "alt_kenar": "OSB saçakta derenin 11 cm'lik kenarının üstüne biner",
+    "sira": "derenin 2. parçasından sonra: önce OSB adımı, sonra bitüm izolasyon ve yaprak shingle adımı",
+    "not": "Mahyada ve kırma çizgisinde shingle kapağı çizilmez (kubbede de yok). Yükleme listesi bugün trapez sac yazar."
+   }
+  },
+  "inis": {
+   "durum": "lokman (yer); boru ve dirsek ölçüleri gösterim",
+   "soz": "Lokman, 19 Aralık 2026 21:03:01 UTC, kart: \"Evet, köşe direğinin yanından\" (soru: \"Onaylayın: 4 iniş borusu dere tabanından köşe direğinin yanına mı insin?\"; seçeneğin metni: \"Her köşede boru dere tabanından çıkar, tavan panelinin çıkmasını geçer, köşe direğinin hizasında duvarın dışından iner.\"). Adet: Lokman, 19 Aralık 2026 17:58:33 UTC, kart: \"Dört köşeden, 4 iniş\".",
+   "deger": {
+    "adet": 4,
+    "yer": "dört köşe; uzun cephede, köşe direğinin hizasında",
+    "adim": "özel büküm dere 1. parça adımının sonunda",
+    "gosterim": {
+     "boru_cm": 7.0,
+     "kose_diregi_ekseni_cm": 5.0,
+     "duvardan_cm": 4.5,
+     "dirsek_ust_cm": 12.0,
+     "dirsek_alt_cm": 40.0,
+     "alt_kot_cm": 15.0
+    }
+   }
+  },
+  "yalitim": {
+   "durum": "rehberde çizilmez: yeri bilinmiyor (Lokman, 20 Aralık 2026 05:49:59 UTC: \"12. adım çatı izolasyonun 15. evde hatalı yapıyorsun nasıl olacak bilmiyoru\"); kart Lokman'da. Kod (`parapet._yalitim`) adım sırasına `yalitim` girince çalışır.",
+   "soz": "Lokman, 19 Aralık 2026 21:23:19 UTC, kart: \"Olsun, standart evdeki gibi\" (seçeneğin metni: \"60'lık tavan omegalarını ve çatı izolasyonunu 63 m2 rehberindeki kuralla, tavan panellerinden önce eklerim; tavan alçıpanı çizilmez.\")",
+   "deger": {
+    "malzeme": "10 cm rulo cam yünü (63 m² kuralı)",
+    "kot_cm": {
+     "makas_tabanindan": 0.1,
+     "kalinlik": 10.0
+    },
+    "goz": "iç duvar yüzlerinin içi; ana, kısa ve çapraz makasların dışı, makasın yan yüzünden 0,2 cm boşluk; göz sayısı tavan paneli sayısıdır; tavan omegası yok, yün tavan panelinin gözünde (Lokman, 20 Aralık 2026 05:49:27 UTC)",
+    "okuma": "Oturumun okuması (söz değil): 19 Aralık 2026 taslağında yün tavan panelinin gözünde, makas tabanından 0,1 cm yukarıda, 10 cm kalındı; yün panelden 2 cm taşıyordu. Lokman bunu hatalı buldu."
+   }
+  },
+  "katman_adimi": {
+   "durum": "lokman (adım, katmanlar, karkasın renkleri önizlemeden, kesik makasın kırmızısı yalnız bu adımda); aşığın rengi ve kapı-pencere katmanı oturumun okuması",
+   "soz": "Lokman, 20 Aralık 2026 06:22:17 UTC: \"bunda farklı çalışalım 15. adım son 16. ve diğer adımları sil ama senden şunu istiyorum bana verdiğin 3B layerli yapalım yani katmanları açıp kapayabilelim zaten yapmıştın onu ekler misin 16. adıma\"; 06:22:39 UTC: \"aynı renklerde olsun\"; 06:23:50 UTC: \"orada ne yoktu kat planı yoktu şimdi ne ekliyoruz 15.adıma kadar herşey tam yine aynı şekilde 16. adım makasları renklendir aynı bana verdiğin gibi layer koy 1 ek istek daha orada aşık yoktu aşık layeride ekler misin?\". Kesik makasın kırmızısı: Lokman, 20 Aralık 2026 06:50:48 UTC, kart: \"Kırmızı kalsın, yalnız 16. adımda\" (soru: \"Seçin: 16. adımda kesik makas önizlemedeki gibi kırmızı kalsın mı?\"; seçeneğin metni: \"Önizlemedeki gibi kalır. Rehberin renk kuralına bu görünüm için istisna yazarım; öteki adımlar aynı kalır.\").",
+   "hakem_eskiz": "PF Teklif_Calisma/TK-22/celik_karkas_ESKIZ/3B_onizleme/index.html (çatı çelik karkası 3B önizlemesi, 19 Aralık 2026; renkler `RENK` tablosundan)",
+   "deger": {
+    "ad": "Katmanlar (3B)",
+    "bolum": "3B görünüş",
+    "metin": "Bütün yapı bir arada görünür. Bir katmanı kapatmak için kutucuğu boşaltın. Makaslar, paneller, parapet, aşık ve dere sacı ayrı renktedir. Fareyle döndürün, tekerlekle yaklaşın.",
+    "baslik": "Katman · adet",
+    "kamera": {
+     "t": [
+      0,
+      1.4,
+      0.3
+     ],
+     "az": 0.62,
+     "el": 0.55,
+     "d": 19.5
+    },
+    "katmanlar": [
+     {
+      "ad": "Alt çerçeve",
+      "adimlar": [
+       "alt"
+      ]
+     },
+     {
+      "ad": "Duvar panoları",
+      "adimlar": [
+       "oda"
+      ]
+     },
+     {
+      "ad": "Duvar omegası",
+      "adimlar": [
+       "omega"
+      ]
+     },
+     {
+      "ad": "Tam makas",
+      "adimlar": [
+       "makas"
+      ],
+      "parca": [
+       "Makas (tam)"
+      ],
+      "renk": "#1f4e9c"
+     },
+     {
+      "ad": "Kesik makas",
+      "adimlar": [
+       "makas"
+      ],
+      "parca": [
+       "Makas (kesik)"
+      ],
+      "renk": "#c0392b"
+     },
+     {
+      "ad": "Dik kısa makas",
+      "adimlar": [
+       "kisa"
+      ],
+      "parca": [
+       "Kısa makas"
+      ],
+      "renk": "#1e8449"
+     },
+     {
+      "ad": "Çapraz makas",
+      "adimlar": [
+       "kisa"
+      ],
+      "parca": [
+       "Çapraz makas"
+      ],
+      "renk": "#8e44ad"
+     },
+     {
+      "ad": "Tavan paneli",
+      "adimlar": [
+       "tavanp"
+      ],
+      "parca": [
+       "Tavan paneli"
+      ],
+      "renk": "#e0a11b"
+     },
+     {
+      "ad": "Köşe paneli",
+      "adimlar": [
+       "tavanp"
+      ],
+      "parca": [
+       "Tavan paneli (üçgen köşe)"
+      ],
+      "renk": "#d35400"
+     },
+     {
+      "ad": "Çatı paneli",
+      "adimlar": [
+       "catip"
+      ],
+      "renk": "#1f8a70"
+     },
+     {
+      "ad": "Parapet",
+      "adimlar": [
+       "parapet"
+      ],
+      "renk": "#3c4248"
+     },
+     {
+      "ad": "Aşık",
+      "adimlar": [
+       "asik"
+      ],
+      "renk": "#00acc1"
+     },
+     {
+      "ad": "Dere sacı 1. parça",
+      "adimlar": [
+       "dere"
+      ],
+      "parca": [
+       "Özel büküm dere · 1. parça"
+      ],
+      "renk": "#a9b6c2"
+     },
+     {
+      "ad": "İniş borusu",
+      "adimlar": [
+       "dere"
+      ],
+      "parca": [
+       "İniş borusu (70 mm PVC)"
+      ]
+     },
+     {
+      "ad": "Dere sacı 2. parça",
+      "adimlar": [
+       "dere2"
+      ],
+      "renk": "#2ca02c"
+     },
+     {
+      "ad": "Kapı ve pencereler",
+      "adimlar": [
+       "dograma"
+      ]
+     }
+    ],
+    "okuma": [
+     "Karkasın on rengi önizlemedeki gibidir (tam makas, kesik makas, dik kısa makas, çapraz makas, tavan paneli, köşe paneli, çatı paneli, parapet, dere sacının iki parçası).",
+     "Aşığın rengi camgöbeğidir: önizlemede aşık yoktu, renk oturumun seçimi. Rehberin aşık yeşili dere sacının 2. parçasının yeşiline çok yakındır.",
+     "Alt çerçeve, duvar panoları, duvar omegası, iniş borusu, kapı ve pencereler rehberin kendi renginde kalır.",
+     "Kapı ve pencere adımı silindi; şablon kapıyı ve pencereyi son adıma kurar, bu yüzden son adımda bir katman olarak durur.",
+     "Kamera genel bakışın kamerasıdır, çatıyı görmek için biraz daha yüksekten (oturumun seçimi).",
+     "Kesik makasın kırmızısı D-197 madde 3'ün (rehberde kırmızı yalnız damlalık) istisnasıdır: yalnız bu adımda görünür (Lokman kartı 20 Aralık 2026 06:50:48 UTC \"Kırmızı kalsın, yalnız 16. adımda\"). Öteki adımlarda makas rehberin renk tablosundaki turuncudur.",
+     "Ön onay sayfası (kat planı) evin altında her zaman görünür; katman değildir."
+    ]
+   }
+  }
+ }
+}

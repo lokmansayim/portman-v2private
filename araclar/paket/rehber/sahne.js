@@ -2733,6 +2733,49 @@ function flyTo(step, instant = false) {
 /* ---------- Akış ---------- */
 let cur = 0, stepT0 = 0, stepEnd = 0, animating = false, playing = false, cutaway = false;
 const ROOF_STEPS = D.cati_adim;   // doğrama adımında gizlenen çatı, tavan ve izolasyon adımları
+// BK-156 (D-266): katman adımı. Lokman, 20.12.2026 06:22:17 UTC: "… bana verdiğin 3B layerli yapalım yani katmanları açıp kapayabilelim …
+// ekler misin 16. adıma"; 06:23:50 UTC: "16. adım makasları renklendir aynı bana verdiğin gibi layer koy … aşık layeride ekler misin?".
+// Veri `D.katman` (yalnız parapetli kırma çatıda; öteki rehberlerde yok, davranışları aynı): bu adımda parça düşmez, bütün yapı görünür, her
+// katman bir kutucukla açılır ya da kapanır. Rengi yazılı katmanın parçaları yalnız bu adımda o renge boyanır; adımdan çıkınca eski malzemesine döner.
+const KAT = D.katman || null, katKapali = new Set();
+let katBoyali = false;
+const katUyar = (k, p) => k.adim.includes(p.step) && (!k.parca || k.parca.includes(p.obj.userData.info.ad));
+function katmanBoya(ac) {
+  if (ac === katBoyali) return;
+  katBoyali = ac;
+  KAT.katmanlar.forEach(k => {
+    if (!k.renk) return;
+    const km = ac ? new THREE.MeshStandardMaterial({ color: new THREE.Color(k.renk), roughness: 0.6, metalness: 0.1, side: THREE.DoubleSide }) : null;
+    parts.filter(p => katUyar(k, p)).forEach(p => p.obj.traverse(o => {
+      if (!o.isMesh) return;
+      if (ac) { o.userData.katEski = o.material; o.material = km; } else if (o.userData.katEski) { o.material = o.userData.katEski; delete o.userData.katEski; }
+    }));
+  });
+}
+function katmanUygula() {
+  if (!KAT) return;
+  const bu = cur === KAT.adim;
+  katmanBoya(bu);
+  if (bu) KAT.katmanlar.forEach((k, i) => { if (katKapali.has(i)) parts.filter(p => katUyar(k, p)).forEach(p => { p.obj.visible = false; }); });
+  if (selHelper && !isShown(selObj)) clearSel();
+}
+function katmanHtml() {
+  return KAT.katmanlar.map((k, i) => {
+    const ps = parts.filter(p => katUyar(k, p));
+    let renk = k.renk;
+    if (!renk && ps.length) ps[0].obj.traverse(o => { if (!renk && o.isMesh && o.material.color) renk = '#' + (o.userData.katEski || o.material).color.getHexString(); });
+    return `<li><span><input type="checkbox" data-kat="${i}"${katKapali.has(i) ? '' : ' checked'} aria-label="${k.ad}"></span>` +
+      `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;background:${renk || '#999'}"></i>${k.ad}</span>` +
+      `<span class="v">${ps.length}</span></li>`;
+  }).join('');
+}
+if (KAT) $('stepParts').addEventListener('change', e => {
+  const i = e.target.dataset ? e.target.dataset.kat : undefined;
+  if (i === undefined || cur !== KAT.adim) return;
+  if (e.target.checked) katKapali.delete(+i); else katKapali.add(+i);
+  parts.filter(p => katUyar(KAT.katmanlar[+i], p)).forEach(p => { p.obj.visible = e.target.checked; });
+  if (selHelper && !isShown(selObj)) clearSel();
+});
 function applyVisibility() {
   const upto = cur === 0 ? N : cur;
   for (let s = 1; s <= N; s++) groups[s].visible = s <= upto && !(cutaway && ROOF_STEPS.includes(s));
@@ -2741,11 +2784,12 @@ function applyVisibility() {
 }
 function goTo(i, animate = true) {
   cur = Math.max(0, Math.min(N, i));
-  cutaway = cur === N;
+  cutaway = cur === N && !(KAT && cur === KAT.adim);
   for (const p of parts) { p.obj.visible = true; p.obj.position.y = p.y; if (p.anim && p.anim.ackapa) ackapaAyarla(p.anim.ackapa, 0); if (p.anim && p.anim.serme) sermeAyarla(p.anim.serme, 1); if (p.anim && p.anim.serme2) sermeAyarla(p.anim.serme2, 1); if (p.anim && p.anim.surme) surmeAyarla(p.anim.surme, 1); }
   Object.entries(roomPatch).forEach(([s, g]) => g.visible = +s === cur);
   applyVisibility();
-  animating = cur > 0 && animate && !reduced;
+  katmanUygula();
+  animating = cur > 0 && animate && !reduced && !(KAT && cur === KAT.adim);
   if (animating) { stepT0 = now(); byStep[cur].forEach(p => { p.obj.visible = false; }); }
   stepEnd = now() + (animating ? timing[cur].total : 0);
   if (controls) controls.autoRotate = false;
@@ -2765,7 +2809,7 @@ function renderUI() {
   $('stepTitle').textContent = st.t;
   $('stepText').textContent = st.p;
   $('partsHead').textContent = st.head || 'Bu adımda';
-  $('stepParts').innerHTML = rowsHtml(st.rows);
+  $('stepParts').innerHTML = KAT && cur === KAT.adim ? katmanHtml() : rowsHtml(st.rows);
   $('badgeNo').textContent = cur === 0 ? D.rozet : isRoom ? `Oda ${roomIdx} · adım ${cur}/${N}` : `Adım ${cur} / ${N}`;
   $('badgeTitle').textContent = cur === 0 ? 'Bitmiş bina' : NAMES[cur];
   $('stepList').querySelectorAll('button').forEach(b => {
@@ -2791,7 +2835,7 @@ function updatePlay() {
   b.setAttribute('aria-label', label);
 }
 function setupLists() {
-  const sec = { 1: 'Zemin', [ODA0]: 'Oda oda dizilim', [ODA1 + 1]: M.bolum_cati, [N]: 'Bitirme' };
+  const sec = { 1: 'Zemin', [ODA0]: 'Oda oda dizilim', [ODA1 + 1]: M.bolum_cati, [N]: KAT && KAT.adim === N ? KAT.bolum : 'Bitirme' };
   $('stepList').innerHTML = NAMES.map((n, i) => (sec[i] ? `<li class="sec">${sec[i]}</li>` : '') + `<li><button type="button" data-i="${i}"><span class="n"></span><span>${n}</span></button></li>`).join('');
   $('stepList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; playing = false; goTo(+b.dataset.i); });
   $('progress').innerHTML = NAMES.slice(1).map((n, i) => `<button type="button" class="${i + 1 >= ODA0 && i + 1 <= ODA1 ? 'room' : ''}" data-i="${i + 1}" aria-label="Adım ${i + 1}: ${n}"></button>`).join('');
