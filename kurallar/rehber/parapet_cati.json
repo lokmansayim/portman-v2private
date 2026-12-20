@@ -164,8 +164,8 @@
    }
   },
   "katman_adimi": {
-   "durum": "lokman (adım, katmanlar, karkasın renkleri önizlemeden); aşığın rengi ve kapı-pencere katmanı oturumun okuması",
-   "soz": "Lokman, 20 Aralık 2026 06:22:17 UTC: \"bunda farklı çalışalım 15. adım son 16. ve diğer adımları sil ama senden şunu istiyorum bana verdiğin 3B layerli yapalım yani katmanları açıp kapayabilelim zaten yapmıştın onu ekler misin 16. adıma\"; 06:22:39 UTC: \"aynı renklerde olsun\"; 06:23:50 UTC: \"orada ne yoktu kat planı yoktu şimdi ne ekliyoruz 15.adıma kadar herşey tam yine aynı şekilde 16. adım makasları renklendir aynı bana verdiğin gibi layer koy 1 ek istek daha orada aşık yoktu aşık layeride ekler misin?\".",
+   "durum": "lokman (adım, katmanlar, karkasın renkleri önizlemeden, kesik makasın kırmızısı yalnız bu adımda); aşığın rengi ve kapı-pencere katmanı oturumun okuması",
+   "soz": "Lokman, 20 Aralık 2026 06:22:17 UTC: \"bunda farklı çalışalım 15. adım son 16. ve diğer adımları sil ama senden şunu istiyorum bana verdiğin 3B layerli yapalım yani katmanları açıp kapayabilelim zaten yapmıştın onu ekler misin 16. adıma\"; 06:22:39 UTC: \"aynı renklerde olsun\"; 06:23:50 UTC: \"orada ne yoktu kat planı yoktu şimdi ne ekliyoruz 15.adıma kadar herşey tam yine aynı şekilde 16. adım makasları renklendir aynı bana verdiğin gibi layer koy 1 ek istek daha orada aşık yoktu aşık layeride ekler misin?\". Kesik makasın kırmızısı: Lokman, 20 Aralık 2026 06:50:48 UTC, kart: \"Kırmızı kalsın, yalnız 16. adımda\" (soru: \"Seçin: 16. adımda kesik makas önizlemedeki gibi kırmızı kalsın mı?\"; seçeneğin metni: \"Önizlemedeki gibi kalır. Rehberin renk kuralına bu görünüm için istisna yazarım; öteki adımlar aynı kalır.\").",
    "hakem_eskiz": "PF Teklif_Calisma/TK-22/celik_karkas_ESKIZ/3B_onizleme/index.html (çatı çelik karkası 3B önizlemesi, 19 Aralık 2026; renkler `RENK` tablosundan)",
    "deger": {
     "ad": "Katmanlar (3B)",
@@ -321,7 +321,7 @@
      "Alt çerçeve, duvar panoları, duvar omegası, iniş borusu, kapı ve pencereler rehberin kendi renginde kalır.",
      "Kapı ve pencere adımı silindi; şablon kapıyı ve pencereyi son adıma kurar, bu yüzden son adımda bir katman olarak durur.",
      "Kamera genel bakışın kamerasıdır, çatıyı görmek için biraz daha yüksekten (oturumun seçimi).",
-     "Kesik makasın kırmızısı D-197 madde 3'le çelişir (rehberde kırmızı yalnız damlalık); yalnız bu adımda görünür. Lokman'a soruldu.",
+     "Kesik makasın kırmızısı D-197 madde 3'ün (rehberde kırmızı yalnız damlalık) istisnasıdır: yalnız bu adımda görünür (Lokman kartı 20 Aralık 2026 06:50:48 UTC \"Kırmızı kalsın, yalnız 16. adımda\"). Öteki adımlarda makas rehberin renk tablosundaki turuncudur.",
      "Ön onay sayfası (kat planı) evin altında her zaman görünür; katman değildir."
     ]
    }
