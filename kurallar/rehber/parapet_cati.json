@@ -8,7 +8,7 @@
  "kurallar": {
   "adim_sirasi": {
    "durum": "lokman",
-   "soz": "Lokman, 19 Aralık 2026 18:39:59 UTC (sıra eskizi r02'ye): \"evet sıralama doğru aşığın alt kulağını makasın bittiğiye yere sıfır koy köşelerde de daha önce 63 m² de yaptığımız gibi çapraz makasın üzerinde birbirini öpçek şekilde çapraz kes aşıkları\". Öncesinde 18:34:45 UTC: \"önce aşık geliyor sonra özel büküm dere geliyor\". Çatı kaplaması adımı: Lokman, 19 Aralık 2026 21:02:42 UTC, kart: \"Olsun, dereden sonra\" (soru: \"Seçin: 46 m2 ofis rehberinde çatı kaplaması adımı olsun mu?\"; seçeneğin metni: \"Trapez sac ve mahya adımını derenin 2. parçasından sonra eklerim; sac derenin 11 cm'lik kenarının üstüne biner.\"). Tavan omegası ve çatı izolasyonu: Lokman, 19 Aralık 2026 21:23:19 UTC, kart: \"Olsun, standart evdeki gibi\" (seçeneğin metni: \"60'lık tavan omegalarını ve çatı izolasyonunu 63 m2 rehberindeki kuralla, tavan panellerinden önce eklerim; tavan alçıpanı çizilmez.\"). Çatı örtüsü: Lokman, 19 Aralık 2026 21:24:13 UTC: \"çatı kaplamasını 63 m² nin Kubbesindeki gibi OSB + Ziftli Membran + Shingle yap\".",
+   "soz": "Lokman, 19 Aralık 2026 18:39:59 UTC (sıra eskizi r02'ye): \"evet sıralama doğru aşığın alt kulağını makasın bittiğiye yere sıfır koy köşelerde de daha önce 63 m² de yaptığımız gibi çapraz makasın üzerinde birbirini öpçek şekilde çapraz kes aşıkları\". Öncesinde 18:34:45 UTC: \"önce aşık geliyor sonra özel büküm dere geliyor\". Çatı kaplaması adımı: Lokman, 19 Aralık 2026 21:02:42 UTC, kart: \"Olsun, dereden sonra\" (soru: \"Seçin: 46 m2 ofis rehberinde çatı kaplaması adımı olsun mu?\"; seçeneğin metni: \"Trapez sac ve mahya adımını derenin 2. parçasından sonra eklerim; sac derenin 11 cm'lik kenarının üstüne biner.\"). Tavan omegası ve çatı izolasyonu: Lokman, 19 Aralık 2026 21:23:19 UTC, kart: \"Olsun, standart evdeki gibi\" (seçeneğin metni: \"60'lık tavan omegalarını ve çatı izolasyonunu 63 m2 rehberindeki kuralla, tavan panellerinden önce eklerim; tavan alçıpanı çizilmez.\"). Çatı örtüsü: Lokman, 19 Aralık 2026 21:24:13 UTC: \"çatı kaplamasını 63 m² nin Kubbesindeki gibi OSB + Ziftli Membran + Shingle yap\". Tavan omegası adımı yok: Lokman, 20 Aralık 2026 05:49:27 UTC: \"10 adım tavan omegaları hiç gelmesin\" (yükleme listesinde de asma dizme tavan yok: kart 19 Aralık 2026 21:40:47 UTC \"Düşsün, tavan panelin altı\", D-260). Çatı izolasyonu adımı şimdilik yok: Lokman, 20 Aralık 2026 05:49:59 UTC: \"12. adım çatı izolasyonun 15. evde hatalı yapıyorsun nasıl olacak bilmiyoru\"; yeri kartla soruldu.",
    "hakem_eskiz": "PF Montaj_Rehberleri/2026-12-19_46m2_ofis_parapet_ESKIZ/TK22_montaj_sirasi_r02_ESKIZ.png",
    "deger": [
     {
@@ -22,19 +22,9 @@
      "metin": "Her kesik makastan kısa cepheye 3 kısa makas takın. Sonra her köşeden kesik makasa 1 çapraz makas takın. Toplam 6 kısa makas ve 4 çapraz makas vardır."
     },
     {
-     "anahtar": "tomega",
-     "ad": "Tavan omegaları",
-     "metin": "60’lık tavan omegalarını makasların altına takın. Omegalar odalarda mahyaya paralel uzanır. Tavan panelleri bu omegaların üstüne oturur."
-    },
-    {
      "anahtar": "tavanp",
      "ad": "Tavan panelleri",
      "metin": "Tavan panellerini makasların arasına yerleştirin. Panel duvarın dış yüzünden 40 cm dışarı çıkar. Köşelerde çapraz makasın iki yanına üçgen panel koyun. Çapraz makasın hizası panelsiz kalır. Panel makasın üst yüzünü geçmez."
-    },
-    {
-     "anahtar": "yalitim",
-     "ad": "Çatı izolasyonu",
-     "metin": "Tavan panellerinin gözlerine 10 cm rulo cam yünü serin. Yün tavan omegalarının üstüne oturur. Her makas aralığına bir şerit gelir. Köşede yünü çapraz makasın iki yanında üçgen kesin."
     },
     {
      "anahtar": "catip",
@@ -171,7 +161,7 @@
    }
   },
   "yalitim": {
-   "durum": "lokman (adım); yer ve sıra oturumun okuması, Lokman'a soruldu",
+   "durum": "rehberde çizilmez: yeri bilinmiyor (Lokman, 20 Aralık 2026 05:49:59 UTC: \"12. adım çatı izolasyonun 15. evde hatalı yapıyorsun nasıl olacak bilmiyoru\"); kart Lokman'da. Kod (`parapet._yalitim`) adım sırasına `yalitim` girince çalışır.",
    "soz": "Lokman, 19 Aralık 2026 21:23:19 UTC, kart: \"Olsun, standart evdeki gibi\" (seçeneğin metni: \"60'lık tavan omegalarını ve çatı izolasyonunu 63 m2 rehberindeki kuralla, tavan panellerinden önce eklerim; tavan alçıpanı çizilmez.\")",
    "deger": {
     "malzeme": "10 cm rulo cam yünü (63 m² kuralı)",
@@ -179,8 +169,8 @@
      "makas_tabanindan": 0.1,
      "kalinlik": 10.0
     },
-    "goz": "iç duvar yüzlerinin içi; ana, kısa ve çapraz makasların dışı, makasın yan yüzünden 0,2 cm boşluk; göz sayısı tavan paneli sayısıdır",
-    "okuma": "Oturumun okuması (söz değil): yün 10 cm, tavan paneli 8 cm; yün panellerden önce serilirse panel yünün içinde kalır. Rehber yünü tavan panellerinden sonra serer; sıra Lokman'a soruldu."
+    "goz": "iç duvar yüzlerinin içi; ana, kısa ve çapraz makasların dışı, makasın yan yüzünden 0,2 cm boşluk; göz sayısı tavan paneli sayısıdır; tavan omegası yok, yün tavan panelinin gözünde (Lokman, 20 Aralık 2026 05:49:27 UTC)",
+    "okuma": "Oturumun okuması (söz değil): 19 Aralık 2026 taslağında yün tavan panelinin gözünde, makas tabanından 0,1 cm yukarıda, 10 cm kalındı; yün panelden 2 cm taşıyordu. Lokman bunu hatalı buldu."
    }
   }
  }

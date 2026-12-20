@@ -10,10 +10,11 @@ bütün parçaları atılır ve yerlerine bu dosyanın parçaları konur. Rehber
 - **Adım sırası, aşık ve dere** kural dosyasından (`kurallar/rehber/parapet_cati.json`): Lokman'ın 19 Aralık 2026 sözleri.
 - **Aşık sıraları** liste ve kart modelinin kuralından (`motor.prefabrik_liste.asik_mesafeleri`).
 
-- **Tavan omegası ve çatı izolasyonu** 63 m²'nin kuralıyla (Lokman kartı 19 Aralık 2026 21:23:19 UTC: "Olsun, standart evdeki gibi").
+- **Çatı izolasyonu** 63 m²'nin kuralıyla (Lokman kartı 19 Aralık 2026 21:23:19 UTC: "Olsun, standart evdeki gibi"). Tavan omegası yok
+  (Lokman, 20 Aralık 2026 05:49:27 UTC: "10 adım tavan omegaları hiç gelmesin").
 - **Çatı örtüsü** 63 m²'nin kubbesi gibi: OSB + bitüm izolasyon + yaprak shingle (Lokman, 19 Aralık 2026 21:24:13 UTC).
 
-Bilinmeyen parça çizilmez: parapet kaplaması, tavan H'ları ve alçıpan, mahyada ve kırma çizgisinde shingle kapağı.
+Bilinmeyen parça çizilmez: parapet kaplaması, tavan alçıpanı, mahyada ve kırma çizgisinde shingle kapağı.
 """
 from __future__ import annotations
 
@@ -333,8 +334,8 @@ def _ortu(W: float, D: float, zb: float, C: dict, KR: dict) -> list[dict]:
 
 
 def _yalitim(W: float, D: float, zb: float, K: dict, FR: dict, ic: tuple[float, float], KR: dict) -> list[dict]:
-    """Çatı izolasyonu: 10 cm rulo cam yünü, makasların arasındaki gözlere (63 m² kuralı: `sahne.js` › çatı izolasyonu; şerit tavan omegalarının
-    üstünde, makas tabanından 0,1 cm yukarıda, 10 cm kalın; makasın yan yüzünden 0,2 cm boşluk). Gözler makasların planından çıkar: iç duvar
+    """Çatı izolasyonu: 10 cm rulo cam yünü, makasların arasındaki gözlere (63 m² kuralı: `sahne.js` › çatı izolasyonu; şerit makas tabanından
+    0,1 cm yukarıda, 10 cm kalın; makasın yan yüzünden 0,2 cm boşluk; tavan omegası yok, yün tavan panelinin gözünde). Gözler makasların planından çıkar: iç duvar
     yüzlerinin içi, ana, kısa ve çapraz makasların dışı. Köşe gözünü çapraz makas iki üçgene böler. Göz sayısı tavan paneli sayısını tutmazsa
     rehber kurulmaz."""
     from shapely.geometry import LineString, box
@@ -367,7 +368,7 @@ def _yalitim(W: float, D: float, zb: float, K: dict, FR: dict, ic: tuple[float, 
         out.append({"adim": "yalitim", "sira": i, "sirali": True, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "kod": None, "mat": "izocam",
                     "mesh": M, "alan_m2": round(g.area / 1e4, 2),
                     "satir": [["Bu parça", f"{i + 1}. göz · {tur} · {_cm(round(g.area / 1e4, 2))} m²"],
-                              ["Serme", "tavan omegalarının üstüne; tavan panelinin gözünü doldurur"],
+                              ["Serme", "tavan panelinin gözüne serilir"],
                               ["Kural", KR["yalitim"]["soz"]]]})
     return out
 
@@ -412,8 +413,9 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     for i, a in enumerate(sira):
         S[a] = 3 + n_oda + i
     S["dograma"] = 3 + n_oda + len(sira)
-    # Şablon bu adımın malzemesini parça olmasa da kurar (`sahne.js`: tavan alçıpanı); adım numarası olmalı. Parçası yoktur.
-    S["alcipan"] = S["omega"]
+    # Şablon bu adımların malzemesini parça olmasa da kurar (`sahne.js`: tavan); adım numarası olmalı. Parçası yoktur: tavan omegası
+    # yok (Lokman, 20 Aralık 2026 05:49:27 UTC: "10 adım tavan omegaları hiç gelmesin"; liste kartı 19 Aralık 21:40:47 UTC "Düşsün, tavan panelin altı").
+    S["tomega"] = S["alcipan"] = S["omega"]
     eski = d["S"]
     iz = d["izo"]["ana"]                                  # vekil evin iç yüzleri: çatı izolasyonunun gözleri bunun içinde
 
@@ -433,19 +435,19 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     ek += _asiklar(W, D, zb, C, KR)
     ek += _dere(W, D, zb, KR)
     ek += _inisler(W, D, zb, KR)
-    ek += _yalitim(W, D, zb, K, FR, (iz["bas"], iz["L"]), KR)
+    if "yalitim" in sira:                                 # çatı izolasyonu yalnız kural dosyasının adım sırasında varsa (yeri Lokman'a soruldu, 20.12.2026)
+        ek += _yalitim(W, D, zb, K, FR, (iz["bas"], iz["L"]), KR)
     ek += _ortu(W, D, zb, C, KR)
     for e in ek:
         e["adim"] = S[e["adim"]]
     n_asik = sum(1 for e in ek if e["ad"].startswith("Aşık"))
-    n_izo = sum(1 for e in ek if e["adim"] == S["yalitim"])
+    n_izo = sum(1 for e in ek if e["adim"] == S.get("yalitim"))
     n_osb = sum(1 for e in ek if e["adim"] == S["osb"])
 
     # --- beşik çatının parçaları atılır
     d["S"], d["N"] = S, S["dograma"]
     d["ek"] = ek
-    d["makas"], d["kalkan"], d["sacak"], d["sundurma"] = [], [], [], []
-    # tavan omegaları (`d["omega"]`) vekil evin hatlarıdır: 63 m² kuralı, odalarda mahyaya paralel (Lokman kartı 19 Aralık 2026 21:23:19 UTC)
+    d["makas"], d["kalkan"], d["sacak"], d["omega"], d["sundurma"] = [], [], [], [], []
     d["yuz"] = {}
     d["asik"] = {"yuzler": {}}
     d["dere"] = {"hatlar": [], "inisler": []}
@@ -485,8 +487,7 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
         "asik": [["-", "Aşık (omega)", f"{n_asik} hat"], ["-", "Kesit", EK.ASIK_YAZI], ["-", "Sıra aralığı", "mahyadan 60 cm"]],
         "dere": [["-", "Özel büküm dere · 1. parça", KR["ozel_bukum_dere"]["deger"]["parca_1"]["adet_yazi"]], ["-", "İniş", "4 köşede"],
                  ["-", "Kesit", KR["ozel_bukum_dere"]["deger"]["parca_1"]["yazi"]], ["-", "Sac", KR["ozel_bukum_dere"]["deger"]["sac_yazi"]]],
-        "tomega": [r_ for r_ in A[eski["tomega"]]["rows"] if r_[0] not in (None, "-")],
-        "yalitim": [["-", "Çatı izolasyonu", f"{n_izo} göz · {_cm(round(sum(e['alan_m2'] for e in ek if e['adim'] == S['yalitim']), 1))} m²"],
+        "yalitim": [["-", "Çatı izolasyonu", f"{n_izo} göz · {_cm(round(sum(e['alan_m2'] for e in ek if e['adim'] == S.get('yalitim')), 1))} m²"],
                     ["-", "Malzeme", "10 cm rulo cam yünü"]],
         "osb": [["-", "OSB 11 mm", f"{n_osb} levha · {_cm(SS.parcalar()['osb_dizilimi']['deger']['levha_en_cm'])} × "
                  f"{_cm(SS.parcalar()['osb_dizilimi']['deger']['levha_boy_cm'])} cm levhadan"]],
@@ -497,7 +498,7 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
     # Yükleme listesi (D-260): çatı satırları adımlara bağlanır. Listenin adedi üretim dosyasının adediyle tutmazsa rehber kurulmaz
     # (aynı sayıyı iki kaynak verir: D-28 madde 1).
     LS = {"makas": ("Makas (ana",), "kisa": ("Makas (kısa", "Makas (çapraz"), "tavanp": ("Tavan paneli",), "catip": ("Çatı paneli",),
-          "parapet": ("Parapet çerçevesi",), "asik": ("Aşık",), "tomega": ("60'lık duvar omegası (asma",), "yalitim": ("Çatı şiltesi",), "dere": ("Özel büküm dere · 1.", "Metal dere inişi", "70 mm PVC dere iniş", "Açık dirsek", "Kapalı dirsek", "PVC iniş kelepçesi"), "dere2": ("Özel büküm dere · 2.",)}
+          "parapet": ("Parapet çerçevesi",), "asik": ("Aşık",), "yalitim": ("Çatı şiltesi",), "dere": ("Özel büküm dere · 1.", "Metal dere inişi", "70 mm PVC dere iniş", "Açık dirsek", "Kapalı dirsek", "PVC iniş kelepçesi"), "dere2": ("Özel büküm dere · 2.",)}
     UR = {"makas": say["tam"] + say["kesik"], "kisa": say["kisa"] + say["capraz"], "tavanp": say["tavan"] + say["kose"], "catip": say["cati"],
           "parapet": say["parapet"]}
     liste_bagli = False
@@ -514,10 +515,10 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
         rows[a_] = [[None, f"{r_['kalem'].split(' · ana çatı')[0]} {r_['olcu']}", f"{r_['adet']} {r_.get('birim') or 'adet'}", "liste"] for r_ in sat] + \
                    [x for x in rows[a_] if x[1] not in adlar]
     d["liste_bagli"] = liste_bagli
-    kamera = {"tomega": A[eski["tomega"]]["kamera"], "yalitim": A[eski["izo"]]["kamera"]}
+    kamera = {"yalitim": A[eski["izo"]]["kamera"]}
     cati = [{"ad": yazi[a]["ad"], "t": yazi[a]["ad"], "p": yazi[a]["metin"],
              "kamera": copy.deepcopy(kamera.get(a) or (ust if a in ("tavanp", "catip") else kam)),
-             "rows": rows[a], "drop": {"tomega": 0.5, "yalitim": 0.6}.get(a, 1.4)} for a in sira]
+             "rows": rows[a], "drop": {"yalitim": 0.6}.get(a, 1.4)} for a in sira]
     dg = copy.deepcopy(A[eski["dograma"]])
     d["adimlar"] = duvar + [om] + cati + [dg]
     A0 = d["adimlar"][0]
@@ -550,8 +551,8 @@ def kur(d: dict, ie: dict, Hata=ValueError, L: list[dict] | None = None) -> dict
                   "kartlı modeli (duvar kartları). Çatının çelik karkası orijinal üretim dosyasından: "
                   f"{sum(say[g_] for g_ in ('tam', 'kesik', 'kisa', 'capraz'))} makas, {say['tavan'] + say['kose']} tavan paneli, {say['cati']} üçgen çatı paneli, "
                   f"{say['parapet']} parapet çerçevesi. Adım sırası, aşık ve özel büküm dere kesiti Lokman'ın 19 Aralık 2026 onaylarından. "
-                  "Çatı örtüsü 63 m²'nin kubbesi gibi: OSB, bitüm izolasyon, yaprak shingle. Bu rehberde çizilmeyenler: parapet kaplaması, tavan H'ları "
-                  "ve alçıpan, mahyada ve kırma çizgisinde shingle kapağı.")
+                  "Çatı örtüsü 63 m²'nin kubbesi gibi: OSB, bitüm izolasyon, yaprak shingle. Bu rehberde çizilmeyenler: parapet kaplaması, tavan "
+                  "alçıpanı, mahyada ve kırma çizgisinde shingle kapağı.")
     d["parapet"] = {"cerceve": sum(say.values()), "cubuk": sum(len(e["cubuk"]) for e in ek if "uretim" in e),
                     "profil_m": round(sum(boy.values()), 1), "adet": say, "asik_hat": n_asik}
     return d

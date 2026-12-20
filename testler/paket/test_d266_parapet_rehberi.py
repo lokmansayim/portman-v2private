@@ -55,16 +55,16 @@ def test_karkas_uretim_dosyasiyla_ayni():
 def test_adim_sirasi_onayli_sira():
     d = P.kur(_vekil_veri(), copy.deepcopy(IE))
     assert [a.get("ad") for a in d["adimlar"][7:]] == [
-        "Duvar omegası", "Ana makaslar", "Kısa ve çapraz makaslar", "Tavan omegaları", "Tavan panelleri", "Çatı izolasyonu", "Üçgen çatı panelleri",
-        "Parapet çerçeveleri", "Aşıklar", "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça", "OSB", "Bitüm izolasyon ve yaprak shingle",
-        "Kapı ve pencereler"]
-    assert d["N"] == 20 == len(d["adimlar"]) - 1
+        "Duvar omegası", "Ana makaslar", "Kısa ve çapraz makaslar", "Tavan panelleri", "Üçgen çatı panelleri", "Parapet çerçeveleri", "Aşıklar",
+        "Özel büküm dere · 1. parça", "Özel büküm dere · 2. parça", "OSB", "Bitüm izolasyon ve yaprak shingle", "Kapı ve pencereler"]
+    assert d["N"] == 18 == len(d["adimlar"]) - 1
     say = {}
     for e in d["ek"]:
         say[e["adim"]] = say.get(e["adim"], 0) + 1
-    # 10: tavan omegaları şablondan (ek parça yok); 12: 17 göz yün; 16: dere 4 hat + 4 iniş; 18: 42 OSB levhası; 19: 4 yüz bitüm + 4 yüz shingle
-    assert say == {8: 6, 9: 10, 11: 17, 12: 17, 13: 4, 14: 6, 15: 22, 16: 8, 17: 4, 18: 42, 19: 8}
-    assert d["S"]["tomega"] == 10 and d["omega"] and "izo" not in d["S"]              # tavan omegası vekil evin hatları; şablonun yünü yok
+    # 14: dere 4 hat + 4 iniş; 16: 42 OSB levhası; 17: 4 yüz bitüm + 4 yüz shingle
+    assert say == {8: 6, 9: 10, 10: 17, 11: 4, 12: 6, 13: 22, 14: 8, 15: 4, 16: 42, 17: 8}
+    # tavan omegası yok (Lokman, 20 Aralık 2026 05:49:27 UTC); çatı izolasyonu şimdilik yok (05:49:59 UTC, yeri soruldu)
+    assert d["omega"] == [] and d["S"]["tomega"] == d["S"]["omega"] and "izo" not in d["S"] and "yalitim" not in d["S"]
     assert d["makas"] == [] and d["kalkan"] == [] and d["dere"]["hatlar"] == []      # beşik çatının parçası kalmaz
     assert [x for x in d["genel"] if isinstance(x, list) and x[1] == "Makas (baş)"] == []
 
@@ -97,8 +97,6 @@ def test_cati_adetleri_yukleme_listesinden():
     assert sum(int(r[2].split()[0]) for r in satir["Tavan panelleri"]) == 17
     assert satir["Özel büküm dere · 1. parça"][0][2] == "17 adet" and d["liste_bagli"]
     assert [r[2] for r in satir["Özel büküm dere · 1. parça"] if r[1].startswith("Metal dere inişi")] == ["4 adet"]
-    assert [r[2] for r in satir["Tavan omegaları"] if r[1].startswith("60'lık duvar omegası")] == ["15 adet"]
-    assert [r[2] for r in satir["Çatı izolasyonu"] if r[1].startswith("Çatı şiltesi")] == ["5 adet"]
     assert not [r for a in satir.values() for r in a if r[1].startswith(("Trapez sac", "Mahya bandı"))]   # örtü OSB + shingle: trapez satırı bağlanmaz
     bozuk = [dict(r, adet=5) if r["kalem"].startswith("Makas (ana, tam)") else r for r in L]
     with pytest.raises(ValueError, match="üretim dosyasında 6"):
@@ -130,10 +128,10 @@ def test_ortu_kubbedeki_gibi_osb_bitum_shingle():
 
 
 def test_yalitim_gozleri_makaslarin_arasinda():
-    """Çatı izolasyonu (Lokman kartı 19 Aralık 2026 21:23:19 UTC: "Olsun, standart evdeki gibi"): 63 m² kuralıyla 10 cm rulo cam yünü, makas
-    tabanından 0,1 cm yukarıda; gözler makasların arasında, sayısı tavan paneli sayısı (17); köşe gözünü çapraz makas iki üçgene böler."""
-    d = P.kur(_vekil_veri(), copy.deepcopy(IE))
-    y = [e for e in d["ek"] if e["adim"] == d["S"]["yalitim"]]
+    """Çatı izolasyonunun gözleri (kod; rehberde şimdilik çizilmez, yeri Lokman'a soruldu 20 Aralık 2026): makasların arasında, sayısı tavan
+    paneli sayısı (17); köşe gözünü çapraz makas iki üçgene böler."""
+    K = P.kayit(IE)
+    y = P._yalitim(W, D, H + 0.25, K, P._cerceveler(K), (10, 502), P.kural())
     assert len(y) == 17 and all(e["mat"] == "izocam" for e in y)
     assert sum("üçgen" in e["satir"][0][1] for e in y) == 8 and sum("iki ana makasın arasında" in e["satir"][0][1] for e in y) == 5
     zb = H + 0.25
