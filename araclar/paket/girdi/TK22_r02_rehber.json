@@ -1,0 +1,287 @@
+{
+ "is_emri_no": "PM-TK22-46M2",
+ "revizyon": 2,
+ "talep": {
+  "bayi": {
+   "kod": "TK22",
+   "ad": "Aykut Prefabrik"
+  },
+  "musteri_adi": "Eren Aykut",
+  "metin": "Showroom binası, ofis (Lokman, 19 Aralık 2026 08:34 UTC). Girdi: 'AYKUT PREFABRIK 46.37 M2 TEKNİK MİMARİ ONAY' paftası (çizen Ubeydullah Özer, kontrol Lokman Sayım): dış 888,5 × 522; OFİS 24,79, MUTFAK 9,15, MESCİT 3, WC 2,91, DEPO 2,91 m²; yükseklik 2800, dış ve iç duvar 100 mm; çatı Beşik + Parapet; saçak 40 cm; tavan ters."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 280,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 10
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 888.5,
+   "y": 522
+  },
+  "referans_model": "CIZIM",
+  "grid": {
+   "x_pano": 7,
+   "y_pano": 4
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": true,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "dik_duvar_pencere": "tam_orta",
+   "dis_pano_dayanagi": [
+    {
+     "x": 67.75,
+     "aralik_cm": [
+      5,
+      381.5
+     ],
+     "cephe": "on"
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "OFİS",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5,
+     10,
+     507,
+     512
+    ]
+   ]
+  },
+  {
+   "ad": "MESCİT",
+   "tur": "calisma",
+   "konum_cm": [
+    [
+     507,
+     10,
+     758,
+     135.5
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_cm": [
+    [
+     507,
+     135.5,
+     758,
+     512
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "wc",
+   "konum_cm": [
+    [
+     758,
+     10,
+     883.5,
+     261
+    ]
+   ]
+  },
+  {
+   "ad": "DEPO",
+   "tur": "depo",
+   "konum_cm": [
+    [
+     758,
+     261,
+     883.5,
+     512
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "200x150",
+   "mahal": "OFİS",
+   "duvar": "sol",
+   "acilis": "surgulu",
+   "bolmeler": [
+    {
+     "tur": "surgulu",
+     "en_cm": 66.5,
+     "yon": "sag"
+    },
+    {
+     "tur": "sabit",
+     "en_cm": 67
+    },
+    {
+     "tur": "surgulu",
+     "en_cm": 66.5,
+     "yon": "sol"
+    }
+   ]
+  },
+  {
+   "tur": "pencere",
+   "olcu": "240x200",
+   "mahal": "OFİS",
+   "duvar": "on",
+   "pano": 0,
+   "acilis": "surgulu",
+   "bolmeler": [
+    {
+     "tur": "surgulu",
+     "en_cm": 80,
+     "yon": "sag"
+    },
+    {
+     "tur": "sabit",
+     "en_cm": 80
+    },
+    {
+     "tur": "surgulu",
+     "en_cm": 80,
+     "yon": "sol"
+    }
+   ]
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "__DIS__",
+    "OFİS"
+   ],
+   "duvar": "on",
+   "pano": 3,
+   "mentese": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "OFİS",
+    "MUTFAK"
+   ],
+   "pano": 2
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "MUTFAK",
+    "MESCİT"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "MUTFAK",
+    "WC"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "MUTFAK",
+    "DEPO"
+   ],
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "MUTFAK",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "MESCİT",
+   "duvar": "arka",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "DEPO",
+   "duvar": "sag",
+   "pano": 1
+  }
+ ],
+ "cati": {
+  "tip": "kirma",
+  "egim_yuzde": 33,
+  "sacak_cm": 10,
+  "topuk_cm": 28,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y",
+  "parapet": {
+   "yukseklik_cm": 82
+  }
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ]
+ },
+ "ozellikler": {
+  "Çatı Şekli": "Beşik"
+ },
+ "alici_ait": {
+  "kalemler": [],
+  "kaynak": "—"
+ },
+ "pafta_uyarilari": [],
+ "varsayimlar": [],
+ "eksikler": [],
+ "dikmeler": [],
+ "verandalar": [],
+ "rehber": {
+  "surum": "D-212",
+  "bas_makas_omegasi": "kulak_kesik",
+  "sacak_saci": "omega_altinda",
+  "ic_bas_makas_omegasi": "yok",
+  "osb_kalkan_ucu": "tam",
+  "alin_ucu": "catiya_gore",
+  "kartsiz_parca": "var_olan_kart",
+  "kose_inisi": "kose_diregi"
+ }
+}

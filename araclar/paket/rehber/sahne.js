@@ -347,9 +347,12 @@ function vadiBindir(Y, g, d0, mod) { const VK = vadiKenari(Y); if (!VK) return; 
   const ic = [vadiDuzlem(Y, dK).negate(), vadiDuzlem(Y, d0 === null ? -1 : d0), boyu(-SRT_UZ, 1), boyu(el + SRT_UZ, -1)];   // şeridin içi (kopya için)
   // üst kanat ve tırnak (`ustKanat`) şeritte bütünüyle yukarı alınır: yükselen sac asıl parçanın içine girmez (M-17: değer, girmez)
   const disOf = tam => [tam ? ic[0] : ic[1].clone().negate(), vadiDuzlem(Y, -60), ic[2], ic[3]].map(pl => pl.clone().negate()), dis = disOf(!mod), disK = disOf(true), ms = []; g.traverse(o => { if (o.isMesh && !o.userData.vadiDisi) ms.push(o); });   // asıl parça vadinin öte yanında 60 cm'ye kadar da kesilir; aşağı bükülen kapak (BK-116) vadiyle yükselmez
+  // BK-157 (D-267; `D.alin_surekli`, yalnız 63 m²): alın sacı da damlalık gibi basamak yapmaz (Lokman, 20.12.2026 06:36:40 UTC: "alın sacı burada
+  // kırılıyor"): yükselen bandın sonunda (dO…dK) sacla birlikte eğimle iner; üst kanadında açıklık kalmaz. Anahtarsız evde bant sonunda basamak.
+  const rampa = !mod || (mod === 'ust' && D.alin_surekli);
   ms.forEach(o => { if (mod !== 'kes') { const c = o.clone(); c.material = matKopya(o.material); c.material.clippingPlanes = ic;
     const w = new THREE.Group(); w.userData.vadiKopya = true; w.position.copy(new THREE.Vector3(0, VK.YUK / Y.R.cos / 100, 0).applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); w.add(c); o.parent.add(w);
-    if (!mod) {   // damlalık basamak yapmaz (Lokman 6.12.2026 15:55): sacın yükseldiği bantta (dO…dK) sacla birlikte eğimle çıkar; düz kopya dO'da biter
+    if (rampa) {   // damlalık basamak yapmaz (Lokman 6.12.2026 15:55): sacın yükseldiği bantta (dO…dK) sacla birlikte eğimle çıkar; düz kopya dO'da biter
       c.material.clippingPlanes = [vadiDuzlem(Y, dO).negate(), ic[1], ic[2], ic[3]];
       const r = o.clone(); r.material = matKopya(o.material); r.material.clippingPlanes = [ic[0], vadiDuzlem(Y, dO), ic[2], ic[3]];
       const pl = vadiDuzlem(Y, 0), A = VK.YUK / Y.R.cos / 100 / (dK - dO), P = o.parent.matrixWorld;
@@ -2012,6 +2015,17 @@ function hizaliDere(G, end) {
 }
 function basOmegaUcu(G, end) {   // kalkanın bu ucuna dik gelen baş makas omegası: kesitinin s aralığı (iç ayaktan dış U'ya) ve altı
   if (G.ucMakas && G.ucMakas[end] != null) return { s: [G.ucMakas[end] - 4, G.ucMakas[end] + 4], alt: H - 0.3 };   // omega yok: kapak makasın arka yüzünde, makasın altına kadar
+  // BK-157 (D-267): dere hattı kalkanın devamında sürüyorsa (`hizaliSacak`) kapak, o hattın çatısının uçtaki makasının arka yüzünde, makasın altına
+  // kadar iner (BK-116'daki gibi). Makasın yüzü kalkan betopanlarındaki makas yarığının kalkanın ucundaki kenarıdır (`yarik`; yan yana yarıklar
+  // birleşik gelir); makas 8 cm (C sırtı 80 mm), yarığın içine doğru.
+  if (hizaliSacak(G, end)) {
+    const { P, boyY } = ucPlan(G, end), q = boyY ? P[1] : P[0];
+    for (const K2 of KALKAN) for (const y of (K2.yarik || [])) {
+      const a = [y[0] * K2.p, y[1] * K2.p].sort((u, v) => u - v), i = [0, 1].find(k => Math.abs(a[k] - q) < 1);
+      if (i !== undefined) { const f = a[i], m = i === 0 ? [f, f + 8] : [f - 8, f]; return { s: m.map(v => v / G.p).sort((u, v) => u - v), alt: H - 0.3 }; }
+    }
+    return null;
+  }
   const { P, boyY } = ucPlan(G, end);
   const sg = D.omega_duvar.find(o => o.tur === 'bas' && (o.o === 'h') === boyY && [o.a0, o.a1].some(a => Math.abs(a - (boyY ? P[0] : P[1])) < 0.6));
   if (!sg) return null;
@@ -2021,6 +2035,11 @@ function basOmegaUcu(G, end) {   // kalkanın bu ucuna dik gelen baş makas omeg
   if (Math.min(...s.map(v => Math.abs(v - G.uc[end]))) > 60) return null;
   return { s, alt: H - BAS_KANAT - SAC };
 }
+function hizaliSacak(G, end) {   // BK-157 (D-267): dere hattı kalkanın devamında sürüyorsa o hattın saçağı (yalnız `D.alin_surekli`)
+  if (!D.alin_surekli || (G.ucMakas && G.ucMakas[end] != null)) return null;
+  const { P, boyY } = ucPlan(G, end);
+  return SACAK.find(e => (e.o === 'v') === boyY && e.R !== G.R && [e.a0, e.a1].some(a => Math.abs(a - (boyY ? P[1] : P[0])) < 4.2)) || null;
+}
 function alinUzun(G, end, K, ot) {   // alın: kalkanın ucunda düz biter; dere biçiminde kesilmez, derenin ucu açık kalır
   const dir = Math.sign(G.sm - G.uc[end]), sA = G.uc[end] - dir * 0.2, m = mat('trim', AD.alin);
   const ust = s => G.h(s) + PTOP / G.R.cos, alt = s => G.h(s) + ALIN_ALT / G.R.cos, c = [];
@@ -2029,9 +2048,11 @@ function alinUzun(G, end, K, ot) {   // alın: kalkanın ucunda düz biter; dere
   // BK-116 (Lokman, 8.12.2026 07:41:07 UTC: "alın sacının alnını uzatacaksın üstü dereye geliyorsa keseceksin ... alın sacının alnı saçak sacının
   // alnını kapatacak"): uç cumbanın iç makasındaysa alın uçtan öteye, cumbanın saçak sacının alnının önünde sürer; üstü kalkanın eğimiyle iner,
   // saçak sacının alnının üstüne (derenin üstü) gelince biter. Montajcı sahada spiralle keser.
+  // BK-157 (D-267; `rehber.alin_kosesi: "surekli"`, yalnız 63 m²): kalkanın ucu cumbanın iç makasında değil ama dere hattı kalkanın
+  // devamında sürüyorsa (63 m²: sağ cumbanın sağ kalkanı veranda çatısının saçağıyla) alın aynı biçimde uzar; saçak bu hattın saçağıdır.
   const um = G.ucMakas && G.ucMakas[end];
-  if (um != null) {
-    const e = SACAK.find(e => [e.a0, e.a1].some(a => Math.abs(a - Math.abs(um)) < 4.2));
+  {
+    const e = um != null ? SACAK.find(e => [e.a0, e.a1].some(a => Math.abs(a - Math.abs(um)) < 4.2)) : hizaliSacak(G, end);
     if (e) {
       const ht = TB + HEEL - 0.2 * e.R.tan + (AH - SAC / 2) / e.R.cos + SAC;
       let sX = sA; for (let d = 0; d < 80 && ust(sX) > ht; d += 0.25) sX = sA - dir * d;
@@ -2040,7 +2061,14 @@ function alinUzun(G, end, K, ot) {   // alın: kalkanın ucunda düz biter; dere
         const ekle = (os, q) => { const c2 = []; os.forEach(o => q.forEach(([s, y]) => c2.push([s, y, o]))); const o_ = mesh(hex(c2), m); o_.userData.vadiDisi = true; K.w.add(o_); };
         ekle([ot, ot + SAC], [[sU, alt(sU)], [sA, alt(sA)], [sA, ust(sA)], [sU, ust(sU)]]);
         ekle(o1, [[sA, alt(sA)], [sX, alt(sX)], [sX, ht], [sA, ht]]);
-        ekle(o1, [[sA, lo], [sX, ht], [sX, ht + 0.01], [sA, ust(sA)]]); }
+        // BK-157 (D-267): dere hattı kalkanın devamındaysa öteki çatının vadisi (63 m²: veranda çatısının ters mahyası) uzantının üstünde
+        // saçak kıvrımının düzleminde yatar. Uzantının üstü o düzlemin 1 mm altında düz kesilir; kalkanın eğimi oradan aşağısında sürer.
+        const kes = um != null ? Infinity : TB + HEEL + ((e.kay || 0) - 0.2 - (o1[1] - ot)) * e.R.tan + (D212 && OSBK ? AH + OSBK + SAC : AH - SAC / 2) / e.R.cos - 0.1;
+        if (ust(sA) > kes && kes > lo) {
+          const t = (ust(sA) - kes) / (ust(sA) - ht - 0.01), sC = sA + (sX - sA) * t, lC = lo + (ht - lo) * t;
+          ekle(o1, [[sA, lo], [sC, lC], [sC, kes], [sA, kes]]);
+          ekle(o1, [[sC, lC], [sX, ht], [sX, ht + 0.01], [sC, kes]]);
+        } else ekle(o1, [[sA, lo], [sX, ht], [sX, ht + 0.01], [sA, ust(sA)]]); }
     }
   }
 }
@@ -2058,7 +2086,7 @@ function alinKapak(G, end) {
   const altZ = o => ZT0[1] - SAC / 2 * Math.sin(Z_ACI) + (o - (ZT0[0] + SAC / 2 * Math.cos(Z_ACI))) * k;   // alt yüzü
   const oI = G.ob + SAC, oU = ZT1[0] + SAC, oL = G.oT + BAS_U + SAC;   // saçak altının iç kenarı, Z tırnağının ucunun dışı, duvar omegasının U yanağının dışı
   const ciz = K => {
-    const m = mat('trim', AD.alin), vd = !!(G.ucMakas && G.ucMakas[end] != null), plaka = q => { const c = []; [sB, sF].forEach(s => q(s).forEach(([o, yy]) => c.push([s, yy, o]))); const o_ = mesh(hex(c), m); if (vd) o_.userData.vadiDisi = true; K.w.add(o_); };
+    const m = mat('trim', AD.alin), vd = !!(G.ucMakas && G.ucMakas[end] != null) || !!hizaliSacak(G, end), plaka = q => { const c = []; [sB, sF].forEach(s => q(s).forEach(([o, yy]) => c.push([s, yy, o]))); const o_ = mesh(hex(c), m); if (vd) o_.userData.vadiDisi = true; K.w.add(o_); };
     const kolon = (o0, o1, alt, ust) => plaka(s => [[o0, alt(s, o0)], [o1, alt(s, o1)], [o1, ust(s, o1)], [o0, ust(s, o0)]]);   // o0..o1 arası, alttan üste
     const sabit = v => () => v, sacak = s => y(s, SACAK_ALTI), zUstu = (s, o) => y(s, ustZ(o)) + g, zAlti = (s, o) => y(s, altZ(o)) - g;
     kolon(oU, G.oTip, sabit(OM.alt), sacak);                                         // dış: omeganın altından saçak altına, dışı alına değer
@@ -2111,7 +2139,11 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
   const K = rake(G, end, mat('trim', AD.alin), 0, true), ot = G.oTip, kose = G.altUc[end], hiz = kose && hizaliDere(G, end), kap = hiz ? alinKapak(G, end) : null;
   const xk = !kap ? [] : K.dir < 0 ? [-K.Ls / 2, K.xOf(kap.sB, SACAK_ALTI - SAC / 2)] : [K.xOf(kap.sB, SACAK_ALTI - SAC / 2), K.Ls / 2];   // köşede bükülen yerde biter
   K.lev(G.ob + SAC, G.ob + 2 * SAC, TIRNAK_ALT, SACAK_ALTI, ...xk); // tırnak: Z'nin gövdesi boyunca, alt ucu Z'nin tırnağına değer (Lokman, 9.11.2026)
+  const es0 = new Set(); K.w.traverse(o => es0.add(o));
   K.lev(G.ob + SAC, ot, SACAK_ALTI - SAC, SACAK_ALTI, ...xk);       // saçak altı: tırnağın üst ucundan alına
+  // BK-157 (D-267): dere hattı kalkanın devamında sürüyorsa saçak altı vadi şeridinde hiç kesilmez (alttan bakınca açıklık kalmaz); tek şerit,
+  // 101 m²'deki gibi 40 cm'lik ikinci şerit çizilmez.
+  if (kap && !(G.ucMakas && G.ucMakas[end] != null) && hizaliSacak(G, end)) K.w.traverse(o => { if (!es0.has(o)) o.userData.vadiDisi = true; });
   if (kap) kap.ciz(K);                                              // köşede saçak altı dik aşağı bükülür
   if (kap && G.ucMakas && G.ucMakas[end] != null) {   // BK-116: uçtaki 40 cm'de saçak altı vadi şeridinde kesilmez (alın uçtan öteye sürer; Lokman, 8.12.2026 07:41:07 UTC)
     const es = new Set(); K.w.traverse(o => es.add(o)); const xe = K.xOf(kap.sB, SACAK_ALTI - SAC / 2), x2 = xe + (K.dir < 0 ? -40 : 40);
@@ -2167,7 +2199,7 @@ KALKAN.forEach(G => ['A', 'B'].forEach(end => {
   // BK-117 (D-212) (Lokman 6 Aralık 07:55, 08:27): alın sacının üst kanadı vadi boyunca trapez sacın kesim hizasında açılı kesilir; yükselen sacın üstünde YUK yukarıda durur
   kalkanVadisi(G, KU, ot).forEach(Y => { KU.w.updateMatrixWorld(true); KU.w.traverse(o => { if (o.isMesh && !o.userData.alinYuzu) o.userData.ustKanat = true; }); [KU.w, K.w].forEach(w => vadiBindir(Y, w, vadiKenari(Y).dS, 'ust')); });
   const nm = `${G.ad} · ${end === 'A' ? 'ön/sol' : 'arka/sağ'} yüz`;
-  add(AD.alin, KU.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · alın ve üst kıvrımlar${hiz ? '; köşede düz biter, derenin ucu açık kalır' : kose ? '; köşede derenin ucunu örter, ucu derenin biçiminde kesilir' : ''}`], ['Alın', yaz(MA.alin, { h: ALIN_H })], ['Kaynak', MA.kaynak], ...kartSat(KB('alin'))] });
+  add(AD.alin, KU.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · alın ve üst kıvrımlar${hiz ? (hizaliSacak(G, end) ? '; köşede alttan uzun kalır, saçak sacının alnını örter; üstü ters mahyanın altında düz kesilir, sonra kalkanın eğimiyle iner, derenin üstünde biter' : '; köşede düz biter, derenin ucu açık kalır') : kose ? '; köşede derenin ucunu örter, ucu derenin biçiminde kesilir' : ''}`], ['Alın', yaz(MA.alin, { h: ALIN_H })], ['Kaynak', MA.kaynak], ...kartSat(KB('alin'))] });
   add(AD.alin, K.w, to++ * 0.5, { kod: KB('alin'), ad: MA.ad, satir: [['Bu parça', `${nm} · L ${Math.round(K.Ls)} cm`], ['Profil', MA.profil], ['Uçta', MA.uc], ...(kap ? [['Köşede', `saçak altı baş makas omegasının arka yüzünde dik aşağı bükülür, omeganın altına iner (${fmt(kap.boy, 1)} cm); arkadan bakınca omega ve cumba makası görünmez (Lokman, 11.11.2026)`]] : []), ['Bu proje', yaz(MA.proje, { h: ALIN_H })], ['Liste', MA.liste], ...kartSat(KB('alin'))] });
   // Ayrı alt uç parçası yok (Lokman, 26.10.2026): alın sacının kendisi dereyi de örter
 }));
@@ -2175,8 +2207,10 @@ const HAT = Object.fromEntries(D.dere.hatlar.map(h => [h.ad, h]));
 const dereSerit = h => serit(h.yon === 'x' ? 'h' : 'v', h.kenar, h.out);   // yerel x dışa: 0 = saçak sacının alnı
 // BK-116 (`rehber.kose_deresi: "alin_onunde"`): kalkanın ucu cumbanın iç makasındaysa alın sacı alttan uzun kalır, saçak sacının alnını örter
 // (Lokman, 10.11.2026 21:26 UTC; 8.12.2026 07:41:07 UTC). Bu hattın deresi alın sacının önüne asılır: arka duvarı alın sacına değer (5 mm dışarı).
-const dereAlinOnu = h => !D.dere_alin_onu ? 0 : KALKAN.some(G => G.ucMakas && ['A', 'B'].some(end => {
-  if (G.ucMakas[end] == null) return false;
+// BK-157 (D-267; `D.alin_surekli`, 63 m²): dere hattı kalkanın devamında sürüyorsa da (alın uzar, `hizaliSacak`) dere alın sacının önüne asılır.
+const dereAlinOnu = h => !D.dere_alin_onu && !D.alin_surekli ? 0 : KALKAN.some(G => ['A', 'B'].some(end => {
+  const um = G.ucMakas && G.ucMakas[end] != null;
+  if (!(D.dere_alin_onu && um) && !(!um && G.altUc[end] && hizaliDere(G, end) && hizaliSacak(G, end))) return false;
   const { P, boyY } = ucPlan(G, end);   // hattın bir ucu kalkanın ucunda (vadi uzaması ve kapak payıyla 20 cm içinde)
   return (h.yon === 'y') === boyY && Math.abs(h.kenar - (boyY ? P[0] : P[1])) < 0.5 && ['a0', 'a1'].some(u => Math.abs(h[u] - (boyY ? P[1] : P[0])) < 20);
 })) ? 0.5 : 0;
@@ -2289,12 +2323,18 @@ D.doors.forEach((d, i) => {
 });
 /* Pencereler ve dış kapı (doğrama adımında kanatlar ve kapılar sırayla açılıp kapanır, Lokman 26.10.2026). Pencere tipleri veriden (D.pencere):
    b180 = Lokman'ın 180/180 çizimi (4 bölme), acilir = ilk kanat içe döner, surgulu = ikinci kanat kayar, vasistas = alttan devrilir. */
+/* Pencere düzeni sekmesi (BK-149, D-256; `kurallar/rehber/pencere_duzeni.json`): `PDZ` yalnız kural dosyasının `evler` listesindeki evde
+   vardır. O evde düzeni seçilebilen her pencere üç düzeniyle birlikte kurulur ve `PD` listesine yazılır; sahnede evin kendi düzeni durur. */
+const PDZ = D.pencere_duzeni || null, PD = [];
+let pencereKur = null;
 {
   const MK = M.dis_kapi_kanat;
   let wo = 3;
-  D.panels.flatMap(p => (p.ops || (p.op ? [p.op] : [])).map(op => [p, op])).filter(([p, op]) => op.kind === 'win' || op.kind === 'door_ext').forEach(([p, op]) => {   // D-46: karkaslı panoda her açıklık
+  // Bir açıklığı (pencere ya da dış kapı) kurar; `ekle(grup, kimlik, hareket)` parçayı rehbere yazar. Binanın açıklıkları aşağıdaki döngüden,
+  // kubbenin ön penceresi ek parçalardan (`e.bina_penceresi`; BK-149, D-256) aynı kodla gelir.
+  const acikliKur = (p, op, ekle) => {
     const [x0, y0, x1, y1] = p.rect, g = new THREE.Group(), c = p.o === 'h' ? (y0 + y1) / 2 : (x0 + x1) / 2;
-    const out = p.o === 'h' ? (c > D.dis[1] / 2 ? 1 : -1) : (c > D.dis[0] / 2 ? 1 : -1), ic = -out;   // ic: odanın içine doğru (plan)
+    const out = p.out || (p.o === 'h' ? (c > D.dis[1] / 2 ? 1 : -1) : (c > D.dis[0] / 2 ? 1 : -1)), ic = -out;   // ic: odanın içine doğru (plan)
     const kutu = (hedef, a0, a1, d0, d1, h0, h1, m, sh = true) => {
       const o = p.o === 'h' ? bp(a0, a1, d0, d1, h0, h1, m) : bp(d0, d1, a0, a1, h0, h1, m); o.castShadow = sh;
       if (hedef !== g) o.position.sub(hedef.position);
@@ -2313,7 +2353,29 @@ D.doors.forEach((d, i) => {
       kutu(v, b0 + kf, b1 - kf, d - 3.25, d + 3.25, i1 - kf, i1, fm); kutu(v, b0 + kf, b1 - kf, d - 3.25, d + 3.25, i0, i0 + kf, fm);
       kutu(v, b0 + kf, b1 - kf, d - 0.3, d + 0.3, i0 + kf, i1 - kf, gm, false);
     };
-    const W = op.kind === 'win' ? PW[op.size] : null;
+    const W = op.kind === 'win' ? (op.W || PW[op.size]) : null;
+    // Pencere düzeni seçenekleri (BK-149): evin kendi düzeni (`n0`'dan sonra kurulan gövdeler) bir alt gruba alınır; üç düzen ayrı alt
+    // gruplarda kurulur ve sahneye takılmaz. Sekme seçilen alt grubu takar. `hk` parçanın açılıp kapanan kanatlarıdır; seçimle değişir.
+    const PDkur = (n0, hk) => {
+      if (!(PDZ && W && W.tip !== 'vasistas' && a1 - a0 > PDZ.en[0] && a1 - a0 < PDZ.en[1])) return;
+      const V0 = new THREE.Group(); g.children.slice(n0).forEach(o => V0.add(o)); g.add(V0);
+      const i0 = sill + f, i1 = top - f, am = (a0 + a1) / 2;
+      const yap = (kayit, fn) => { const V = new THREE.Group(), L = [];
+        const bx = (...a) => kutu(V, ...a), mt = (al, ac, h) => { const v = mentese(al, ac, h); V.add(v); return v; };
+        if (kayit) bx(am - 3, am + 3, c - dpt + 0.5, c + dpt - 0.5, i0, i1, fm);
+        fn(bx, mt, L); return { V, L }; };
+      const P = [[a0 + f, am - 3], [am + 3, a1 - f]];
+      const KUR = {
+        tek_kanat: () => yap(true, (bx, mt, L) => { const v = mt(P[0][0], c + ic * 3.85, 0); kanatKur(v, P[0][0], P[0][1], c + ic * 0.6, i0, i1, 4); L.push(don(v, 1, 1.2));
+          bx(P[1][0], P[1][1], c - 0.3, c + 0.3, i0, i1, gm, false); }),
+        iki_kanat_ortadan: () => yap(false, (bx, mt, L) => { [[a0 + f, am], [am, a1 - f]].forEach(([b0, b1], j) => { const v = mt(j ? b1 : b0, c + ic * 3.85, 0);
+          kanatKur(v, b0, b1, c + ic * 0.6, i0, i1, 4); L.push(don(v, j ? -1 : 1, 1.2)); }); }),
+        surgulu: () => yap(true, (bx, mt, L) => { bx(P[0][0], P[0][1], c - 0.3, c + 0.3, i0, i1, gm, false);
+          const v = mt(0, 0, 0); kanatKur(v, P[1][0], P[1][1], c + ic * 4.2, i0, i1, 3.5); L.push(kay(v, -(P[1][1] - P[1][0]) * 0.8)); }),
+      };
+      const SEC = PDZ.duzenler.map(q => KUR[q.anahtar]());
+      PD.push({ g, hk, V: [V0, ...SEC.map(q => q.V)], L: [hk.slice(), ...SEC.map(q => q.L)], sec: 0, oda: op.etiket || roomName(p.room), olcu: op.size, o: p.o, out });
+    };
     if (W && W.tip === 'b180') {   // Lokman çizimi (26.10.2026): 178 × 178 (iki yanda 1'er cm pervaz payı), 4 bölme: iki yanda sabit, ortada iki açılır kanat
       const dis = c + out * p.t / 2;
       const W0 = a0 + 1, W1 = a1 - 1, H0 = sill + 1, H1 = top - 1, ff = 5, mw = 8, bw = (W1 - W0 - 2 * ff - 2 * mw) / 4, kf = 4.5;
@@ -2332,7 +2394,7 @@ D.doors.forEach((d, i) => {
       const pv = 5, pt = 0.6, e0 = Math.min(dis, dis + out * pt), e1 = Math.max(dis, dis + out * pt);   // dış pervaz: 1 cm payın ve kasanın 1 cm'sinin üstüne biner
       box(a0 - 3, a0 + 2, e0, e1, sill - 3, top + 3, fm); box(a1 - 2, a1 + 3, e0, e1, sill - 3, top + 3, fm);
       box(a0 + 2, a1 - 2, e0, e1, top - 2, top + 3, fm); box(a0 + 2, a1 - 2, e0, e1, sill - 3, sill + 2, fm);
-      add(AD.dograma, g, wo++, { kod: W.kod || null, ad: kart(W.kod || null, W.ad), satir: [['Bu parça', `boşluk 180 × 180 · pencere 178 × 178 (iki yanda 1’er cm pervaz payı) · eşik ${op.s} cm`], ['Bölme', '4 bölme: iki yanda sabit cam, ortada iki açılır kanat (çift açılım)'], ['Renk', M.pvc_renk], ['Pervaz', 'orta kayıttan, dıştan biner; içte pervaz matik'], ['Not', 'verilen ölçüler iç ölçüdür'], ['Oda', roomName(p.room)], ['Liste', W.liste], ['Kaynak', 'Lokman çizimi 180/180 (26.10.2026)']] }, { ackapa: hk });
+      ekle(g, { kod: W.kod || null, ad: kart(W.kod || null, W.ad), satir: [['Bu parça', `boşluk 180 × 180 · pencere 178 × 178 (iki yanda 1’er cm pervaz payı) · eşik ${op.s} cm`], ['Bölme', '4 bölme: iki yanda sabit cam, ortada iki açılır kanat (çift açılım)'], ['Renk', M.pvc_renk], ['Pervaz', 'orta kayıttan, dıştan biner; içte pervaz matik'], ['Not', 'verilen ölçüler iç ölçüdür'], ['Oda', roomName(p.room)], ['Liste', W.liste], ['Kaynak', 'Lokman çizimi 180/180 (26.10.2026)']] }, { ackapa: hk });
       return;
     }
     const DERIN = KAPI_DERIN && op.kind === 'door_ext';
@@ -2352,6 +2414,7 @@ D.doors.forEach((d, i) => {
         box(a0, a0 + IC, ...gy, sill, top, fm); box(a1 - IC, a1, ...gy, sill, top, fm);               // kör kasayı örter
         box(a0 + IC, a1 - IC, ...gp, top - IC, top, fm); box(a0 + IC, a1 - IC, ...gp, sill, sill + IC, fm);
       }
+      const pd0 = g.children.length;
       if (op.bolmeler) {   // açıklığın kendi bölmeleri (İş Emri; ön onay çizimindeki gibi, dışarıdan bakınca soldan sağa): kanat, sabit, sürgülü, vasistas
         const i0 = sill + f, i1 = top - f, hk = [], ters = p.o === 'h' ? out > 0 : out < 0, kay_ = 3, BL = ters ? [...op.bolmeler].reverse() : op.bolmeler;
         const olc = (a1 - a0) / BL.reduce((t, q) => t + q.en_cm, 0); let u = a0;
@@ -2370,7 +2433,8 @@ D.doors.forEach((d, i) => {
         });
         const kod = W.kod || null, say = t => BL.filter(q => q.tur === t).length;
         const bolme = [['kanat', 'açılır kanat'], ['sabit', 'sabit cam'], ['surgulu', 'sürgülü kanat'], ['vasistas', 'vasistas']].filter(([t]) => say(t)).map(([t, a_]) => `${say(t)} ${a_}`).join(', ');
-        add(AD.dograma, g, wo++, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Bölme', `${BL.length} bölme: ${bolme}`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
+        PDkur(pd0, hk);
+        ekle(g, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Bölme', `${BL.length} bölme: ${bolme}`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
         return;
       }
       const wide = a1 - a0 > 100, am = (a0 + a1) / 2, i0 = sill + f, i1 = top - f, hk = [];
@@ -2386,7 +2450,8 @@ D.doors.forEach((d, i) => {
         } else box(b0, b1, c - 0.3, c + 0.3, i0, i1, gm, false);
       });
       const kod = W.kod || null;
-      add(AD.dograma, g, wo++, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
+      PDkur(pd0, hk);
+      ekle(g, { kod, ad: kart(kod, W.ad), satir: [['Bu parça', `${op.size} · eşik ${op.s} cm · ${M.pvc_renk_kisa}, pervaz matik`], ['Oda', roomName(p.room)], ['Liste', W.liste], ...kartSat(kod)] }, hk.length ? { ackapa: hk } : undefined);
     } else if (DERIN) {
       // TASLAK: derinlikli çelik kapı. Kasa duvar kalınlığınca; dış yanda bini; kanat 7 cm (çelik gövde + iki yüzde MDF panel, kabartmalı);
       // iki yüzde pervaz; eşik, kol, rozet, dürbün, 3 menteşe. Ölçüler kesit resminin oranından ve marka sayfasından; kural satırı değil.
@@ -2442,14 +2507,17 @@ D.doors.forEach((d, i) => {
       }
       const mx = sol ? L0 : L1;
       [22, 100, 176].forEach(h => kutu(v, mx - 1.1, mx + 1.1, ...sr(k1, k1 + ic * 2.2), h, h + 12, sm));                                   // menteşe
-      add(AD.dograma, g, wo++, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
+      ekle(g, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
     } else {   // çelik dış kapı: içe açılır; menteşe verideki yanda (op.mentese; 62 m²: sağ), kol öbür yanda
       const sol = op.mentese === 'sol', v = mentese(sol ? a0 + f : a1 - f, c + ic * 2.25, 0);
       kutu(v, a0 + f, a1 - f, c - 2.25, c + 2.25, 0, top - f, mat('cdoor', AD.dograma));
       const hx = sol ? a1 - f - 8.5 : a0 + f + 6; kutu(v, hx, hx + 2.5, c - 4.5, c + 4.5, 98, 112, mat('steel', AD.dograma));
-      add(AD.dograma, g, wo++, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
+      ekle(g, { kod: MK.kod, ad: kart(MK.kod), satir: [['Bu parça', `boşluk ${Math.round(a1 - a0)} × ${top} cm · ${MK.kanat}`], ['Oda', roomName(p.room)], ['Liste', MK.liste], ...kartSat(MK.kod)] }, { ackapa: [don(v, sol ? 1 : -1, 1.35)] });
     }
-  });
+  };
+  D.panels.flatMap(p => (p.ops || (p.op ? [p.op] : [])).map(op => [p, op])).filter(([p, op]) => op.kind === 'win' || op.kind === 'door_ext')   // D-46: karkaslı panoda her açıklık
+    .forEach(([p, op]) => acikliKur(p, op, (g, kim, anim) => add(AD.dograma, g, wo++, kim, anim)));
+  pencereKur = acikliKur;
 }
 
 /* Oda zemin vurgusu */
@@ -2564,6 +2632,11 @@ function ekCubuk(c, m) {
 (D.ek || []).forEach(e => {
   const g = new THREE.Group(), m = mat(e.mat, e.adim);
   let anim;
+  if (e.bina_penceresi) {   // BK-149, D-256 (Lokman, 19.12.2026 06:03:36 UTC: "farklı bir koddan üretme aynı koddan üretilsin"): kubbenin ön
+    // penceresi binanın pencere koduyla kurulur; karşıdaki pano bir duvar panosu, pencere bir açıklık gibi verilir (`ek.py › _bina_penceresi`).
+    const B = e.bina_penceresi;
+    pencereKur(B.pano, { ...B.aciklik, W: { kod: null, ad: e.ad, liste: null, tip: 'acilir', karkas: false }, etiket: PDZ ? PDZ.kubbe : '' }, (pg, _kim, an) => { g.add(pg); anim = an; });
+  }
   if (e.kanat) {   // açılır kanat (kubbe penceresi): çerçevenin ve camın kanada ait gövdeleri menteşede içe döner, binanın pencereleri gibi
     // (Lokman, 4.12.2026 21:57:18 UTC: "kubbenin öndeki pencere … diğer pencereler gibi açılıp kapanmıyor"). Bir gövde 36 köşe sırasıdır
     // (`ek.py › _prizma`); açı binanın açılır kanadınınki (› pencereler: don(v, 1, 1.2)).
@@ -2694,6 +2767,49 @@ function flyTo(step, instant = false) {
 /* ---------- Akış ---------- */
 let cur = 0, stepT0 = 0, stepEnd = 0, animating = false, playing = false, cutaway = false;
 const ROOF_STEPS = D.cati_adim;   // doğrama adımında gizlenen çatı, tavan ve izolasyon adımları
+// BK-156 (D-266): katman adımı. Lokman, 20.12.2026 06:22:17 UTC: "… bana verdiğin 3B layerli yapalım yani katmanları açıp kapayabilelim …
+// ekler misin 16. adıma"; 06:23:50 UTC: "16. adım makasları renklendir aynı bana verdiğin gibi layer koy … aşık layeride ekler misin?".
+// Veri `D.katman` (yalnız parapetli kırma çatıda; öteki rehberlerde yok, davranışları aynı): bu adımda parça düşmez, bütün yapı görünür, her
+// katman bir kutucukla açılır ya da kapanır. Rengi yazılı katmanın parçaları yalnız bu adımda o renge boyanır; adımdan çıkınca eski malzemesine döner.
+const KAT = D.katman || null, katKapali = new Set();
+let katBoyali = false;
+const katUyar = (k, p) => k.adim.includes(p.step) && (!k.parca || k.parca.includes(p.obj.userData.info.ad));
+function katmanBoya(ac) {
+  if (ac === katBoyali) return;
+  katBoyali = ac;
+  KAT.katmanlar.forEach(k => {
+    if (!k.renk) return;
+    const km = ac ? new THREE.MeshStandardMaterial({ color: new THREE.Color(k.renk), roughness: 0.6, metalness: 0.1, side: THREE.DoubleSide }) : null;
+    parts.filter(p => katUyar(k, p)).forEach(p => p.obj.traverse(o => {
+      if (!o.isMesh) return;
+      if (ac) { o.userData.katEski = o.material; o.material = km; } else if (o.userData.katEski) { o.material = o.userData.katEski; delete o.userData.katEski; }
+    }));
+  });
+}
+function katmanUygula() {
+  if (!KAT) return;
+  const bu = cur === KAT.adim;
+  katmanBoya(bu);
+  if (bu) KAT.katmanlar.forEach((k, i) => { if (katKapali.has(i)) parts.filter(p => katUyar(k, p)).forEach(p => { p.obj.visible = false; }); });
+  if (selHelper && !isShown(selObj)) clearSel();
+}
+function katmanHtml() {
+  return KAT.katmanlar.map((k, i) => {
+    const ps = parts.filter(p => katUyar(k, p));
+    let renk = k.renk;
+    if (!renk && ps.length) ps[0].obj.traverse(o => { if (!renk && o.isMesh && o.material.color) renk = '#' + (o.userData.katEski || o.material).color.getHexString(); });
+    return `<li><span><input type="checkbox" data-kat="${i}"${katKapali.has(i) ? '' : ' checked'} aria-label="${k.ad}"></span>` +
+      `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;background:${renk || '#999'}"></i>${k.ad}</span>` +
+      `<span class="v">${ps.length}</span></li>`;
+  }).join('');
+}
+if (KAT) $('stepParts').addEventListener('change', e => {
+  const i = e.target.dataset ? e.target.dataset.kat : undefined;
+  if (i === undefined || cur !== KAT.adim) return;
+  if (e.target.checked) katKapali.delete(+i); else katKapali.add(+i);
+  parts.filter(p => katUyar(KAT.katmanlar[+i], p)).forEach(p => { p.obj.visible = e.target.checked; });
+  if (selHelper && !isShown(selObj)) clearSel();
+});
 function applyVisibility() {
   const upto = cur === 0 ? N : cur;
   for (let s = 1; s <= N; s++) groups[s].visible = s <= upto && !(cutaway && ROOF_STEPS.includes(s));
@@ -2702,11 +2818,12 @@ function applyVisibility() {
 }
 function goTo(i, animate = true) {
   cur = Math.max(0, Math.min(N, i));
-  cutaway = cur === N;
+  cutaway = cur === N && !(KAT && cur === KAT.adim);
   for (const p of parts) { p.obj.visible = true; p.obj.position.y = p.y; if (p.anim && p.anim.ackapa) ackapaAyarla(p.anim.ackapa, 0); if (p.anim && p.anim.serme) sermeAyarla(p.anim.serme, 1); if (p.anim && p.anim.serme2) sermeAyarla(p.anim.serme2, 1); if (p.anim && p.anim.surme) surmeAyarla(p.anim.surme, 1); }
   Object.entries(roomPatch).forEach(([s, g]) => g.visible = +s === cur);
   applyVisibility();
-  animating = cur > 0 && animate && !reduced;
+  katmanUygula();
+  animating = cur > 0 && animate && !reduced && !(KAT && cur === KAT.adim);
   if (animating) { stepT0 = now(); byStep[cur].forEach(p => { p.obj.visible = false; }); }
   stepEnd = now() + (animating ? timing[cur].total : 0);
   if (controls) controls.autoRotate = false;
@@ -2726,7 +2843,7 @@ function renderUI() {
   $('stepTitle').textContent = st.t;
   $('stepText').textContent = st.p;
   $('partsHead').textContent = st.head || 'Bu adımda';
-  $('stepParts').innerHTML = rowsHtml(st.rows);
+  $('stepParts').innerHTML = KAT && cur === KAT.adim ? katmanHtml() : rowsHtml(st.rows);
   $('badgeNo').textContent = cur === 0 ? D.rozet : isRoom ? `Oda ${roomIdx} · adım ${cur}/${N}` : `Adım ${cur} / ${N}`;
   $('badgeTitle').textContent = cur === 0 ? 'Bitmiş bina' : NAMES[cur];
   $('stepList').querySelectorAll('button').forEach(b => {
@@ -2752,7 +2869,7 @@ function updatePlay() {
   b.setAttribute('aria-label', label);
 }
 function setupLists() {
-  const sec = { 1: 'Zemin', [ODA0]: 'Oda oda dizilim', [ODA1 + 1]: M.bolum_cati, [N]: 'Bitirme' };
+  const sec = { 1: 'Zemin', [ODA0]: 'Oda oda dizilim', [ODA1 + 1]: M.bolum_cati, [N]: KAT && KAT.adim === N ? KAT.bolum : 'Bitirme' };
   $('stepList').innerHTML = NAMES.map((n, i) => (sec[i] ? `<li class="sec">${sec[i]}</li>` : '') + `<li><button type="button" data-i="${i}"><span class="n"></span><span>${n}</span></button></li>`).join('');
   $('stepList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; playing = false; goTo(+b.dataset.i); });
   $('progress').innerHTML = NAMES.slice(1).map((n, i) => `<button type="button" class="${i + 1 >= ODA0 && i + 1 <= ODA1 ? 'room' : ''}" data-i="${i + 1}" aria-label="Adım ${i + 1}: ${n}"></button>`).join('');
@@ -2829,6 +2946,81 @@ ${PN ? `<div class="eyebrow rkalt">${PN.baslik} · ${PN.renkler.length} renk</di
   uygula();
   window.__disRenk = { RK, boyaMats, sec: k => { secili = k; uygula(); }, sekme };
 }
+/* Pencere düzeni sekmesi (BK-149, D-256; `kurallar/rehber/pencere_duzeni.json`): bitmiş binada bir pencereye dokunulur, kamera o cepheye
+   yaklaşır, seçilen düzen yalnız seçili pencereye işlenir. Parça, adım ve yazı değişmez; sekme yalnız `D.pencere_duzeni` varsa kurulur
+   (kural dosyasının `evler` listesi) ve Dış Renkler sekmesinin düğme satırına eklenir. */
+if (PDZ && PD.length && DR && renderer) {
+  const IKON = { tek_kanat: `<svg viewBox="0 0 64 48" width="64" height="48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="60" height="44"/><line x1="32" y1="2" x2="32" y2="46"/><path d="M4 4 30 24 4 44" stroke="#d33" stroke-dasharray="3 2"/><path d="M42 30l6-9M46 32l6-9"/></svg>`, iki_kanat_ortadan: `<svg viewBox="0 0 64 48" width="64" height="48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="60" height="44"/><line x1="32" y1="2" x2="32" y2="46"/><path d="M4 4 30 24 4 44M60 4 34 24 60 44" stroke="#d33" stroke-dasharray="3 2"/></svg>`, surgulu: `<svg viewBox="0 0 64 48" width="64" height="48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="60" height="44"/><line x1="32" y1="2" x2="32" y2="46"/><path d="M12 30l6-9M16 32l6-9"/><path d="M56 24H38m5-4-5 4 5 4" stroke="#d33"/></svg>` };
+  const tabs = document.querySelector('.tabs'), KM = PDZ.kamera;
+  const CEPHE = w => PDZ.cepheler[w.o + (w.out > 0 ? '+' : '-')];
+  const st = document.createElement('style');
+  st.textContent = `.pdsec{display:grid;gap:8px;margin:10px 0;padding:0;list-style:none}
+.pdsec button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);padding:8px 10px;cursor:pointer;font:inherit}
+.pdsec button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.pdsec b{display:block;font-family:var(--f-display);font-size:16px;font-weight:600}.pdsec span{font-size:12px;color:var(--muted)}
+.pdkim{margin:10px 0;padding:10px 12px;border-radius:10px;border:1px dashed var(--line)}
+.pdkim b{display:block;font-family:var(--f-display);font-size:18px;font-weight:600}.pdkim span{font-size:12.5px;color:var(--muted)}
+#penPane .rkstd[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.tabs button{font-size:13.5px;padding:7px 6px}`;
+  document.head.appendChild(st);
+  const tb = document.createElement('button'); tb.type = 'button'; tb.setAttribute('role', 'tab'); tb.id = 'tabPen'; tb.setAttribute('aria-selected', 'false'); tb.textContent = PDZ.sekme;
+  tabs.appendChild(tb);
+  const pane = document.createElement('section'); pane.className = 'card'; pane.id = 'penPane'; pane.style.display = 'none';
+  pane.innerHTML = `<div class="eyebrow">${PD.length} pencere</div><h2>${PDZ.sekme}</h2>
+<p class="note">${PDZ.aciklama}</p>
+<button class="rkstd" id="pdOn" type="button" aria-pressed="false">${PDZ.on}</button> <button class="rkstd" id="pdHep" type="button" aria-pressed="false">${PDZ.hepsi}</button> <button class="rkstd" id="pdTam" type="button">${PDZ.tamami}</button>
+<div class="pdkim"><b id="pdAd"></b><span id="pdAlt"></span></div>
+<ul class="pdsec" id="pdsec">${PDZ.duzenler.map((r, k) => `<li><button type="button" data-k="${k + 1}" aria-pressed="false">${IKON[r.anahtar] || ''}<div><b>${k + 1} · ${r.ad}</b><span>${r.aciklama}</span></div></button></li>`).join('')}</ul>
+<button class="rkstd" id="pdStd" type="button">${PDZ.kendi}</button> <button class="rkstd" id="pdAc" type="button">${PDZ.ac_kapat}</button>
+<p class="dikkat"><b>DİKKAT:</b> ${PDZ.dikkat}</p>`;
+  $('renkPane').after(pane);
+  let S = [], acik = false, t0 = 0, kip = '';
+  const yardimci = [];
+  const isaret = () => { yardimci.splice(0).forEach(h => { scene.remove(h); h.geometry.dispose(); });
+    if (acik) S.forEach(i => { const h = new THREE.BoxHelper(PD[i].g, 0xf0a020); scene.add(h); yardimci.push(h); }); };
+  const yaz = () => {
+    const ws = S.map(i => PD[i]);
+    $('pdAd').textContent = !ws.length ? PDZ.secilmedi : ws.length === 1 ? `${ws[0].oda} · ${ws[0].olcu}` : `${kip === 'on' ? PDZ.on : PDZ.hepsi} · ${ws.length} pencere`;
+    $('pdAlt').textContent = !ws.length ? PDZ.dokun : ws.length === 1 ? `${CEPHE(ws[0])} cephe` : ws.map(w => `${w.oda} ${w.olcu}`).join(' · ');
+    const ort = ws.length && ws.every(w => w.sec === ws[0].sec) ? ws[0].sec : -1;
+    [...$('pdsec').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === ort)));
+    $('pdOn').setAttribute('aria-pressed', String(kip === 'on')); $('pdHep').setAttribute('aria-pressed', String(kip === 'hep'));
+    isaret(); };
+  const oynat = () => { const L = S.map(i => PD[i].hk).flat(), b = performance.now(); t0 = b;
+    const adim = () => { if (t0 !== b) return; const t = (performance.now() - b) / (PDZ.oynatma_sn * 1000), a = t >= 1 ? 0 : Math.sin(Math.PI * t); ackapaAyarla(L, a); if (t < 1) requestAnimationFrame(adim); }; adim(); };
+  const kapat = () => { t0 = 0; PD.forEach(w => ackapaAyarla(w.hk, 0)); };
+  // seçilen düzenin alt grubu takılır; parçanın açılıp kapanan kanatları (`hk`) da o düzeninkiler olur: adım oynatması seçili düzeni oynatır
+  const uygula = k => { if (!S.length) { yaz(); return; } kapat();
+    S.forEach(i => { const w = PD[i]; w.V.forEach(v => w.g.remove(v)); w.g.add(w.V[k]); w.sec = k; w.hk.splice(0, w.hk.length, ...w.L[k]); });
+    yaz(); oynat(); };
+  const sec = (L, k = '') => { kapat(); S = L; kip = k; yaz(); };
+  $('pdsec').addEventListener('click', e => { const b = e.target.closest('button'); if (b) uygula(+b.dataset.k); });
+  $('pdStd').addEventListener('click', () => uygula(0)); $('pdAc').addEventListener('click', oynat);
+  $('pdOn').addEventListener('click', () => sec(PD.map((w, i) => i).filter(i => CEPHE(PD[i]) === PDZ.on_cephe), 'on'));
+  $('pdHep').addEventListener('click', () => sec(PD.map((w, i) => i), 'hep'));
+  $('pdTam').addEventListener('click', () => goTo(0, false));
+  const yaklas = i => {   // kamera pencerenin cephesine yaklaşır: cephe ekrana oturur, pencere ortada (ölçüler kural dosyasından: `kamera`)
+    const c = new THREE.Box3().setFromObject(PD[i].g).getCenter(new THREE.Vector3()), all = new THREE.Box3(); PD.forEach(w => all.expandByObject(w.g));
+    const o = all.getCenter(new THREE.Vector3()), d = new THREE.Vector3(c.x - o.x, 0, c.z - o.z);
+    if (PD[i].o === 'v') d.set(Math.sign(d.x) || 1, 0, 0); else d.set(0, 0, Math.sign(d.z) || 1);
+    const yan = new THREE.Vector3(-d.z, 0, d.x), to = c.clone().addScaledVector(d, KM.uzaklik_m).addScaledVector(yan, KM.yan_m); to.y = c.y + KM.yukari_m;
+    tween = { t0: now(), from: camera.position.clone(), fromT: controls.target.clone(), to, toT: c.clone(), dur: KM.sure_sn }; };
+  const rc = new THREE.Raycaster(), pt = new THREE.Vector2(); let dn = null;
+  renderer.domElement.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!acik || !dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6) return;
+    const r = renderer.domElement.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    rc.setFromCamera(pt, camera);
+    const h = rc.intersectObjects(PD.map(w => w.g), true)[0];
+    if (!h) return;
+    const i = PD.findIndex(w => { for (let o = h.object; o; o = o.parent) if (o === w.g) return true; return false; });
+    if (i >= 0) { sec([i]); yaklas(i); }
+  });
+  const ac = () => { window.__disRenk.sekme(true); $('renkPane').style.display = 'none'; $('tabRenk').setAttribute('aria-selected', 'false'); pane.style.display = ''; tb.setAttribute('aria-selected', 'true'); acik = true; clearSel(); yaz(); };
+  const kapa = () => { pane.style.display = 'none'; tb.setAttribute('aria-selected', 'false'); acik = false; kapat(); isaret(); };
+  tb.addEventListener('click', ac); $('tabRenk').addEventListener('click', kapa); $('tabAdim').addEventListener('click', kapa);
+  window.__penDuzen = { uygula, sec, ac, PD, CEPHE, yaklas, acik: () => acik };
+}
 /* Render görselleri (Blender Cycles; montaj hâli, ham malzeme) */
 const GORSELLER = __GORSELLER__;
 {
@@ -2871,6 +3063,7 @@ if (renderer) {
   el.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || now() - down.t > 0.5) { down = null; return; }
     down = null;
+    if (window.__penDuzen && window.__penDuzen.acik()) return;   // Pencere düzeni sekmesi açıkken dokunuş pencere seçer; kimlik kartı açılmaz (BK-149)
     const r = el.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);

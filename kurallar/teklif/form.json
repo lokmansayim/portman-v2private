@@ -95,6 +95,27 @@
   "ek_basligi": "EK-1 · MALZEME LİSTESİ",
   "alt_yazi": "teklif ve satış onay formu"
  },
+ "alici_ait_satiri": {
+  "aciklama": "Alıcıya ait kalem (İş Emri'nin alici_ait.kalemler'i) 04'te hangi standart satırı kapatır (araclar/teklif_pdf.py › alici_satiri, teknik_kapsam_cikan). Kalemin adı (küçük harfle) bir satırın sözcüklerinden birini taşıyorsa o satır 04'ten çıkar, kalem 05'in kırmızı bölümüne satırın adıyla girer; adı bir satırın adının başı olan kalem de o satırı kapatır (eski kural). 'cati_kaplamasi' sözcüklerinden birini taşıyan kalemde 'Çatı Şekli' satırı kalır, yalnız şekli yazar (kaplama ve rengi yazılmaz). Hiçbirini taşımayan kalem (mastik, tavan alçıpanı) satır kapatmaz, 05'e yazıldığı gibi girer. 04'te değeri 'Alıcıya ait' olan satırı kapatan kalem yoksa form durur. Son denetim: 05'teki kalem 04'te bir satırın adı ya da yazısı olarak yazıyorsa form durur (kapsam_disi_denetle).",
+  "dayanak": "Lokman, 11 Aralık 2026 14:43:56 UTC: \"lakin PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığı altındaki Alıcıya ait yazan satırlarıda kardırman gerekiyor yoksa mükerrer işlem yaparız\"; 20 Aralık 2026 06:17:06 UTC: \"bak devamlı mükerrer iş yapıyorsun bunu koda almıştık kaç sefer uyardım KAPSAM DIŞI İŞLERE KALEMLERİ EKLEDİSYSEK kafa karışıklığı olmasın PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığından bu satırları çıkar\" (D-234).",
+  "durum": "okuma",
+  "kaynak": "Sözcükler depodaki İş Emri'lerinin alıcıya ait kalemlerinden okundu (oturumun okuması, Lokman'ın sözü değil): 'Pencere detayı', 'Boya grubu', 'Vitrifiye grubu' (Huma Çelik 45 m², is_emri/TK09_r04.json); 'Sıhhi tesisat', 'Su tesisatı grubu', 'Çatı arası izocam', 'trapez saç ve mahya', 'iç kapı', 'dış kapı' (kör projeler); 'Çatı kaplaması' (46 m² ofis). Yeni sözcük PR'la eklenir.",
+  "satirlar": {
+   "Dış Kapı": ["dış kapı"],
+   "İç Kapı": ["iç kapı"],
+   "Pencereler": ["pencere"],
+   "Su Tesisatı": ["su tesisat", "sıhhi tesisat"],
+   "Boya": ["boya"],
+   "Vitrifiye ve Armatür Grubu": ["vitrifiye", "armatür"],
+   "Çatı Tavan Arası İzolasyonu": ["izocam", "çatı arası izolasyon", "çatı izolasyon", "çatı yalıtım"]
+  },
+  "cati_kaplamasi": ["çatı kaplama", "trapez"],
+  "test": "testler/test_teklif_form_standardi.py::test_kapsam_disi_04te_yazilmaz"
+ },
+ "paketten_cikarilanlar": {
+  "baslik": "TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR",
+  "dayanak": "05 KAPSAM DIŞI İŞLER'in sonunda kırmızı alt başlık; altında alıcıya ait kalemler kırmızı (İş Emri'nin alici_ait.kalemler'i, sonra bayi formu girdisinin paketten_cikarilanlar'ı). Lokman, 11 Aralık 2026 14:34:39 UTC: \"Alıcıya ait olanları Kapsam dışı işler başlığının altına al ve 'sizin kararınız ile paketten çıkarıldı' gibi bir başlık ekle yani daha düzgün bir tabirle ve kırmızı yap onları\"; başlık yazısı 14:35:42 UTC, karar kartı \"Kırmızı alt başlığın yazısı hangisi olsun?\" → \"Talebiniz üzerine çıkarılanlar\" (D-234). Kalem yoksa başlık basılmaz."
+ },
  "kapsam_disi": [
   "Zemin betonu, hafriyat ve çevre düzenlemesi işleri.",
   "Şap atılması ve ıslak/kuru zemin kaplamaları (parke, fayans, seramik).",

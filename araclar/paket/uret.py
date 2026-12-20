@@ -450,6 +450,21 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                 if km["kural_yok"]:
                     notlar.append(f"Kart modeli: {len(km['kural_yok'])} parça \"kural yok\" (montaj paftası bu parçalarda tam değil): " +
                                   "; ".join(f"{x['parca']}: {x['neden']}" for x in km["kural_yok"]))
+            # BK-156 (D-266): parapetli kırma çatıda rehberin duvar adımları vekil beşik çatılı İş Emri'nin listesi ve kart modeliyle kurulur
+            # (`rehber/parapet.py`). Vekil liste ve vekil model teslim edilmez: parapetli çatının listesi ve modeli ayrı iştir (D-260).
+            from araclar.paket.rehber import parapet as PRP
+            km_asil, L_asil = km, L
+            if PRP.gerekli(ie):
+                ie_v = PRP.vekil(ie)
+                Lv = listeler(ie_v, m.get("tavan_secenekleri"))
+                try:
+                    kmv = kart_modeli(ie_v, gec, kart_kodu)
+                except Exception as e:                                      # noqa: BLE001 — hata nedenle yazılır
+                    kmv = {"neden": f"kart modeli hata verdi ({type(e).__name__}: {str(e)[:160]})"}
+                if "neden" not in Lv and "neden" not in kmv:
+                    L, km = (L or Lv), (km or kmv)      # evin kendi listesi varsa (D-260) rehberin adetleri ondan
+                    notlar.append("Rehberin duvar adımları vekil beşik çatılı İş Emri'nin kart modeliyle kuruldu; çatı adımları çelik üretim "
+                                  "dosyasından (BK-156, D-266). Vekil model teslim edilmedi")
             # rehber
             if km is None:
                 durum[ad("montaj_rehberi", "html")] = durum[ad("model", "glb")] = durum[ad("rehber_paftasi", "pdf")] = durum[ad("rehber_konu_paftasi", "pdf")] = durum[ad("rehber_konu_paftasi", "dxf")] = durum[ad("rehber_modeli", "ifc")] = durum[ad("model", "ifc")]
@@ -505,6 +520,7 @@ def paket(m: dict, kok: Path, gecici: Path, glb: bool = False, kayit_: dict | No
                                   ("asma tavanlı listeyle" if "asma" in L else "İş Emri'nin tavanıyla yazılan listeyle"))
                     if rh.get("kagit"):
                         notlar.append("Rehberde evin altında ön onay sayfası (bayi PDF'inin kendisi, gerçek ölçekte; İE-15 K6)")
+            km, L = km_asil, L_asil
     # kıyas
     kiyas_yolu = gec / "kiyas.xlsx"
     neden = kiyas(m, km, rh, kiyas_yolu) if ie is not None and not teslim_yok else durum[ad("model", "ifc")][5:]

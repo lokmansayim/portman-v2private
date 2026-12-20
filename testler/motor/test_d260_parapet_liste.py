@@ -7,7 +7,8 @@ iniş". Dere kesiti tablodan sonra değişti: 18:11:30 (1. parça 100 cm, 2. par
 Parapetli kırma çatının yükleme listesi: makas planı (ana tam, ana kesik, kısa, çapraz), makas arası tavan panelleri, üçgen çatı
 panelleri, parapet çerçeveleri, iki parçalı özel büküm dere ve dört iniş. Metal dere, dere kelepçesi, dere kapağı ve alın sacı satırı
 yazılmaz. Sayılar kural satırından (`kurallar/prefabrik/parapet.json › liste`). Hedef onaylı tablodur
-(`testler/motor/veri/D260_parapet_liste_beklenen.json`). Parapet kaplamasının türü bilinmiyor: satırı "Kural yok" yazar.
+(`testler/motor/veri/D260_parapet_liste_beklenen.json`). Parapet kaplaması Boardex (kart 20:55:11 UTC); 20 Aralık 2026 06:05–06:07 UTC
+sözleriyle tek satır "Parapet Boardex Kaplama", Tavan başlığında, yalnız dış yüz ve 40 cm çıkmanın altı.
 Parapet anahtarı olmayan kırma evin listesi aynen kalır.
 """
 from __future__ import annotations
@@ -56,14 +57,30 @@ def test_tablonun_sayilari(satirlar):
     assert (top("Özel büküm dere · 1. parça"), top("Özel büküm dere · 2. parça"), top("Metal dere inişi aparatı")) == (17, 17, 4)
 
 
+def test_parapet_boardex_tek_satir(satirlar):
+    """Lokman 20 Aralık 2026 06:05:46 UTC "parapet kaplamayı Tek satırda 'Parapet Boardex Kaplama' satırı aç sadece altını ve dışa
+    bakan yüzünü hesapla iç kaplanmayacak"; 06:07:21 UTC "'Parapet Boardex Kaplama' TAVAN başlığına ekle". Saçak sacı yok
+    (kart 19 Aralık 21:30:15 UTC "Düşsün, saçak altı Boardex"). Dış yüz 31,41 × 0,81 + çıkmanın altı 0,40 × 29,81 = 37,37 m² → 15 levha."""
+    cikan = [r for r in satirlar if "Boardex" in r["kalem"] or "OUTWEAR" in r["kalem"] or r["kalem"].startswith("Parapet kaplaması")]
+    assert [[r["kalem"], r["olcu"], r["adet"]] for r in cikan] == BEKLENEN["ek_satirlar"]
+    r = cikan[0]
+    assert str(r["grup"]) == "1004"
+    assert "31,41 m × 0,81 m" in r["formul"] and "29,81 m" in r["formul"] and "37,37 m²" in r["formul"]
+    soz = " ".join(KURAL["liste"]["soz"])
+    assert "06:05:46" in soz and "06:07:21" in soz and "Düşsün, saçak altı Boardex" in soz
+
+
+def test_asma_dizme_tavan_yok(satirlar):
+    """Lokman kart 19 Aralık 2026 21:40:47 UTC "Düşsün, tavan panelin altı": tavan alçıpanı tavan panelinin altına vidalanır."""
+    adlar = {r["kalem"] for r in satirlar}
+    assert not any("asma dizme tavan" in a for a in adlar)
+    assert {"Tavan beyaz alçıpan", "Tavan yeşil alçıpan"} <= adlar
+    assert "Düşsün, tavan panelin altı" in " ".join(KURAL["liste"]["soz"])
+
+
 def test_dusen_satirlar(satirlar):
     adlar = {r["kalem"] for r in satirlar}
     assert not adlar & set(BEKLENEN["yok"])
-
-
-def test_kaplama_bilinmiyor(satirlar):
-    r = next(r for r in satirlar if r["kalem"].startswith("Parapet kaplaması"))
-    assert r["adet"] is None and r["dayanak"] == "Kural yok"
 
 
 def test_dere_kesiti_yalniz_onayli_yukseklikte():

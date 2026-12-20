@@ -1,0 +1,66 @@
+{
+ "ad": "Montaj rehberi · Pencere düzeni sekmesi",
+ "karar": "D-256",
+ "is_emri": "BK-149",
+ "durum": "lokman",
+ "kaynak": "Lokman, 19 Aralık 2026 UTC: 05:37:10 \"orta 2 kanatı aç bence pencerede de seçenek sunalım daha önce montaj rehberindeki 62 m² de yapmıştık kanatlar ortadan 2 yana açılıyor sağa ve sola bar kapısı gibi\"; 05:43:08 \"buda olabilir bence 63 m² boya ve dış cephe seçenekli yapı yaptık ya bence pencere üzerinede çalışalım yeni bir konu aç\"; kart 05:48:15 \"Evet, rehberde sekme olarak\" (soru: \"Pencere seçeneği 63 m2 rehberde, Dış Renkler sekmesi gibi mi olsun?\"); 05:56:23 \"süper bir fikir deneyelim\" (öneri: pencereye dokun, yalnız o pencerenin düzenini seç; \"Ön pencereler\" kısayolu); 06:03:36 \"kubbe ön penceresini aynı diğer pencereler gibi 120/180 gibi yap farklı bir koddan üretme aynı koddan üretilsin\"; kart 06:03:57 \"105/170 kalsın, kod aynı olsun\" (soru: \"Seçin: kubbe ön penceresinin ölçüsü ne olsun?\"); 06:21:37 \"süper çalışıyor peki sence biraz uzak kalıyor dokunduğu anda yaklaştırsa mı\"; 06:28:25 \"süper onaylıyorum\" (dördüncü taslağa).",
+ "kod": "araclar/paket/rehber/sayfa.py › pencere_duzeni_tablosu; araclar/paket/rehber/sahne.js › pencereKur, PDkur, Pencere düzeni sekmesi; araclar/paket/rehber/ek.py › _bina_penceresi",
+ "test": "testler/paket/test_rehber_pencere_duzeni.py",
+ "kural": "Rehberde 'Pencere düzeni' sekmesi yalnız `evler` listesindeki evde açılır. Sekme bitmiş binayı gösterir. Bayi bir pencereye dokunur; kamera o cepheye yaklaşır; seçilen düzen yalnız seçili pencereye işlenir. Düzeni seçilebilen pencere: eni `secilebilir.en_alt_cm` ile `secilebilir.en_ust_cm` arasında olan, vasistas olmayan pencere. Açılışta her pencere evin kendi düzenindedir. Parçaların adı, adımı, sırası, yazısı ve ölçüsü değişmez. Yükleme listesi ve teklif bu seçimi okumaz.",
+ "evler": [
+  "TK-11"
+ ],
+ "evler_aciklama": "Şimdilik yalnız 63 m² ev (yeni özellik önce mihenk evine; Lokman, 6 Aralık 2026 11:51:57 UTC). Öteki eve yayma ayrı iş ve ayrı onaydır.",
+ "secilebilir": {
+  "en_alt_cm": 100,
+  "en_ust_cm": 126,
+  "aciklama": "63 m² evde 120 cm enindeki 5 pencere ve kubbenin 105 cm enindeki ön penceresi. 60/40 vasistas ve kubbenin 59 cm enindeki iki yan penceresi seçilmez."
+ },
+ "duzenler": [
+  {
+   "anahtar": "tek_kanat",
+   "ad": "Tek kanat açılır",
+   "aciklama": "Bir kanat içe açılır, öteki cam sabittir."
+  },
+  {
+   "anahtar": "iki_kanat_ortadan",
+   "ad": "İki kanat ortadan iki yana açılır",
+   "aciklama": "Kanatlar ortada buluşur. Biri sola, biri sağa açılır."
+  },
+  {
+   "anahtar": "surgulu",
+   "ad": "Sürgülü",
+   "aciklama": "Bir kanat öteki camın önüne kayar."
+  }
+ ],
+ "cepheler": {
+  "h+": "Arka",
+  "h-": "Ön",
+  "v+": "Sağ",
+  "v-": "Sol",
+  "aciklama": "Plandaki duvarın yönü (h: yatay, v: düşey) ve dışarı yönü (+, −) → ön onay çizimindeki cephe adı.",
+  "on": "Ön"
+ },
+ "kamera": {
+  "durum": "lokman",
+  "uzaklik_m": 6.2,
+  "yan_m": 1.6,
+  "yukari_m": 1.1,
+  "sure_sn": 1.1,
+  "aciklama": "Pencereye dokununca kamera pencerenin merkezinden dışarı 6,2 m, yana 1,6 m, yukarı 1,1 m uzağa gider; 1,1 saniyede. Dördüncü taslağın değerleri (Lokman, 06:28:25 UTC \"süper onaylıyorum\")."
+ },
+ "oynatma_sn": 3.2,
+ "metin": {
+  "sekme": "Pencere düzeni",
+  "aciklama": "Evde bir pencereye dokunun; kamera o cepheye yaklaşır. Sonra düzenini seçin. Seçim yalnız seçili pencereyi değiştirir.",
+  "on": "Ön pencereler",
+  "hepsi": "Bütün pencereler",
+  "tamami": "Evin tamamı",
+  "secilmedi": "Pencere seçilmedi",
+  "dokun": "Evde bir pencereye dokunun.",
+  "kendi": "Evin kendi düzenine dön",
+  "ac_kapat": "Kanatları aç ve kapat",
+  "kubbe": "Kubbe ön penceresi",
+  "dikkat": "Bu sekme yalnız gösterimdir. Vasistas ve kubbenin iki yan penceresi değişmez. Yükleme listesi ve teklif bu seçimle değişmez."
+ }
+}

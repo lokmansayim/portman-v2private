@@ -985,10 +985,11 @@
   {
    "kod": "M-14",
    "konu": "Bayiye giden teklif ve satış onay formu",
-   "kural": "Bayiye giden teklif ve satış onay formu (araclar/teklif.py --bayi <girdi>, <kod>_teklif_formu.pdf) bugünkü hâliyle. Fiyat: birim = taban × (1 + kâr oranı + KDV oranı × fiyata katılan KDV payı), formdaki KDV = birim × faturada KDV oranı (araclar/teklif_pdf.py › bayi_fiyati); yurt dışı pazarı kâr 0,20, KDV 0,20, pay 0,5, faturada 0 → taban × 1,30, KDV %0, toplam = birim (kurallar/teklif/fiyatlandirma.json › pazarlar.yurt_disi); oranı tanımlı olmayan pazarla form üretilmez. Yüz: TASLAK, kırmızı uyarı satırı, Motor, defter ve fiyatsız satır yazısı yok; 01 bayinin bilgileri girdiden, bayinin kendi telefonu açık (D-33 istisnası; numara depoya ve teklifin JSON'una girmez); 02 ürün \"Tek Kat Prefabrik Yapı\" (tavan yazısı yok), açıklama bayinin anlayacağı dille; 03 teslim süresi, teslim şekli, ödeme şekli girdiden, boş satırla form üretilmez (kurallar/teklif/form.json › bayi_formu). 04'te standart dışı değer kalın, yalnız ayrılan kısım; standart kat 2500 mm, dış cephe 100 mm, iç cephe 60 mm, çatı trapez sac; iki formda da (form.json › standart). Ek-1 malzeme listesi: birim fiyat ve tutar boş, ara ve genel toplam yok, adedi 0 olan satır yok. Davranışı testler/test_teklif_bayi_formu.py sabitler; onaylı hedef örnek dosyası yok (TK-05 önizlemesi bayinin bilgisini taşır, depoya girmez). Yurt içi pazarın oranları ve bayiye ek notlar bu mühürde değil: yeni pazar eklemek serbest, ek not bayi_formu'nu değiştirir (Lokman'ın sözüyle açılır).",
+   "kural": "Bayiye giden teklif ve satış onay formu (araclar/teklif.py --bayi <girdi>, <kod>_teklif_formu.pdf) bugünkü hâliyle. Fiyat: birim = taban × (1 + kâr oranı + KDV oranı × fiyata katılan KDV payı), formdaki KDV = birim × faturada KDV oranı (araclar/teklif_pdf.py › bayi_fiyati); yurt dışı pazarı kâr 0,20, KDV 0,20, pay 0,5, faturada 0 → taban × 1,30, KDV %0, toplam = birim (kurallar/teklif/fiyatlandirma.json › pazarlar.yurt_disi); oranı tanımlı olmayan pazarla form üretilmez. Yüz: TASLAK, kırmızı uyarı satırı, Motor, defter ve fiyatsız satır yazısı yok; 01 bayinin bilgileri girdiden, bayinin kendi telefonu açık (D-33 istisnası; numara depoya ve teklifin JSON'una girmez); 02 ürün \"Tek Kat Prefabrik Yapı\" (tavan yazısı yok), açıklama bayinin anlayacağı dille; 03 teslim süresi, teslim şekli, ödeme şekli girdiden, boş satırla form üretilmez (kurallar/teklif/form.json › bayi_formu). 04'te standart dışı değer kalın, yalnız ayrılan kısım; standart kat 2500 mm, dış cephe 100 mm, iç cephe 60 mm, çatı trapez sac; iki formda da (form.json › standart). 05'te alıcıya ait kalemler bölümün sonunda, kırmızı \"TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR\" başlığının altında, kırmızı; kaynak İş Emri'nin alici_ait.kalemler'i, sonra girdinin paketten_cikarilanlar'ı; kalem yoksa başlık yok (form.json › paketten_cikarilanlar). Kapsam dışı kalem 04'te yazılmaz, yalnız 05'te yazılır: kalemin kapattığı standart satır 04'ten çıkar (form.json › alici_ait_satiri), değeri \"Alıcıya ait\" ile başlayan satır basılmaz, onu kapatan kalem yoksa ya da kalem 04'te de yazıyorsa form durur; çatı kaplaması alıcıya aitse Çatı Şekli yalnız şekli yazar (D-234). Ek-1 malzeme listesi: birim fiyat ve tutar boş, ara ve genel toplam yok, adedi 0 olan satır yok. Davranışı testler/test_teklif_bayi_formu.py sabitler; onaylı hedef örnek dosyası yok (TK-05 önizlemesi bayinin bilgisini taşır, depoya girmez). Yurt içi pazarın oranları ve bayiye ek notlar bu mühürde değil: yeni pazar eklemek serbest, ek not bayi_formu'nu değiştirir (Lokman'ın sözüyle açılır).",
    "kararlar": [
     "D-64",
-    "İE-13"
+    "İE-13",
+    "D-234"
    ],
    "pr": [
     132
@@ -1010,6 +1011,35 @@
      "tarih": "2026-11-07 13:29",
      "soz": "bu şekilde birleşecek şekilde mühürle sonra gerekirse düzeltme yaparız kurallar mühürlü şekilde repoya girsin",
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPJUcPy9j7y3FMQ5mawnqnC1"
+    },
+    {
+     "tarih": "2026-12-11 14:34",
+     "soz": "Alıcıya ait olanları Kapsam dışı işler başlığının altına al ve 'sizin kararınız ile paketten çıkarıldı' gibi bir başlık ekle yani daha düzgün bir tabirle ve kırmızı yap onları",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPV6VJE6zsxTZNamNLMPNq91"
+    },
+    {
+     "tarih": "2026-12-11 14:42",
+     "soz": "Karar kartı \"Formun 05 bölümündeki kırmızı başlık ve kırmızı kalemler böyle kalsın mı?\" → \"Onaylıyorum\"",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPWDWBi9eieRj2xuj2bQbQKu"
+    },
+    {
+     "tarih": "2026-12-11 14:43",
+     "soz": "lakin PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığı altındaki Alıcıya ait yazan satırlarıda kardırman gerekiyor yoksa mükerrer işlem yaparız",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTFeaUQt9fQuTZLnqavUV2n"
+    },
+    {
+     "tarih": "2026-12-11 14:51",
+     "soz": "Karar kartı \"04 bölümünden 'Alıcıya ait' yazan 4 satır kalktı; form böyle kalsın mı?\" → \"Onaylıyorum\"",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPK48y2oc7MhQAb5okgWimCR"
+    },
+    {
+     "tarih": "2026-12-20 06:17",
+     "soz": "bak devamlı mükerrer iş yapıyorsun bunu koda almıştık kaç sefer uyardım KAPSAM DIŞI İŞLERE KALEMLERİ EKLEDİSYSEK kafa karışıklığı olmasın PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığından bu satırları çıkar hep paket içeriği ve teknik özelliklerde yazıyorsun hem kapsam dışı işlerde yazıyorsun yani sana soruyorum çok zekisin ya insan bunu okurken gerek var mı bu şekilde yazmaya",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTrkyrJDi8LsuMeZdYdXGA7"
+    },
+    {
+     "tarih": "2026-12-20 06:40",
+     "soz": "Karar kartı \"46 m2 ofis formunda kapsam dışı kalemler böyle tek yerde kalsın mı?\" → \"Onaylıyorum\" (gösterilen: 46 m² ofis formunun 04 ve 05 bölümü, önce r09, sonra dal kodu)"
     }
    ],
    "kilitler": [
@@ -1052,10 +1082,44 @@
     {
      "yer": "testler/test_teklif_bayi_formu.py::test_telefon_kurali",
      "iz": "25f524d9056755fb"
+    },
+    {
+     "yer": "kurallar/teklif/form.json#paketten_cikarilanlar",
+     "iz": "9d3a953bd2b88426"
+    },
+    {
+     "yer": "testler/test_teklif_bayi_formu.py::test_paketten_cikarilanlar_kirmizi",
+     "iz": "407f750e6ae04412"
+    },
+    {
+     "yer": "testler/test_teklif_form_standardi.py::test_kapsam_disi_04te_yazilmaz",
+     "iz": "6f41d353d92370b2"
     }
    ],
    "durum": "mühürlü",
-   "gecmis": []
+   "gecmis": [
+    {
+     "tarih": "2026-12-11T14:37Z",
+     "soz": "Karar kartı \"Mühürlü bayi teklif formunun 05 bölümünü değiştirmek için mührü açayım mı?\" → \"Onaylıyorum, mührü aç\" (istek, 14:34:39 UTC: \"Alıcıya ait olanları Kapsam dışı işler başlığının altına al ve 'sizin kararınız ile paketten çıkarıldı' gibi bir başlık ekle yani daha düzgün bir tabirle ve kırmızı yap onları\")",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP1M5H38hNLVWJhq6Y1SacF7",
+     "kapanis": "2026-12-11T14:43Z",
+     "karar": "D-234"
+    },
+    {
+     "tarih": "2026-12-11T14:43Z",
+     "soz": "lakin PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığı altındaki Alıcıya ait yazan satırlarıda kardırman gerekiyor yoksa mükerrer işlem yaparız",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTFeaUQt9fQuTZLnqavUV2n",
+     "kapanis": "2026-12-11T14:52Z",
+     "karar": "D-234"
+    },
+    {
+     "tarih": "2026-12-20T06:17Z",
+     "soz": "bak devamlı mükerrer iş yapıyorsun bunu koda almıştık kaç sefer uyardım KAPSAM DIŞI İŞLERE KALEMLERİ EKLEDİSYSEK kafa karışıklığı olmasın PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığından bu satırları çıkar hep paket içeriği ve teknik özelliklerde yazıyorsun hem kapsam dışı işlerde yazıyorsun yani sana soruyorum çok zekisin ya insan bunu okurken gerek var mı bu şekilde yazmaya",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTrkyrJDi8LsuMeZdYdXGA7",
+     "kapanis": "2026-12-20T06:31Z",
+     "karar": "D-234"
+    }
+   ]
   },
   {
    "kod": "M-15",
@@ -1482,7 +1546,8 @@
     "D-181",
     "D-200",
     "D-212",
-    "D-213"
+    "D-213",
+    "D-256"
    ],
    "pr": [
     327,
@@ -1520,11 +1585,11 @@
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_kubbe/hedef.json",
-     "iz": "81938858a23c6891"
+     "iz": "d117a6f18137f2a8"
     },
     {
      "yer": "testler/paket/test_m21_tk11_kubbe.py",
-     "iz": "4fce891a4b8b7a33"
+     "iz": "7a3339a248469c8b"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json#rehber.kubbe",
@@ -1553,6 +1618,13 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP9eum83ypj3E6MCkZDX29Cz",
      "kapanis": "2026-12-06T20:25Z",
      "karar": "D-213"
+    },
+    {
+     "tarih": "2026-12-19T16:57Z",
+     "soz": "kubbe ön penceresini aynı diğer pencereler gibi 120/180 gibi yap farklı bir koddan üretme aynı koddan üretilsin; süper onaylıyorum",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB",
+     "kapanis": "2026-12-19T16:57Z",
+     "karar": "D-256"
     }
    ]
   },
@@ -1568,7 +1640,9 @@
     "D-220",
     "D-222",
     "D-255",
-    "D-257"
+    "D-257",
+    "D-256",
+    "D-267"
    ],
    "pr": [
     360
@@ -1675,20 +1749,41 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPRVMvdHCNrLLCnpQfPyCATK",
      "kapanis": "2026-12-19T06:47Z",
      "karar": "D-257"
+    },
+    {
+     "tarih": "2026-12-19T16:57Z",
+     "soz": "kubbe ön penceresini aynı diğer pencereler gibi 120/180 gibi yap farklı bir koddan üretme aynı koddan üretilsin; süper onaylıyorum",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB",
+     "kapanis": "2026-12-19T16:57Z",
+     "karar": "D-256"
+    },
+    {
+     "tarih": "2026-12-20T07:24Z",
+     "soz": "Doğru, koda al ve canlıya kur",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3WUfC3zRxLZAXz1WDZFFXy",
+     "kapanis": "2026-12-20T07:27Z",
+     "karar": "D-267"
+    },
+    {
+     "tarih": "2026-12-20T08:25Z",
+     "soz": "Doğru, koda al ve canlıya kur",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3WUfC3zRxLZAXz1WDZFFXy",
+     "kapanis": "2026-12-20T08:25Z",
+     "karar": "D-267"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "3320760e88e1d6c7"
+     "iz": "4bf3e699a363ab9a"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "9e090f16a691f624"
+     "iz": "9c6404098ba9e5e3"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "465f98f397a9ca93"
+     "iz": "7ad1f6382ef76656"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
@@ -1947,7 +2042,7 @@
   {
    "kod": "M-25",
    "konu": "Parapetli çatıda özel büküm gizli derenin kesiti",
-   "kural": "Parapetli kırma çatının gizli deresi iki parça özel büküm sacdır. 1. parça açınım 100 cm: aşıkların üstünde eğimde 11 + makas ucunda yukarı 24 + taban 22 + parapet yüzünde 43. 2. parça açınım 50 cm: parapet yüzünde 45 (3 bindirme + 42) + parapetin üstünde 5. Sac 1 mm galvaniz, 100 × 200 cm. Kesit 82 cm parapet yüzü içindir. Sıra: önce aşık, sonra derenin 1. parçası. Hakem eskiz r05, sol (A) (proje dosyaları `Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/`). Kural satırı `kurallar/prefabrik/parapet.json › ozel_bukum_dere`, test `testler/motor/test_m25_ozel_bukum_dere.py`. Parça boyu, uç uca bindirme, adet, iniş, köşe birleşimi ve fiyat; makas, tavan paneli, çatı paneli ve parapet satırları; parapetli çatının çizimi bu mühürde değil.",
+   "kural": "Parapetli kırma çatının gizli deresi iki parça özel büküm sacdır. 1. parça açınım 100 cm: aşıkların üstünde eğimde 11 + makas ucunda yukarı 24 + taban 22 + parapet yüzünde 43. 2. parça açınım 50 cm: parapet yüzünde 45 (3 bindirme + 42) + parapetin üstünde 5. Sac 1,5 mm galvaniz, 100 × 200 cm (20 Aralık 2026'dan beri; önce 1 mm). Kesit 82 cm parapet yüzü içindir. Sıra: önce aşık, sonra derenin 1. parçası. Hakem eskiz r05, sol (A) (proje dosyaları `Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/`). Kural satırı `kurallar/prefabrik/parapet.json › ozel_bukum_dere`, test `testler/motor/test_m25_ozel_bukum_dere.py`. Parça boyu, uç uca bindirme, adet, iniş, köşe birleşimi ve fiyat; makas, tavan paneli, çatı paneli ve parapet satırları; parapetli çatının çizimi bu mühürde değil.",
    "kararlar": [
     "D-260"
    ],
@@ -1991,20 +2086,38 @@
      "tarih": "2026-12-19 18:41",
      "soz": "Evet, yeni kesitle mühürle (kart: \"Onaylayın: özel büküm dere mührü yeni kesitle (11 + 24 + 22 + 43) yazılsın mı?\")",
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3BmK5QrsUFgpAtpSJi48JT"
+    },
+    {
+     "tarih": "2026-12-20 06:08",
+     "soz": "Özel büküm dere yi 1,5mm kalınlığa çıkar doğal olarak da fiyatınıda %50 arttır diğer taraftan bekleme (teklif sohbeti)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPJwoksWcVr8Ui1YayYuZoCP"
+    },
+    {
+     "tarih": "2026-12-20 06:09",
+     "soz": "Evet, 1,5 mm ile mühürle (kart: \"Onaylayın: dere mührü 1,5 mm sacla yenilensin mi?\")",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3UxbVLP23yYnA1UNaPVjXC"
     }
    ],
    "kilitler": [
     {
      "yer": "kurallar/prefabrik/parapet.json#ozel_bukum_dere",
-     "iz": "f4dba1de02692618"
+     "iz": "eefcf1259ac69010"
     },
     {
      "yer": "testler/motor/test_m25_ozel_bukum_dere.py",
-     "iz": "9d8d29e587980d03"
+     "iz": "13eeedf826eb819b"
     }
    ],
    "durum": "mühürlü",
-   "gecmis": []
+   "gecmis": [
+    {
+     "tarih": "2026-12-20 06:09",
+     "soz": "Evet, 1,5 mm ile mühürle (kart: \"Onaylayın: dere mührü 1,5 mm sacla yenilensin mi?\"); öncesi 06:08:46 UTC, teklif sohbeti: \"Özel büküm dere yi 1,5mm kalınlığa çıkar doğal olarak da fiyatınıda %50 arttır diğer taraftan bekleme\"",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3UxbVLP23yYnA1UNaPVjXC",
+     "kapanis": "2026-12-20T06:13Z",
+     "karar": "D-260"
+    }
+   ]
   }
  ]
 }

@@ -9,6 +9,8 @@ açılış kartı canlıdakiyle aynı olmalı. Yeni rehber eklenirken canlıdaki
 'oyunlar' (İE-45, D-138): montaj oyunu bir rehberin main'deki sayfasından ve aynı koşunun GLB'sinden kurulur (`oyun.py`); rehber 'sabit'
 olsa da oyun main'in koduyla üretilir. Açılış sayfasında oyunun kartı rehber kartlarının önünde durur. Oyun da 'sabit' olabilir (BK-104,
 D-196): klasörü canlı paketten bayt bayt gelir, GLB üretilmez; yeni rehber eklenirken canlıdaki oyunun ev modeli değişmesin diye.
+'render' (görsel sayısı): rehberin "Render görselleri" galerisi `--render` ile (Blender: BLENDER_PY, three.js: THREE_DIR) üretilir;
+görseller `gorsel/galeri_NN.jpg` dosyalarına ayrılır (`temizle.galeri_ayir`), sayı tutmazsa paket durur.
 """
 from __future__ import annotations
 
@@ -30,6 +32,12 @@ def kayit() -> dict:
     return json.loads(KAYIT.read_text(encoding='utf-8'))
 
 
+def galeri_sayisi(r: dict) -> int:
+    """Rehberin sitedeki render görseli sayısı: kayıttaki `render` (galerili rehber; `--render`, Blender). Sabit rehberin galerisi canlı
+    paketten gelir; sayfası galerisiz üretilir (yalnız kartın özeti için), Blender gerekmez."""
+    return 0 if r.get('sabit') else int(r.get('render') or 0)
+
+
 def ham_sayfa(r: dict, gec: Path, three: Path | None = None) -> Path:
     """Rehberin main'deki komutla üretilmiş sayfası. `three` (three.js 0.160.0 klasörü) verilirse aynı koşu GLB'yi de yazar
     (`--glb`; montaj oyunu için): `<sayfa>.with_name(f'{kod}_model.glb')`."""
@@ -41,6 +49,11 @@ def ham_sayfa(r: dict, gec: Path, three: Path | None = None) -> Path:
         return Path(sayfa.yaz(json.loads((ortak.DEPO / r['veri']).read_text(encoding='utf-8')), gec / f'{r["klasor"]}.html'))
     komut = [sys.executable, '-m', 'araclar.paket', r['kod'], str(gec), '--is-emri', r['is_emri']] + (['--tavan', r['tavan']] if r.get('tavan') else [])
     komut += ['--glb'] if three else []
+    if galeri_sayisi(r):
+        eksik = [a for a in ('BLENDER_PY', 'THREE_DIR') if not os.environ.get(a) and not (a == 'THREE_DIR' and three)]
+        if eksik:
+            raise ortak.SiteHatasi(f'{r["klasor"]}: render görselleri için {" ve ".join(eksik)} gerekir (Blender, three.js 0.160.0)')
+        komut += ['--render']
     s = subprocess.run(komut, cwd=ortak.DEPO, capture_output=True, text=True, env={**os.environ, **({'THREE_DIR': str(three)} if three else {})})
     yol = gec / 'prefabrik' / r['kod'] / f'{r["kod"]}_montaj_rehberi.html'
     if s.returncode or not yol.exists():
@@ -196,7 +209,8 @@ def kur(cikti: Path, npm: Path, esbuild: str, kapak: bool = True, onceki: Path |
         if r['klasor'] in oyun_rehberi:
             oyun_kaynak[r['klasor']] = (ham.read_text(encoding='utf-8'),
                                         ham.with_name(f'{r["kod"]}_model.glb').read_bytes() if r['klasor'] in glb_rehberi else None)
-        html, pafta, oz = temizle.sayfa(ham.read_text(encoding='utf-8'), r, esbuild)
+        ham_html, galeri = temizle.galeri_ayir(ham.read_text(encoding='utf-8'), galeri_sayisi(r))
+        html, pafta, oz = temizle.sayfa(ham_html, r, esbuild)
         if oz['adim'] != r['adim']:
             raise ortak.SiteHatasi(f'{r["klasor"]}: {r["adim"]} adım beklenirdi, sayfada {oz["adim"]}')
         oz['ham_sha256'] = ortak.sha(ham.read_bytes())
@@ -206,11 +220,13 @@ def kur(cikti: Path, npm: Path, esbuild: str, kapak: bool = True, onceki: Path |
             ozet[r['klasor']] = oz
             print(f'   sabit: {n} dosya önceki paketten ({k["sabit_paket"]["surum"]})', flush=True)
             continue
-        oz['addon'] = temizle.klasor_yaz(html, pafta, site / r['klasor'], npm)
+        oz['addon'] = temizle.klasor_yaz(html, pafta, site / r['klasor'], npm, galeri)
+        if galeri:
+            oz['galeri'] = len(galeri)
         if kapak:
             kapak_al(site, r['klasor'], site / r['klasor'] / 'gorsel' / 'kapak.jpg')
         ozet[r['klasor']] = oz
-        print(f'   {oz["adim"]} adım · betik kuralları {oz["betik"]}', flush=True)
+        print(f'   {oz["adim"]} adım · betik kuralları {oz["betik"]}' + (f' · render görseli {len(galeri)}' if galeri else ''), flush=True)
     R = {r['klasor']: r for r in k['rehberler']}
     for o in oyunlar:
         print(f'== {o["klasor"]} ({o["ad"]}, {R[o["rehber"]]["ad"]})', flush=True)

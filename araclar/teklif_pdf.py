@@ -7,7 +7,8 @@ teklif). Sayılar teklifin JSON'undan: tutar fiyatlı satırların toplamı, ala
 tutarı boş kalır, toplama girmez; toplam eksikse ilk sayfada yazar. KDV tutarı yazılmaz (kaynak listelerde KDV durumu yok). Bayi adı
 yazılmaz, kodu yazılır; müşteri adı yazılır (D-33); telefon hiç yazılmaz. Teknik özellikler formdan, üstüne İş Emri'nin `ozellikler`'i ve
 seçeneğin tavanı; kat yüksekliği ve panel kalınlıkları İş Emri'nin `yapi`'sından; alıcıya ait kalem teknik özelliklerden çıkar, kapsam
-dışına girer. Motor'u yüklemez (yalnız PyMuPDF).
+dışına girer (05'in sonunda kırmızı "paketten çıkarılanlar" başlığının altında, kırmızı; 04'te yazmaz; D-234). Motor'u yüklemez (yalnız
+PyMuPDF).
 
 Standart dışı değer 04'te kalın (D-64): satırın yalnız standarttan ayrılan kısmı (kat yüksekliği, panel kalınlığı, çatı kaplaması); standartlar
 `form.json › standart`'ta. İki formda da.
@@ -49,6 +50,8 @@ h2 { font-size: 9pt; font-weight: bold; color: #ffffff; background-color: #1f2d4
 .ara td { font-weight: bold; }
 .bos { background-color: #ececec; }
 .uyari { color: #b0161b; font-weight: bold; }
+.cikan td { color: #c00000; }
+.cikan-bas td { color: #c00000; font-weight: bold; background-color: #fbeaea; }
 .soluk { color: #5d6670; font-size: 7pt; }
 .alt { color: #5d6670; font-size: 7pt; text-align: center; }
 """
@@ -126,10 +129,41 @@ def cati_sekli_yazisi(form: dict, ie: dict) -> str | None:
     return None
 
 
-def teknik_ve_kapsam(form: dict, ie: dict, ozellikler: dict | None = None) -> tuple[list[list[str]], list[str]]:
-    """(04'ün satırları, 05'in maddeleri). Formun satırı İş Emri'nin özelliğiyle aynı adı taşıyorsa değer İş Emri'nden (formun
-    `deger_yazisi` karşılığıyla); formda olmayan özellik, adının ilk sözcüğünü taşıyan son satırın arkasına, yoksa sona eklenir. Alıcıya
-    ait kalem adıyla başlayan satır çıkar, kapsam dışına "(alıcıya ait)" diye girer; satırı olmayan kalem de girer."""
+ALICIYA_AIT = "alıcıya ait"
+
+
+def alici_satiri(form: dict, kalem: str) -> str | None:
+    """Alıcıya ait kalemin 04'te kapattığı standart satır (`form.json › alici_ait_satiri`): kalemin adı (küçük harf) bir satırın
+    sözcüklerinden birini taşıyorsa o satır ("Pencere detayı" → "Pencereler", "Boya grubu" → "Boya", "Vitrifiye grubu" → "Vitrifiye ve
+    Armatür Grubu"); çatı kaplaması sözcüğü taşıyorsa "Çatı Şekli" (satır kalır, yalnız şekli yazar); hiçbiri değilse None."""
+    t = form.get("alici_ait_satiri") or {}
+    k = kucuk(kalem)
+    for ad, sozcukler in (t.get("satirlar") or {}).items():
+        if any(kucuk(s) in k for s in sozcukler):
+            return ad
+    if any(kucuk(s) in k for s in t.get("cati_kaplamasi") or []):
+        return "Çatı Şekli"
+    return None
+
+
+def _kalem_yazisi(k) -> str:
+    """Satırı olmayan kalemin 05'teki yazısı: baş harfi büyük ("iç kapılar" → "İç kapılar"; önce "Iç kapılar" çıkıyordu)."""
+    k = str(k).strip()
+    return f"{k[:1].replace('i', 'İ').upper()}{k[1:]}"
+
+
+def teknik_kapsam_cikan(form: dict, ie: dict, ozellikler: dict | None = None) -> tuple[list[list[str]], list[str], list[str]]:
+    """(04'ün satırları, 05'in sabit maddeleri, alıcıya ait kalemler). Formun satırı İş Emri'nin özelliğiyle aynı adı taşıyorsa değer İş
+    Emri'nden (formun `deger_yazisi` karşılığıyla); formda olmayan özellik, adının ilk sözcüğünü taşıyan son satırın arkasına, yoksa sona
+    eklenir (04'e yazılıp yazılmayacağına `standart_satirlara_topla` bakar).
+
+    Kapsam dışı kalem 04'te yazılmaz, yalnız 05'te yazılır (D-234; Lokman, 11 Aralık 2026 14:43:56 UTC "PAKET İÇERİĞİ VE TEKNİK
+    ÖZELLİKLER başlığı altındaki Alıcıya ait yazan satırlarıda kardırman gerekiyor yoksa mükerrer işlem yaparız"; 20 Aralık 2026 06:17:06
+    UTC "KAPSAM DIŞI İŞLERE KALEMLERİ EKLEDİSYSEK kafa karışıklığı olmasın PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığından bu satırları
+    çıkar"). İş Emri'nin `alici_ait.kalemler`'indeki her kalem: adıyla başlayan satır ve `alici_satiri`'nın verdiği satır 04'ten çıkar,
+    kalem 05'e satırın adıyla girer; satırı olmayan kalem yazıldığı gibi girer. Çatı kaplaması alıcıya aitse "Çatı Şekli" yalnız şekli
+    yazar (kaplama ve rengi yazılmaz). Değeri "Alıcıya ait" ile başlayan satır da 04'ten çıkar; o satırı kapatan kalem yoksa form durur
+    (ValueError; kalem kaybolmasın). 05'in sabit maddelerinde zaten yazan kalem ikinci kez yazılmaz."""
     deg = yapi_degerleri(ie)
     satir = [[ad, metin.format(**deg)] for ad, metin in form["teknik"]]
     for k, v in {**(ie.get("ozellikler") or {}), **(ozellikler or {})}.items():
@@ -147,11 +181,65 @@ def teknik_ve_kapsam(form: dict, ie: dict, ozellikler: dict | None = None) -> tu
         if kucuk("Çatı Şekli") in adlar:
             satir[adlar.index(kucuk("Çatı Şekli"))][1] = sekil
     kapsam = list(form["kapsam_disi"])
+    yer = {kucuk(a): kucuk(k.get("satir") or "") for a, k in ((form.get("ozellik_yeri") or {}).get("satirlar") or {}).items()}
+    std = {kucuk(a) for a, _ in form["teknik"]}
+    cikan: list[str] = []
+    kapanan: set[str] = set()
     for k in (ie.get("alici_ait") or {}).get("kalemler") or []:
-        cik = [r for r in satir if kucuk(r[0]).startswith(kucuk(k))]
+        hedef = alici_satiri(form, k)
+        if hedef == "Çatı Şekli":                               # kaplama alıcıya ait: çatı satırı kalır, yalnız şekli yazar
+            satir = [r for r in satir if yer.get(kucuk(r[0])) != kucuk("Çatı Şekli")]
+            for r in satir:
+                if kucuk(r[0]) == kucuk("Çatı Şekli"):
+                    r[1] = re.sub(r"\s*\([^()]*alıcıya ait[^()]*\)", "", r[1], flags=re.I).split(" - ")[0].strip()
+            cikan.append(_kalem_yazisi(k))
+            kapanan.add(kucuk("Çatı Şekli"))
+            continue
+        cik = [r for r in satir if kucuk(r[0]).startswith(kucuk(k)) or (hedef and kucuk(r[0]) == kucuk(hedef))]
+        kapanan |= {kucuk(r[0]) for r in cik}
+        cik += [r for r in satir if yer.get(kucuk(r[0])) in kapanan and r not in cik]   # kapanan satırın ek özelliği ("Pencere Rengi")
         satir = [r for r in satir if r not in cik]
-        kapsam += [f"{r[0]} (alıcıya ait)" for r in cik] or [f"{str(k)[:1].upper()}{str(k)[1:]} (alıcıya ait)"]
-    return satir, kapsam
+        cikan += [r[0] for r in cik if kucuk(r[0]) in std] or [_kalem_yazisi(k)]          # 05'e yalnız standart satırın adı
+    acik = []                                                   # değeri "Alıcıya ait" olan satır: 04'te durmaz, kalemi 05'te olmalı
+    for ad, v in satir:
+        if kucuk(v).startswith(ALICIYA_AIT) and yer.get(kucuk(ad), kucuk(ad)) not in kapanan and kucuk(ad) not in kapanan:
+            acik.append(ad)
+    if acik:
+        raise ValueError(f"teklif formu: 04'te değeri 'Alıcıya ait' olan satır var {acik}, ama bu satırı kapatan alıcıya ait kalem yok; "
+                         "kalemi İş Emri'nin alici_ait.kalemler'ine yazın (D-234: kapsam dışı kalem yalnız 05'te yazılır)")
+    satir = [r for r in satir if not kucuk(r[1]).startswith(ALICIYA_AIT)]
+    sabit = kucuk(" ".join(kapsam))
+    tekil: list[str] = []
+    for c in cikan:                                             # aynı kalem iki kez ya da 05'in sabit maddesinde yazıyorsa bir kez
+        if kucuk(c) not in [kucuk(x) for x in tekil] and kucuk(c) not in sabit:
+            tekil.append(c)
+    adlar = [kucuk(x) for x in [*tekil, *((ie.get("alici_ait") or {}).get("kalemler") or [])]]
+
+    def parantez(m: re.Match) -> str:                           # "Ters Tavan (tavan alçıpanı alıcıya ait)": not 05'te zaten yazıyor
+        ic = kucuk(m.group(1))
+        return "" if ALICIYA_AIT in ic and any(a and a in ic for a in adlar) else m.group(0)
+    for r in satir:
+        r[1] = re.sub(r"\s*\(([^()]*)\)", parantez, r[1]).strip()
+    return satir, kapsam, tekil
+
+
+def teknik_ve_kapsam(form: dict, ie: dict, ozellikler: dict | None = None) -> tuple[list[list[str]], list[str]]:
+    """(04'ün satırları, 05'in maddeleri) tek listede: alıcıya ait kalemler sonda, "(alıcıya ait)" yazısıyla. Formun yüzü kalemleri
+    ayrı, kırmızı başlık altında basar (`teknik_kapsam_cikan`, `_teknik_kapsam`; D-234)."""
+    satir, kapsam, cikan = teknik_kapsam_cikan(form, ie, ozellikler)
+    return satir, kapsam + [f"{c} (alıcıya ait)" for c in cikan]
+
+
+def kapsam_disi_denetle(teknik: list[list[str]], cikan: list[str]) -> None:
+    """Son denetim (D-234; Lokman, 20 Aralık 2026 06:17:06 UTC): 05'teki alıcıya ait kalem 04'te bir satırın adı ya da yazısı olarak
+    yazmaz. Yazıyorsa form basılmaz (ValueError); İş Emri'nin özelliği ya da kalemin adı düzeltilir."""
+    cift = []
+    for c in cikan:
+        desen = re.compile(r"(?<!\w)" + re.escape(kucuk(c)) + r"(?!\w)")
+        cift += [ad for ad, v in teknik if kucuk(ad) == kucuk(c) or desen.search(kucuk(v))]
+    if cift:
+        raise ValueError(f"teklif formu: kapsam dışı kalem 04'te de yazıyor {sorted(set(cift))}; kalemler {cikan}. Kapsam dışı kalem yalnız "
+                         "05'te yazılır (D-234)")
 
 
 def standart_disi(form: dict, ie: dict, teknik: list[list[str]]) -> dict[str, str]:
@@ -261,15 +349,33 @@ def standart_satirlara_topla(form: dict, teknik: list[list[str]], kalin: dict) -
     return sonuc, kalin
 
 
-def _teknik_kapsam(form: dict, ie: dict, sec: dict, ek: dict | None = None) -> str:
-    """04 (standart dışı kalın) ve 05; `ek` bayi formunun ekleri (D-77, `teknik_ekleri`)."""
-    teknik, kapsam = teknik_ve_kapsam(form, ie, sec["ozellikler"])
+def teknik_kapsam_hazirla(form: dict, ie: dict, sec: dict, ek: dict | None = None) -> tuple[list, list, dict, list]:
+    """04 ve 05'in son hâli: (04 satırları, 05 maddeleri, {satır: kalın kısımlar}, kırmızı kalemler). Sıra: alıcıya ait kalemler 04'ten
+    çıkar (`teknik_kapsam_cikan`), bayi formunun ekleri (D-77), 15 standart satıra toplama (D-251), girdinin `paketten_cikarilanlar`'ı,
+    son denetim (`kapsam_disi_denetle`). Hata ValueError; `araclar/teklif.py` dosya yazmadan önce bunu çağırır ve "DUR" der."""
+    teknik, kapsam, cikan = teknik_kapsam_cikan(form, ie, sec["ozellikler"])
     teknik, kapsam, kalin = teknik_ekleri(teknik, kapsam, standart_disi(form, ie, teknik), ek)
     teknik, kalin = standart_satirlara_topla(form, teknik, kalin)
+    for c in (ek or {}).get("paketten_cikarilanlar") or []:
+        if kucuk(c) not in [kucuk(x) for x in cikan]:
+            cikan.append(c)
+    kapsam_disi_denetle(teknik, cikan)
+    return teknik, kapsam, kalin, cikan
+
+
+def _teknik_kapsam(form: dict, ie: dict, sec: dict, ek: dict | None = None) -> str:
+    """04 (standart dışı kalın) ve 05; `ek` bayi formunun ekleri (D-77, `teknik_ekleri`). Alıcıya ait kalemler (İş Emri'nin
+    `alici_ait.kalemler`'i, sonra girdinin `paketten_cikarilanlar`'ı) 05'in sonunda kırmızı alt başlığın altında, kırmızı (D-234; Lokman,
+    11 Aralık 2026 14:34:39 UTC; başlık `form.json › paketten_cikarilanlar.baslik`). Kalem yoksa başlık da yok. Kalem 04'te de yazıyorsa
+    form basılmaz (`kapsam_disi_denetle`)."""
+    teknik, kapsam, kalin, cikan = teknik_kapsam_hazirla(form, ie, sec, ek)
     k = ["<h2>04 &nbsp; PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLERİ</h2><table>"]
     k += [satir(ad, v, kalin.get(ad)) for ad, v in teknik]
     k.append("</table><h2>05 &nbsp; KAPSAM DIŞI İŞLER (BAYİ/SAHA SORUMLULUKLARI)</h2><table>")
     k += [f"<tr><td>• {e(m)}</td></tr>" for m in kapsam]
+    if cikan:
+        k.append(f"<tr class='cikan-bas'><td>{e(form['paketten_cikarilanlar']['baslik'])}</td></tr>")
+        k += [f"<tr class='cikan'><td>• {e(m)}</td></tr>" for m in cikan]
     k.append("</table>")
     return "".join(k)
 
@@ -323,7 +429,8 @@ def bayi_fiyati(taban: float, pazar: dict) -> dict:
             "kdv": kdv, "toplam": round(birim + kdv, 2)}
 
 
-EKLER = ("urun_ek_satirlari", "ek_yazi", "kalin", "kapsam_disina", "on_onay_paftasi", "sabit_fiyat", "malzeme_listesi")
+EKLER = ("urun_ek_satirlari", "ek_yazi", "kalin", "kapsam_disina", "paketten_cikarilanlar", "on_onay_paftasi", "sabit_fiyat",
+         "malzeme_listesi")
 
 
 def ekleri_denetle(girdi: dict) -> dict:
@@ -335,10 +442,12 @@ def ekleri_denetle(girdi: dict) -> dict:
     hesabı JSON'da kalır, açıklamada KDV cümlesi yazmaz (Lokman 09:17:35 "birim fiyatı 550.000 TL yap KDV yi 0 Yap … ürün detayı
     açıklama kısmına yazdığın KDV detayını sil"); `sabit_fiyat` {"kar_orani": 0.25, "kdv_orani": 0} ise tutar elle yazılmaz, birim tabandan
     hesaplanır: taban × (1 + kâr), kuruşa yuvarlı (D-154; Lokman, 26 Kasım 2026 06:14:46 UTC kart "Onaylıyorum, 454.607,96 TL": "Form
-    kuralın hesabıyla kurulur (363.686,37 × 1,25)"). Ek yoksa form eskisiyle aynı. Biçimi bozuk ek durur (ValueError)."""
+    kuralın hesabıyla kurulur (363.686,37 × 1,25)"). `paketten_cikarilanlar` ["Mastik"] 05'in kırmızı "paketten çıkarılanlar"
+    başlığının altına, İş Emri'nin alıcıya ait kalemlerinden sonra, yazıldığı gibi (D-234). Ek yoksa form eskisiyle aynı. Biçimi bozuk ek
+    durur (ValueError)."""
     ek = {k: girdi[k] for k in EKLER if k in girdi}
     liste = lambda v: isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v)    # noqa: E731
-    for k in ("urun_ek_satirlari", "kalin", "kapsam_disina"):
+    for k in ("urun_ek_satirlari", "kalin", "kapsam_disina", "paketten_cikarilanlar"):
         if k in ek and not liste(ek[k]):
             raise ValueError(f"bayi formu: {k} boş olmayan yazılardan bir liste olmalı: {ek[k]!r}")
     if "ek_yazi" in ek and not (isinstance(ek["ek_yazi"], dict) and all(isinstance(v, str) and v.strip() for v in ek["ek_yazi"].values())):

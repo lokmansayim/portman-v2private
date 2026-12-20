@@ -106,6 +106,35 @@ class Temizleyici:
         return self.deger(x)
 
 
+GALERI = 'const GORSELLER = '             # rehberin "Render görselleri" dizisi (`rehber/sayfa.py`, `rehber/galeri.py`)
+
+
+def galeri_ayir(html: str, beklenen: int) -> tuple[str, list[tuple[str, bytes]]]:
+    """Render görselleri (`const GORSELLER = [[data adresi, başlık], …]`; `araclar.paket … --render`) → ayrı JPEG'ler
+    `gorsel/galeri_NN.jpg`; sayfadaki dizide yalnız yol ve başlık kalır. `beklenen`: kayıttaki görsel sayısı (`render`), galerisiz
+    rehberde 0. `araclar.paket` Blender'ı bulamazsa galerisiz sayfa yazar ve yalnız `bilgi.md`'ye not düşer; sayı tutmazsa site burada
+    durur. Bu adım `sayfa`'dan önce koşar: `pafta_ayir` sayfada tek gömülü JPEG (ön onay paftası) bekler."""
+    if html.count(GALERI) != 1:
+        raise ortak.SiteHatasi(f'sayfada "{GALERI.strip()}" {html.count(GALERI)} kez var, 1 beklenirdi')
+    bas = html.index(GALERI) + len(GALERI)
+    try:
+        liste, son = json.JSONDecoder().raw_decode(html, bas)
+    except json.JSONDecodeError as e:
+        raise ortak.SiteHatasi(f'render görsellerinin dizisi okunamadı: {e}') from None
+    if len(liste) != beklenen:
+        raise ortak.SiteHatasi(f'sayfada {len(liste)} render görseli var, {beklenen} beklenirdi'
+                               + (' (galeri yazılmadı; BLENDER_PY ve THREE_DIR var mı?)' if beklenen and not liste else ''))
+    dosyalar, yeni = [], []
+    for n, (src, ad) in enumerate(liste, 1):
+        m = re.fullmatch(r'data:image/jpeg;base64,([A-Za-z0-9+/=]+)', src)
+        if not m:
+            raise ortak.SiteHatasi(f'{n}. render görseli gömülü JPEG değil')
+        yol = f'gorsel/galeri_{n:02d}.jpg'
+        dosyalar.append((yol, base64.b64decode(m.group(1))))
+        yeni.append([yol, ad])
+    return html[:bas] + json.dumps(yeni, ensure_ascii=False).replace('</', '<\\/') + html[son:], dosyalar
+
+
 def pafta_ayir(html: str, beklenen: bool) -> tuple[str, bytes | None]:
     """Ön onay paftasının gömülü görseli → ayrı JPEG (üst satırı örtülü); sayfada yerine `gorsel/onay_pafta.jpg`."""
     from PIL import Image, ImageDraw
@@ -175,9 +204,12 @@ def sayfa(html: str, r: dict, esbuild: str | None) -> tuple[str, bytes | None, d
     return html, pafta, ozet
 
 
-def klasor_yaz(html: str, pafta: bytes | None, hedef: Path, npm: Path) -> list[str]:
+def klasor_yaz(html: str, pafta: bytes | None, hedef: Path, npm: Path, galeri: list[tuple[str, bytes]] = ()) -> list[str]:
+    """`galeri`: `galeri_ayir`'ın render görselleri [(gorsel/galeri_NN.jpg, JPEG), …]."""
     (hedef / 'gorsel').mkdir(parents=True, exist_ok=True)
     if pafta:
         (hedef / 'gorsel' / 'onay_pafta.jpg').write_bytes(pafta)
+    for yol, b in galeri:
+        (hedef / yol).write_bytes(b)
     (hedef / 'index.html').write_text(html, encoding='utf-8')
     return ortak.yerel_kutuphaneler(html, hedef, npm)

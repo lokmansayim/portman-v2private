@@ -371,6 +371,7 @@
   "alin_ucu": "catiya_gore",
   "kartsiz_parca": "var_olan_kart",
   "ic_kapi": "lambali",
+  "alin_kosesi": "surekli",
   "oda_sirasi": [
    "YATAK ODASI 1",
    "BANYO",
@@ -381,6 +382,7 @@
    "HOL"
   ],
   "kubbe": "karkasli_pano",
+  "kubbe_on_penceresi": "bina_kodu",
   "makas": "sirayla",
   "mahal_sacagi": "standart",
   "cati_birlesimi": "standart",

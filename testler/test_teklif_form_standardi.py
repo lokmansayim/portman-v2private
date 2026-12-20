@@ -96,7 +96,8 @@ def test_45_m2_cati_tek_satir_kalin():
     assert d["Çatı Şekli"] == "Beşik + Cumba - Tek Kat Panel - Antrasit Gri"
     assert kalin["Çatı Şekli"] == ["Tek Kat Panel"]
     assert d["Dereler, Saçaklar"] == "Renkli Metal - Antrasit Gri"
-    assert "Alıcıya ait" not in d["Pencereler"] and "Alıcıya ait" not in d["Boya"]   # "Alıcıya ait" değeri satıra eklenmez
+    # D-234: alıcıya ait kalemler ("Pencere detayı", "Boya grubu", "Vitrifiye grubu") 04'te satır olarak yazmaz, yalnız 05'te
+    assert "Pencereler" not in d and "Boya" not in d and "Vitrifiye ve Armatür Grubu" not in d and len(d) == 12
 
 
 def test_ozelliksiz_ev_standart_yazi():
@@ -134,3 +135,65 @@ def test_yeri_olmayan_ozellik_formu_durdurur():
     ie = dict(_oku("is_emri/TK09_r04.json"), ozellikler={"Baca Kaplaması": "Taş"})
     with pytest.raises(ValueError, match="standart dışı satır"):
         _satirlar(ie)
+
+
+@pytest.mark.parametrize("yol", IS_EMIRLERI, ids=lambda y: str(y.relative_to(KOK)))
+def test_kapsam_disi_04te_yazilmaz(yol):
+    """D-234 (Lokman, 11 Aralık 2026 14:43:56 UTC: "PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığı altındaki Alıcıya ait yazan satırlarıda
+    kardırman gerekiyor yoksa mükerrer işlem yaparız"; 20 Aralık 2026 06:17:06 UTC: "KAPSAM DIŞI İŞLERE KALEMLERİ EKLEDİSYSEK kafa
+    karışıklığı olmasın PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığından bu satırları çıkar"). Depodaki her İş Emri'nde: alıcıya ait kalem
+    05'te yazar, 04'te ne satır adı ne yazı olarak yazar; 04'te değeri "Alıcıya ait" olan satır yok; her kalem 05'te bir kez."""
+    ie = json.loads(yol.read_text(encoding="utf-8"))
+    teknik, kapsam, cikan = TP.teknik_kapsam_cikan(FORM, ie)
+    teknik, _ = TP.standart_satirlara_topla(FORM, teknik, {})
+    TP.kapsam_disi_denetle(teknik, cikan)
+    d = dict(teknik)
+    assert not [a for a, v in d.items() if TP.kucuk(v).startswith(TP.ALICIYA_AIT)]
+    assert not set(map(TP.kucuk, d)) & set(map(TP.kucuk, cikan))
+    assert len(set(map(TP.kucuk, cikan))) == len(cikan)
+    for k in (ie.get("alici_ait") or {}).get("kalemler") or []:      # her kalem 05'te: satırın adıyla, yazıldığı gibi ya da sabit maddede
+        hedef = TP.alici_satiri(FORM, k)
+        assert (TP.kucuk(hedef or k) in map(TP.kucuk, cikan) or TP.kucuk(k) in map(TP.kucuk, cikan)
+                or any(TP.kucuk(k).startswith(TP.kucuk(c)) or TP.kucuk(c).startswith(TP.kucuk(k)) for c in cikan)
+                or TP.kucuk(k) in TP.kucuk(" ".join(kapsam))), k
+
+
+def test_kapsam_disi_ofis_tek_yerde():
+    """46 m² ofisin (TK-22) r09 girdisi: Lokman 20 Aralık 2026 06:17:06 UTC bu formda 04 ile 05'te aynı kalemleri gördü. Kod aynı girdiyle
+    04'ten 4 satırı çıkarır (Pencereler, Su Tesisatı, Boya, Vitrifiye ve Armatür Grubu), Çatı Şekli yalnız şekli yazar, Tavan'daki not
+    düşer; 05'te 8 kalem bir kez, standart satırın adıyla ya da yazıldığı gibi. Kalem adları 04 adlarıyla yazılsa da sonuç aynı."""
+    oz = {"Panel Türü": "Pres Panel", "Çatı Şekli": "Kırma + Parapet (çatı kaplaması alıcıya ait)", "Dış Kapı": "Çelik Standart",
+          "Pencereler": "Alıcıya ait", "Elektrik Tesisatı ve Donanımları": "Yalnız kablo, sigorta kutusu ve sigorta; diğerleri alıcıya ait",
+          "Boya": "Alıcıya ait (dış ve iç cephe)", "Vitrifiye ve Armatür Grubu": "Alıcıya ait (su tesisatı dahil)",
+          "Tavan": "Ters Tavan (tavan alçıpanı alıcıya ait)", "İç Cephe Kaplaması": "Alçıpan"}
+    k09 = ["Pencere detayı", "Çatı kaplaması", "Boya grubu", "Vitrifiye grubu", "Su tesisatı", "Mastik", "Tavan alçıpanı", "İç cephe alçıpanı"]
+    k10 = ["Pencereler", "Çatı kaplaması", "Boya", "Vitrifiye ve Armatür Grubu", "Su Tesisatı", "Mastik", "Tavan alçıpanı", "İç cephe alçıpanı"]
+    sonuc = []
+    for kalemler in (k09, k10):
+        ie = dict(_oku("is_emri/TK09_r04.json"), ozellikler=oz, alici_ait={"kalemler": kalemler}, cati={"tip": "kirma"})
+        teknik, kapsam, cikan = TP.teknik_kapsam_cikan(FORM, ie)
+        teknik, _ = TP.standart_satirlara_topla(FORM, teknik, {})
+        TP.kapsam_disi_denetle(teknik, cikan)
+        sonuc.append((teknik, cikan))
+    assert sonuc[0] == sonuc[1]
+    d, cikan = dict(sonuc[0][0]), sonuc[0][1]
+    assert [a for a in STANDART if a not in d] == ["Pencereler", "Su Tesisatı", "Boya", "Vitrifiye ve Armatür Grubu"]
+    assert d["Çatı Şekli"] == "Kırma + Parapet" and d["Tavan"] == "Ters Tavan"
+    assert d["Elektrik Tesisatı ve Donanımları"] == "Yalnız kablo, sigorta kutusu ve sigorta; diğerleri alıcıya ait"   # kısmi satır 04'te (D-234)
+    assert cikan == ["Pencereler", "Çatı kaplaması", "Boya", "Vitrifiye ve Armatür Grubu", "Su Tesisatı", "Mastik", "Tavan alçıpanı",
+                     "İç cephe alçıpanı"]
+
+
+def test_kapsam_disi_iki_yerde_form_durur():
+    """Kalem 04'te de yazıyorsa form basılmaz: mastik alıcıya ait ama Boya satırı mastiği yazıyor; "Alıcıya ait" satırını kapatan kalem
+    yok."""
+    ie = dict(_oku("is_emri/TK09_r04.json"), alici_ait={"kalemler": ["Mastik"]}, ozellikler={})
+    teknik, _, cikan = TP.teknik_kapsam_cikan(FORM, ie)
+    teknik, _ = TP.standart_satirlara_topla(FORM, teknik, {})
+    with pytest.raises(ValueError, match="04'te de yazıyor"):
+        TP.kapsam_disi_denetle(teknik, cikan)
+    ie = dict(_oku("is_emri/TK09_r04.json"), alici_ait={"kalemler": ["Boya"]}, ozellikler={"Dış Kapı": "Alıcıya ait"})
+    with pytest.raises(ValueError, match="kapatan alıcıya ait kalem yok"):
+        TP.teknik_kapsam_cikan(FORM, ie)
+    assert TP.alici_satiri(FORM, "Tavan alçıpanı") is None and TP.alici_satiri(FORM, "İç cephe alçıpanı") is None
+    assert TP.alici_satiri(FORM, "trapez saç ve mahya") == "Çatı Şekli"
