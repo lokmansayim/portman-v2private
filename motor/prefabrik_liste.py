@@ -786,7 +786,8 @@ def _veranda_catilari(plan, ie: dict) -> list[dict]:
                 out.append({"ad": ad, "tip": "besik", "aciklik_cm": en, "boy_cm": derin, "egim_yuzde": float(c["egim_yuzde"]), "sacak_cm": s,
                             "kalkan": 1, "kalkan_kirisli": True, "capraz": False, "acik": True, "mahya_boy_cm": derin + s,
                             "sacak_hatlari_m": [round((derin + s) / 100, 3)] * 2,
-                            "not": "Motor (BK-14): ana çatının kalkan yüzünde, ana çatıya paralel küçük beşik; dış kenarda saçak"})
+                            "not": "Motor (BK-14): ana çatının kalkan yüzünde, ana çatıya paralel küçük beşik; dış kenarda saçak",
+                            **({"ana_devami": True} if VR.ana_catinin_devami(plan, ie, v) else {})})   # D-269: kaplaması ana çatıyla tek çatı
         else:
             out.append({"ad": ad, "tip": "tek_yon", "aciklik_cm": derin, "boy_cm": en, "egim_yuzde": float(c["egim_yuzde"]), "sacak_cm": s,
                         "kalkan": 0, "acik": True, "sacak_hatlari_m": [round((en + 2 * s) / 100, 3)],
@@ -1701,6 +1702,19 @@ def cati_olculeri(c: dict) -> dict:
     hatlar = list(c["sacak_hatlari_m"] if c.get("sacak_hatlari_m") is not None else [mahya_boy] * sacak_hat)   # pafta kipi: paftadaki gerçek
     # saçak / dere hatları; Motor kipinde çatının kendi kenarları (İE-17: saçağı dereyle kesilen cumbada boş liste, varsayılana dönmez)
     return {"sac": sac, "eg": eg, "egik": egik, "yuz": yuz, "sacak_hat": sacak_hat, "mahya_boy": mahya_boy, "hatlar": hatlar}
+
+
+def kaplama_catilari(C: list) -> tuple[list, str]:
+    """D-269 (BK-159; Lokman, 22 Aralık 2026 09:41:11 UTC: "iki parça saymasın düzeltebilirsin sorun yok"): çatı kaplaması satırlarının (sac ya
+    da panel, mahya, mahya bandı, OSB, nem bariyeri, kaplama vidası) saydığı çatılar. Ana çatının devamı olan veranda beşiği (`ana_devami`,
+    `veranda.ana_catinin_devami`) ana çatıya eklenir: mahya boyu ana mahya + veranda derinliği; ana çatının o uçtaki saçağı verandanın dış ucuna
+    geçer, iki kez sayılmaz. Döner: (çatılar, satırın formülüne eklenen yazı). Devam yoksa `C`'nin kendisi ve boş yazı (liste aynen)."""
+    devam = [c for c, _o in C if c.get("ana_devami")]
+    if not devam:
+        return C, ""
+    (ana, ao), ek = C[0], sum(c["boy_cm"] for c in devam) / 100
+    yazi = f"; {' + '.join([ana['ad']] + [c['ad'] for c in devam])} tek çatı, mahya {od(ao['mahya_boy'], 3)} + {od(ek, 3)} m (D-269)"
+    return [(ana, {**ao, "mahya_boy": round(ao["mahya_boy"] + ek, 4)})] + [(c, o) for c, o in C[1:] if not c.get("ana_devami")], yazi
 
 
 def trapez_kapatma_ie(kap: str) -> float | None:
@@ -2693,6 +2707,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
                  "KT-01 (çok düzlemli çatı) toplamı tuttu; TK-03 paftası: 375 × 11, 500 × 6, 405 × 10")
     kirma_ana = any(c["tip"] == "kirma" for c, _o in C)
     pan_boy_adet = None                                         # dizilimle yazılan kaplamanın boy → adet (vida bundan)
+    (Ck, tek_cati), n_ana = kaplama_catilari(C), 0               # D-269: ana çatının devamı olan veranda beşiğinin kaplaması ana çatıyla tek çatı
     if ck_ is not None and kirma_ana and not sandvic:           # İE-29: tek uçlu kırmanın kaplaması da yüz yüz, kitabın kırma çatı dizilimiyle
         from .genel.girdi_genel import _dizilim                 # (kırma yüzünün üçgen şeritleri; sandviçte yukarıdaki satır)
         k_dz = {**k, "trapez_sac_kapatma_m": {**k["trapez_sac_kapatma_m"], "deger": kap_m}} if trapez else k   # D-50: prefabrikte 100 cm
@@ -2706,15 +2721,17 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
                  f"taşma {sy(tasma)} m, {yuvarla_mm} mm'ye yukarı (kitap `cok_duzlemli_cati`, `kirma_cati_dizilim`)",
                  "İE-29: tek uçlu kırma (AP-27); paftanın kaplama planında üç yüzün eğik boyu aynı (562,91)" + std_notu,
                  **({"kapatma_m": kap_m} if trapez else {}))   # D-51: fiyat defteri trapez sacı m² fiyatıyla
-    for c, o in (C if not (ck_ is not None and (sandvic or kirma_ana)) else ()):
+    for c, o in (Ck if not (ck_ is not None and (sandvic or kirma_ana)) else ()):
         L_pan = boy_mm(o["egik"])
         n = o["yuz"] * TAVAN(o["mahya_boy"] / kap_m - 1e-9) if c is ana else TAVAN(o["yuz"] * o["mahya_boy"] / kap_m)   # O9: ana çatı yüz başına
         n_pan += n
+        if c is ana and tek_cati:
+            n_ana = n
         ad = (f"Sandviç panel ({sy(kap_m * 100)} cm kapatır)" if sandvic else ("Trapez sac" if trapez else
               (f"Metal kiremit ({sy(kap_m * 100)} cm kapatır)" if kiremit else "Tek kat çatı paneli")))
         ekle("1006", f"{ad} · {c.get('ad', 'çatı')}", f"L {L_pan}", n, "Kural (P3, O9)",
-             (f"{o['yuz']} yüz × ⌈{od(o['mahya_boy'])} m ÷ {sy(kap_m)}⌉" if c is ana else f"⌈{o['yuz']} yüz × {od(o['mahya_boy'])} m ÷ {sy(kap_m)}⌉")
-             + f"; boy eğik {od(o['egik'], 3)} + taşma {sy(tasma)} m, {yuvarla_mm} mm'ye yukarı (kitap)",
+             (f"{o['yuz']} yüz × ⌈{od(o['mahya_boy'], 3 if tek_cati else 2)} m ÷ {sy(kap_m)}⌉" if c is ana else f"⌈{o['yuz']} yüz × {od(o['mahya_boy'])} m ÷ {sy(kap_m)}⌉")
+             + (tek_cati if c is ana else "") + f"; boy eğik {od(o['egik'], 3)} + taşma {sy(tasma)} m, {yuvarla_mm} mm'ye yukarı (kitap)",
              "PK-01 22, PK-07 18 (yüz başına) tuttu" + std_notu, pafta=("sandvic_panel",) if c is ana else None,
              aday=TAVAN(o["yuz"] * o["mahya_boy"] / kap_m) if c is ana and o["yuz"] > 1 else None,
              aday_notu="Şablon B (PK-02 17 ✓): iki yüz toplam yukarı" if c is ana and o["yuz"] > 1 else "",
@@ -2726,9 +2743,9 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
         if r("trapez_mahyasi") != "sac_kapatmasi":
             raise ValueError(f"trapez_mahyasi: bilinmeyen yöntem {r('trapez_mahyasi')!r}")
         kh_ = [x for c, _o in C if c["tip"] == "kirma" for x in c.get("kirma_m", [])]   # İE-29: tek uçlu kırmanın kırma hatları da trapez mahyası
-        mahya = sum(TAVAN(o["mahya_boy"] / kap_m) for c, o in C if c["tip"] in IKI_YUZ) + sum(TAVAN(x / kap_m) for x in kh_)
+        mahya = sum(TAVAN(o["mahya_boy"] / kap_m) for c, o in Ck if c["tip"] in IKI_YUZ) + sum(TAVAN(x / kap_m) for x in kh_)
         ekle("1006", "Trapez sac mahyası", f"L {mm_m(kap_m)}", mahya, "Kural (Lokman 4.11 20:49 ve 21:20, D-50)",
-             ("her beşiğin mahyası" if not kh_ else f"mahya ve kırma hatları ({' + '.join(od(x) for x in kh_)} m), hat başına") + f" ÷ {sy(kap_m)}, yukarı (mahya, trapez sacın kapattığı {sy(kap_m * 100)} cm'yi kapatır; bindirme düşülmez)",
+             ("her beşiğin mahyası" if not kh_ else f"mahya ve kırma hatları ({' + '.join(od(x) for x in kh_)} m), hat başına") + f" ÷ {sy(kap_m)}, yukarı (mahya, trapez sacın kapattığı {sy(kap_m * 100)} cm'yi kapatır; bindirme düşülmez)" + tek_cati,
              "AP-06, AP-11, AP-14, AP-15, AP-16, AP-26, PK-03, PK-08 gerçek listelerinin adedi tuttu (eski ÷ 0,6 yalnız AP-25)" + std_notu)
         if kaplama_alici:
             # D-264 (BK-155; Lokman 19 Aralık 2026 18:00:29, kart "Tablodaki gibi düşsün"): trapez sac ve trapez sac mahyası satırları kalır,
@@ -2739,8 +2756,8 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
                     s_.update(adet=0, dayanak="İş Emri", formul="alıcıya ait", aday=None, aday_notu="",
                               kaynak="D-264 (Lokman 19 Aralık 2026 18:00:29): çatı kaplaması alıcıya ait")
     else:
-        mahya = TAVAN(sum(o["mahya_boy"] for c, o in C if c["tip"] in IKI_YUZ) / (pm - bm))   # O10: toplam ÷ 2,6 (PK-06 6, PK-07 4)
-        ekle("1006", "Metal kiremit mahyası", f"L {mm_m(pm)}", mahya, "Kural (O10)", f"beşik mahyalarının toplamı ÷ {sy(pm - bm)}", "PK-01, PK-02, PK-06, PK-07 tuttu")
+        mahya = TAVAN(sum(o["mahya_boy"] for c, o in Ck if c["tip"] in IKI_YUZ) / (pm - bm))   # O10: toplam ÷ 2,6 (PK-06 6, PK-07 4)
+        ekle("1006", "Metal kiremit mahyası", f"L {mm_m(pm)}", mahya, "Kural (O10)", f"beşik mahyalarının toplamı ÷ {sy(pm - bm)}" + tek_cati, "PK-01, PK-02, PK-06, PK-07 tuttu")
     ters_m, vadi_k = 0.0, False
     for c, o in C:
         if c.get("dere_ici_m"):                                 # İE-17 PR-1b/K7: çatının kendi vadi kenarları (çapraz cumba, köşe kırması)
@@ -2780,9 +2797,9 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
     mb = _ortak(k, "mahya_bandi")                                  # kitabın rulosu; yöntem farkı `kitapla_farkli`
     # İE-27 (Lokman, 3 Kasım 2026 09:52, madde 6): "mahya bandı mahya boyu kadar, ötesi yok": bant mahya hattının boyu kadar (beşik mahyaları
     # ve kırma hatları), parça adedi × parça boyu değil (trapez mahyası L 800 olunca bant üç kat çıkıyordu)
-    mahya_m = sum(o["mahya_boy"] for c, o in C if c["tip"] in IKI_YUZ) + sum(kirma_hep)
+    mahya_m = sum(o["mahya_boy"] for c, o in Ck if c["tip"] in IKI_YUZ) + sum(kirma_hep)
     ekle("1006", "Mahya bandı", f"rulo {sy(mb['rulo_m'])} m", TAVAN(mahya_m / mb["rulo_m"]), "Kural (Lokman 3.11)",
-         f"mahya boyu {od(mahya_m)} m" + (f" (kırma hatları {od(sum(kirma_hep))} m dahil)" if kirma_hep else "") + f" ÷ {sy(mb['rulo_m'])}",
+         f"mahya boyu {od(mahya_m, 3 if tek_cati else 2)} m" + (f" (kırma hatları {od(sum(kirma_hep))} m dahil)" if kirma_hep else "") + f" ÷ {sy(mb['rulo_m'])}",
          "mahya bandı mahya boyu kadar, ötesi yok (İE-27)")
     # duvar dibi (kitap `duvar_dibi`; Lokman, 8 Ekim 00:45): alçak çatının bina duvarına dayandığı kenara özel mahya, toplam boy ÷ (parça − mahya
     # bindirmesi). Kenar paftadan (`duvar_dibi_m`) gelir; gelmezse ana çatı dışındaki tek yön parçanın yüksek kenarı (mahya boyu) sayılır (çıkarım)
@@ -2797,7 +2814,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
         ekle("1006", "Özel mahya (geniş)", f"L {mm_m(dd['parca_boyu_m'])}", TAVAN(sum(b for _a, b in dd_k) / (dd["parca_boyu_m"] - bm)), "Kural kitabı",
              "çatının duvara dayandığı kenarlar " + " + ".join(f"{a} {od(b)} m" for a, b in dd_k) + f" ÷ ({sy(dd['parca_boyu_m'])} − {sy(bm)} bindirme)",
              "Lokman, 8 Ekim 00:45; kenar paftada işaretli değilse ek tek yön çatının yüksek kenarı (çıkarım); 7.3'te yoktu")
-    cati_alani = sum(c["kaplama_alani_m2"] if "kaplama_alani_m2" in c else o["yuz"] * o["egik"] * o["mahya_boy"] for c, o in C)   # İE-29: kırmada yüzlerin alanı
+    cati_alani = sum(c["kaplama_alani_m2"] if "kaplama_alani_m2" in c else o["yuz"] * o["egik"] * o["mahya_boy"] for c, o in Ck)   # İE-29: kırmada yüzlerin alanı
     if "osb" in kap:                                                # 7.3: OSB + nem bariyeri kaplaması (TS-01; E2 / E3)
         oz_, lev_o = 1 + r("osb_cati.zayiat"), lev("osb")
         ekle("1006", f"OSB {sy(_ortak(k, 'levha_kalinligi_mm', 'osb'))} mm (çatı)", levha("1220 × 2440", lev_o), TAVAN(cati_alani * oz_ / lev_o), "Kural (ilk tahmin, 7.3)",
@@ -2884,7 +2901,8 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
     V, Vk, va = r("vida"), _ortak(k, "vida"), r("vida_aday_yuvarlama")      # Vk: kitabın vida değerleri (çalışma kitabının notları)
     ekle("1008", "16 mm betopan ve kapı kolu vidası (3,9 × 32)", "adet", V["betopan_vidasi"], "Kural (O16)", f"sabit {V['betopan_vidasi']}", "PK-07 ve Şablon B 500 tuttu; PK-01 250")
     L_vida = (sum(b * 10 / Vk["trapez_panel_boyu_bolu_mm"] * n for b, n in pan_boy_adet.items()) if pan_boy_adet is not None else   # İE-29: kırmada dizilimden
-              sum(boy_mm(o["egik"]) / Vk["trapez_panel_boyu_bolu_mm"] * TAVAN(o["yuz"] * o["mahya_boy"] / kap_m) for c, o in C))
+              sum(boy_mm(o["egik"]) / Vk["trapez_panel_boyu_bolu_mm"] * (n_ana if c is ana and n_ana else TAVAN(o["yuz"] * o["mahya_boy"] / kap_m))
+                  for c, o in Ck))                              # D-269: tek sayılan çatıda vida, listeye yazılan kaplama adedinden
     ky = V["kaplama_yuvarlama"]
     ekle("1008", "Trapez vida 5,5 × 110 (sandviç panel)" if sandvic else ("Trapez vida 5,5 × 60 (trapez sac)" if trapez else
                                                                          ("Trapez vida 5,5 × 60 (metal kiremit)" if kiremit else "Trapez vida 5,5 × 76 (tek kat panel)")),
