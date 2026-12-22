@@ -51,7 +51,7 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
     const c = 0.01, G = 9.81, DT = 0.006, MANNING = 0.012, HMIN = 2e-5, YER = 1.5, BLK = 8;
     const x0 = X(-70), x1 = X(D.dis[0] + 110), zA = Z(D.dis[1] + 190), zB = Z(-190);
     const W = Math.round((x1 - x0) / c), Hh = Math.round((zB - zA) / c), NC = W * Hh, HL_ = c * c * 1000;   // HL_: 1 m su yüksekliğinin hücredeki litresi
-    const say = { simT: 0, beklenen: 0, yagan: 0, duran: 0, inis: 0, kubbe: 0, yer: 0, ic: 0, icYer: [], kacak: [], delik: false, oran: 1, kareSn: 0 };
+    const say = { simT: 0, beklenen: 0, sayilan: 0, yagan: 0, duran: 0, inis: 0, kubbe: 0, yer: 0, ic: 0, icYer: [], kacak: [], delik: false, oran: 1, kareSn: 0 };
     const kok = new THREE.Group(); kok.name = 'Hava testi'; scene.add(kok);
 
     /* 1. Yükseklik haritası (üstten derinlik resmi) */
@@ -243,12 +243,12 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
         if (b > kubbeOnce[n]) { yeni.push([bi, bj, (b - kubbeOnce[n]) * HL_, 2, 0]); kubbeOnce[n] = b; } }
       say.duran = duran * HL_; say.yer = yer * HL_; say.ic = icG * HL_; say.kubbe = kub * HL_; say.inis = inisler.reduce((s, p) => s + p.L, 0);
       inisler.forEach(p => { p.debi = 0.6 * p.debi + 0.4 * (p.L - p.Lonce) / dts * 60; });
-      say.yagan = say.duran + say.yer + say.kubbe + say.inis + say.ic;
+      say.yagan = say.duran + say.yer + say.kubbe + say.inis + say.ic; say.sayilan = say.beklenen;
       return { yeni, dts };
     }
-    const fark = () => say.beklenen > 0 ? Math.abs(say.yagan - say.beklenen) / say.beklenen : 0;
+    const fark = () => say.sayilan > 0 ? Math.abs(say.yagan - say.sayilan) / say.sayilan : 0;   // sayilan: son sayım anındaki beklenen yağış (iki sayım arasında su ilerler)
     function kurut() { const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); [A, B, rtS].forEach(t => { renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 0); renderer.clear(); }); renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
-      kacakOnce.fill(0); kubbeOnce.fill(0); inisler.forEach(p => { p.L = p.Lonce = p.debi = 0; }); cikisGuncelle(); say.kacak.length = 0; say.icYer.length = 0; isaret.children.forEach(o => { if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); isaret.clear(); Object.assign(say, { beklenen: 0, yagan: 0, duran: 0, inis: 0, kubbe: 0, yer: 0, ic: 0, simT: 0 }); sayT = 0; birikim = 0; kareNo = 0; }
+      kacakOnce.fill(0); kubbeOnce.fill(0); inisler.forEach(p => { p.L = p.Lonce = p.debi = 0; }); cikisGuncelle(); say.kacak.length = 0; say.icYer.length = 0; isaret.children.forEach(o => { if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); isaret.clear(); Object.assign(say, { beklenen: 0, sayilan: 0, yagan: 0, duran: 0, inis: 0, kubbe: 0, yer: 0, ic: 0, simT: 0 }); sayT = 0; birikim = 0; kareNo = 0; }
 
     // hücrelerin durumu (su derinliği m, iki yöndeki debi m²/sn, biriken m); yalnız test okur (`hava_testi_iz.js`)
     const oku = () => { const f = new Float32Array(NC * 4); renderer.readRenderTargetPixels(A, 0, 0, W, Hh, f); return f; };
