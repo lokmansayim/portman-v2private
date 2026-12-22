@@ -73,25 +73,35 @@ const fs = require('fs'), path = require('path');
   } else {
   // fare, düğmeler ve parmak: [fenerin yeri, asılı mı, kameranın yeri, ışığın genişliği, gece mi, çatı gizli mi]
   const oku = () => p.evaluate(() => { const F = window.__fener, m = window.__montaj; return { yer: F.yer().p, asili: F.ay.asili, kamera: m.camera.position.toArray(), cap: F.ay.cap, gece: F.ay.gece, cati: document.getElementById('fnCat').getAttribute('aria-pressed') === 'true' }; });
-  const bekle = () => p.waitForTimeout(1500), D = iz.dokunus = {};
+  // fener hedefine karelerle yaklaşır: en az 1,5 saniye ve en az 8 kare beklenir (yavaş makinede kare seyrektir)
+  const kare = n => p.evaluate(n => new Promise(r => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+  const bekle = async () => { await p.waitForTimeout(1500); await kare(8); }, D = iz.dokunus = {};
+  // Ev bırakılınca dönüşü her karede yavaşlar (üç boyutlu sahnenin sönümü). Saniyede birkaç kare çizen makinede bu, sonraki adıma taşar;
+  // "ev dönmez" ölçüsünden önce kalan dönüş bitirilir.
+  const durdur = () => p.evaluate(() => { const c = window.__montaj.controls; c.enableDamping = false; c.update(); c.enableDamping = true; });
+  // tıklama: basma ve bırakma art arda gönderilir (basmanın cevabı beklenmez, yoksa yavaş makinede tıklama uzun basmaya döner)
+  const c = await p.context().newCDPSession(p), tikla = ([x, y]) => Promise.all(['mousePressed', 'mouseReleased'].map(type => c.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 })));
   await p.evaluate(() => { const F = window.__fener; F.birak(); F.cati(false); F.bak(0, 0); }); await bekle(); D.bakis = await oku();
   const k = await p.evaluate(() => { const r = document.querySelector('#viewport canvas').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), xy = (a, b) => [k[0] + k[2] * a, k[1] + k[3] * b];
   await p.mouse.move(...xy(0.30, 0.55)); await p.mouse.move(...xy(0.34, 0.56)); await bekle(); D.gezdi = await oku();
-  await p.mouse.down(); await p.mouse.up(); await bekle(); D.asti = await oku();
-  await p.mouse.move(...xy(0.60, 0.40)); await bekle(); D.asiliyken = await oku();
-  await p.mouse.down(); await p.mouse.move(...xy(0.52, 0.42), { steps: 4 }); await p.mouse.move(...xy(0.45, 0.42), { steps: 4 }); await p.mouse.up(); await bekle(); D.dondu = await oku();
-  await p.mouse.down(); await p.mouse.up(); await bekle(); D.aldi = await oku();
+  await tikla(xy(0.34, 0.56)); await bekle(); D.asti = await oku();
+  // fener asılıyken sahnedeki adlar da tıklanır (parçanın kartı açılır): sürükleme ve tıklama, üstünde ad olmayan bir noktadan yapılır
+  const bos = async nok => { for (const [a, b] of nok) if (await p.evaluate(([x, y]) => document.elementFromPoint(x, y) === document.querySelector('#viewport canvas'), xy(a, b))) return [a, b]; throw new Error('üstünde ad olmayan nokta yok'); };
+  const [sa, sb] = await bos([[0.60, 0.40], [0.62, 0.50], [0.64, 0.34], [0.66, 0.58]]);
+  await p.mouse.move(...xy(sa, sb)); await bekle(); D.asiliyken = await oku();
+  await p.mouse.down(); await p.mouse.move(...xy(sa - 0.08, sb + 0.02), { steps: 4 }); await p.mouse.move(...xy(sa - 0.15, sb + 0.02), { steps: 4 }); await p.mouse.up(); await bekle(); D.dondu = await oku();
+  await tikla(xy(...await bos([[0.45, 0.42], [0.50, 0.50], [0.55, 0.45], [0.42, 0.52], [0.50, 0.36], [0.58, 0.55]]))); await bekle(); D.aldi = await oku();
   await p.click('#fnGun'); await p.click('#fnCat'); await p.focus('#fnCap'); await p.keyboard.press('ArrowRight'); await bekle(); D.dugme = await oku();
   await p.click('#fnGun'); await p.click('#fnCat'); await p.click('#fnAs'); await bekle(); D.dugme2 = await oku(); await p.click('#fnAs');
   // parmak: tek parmak feneri gezdirir, ev dönmez; iki parmak evi döndürür, fener yerinde kalır; kısa dokunuşta fener oraya gider
-  const c = await p.context().newCDPSession(p), dokun = async (tip, n) => { await c.send('Input.dispatchTouchEvent', { type: tip, touchPoints: n.map(([x, y], id) => ({ x, y, id })) }); await p.waitForTimeout(60); };
-  await p.evaluate(() => window.__fener.bak(0, 0)); await bekle(); D.parmak0 = await oku();
+  const dokun = async (tip, n) => { await c.send('Input.dispatchTouchEvent', { type: tip, touchPoints: n.map(([x, y], id) => ({ x, y, id })) }); await p.waitForTimeout(60); };
+  await durdur(); await p.evaluate(() => window.__fener.bak(0, 0)); await bekle(); D.parmak0 = await oku();
   await dokun('touchStart', [xy(0.25, 0.62)]); for (let i = 1; i <= 5; i++) await dokun('touchMove', [xy(0.25 + 0.02 * i, 0.62)]); await bekle(); D.parmak1 = await oku(); await dokun('touchEnd', []);
   await bekle(); D.parmak1b = await oku();
   await dokun('touchStart', [xy(0.4, 0.5), xy(0.6, 0.5)]); for (let i = 1; i <= 5; i++) await dokun('touchMove', [xy(0.4 + 0.02 * i, 0.5), xy(0.6 + 0.02 * i, 0.5)]); await dokun('touchEnd', []); await bekle(); D.parmak2 = await oku();
   await dokun('touchStart', [xy(0.2, 0.70)]); await dokun('touchEnd', []); await bekle(); D.parmak3 = await oku();
   // kalem parmak gibidir: asılı değilken feneri gezdirir, ev dönmez
-  for (let q = 0, o = null; q < 40; q++) { const k = (await oku()).kamera; if (o && k.every((v, i) => Math.abs(v - o[i]) < 1e-5)) break; o = k; await p.waitForTimeout(400); }   // evin dönüşü yavaşlayarak durur; önce beklenir
+  await durdur();
   D.kalem0 = await oku();
   const kalem = async (tip, [x, y]) => { await c.send('Input.dispatchMouseEvent', { type: tip, x, y, button: 'left', buttons: tip === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' }); await p.waitForTimeout(60); };
   await kalem('mousePressed', xy(0.25, 0.70)); for (let i = 1; i <= 5; i++) await kalem('mouseMoved', xy(0.25 + 0.03 * i, 0.70)); await bekle(); D.kalem = await oku(); await kalem('mouseReleased', xy(0.40, 0.70));
