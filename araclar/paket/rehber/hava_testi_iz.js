@@ -1,7 +1,7 @@
 // Hava testi sekmesinin izi (BK-158, D-268): sekme açılır, yağmur sayfanın kendi çözücüsüyle kısa süre koşar, sekme kapanır.
 //   THREE_DIR=<three@0.160.0 klasörü> node hava_testi_iz.js <rehber.html> <cikti klasörü>
 // Çıktı klasörü: iz.json {hatalar (sayfa ve ekran kartı programı hataları), sekme, once, acikken, sonra (sahnenin hâli), ayar, W, H, DT, alan, aralik,
-//   acik, alan60 (yağış alanı 40 ve 60 km/saat rüzgârda), cizgi, inis, kubbe, say (başlangıç ayarı), sel (sağanak), delik, sacsiz (bir çatı sacı kaldırılmış ev), canli, yazi, delikYazi, sacsizYazi, surgu},
+//   acik, alan60 (yağış alanı 40 ve 60 km/saat rüzgârda), cizgi, inis, kubbe, say (başlangıç ayarı), sel (sağanak), delik, sacsiz (bir çatı sacı kaldırılmış ev), canli, yazi, delikYazi, sacsizYazi, surgu, agiz (inişlerin ağzından çıkan su: ilk düştüğü an, ağızdaki ve yerdeki yeri, yerdeki litre)},
 //   harita.bin (hücre başına 4 × float32: kot, tür, işaret, yağış payı), durum.bin (sağanağın sonunda su derinliği, iki debi, biriken),
 //   ic.bin (evin içi sayılan hücreler, uint8), su_var.png ve su_yok.png (sağanağın sonunda çatı, su görünürken ve gizliyken).
 const { chromium } = require('playwright');
@@ -78,6 +78,14 @@ const fs = require('fs'), path = require('path');
     await p.evaluate(() => { window.__hava.ay.elle = false; }); await p.waitForTimeout(4000); await p.focus('#hvYag'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200);
     iz.canli = await p.evaluate(() => { const H = window.__hava, s = H.motor().say; H.ay.elle = true; return { t: s.simT, kareSn: s.kareSn, fark: H.motor().fark() }; });
     iz.surgu = await p.evaluate(() => ({ yagmur: window.__hava.ay.yagmur, acik: window.__hava.acik() }));
+    // iniş ağzı: dört boruya 2 sn boyunca saniyede 0,25 L verilir (çatı hesabı durur); 5,5. saniyede suyun tamamı yerdedir
+    iz.agiz = await p.evaluate(() => { const m = window.__hava.motor(), z = m.zemin, s = m.say, dt = 1 / 30, v3 = q => [q.x, q.y, q.z]; m.kurut();
+      const r = m.inisler.map(i => ({ ust: v3(i.agiz), cikis: v3(i.cikis), eksen: v3(i.eksen), yon: v3(i.yon), en: i.en, kalin: i.kalin, ilk: null }));
+      for (let n = 1; n <= 165; n++) { s.simT = n * dt; if (n % 3 === 0) m.inisler.forEach(i => { i.Lonce = i.L; i.L = 0.25 * Math.min(2, s.simT); z.giren(i, s.simT, 3 * dt); }); z.adim(dt);
+        m.inisler.forEach((i, k) => { const q = r[k]; if (i.yerQ && q.ilk === null) q.ilk = s.simT; if (Math.abs(i.yerQ - 2.5e-4) < 1e-6) { const a = i.ak.geometry.attributes.position, o = [0, 0, 0]; for (let e = 0; e < 20; e++) { o[0] += a.getX(e) / 20; o[1] += a.getY(e) / 20; o[2] += a.getZ(e) / 20; } q.bas = o; q.vurus = v3(i.yerP); } }); }
+      const f = z.oku(); m.inisler.forEach((i, k) => { let L = 0, evde = 0, uz = 0; for (let j = 0; j < z.ZN; j++) for (let e = 0; e < z.ZN; e++) { const n = 4 * ((i.ay + j) * z.ZW + i.ax + e), h = z.ZT[n + 1] === 2 ? f[n + 3] : f[n]; L += h; if (z.ZT[n + 1] === 0) evde += h;
+          uz += h * ((i.ox + (e + 0.5) * z.ZC - i.cikis.x) * i.yon.x + (i.oz + (j + 0.5) * z.ZC - i.cikis.z) * i.yon.z); } Object.assign(r[k], { yerde: L * z.ZC * z.ZC * 1000, evde, uzak: uz / L, bitti: !i.yerQ }); });
+      m.kurut(); return r; });
     await p.evaluate(() => { window.__hava.motor().kurut(); document.getElementById('hvDel').click(); }); await kos(0.6); iz.delik = await say(); iz.delikYazi = await bas();
     await p.evaluate(() => document.getElementById('hvDel').click());
     await p.click('#tabAdim'); await p.waitForTimeout(300); iz.sonra = await hal();

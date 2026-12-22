@@ -9,7 +9,7 @@ Hakem:
 - Hangi ölçüyle: (1) sekme yalnız `evler` listesindeki evde vardır, öteki evin sayfası değişmez; (2) sekme açılıp kapanınca 508 parçanın
   yeri ve görünürlüğü, ışık, sis, zemin ve ön onay sayfası eskisi gibidir; (3) başlangıç ayarıyla 36 saniyelik yağmurda su hesabı farkı en
   çok %2, içeri giren su 0 L, yere düşen su en çok %2; (4) çatıya deneme deliği açılınca ya da bir çatı sacı kaldırılınca içeri su girer
-  (ölçü körse bu test kırılır).
+  (ölçü körse bu test kırılır); (5) inişe giren litrenin tamamı ağızdan çıkar ve serbest düşüşün gösterdiği yere iner (fark en çok %2).
 - Telefonda saniyede 30 kare burada ölçülmez (CI'da ekran kartı yoktur); Lokman telefonunda sayfadaki "Akıcılık" satırından okur.
 
 36 saniyelik koşu ikinci çözücüyledir (`hava_testi_cozucu.c`, işlemcide). Önce sağanakta (akan suda) sayfanın çözücüsüyle hücre hücre kıyaslanır.
@@ -56,6 +56,7 @@ def test_kural_kaydi():
     assert TABLO["kare_hedefi"] == OLCU["telefon_kare_sn_en_az"]
     assert [TABLO["yagmur"][k]["ilk"] for k in ("siddet", "ruzgar", "yon")] == [60, 15, 225]
     assert TABLO["dere_alin_bitisik"]["durum"] == "lokman" and TABLO["dere_alin_bitisik"]["deger"] is True and "10:11:05" in TABLO["dere_alin_bitisik"]["kaynak"]
+    assert TABLO["inis_suyu"]["durum"] == "lokman" and "10:11:57" in TABLO["inis_suyu"]["kaynak"] and TABLO["inis_suyu"]["hesap"]["durum"] == "varsayim"
     assert TABLO["olcu_tanimi"]["durum"] == "varsayim" and "Kubbenin deresi yoktur" in TABLO["olcu_tanimi"]["yere_dusen"]
     for y in ("laboratuvar su testi değildir", "1 cm'den dar açıklığı ve sac bindirmesinin altını görmez", "duvarı, pencereyi ve kapıyı denemez", "5 mm aralığı kapalı sayar"):
         assert y in TABLO["metin"]["dikkat"], y
@@ -169,6 +170,33 @@ def test_63m2_su_gorunur_ve_sayfanin_dongusu_isler(olcum):
     assert olcum["surgu"] == {"yagmur": 60 + TABLO["yagmur"]["siddet"]["adim"], "acik": True}
 
 
+def test_63m2_inis_suyu_kendi_akisinda(olcum):
+    """İniş ağzından çıkan su havada ve yerde fizikle akar (Lokman, 22 Aralık 2026 10:11:57 UTC: "dere inişlerinden gelen su çatıdan akan su
+    gibi kendi fiziksel akışında gelmiyor"). Beklenen değerler burada ayrıca hesaplanır: borudaki süre Wyly ve Eaton'ın son hızından, ağızdaki
+    hız Manning'den, düştüğü yer serbest düşüşten. Boruya giren litrenin tamamı yere iner; evin altına su girmez."""
+    q, g, yer_y = 0.25e-3, 9.81, -0.1                                                        # m³/sn, m/sn², zeminin kotu (m)
+    assert len(olcum["agiz"]) == 4
+    for a in olcum["agiz"]:
+        cap = 2 * a["en"] * a["kalin"] / (a["en"] + a["kalin"])
+        boru = (a["ust"][1] - a["cikis"][1]) / (0.3048 * 3 * (q * 15850.3 / (cap / 0.0254)) ** 0.4)
+        egim = -a["eksen"][1]
+        derin = (q * 0.012 / (a["en"] * egim ** 0.5)) ** 0.6
+        hiz = q / (a["en"] * derin)
+        ileri = sum(a["eksen"][k] * a["yon"][k] for k in (0, 2))                             # eğik ağzın eksen yönü: ileri ve aşağı
+        taban = a["kalin"] / 2 - derin / 2                                                   # su borunun alt yüzünde akar, eksende değil
+        dus = a["cikis"][1] - taban * ileri - yer_y
+        sure = (-hiz * egim + ((hiz * egim) ** 2 + 2 * g * dus) ** 0.5) / g
+        yatay = ileri * hiz * sure - taban * egim
+        git = sum((a["vurus"][k] - a["cikis"][k]) * a["yon"][k] for k in (0, 2))
+        print("İNİŞ AĞZI: borudaki süre", round(boru, 2), "ağızda hız", round(hiz, 2), "ilk su", round(a["ilk"], 2), "beklenen", round(boru + sure, 2),
+              "düştüğü yer cm", round(git * 100, 1), "beklenen", round(yatay * 100, 1), "yerde L", round(a["yerde"], 4))
+        assert a["ilk"] == pytest.approx(boru + sure, abs=0.15)
+        assert max(abs(a["bas"][k] - a["cikis"][k]) for k in range(3)) <= 0.04               # akış borunun ağzından başlar, havada asılı durmaz
+        assert git == pytest.approx(yatay, abs=0.02) and a["vurus"][1] == pytest.approx(yer_y, abs=0.005)
+        assert a["bitti"] and a["yerde"] == pytest.approx(0.5, rel=OLCU["su_hesabi_farki_en_cok"])
+        assert a["evde"] == 0 and a["uzak"] > git                                            # yerdeki su duvardan dışa yayılır
+
+
 def test_63m2_iki_cozucu_ayni(olcum, cozucu):
     """İkinci çözücü sayfanın çözücüsüyle aynı suyu verir. Kıyas 1 saniyelik sağanaktadır (10.000 mm/saat): su akar, derelere ve inişlere ulaşır.
     Çatı hücrelerinin %99,9'unda derinlik farkı 0,05 mm'yi geçmez; toplam derinlik ile biriken su binde 1 içinde aynıdır."""
@@ -190,7 +218,7 @@ def test_63m2_onaylanan_olcu_36_saniye(olcum, cozucu):
     yer, kubbe = tur == YER, (tur == YER) & (np.rint(T[..., 2]) == 1)
     L = lambda m, a=bir: float(a[m].astype(np.float64).sum()) * LITRE          # noqa: E731
     sonuc = {"duran": L(tur == CATI, h), "inis": [L((tur == INIS) & (T[..., 3] == k)) for k in range(4)], "kubbe": L(kubbe & ~olcum["oda"]),
-             "iceri": L((yer | (tur == 3)) & olcum["oda"]), "yere": L((yer | (tur == 3)) & ~kubbe & ~olcum["oda"])}
+             "iceri": L(yer & olcum["oda"]), "yere": L(yer & ~kubbe & ~olcum["oda"])}
     toplam = sonuc["duran"] + sum(sonuc["inis"]) + sonuc["kubbe"] + sonuc["iceri"] + sonuc["yere"]
     beklenen = olcum["alan"] * 60 / 3600 * UZUN_SN
     print("HAVA TESTİ", UZUN_SN, "sn:", json.dumps({**sonuc, "toplam": toplam, "beklenen": beklenen}, ensure_ascii=False))

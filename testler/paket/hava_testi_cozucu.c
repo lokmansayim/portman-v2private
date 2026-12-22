@@ -27,7 +27,7 @@ int main(int ac, char **av) {
   float *z = dizi(N), *pay = dizi(N), *cati = dizi(N), *h = dizi(N), *hy = dizi(N), *qx = dizi(N), *qy = dizi(N), *nx = dizi(N), *ny = dizi(N), *bir = dizi(N), *K = dizi(N);
   for (long n = 0; n < N; n++) {
     const int tur = (int)(T[4 * n + 1] + .5f);
-    z[n] = tur == 3 ? 0 : T[4 * n];          /* iniş suyunun yayıldığı zemin litre hesabına girmez: burada düz yerdir */
+    z[n] = T[4 * n];
     cati[n] = tur == 1;
     pay[n] = tur < 2 ? T[4 * n + 3] : 0;
   }

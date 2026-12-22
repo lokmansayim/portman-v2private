@@ -114,6 +114,19 @@
    ]
   },
   {
+   "ad": "İniş ağzı",
+   "kamera": [
+    4.95,
+    0.75,
+    5.45
+   ],
+   "hedef": [
+    3.78,
+    0.0,
+    4.5
+   ]
+  },
+  {
    "ad": "Kubbe",
    "kamera": [
     7.4,
@@ -140,6 +153,20 @@
    ]
   }
  ],
+ "inis_suyu": {
+  "durum": "lokman",
+  "kaynak": "Lokman, 22 Aralık 2026 10:11:57 UTC: \"dere inişlerinden gelen su çatıdan akan su gibi kendi fiziksel akışında gelmiyor\".",
+  "kural": "İnişe giren her litre borudan iner, ağızdan çıkar, havada yerçekimiyle düşer ve yerde sığ su denklemiyle yayılır. Su borunun ağzından başlar; evin altına girmez.",
+  "hesap": {
+   "durum": "varsayim",
+   "boru": "Borudaki süre: düşey boruda suyun son hızı (Wyly ve Eaton, 1961). Hızlı su öndeki yavaş suya yetişir.",
+   "agiz": "Eğik ağızdaki derinlik ve hız: Manning, n 0,012. Su borunun alt yüzünde akar.",
+   "hava": "Serbest düşüş. Su levhası kütlenin korunumuyla incelir; kenarı yüzey gerilimiyle içeri çekilir.",
+   "yer": "İki boyutlu sığ su denklemi (HLL), hücre 1,25 cm, adım 3 ms, Manning n 0,013. Her inişin önünde 2,6 × 2,6 m karo vardır; su karonun kenarından dışarı akar.",
+   "zemin": "Zemin duvardan dışa %2 eğimlidir; 1–2 mm düzgünsüzlük taşır. Evin gerçek zemini bilinmez.",
+   "aciklama": "Değerler oturumun seçimidir; Lokman'ın sözü değildir. Onaylı ölçünün litre hesabı bu bölümü okumaz: inişten inen litre çatının altındaki ağızda sayılır."
+  }
+ },
  "metin": {
   "sekme": "Hava testi",
   "baslik": "Yağmur",
