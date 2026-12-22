@@ -1,0 +1,174 @@
+{
+ "ad": "Montaj rehberi · Hava testi sekmesi (yağmur)",
+ "karar": "D-268",
+ "is_emri": "BK-158",
+ "durum": "lokman",
+ "kaynak": "Lokman, 22 Aralık 2026 UTC: kart 08:38:17 \"Yağmur, hemen şimdi\" (soru: \"Seçin: 63 m² rehberde \\\"Hava testi\\\" neyle ve ne zaman başlasın?\"); kart 08:39:31 \"Onaylıyorum\" (soru: \"Onaylıyor musunuz: yağmur testinin doğruluk ölçüsü bu olsun mu?\"; seçeneğin yazısı: \"Su hesabı farkı en çok %2, içeri giren su 0 L, yere düşen en çok %2, telefonda saniyede en az 30 kare, 508 parça aynen.\"); 08:39:49 \"63 m² yi güncelledik tekrar bak en son halini al\"; 08:39:58 \"montaj rehberindeki en son halini\". Önceki sözler: 6 Aralık 2026 10:07:04 \"fazlasıylar yeterli tebrik ederim çok iyi iş çıkarmışsın\" (ilk yağmur taslağına); 8 Aralık 2026 12:10–12:11: istenen etkileşimli deneme sayfasıdır, video değildir; bina içine su giriyor mu görünür, ayarlar kalır.",
+ "kod": "araclar/paket/rehber/hava_testi.js; araclar/paket/rehber/sayfa.py › hava_testi_tablosu; araclar/paket/rehber/sahne.js › HAVA_TESTI yeri",
+ "test": "testler/paket/test_rehber_hava_testi.py",
+ "kural": "Rehberde 'Hava testi' sekmesi yalnız `evler` listesindeki evde açılır. Sekme bitmiş binaya yağmur yağdırır. Su, rehberin parçalarından çıkan yükseklik haritası üstünde akar. Sayfa içeri giren, yere düşen, inişlerden inen ve çatıda duran suyu litreyle yazar. Parçaların adı, adımı, sırası, yazısı ve ölçüsü değişmez. Yükleme listesi ve teklif bu sekmeyi okumaz.",
+ "evler": [
+  "TK-11"
+ ],
+ "evler_aciklama": "Şimdilik yalnız 63 m² ev (yeni özellik önce mihenk evine; Lokman, 6 Aralık 2026 11:51:57 UTC). Öteki eve yayma ayrı iş ve ayrı onaydır.",
+ "olcu": {
+  "durum": "lokman",
+  "su_hesabi_farki_en_cok": 0.02,
+  "iceri_giren_L": 0,
+  "yere_dusen_en_cok": 0.02,
+  "telefon_kare_sn_en_az": 30,
+  "parca": 508,
+  "aciklama": "Lokman, 22 Aralık 2026 08:39:31 UTC kartı; sayılar karttaki seçeneğin yazısındadır. Ölçünün nasıl hesaplandığı `olcu_tanimi`'ndadır."
+ },
+ "olcu_tanimi": {
+  "durum": "varsayim",
+  "ayar": "Başlangıç ayarı: 60 mm/saat, 15 km/saat, 225°; 36 saniye.",
+  "su_hesabi_farki": "Çözücüdeki bütün su (çatıda duran + inişten inen + kubbeden damlayan + yere düşen + içeri giren) ile ayrıca hesaplanan yağış (yağış alanı × şiddet × süre) arasındaki fark.",
+  "iceri_giren": "Çatı örtüsünün altına inen su. Tavanda, OSB'de ya da nem bariyerinde duran su da içeri girmiş sayılır.",
+  "yere_dusen": "Çatıdan iniş dışında yere inen su. Kubbenin deresi yoktur; damlalığından damlayan su ayrı yazılır ve %2'ye girmez.",
+  "aciklama": "Tanımlar oturumun okumasıdır; Lokman'ın sözü değildir."
+ },
+ "yagmur": {
+  "siddet": {
+   "ad": "Yağmur şiddeti",
+   "birim": "mm/saat",
+   "en_az": 5,
+   "en_cok": 200,
+   "adim": 5,
+   "ilk": 60
+  },
+  "ruzgar": {
+   "ad": "Rüzgâr hızı",
+   "birim": "km/saat",
+   "en_az": 0,
+   "en_cok": 60,
+   "adim": 5,
+   "ilk": 15
+  },
+  "yon": {
+   "ad": "Rüzgâr yönü (çatıdaki beyaz ok)",
+   "birim": "°",
+   "en_az": 0,
+   "en_cok": 345,
+   "adim": 15,
+   "ilk": 225
+  }
+ },
+ "kare_hedefi": 30,
+ "ortu": {
+  "parcalar": [
+   "^Trapez sac",
+   "mahya",
+   "^Alın sacı",
+   "^Metal dere",
+   "shingle"
+  ],
+  "pay_mm": 5,
+  "aciklama": "Çatı örtüsü sayılan parçalar (rehberdeki ad). Üstten bakınca en üstte başka bir parça örtüden 5 mm'den çok yukarıda görünüyorsa orada örtü açıktır. Tek başına duran 1 cm'lik hücre kıvrım çizgisidir, açıklık sayılmaz."
+ },
+ "dere_alin_bitisik": {
+  "durum": "varsayim",
+  "deger": true,
+  "en_cok_hucre": 10,
+  "aciklama": "Modelde dere alın sacının 5 mm önündedir (D-267: \"Dere 0,5 cm öne alınır\"). Veranda köşesinde bu aralık 10 cm boyunca üstten açıktır. Yağmur testi derenin arka duvarını alın sacına bitişik sayar ve bu aralığı kapalı alır. Lokman onaylamadı; hakem değildir."
+ },
+ "bakislar": [
+  {
+   "ad": "Genel",
+   "kamera": [
+    9.5,
+    7.5,
+    13.5
+   ],
+   "hedef": [
+    0,
+    1.8,
+    0
+   ]
+  },
+  {
+   "ad": "Vadi",
+   "kamera": [
+    6.3,
+    4.6,
+    -2.4
+   ],
+   "hedef": [
+    3.3,
+    2.75,
+    0.1
+   ]
+  },
+  {
+   "ad": "Dere ve iniş",
+   "kamera": [
+    5.5,
+    3.5,
+    6.6
+   ],
+   "hedef": [
+    3.5,
+    2.45,
+    4.3
+   ]
+  },
+  {
+   "ad": "Kubbe",
+   "kamera": [
+    7.4,
+    3.7,
+    3.9
+   ],
+   "hedef": [
+    4.1,
+    2.3,
+    2.2
+   ]
+  },
+  {
+   "ad": "Üstten",
+   "kamera": [
+    0.01,
+    19,
+    0.4
+   ],
+   "hedef": [
+    0,
+    2,
+    0
+   ]
+  }
+ ],
+ "metin": {
+  "sekme": "Hava testi",
+  "baslik": "Yağmur",
+  "aciklama": "Eve yağmur yağdırın. Su çatıdan dereye, dereden inişe akar. Şiddeti ve rüzgârı siz seçin.",
+  "bakis_baslik": "Bakış",
+  "yagmur_acik": "Yağmur açık",
+  "yagmur_kapali": "Yağmur kapalı",
+  "duraklat": "Duraklat",
+  "devam": "Devam et",
+  "bastan": "Baştan başlat",
+  "hiz_rengi": "Akış hızını renkle göster",
+  "delik_ac": "Deneme: çatıya delik aç",
+  "delik_kapat": "Deneme deliğini kapat",
+  "delik_aciklama": "Deneme deliği testin çalıştığını gösterir. Çatıya 30 × 30 cm delik açılır; içeri giren su artar.",
+  "ic_isaret": "İÇERİ SU",
+  "hesap": {
+   "iceri": "İçeri giren su",
+   "iceri_yok": "İçeri giren su yok: 0 L",
+   "yere": "Yere düşen",
+   "duran": "Çatıda ve derede",
+   "inis": "İnişlerden inen",
+   "kubbe": "Kubbeden damlayan",
+   "inis_no": "İniş",
+   "fark": "Su hesabı farkı",
+   "akicilik": "Akıcılık",
+   "hiz": "hız",
+   "olculuyor": "ölçülüyor"
+  },
+  "desteklenmiyor": "Bu cihaz testi çalıştıramıyor",
+  "desteklenmiyor_alt": "Testi bir bilgisayarda ya da başka bir telefonda açın.",
+  "dikkat": "Bu test bir hesaptır, laboratuvar su testi değildir. Yalnız çatıyı dener; duvarı, pencereyi ve kapıyı denemez. Rüzgârın sacların altına ittiği suyu ölçmez. Veranda köşesinde dere ile alın sacı arasındaki 5 mm aralığı kapalı sayar."
+ }
+}
