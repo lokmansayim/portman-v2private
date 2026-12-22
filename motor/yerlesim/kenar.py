@@ -264,7 +264,7 @@ def damlalik(g: dict, D: dict, t: float, kaplama: float) -> list[dict]:
 def ana_kalkanlar(g: dict, F: dict, kesit: dict) -> list[dict]:
     """Ana çatının kalkanları (baş makaslar): adı, dışarı yönü, betopanın dış yüzü ve kalkan saçağının ucu (`v`)."""
     out = []
-    for m in sorted((m for m in g["makaslar"] if m["rol"] == "bas"), key=lambda m: m["konum"]):
+    for m in (m for m in cati.ana_makaslar(g, F) if m["rol"] == "bas"):
         on = m["konum"] < F["boy"] / 2
         out.append({"ad": m["ad"], "on": on, "v_dis": -kesit["betopan"] if on else F["boy"] + kesit["betopan"], "v_uc": F["v0"] if on else F["v1"]})
     return out

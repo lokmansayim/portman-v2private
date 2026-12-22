@@ -90,16 +90,17 @@ def gozler(g: dict, hatlar: list[dict], K: dict) -> list[dict]:
 def izolasyon(g: dict, K: dict) -> list[dict]:
     """Ana çatının her makas aralığında bir şerit: dış duvarların iç yüzleri arasında (makasın uzandığı eksende), iki makasın arası (uç
     duvarların iç yüzüne kırpılır). `K`: `kalinlik` (şeridin gösterim kalınlığı)."""
-    mk = sorted(m["konum"] for m in g["makaslar"])
+    boy, derin = (g["W"], g["H"]) if g["cati"]["makas_ekseni"] == "x" else (g["H"], g["W"])
+    mk = sorted(m["konum"] for m in g["makaslar"])        # D-270: verandanınkiler dahil; aralık eve kırpılır, verandada şerit yok
     if len(mk) < 2:
         return []
     t = 2 * max((d.h for d in g["duvarlar"] if d.tur == "dis"), default=0.0)        # dış duvarın kalınlığı
-    boy, derin = (g["W"], g["H"]) if g["cati"]["makas_ekseni"] == "x" else (g["H"], g["W"])
     out = []
-    for i, (k0, k1) in enumerate(zip(mk, mk[1:]), 1):
+    for k0, k1 in zip(mk, mk[1:]):
         k0, k1 = max(k0, t), min(k1, derin - t)
         if k1 - k0 <= ESIK:
             continue
+        i = len(out) + 1
         x0, y0, x1, y1 = (t, k0, boy - t, k1) if g["cati"]["makas_ekseni"] == "x" else (k0, t, k1, boy - t)
         out.append({"kural": IZOLASYON, "parca": "serit", "alan_m2": round((boy - 2 * t) * (k1 - k0) / 1e4, 4),
                     "geo": {"tip": "kutu", "kutu": [x0, y0, g["duvar_h"], x1, y1, g["duvar_h"] + K["kalinlik"]]},

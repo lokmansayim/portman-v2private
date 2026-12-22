@@ -5,7 +5,8 @@
   "liste": "TASLAK: kiriş boyları (yan kiriş açık kenar − 10, dış kiriş parçası) Lokman uyurken önerilen seçildi; liste aşamasında sorulur",
   "cizim_olculeri": "Lokman, ön onay çizimi kartı 16 Kasım 2026 07:02:39 \"Doğru, ölçüler kalsın\": 242,5 / 250,5 ve 117 / 125 kalır, nişin köşesinde kolon yok (M-05'e bu evlerde istisna)",
   "cati": "Lokman, çatı eskizi kartı 16 Kasım 2026 08:05:51 \"52/55 öneri doğru, 67 böyle\" (soru: \"Köşe verandasının çatısı bu eskizdeki gibi mi olsun?\"; eskiz PF Kose_Verandasi_Motor/2026-11-16_cati_eskiz_r01/): 52 ve 55 m²'de verandanın çatısı ana çatının cumbası, iki vadiyle girer; 67 m²'de verandanın beşiği ana çatının kalkan yüzünde (paftada çatı yok); çatılı ön onay çizimi (PF Kose_Verandasi_Motor/2026-11-16_on_onay_cati/) kart 16 Kasım 2026 08:39:21 \"Doğru\"",
-  "ara_kolon": "Lokman, kart 16 Kasım 2026 08:42:16 \"Kolon arası en çok 565 cm\" (soru: \"Taşan verandaya ara kolonu Motor hangi uzunlukta koysun?\"; sonuç: \"Kolon ekseni arası 565 cm'yi geçerse Motor ara kolon koyar; arşivde bunu geçen yok. Daha kısada pafta ara kolon gösteriyorsa İş Emri yazar.\"): 52 m² (dış kenar 635,5) ve 67 m² (710,25) `ara_kolon` yazılmasa da 1 ara kolon alır, 55 m² (449,25) 0; 52 m²'nin ortadaki kolonu (plan onayında VARSAYIM) bu kuralla Lokman'ın sözüne dayanır"
+  "ara_kolon": "Lokman, kart 16 Kasım 2026 08:42:16 \"Kolon arası en çok 565 cm\" (soru: \"Taşan verandaya ara kolonu Motor hangi uzunlukta koysun?\"; sonuç: \"Kolon ekseni arası 565 cm'yi geçerse Motor ara kolon koyar; arşivde bunu geçen yok. Daha kısada pafta ara kolon gösteriyorsa İş Emri yazar.\"): 52 m² (dış kenar 635,5) ve 67 m² (710,25) `ara_kolon` yazılmasa da 1 ara kolon alır, 55 m² (449,25) 0; 52 m²'nin ortadaki kolonu (plan onayında VARSAYIM) bu kuralla Lokman'ın sözüne dayanır",
+  "duvar_omegasi": "D-270 (Lokman, kartlar 22 Aralık 2026 12:09:07 \"Evet, tek çatı say\" ve 12:19:09 \"Evet, bütün satırlar\"; gösterilen tabloda 67 m² ev, 100'lük duvar omegası 0 → 3): 67 m²'de verandanın çatısı ana çatının devamıdır, ev ile veranda arasındaki duvar (7,10 m) çatının altında kalan dış duvarda sayılır; `ic_kalan_dis_duvar_m` 0,0 → 7,1. 52 ve 55 m² aynı."
  },
  "evler": {
   "52m2": {
@@ -626,7 +627,7 @@
       "L 3551,2",
       "L 3551,2"
      ],
-     "ic_kalan_dis_duvar_m": 0.0,
+     "ic_kalan_dis_duvar_m": 7.1,
      "brut_m2": 66.781
     },
     "cati": {

@@ -38,10 +38,6 @@ def _sayim(L):
     return (sum(x["adet"] for x in s if x["kalem"].startswith("Trapez sac · ")), *(next(x["adet"] for x in s if x["kalem"] == k) for k in SATIRLAR[1:]))
 
 
-def _kaplama_mi(x):
-    return x["kalem"].startswith("Trapez sac") or x["kalem"] in SATIRLAR
-
-
 def _iki_parca(ie, monkeypatch):
     with monkeypatch.context() as m:
         m.setattr(VR, "ana_catinin_devami", lambda *_a: False)
@@ -65,8 +61,7 @@ def test_tek_cati_sayimi(yol, monkeypatch):
     sac = [x for x in L["satirlar"] if x["kalem"].startswith("Trapez sac · ")]
     assert [x["kalem"] for x in sac] == ["Trapez sac · ana çatı"] and "tek çatı" in sac[0]["formul"]
     assert sac[0]["adet"] == 2 * PL.TAVAN(govde + derin)            # her yüz ayrı yukarı (O9), tek beşikli evin kuralı
-    # kaplamanın dışındaki satırlar ve sacın boyu aynı
-    assert [x for x in L["satirlar"] if not _kaplama_mi(x)] == [x for x in E["satirlar"] if not _kaplama_mi(x)]
+    # sacın boyu aynı; kaplamanın dışındaki çatı satırları D-270'te (`test_d270_tek_cati_satirlari.py`)
     assert {x["olcu"] for x in sac} == {x["olcu"] for x in E["satirlar"] if x["kalem"].startswith("Trapez sac · ")}
 
 
@@ -127,11 +122,11 @@ def test_osb_alani_tek_cati(monkeypatch):
 
 def test_iki_ucta_veranda():
     """Ön ve arka verandası da ana çatının devamı olan beşik: iki derinlik eklenir, tek çatı kalır; yan parça yerinde kalır."""
-    ana, on, arka, yan = ({"ad": "ana çatı"}, {"ad": "ön veranda çatısı", "boy_cm": 200.0, "ana_devami": True},
+    ana, on, arka, yan = ({"ad": "ana çatı", "boy_cm": 773.0, "makas_kosu_cm": 753.0}, {"ad": "ön veranda çatısı", "boy_cm": 200.0, "ana_devami": True},
                           {"ad": "arka veranda çatısı", "boy_cm": 150.0, "ana_devami": True}, {"ad": "yan çatı", "boy_cm": 300.0})
-    C = [(c, {"mahya_boy": m, "yuz": 2}) for c, m in ((ana, 8.33), (on, 2.3), (arka, 1.8), (yan, 3.0))]
-    Ck, yazi = PL.kaplama_catilari(C)
-    assert [c["ad"] for c, _o in Ck] == ["ana çatı", "yan çatı"] and Ck[0][1]["mahya_boy"] == 11.83 and Ck[0][0] is ana
-    assert "ön veranda çatısı" in yazi and "arka veranda çatısı" in yazi
-    assert C[0][1]["mahya_boy"] == 8.33                               # öteki satırlar ana çatının kendi ölçüsünü okur
-    assert PL.kaplama_catilari([C[0], C[3]]) == ([C[0], C[3]], "")
+    cati = PL.ana_catiya_kat([ana, on, arka, yan], 10.0)
+    assert [c["ad"] for c in cati] == ["ana çatı", "yan çatı"] and cati[0]["boy_cm"] == 1123.0 and cati[0]["makas_kosu_cm"] == 1103.0
+    yazi = PL.tek_cati_yazisi(cati[0], 11.83)
+    assert "ön veranda çatısı" in yazi and "arka veranda çatısı" in yazi and "8,330 + 3,500 m" in yazi
+    assert ana == {"ad": "ana çatı", "boy_cm": 773.0, "makas_kosu_cm": 753.0}      # girdi değişmez
+    assert PL.ana_catiya_kat([ana, yan], 10.0) == [ana, yan] and PL.tek_cati_yazisi(ana, 8.33) == ""

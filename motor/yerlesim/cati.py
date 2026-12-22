@@ -31,6 +31,12 @@ def cerceve(g: dict) -> dict:
             "v_bas": g["baslangic"]["y" if mx else "x"]}
 
 
+def ana_makaslar(g: dict, F: dict) -> list[dict]:
+    """Evin boyundaki makaslar, konum sırasıyla. D-270: ana çatının devamı olan verandanın makasları da `g["makaslar"]`dadır (tek çatı); kalkan
+    parçaları (betopan, Z, alın sacı, C kapama) orada verandanın kendi çerçevesindedir, ev ile veranda arasındaki duvarda kalkan yok."""
+    return sorted((m for m in g["makaslar"] if -ESIK <= m["konum"] <= F["boy"] + ESIK), key=lambda m: m["konum"])
+
+
 def _ust(F: dict, u: float) -> float:
     """Makas üst başlığının üst yüzünün kotu (cm)."""
     return F["zs"] + 10 + (min(u, F["aciklik"] - u) + F["s"]) * F["eg"]
@@ -156,7 +162,7 @@ def betopan(g: dict, K: dict, F: dict | None = None, kalkanlar: list[dict] | Non
                      (F["um"], _ust(F, F["um"])), (-F["s"], _ust(F, -F["s"]))])
     if kalkanlar is None:
         kalkanlar = [{"ad": m["ad"], **dict(zip(("v0", "v1"), (-t, 0.0) if m["konum"] < F["boy"] / 2 else (F["boy"], F["boy"] + t)))}
-                     for m in sorted((m for m in g["makaslar"] if m["rol"] == "bas"), key=lambda m: m["konum"])]
+                     for m in ana_makaslar(g, F) if m["rol"] == "bas"]
     out = []
     for kk in kalkanlar:
         ad, v0, v1 = kk["ad"], kk["v0"], kk["v1"]
