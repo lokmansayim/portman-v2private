@@ -787,7 +787,7 @@ def _veranda_catilari(plan, ie: dict) -> list[dict]:
                             "kalkan": 1, "kalkan_kirisli": True, "capraz": False, "acik": True, "mahya_boy_cm": derin + s,
                             "sacak_hatlari_m": [round((derin + s) / 100, 3)] * 2,
                             "not": "Motor (BK-14): ana çatının kalkan yüzünde, ana çatıya paralel küçük beşik; dış kenarda saçak",
-                            **({"ana_devami": True} if VR.ana_catinin_devami(plan, ie, v) else {})})   # D-268: kaplaması ana çatıyla tek çatı
+                            **({"ana_devami": True} if VR.ana_catinin_devami(plan, ie, v) else {})})   # D-269: kaplaması ana çatıyla tek çatı
         else:
             out.append({"ad": ad, "tip": "tek_yon", "aciklik_cm": derin, "boy_cm": en, "egim_yuzde": float(c["egim_yuzde"]), "sacak_cm": s,
                         "kalkan": 0, "acik": True, "sacak_hatlari_m": [round((en + 2 * s) / 100, 3)],
@@ -1705,7 +1705,7 @@ def cati_olculeri(c: dict) -> dict:
 
 
 def kaplama_catilari(C: list) -> tuple[list, str]:
-    """D-268 (BK-158; Lokman, 22 Aralık 2026 09:41:11 UTC: "iki parça saymasın düzeltebilirsin sorun yok"): çatı kaplaması satırlarının (sac ya
+    """D-269 (BK-159; Lokman, 22 Aralık 2026 09:41:11 UTC: "iki parça saymasın düzeltebilirsin sorun yok"): çatı kaplaması satırlarının (sac ya
     da panel, mahya, mahya bandı, OSB, nem bariyeri, kaplama vidası) saydığı çatılar. Ana çatının devamı olan veranda beşiği (`ana_devami`,
     `veranda.ana_catinin_devami`) ana çatıya eklenir: mahya boyu ana mahya + veranda derinliği; ana çatının o uçtaki saçağı verandanın dış ucuna
     geçer, iki kez sayılmaz. Döner: (çatılar, satırın formülüne eklenen yazı). Devam yoksa `C`'nin kendisi ve boş yazı (liste aynen)."""
@@ -1713,7 +1713,7 @@ def kaplama_catilari(C: list) -> tuple[list, str]:
     if not devam:
         return C, ""
     (ana, ao), ek = C[0], sum(c["boy_cm"] for c in devam) / 100
-    yazi = f"; {' + '.join([ana['ad']] + [c['ad'] for c in devam])} tek çatı, mahya {od(ao['mahya_boy'], 3)} + {od(ek, 3)} m (D-268)"
+    yazi = f"; {' + '.join([ana['ad']] + [c['ad'] for c in devam])} tek çatı, mahya {od(ao['mahya_boy'], 3)} + {od(ek, 3)} m (D-269)"
     return [(ana, {**ao, "mahya_boy": round(ao["mahya_boy"] + ek, 4)})] + [(c, o) for c, o in C[1:] if not c.get("ana_devami")], yazi
 
 
@@ -2707,7 +2707,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
                  "KT-01 (çok düzlemli çatı) toplamı tuttu; TK-03 paftası: 375 × 11, 500 × 6, 405 × 10")
     kirma_ana = any(c["tip"] == "kirma" for c, _o in C)
     pan_boy_adet = None                                         # dizilimle yazılan kaplamanın boy → adet (vida bundan)
-    (Ck, tek_cati), n_ana = kaplama_catilari(C), 0               # D-268: ana çatının devamı olan veranda beşiğinin kaplaması ana çatıyla tek çatı
+    (Ck, tek_cati), n_ana = kaplama_catilari(C), 0               # D-269: ana çatının devamı olan veranda beşiğinin kaplaması ana çatıyla tek çatı
     if ck_ is not None and kirma_ana and not sandvic:           # İE-29: tek uçlu kırmanın kaplaması da yüz yüz, kitabın kırma çatı dizilimiyle
         from .genel.girdi_genel import _dizilim                 # (kırma yüzünün üçgen şeritleri; sandviçte yukarıdaki satır)
         k_dz = {**k, "trapez_sac_kapatma_m": {**k["trapez_sac_kapatma_m"], "deger": kap_m}} if trapez else k   # D-50: prefabrikte 100 cm
@@ -2902,7 +2902,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
     ekle("1008", "16 mm betopan ve kapı kolu vidası (3,9 × 32)", "adet", V["betopan_vidasi"], "Kural (O16)", f"sabit {V['betopan_vidasi']}", "PK-07 ve Şablon B 500 tuttu; PK-01 250")
     L_vida = (sum(b * 10 / Vk["trapez_panel_boyu_bolu_mm"] * n for b, n in pan_boy_adet.items()) if pan_boy_adet is not None else   # İE-29: kırmada dizilimden
               sum(boy_mm(o["egik"]) / Vk["trapez_panel_boyu_bolu_mm"] * (n_ana if c is ana and n_ana else TAVAN(o["yuz"] * o["mahya_boy"] / kap_m))
-                  for c, o in Ck))                              # D-268: tek sayılan çatıda vida, listeye yazılan kaplama adedinden
+                  for c, o in Ck))                              # D-269: tek sayılan çatıda vida, listeye yazılan kaplama adedinden
     ky = V["kaplama_yuvarlama"]
     ekle("1008", "Trapez vida 5,5 × 110 (sandviç panel)" if sandvic else ("Trapez vida 5,5 × 60 (trapez sac)" if trapez else
                                                                          ("Trapez vida 5,5 × 60 (metal kiremit)" if kiremit else "Trapez vida 5,5 × 76 (tek kat panel)")),

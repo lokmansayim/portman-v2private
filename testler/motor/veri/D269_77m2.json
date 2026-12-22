@@ -1,13 +1,13 @@
 {
- "is_emri_no": "PM-D268-77M2",
+ "is_emri_no": "PM-D269-77M2",
  "revizyon": 1,
  "talep": {
   "bayi": {
    "kod": "TEST",
-   "ad": "D-268 test"
+   "ad": "D-269 test"
   },
-  "musteri_adi": "D-268 test",
-  "metin": "D-268 test girdisi: 77 m² 2+1 tek kat prefabrik ev; gövde 763 × 773 cm, ön cephede 237 cm taşan veranda, beşik çatı verandanın üstüne uzar."
+  "musteri_adi": "D-269 test",
+  "metin": "D-269 test girdisi: 77 m² 2+1 tek kat prefabrik ev; gövde 763 × 773 cm, ön cephede 237 cm taşan veranda, beşik çatı verandanın üstüne uzar."
  },
  "yapi": {
   "sistem": "prefabrik",
@@ -274,7 +274,7 @@
   "plan_olcusu": "en_boy"
  },
  "varsayimlar": [
-  "Lokman'ın 22 Aralık 2026 09:11:26 UTC onayladığı 77 m² teklif evinin planı ve çatısı; müşteri adı ve sohbet notları çıkarıldı. Yalnız çatı kaplamasının sayımı için (D-268); mühürlü teklif bu girdiden yeniden üretilmez."
+  "Lokman'ın 22 Aralık 2026 09:11:26 UTC onayladığı 77 m² teklif evinin planı ve çatısı; müşteri adı ve sohbet notları çıkarıldı. Yalnız çatı kaplamasının sayımı için (D-269); mühürlü teklif bu girdiden yeniden üretilmez."
  ],
  "eksikler": []
 }

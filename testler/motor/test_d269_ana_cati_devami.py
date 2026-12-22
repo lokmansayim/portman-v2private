@@ -1,4 +1,4 @@
-"""D-268 (BK-158; Lokman 22 Aralık 2026 09:41:11 UTC: "iki parça saymasın düzeltebilirsin sorun yok"): verandanın üstüne uzayan beşik çatı tek
+"""D-269 (BK-159; Lokman 22 Aralık 2026 09:41:11 UTC: "iki parça saymasın düzeltebilirsin sorun yok"): verandanın üstüne uzayan beşik çatı tek
 çatıdır; yükleme listesi çatı kaplamasını (sac, mahya, mahya bandı, OSB, nem bariyeri, kaplama vidası) ev ve veranda diye iki parça saymaz.
 Hakem: onaylı 97 m² 2+1 evin iki kaydı, veranda ayrı çatıyla (PA-55) ve tek beşikle (PA-55-B, D-180); sac ve mahya satırları aynı olmalı.
 Kural satırı `kurallar/prefabrik/ana_cati_devami.json`. Kural parçayı taşıyan her evde koşar (D-183 madde 4)."""
@@ -16,7 +16,7 @@ from motor import prefabrik_liste as PL  # noqa: E402
 from motor import veranda as VR  # noqa: E402
 
 KURAL = json.loads((KOK / "kurallar/prefabrik/ana_cati_devami.json").read_text(encoding="utf-8"))
-EV77 = "testler/motor/veri/D268_77m2.json"
+EV77 = "testler/motor/veri/D269_77m2.json"
 # ev: (gövdenin mahyası m, veranda derinliği m, iki parça sayımında sac / mahya / bant / vida, tek çatıda sac / mahya / bant / vida)
 TABLO = {
     EV77: (8.33, 2.37, (24, 12, 2, 600), (22, 11, 2, 500)),
@@ -49,7 +49,7 @@ def _iki_parca(ie, monkeypatch):
 
 
 def test_kural_satiri():
-    assert KURAL["kural"] == "D-268" and KURAL["durum"] == "onaylı"
+    assert KURAL["kural"] == "D-269" and KURAL["durum"] == "onaylı"
     assert any("iki parça saymasın düzeltebilirsin sorun yok" in s for s in KURAL["soz"])
     assert (KOK / KURAL["test"]).name == Path(__file__).name
     assert VR.ANA_CATI_DEVAMI == KURAL["deger"]
