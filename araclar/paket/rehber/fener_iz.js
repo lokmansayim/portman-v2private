@@ -40,6 +40,8 @@ const fs = require('fs'), path = require('path');
   fs.mkdirSync(out, { recursive: true });
   const iz = { hatalar };
   await p.waitForFunction(() => window.__fener.acik(), null, { timeout: 60000 });            // deneme sayfası Fener'le açılır
+  // Sahne her karede yenilenir; yavaş makinede kare seyrektir. Bu yüzden süreyle birlikte en az `n` kare de beklenir.
+  const sur = async (ms, n = 4) => { await p.waitForTimeout(ms); await p.evaluate(n => new Promise(r => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n); };
   if (is === 'olcu') {
   // sahnenin hâli: ışık, sis, zemin, ön onay sayfası, kamera sınırı, tuval ölçüsü ve bütün parçaların yeri ile görünürlüğü
   const hal = () => p.evaluate(() => { const m = window.__montaj; let k = m.parts[0].obj; while (k.parent) k = k.parent; const isik = [], sayfa = [];
@@ -49,9 +51,9 @@ const fs = require('fs'), path = require('path');
     const c = document.querySelector('.app canvas') || document.querySelector('canvas');
     return { isik, sayfa, sis: [k.fog.near, k.fog.far, k.fog.color.getHexString()], zemin: k.background.getHexString(), enYakin: m.controls.minDistance, dokunma: [m.controls.touches.ONE, m.controls.touches.TWO, m.controls.mouseButtons.LEFT], cati: document.getElementById('roofTog').getAttribute('aria-pressed'), tuval: [c.width, c.height],
       parca: m.parts.length, parcalar: h, gruplar: [...new Set(m.parts.map(q => q.obj.parent))].map(g => g.visible), sahne: k.children.length, kopya: !!k.children.find(o => o.name === 'Fener'), pano: getComputedStyle(document.getElementById('fenPane')).display }; });
-  await p.click('#tabAdim'); await p.evaluate(() => { window.__montaj.controls.enableDamping = false; window.__montaj.goTo(0, false); }); await p.waitForTimeout(800);
+  await p.click('#tabAdim'); await p.evaluate(() => { window.__montaj.controls.enableDamping = false; window.__montaj.goTo(0, false); }); await sur(800);
   iz.once = await hal();
-  await p.click('#tabFen'); await p.waitForTimeout(500); iz.acikken = await hal();
+  await p.click('#tabFen'); await sur(500); iz.acikken = await hal();
   iz.adlar = await p.evaluate(() => window.__montaj.parts.map(q => q.obj.userData.info.ad));
   iz.kopya = await p.evaluate(() => new Set(window.__fener.M().kayit.map(r => r.p)).size);
   // bakışlar ve ek noktalar: [ad, kamera, hedef, fener, genişlik cm, çatı gizli]
@@ -66,16 +68,14 @@ const fs = require('fs'), path = require('path');
       for (let q = 0; q < a.length; q += 4) { const na = a[q] + 256 * a[q + 1], nk = k[q] + 256 * k[q + 1]; if (nk && k[q + 2] > 127) { isikta++; if (na) { pay[na - 1] = (pay[na - 1] || 0) + 1; const d = a[q + 2] >> 1, x = (na - 1) + '|' + d; if (d) katman[x] = (katman[x] || 0) + 1; } if (na !== nk || a[q + 2] & 1) kesik++; } else { dis++; if (na !== nk || a[q + 2] & 1) disFark++; } }
       return { isikta, dis, disFark, kesik, pay, katman, yer: F.yer(), liste: F.gorunen().map(q => ({ p: q.p, ad: q.ad, pay: q.pay, katman: q.katman.map(x => [x.ad, x.pay]) })), isin: [F.sayim.top, F.sayim.n], yazi: [...document.querySelectorAll('#fnL span')].map(x => x.textContent), rozet: document.getElementById('badgeTitle').textContent, etiket: [...document.querySelectorAll('.fnet')].map(x => x.textContent) };
     }, [kam, hed, fen, cap, cati]) });
-    if (i < 7) { await p.waitForTimeout(250); await p.screenshot({ path: path.join(out, `bakis_${i}.png`) }); }
+    if (i < 7) { await sur(250, 2); await p.screenshot({ path: path.join(out, `bakis_${i}.png`) }); }
   }
   await p.evaluate(() => { window.__fener.birak(); window.__fener.cati(true); });          // çatı gizliyken kapanır: rehberde çatı yerine gelmeli
-  await p.click('#tabAdim'); await p.waitForTimeout(500); await p.evaluate(() => window.__montaj.goTo(0, false)); await p.waitForTimeout(800); iz.sonra = await hal();
+  await p.click('#tabAdim'); await sur(500); await p.evaluate(() => window.__montaj.goTo(0, false)); await sur(800); iz.sonra = await hal();
   } else {
   // fare, düğmeler ve parmak: [fenerin yeri, asılı mı, kameranın yeri, ışığın genişliği, gece mi, çatı gizli mi]
   const oku = () => p.evaluate(() => { const F = window.__fener, m = window.__montaj; return { yer: F.yer().p, asili: F.ay.asili, kamera: m.camera.position.toArray(), cap: F.ay.cap, gece: F.ay.gece, cati: document.getElementById('fnCat').getAttribute('aria-pressed') === 'true' }; });
-  // fener hedefine karelerle yaklaşır: en az 1,5 saniye ve en az 8 kare beklenir (yavaş makinede kare seyrektir)
-  const kare = n => p.evaluate(n => new Promise(r => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
-  const bekle = async () => { await p.waitForTimeout(1500); await kare(8); }, D = iz.dokunus = {};
+  const bekle = () => sur(1500, 8), D = iz.dokunus = {};          // fener hedefine karelerle yaklaşır
   // Ev bırakılınca dönüşü her karede yavaşlar (üç boyutlu sahnenin sönümü). Saniyede birkaç kare çizen makinede bu, sonraki adıma taşar;
   // "ev dönmez" ölçüsünden önce kalan dönüş bitirilir.
   const durdur = () => p.evaluate(() => { const c = window.__montaj.controls; c.enableDamping = false; c.update(); c.enableDamping = true; });
