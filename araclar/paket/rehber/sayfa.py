@@ -58,6 +58,21 @@ def pencere_duzeni_tablosu(kod: str | None) -> dict:
                                "kamera": {k: t["kamera"][k] for k in ("uzaklik_m", "yan_m", "yukari_m", "sure_sn")}, "oynatma_sn": t["oynatma_sn"]}}
 
 
+HAVA = D.parents[2] / "kurallar" / "rehber" / "hava_testi.json"
+HAVA_YERI = "/*__HAVA_TESTI__*/"                              # `sahne.js`'te sekmenin yeri; listede olmayan evde boş kalır
+
+
+def hava_testi_tablosu(kod: str | None) -> dict:
+    """Hava testi sekmesi (BK-158, D-268): yalnız kural dosyasının `evler` listesindeki evin sayfa verisine `hava_testi` eklenir (yağmurun
+    sınırları, bakışlar, yazılar) ve sayfaya `hava_testi.js` girer. Öteki evlerde boş döner; sayfaları aynı kalır."""
+    t = json.loads(HAVA.read_text(encoding="utf-8"))
+    if kod not in t["evler"]:
+        return {}
+    # kural dosyasının açıklamaları ve durumları sayfaya girmez (site herkese açıktır; iç not taşımaz)
+    return {"hava_testi": {**t["metin"], **{k: t[k] for k in ("yagmur", "kare_hedefi", "bakislar")}, "dere_alin_bitisik": {"deger": t["dere_alin_bitisik"]["deger"]},
+                           "ortu": {k: t["ortu"][k] for k in ("parcalar", "pay_mm")}}}
+
+
 SAC = D.parents[2] / "kurallar" / "rehber" / "sac_parcalari.json"
 
 
@@ -73,8 +88,10 @@ def metin(d: dict, gorseller: list | None = None, kagit: dict | None = None) -> 
     """`gorseller`: galerinin [[src, başlık], …]'ı (`galeri.uret`; boşsa "Render görselleri" düğmesi görünmez). `kagit`: evin altına serilen
     ön onay sayfası (`kagit.kur`; yoksa temel plak görünür, İE-15 K6)."""
     k = d["kabuk"]
-    d = {**d, **renk_tablosu(), **sac_tablosu(), **dis_renk_tablosu(d.get("kod")), **pencere_duzeni_tablosu(d.get("kod"))}
-    s = (D / "kabuk.html").read_text(encoding="utf-8").replace("__SCRIPT__", (D / "sahne.js").read_text(encoding="utf-8"))
+    d = {**d, **renk_tablosu(), **sac_tablosu(), **dis_renk_tablosu(d.get("kod")), **pencere_duzeni_tablosu(d.get("kod")),
+         **hava_testi_tablosu(d.get("kod"))}
+    js = (D / "sahne.js").read_text(encoding="utf-8").replace(HAVA_YERI, "\n" + (D / "hava_testi.js").read_text(encoding="utf-8") if "hava_testi" in d else "")
+    s = (D / "kabuk.html").read_text(encoding="utf-8").replace("__SCRIPT__", js)
     s = s.replace("__DATA__", json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     gal = json.dumps(gorseller or [], ensure_ascii=False).replace("</", "<\\/")
     kg = json.dumps(kagit, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

@@ -3020,7 +3020,7 @@ if (PDZ && PD.length && DR && renderer) {
   const kapa = () => { pane.style.display = 'none'; tb.setAttribute('aria-selected', 'false'); acik = false; kapat(); isaret(); };
   tb.addEventListener('click', ac); $('tabRenk').addEventListener('click', kapa); $('tabAdim').addEventListener('click', kapa);
   window.__penDuzen = { uygula, sec, ac, PD, CEPHE, yaklas, acik: () => acik };
-}
+}/*__HAVA_TESTI__*/
 /* Render görselleri (Blender Cycles; montaj hâli, ham malzeme) */
 const GORSELLER = __GORSELLER__;
 {
