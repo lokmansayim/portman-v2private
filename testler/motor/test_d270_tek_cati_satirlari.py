@@ -130,3 +130,33 @@ def test_3d_sayi_tutmazsa_esit_aralik():
     assert yer == [-125.0, 2.75, 130.5, 258.25, 386.0] and "eşit aralıklı 5 makas" in uyari[0]
     u.G = {}
     assert u._devam_makaslari([5.0, 256.0], 261.0, 10.0, uyari) == [5.0, 256.0] and len(uyari) == 1
+
+
+def test_bas_makas_dis_kirisin_ekseninde():
+    """Dış duvar 16 cm olsa da verandanın baş makası 10 cm'lik dış kirişin eksenindedir; öteki uçta baş makas uç duvarın ekseninde."""
+    u = object.__new__(ifc_uret.IfcUretici)
+    u.G, uyari = {"cati_devami": [225.0, 0.0]}, []
+    yer = u._devam_makaslari([8.0, 133.5, 259.0], 267.0, 16.0, uyari)
+    assert yer == [-220.0, -106.0, 8.0, 133.5, 259.0] and uyari == []
+
+
+@pytest.mark.parametrize("yol, orta", [(EV67, 7), (EV97, 10)])
+def test_kart_modelinde_kalkan_parcalari(yol, orta, tmp_path):
+    """Kart modelinde (3B) makas, baş makas betopanı, alın sacı, Z ve C kapama tek beşikli kayıttaki gibi: ev ile veranda arasındaki duvarda
+    kalkan parçası yok, yavru makas yok; izolasyon şeritleri 1. aralıktan başlar."""
+    import ifcopenshell
+    import ifcopenshell.util.element as ue
+    from motor import kart_model as KM
+    ie = json.loads((KOK / yol).read_text(encoding="utf-8"))
+    ifc_uret.uret(copy.deepcopy(ie), tmp_path / "ev.ifc")
+    say = KM.kart_modeli(tmp_path / "ev.ifc", tmp_path / "kart.ifc", ie["cati"]["tip"], is_emri=ie, plan=ifc_uret.hazirla(ie), elektrik=True, kenar=True)
+    adet = {k["kod"]: k["adet"] for k in say["kartlar"]}
+    assert {k: adet[k] for k in ("MA-01", "MA-02", "MA-03", "BT-01", "CK-03", "CK-04", "CK-05")} == {
+        "MA-01": 2, "MA-02": orta, "MA-03": 0, "BT-01": 6, "CK-03": 4, "CK-04": 4, "CK-05": 4}
+    assert adet["BT-01"] == _adet(_liste(yol), "Baş makas betopanı")
+    f = ifcopenshell.open(str(tmp_path / "kart.ifc"))
+    def bilgi(e, ad):
+        return next((s[ad] for s in ue.get_psets(e).values() if ad in s), None)
+    son = f"MAKAS_{orta + 2:02d}"
+    assert {bilgi(e, "Makas") for e in f.by_type("IfcElement") if (e.Name or "").startswith(("BETOPAN_", "BAS_MAKAS_Z_", "ALIN_SACI_"))} == {son}
+    assert min(bilgi(e, "Aralik") for e in f.by_type("IfcElement") if (e.Name or "").startswith("IZOLASYON_")) == 1

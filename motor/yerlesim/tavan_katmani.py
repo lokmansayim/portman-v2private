@@ -90,11 +90,11 @@ def gozler(g: dict, hatlar: list[dict], K: dict) -> list[dict]:
 def izolasyon(g: dict, K: dict) -> list[dict]:
     """Ana çatının her makas aralığında bir şerit: dış duvarların iç yüzleri arasında (makasın uzandığı eksende), iki makasın arası (uç
     duvarların iç yüzüne kırpılır). `K`: `kalinlik` (şeridin gösterim kalınlığı)."""
-    mk = sorted(m["konum"] for m in g["makaslar"])
+    boy, derin = (g["W"], g["H"]) if g["cati"]["makas_ekseni"] == "x" else (g["H"], g["W"])
+    mk = sorted(m["konum"] for m in g["makaslar"] if -ESIK <= m["konum"] <= derin + ESIK)     # D-270: verandanın makasları şerit almaz
     if len(mk) < 2:
         return []
     t = 2 * max((d.h for d in g["duvarlar"] if d.tur == "dis"), default=0.0)        # dış duvarın kalınlığı
-    boy, derin = (g["W"], g["H"]) if g["cati"]["makas_ekseni"] == "x" else (g["H"], g["W"])
     out = []
     for i, (k0, k1) in enumerate(zip(mk, mk[1:]), 1):
         k0, k1 = max(k0, t), min(k1, derin - t)

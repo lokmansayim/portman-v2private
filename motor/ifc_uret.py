@@ -831,12 +831,15 @@ class IfcUretici:
         d0, d1 = self.G.get("cati_devami") or (0.0, 0.0)
         if not (d0 or d1):
             return konumlar
-        n0, n1 = (math.ceil(b / 125.5 - 1e-6) for b in (d0, d1))
-        tum = ([td / 2 - d0 * i / n0 for i in range(n0, 0, -1)] + list(konumlar) + [boy - td / 2 + d1 * i / n1 for i in range(1, n1 + 1)])
+        yarim = VR.KIRIS_CM / 2
+        bas, son = (yarim - d0 if d0 else td / 2), (boy + d1 - yarim if d1 else boy - td / 2)      # verandada dış kirişin ekseni
+        b0, b1 = td / 2 - bas, son - (boy - td / 2)
+        n0, n1 = (math.ceil(b / 125.5 - 1e-6) for b in (b0, b1))
+        tum = ([td / 2 - b0 * i / n0 for i in range(n0, 0, -1)] + list(konumlar) + [boy - td / 2 + b1 * i / n1 for i in range(1, n1 + 1)])
         n_liste = math.ceil((boy + d0 + d1 - 2 * td) / 125.5 - 1e-6) + 1
         if len(tum) != n_liste:
             uyari.append(f"makas yeri: evin ve verandanın aralıklarıyla {len(tum)} makas, listede {n_liste}; tek çatının boyunda eşit aralıklı {n_liste} makas")
-            tum = [td / 2 - d0 + i * (boy + d0 + d1 - td) / (n_liste - 1) for i in range(n_liste)]
+            tum = [bas + i * (son - bas) / (n_liste - 1) for i in range(n_liste)]
         return tum
 
     def cati(self):
