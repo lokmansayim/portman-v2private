@@ -1,0 +1,79 @@
+{
+ "kod": "PA74",
+ "gosterim": "PA-74",
+ "durum": "gecerli",
+ "sablon": "adaylar/PA74.json",
+ "gorsel": "adaylar/PA74.png",
+ "referans_model": "PA-74",
+ "yapi_turu": "prefabrik",
+ "kat": 1,
+ "oda_programi": "2+1",
+ "katalog_m2": 55.0,
+ "kapali_m2": 47.2,
+ "veranda_m2": 8.12,
+ "ozet": {
+  "grid": {
+   "x_pano": 7.5,
+   "y_pano": 4.5
+  },
+  "dis_olcu_cm": [
+   946.25,
+   584.75
+  ],
+  "brut_m2": 55.33,
+  "pano": 36,
+  "pencere": 5,
+  "kapi": 4,
+  "odalar": {
+   "Y.ODASI": 5.97,
+   "Y.ODASI 2": 9.48,
+   "WC": 3.0,
+   "SALON": 25.07,
+   "VERANDA": 8.12
+  }
+ },
+ "kaynak": {
+  "metin": "",
+  "dosya": "testler/havuz/is_emirleri/HD142.json",
+  "ayna": null,
+  "karar": "D-265",
+  "standart": true,
+  "kart_kiyasi": {
+   "kart": "HD-142",
+   "kart_sha256": "0af44a2976c8b8cb584ccdd73fe06f23a7a724b2fe041404c55674bedeae764c",
+   "sonuc": "geçti",
+   "olcum": {
+    "dis_olcu_cm": [
+     946.25,
+     584.75
+    ],
+    "acikla_olcu_cm": [
+     946.25,
+     584.75
+    ],
+    "brut_m2": 55.33,
+    "kubbe_m2": 0.0,
+    "yatak_odasi": 2,
+    "pencereler": {
+     "120x120": 2,
+     "180x120": 1,
+     "240x180": 1,
+     "60x40": 1
+    },
+    "dis_kapi": 1,
+    "ic_kapi": 3,
+    "veranda": 1,
+    "kat": 1
+   }
+  },
+  "havuz_denetimi": {
+   "sonuc": "geçti",
+   "karar": "D-112",
+   "uyarilar": [
+    "HD-02: Pencere SALON 180x120: panodan geniş pencere oda ortasına alınmadı; ızgara panosunda kaldı",
+    "HD-06: ['makas yeri (ana çatı): saçak duvarının pano ekleri düzensiz (10 makas, listede 9; aralıklar 125.5, 62.75, 125.5, 125.5, 62.75, 125.5, 125.5, 125.5, 57.75); eşit aralıklı 9 makas']"
+   ]
+  }
+ },
+ "not": ""
+}
