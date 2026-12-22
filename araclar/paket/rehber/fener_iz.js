@@ -47,7 +47,7 @@ const fs = require('fs'), path = require('path');
     let h = 0; const kat = v => { h = (Math.imul(h, 31) + Math.round(v * 1e5)) | 0; };
     m.parts.forEach(q => { q.obj.updateMatrixWorld(true); kat(q.obj.visible ? 1 : 0); for (const c of q.obj.userData.info.ad) kat(c.charCodeAt(0)); q.obj.traverse(o => { kat(o.visible ? 1 : 0); o.matrixWorld.elements.forEach(kat); }); });
     const c = document.querySelector('.app canvas') || document.querySelector('canvas');
-    return { isik, sayfa, sis: [k.fog.near, k.fog.far, k.fog.color.getHexString()], zemin: k.background.getHexString(), enYakin: m.controls.minDistance, dokunma: [m.controls.touches.ONE, m.controls.touches.TWO], tuval: [c.width, c.height],
+    return { isik, sayfa, sis: [k.fog.near, k.fog.far, k.fog.color.getHexString()], zemin: k.background.getHexString(), enYakin: m.controls.minDistance, dokunma: [m.controls.touches.ONE, m.controls.touches.TWO, m.controls.mouseButtons.LEFT], cati: document.getElementById('roofTog').getAttribute('aria-pressed'), tuval: [c.width, c.height],
       parca: m.parts.length, parcalar: h, gruplar: [...new Set(m.parts.map(q => q.obj.parent))].map(g => g.visible), sahne: k.children.length, kopya: !!k.children.find(o => o.name === 'Fener'), pano: getComputedStyle(document.getElementById('fenPane')).display }; });
   await p.click('#tabAdim'); await p.evaluate(() => { window.__montaj.controls.enableDamping = false; window.__montaj.goTo(0, false); }); await p.waitForTimeout(800);
   iz.once = await hal();
@@ -55,7 +55,7 @@ const fs = require('fs'), path = require('path');
   iz.adlar = await p.evaluate(() => window.__montaj.parts.map(q => q.obj.userData.info.ad));
   iz.kopya = await p.evaluate(() => new Set(window.__fener.M().kayit.map(r => r.p)).size);
   // bakışlar ve ek noktalar: [ad, kamera, hedef, fener, genişlik cm, çatı gizli]
-  const EK = [['Köşe', [-7.0, 1.9, 5.0], [-3.8, 1.35, 3.7], [-3.82, 1.35, 3.95], 100, false], ['Veranda duvarı', [6.4, 1.9, -5.2], [2.6, 1.4, -1.2], [2.57, 1.45, -1.35], 110, false], ['Kapı', [6.2, 1.7, -0.9], [2.5, 1.2, -0.4], [2.57, 1.2, -0.3], 180, false],
+  const EK = [['Köşe', [-7.0, 1.9, 5.0], [-3.8, 1.35, 3.7], [-3.82, 1.35, 3.95], 100, false], ['Veranda duvarı', [6.4, 1.9, -5.2], [2.6, 1.4, -1.2], [2.57, 1.45, -1.35], 110, false], ['Veranda ön duvarı', [4.4, 1.7, -3.4], [3.2, 1.4, 0.3], [3.2, 1.4, 0.25], 110, false], ['Kapı', [6.2, 1.7, -0.9], [2.5, 1.2, -0.4], [2.57, 1.2, -0.3], 180, false],
     ['Mahya', [1.5, 6.5, -5.5], [-0.5, 3.9, 0], [-0.4, 4.2, 0], 180, false], ['Pencere', [-2.2, 1.7, 8.0], [-2.2, 1.4, 4.2], [-1.9, 1.3, 4.18], 140, false], ['İç köşe', [2.0, 4.6, 0.4], [-0.6, 1.2, -1.6], [-0.63, 1.5, -1.4], 120, true], ['Yan bakış', [-1.2, 1.6, 6.2], [2.0, 1.3, 4.2], [2.5, 1.35, 4.18], 160, false]];
   iz.noktalar = [];
   const say = (await p.evaluate(() => JSON.parse(document.getElementById('pafta').textContent).fener.bakislar)).map(B => [B.ad, B.kamera, B.hedef, B.fener, B.genislik, !!B.cati_gizli]).concat(EK);
@@ -68,7 +68,7 @@ const fs = require('fs'), path = require('path');
     }, [kam, hed, fen, cap, cati]) });
     if (i < 7) { await p.waitForTimeout(250); await p.screenshot({ path: path.join(out, `bakis_${i}.png`) }); }
   }
-  await p.evaluate(() => { window.__fener.birak(); window.__fener.cati(false); });
+  await p.evaluate(() => { window.__fener.birak(); window.__fener.cati(true); });          // çatı gizliyken kapanır: rehberde çatı yerine gelmeli
   await p.click('#tabAdim'); await p.waitForTimeout(500); await p.evaluate(() => window.__montaj.goTo(0, false)); await p.waitForTimeout(800); iz.sonra = await hal();
   } else {
   // fare, düğmeler ve parmak: [fenerin yeri, asılı mı, kameranın yeri, ışığın genişliği, gece mi, çatı gizli mi]
@@ -90,6 +90,13 @@ const fs = require('fs'), path = require('path');
   await bekle(); D.parmak1b = await oku();
   await dokun('touchStart', [xy(0.4, 0.5), xy(0.6, 0.5)]); for (let i = 1; i <= 5; i++) await dokun('touchMove', [xy(0.4 + 0.02 * i, 0.5), xy(0.6 + 0.02 * i, 0.5)]); await dokun('touchEnd', []); await bekle(); D.parmak2 = await oku();
   await dokun('touchStart', [xy(0.2, 0.70)]); await dokun('touchEnd', []); await bekle(); D.parmak3 = await oku();
+  // kalem parmak gibidir: asılı değilken feneri gezdirir, ev dönmez
+  for (let q = 0, o = null; q < 40; q++) { const k = (await oku()).kamera; if (o && k.every((v, i) => Math.abs(v - o[i]) < 1e-5)) break; o = k; await p.waitForTimeout(400); }   // evin dönüşü yavaşlayarak durur; önce beklenir
+  D.kalem0 = await oku();
+  const kalem = async (tip, [x, y]) => { await c.send('Input.dispatchMouseEvent', { type: tip, x, y, button: 'left', buttons: tip === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' }); await p.waitForTimeout(60); };
+  await kalem('mousePressed', xy(0.25, 0.70)); for (let i = 1; i <= 5; i++) await kalem('mouseMoved', xy(0.25 + 0.03 * i, 0.70)); await bekle(); D.kalem = await oku(); await kalem('mouseReleased', xy(0.40, 0.70));
+  // kimlik kartı: listeden açılır, kartın üstüne tıklayınca kapanmaz
+  await p.click('#fnL button'); const kart = () => p.evaluate(() => !document.getElementById('info').hidden); iz.kart = [await kart()]; await p.click('#infoT'); iz.kart.push(await kart());
   }
   fs.writeFileSync(path.join(out, is + '.json'), JSON.stringify(iz));
   await b.close();

@@ -133,8 +133,12 @@ def fener_sayfasi(rehber: Path, cikti: Path) -> Path:
     d = json.loads(al('<script type="application/json" id="pafta">', "</script>"))
     if "fener" in d or not fener_tablosu(d.get("kod"), True):
         raise SystemExit(f"Fener deneme sayfası bu evde kurulmaz: {d.get('kod')} (kurallar/rehber/fener.json › deneme_evler)")
+    f = json.loads(FENER.read_text(encoding="utf-8"))["sayfa"]
+    y = metin(d, json.loads(al("const GORSELLER = ", ";\n")), json.loads(al("const KAGIT = ", ";\n")), deneme=True)
+    bas, son = y.split("<title>", 1)[0], y.split("</title>", 1)[1]
     cikti = Path(cikti)
-    cikti.write_text(metin(d, json.loads(al("const GORSELLER = ", ";\n")), json.loads(al("const KAGIT = ", ";\n")), deneme=True), encoding="utf-8")
+    cikti.write_text(f'<!DOCTYPE html>\n<html lang="tr">\n<meta charset="utf-8">\n{bas}<title>{html.escape(f["baslik"])}</title>'
+                     f'<meta name="claude:search" content="{html.escape(f["tanitim"])}">{son}', encoding="utf-8")
     return cikti
 
 

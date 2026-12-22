@@ -6,7 +6,7 @@ görünmeyen yazılmaz. Işığın dışında ev kapalı kalır. Telefonda en az
 Hakem:
 - Neyle: `kurallar/rehber/fener.json` › `olcu` (Lokman'ın onayladığı ölçü) ve 63 m² evin onaylı montaj rehberi (508 parça).
 - Hangi ölçüyle: (1) rehberin kendisinde Fener yoktur, sayfası değişmez; deneme sayfası yalnız `deneme_evler` listesindeki evde kurulur;
-  (2) sekme açılıp kapanınca 508 parçanın adı, yeri ve görünürlüğü ile ışık, sis, zemin ve ön onay sayfası eskisi gibidir; (3) 14 noktada
+  (2) sekme açılıp kapanınca 508 parçanın adı, yeri ve görünürlüğü ile ışık, sis, zemin ve ön onay sayfası eskisi gibidir; (3) 15 noktada
   ışığın değdiği yerin en az %1'ini kaplayan her parça listededir, listedeki her parça ışıkta görünür; (4) ışığın değmediği yerde görünen
   parça, fener yokken görünen parçadır.
 - (3) ve (4)'te iki ayrı hesap kıyaslanır: sayfanın listesi ışın atarak (işlemci), kıyas ise ekran kartının çizdiği her pikselin parça numarasıyla.
@@ -96,7 +96,7 @@ def olcum(tmp_path_factory):
 
 
 def test_63m2_rehber_dosyasi_degismez(olcum):
-    """Deneme sayfası üretilince rehber dosyası bayt bayt aynıdır; iki sayfanın farkı yalnız Fener'in verisi ve kodudur."""
+    """Deneme sayfası üretilince rehber dosyası bayt bayt aynıdır; iki sayfanın farkı yalnız Fener'in verisi, kodu ve sayfanın başlığıdır."""
     assert olcum["rehber"] == olcum["rehber_once"]
     taban, deneme = olcum["rehber"].decode("utf-8"), olcum["deneme"]
     v = _veri(deneme)
@@ -104,12 +104,13 @@ def test_63m2_rehber_dosyasi_degismez(olcum):
     assert v == _veri(taban) and fener["bakislar"] == TABLO["bakislar"]
     kod = "\n" + (REHBER / "fener.js").read_text(encoding="utf-8")
     assert deneme.count(kod) == 1 and "__fener" not in taban
-    bol = lambda s: s.split('id="pafta">', 1)[0] + s.split('id="pafta">', 1)[1].split("</script>", 1)[1]
+    assert deneme.startswith("<!DOCTYPE html>") and f"<title>{TABLO['sayfa']['baslik']}</title>" in deneme
+    bol = lambda s: s.split("<meta name=\"viewport\"", 1)[1].split('id="pafta">', 1)[0] + s.split('id="pafta">', 1)[1].split("</script>", 1)[1]
     assert bol(deneme).replace(kod, "") == bol(taban)
 
 
 def test_63m2_508_parca_aynen(olcum):
-    """Sekme açılınca 508 parçanın kopyası çizilir; kapanınca kopya silinir ve sahne eski hâline döner."""
+    """Sekme açılınca 508 parçanın kopyası çizilir; kapanınca kopya silinir ve sahne eski hâline döner (çatı Fener'de gizlenmişse geri gelir)."""
     s = olcum["olcu"]
     assert s["hatalar"] == [] and olcum["kullanim"]["hatalar"] == []
     assert s["once"]["parca"] == s["kopya"] == OLCU["parca"] == 508
@@ -121,10 +122,10 @@ def test_63m2_508_parca_aynen(olcum):
 
 
 def test_63m2_isikta_gorunen_yazilir(olcum):
-    """14 noktada: ışığın değdiği yerin en az %1'ini kaplayan her parça listededir; listedeki her parça ekranda görünür. Katman adları da
+    """15 noktada: ışığın değdiği yerin en az %1'ini kaplayan her parça listededir; listedeki her parça ekranda görünür. Katman adları da
     (EPS, OSB, izolasyon, betopan) ekran kartının çizdiği dokuyla tutar."""
     s = olcum["olcu"]
-    assert len(s["noktalar"]) == 14
+    assert len(s["noktalar"]) == 15
     for n in s["noktalar"]:
         assert n["isikta"] > 5000, n["ad"]
         pay = {int(p): v / n["isikta"] for p, v in n["pay"].items()}
@@ -156,12 +157,15 @@ def test_63m2_duvarin_ve_catinin_ici(olcum):
     kat = lambda k: {a for q in n[k]["liste"] for a, _ in q["katman"]}
     assert ad("Duvar") == {"100'lük yapıştırma dolu pano", "H 100 dübelli & kulaklı (dış pano eki)"}
     assert {"EPS (strafor) · 84 mm", "İç betopan · 8 mm"} <= kat("Duvar") and "EPS (strafor) · 44 mm" in kat("İç duvar")
+    for k in ("Duvar", "Köşe", "Veranda duvarı", "Veranda ön duvarı"):                  # evin dışından bakılınca delikte duran levha iç yüzdür
+        pay = {a: v for q in n[k]["liste"] if "dolu pano" in q["ad"] for a, v in q["katman"]}
+        assert pay["İç betopan · 8 mm"] > pay.get("Dış betopan · 8 mm", 0), (k, pay)
     assert ad("Çatı") == {"Nem bariyeri", "OSB 11 mm", "Aşık (omega)", "Makas (orta)", "Çatı izolasyonu · 10 cm rulo cam yünü"}
     assert any(a.startswith("Kubbe makası") for a in ad("Kubbe")) and "Kubbe tavanı alçıpanı" in ad("Kubbe")
 
 
 def test_63m2_fare_dugme_parmak(olcum):
-    """Fener fareyi izler, tıklayınca asılır, ev dönerken yerinde kalır. Tek parmak feneri gezdirir, iki parmak evi döndürür."""
+    """Fener fareyi izler, tıklayınca asılır, ev dönerken yerinde kalır. Tek parmak feneri gezdirir, iki parmak evi döndürür. Kalem parmak gibidir. Kimlik kartı tıklanınca kapanmaz."""
     D = olcum["kullanim"]["dokunus"]
     uz = lambda a, b, k="yer": sum((x - y) ** 2 for x, y in zip(D[a][k], D[b][k])) ** 0.5
     assert uz("bakis", "gezdi") > 0.5 and uz("bakis", "gezdi", "kamera") < 1e-3
@@ -171,3 +175,4 @@ def test_63m2_fare_dugme_parmak(olcum):
     assert (b["gece"], b["cati"], b["cap"]) == (False, True, a["cap"] + TABLO["isik"]["adim"]) and (c["gece"], c["cati"], c["asili"]) == (True, False, True)
     assert uz("parmak0", "parmak1") > 0.5 and uz("parmak0", "parmak1", "kamera") < 1e-3 and uz("parmak1", "parmak1b") < 0.05
     assert uz("parmak1b", "parmak2") < 0.05 and uz("parmak1b", "parmak2", "kamera") > 1 and uz("parmak2", "parmak3") > 0.5
+    assert uz("kalem0", "kalem") > 0.5 and uz("kalem0", "kalem", "kamera") < 1e-3 and olcum["kullanim"]["kart"] == [True, True]

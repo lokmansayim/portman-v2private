@@ -138,7 +138,7 @@ void main() {`;
       const eps = kayitlar.filter(r => r.renk.name === 'eps'), o = eps.reduce((s, r) => s.add(new V3(r.x, r.y, r.z)), new V3()).divideScalar(eps.length || 1);
       kayitlar.forEach(r => { const k = r.k; if (k && k.yuz) { if (!eps.length) r.tip = 2; else { r.tip = 1; if ((r.x - o.x) * r.N.x + (r.y - o.y) * r.N.y + (r.z - o.z) * r.N.z < 0) r.N.negate(); } }
         if (r.renk.name === 'eps') { const lv = kayitlar.find(x => x.k && x.k.yuz); if (lv) { r.tip = 3; r.N.copy(lv.N); r.kal = r.boyut(lv.N); } }
-        const yuz = k && k.yuz && r.tip === 1 && disDuvar ? (r.x * r.N.x + r.z * r.N.z > 0 ? FN.dis : FN.ic) + ' ' : '';
+        const yuz = k && k.yuz && r.tip === 1 && disDuvar ? (r.renk.userData.boya ? FN.dis : FN.ic) + ' ' : '';   // rehber dış yüzü boyanan malzemeyle çizer (`boyali`: önü oda olmayan yüz)
         const t = k && k.ad ? yuz + k.ad + (k.olcu && r.tip !== 2 ? ' · ' + mm(r.kal) : '') : kisa(info.ad); r.ad = t[0].toLocaleUpperCase('tr') + t.slice(1); });
     });
     kayit.forEach(r => { r.G.ler.push(r); r.v0 = r.G.v; r.G.v += r.P.length / 3; r.G.i += r.ix.length; });
@@ -220,11 +220,11 @@ void main() {`;
 
   /* ---------- Hava: gece ve gündüz. Sekme kapanınca ışık, sis ve zemin eski hâline döner ---------- */
   const isiklar = scene.children.filter(o => o.isLight).map(o => [o, o.intensity, o.color.clone(), o.groundColor && o.groundColor.clone()]);
-  const kagit = scene.children.find(o => o.name === 'Ön onay sayfası') || null, once = { near: scene.fog.near, far: scene.fog.far, min: controls.minDistance, piksel: renderer.getPixelRatio(), dok: { ...controls.touches } };
+  const kagit = scene.children.find(o => o.name === 'Ön onay sayfası') || null, once = { near: scene.fog.near, far: scene.fog.far, min: controls.minDistance, piksel: renderer.getPixelRatio(), dok: { ...controls.touches }, sol: controls.mouseButtons.LEFT, cati: false };
   const GECE = new THREE.Color(0x0b1220);
   function hava() {
     const g = ay.gece; applyTheme();
-    if (g) { scene.background = GECE; scene.fog.color.copy(GECE); scene.fog.near = 16; scene.fog.far = 52; } else { scene.fog.near = once.near; scene.fog.far = once.far; }
+    if (g) { scene.background = GECE; scene.fog.color.copy(GECE); }
     isiklar.forEach(([o, i, c, gc]) => { o.color.copy(g ? new THREE.Color(o.isDirectionalLight ? 0xa9c1ff : 0x9db6e6) : c); if (gc) o.groundColor.copy(g ? new THREE.Color(0x141a26) : gc); o.intensity = g ? (o.isDirectionalLight ? 0.75 : 0.62) : i; });
     if (kagit) kagit.material.color.set(g ? 0x8f949c : 0xffffff); M.zemin.color.set(g ? 0x47524f : '#' + groundMat.color.getHexString()); M.yildiz.visible = g; U.uGB.value = g ? 2.5 : 1.2; M.isik = g ? 0.56 : 0.3;
     $('fnGun').textContent = g ? FN.gunduz : FN.gece; sun.shadow.needsUpdate = true;
@@ -318,6 +318,7 @@ void main() {`;
   }
   function kare() {   // her çizimden önce (`scene.onBeforeRender`): kamera o karenin kamerasıdır
     for (let s = 1; s <= N; s++) groups[s].visible = false;   // rehberin kendi parçaları kopyayla aynı yerdedir; ikisi birden çizilmez
+    const sis = Math.max(ay.gece ? 16 : once.near, camera.position.distanceTo(controls.target) * 1.05); scene.fog.near = sis; scene.fog.far = sis + (ay.gece ? 36 : once.far - once.near);   // dar ekranda kamera uzaklaşınca ev sisin içinde kalmaz
     if (M.dur) return;
     const t = now(), dt = Math.min(0.1, Math.max(0.001, t - sonT)); sonT = t;
     yuru(dt, false);
@@ -328,9 +329,9 @@ void main() {`;
     etiketYeri(dt);
     kareN++; if (t - kareT > 1) { kareSn = kareT ? kareN / (t - kareT) : 0; kareN = 0; kareT = t; uyum(); }
   }
-  function uyum() {   // akıcılık: 30'un altındaysa çizim çözünürlüğü iner
+  function uyum() {   // akıcılık: 30'un altındaysa çizim çözünürlüğü iner (%4 pay: 30'a kilitli ekran 29,9 ölçülür)
     $('fnAk').textContent = kareSn ? `${Math.round(kareSn)} kare/sn` : FN.olculuyor;
-    if (!kareSn || document.hidden) return; dusuk = kareSn < FN.kare_hedefi ? dusuk + 1 : 0; const pr = renderer.getPixelRatio();
+    if (!kareSn || document.hidden) return; dusuk = kareSn < 0.96 * FN.kare_hedefi ? dusuk + 1 : 0; const pr = renderer.getPixelRatio();
     if (dusuk >= 2 && pr > 1) { dusuk = 0; renderer.setPixelRatio(Math.max(1, pr - 0.25)); resize(); }
   }
 
@@ -343,6 +344,8 @@ void main() {`;
   const beklemeBitti = () => { const v = !!bekleyen; clearTimeout(bekleyen); bekleyen = 0; return v; };
   const uzak = e => Math.hypot(e.clientX - bas.x, e.clientY - bas.y);
   const dokAyar = () => { controls.touches.ONE = ay.asili ? THREE.TOUCH.ROTATE : -1; controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE; };
+  // kalem: evin dönmesi (OrbitControls onu fare sayar) yalnız fener asılıyken; asılı değilken kalem, parmak gibi feneri gezdirir
+  vp.addEventListener('pointerdown', e => { if (acik) controls.mouseButtons.LEFT = e.pointerType === 'pen' && !ay.asili ? -1 : once.sol; }, true);
   el.addEventListener('pointerdown', e => {
     if (!acik) return;
     parmak.set(e.pointerId, 1); bas = { x: e.clientX, y: e.clientY, t: now() }; beklemeBitti();
@@ -356,7 +359,7 @@ void main() {`;
     if (bekleyen ? uzak(e) > 5 : nisan) { beklemeBitti(); ekran(e, USTTE); }
   });
   const birak = e => {
-    parmak.delete(e.pointerId); if (!acik) return; clearSel();
+    parmak.delete(e.pointerId); if (!acik) return; if (bas || e.target === el) clearSel();   // kartın ya da panonun üstündeki tıklama seçimi kaldırmaz
     if (e.pointerType !== 'mouse') { if (beklemeBitti() && e.type === 'pointerup') ekran(e, USTTE); }                 // kısa dokunuş: fener oraya gider
     else if (e.type === 'pointerup' && e.button === 0 && bas && e.target === el && uzak(e) < 6 && now() - bas.t < 0.5) as(!ay.asili, e);
     bas = null;
@@ -378,7 +381,7 @@ void main() {`;
   const app = document.querySelector('.app');
   function ac() {
     if (acik) return;
-    $('tabRenk').click(); $('renkPane').style.display = 'none'; $('tabRenk').setAttribute('aria-selected', 'false'); pane.style.display = ''; tb.setAttribute('aria-selected', 'true'); clearSel();
+    $('tabRenk').click(); $('renkPane').style.display = 'none'; $('tabRenk').setAttribute('aria-selected', 'false'); pane.style.display = ''; tb.setAttribute('aria-selected', 'true'); clearSel(); once.cati = cutaway;
     M = kur(); M.fener = fenerKur(M.kok); M.yildiz = yildizlar(M.kok); M.zemin = isle(groundMat.clone(), false); M.zeminE = ground.material; ground.material = M.zemin;
     if (kagit) { M.kagitE = kagit.material; kagit.material = isle(kagit.material.clone(), false); }
     acik = true; app.classList.add('fener'); ust.hidden = false; bar.hidden = false; bar.style.display = ''; controls.autoRotate = false; controls.minDistance = 1.4; dokAyar();
@@ -391,7 +394,7 @@ void main() {`;
     app.classList.remove('fener', 'asili'); ust.hidden = true; bar.hidden = true; bar.style.display = 'none'; etiket.forEach(e => { e.el.remove(); e.cz.remove(); e.nk.remove(); }); etiket = []; listeMetni = ''; gor.say.clear(); gor.aday = [];
     M.kok.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); scene.remove(M.kok); ground.material = M.zeminE; M.zemin.dispose(); if (kagit) { kagit.material.dispose(); kagit.material = M.kagitE; } M = null;
     isiklar.forEach(([o, i, c, gc]) => { o.intensity = i; o.color.copy(c); if (gc) o.groundColor.copy(gc); }); scene.fog.near = once.near; scene.fog.far = once.far; applyTheme(); sun.shadow.autoUpdate = true; sun.shadow.needsUpdate = true;
-    controls.minDistance = once.min; Object.assign(controls.touches, once.dok); renderer.setPixelRatio(once.piksel); resize(); applyVisibility(); renderUI();
+    controls.minDistance = once.min; Object.assign(controls.touches, once.dok); controls.mouseButtons.LEFT = once.sol; if (cutaway !== once.cati) $('roofTog').click(); renderer.setPixelRatio(once.piksel); resize(); applyVisibility(); renderUI();
   }
   tb.addEventListener('click', ac); ['tabAdim', 'tabRenk', 'tabPen', 'tabHav'].forEach(id => $(id) && $(id).addEventListener('click', kapa, true));
   new MutationObserver(() => { if (acik) setTimeout(hava, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
