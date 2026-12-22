@@ -15,8 +15,13 @@ de uyarı düşer (`uyarilar`).
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from . import geometry as G
 
+# BK-158 (D-268): ana çatının devamı olan veranda çatısı; sayılar kural satırından (`kurallar/prefabrik/ana_cati_devami.json`)
+ANA_CATI_DEVAMI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "ana_cati_devami.json").read_text(encoding="utf-8"))["deger"]
 KIRIS_CM = 10.0                     # veranda kirişi ve dikmesi 10 × 10 (DXF blokları, liste "kutu profil 100 × 100")
 YON = {"on": (0.0, -1.0), "arka": (0.0, 1.0), "sol": (-1.0, 0.0), "sag": (1.0, 0.0)}   # cepheden dışarı birim yön
 
@@ -90,6 +95,21 @@ def cati(v: dict, ie: dict) -> dict:
         mahya = None
     return {"tip": c["tip"], "kutu": (X0, Y0, X1, Y1), "duzlemler": dz, "mahya": mahya, "sacak_kotu": zs, "mahya_kotu": zm,
             "egim": eg, "sacak": s}
+
+
+def ana_catinin_devami(plan: G.Plan, ie: dict, v: dict) -> bool:
+    """D-268 (BK-158; Lokman, 22 Aralık 2026 09:41:11 UTC: "iki parça saymasın düzeltebilirsin sorun yok"): taşan verandanın beşiği ana çatıyla
+    tek çatı mı. Ana çatı beşik; veranda gövdenin kalkan yüzünde ve gövdeyle aynı ende (iki yanı `hiza_payi_cm` içinde hizalı); eğim, saçak ve
+    topuk ana çatınınki. O zaman iki yüz de ana çatının yüzünün devamıdır. Dar, kaymış ya da eğimi farklı veranda çatısı ayrı çatıdır (90 m²
+    ev, M-02)."""
+    a, c = ie.get("cati") or {}, v["cati"]
+    dikey = v["cephe"] in ("on", "arka")
+    if a.get("tip", "besik") != "besik" or a.get("parapet") or c["tip"] != "besik" or ana_mahya_yonu(ie) != ("y" if dikey else "x"):
+        return False
+    if any(abs(float(c[k]) - float(a.get(k, b))) > 1e-6 for k, b in (("egim_yuzde", 33), ("sacak_cm", 30), ("topuk_cm", 10))):
+        return False
+    g, r, i = G.govde_kutusu(plan), v["rect"], 0 if dikey else 1
+    return all(abs(r[j] - g[j]) <= ANA_CATI_DEVAMI["hiza_payi_cm"] for j in (i, i + 2))
 
 
 def kot(dz: dict, x: float, y: float) -> float:

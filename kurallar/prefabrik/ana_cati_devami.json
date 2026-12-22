@@ -1,0 +1,27 @@
+{
+  "sema": "portman.prefabrik_ana_cati_devami/1",
+  "kural": "D-268",
+  "is": "BK-158",
+  "durum": "onaylı",
+  "tanim": "Verandanın üstüne uzayan beşik çatı tek çatıdır. Yükleme listesi çatı kaplamasını ev ve veranda diye iki parça saymaz. Mahya boyu ana mahya + veranda derinliğidir. Trapez sac adedi her yüzde mahya boyu ÷ kapatma, yukarı; tek satır. Trapez sac mahyası, mahya bandı, OSB ve nem bariyeri aynı tek çatıdan sayılır. Kaplama vidası listeye yazılan kaplama adedinden sayılır. Veranda çatısı ana çatının devamıdır: ana çatı beşik, veranda kalkan yüzünde ve gövdeyle aynı ende, eğim, saçak ve topuk ana çatınınki.",
+  "soz": [
+    "Lokman, 22 Aralık 2026 09:40:23 UTC (proje sohbeti; soru: program 77 m² evde verandalı beşik çatıyı iki parça sayıyor, 2 sac fazla yazıyor): \"zaten çatı nereye uzarsa uzasın hesaplanmıyor mu?\"",
+    "Lokman, 22 Aralık 2026 09:41:11 UTC: \"iki parça saymasın düzeltebilirsin sorun yok\""
+  ],
+  "deger": {
+    "hiza_payi_cm": 0.5,
+    "kaynak": "`hiza_payi_cm`: verandanın iki yanı gövdenin iki yanına en çok bu kadar uzaksa aynı en sayılır (Claude'un seçimi; İş Emri'ndeki yuvarlama payı, 67 ve 97 m² evlerde 0,05 cm)."
+  },
+  "hakem": {
+    "neyle": "Onaylı 97 m² 2+1 evin iki kaydı: veranda ayrı çatıyla (is_emri/adaylar/PA55.json) ve aynı ev tek beşikle (is_emri/adaylar/PA55B.json; D-180, Lokman 28 Kasım 2026 21:17:35 UTC). Gerçek yükleme listesi aynı evin: trapez sac tek satır, 29 adet; trapez sac mahyası 15 (disk arşivi HD-217).",
+    "olcuyle": "Ayrı çatılı kayıtta trapez sac ve trapez sac mahyası adedi, boyu ve satır sayısı tek beşikli kayıtla aynı; fark 0. 77 m² ev ölçüsünde sac 22, mahya 11. Dar verandalı evlerin ve verandasız evlerin listesi aynı."
+  },
+  "tasiyan_evler": {
+    "is_emri/adaylar/PA51.json": "67 m² 2+1 havuz evi; veranda 240 cm derin. Sac 16 + 6 = 22, tek satırda 22",
+    "is_emri/adaylar/PA55.json": "97 m² 2+1 havuz evi; veranda 350 cm derin. Sac 22 + 8 = 30, tek satırda 30",
+    "testler/motor/veri/D268_77m2.json": "77 m² 2+1 ev ölçüsü; gövde 763 × 773, veranda 237 cm derin. Sac 18 + 6 = 24 idi, 22 oldu"
+  },
+  "kapsam_disi": "Çatının öteki satırları (makas, aşık, omega, alın ve saçak sacı, baş makas parçaları, sandviç panel kapaması, dere ve iniş): iki parça sayımı sürer; aşıkta ana çatının veranda ucundaki 30 cm saçağı iki kez sayılır. Bu satırlar 67 ve 97 m² onaylı evlerin listesini değiştirir, Lokman'a tabloyla sorulur. Dar, kaymış ya da eğimi farklı veranda çatısı (90 m² ev, M-02). Kart modeli (3B): kaplamayı iki parça sayar, 77 m² evde 24. Montaj rehberi. Mühürlü teklifler yeniden üretilmez.",
+  "kod": "motor/veranda.py › ana_catinin_devami; motor/prefabrik_liste.py › kaplama_catilari, liste (1006 Çatı, 1008 Vida)",
+  "test": "testler/motor/test_d268_ana_cati_devami.py"
+}

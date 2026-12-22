@@ -1,0 +1,280 @@
+{
+ "is_emri_no": "PM-D268-77M2",
+ "revizyon": 1,
+ "talep": {
+  "bayi": {
+   "kod": "TEST",
+   "ad": "D-268 test"
+  },
+  "musteri_adi": "D-268 test",
+  "metin": "D-268 test girdisi: 77 m² 2+1 tek kat prefabrik ev; gövde 763 × 773 cm, ön cephede 237 cm taşan veranda, beşik çatı verandanın üstüne uzar."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "olcu_kaynagi": "serbest",
+  "grid": {
+   "x_pano": 6,
+   "y_pano": 6
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "kapi": "mantik",
+   "kapi_yeri": "ortada",
+   "dis_pano_dayanagi": [
+    {
+     "x": 569.75,
+     "aralik_cm": [
+      507.0,
+      758.0
+     ],
+     "cephe": "arka"
+    },
+    {
+     "x": 569.75,
+     "aralik_cm": [
+      507.0,
+      758.0
+     ],
+     "cephe": "on"
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": [],
+   "x_yardimci": [
+    569.75
+   ]
+  },
+  "kose_kaynagi": "pafta"
+ },
+ "mahaller": [
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_pano": [
+    [
+     0,
+     0,
+     2.5,
+     3
+    ]
+   ]
+  },
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_pano": [
+    [
+     2.5,
+     0,
+     6,
+     3
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 1",
+   "tur": "yatak_odasi",
+   "konum_pano": [
+    [
+     0,
+     3,
+     2.5,
+     6
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "tur": "antre_hol",
+   "konum_pano": [
+    [
+     2.5,
+     3,
+     4,
+     4
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO",
+   "tur": "banyo",
+   "konum_pano": [
+    [
+     2.5,
+     4,
+     4,
+     6
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_pano": [
+    [
+     4,
+     3,
+     6,
+     6
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [
+  [
+   "HOL",
+   "SALON"
+  ]
+ ],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 1",
+   "duvar": "arka",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "BANYO",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 2",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "SALON",
+   "duvar": "sag",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x100",
+   "mahal": "MUTFAK",
+   "duvar": "sol",
+   "pano": 1,
+   "acilis": "surgulu",
+   "bolmeler": [
+    {
+     "tur": "surgulu",
+     "en_cm": 60,
+     "yon": "sag"
+    },
+    {
+     "tur": "surgulu",
+     "en_cm": 60,
+     "yon": "sol"
+    }
+   ]
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "MUTFAK",
+   "duvar": "on",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON",
+   "duvar": "on",
+   "pano": 0
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "__DIS__",
+    "SALON"
+   ],
+   "duvar": "on",
+   "mentese": "sag",
+   "pano": 2
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 1"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "BANYO"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 2"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "MUTFAK"
+   ],
+   "duvar_ucu": "arka"
+  }
+ ],
+ "verandalar": [
+  {
+   "ad": "VERANDA",
+   "cephe": "on",
+   "bas_cm": 0.0,
+   "bit_cm": 763.0,
+   "derinlik_cm": 237.0,
+   "ara_kolon": 1,
+   "cati": {
+    "tip": "besik"
+   }
+  }
+ ],
+ "cati": {
+  "tip": "besik",
+  "egim_yuzde": 33,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "x"
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ],
+  "plan_olcusu": "en_boy"
+ },
+ "varsayimlar": [
+  "Lokman'ın 22 Aralık 2026 09:11:26 UTC onayladığı 77 m² teklif evinin planı ve çatısı; müşteri adı ve sohbet notları çıkarıldı. Yalnız çatı kaplamasının sayımı için (D-268); mühürlü teklif bu girdiden yeniden üretilmez."
+ ],
+ "eksikler": []
+}
