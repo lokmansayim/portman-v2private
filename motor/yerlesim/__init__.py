@@ -160,7 +160,8 @@ def _verandalar(g: dict, D: dict, K: dict, kesit: dict, kural_yok: list, uyarila
     inis = int(R["ek_cati_basina"])
     out = []
     for F in cerceveler:
-        p = veranda.yavru_makaslar(g, F, Vd)
+        tek_cati = (g.get("cati_devami") or (0.0, 0.0))[F["v_bas"] == "max"]       # D-270: makasları bugünkü IFC'de, ana çatının makasları
+        p = [] if tek_cati else veranda.yavru_makaslar(g, F, Vd)
         p += cati.asik(g, {"kesit_asik": kesit["asik"], "aralik": _cm(A["aralik"]), "tam": _cm(A["parca_boyu"] - A["pay"]),
                            "en_kisa": A["en_kisa_cm"], "sacak_esigi": _cm(A["sacak_esigi"])}, F)
         if not neden:
