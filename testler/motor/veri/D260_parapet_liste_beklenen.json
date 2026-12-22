@@ -1,0 +1,124 @@
+{
+ "aciklama": "D-260 liste hedefi: Lokman'ın 19 Aralık 2026 18:00:33 UTC kartıyla (\"Onaylıyorum, böyle girsin\") onayladığı çatı satırları tablosu, 46 m² ofis. Makas, panel, parapet ve dere satırları tablodan; iniş takımının parçaları 4 inişten, bugünkü iniş kuralıyla. Aşık, çatı kaplaması ve öteki satırlar bu hedefte değil. Özel büküm derenin iki satırı tablodan sonra değişti: Lokman'ın 18:11:30, 18:13:51, 18:14:00 ve 18:14:51 UTC sözleriyle 1. parça açınım 100 cm, 2. parça 50 cm, parça boyu 200 cm, 17 + 17 adet (tabloda 27 + 27 × 125 cm idi). Saçak sacı yazılmaz (Lokman'ın 21:30:15 UTC kartı \"Düşsün, saçak altı Boardex\"). Parapetin Boardex'i tek satır \"Parapet Boardex Kaplama\", Tavan başlığında (`ek_satirlar`, grup 1004): yalnız dış yüz ve 40 cm çıkmanın altı, iç yüz ve üst kaplanmaz; Lokman 20 Aralık 2026 06:05:46, 06:05:59, 06:06:55 ve 06:07:21 UTC sözleri (önceki iki satır, 20:55:11 kartındaki iki yüz + üst ve saçak altı, `yok`'ta). Asma dizme tavan yok (60'lık duvar omegası, tavan H'ı, PVC omega kapak `yok`'ta): Lokman'ın 21:40:47 UTC kartı \"Düşsün, tavan panelin altı\". Dere sacı 1,5 mm galvaniz: Lokman 20 Aralık 2026 06:08:46 UTC \"Özel büküm dere yi 1,5mm kalınlığa çıkar\", kart 06:09:52 UTC \"Evet, 1,5 mm ile mühürle\" (kesit ve adet aynı).",
+ "satirlar": [
+  [
+   "Makas (ana, tam) · ana çatı",
+   "açıklık 5420",
+   4
+  ],
+  [
+   "Makas (ana, kesik) · ana çatı",
+   "açıklık 5420",
+   2
+  ],
+  [
+   "Makas (kısa, sol uç) · ana çatı",
+   "L 1405",
+   3
+  ],
+  [
+   "Makas (kısa, sağ uç) · ana çatı",
+   "L 1405",
+   3
+  ],
+  [
+   "Makas (çapraz, kırma, sol uç) · ana çatı",
+   "L 1987",
+   2
+  ],
+  [
+   "Makas (çapraz, kırma, sağ uç) · ana çatı",
+   "L 1987",
+   2
+  ],
+  [
+   "Tavan paneli (makas arası, 8 cm) · ana çatı",
+   "1255 × 6020",
+   5
+  ],
+  [
+   "Tavan paneli (uç, kısa makas arası, 8 cm) · ana çatı",
+   "1255 × 1665",
+   4
+  ],
+  [
+   "Tavan paneli (üçgen köşe, 8 cm) · ana çatı",
+   "dik kenar 1590 ve 1640",
+   8
+  ],
+  [
+   "Çatı paneli (üçgen, makas arası) · ana çatı",
+   "1175 × 1237,3",
+   4
+  ],
+  [
+   "Parapet çerçevesi (çelik karkas, 8 cm) · ana çatı",
+   "4842,5 × 810",
+   4
+  ],
+  [
+   "Parapet çerçevesi (çelik karkas, 8 cm) · ana çatı",
+   "5860 × 810",
+   2
+  ],
+  [
+   "Özel büküm dere · 1. parça (1,5 mm galvaniz)",
+   "açınım 1000 × L 2000",
+   17
+  ],
+  [
+   "Özel büküm dere · 2. parça (1,5 mm galvaniz)",
+   "açınım 500 × L 2000",
+   17
+  ],
+  [
+   "Metal dere inişi aparatı",
+   "adet",
+   4
+  ],
+  [
+   "70 mm PVC dere iniş borusu",
+   "L 2000",
+   4
+  ],
+  [
+   "70 mm PVC dere iniş borusu",
+   "L 500",
+   8
+  ],
+  [
+   "Açık dirsek",
+   "adet",
+   8
+  ],
+  [
+   "Kapalı dirsek",
+   "adet",
+   4
+  ],
+  [
+   "PVC iniş kelepçesi",
+   "adet",
+   8
+  ]
+ ],
+ "yok": [
+  "Metal dere",
+  "Dere kelepçesi",
+  "Dere kapağı",
+  "Alın sacı (30'luk)",
+  "Saçak sacı (30'luk, 3'ü menfezli)",
+  "60'lık duvar omegası (asma dizme tavan)",
+  "Tavan H'ı L 1185 (asma dizme tavan)",
+  "PVC omega kapak L 3750 (asma dizme tavan)",
+  "Parapet kaplaması (OUTWEAR Dış Cephe Levhası, iki yüz ve üst) · ana çatı",
+  "OUTWEAR Dış Cephe Levhası (parapetli çatının saçak altı)"
+ ],
+ "ek_satirlar": [
+  [
+   "Parapet Boardex Kaplama",
+   "12,5 × 1200 × 2400",
+   15
+  ]
+ ]
+}

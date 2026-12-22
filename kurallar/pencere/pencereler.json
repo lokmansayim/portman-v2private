@@ -401,6 +401,11 @@
    "olcu": "240x180",
    "tur": "pencere",
    "kaynak": "Disk arşivi 50 m² 2+1 montaj paftası (HD-142;6, plan 77; İE-43 PR-15): salonun verandaya bakan ön duvarında 240/180 pencere; havuzda PA-74 (Lokman 19 Aralık 2026 18:27:46 UTC kartta \"Onaylıyorum, böyle kaydet\", D-265). Bölmeler genel kuraldan (D-254)"
+  },
+  {
+   "olcu": "200x150",
+   "tur": "pencere",
+   "kaynak": "TK-22 Eren Aykut 46 m² ofis (Aykut Prefabrik teknik mimari onay paftası, 19 Aralık 2026): ofisin sol cephesindeki 200/150 pencere; r02 İş Emri'nde ve montaj rehberi girdisinde (BK-156, D-266). Bölmeler İş Emri'nde yazılı: sürgülü 66,5 + sabit 67 + sürgülü 66,5 (Lokman kartı 19 Aralık 2026 17:13:07 UTC \"İkisi de 3 bölme, sürgülü\"; yalnız bu ofiste)"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "aciklama": "Rehberli evlerin tek listesi (İş 1, D-183 madde 4; Lokman 29 Kasım 2026 11:15:58 UTC \"rehberli evlerin tek listesi + üç kuralın testi ... bütün rehberli evlerde\"). Kaynak: rehber sitesindeki rehberler (`araclar/paket/site/rehberler.json`, girdisi ve tavanıyla aynı), taslak 63 m² ve rehberi kurulan öteki girdiler (`araclar/paket/modeller.json`, `testler/paket/test_tk05_rehber.py`). Yeni rehber açılınca buraya bir satır eklenir; hakem testleri (`testler/paket/test_hakem_sacak_dere.py`) listenin hepsinde koşar. `durum`: yayinda (Lokman'ın onayıyla sitede), onayli (Lokman onayladı, siteye kurulmadı; 63 m²: 1 Aralık 2026 15:41:50 UTC \"onaylıyorum\", D-196), taslak (onaylanmadı), onaysiz (rehberi kurulur, Lokman'a gitmedi).",
+ "aciklama": "Rehberli evlerin tek listesi (İş 1, D-183 madde 4; Lokman 29 Kasım 2026 11:15:58 UTC \"rehberli evlerin tek listesi + üç kuralın testi ... bütün rehberli evlerde\"). Kaynak: rehber sitesindeki rehberler (`araclar/paket/site/rehberler.json`, girdisi ve tavanıyla aynı), taslak 63 m² ve rehberi kurulan öteki girdiler (`araclar/paket/modeller.json`, `testler/paket/test_tk05_rehber.py`). Yeni rehber açılınca buraya bir satır eklenir (hakemin ölçemediği rehber `hakem_disi`'na, nedeni ve Lokman'ın sözüyle); hakem testleri (`testler/paket/test_hakem_sacak_dere.py`) listenin hepsinde koşar. `durum`: yayinda (Lokman'ın onayıyla sitede), onayli (Lokman onayladı, siteye kurulmadı; 63 m²: 1 Aralık 2026 15:41:50 UTC \"onaylıyorum\", D-196), taslak (onaylanmadı), onaysiz (rehberi kurulur, Lokman'a gitmedi).",
  "evler": [
   {"ad": "62 m² beşik + cumba", "durum": "yayinda", "veri": "testler/paket/rehber62/veri.json"},
   {"ad": "90 m² 3+1", "durum": "yayinda", "kod": "TK-01", "is_emri": "testler/motor/veri/TK01_r08.json", "tavan": "asma"},
@@ -17,5 +17,8 @@
   {"ad": "AP-13", "durum": "onaysiz", "kod": "AP-13", "is_emri": "testler/kor/projeler/AP13/is_emri.json"},
   {"ad": "AP-16", "durum": "onaysiz", "kod": "AP-16", "is_emri": "testler/kor/projeler/AP16/is_emri.json"},
   {"ad": "AP-19 (60 m²)", "durum": "onaysiz", "kod": "AP-19", "is_emri": "testler/motor/veri/PK01.json"}
+ ],
+ "hakem_disi": [
+  {"ad": "46 m² ofis (Eren Aykut, parapetli kırma)", "kod": "TK-22", "is_emri": "araclar/paket/girdi/TK22_r02_rehber.json", "neden": "Bu hakemin kuralları (saçak sacı, açık dere, dere köşesi) parapetli kırma çatıda yok; hakem evin kart modelini kurar, kart modeli kırma çatıyı kurmuyor (İE-15 K5, K6). Hakem sonucu bilinmiyor (D-183). Gizli dereyi M-25 testi (`testler/motor/test_m25_ozel_bukum_dere.py`), rehberi onaylı iz (`testler/paket/test_rehber_tk22_onayli.py`) korur.", "soz": "Lokman, kart 20 Aralık 2026 12:04:22 UTC \"Bilinmiyor yazılsın, kurulum sürsün\" (soru: \"Saçak-dere denetimi 46 m2 parapetli çatıyı ölçemiyor; kurulum nasıl ilerlesin?\")"}
  ]
 }

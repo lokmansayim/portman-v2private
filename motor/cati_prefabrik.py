@@ -37,6 +37,9 @@ Tipler:
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from . import geometry as G
 
 TIPLER = ("besik_cumba", "kirma")
@@ -44,7 +47,7 @@ TIP_ADI = {"besik_cumba": "beşik + cumba", "kirma": "kırma"}
 UST_PAY_CM = 14.0                  # ifc_uret: sac düzlemin 10 cm üstünde, 4 cm (pano Motor'unun beşik IFC'siyle aynı)
 CEPHE_YAN = {"on": "G", "arka": "K", "sol": "B", "sag": "D"}
 ALANLAR = {"tip", "egim_yuzde", "sacak_cm", "topuk_cm", "makas_ekseni", "makas_yonu"}   # her tipte; tanınmayan alan yok sayılmaz
-TIP_ALANI = {"besik_cumba": {"cumbalar", "veranda_panelleri"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem", "cumbalar"}}
+TIP_ALANI = {"besik_cumba": {"cumbalar", "veranda_panelleri"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem", "cumbalar", "parapet"}}
 YONTEMLER = ("kenar",)            # BK-64 (D-139): `cati.yontem: kenar` → yüzler gövdenin saçak kenarlarından (düz iskelet, `cati_iskelet`)
 KALKAN_UCLARI = {"x": ("sol", "sag"), "y": ("on", "arka")}       # İE-29: tek uçlu kırmada kalkanlı uç (mahya yönüne göre)
 CUMBA_ALANLARI = {"cephe", "bas_cm", "bit_cm", "cikinti_cm", "egim_yuzde", "ana_makas", "yavru_makaslari_cm", "makas_yerleri_cm"}
@@ -53,8 +56,47 @@ KARSI = {"on": "arka", "arka": "on", "sol": "sag", "sag": "sol"}
 ANA_MAKAS = ("cumba_makasindan",)   # İE-15 K6, D-53 madde 7: ana makaslar cumbanın baş makasının arkasından 10 cm topukla
 
 
+# BK-152 (D-260): parapetli kırma çatı; sayılar kural satırından (`kurallar/prefabrik/parapet.json`), yükseklik İş Emri'nden
+_PARAPET_KURALI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "parapet.json").read_text(encoding="utf-8"))
+PARAPET = _PARAPET_KURALI["deger"]
+PARAPET_LISTE = _PARAPET_KURALI["liste"]["deger"]              # liste satırlarının sayıları (D-260, liste)
+PARAPET_DERE = _PARAPET_KURALI["ozel_bukum_dere"]["deger"]      # özel büküm derenin kesiti (M-25)
+PARAPET_ALANLARI = {"yukseklik_cm"}
+
+
 class PrefabrikCatiHatasi(G.IsEmriHatasi):
     pass
+
+
+def parapet(ie: dict) -> dict | None:
+    """BK-152 (D-260; Lokman, 19 Aralık 2026 09:05:11 "onaylıyorum", 09:07:02 "evet doğru"): `cati.parapet` {yukseklik_cm} → parapetin
+    ölçüleri (cm): `cikma` (dış yüzü dış duvarın dış yüzünden), `kalinlik`, `alt` ve `ust` (duvar üstünden; parapet tavan panelinin
+    üstünden başlar), `tavan_paneli`, `yukseklik`. Anahtar yoksa None (öteki çatılar aynen). Yalnız dikdörtgen gövdede iki uçlu kırma
+    çatıda: makas ucu ve topuk kural satırındaki değerde yazılmış olmalı (`sacak_cm` 10, `topuk_cm` 28); cumba, kalkanlı uç, farklı uç
+    eğimi, taşan veranda, girintili gövde, gövdedeki açık mahal ve kubbeyle birlikte yazılmaz (onaylı eskiz yalnız kapalı dikdörtgen
+    gövdede dört yüzlü kırma, %33)."""
+    c = ie.get("cati") or {}
+    p = c.get("parapet")
+    if p is None:
+        return None
+    if c.get("tip") != "kirma":
+        raise PrefabrikCatiHatasi("parapet yalnız kırma çatıda (`cati.tip: kirma`; D-260)")
+    if not isinstance(p, dict) or set(p) != PARAPET_ALANLARI:
+        raise PrefabrikCatiHatasi("cati.parapet: {yukseklik_cm} yazılır (öteki ölçüler kural satırından; D-260)")
+    yasak = sorted(a for a in ("cumbalar", "kalkan_ucu", "kirma_egimleri", "yontem") if c.get(a) is not None)
+    yasak += sorted(a for a in ("verandalar", "girintiler", "acik_sinirlar", "dikmeler", "kubbeler") if ie.get(a))   # açık mahal, kubbe: eskiz yok
+    if yasak:
+        raise PrefabrikCatiHatasi(f"parapet: {', '.join(yasak)} ile birlikte çizilmez (onaylı eskiz yalnız kapalı dikdörtgen gövde; D-260)")
+    h = p["yukseklik_cm"]
+    if isinstance(h, bool) or not isinstance(h, (int, float)) or not 0 < h <= PARAPET["yukseklik_en_cok_cm"]:
+        raise PrefabrikCatiHatasi(f"cati.parapet.yukseklik_cm: 0'dan büyük, en çok {PARAPET['yukseklik_en_cok_cm']:g} (yazılan {h!r})")
+    for alan, deger in (("sacak_cm", PARAPET["makas_ucu_cm"]), ("topuk_cm", PARAPET["topuk_cm"]), ("egim_yuzde", PARAPET["egim_yuzde"])):
+        if c.get(alan) is None or abs(float(c[alan]) - deger) > 1e-9:
+            raise PrefabrikCatiHatasi(f"parapetli çatıda cati.{alan} {deger:g} yazılır (yazılan {c.get(alan)!r}; D-260)")
+    if abs(PARAPET["makas_ucu_cm"] + PARAPET["dere_boslugu_cm"] + PARAPET["kalinlik_cm"] - PARAPET["cikma_cm"]) > 1e-9:
+        raise PrefabrikCatiHatasi("parapet kural satırı: makas ucu + dere boşluğu + kalınlık çıkmaya eşit değil")
+    return {"cikma": PARAPET["cikma_cm"], "kalinlik": PARAPET["kalinlik_cm"], "tavan_paneli": PARAPET["tavan_paneli_cm"],
+            "alt": PARAPET["tavan_paneli_cm"], "yukseklik": float(h), "ust": PARAPET["tavan_paneli_cm"] + float(h)}
 
 
 def ana_geri_cm(c: dict, plan: G.Plan | None) -> float | None:
@@ -456,7 +498,7 @@ def veranda_panelleri(plan: G.Plan, ie: dict) -> tuple[list[dict], dict | None]:
     return mahal_catilari(plan, golge), golge
 
 
-def cati(plan: G.Plan, ie: dict) -> dict:
+def cati(plan: G.Plan, ie: dict, parapetli: bool = False) -> dict:
     """Beşik dışı ana çatı → genel motorun `cati` biçimi. Dönen sözlük `sunum.cati_tanimi`'nin beşik çatısının anahtarlarında,
     ek olarak `tip_adi`, `ust_pay` ve `kalkanlar` (`cati_genel.cati_kur` ve `cephe_gorunus` okur)."""
     from .genel import cati_uretici as CU
@@ -468,6 +510,11 @@ def cati(plan: G.Plan, ie: dict) -> dict:
     fazla = sorted(set(c) - ALANLAR - TIP_ALANI[tip])
     if fazla:
         raise PrefabrikCatiHatasi(f"{TIP_ADI[tip]} çatıda tanınmayan alan: {', '.join(fazla)} (yok sayılmaz; yanlış çatı çizilmez)")
+    if c.get("parapet") is not None:                           # BK-152 (D-260): parapeti yalnız ön onay çiziminin görünüşü bilir
+        parapet(ie)                                            # (`parapetli=True`); liste, 3D, kart ve bayi paftası parapetsiz çatı kurmaz
+        if not parapetli:
+            raise PrefabrikCatiHatasi("parapetli çatı bu çıktıda yok: kural yalnız ön onay çiziminin görünüşlerinde (D-260); "
+                                      "parapetsiz çatı kurulmaz (yanlış liste ve model çıkmaz)")
     if c.get("egim_yuzde") is None:
         raise PrefabrikCatiHatasi(f"{TIP_ADI[tip]} çatının eğimi paftadan yazılır (`cati.egim_yuzde`; varsayılan yok)")
     k = dict(CU.kurallar())

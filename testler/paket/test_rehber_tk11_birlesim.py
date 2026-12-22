@@ -78,7 +78,8 @@ VADI_D212 = ["sağ cumba arka yüzü, 1. sıra · paftada L 90,02 cm",
              "veranda çatısı hat · 454,45 cm (paftada 444,45) · bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak"] + VADI_SACI[:4] + [
     "veranda çatısı yüzü · dere ya da mahya hattında açıyla kesilir", "veranda çatısı yüzü · tam levha",
     "veranda çatısı yüzü · dere ya da mahya hattında açıyla kesilir",
-    "sağ cumba sağ kalkanı (MKS09) · arka/sağ yüz · alın ve üst kıvrımlar; köşede düz biter, derenin ucu açık kalır",
+    # BK-157 (D-267; Lokman, 20.12.2026 07:23:35 UTC "Doğru, koda al ve canlıya kur"): alın köşede uzar, saçak sacının alnını örter
+    "sağ cumba sağ kalkanı (MKS09) · arka/sağ yüz · alın ve üst kıvrımlar; köşede alttan uzun kalır, saçak sacının alnını örter; üstü ters mahyanın altında düz kesilir, sonra kalkanın eğimiyle iner, derenin üstünde biter",
     "sağ cumba sağ kalkanı (MKS09) · arka/sağ yüz · L 238 cm"]
 
 

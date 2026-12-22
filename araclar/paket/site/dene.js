@@ -5,6 +5,7 @@
 //   her rehber: belge kipi, adım sayısı, kart satırları sağlam, her adım açılır; görünen bütün yazılarda (üst bilgi, her adımın paneli,
 //   bütün kimlik kartları) iç not yok; evin altındaki ön onay paftası yüklü (pafta: true); parçaya dokununca kart açılır;
 //   her sayfada konsol/sayfa hatası, CSP ihlali, 4xx/5xx ve dış istek yok, yatay taşma yok.
+//   'render' olan rehberde "Render görselleri" açılır: görsel sayısı kayıttaki gibi, her biri gorsel/galeri_NN.jpg'den yüklü, başlıklarda iç not yok.
 // İE-45: montaj oyunu (kayıttaki 'oyunlar'): açılışta kartı rehberlerin önünde; model yüklenir, 21 adım doğru kartla oynanır (iki
 //   yanlış seçimle ipucu da denenir), bitiş kartı, "Evi gez", "Kapıları aç"; görünen yazılarda iç not yok. DENE_OYUN=0: oyun atlanır.
 // Ekranlar ve her rehberin görünen metni <ekran klasörü>'ne. DENE_REHBER=<klasör>: yalnız o rehber.
@@ -104,6 +105,25 @@ async function rehber(b, r, cihaz, ayar) {
   }
   yazi.push(await p.evaluate(() => window.__montaj.parts.map(x => x.obj.userData.info).filter(Boolean)
     .map(i => [i.kod || '', i.ad, ...i.satir.filter(q => q && q[1]).map(q => q[0] + ': ' + q[1])].join(' | ')).join('\n')));
+  if (r.render) {   // "Render görselleri" galerisi: düğme görünür, her görsel ayrı dosyadan yüklenir, başlıklar iç notsuz
+    await p.click('#galTog');
+    const g = await p.evaluate(async () => {
+      const im = document.getElementById('galImg'), out = [];
+      for (const b of document.querySelectorAll('#galThumbs button')) {
+        b.click();
+        if (!im.complete) await new Promise(r => { im.onload = im.onerror = r; });
+        out.push({ src: im.getAttribute('src'), ad: document.getElementById('galCap').textContent, en: im.naturalWidth });
+      }
+      return out; });
+    console.log(`[${ad}] render görselleri: ${JSON.stringify(g.map(x => [x.src, x.en]))}`);
+    if (g.length !== r.render || g.some(x => !x.en || !/^gorsel\/galeri_\d\d\.jpg$/.test(x.src)))
+      bulgu.push(`${ad}: render görselleri ${g.length}/${r.render} (${JSON.stringify(g.map(x => [x.src, x.en]))})`);
+    yazi.push(g.map(x => x.ad).join('\n'));
+    await p.evaluate(() => document.getElementById('galThumbs').firstElementChild.click());
+    await p.waitForTimeout(300);
+    await p.screenshot({ path: path.join(ekran, `${r.klasor}_${cihaz}_galeri.png`) });
+    await p.click('#galX');
+  }
   const metin = yazi.join('\n');
   if (cihaz === 'masaustu') fs.writeFileSync(path.join(ekran, `${r.klasor}_gorunen_metin.txt`), metin);
   const kucuk = metin.toLocaleLowerCase('tr');

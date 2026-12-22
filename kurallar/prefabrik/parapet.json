@@ -1,0 +1,127 @@
+{
+  "sema": "portman.prefabrik_parapet/1",
+  "kural": "D-260",
+  "is": "BK-152",
+  "durum": "onaylı (çizim ve liste satırları)",
+  "tanim": "Parapetli kırma çatı (`cati.tip: kirma` + `cati.parapet`), eğim %33, kapalı dikdörtgen gövdede. Parapet dört cephededir; dış yüzü dış duvarın dış yüzünden 40 cm dışarıdadır. Makasın ucu dış duvarın dış yüzünden 10 cm dışarıdadır; makas topuğu duvar üstünden 28 cm'dir. Makas ucu ile parapet arasında 22 cm gizli dere boşluğu kalır. Parapet 8 cm kalındır. 8 cm tavan paneli yataydır, makasların arasındadır ve parapete kadar uzar; parapet tavan panelinin üstünden başlar. 46 m² ofiste parapet dıştan toplam 90 cm'dir: 8 cm tavan paneli kenarı + 82 cm parapet (karkas ve üst kaplama birlikte). İş Emri parapetin tavan paneli üstünden üst kaplamanın üstüne yüksekliğini yazar (`cati.parapet.yukseklik_cm`, 46 m² ofiste 82); çizimde ölçü duvar üstünden parapet üstüne yazılır (90).",
+  "soz": [
+    "Lokman, 19 Aralık 2026 08:39:23 UTC: \"çatı parapet olacak\"",
+    "Lokman, 19 Aralık 2026 08:51:54 UTC: \"topukları yükseltip makas aralarına çatı paneli koyman gerekiyor bu arada çatı paneli tavan paneli aynı sen topuğu 208 cm yap\"; 08:52:01 UTC: \"pardon 28 cm\"",
+    "Lokman, 19 Aralık 2026 09:01:02 UTC (r05 eskizine iğneli): \"duvarı 10 içeri al ki dere suyu içeri vermesin\"; 09:01:21 UTC: \"8 cm tavan paneli\"",
+    "Lokman, 19 Aralık 2026 09:02:41 UTC: \"doğru ama şu karışmasın tavan paneli makasların arasına geliyor yani makasların topukları 28 cm\"",
+    "Lokman, 19 Aralık 2026 09:05:11 UTC (kesit eskizi r08): \"onaylıyorum\"",
+    "Lokman, 19 Aralık 2026 09:05:24 UTC: \"ama çatıyı zarf çatı yap yani kır\"; 09:05:36 UTC: \"çünkü 4 taraftan 40 cm çıkma yapacağız\"",
+    "Lokman, 19 Aralık 2026 09:07:02 UTC (kırma eskizi r09): \"evet doğru\"",
+    "Lokman, 19 Aralık 2026 16:52:01 UTC: \"toplam dıştan net parapet ölçüsü 8 cm + kaplamalarla 90 cm'i geçiyor\"; 16:52:07 UTC (Motor çizimi): \"çizim doğru\"; kart 16:52:27 UTC \"Seçin: Parapet kaplamayla 90 cm'i geçiyor; ne yapayım?\" → \"Dıştan toplam 90 cm olsun\" (seçeneğin metni: \"Karkası kısaltırım: 8 cm panel kenarı, karkas ve üst kaplama birlikte dıştan 90 cm olur.\")",
+    "Lokman, 19 Aralık 2026 16:50:12 UTC, kart \"Seçin: 46 m² ofiste 8 cm parapet neyle yapılır?\" → \"Çelik karkas + iki yüz kaplama\"; 16:51:26 UTC, kart \"Parapetin arkasındaki 22 cm boşluğa hangi dere konur?\" → \"Özel büküm sac dere\" (ikisi liste içindir; liste satırları ayrı işte)"
+  ],
+  "kaynak": "Lokman'ın el çizimi kesiti (19 Aralık 2026 08:58 UTC) ve onayladığı eskizler r08 (kesit) ve r09 (çatı planı, görünüşler, saçak detayı): proje dosyaları `Teklif_Calisma/TK-22/cati_parapet_ESKIZ/`. Sözler 46 m² ofis teklif sohbetinde söylendi.",
+  "deger": {
+    "egim_yuzde": 33.0,
+    "cikma_cm": 40.0,
+    "makas_ucu_cm": 10.0,
+    "dere_boslugu_cm": 22.0,
+    "kalinlik_cm": 8.0,
+    "topuk_cm": 28.0,
+    "tavan_paneli_cm": 8.0,
+    "yukseklik_en_cok_cm": 200.0,
+    "distan_toplam_cm": 90.0
+  },
+  "okuma": "Oturumun okuması (söz değil): `distan_toplam_cm` 46 m² ofisin kartından; başka evde yükseklik İş Emri'nden okunur, kod bu değeri zorlamaz. Parapetin kalınlığı çizimde 8 cm'dir (karkas); iki yüz kaplamanın kalınlığı çizime girmedi: kaplamalı kalınlık, çıkmanın (40 cm) ve dere boşluğunun (22 cm) kaplamaya göre yeri bilinmiyor.",
+  "bilinmiyor": [
+    "Tavan paneli olan evde listeden düşen öteki satırlar (saçak sacı, saçak omegası, tavan omegası)",
+    "Beşik ve cumbalı çatıda, başka eğimde, taşan verandalı, girintili, açık mahalli ya da kubbeli evde parapet (kod hata verir)",
+    "3D model, kart modeli, bayi paftası, montaj rehberi ve teklif formunda parapet (parapetli İş Emri'nde 3D model, kart ve bayi paftası üretilmez, hata verir)",
+    "Kaplamayla parapetin kalınlığı"
+  ],
+  "kod": "motor/cati_prefabrik.py › `parapet`, `cati` (`parapetli`); motor/dxf_out.py › `Cizim._parapet_gorunusu`",
+  "test": "testler/motor/test_d260_parapet.py",
+  "hedef": "testler/motor/veri/D260_parapet_beklenen.json (girdi testler/motor/veri/D260_parapet_ofis.json)",
+  "liste": {
+    "deger": {
+      "makas_kalinligi_cm": 8.0,
+      "capraz_pay_cm": 7.5,
+      "ust_kaplama_cm": 1.0,
+      "parapet_cerceve_en_cok_cm": 600.0,
+      "dere_parca_boyu_cm": 200.0,
+      "dere_bindirme_cm": 5.0,
+      "inis": 4,
+      "ucgen_cati_paneli_goz_basina": 2,
+      "kose_tavan_paneli_kose_basina": 2
+    },
+    "soz": [
+      "Lokman, 19 Aralık 2026 16:50:12 UTC, kart \"Seçin: 46 m2 ofiste 8 cm parapet neyle yapılır?\" → \"Çelik karkas + iki yüz kaplama\"",
+      "Lokman, 19 Aralık 2026 16:51:26 UTC, kart → \"Özel büküm sac dere\"",
+      "Lokman, 19 Aralık 2026 17:01:21 UTC (karkas sohbeti): \"makasların topukları 28 cm olacak ve 10 cm saçak gibi dışarı çıkacak ama makasların aralarına veranda paneli gibi tavan paneli gelecek 40 cm saçak gibi eskizde çizdik dışarı çıkacak üstünede parapet gelecek yine makasları aynı prefabrik mantığıyla 125,5 cm aralıklarla yerleştireceksin baş makasları koymayacaksın sonra sağa ve sola dikey makasları koyacaksın\"",
+      "Lokman, 19 Aralık 2026 17:26:37 UTC (karkas sohbeti): \"tavan panellerini 40 cm çıkartıp parapet panellerini onun üstüne koyacaktık anlına değil\"",
+      "Lokman, 19 Aralık 2026 17:48:13 UTC: \"özel büküm dereyi 2 parça yapacağız çünkü abkantta tek de bu kadar büyük parça bükemez\"; 17:49:38 UTC: \"sacıda 5 cm bindirsek yeter\"",
+      "Lokman, 19 Aralık 2026 18:11:30 UTC (karkas sohbeti): \"özel dereyi şöyle yapalım 1. parç 20 cm makas üstüne 20 cm derinlik 22 cm genişlik 38 cm de parapet yüzeyine toplam 100 cm olsun 2. parça: 3 cm 1. parçanın üstüne binsin + 42 cm parapet yukarı yüzeyinde devam etsin parapetin üstüne de 5 cm binsin yani 2. praça toplam 50 cm olsun sacıda 100*200 olarak hesapla\"; 18:13:51 UTC (eskize, makas üstü): \"burayı 15 yap\"; 18:14:00 UTC (parapet yüzü): \"burayı 43 olsun\"; 18:14:51 UTC (eskiz r04): \"süpersin aynen bu\"",
+      "Lokman, 19 Aralık 2026 17:58:33 UTC, kart \"Seçin: Gizli derenin suyu kaç inişle ve nereden insin?\" → \"Dört köşeden, 4 iniş\"",
+      "Lokman, 19 Aralık 2026 18:00:33 UTC, kart \"Onaylayın: 46 m2 ofisin çatı satırları listeye düzeltilmiş tabloyla girsin mi?\" → \"Onaylıyorum, böyle girsin\"",
+      "Lokman, 19 Aralık 2026 20:55:11 UTC, kart \"Seçin: parapetin iki yüzü ve üstü neyle kaplanacak?\" → \"Boardex (çelik korkuluk gibi)\" (seçeneğin metni: \"Listeye iki yüz ve üst için Boardex satırı yazarım; çelik evdeki korkuluk kaplamasının aynısı.\")",
+      "Lokman, 19 Aralık 2026 21:30:15 UTC, kart \"Seçin: parapetli çatıda 30'luk saçak sacı (bugün 13 adet) ne olsun?\" → \"Düşsün, saçak altı Boardex\" (seçeneğin metni: \"13 saçak sacı listeden çıkar; 40 cm çıkmanın altı Boardex'le kaplanır (çatı panelli ek yapının saçak altı gibi), levha adedini hesaplarım.\")",
+      "Lokman, 19 Aralık 2026 21:40:47 UTC, kart \"Seçin: parapetli çatıda tavan paneli varken asma dizme tavan parçaları kalsın mı?\" → \"Düşsün, tavan panelin altı\" (seçeneğin metni: \"Bu üç satır listeden çıkar; tavan alçıpanı tavan panelinin altına doğrudan vidalanır.\")",
+      "Lokman, 20 Aralık 2026 06:05:46 UTC (teklif sohbeti): \"parapet kaplamayı Tek satırda 'Parapet Boardex Kaplama' satırı aç sadece altını ve dışa bakan yüzünü hesapla iç kaplanmayacak\"; 06:05:59 UTC: \"diğer 2 satırı sil\"; 06:06:55 UTC: \"TAVAN başlığında yazan OUTWEAR... ve  MAKAS başlığında yazan Parapet kaplaması..... bu iki satırı sil\"; 06:07:21 UTC: \"'Parapet Boardex Kaplama' TAVAN başlığına ekle\""
+    ],
+    "tablo": "46 m² ofis (onaylı tablo): makas ana tam 4, ana kesik 2, kısa 6 (140,5), çapraz 4 (198,7); tavan paneli dikdörtgen 9 (orta 602, uç 166,5), üçgen köşe 8 (dik kenar 159 ve 164); çatı paneli üçgen 4 (117,5 × 123,7); parapet çerçevesi 6 (484,25 × 4, 586 × 2; karkas 81); özel büküm dere 1. parça 17 (açınım 100, boy 200), 2. parça 17 (açınım 50, boy 200) [tabloda 27 + 27 × 125 idi; kesit 18:11–18:14 UTC sözleriyle değişti]; iniş takımı 4. Düşen: metal dere, dere kelepçesi, dere kapağı, alın sacı.",
+    "okuma": "Oturumun okuması (söz değil): üst kaplama 1 cm (karkas işinin kabulü; tabloda karkas 81 cm onaylandı); parapet çerçevesi 6 m'yi aşan cephede eşit ikiye bölünür (968,5 → 2 × 484,25); uç uca eklerde 5 cm bindirme sayılması karkas işinin okuması (söz: \"sacıda 5 cm bindirsek yeter\"); \"süpersin aynen bu\" eskize söylendi, kart tıklanmadı.",
+    "bilinmiyor": [
+      "Saçak omegası parapetli çatıda gider mi (bugünkü kuralla sayılıyor; saçak sacı 21:30:15 kartıyla düştü)",
+      "Köşede derenin gönye kesimi ve firesi",
+      "Özel büküm derenin fiyat eşlemesi (dere fiyatı teklifte Lokman'ın sözüyle; kurala fiyat yazılmaz)",
+      "Kaplamalı parapetin kalınlığı",
+      "Parapet Boardex Kaplama levhalarının vidası (alçıpan vidası satırına bu levhalar eklenmedi)"
+    ],
+    "kod": "motor/prefabrik_liste.py › `_iki_uclu_kirma_catilari` (parapet dalı), `_parapet_cati_satirlari`, `_parapet_dere_satirlari`",
+    "test": "testler/motor/test_d260_parapet_liste.py",
+    "hedef": "testler/motor/veri/D260_parapet_liste_beklenen.json",
+    "kaplama": {
+      "kural": "Tek satır \"Parapet Boardex Kaplama\", Tavan başlığında (grup 1004): yalnız parapetin dışa bakan yüzü ve 40 cm çıkmanın altı. İç yüz ve üst kaplanmaz. Satırın adı Lokman'ın sözüdür; kitabın ürün adı (OUTWEAR) bu satıra uygulanmaz. Önceki iki satır (iki yüz + üst; saçak altı) yazılmaz.",
+      "hesap": "dış yüz = dış çevre × karkas yüksekliği; çıkmanın altı = çıkma × orta çevre; toplam × Boardex zayiatı ÷ levha alanı, yukarı",
+      "okuma": "Oturumun okuması (söz değil): dış yüzün yüksekliği karkas yüksekliğidir (81 cm); orta çevre = parapetin dış çevresi − 4 × çıkma; tavan panelinin 8 cm kenarı bu satırda sayılmaz.",
+      "ornek": "46 m² ofis: 31,41 × 0,81 + 0,40 × 29,81 = 25,44 + 11,92 = 37,37 m² × 1,08 ÷ 2,88 → 15 levha (12,5 × 1200 × 2400)",
+      "onceki": "19 Aralık 2026 20:55:11 kartı (\"Boardex (çelik korkuluk gibi)\": iki yüz ve üst, 20 levha) ve 21:30:15 kartı (saçak altı ayrı satır, 5 levha) bu satırla birleşti."
+    },
+    "sacak_alti": {
+      "kural": "Saçak sacı yazılmaz (kart 19 Aralık 2026 21:30:15 UTC). 40 cm çıkmanın altı \"Parapet Boardex Kaplama\" satırında sayılır (`kaplama`).",
+      "ornek": "46 m² ofis: 0,40 m × 29,81 m = 11,92 m²"
+    },
+    "tavan": {
+      "kural": "Asma dizme tavan kurulmaz: 60'lık duvar omegası (asma dizme tavan), tavan H'ı ve PVC omega kapak yazılmaz. Tavan alçıpanı (beyaz, yeşil) bugünkü kuralla sayılır; tavan panelinin altına vidalanır.",
+      "okuma": "Oturumun okuması (söz değil): 60'lık iç duvarın üstündeki omega kartta sorulmadı; böyle evde satır adetsiz \"Kural yok\" yazar (46 m² ofiste iç duvarlar 100'lük, satır yok). Trapez vida 5,5 × 25 kendi formülüyle azalır (omega parçası yok).",
+      "ornek": "46 m² ofis: 60'lık duvar omegası 15, tavan H'ı 59, PVC omega kapak 13 düştü; trapez vida 5,5 × 25 600 → 450"
+    }
+  },
+  "ozel_bukum_dere": {
+    "muhur": "M-25",
+    "deger": {
+      "sac_mm": 1.5,
+      "sac_cm": [
+        100.0,
+        200.0
+      ],
+      "parca_1_acinim_cm": [
+        11.0,
+        24.0,
+        22.0,
+        43.0
+      ],
+      "parca_2_acinim_cm": [
+        45.0,
+        5.0
+      ],
+      "parcalar_arasi_bindirme_cm": 3.0,
+      "parapet_yuzu_cm": 82.0
+    },
+    "tanim": "1. parça (dere parçası) 100 cm: aşıkların üstünde eğimde 11 + makas ucunda yukarı 24 + taban 22 + parapet yüzünde 43. 2. parça (parapet parçası) 50 cm: parapet yüzünde 45 (3 bindirme + 42) + parapetin üstünde 5. Kesit 82 cm parapet yüzü için onaylıdır; başka yükseklikte dere satırı \"Kural yok\" yazar. Sac 1,5 mm galvaniz, 100 × 200 cm: bir sacdan bir 1. parça ya da iki 2. parça çıkar. Sıra: önce aşık, sonra derenin 1. parçası.",
+    "soz": [
+      "Lokman, 19 Aralık 2026 18:11:30 UTC (karkas sohbeti): \"özel dereyi şöyle yapalım 1. parç 20 cm makas üstüne 20 cm derinlik 22 cm genişlik 38 cm de parapet yüzeyine toplam 100 cm olsun 2. parça: 3 cm 1. parçanın üstüne binsin + 42 cm parapet yukarı yüzeyinde devam etsin parapetin üstüne de 5 cm binsin yani 2. praça toplam 50 cm olsun sacıda 100*200 olarak hesapla\"; 18:13:51 UTC (eskize, makas üstü): \"burayı 15 yap\"; 18:14:00 UTC (parapet yüzü): \"burayı 43 olsun\"; 18:14:51 UTC (eskiz r04): \"süpersin aynen bu\"",
+      "Lokman, 19 Aralık 2026 18:17:13 UTC (karkas sohbeti): \"özel büküm dere sacını şimdi mühürle ama çatı makaslarında birşey kafama takıldı çok büyük bir sorun değil ama sonradan eklediğin üçgenler tam makasa değmiyordu kesik makasa değiyordu orayı düzeltebilir misin?\"",
+      "Lokman, 19 Aralık 2026 18:34:45 UTC (montaj rehberi sohbeti): \"güzel olmuşta ben bir yeri kaçırdım önce aşık geliyor sonra özel büküm dere geliyor yani yükseklik 1 tık daha artacak nasıl yapalım özel dereyi\"; kart 18:36:36 UTC (montaj rehberi sohbeti, eskiz r05): \"A: 11 + 24 + 22 + 43\"",
+      "Lokman, kart 19 Aralık 2026 18:41:13 UTC \"Onaylayın: özel büküm dere mührü yeni kesitle (11 + 24 + 22 + 43) yazılsın mı?\" → \"Evet, yeni kesitle mühürle\"",
+      "Lokman, 20 Aralık 2026 06:08:46 UTC (teklif sohbeti): \"Özel büküm dere yi 1,5mm kalınlığa çıkar doğal olarak da fiyatınıda %50 arttır diğer taraftan bekleme\"; kart 06:09:52 UTC \"Onaylayın: dere mührü 1,5 mm sacla yenilensin mi?\" → \"Evet, 1,5 mm ile mühürle\""
+    ],
+    "hakem_eskiz": "Proje dosyaları Teklif_Calisma/TK-22/celik_karkas_ESKIZ/ozel_bukum_dere/TK22_ozel_bukum_dere_r05_ESKIZ.png (sol, A)",
+    "muhurde_degil": "Parça boyu, uç uca bindirme, adet, iniş, köşe birleşimi, fiyat; makas, panel ve parapet satırları."
+  }
+}

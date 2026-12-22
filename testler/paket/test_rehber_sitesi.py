@@ -9,6 +9,8 @@ Paketleyici sahneyi değiştirmez, yalnız iç notları çıkarır. CI'da koşan
 - 63 m² evin kartlarında veriden gelen "Kaynak" satırı ve betikteki `…_kaynak` alanı iç nottur, sitede çıkar; kartın öteki satırları aynen;
 - açılış sayfası; `vps/rehber_yayin.sh` ve belirlenimci paket;
 - sabit rehber ve sabit oyun (BK-104): klasör önceki paketten bayt bayt, açılış kartı canlıdakiyle aynı;
+- render görselleri (46 m² ofis, D-266): galerinin gömülü JPEG'leri `gorsel/galeri_NN.jpg` dosyalarına ayrılır; sayı kayıttaki `render`
+  ile tutmazsa paket durur, sabit rehberin sayfası galerisiz üretilir;
 - montaj oyunu (İE-45, D-138): oyunun verisi kampanyalı evin main'deki sayfasından, hedef örnek `testler/paket/oyun/veri_80m2-21.json`
   ile aynı; sayfa CSP'li, iç notsuz; GLB'nin kök adından evin kodu çıkar (GLB'nin kendisi CI'da üretilmez: tarayıcıda WebGL gerekir).
 Betik katı (esbuild) ve tam site `REHBER_SITE_ESBUILD` ve `REHBER_SITE_NPM` verilirse koşar; tarayıcı denemesi `araclar/paket/site/dene.js`.
@@ -52,7 +54,7 @@ def _yapraklar(x, yol=()):
 
 def test_kayit():
     kl = [r["klasor"] for r in KAYIT["rehberler"]]
-    assert len(kl) == len(set(kl)) == 12 and {"62m2", "80m2", "80m2-21"} <= set(kl)     # yayındaki yollar korunur
+    assert len(kl) == len(set(kl)) == 13 and {"62m2", "80m2", "80m2-21"} <= set(kl)     # yayındaki yollar korunur
     for r in KAYIT["rehberler"]:
         assert re.fullmatch(r"[a-z0-9-]+", r["klasor"]) and not re.search(r"\b(TK|AP|PK|PA|HD)-?\d", r["ad"]), r
         assert (KOK / (r.get("veri") or r["is_emri"])).exists(), r
@@ -88,6 +90,33 @@ def test_veri_temiz_sahne_ayni(sayfalar, kl):
         im = Image.open(io.BytesIO(pafta)).convert("L")
         assert im.size == temizle.PAFTA_BOYU and im.crop(temizle.PAFTA_ORTU).getextrema() == (255, 255)   # üst satır örtülü
         assert "gorsel/onay_pafta.jpg" in html
+
+
+def test_galeri_ayir():
+    """Render görselleri (D-266; Lokman, 20 Aralık 2026 10:17:59 UTC "onaylıyorum artık direk canlıya bu şekilde alabiliriz"): sayfaya
+    gömülü JPEG'ler ayrı dosyaya iner, dizide yol ve başlık kalır; görsel sayısı kayıttaki `render` ile tutmazsa (Blender yoksa
+    `araclar.paket` galerisiz sayfa yazar) site durur. Sabit rehberin sayfası galerisiz üretilir."""
+    import base64
+    from PIL import Image
+    b = io.BytesIO()
+    Image.new("RGB", (4, 3), (200, 10, 10)).save(b, "JPEG")
+    uri = "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode("ascii")
+    gal = json.dumps([[uri, "Ön-soldan"], [uri, "Dere kesiti: </x>"]], ensure_ascii=False).replace("</", "<\\/")
+    html = f'<script type="module">\nconst GORSELLER = {gal};\nconst X = 1;</script>'
+    yeni, dosya = temizle.galeri_ayir(html, 2)
+    assert [d[0] for d in dosya] == ["gorsel/galeri_01.jpg", "gorsel/galeri_02.jpg"] and dosya[1][1] == b.getvalue()
+    assert "data:image" not in yeni and yeni.endswith('const GORSELLER = [["gorsel/galeri_01.jpg", "Ön-soldan"], '
+                                                      '["gorsel/galeri_02.jpg", "Dere kesiti: <\\/x>"]];\nconst X = 1;</script>')
+    with pytest.raises(ortak.SiteHatasi, match="BLENDER_PY"):
+        temizle.galeri_ayir("const GORSELLER = [];", 7)
+    with pytest.raises(ortak.SiteHatasi, match="0 beklenirdi"):
+        temizle.galeri_ayir(html, 0)
+    with pytest.raises(ortak.SiteHatasi, match="1 beklenirdi"):
+        temizle.galeri_ayir(html + html, 2)
+    assert temizle.galeri_ayir("const GORSELLER = [];", 0) == ("const GORSELLER = [];", [])
+    assert uret.galeri_sayisi({**R["46m2-ofis"], "sabit": False}) == R["46m2-ofis"]["render"] == 7 and R["46m2-ofis"]["kod"] == "TK-22"
+    assert uret.galeri_sayisi(R["46m2-ofis"]) == 0 == uret.galeri_sayisi(R["63m2"])      # sabit rehber yeniden çizilmez
+    assert [r["klasor"] for r in KAYIT["rehberler"] if r.get("render")] == ["46m2-ofis"]
 
 
 def test_63m2_kaynak_satirlari(sayfalar):
