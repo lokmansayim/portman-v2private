@@ -55,44 +55,44 @@ const fs = require('fs'), path = require('path');
     await p.evaluate(() => window.__montaj.goTo(0, false)); await p.waitForTimeout(1200);
     iz.once = await hal();
     await p.evaluate(() => { window.__hava.ay.elle = true; }); await p.click('#tabHav');   // `elle`: sayfanın kendi döngüsü su hesabını ilerletmez, burası ilerletir
-    Object.assign(iz, await p.evaluate(() => { const H = window.__hava, m = H.motor(); return m ? { ayar: [H.ay.yagmur, H.ay.ruzgar, H.ay.yon], W: m.W, H: m.Hh, DT: m.DT, alan: m.alan(), aralik: m.say.aralik, acik: m.say.acik, alan60: (() => { const r = H.ay.ruzgar; H.ay.ruzgar = 40; m.yagisYaz(); const a = m.alan(); H.ay.ruzgar = 60; m.yagisYaz(); const b = m.alan(); H.ay.ruzgar = r; m.yagisYaz(); return [a, b]; })(), cizgi: m.say.cizgi, inis: m.inisler.map(q => q.hucre), kubbe: !!m.kubbe } : { motor: null }; }));
+    Object.assign(iz, await p.evaluate(() => { const H = window.__hava, m = H.cozucu(); return m ? { ayar: [H.ay.yagmur, H.ay.ruzgar, H.ay.yon], W: m.W, H: m.Hh, DT: m.DT, alan: m.alan(), aralik: m.say.aralik, acik: m.say.acik, alan60: (() => { const r = H.ay.ruzgar; H.ay.ruzgar = 40; m.yagisYaz(); const a = m.alan(); H.ay.ruzgar = 60; m.yagisYaz(); const b = m.alan(); H.ay.ruzgar = r; m.yagisYaz(); return [a, b]; })(), cizgi: m.say.cizgi, inis: m.inisler.map(q => q.hucre), kubbe: !!m.kubbe } : { cozucu: null }; }));
     iz.acikken = await hal();
     // su hesabı koşarken sayfa çizilmez (yazılım ekran kartında çizim, hesabın süresini üç katına çıkarır); sonra çizim döngüsü kaldığı yerden sürer
     await p.evaluate(() => { const f = window.requestAnimationFrame.bind(window), k = []; window.requestAnimationFrame = g => { k.push(g); return 0; }; window.__ciz = () => { window.requestAnimationFrame = f; k.splice(0).forEach(g => f(g)); }; });
-    await yaz('harita.bin', '() => window.__hava.motor().T');
-    await yaz('ic.bin', '() => { const m = window.__hava.motor(), f = new Uint8Array(m.W * m.Hh); for (let j = 0; j < m.Hh; j++) for (let i = 0; i < m.W; i++) f[j * m.W + i] = m.icBlok[Math.floor(j / m.BLK) * m.BW + Math.floor(i / m.BLK)]; return f; }');
-    const say = () => p.evaluate(() => { const m = window.__hava.motor(), s = m.say; return { t: s.simT, beklenen: s.beklenen, yagan: s.yagan, fark: m.fark(), duran: s.duran, inis: s.inis, kubbe: s.kubbe, yer: s.yer, ic: s.ic }; });
-    const kos = async sn => { let n = Math.round(sn / await p.evaluate(() => window.__hava.motor().DT)); while (n > 0) { const k = Math.min(20, n); await p.evaluate(k => window.__hava.motor().adim(k), k); n -= k; } await p.evaluate(() => { window.__hava.motor().sayim(); window.__hava.yaz(); }); };
+    await yaz('harita.bin', '() => window.__hava.cozucu().T');
+    await yaz('ic.bin', '() => { const m = window.__hava.cozucu(), f = new Uint8Array(m.W * m.Hh); for (let j = 0; j < m.Hh; j++) for (let i = 0; i < m.W; i++) f[j * m.W + i] = m.icBlok[Math.floor(j / m.BLK) * m.BW + Math.floor(i / m.BLK)]; return f; }');
+    const say = () => p.evaluate(() => { const m = window.__hava.cozucu(), s = m.say; return { t: s.simT, beklenen: s.beklenen, yagan: s.yagan, fark: m.fark(), duran: s.duran, inis: s.inis, kubbe: s.kubbe, yer: s.yer, ic: s.ic }; });
+    const kos = async sn => { let n = Math.round(sn / await p.evaluate(() => window.__hava.cozucu().DT)); while (n > 0) { const k = Math.min(20, n); await p.evaluate(k => window.__hava.cozucu().adim(k), k); n -= k; } await p.evaluate(() => { window.__hava.cozucu().sayim(); window.__hava.yaz(); }); };
     const bas = () => p.evaluate(() => [...document.querySelectorAll('#hvSon > *')].map(x => x.textContent));
     await kos(0.6); iz.say = await say(); iz.yazi = await bas();
     // sağanak (10.000 mm/saat): 1 saniyede çatıda 3 mm su birikir ve akar; ikinci çözücüyle kıyas akan suda yapılır
-    await p.evaluate(() => { const H = window.__hava; H.motor().kurut(); window.__yag = H.ay.yagmur; H.ay.yagmur = 10000; }); await kos(1.02); iz.sel = await say();
-    await yaz('durum.bin', '() => window.__hava.motor().oku()');
+    await p.evaluate(() => { const H = window.__hava; H.cozucu().kurut(); window.__yag = H.ay.yagmur; H.ay.yagmur = 10000; }); await kos(1.02); iz.sel = await say();
+    await yaz('durum.bin', '() => window.__hava.cozucu().oku()');
     // su görünüyor mu: aynı bakışta yalnız su yüzeyi açılıp kapanır
-    await p.evaluate(() => { const H = window.__hava, m = H.motor(); window.__gor = m.kok.children.map(o => o.visible); m.kok.children.forEach(o => { o.visible = o === m.su; }); m.su.material.uniforms.S.value = null; H.bak(1, 0.001); H.ay.duraklat = true; m.ileri(0.001); H.ay.duraklat = false; window.__ciz(); });
+    await p.evaluate(() => { const H = window.__hava, m = H.cozucu(); window.__gor = m.kok.children.map(o => o.visible); m.kok.children.forEach(o => { o.visible = o === m.su; }); m.su.material.uniforms.S.value = null; H.bak(1, 0.001); H.ay.duraklat = true; m.ileri(0.001); H.ay.duraklat = false; window.__ciz(); });
     await p.waitForTimeout(1500);
     const tuval = async ad => { await p.waitForTimeout(400); const r = await p.evaluate(() => { const c = document.querySelector('.app canvas') || document.querySelector('canvas'), k = c.getBoundingClientRect(); return { x: k.x, y: k.y, width: k.width, height: k.height }; }); await p.screenshot({ path: path.join(out, ad), clip: r }); };
-    await tuval('su_var.png'); await p.evaluate(() => { window.__hava.motor().su.visible = false; }); await tuval('su_yok.png');
-    await p.evaluate(() => { const H = window.__hava, m = H.motor(); m.kok.children.forEach((o, i) => { o.visible = window.__gor[i]; }); H.ay.yagmur = window.__yag; m.kurut(); });
+    await tuval('su_var.png'); await p.evaluate(() => { window.__hava.cozucu().su.visible = false; }); await tuval('su_yok.png');
+    await p.evaluate(() => { const H = window.__hava, m = H.cozucu(); m.kok.children.forEach((o, i) => { o.visible = window.__gor[i]; }); H.ay.yagmur = window.__yag; m.kurut(); });
     // sayfanın kendi döngüsü: su ilerler, akıcılık ölçülür; sürgüde ok tuşu değeri değiştirir, sekme açık kalır
     await p.evaluate(() => { window.__hava.ay.elle = false; }); await p.waitForTimeout(4000); await p.focus('#hvYag'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200);
-    iz.canli = await p.evaluate(() => { const H = window.__hava, s = H.motor().say; H.ay.elle = true; return { t: s.simT, kareSn: s.kareSn, fark: H.motor().fark() }; });
+    iz.canli = await p.evaluate(() => { const H = window.__hava, s = H.cozucu().say; H.ay.elle = true; return { t: s.simT, kareSn: s.kareSn, fark: H.cozucu().fark() }; });
     iz.surgu = await p.evaluate(() => ({ yagmur: window.__hava.ay.yagmur, acik: window.__hava.acik() }));
     // iniş ağzı: dört boruya 2 sn boyunca saniyede 0,25 L verilir (çatı hesabı durur); 5,5. saniyede suyun tamamı yerdedir
-    iz.agiz = await p.evaluate(() => { const m = window.__hava.motor(), z = m.zemin, s = m.say, dt = 1 / 30, v3 = q => [q.x, q.y, q.z]; m.kurut();
+    iz.agiz = await p.evaluate(() => { const m = window.__hava.cozucu(), z = m.zemin, s = m.say, dt = 1 / 30, v3 = q => [q.x, q.y, q.z]; m.kurut();
       const r = m.inisler.map(i => ({ ust: v3(i.agiz), cikis: v3(i.cikis), eksen: v3(i.eksen), yon: v3(i.yon), en: i.en, kalin: i.kalin, ilk: null }));
       for (let n = 1; n <= 165; n++) { s.simT = n * dt; if (n % 3 === 0) m.inisler.forEach(i => { i.Lonce = i.L; i.L = 0.25 * Math.min(2, s.simT); z.giren(i, s.simT, 3 * dt); }); z.adim(dt);
         m.inisler.forEach((i, k) => { const q = r[k]; if (i.yerQ && q.ilk === null) q.ilk = s.simT; if (Math.abs(i.yerQ - 2.5e-4) < 1e-6) { const a = i.ak.geometry.attributes.position, o = [0, 0, 0]; for (let e = 0; e < 20; e++) { o[0] += a.getX(e) / 20; o[1] += a.getY(e) / 20; o[2] += a.getZ(e) / 20; } q.bas = o; q.vurus = v3(i.yerP); } }); }
       const f = z.oku(); m.inisler.forEach((i, k) => { let L = 0, evde = 0, uz = 0; for (let j = 0; j < z.ZN; j++) for (let e = 0; e < z.ZN; e++) { const n = 4 * ((i.ay + j) * z.ZW + i.ax + e), h = z.ZT[n + 1] === 2 ? f[n + 3] : f[n]; L += h; if (z.ZT[n + 1] === 0) evde += h;
           uz += h * ((i.ox + (e + 0.5) * z.ZC - i.cikis.x) * i.yon.x + (i.oz + (j + 0.5) * z.ZC - i.cikis.z) * i.yon.z); } Object.assign(r[k], { yerde: L * z.ZC * z.ZC * 1000, evde, uzak: uz / L, bitti: !i.yerQ }); });
       m.kurut(); return r; });
-    await p.evaluate(() => { window.__hava.motor().kurut(); document.getElementById('hvDel').click(); }); await kos(0.6); iz.delik = await say(); iz.delikYazi = await bas();
+    await p.evaluate(() => { window.__hava.cozucu().kurut(); document.getElementById('hvDel').click(); }); await kos(0.6); iz.delik = await say(); iz.delikYazi = await bas();
     await p.evaluate(() => document.getElementById('hvDel').click());
     await p.click('#tabAdim'); await p.waitForTimeout(300); iz.sonra = await hal();
     // bir çatı sacı eksik ev: altındaki nem bariyeri, OSB ve tavan duruyor; su yine de içeri girmiş sayılmalı
     await p.reload(); await p.waitForFunction(() => window.__montaj && window.__montaj.parts, null, { timeout: 60000 });
     await p.evaluate(() => { const H = window.__hava, q = window.__montaj.parts.filter(q => /^Trapez sac L/.test((q.obj.userData.info || {}).ad || '') && /ana çatı/.test(q.obj.userData.info.ad)); q[Math.floor(q.length / 2)].obj.scale.setScalar(1e-4); H.ay.elle = true; H.ac(); window.requestAnimationFrame = () => 0; });
-    iz.sacsiz = { acik: await p.evaluate(() => window.__hava.motor().say.acik) }; await kos(0.3); Object.assign(iz.sacsiz, await say()); iz.sacsizYazi = await bas();
+    iz.sacsiz = { acik: await p.evaluate(() => window.__hava.cozucu().say.acik) }; await kos(0.3); Object.assign(iz.sacsiz, await say()); iz.sacsizYazi = await bas();
   }
   fs.writeFileSync(path.join(out, 'iz.json'), JSON.stringify(iz));
   await b.close();
