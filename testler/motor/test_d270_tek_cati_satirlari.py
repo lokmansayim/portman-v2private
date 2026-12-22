@@ -160,3 +160,17 @@ def test_kart_modelinde_kalkan_parcalari(yol, orta, tmp_path):
     son = f"MAKAS_{orta + 2:02d}"
     assert {bilgi(e, "Makas") for e in f.by_type("IfcElement") if (e.Name or "").startswith(("BETOPAN_", "BAS_MAKAS_Z_", "ALIN_SACI_"))} == {son}
     assert min(bilgi(e, "Aralik") for e in f.by_type("IfcElement") if (e.Name or "").startswith("IZOLASYON_")) == 1
+
+
+@pytest.mark.parametrize("makaslar", [[-155.0, -34.29, 86.43, 207.14, 327.86, 448.57, 569.29, 690.0], [-155.0, -75.0, 5.0, 130.5, 256.0, 381.5, 507.0, 690.0]])
+def test_izolasyon_evin_tamamini_orter(makaslar):
+    """Verandanın makasları evin duvarına denk gelmese de (eşit aralık yedeği) şeritler evin iç yüzünden iç yüzüne kesintisiz, verandada yok."""
+    from types import SimpleNamespace
+
+    from motor.yerlesim import tavan_katmani
+    g = {"makaslar": [{"konum": k} for k in makaslar], "W": 600.0, "H": 700.0, "duvar_h": 250.0, "cati": {"makas_ekseni": "x"},
+         "duvarlar": [SimpleNamespace(tur="dis", h=5.0)]}
+    serit = tavan_katmani.izolasyon(g, {"kalinlik": 10.0})
+    y = [(q["geo"]["kutu"][1], q["geo"]["kutu"][4]) for q in serit]
+    assert y[0][0] == 10.0 and y[-1][1] == 690.0 and all(a[1] == b[0] for a, b in zip(y, y[1:]))
+    assert [q["bilgi"]["Aralik"] for q in serit] == list(range(1, len(serit) + 1))
