@@ -1,0 +1,473 @@
+{
+ "ad": "63 m² evin Fener deneme sayfası · onaylı hedef örnek",
+ "karar": "D-271",
+ "is_emri": "BK-161",
+ "onay": {
+  "saat": "2026-12-22 22:03:17 UTC",
+  "soz": "Onaylıyorum",
+  "soru": "Onaylıyor musunuz: Fener'in görünüşü bu hâliyle kalsın mı?",
+  "once": "2026-12-22 17:28:17 UTC: \"Süper olmuş\""
+ },
+ "sayfa_sha256": "6e556fac8080803318ed37b52eda7a4a8acb668aa387d5f1198348e589baed50",
+ "sayfa_aciklama": "Lokman'ın baktığı sayfanın izi; kayıttır, test kıyaslamaz (rehber onaylı bir işle değişirse sayfanın baytı da değişir). Test ayarları ve 15 noktada yazılan adları kıyaslar.",
+ "girdi": "araclar/paket/girdi/TK11_r02_rehber.json",
+ "degisir": "Yalnız Lokman'ın onayıyla ve gerekçeli kararla (D-02).",
+ "ayar": {
+  "deneme_evler": [
+   "TK-11"
+  ],
+  "isik": {
+   "durum": "varsayim",
+   "ad": "Işığın genişliği",
+   "birim": "cm",
+   "en_az": 40,
+   "en_cok": 180,
+   "adim": 10,
+   "ilk": 110
+  },
+  "katmanlar": {
+   "durum": "varsayim",
+   "aciklama": "Işığa bakan katmanın açılan dairesi, ışık dairesinin `pay` katıdır: üstteki katman geniş, alttaki dar açılır. Listede olmayan parça hiç açılmaz (çelik profil, makas, aşık, alçıpan, pencere, kapı). `ad` yazılıysa katman bu adla yazılır; yazılı değilse parçanın rehberdeki adı yazılır. `yuz`: adın önüne duvarın yüzü gelir. `olcu`: kalınlık modelden ölçülür. `doku`: kesit yüzeyinin görünüşü.",
+   "liste": [
+    {
+     "anahtar": [
+      "pdis",
+      "pic"
+     ],
+     "pay": 1.0,
+     "ad": "betopan",
+     "yuz": true,
+     "olcu": true,
+     "doku": 4
+    },
+    {
+     "anahtar": [
+      "eps"
+     ],
+     "pay": 0.62,
+     "ad": "EPS (strafor)",
+     "olcu": true,
+     "doku": 1
+    },
+    {
+     "anahtar": [
+      "betopan"
+     ],
+     "pay": 0.85,
+     "doku": 4
+    },
+    {
+     "anahtar": [
+      "shingle",
+      "golge",
+      "roof",
+      "damla"
+     ],
+     "pay": 1.0
+    },
+    {
+     "anahtar": [
+      "bitum"
+     ],
+     "pay": 0.88
+    },
+    {
+     "anahtar": [
+      "nem"
+     ],
+     "pay": 0.84
+    },
+    {
+     "anahtar": [
+      "osb"
+     ],
+     "pay": 0.68,
+     "doku": 2
+    },
+    {
+     "anahtar": [
+      "izocam"
+     ],
+     "pay": 0.36,
+     "doku": 3
+    },
+    {
+     "anahtar": [
+      "ridge"
+     ],
+     "parca": "^Ters mahya",
+     "pay": 0.8
+    },
+    {
+     "anahtar": [
+      "ridge"
+     ],
+     "pay": 1.0
+    },
+    {
+     "anahtar": [
+      "trim"
+     ],
+     "parca": "^Alın sacı",
+     "pay": 1.0
+    },
+    {
+     "anahtar": [
+      "trim"
+     ],
+     "parca": "^Saçak sacı",
+     "pay": 0.85
+    },
+    {
+     "anahtar": [
+      "trim"
+     ],
+     "parca": "^Kubbeli kapama",
+     "pay": 0.5
+    },
+    {
+     "anahtar": [
+      "gutter"
+     ],
+     "parca": "^Metal dere",
+     "pay": 1.0
+    },
+    {
+     "anahtar": [
+      "asik"
+     ],
+     "parca": "^C kapama",
+     "pay": 0.7
+    }
+   ]
+  },
+  "bakislar": [
+   {
+    "ad": "Genel",
+    "kamera": [
+     9.5,
+     5.6,
+     12.5
+    ],
+    "hedef": [
+     0.2,
+     1.5,
+     0.2
+    ],
+    "fener": [
+     2.5,
+     1.35,
+     4.18
+    ],
+    "genislik": 130
+   },
+   {
+    "ad": "Duvar",
+    "kamera": [
+     3.4,
+     1.75,
+     6.9
+    ],
+    "hedef": [
+     2.55,
+     1.38,
+     4.18
+    ],
+    "fener": [
+     2.5,
+     1.35,
+     4.18
+    ],
+    "genislik": 100
+   },
+   {
+    "ad": "Çatı",
+    "kamera": [
+     1.6,
+     6.1,
+     5.9
+    ],
+    "hedef": [
+     0.6,
+     3.1,
+     2.2
+    ],
+    "fener": [
+     0.62,
+     3.3,
+     2.35
+    ],
+    "genislik": 120
+   },
+   {
+    "ad": "Saçak",
+    "kamera": [
+     -1.0,
+     4.7,
+     7.8
+    ],
+    "hedef": [
+     -0.6,
+     2.6,
+     4.2
+    ],
+    "fener": [
+     -0.6,
+     2.75,
+     4.3
+    ],
+    "genislik": 120
+   },
+   {
+    "ad": "Kalkan",
+    "kamera": [
+     -7.6,
+     3.5,
+     2.2
+    ],
+    "hedef": [
+     -3.9,
+     2.95,
+     0.6
+    ],
+    "fener": [
+     -3.9,
+     3.02,
+     0.6
+    ],
+    "genislik": 120
+   },
+   {
+    "ad": "Kubbe",
+    "kamera": [
+     7.3,
+     4.2,
+     3.4
+    ],
+    "hedef": [
+     4.2,
+     2.25,
+     2.2
+    ],
+    "fener": [
+     4.28,
+     2.33,
+     2.2
+    ],
+    "genislik": 80
+   },
+   {
+    "ad": "İç duvar",
+    "kamera": [
+     2.4,
+     4.9,
+     6.0
+    ],
+    "hedef": [
+     -0.5,
+     1.3,
+     2.0
+    ],
+    "fener": [
+     -0.6,
+     1.4,
+     1.57
+    ],
+    "genislik": 100,
+    "cati_gizli": true
+   }
+  ],
+  "tur": {
+   "durum": "varsayim",
+   "sure_sn": 12,
+   "noktalar": [
+    [
+     -3.2,
+     1.3,
+     4.18
+    ],
+    [
+     2.5,
+     1.35,
+     4.18
+    ],
+    [
+     1.0,
+     3.2,
+     2.7
+    ],
+    [
+     4.28,
+     2.33,
+     2.2
+    ],
+    [
+     2.5,
+     1.35,
+     4.18
+    ]
+   ]
+  },
+  "metin": {
+   "sekme": "Fener",
+   "baslik": "Bitmiş bina · deneme",
+   "aciklama": "Fenerin ışığı duvarın ve çatının içini gösterir. Işığın değdiği yerde katmanlar sırayla açılır.",
+   "kullan_fare": [
+    "Fareyi evin üstünde gezdirin.",
+    "Tıklayın: fener orada asılı kalır.",
+    "Sürükleyin: ev döner."
+   ],
+   "kullan_dokunma": [
+    "Parmağınızı evin üstünde gezdirin.",
+    "İki parmakla evi döndürün.",
+    "\"Feneri as\" düğmesine basın: tek parmak evi döndürür."
+   ],
+   "liste_baslik": "Işıkta görünen parçalar",
+   "liste_bos": "Feneri evin üstüne tutun.",
+   "as": "Feneri as",
+   "al": "Feneri al",
+   "gunduz": "Gündüz",
+   "gece": "Gece",
+   "cati_gizle": "Çatıyı gizle",
+   "cati_goster": "Çatıyı göster",
+   "bakis_baslik": "Bakış",
+   "dis": "Dış",
+   "ic": "İç",
+   "adet": "adet",
+   "akicilik": "Akıcılık",
+   "olculuyor": "ölçülüyor",
+   "dikkat": "Çelik parçaların renkleri parça türünü ayırır; gerçek renk değildir. Elektrik ve su tesisatı bu modelde yoktur. Bu bir deneme sayfasıdır."
+  }
+ },
+ "noktalar": {
+  "Genel": {"cap": 130, "parcalar": [
+   {"p": 39, "ad": "100'lük yapıştırma dolu pano", "pay": 0.4545, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 38, "ad": "100'lük yapıştırma dolu pano", "pay": 0.447, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 84, "ad": "H 100 dübelli & kulaklı (dış pano eki)", "pay": 0.083, "katman": ["H 100 dübelli & kulaklı"]},
+   {"p": 82, "ad": "H 100 dübelli & kulaklı (dış pano eki)", "pay": 0.008, "katman": ["H 100 dübelli & kulaklı"]},
+   {"p": 394, "ad": "PVC pencere 120/180", "pay": 0.0075, "katman": ["PVC pencere 120/180"]}]},
+  "Duvar": {"cap": 100, "parcalar": [
+   {"p": 39, "ad": "100'lük yapıştırma dolu pano", "pay": 0.487, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 38, "ad": "100'lük yapıştırma dolu pano", "pay": 0.4445, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 84, "ad": "H 100 dübelli & kulaklı (dış pano eki)", "pay": 0.0685, "katman": ["H 100 dübelli & kulaklı"]}]},
+  "Çatı": {"cap": 120, "parcalar": [
+   {"p": 443, "ad": "Nem bariyeri", "pay": 0.29, "katman": ["Nem bariyeri"]},
+   {"p": 317, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.1715, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 498, "ad": "Makas (orta)", "pay": 0.156, "katman": ["Makas"]},
+   {"p": 409, "ad": "OSB 11 mm", "pay": 0.144, "katman": ["OSB 11 mm"]},
+   {"p": 411, "ad": "OSB 11 mm", "pay": 0.079, "katman": ["OSB 11 mm"]},
+   {"p": 273, "ad": "Aşık (omega)", "pay": 0.065, "katman": ["Aşık"]},
+   {"p": 318, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.064, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 412, "ad": "OSB 11 mm", "pay": 0.0255, "katman": ["OSB 11 mm"]}]},
+  "Saçak": {"cap": 120, "parcalar": [
+   {"p": 442, "ad": "Nem bariyeri", "pay": 0.1645, "katman": ["Nem bariyeri"]},
+   {"p": 317, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.126, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 36, "ad": "100'lük yapıştırma dolu pano", "pay": 0.095, "katman": ["EPS (strafor) · 84 mm", "Dış betopan · 8 mm"]},
+   {"p": 406, "ad": "OSB 11 mm", "pay": 0.094, "katman": ["OSB 11 mm"]},
+   {"p": 316, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.0915, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 35, "ad": "100'lük yapıştırma dolu pano", "pay": 0.0805, "katman": ["EPS (strafor) · 84 mm", "Dış betopan · 8 mm"]},
+   {"p": 264, "ad": "Aşık (omega)", "pay": 0.0765, "katman": ["Aşık"]},
+   {"p": 408, "ad": "OSB 11 mm", "pay": 0.0685, "katman": ["OSB 11 mm"]},
+   {"p": 497, "ad": "Makas (orta)", "pay": 0.053, "katman": ["Makas"]},
+   {"p": 266, "ad": "Aşık (omega)", "pay": 0.0525, "katman": ["Aşık"]},
+   {"p": 150, "ad": "Saçak sacı", "pay": 0.0435, "katman": ["Saçak sacı"]},
+   {"p": 126, "ad": "100’lük saçak omegası", "pay": 0.037, "katman": ["100’lük saçak omegası"]},
+   {"p": 78, "ad": "3'lü H 100 × 100 × 60 dübelli & kulaklı (dış duvar T'si)", "pay": 0.0095, "katman": ["3'lü H 100 × 100 × 60 dübelli & kulaklı"]},
+   {"p": 331, "ad": "Trapez sac L 4770 (ana çatı) · L 2430 (sağ cumba)", "pay": 0.007, "katman": ["Trapez sac L 4770"]}]},
+  "Kalkan": {"cap": 120, "parcalar": [
+   {"p": 159, "ad": "Baş makas betopanı", "pay": 0.252, "katman": ["Baş makas betopanı"]},
+   {"p": 494, "ad": "Makas (baş)", "pay": 0.1825, "katman": ["Makas"]},
+   {"p": 495, "ad": "Makas (orta)", "pay": 0.1255, "katman": ["Makas"]},
+   {"p": 314, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.0775, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 315, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.072, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 496, "ad": "Makas (orta)", "pay": 0.049, "katman": ["Makas"]},
+   {"p": 497, "ad": "Makas (orta)", "pay": 0.0475, "katman": ["Makas"]},
+   {"p": 316, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.043, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 498, "ad": "Makas (orta)", "pay": 0.0305, "katman": ["Makas"]},
+   {"p": 317, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.0205, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 42, "ad": "100'lük yapıştırma dolu vasistaslı pano (60/40)", "pay": 0.016, "katman": ["EPS (strafor) · 84 mm", "Dış betopan · 8 mm"]},
+   {"p": 500, "ad": "Makas (baş)", "pay": 0.015, "katman": ["Makas"]},
+   {"p": 176, "ad": "Baş makas betopanı", "pay": 0.0095, "katman": ["Baş makas betopanı"]},
+   {"p": 499, "ad": "Makas (orta)", "pay": 0.008, "katman": ["Makas"]},
+   {"p": 134, "ad": "Baş makas omegası", "pay": 0.008, "katman": ["Baş makas omegası"]},
+   {"p": 318, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.0075, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 162, "ad": "Baş makas betopanı", "pay": 0.0065, "katman": ["Baş makas betopanı"]},
+   {"p": 419, "ad": "OSB 11 mm", "pay": 0.0045, "katman": ["OSB 11 mm"]},
+   {"p": 506, "ad": "Kısa makas (köşe kırması)", "pay": 0.004, "katman": ["Kısa makas"]}]},
+  "Kubbe": {"cap": 80, "parcalar": [
+   {"p": 482, "ad": "OSB 11 mm · kubbe", "pay": 0.2505, "katman": ["OSB 11 mm · kubbe"]},
+   {"p": 464, "ad": "Kubbe makası · K-MKS-16", "pay": 0.147, "katman": ["Kubbe makası · K-MKS-16"]},
+   {"p": 461, "ad": "Kubbe tavanı alçıpanı", "pay": 0.112, "katman": ["Kubbe tavanı alçıpanı"]},
+   {"p": 485, "ad": "Bitüm izolasyon · kubbe", "pay": 0.0995, "katman": ["Bitüm izolasyon · kubbe"]},
+   {"p": 475, "ad": "Aşık (omega) · kubbe", "pay": 0.095, "katman": ["Aşık"]},
+   {"p": 484, "ad": "Bitüm izolasyon · kubbe", "pay": 0.045, "katman": ["Bitüm izolasyon · kubbe"]},
+   {"p": 463, "ad": "Kubbe makası · K-MKS-15", "pay": 0.0425, "katman": ["Kubbe makası · K-MKS-15"]},
+   {"p": 479, "ad": "Kubbeli kapama", "pay": 0.042, "katman": ["Kubbeli kapama"]},
+   {"p": 481, "ad": "OSB 11 mm · kubbe", "pay": 0.035, "katman": ["OSB 11 mm · kubbe"]},
+   {"p": 486, "ad": "Bitüm izolasyon · kubbe", "pay": 0.0345, "katman": ["Bitüm izolasyon · kubbe"]},
+   {"p": 483, "ad": "OSB 11 mm · kubbe", "pay": 0.034, "katman": ["OSB 11 mm · kubbe"]},
+   {"p": 462, "ad": "Kubbe makası · K-MKS-14", "pay": 0.026, "katman": ["Kubbe makası · K-MKS-14"]},
+   {"p": 455, "ad": "Kubbe özel pano 100 × 2500 × 500 · karkaslı", "pay": 0.026, "katman": ["Betopan"]},
+   {"p": 489, "ad": "Yaprak shingle (antrasit) · kubbe", "pay": 0.0065, "katman": ["Yaprak shingle"]},
+   {"p": 487, "ad": "Yaprak shingle (antrasit) · kubbe", "pay": 0.004, "katman": ["Yaprak shingle"]}]},
+  "İç duvar": {"cap": 100, "parcalar": [
+   {"p": 53, "ad": "60'lık yapıştırma dolu pano", "pay": 0.4715, "katman": ["EPS (strafor) · 44 mm", "Betopan · 8 mm"]},
+   {"p": 54, "ad": "60'lık yapıştırma dolu pano", "pay": 0.421, "katman": ["EPS (strafor) · 44 mm", "Betopan · 8 mm"]},
+   {"p": 102, "ad": "H standart 60 (iç pano eki)", "pay": 0.1075, "katman": ["H standart 60"]}]},
+  "Köşe": {"cap": 100, "parcalar": [
+   {"p": 40, "ad": "100'lük yapıştırma dolu pano", "pay": 0.693, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 117, "ad": "10'luk köşe direği 100 × 100", "pay": 0.198, "katman": ["10'luk köşe direği 100 × 100"]},
+   {"p": 384, "ad": "İniş borusu (70 mm PVC)", "pay": 0.102, "katman": ["İniş borusu"]},
+   {"p": 33, "ad": "100'lük yapıştırma dolu pano", "pay": 0.007, "katman": ["Dış betopan · 8 mm", "EPS (strafor) · 84 mm"]}]},
+  "Veranda duvarı": {"cap": 110, "parcalar": [
+   {"p": 56, "ad": "100'lük yapıştırma dolu pano", "pay": 0.571, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 397, "ad": "PVC pencere 120/180", "pay": 0.257, "katman": ["PVC pencere 120/180"]},
+   {"p": 103, "ad": "H 100 dübelli (dış pano eki)", "pay": 0.063, "katman": ["H 100 dübelli"]},
+   {"p": 55, "ad": "Karkaslı çelik kapı panosu", "pay": 0.056, "katman": ["EPS (strafor) · 84 mm", "Dış betopan · 8 mm"]},
+   {"p": 396, "ad": "Prefabrik çelik kapı", "pay": 0.0305, "katman": ["Prefabrik çelik kapı"]},
+   {"p": 105, "ad": "H 100 dübelli (dış pano eki)", "pay": 0.0225, "katman": ["H 100 dübelli"]}]},
+  "Veranda ön duvarı": {"cap": 110, "parcalar": [
+   {"p": 30, "ad": "100'lük yapıştırma dolu pano", "pay": 0.9745, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 110, "ad": "10'luk köşe direği 100 × 100", "pay": 0.0255, "katman": ["10'luk köşe direği 100 × 100"]}]},
+  "Kapı": {"cap": 180, "parcalar": [
+   {"p": 396, "ad": "Prefabrik çelik kapı", "pay": 0.6665, "katman": ["Prefabrik çelik kapı"]},
+   {"p": 55, "ad": "Karkaslı çelik kapı panosu", "pay": 0.1215, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Karkaslı çelik kapı panosu"]},
+   {"p": 30, "ad": "100'lük yapıştırma dolu pano", "pay": 0.114, "katman": ["EPS (strafor) · 84 mm", "Dış betopan · 8 mm"]},
+   {"p": 56, "ad": "100'lük yapıştırma dolu pano", "pay": 0.0595, "katman": ["EPS (strafor) · 84 mm", "Dış betopan · 8 mm"]},
+   {"p": 103, "ad": "H 100 dübelli (dış pano eki)", "pay": 0.023, "katman": ["H 100 dübelli"]},
+   {"p": 109, "ad": "10'luk köşe direği 100 × 100", "pay": 0.0155, "katman": ["10'luk köşe direği 100 × 100"]}]},
+  "Mahya": {"cap": 180, "parcalar": [
+   {"p": 449, "ad": "Nem bariyeri", "pay": 0.2726326742976067, "katman": ["Nem bariyeri"]},
+   {"p": 407, "ad": "OSB 11 mm", "pay": 0.14568158168574402, "katman": ["OSB 11 mm"]},
+   {"p": 276, "ad": "Aşık (omega)", "pay": 0.12070759625390219, "katman": ["Aşık"]},
+   {"p": 444, "ad": "Nem bariyeri", "pay": 0.10926118626430802, "katman": ["Nem bariyeri"]},
+   {"p": 278, "ad": "Aşık (omega)", "pay": 0.09053069719042664, "katman": ["Aşık"]},
+   {"p": 410, "ad": "OSB 11 mm", "pay": 0.06451612903225806, "katman": ["OSB 11 mm"]},
+   {"p": 330, "ad": "Trapez sac L 4770 (ana çatı) · L 2430 (sağ cumba)", "pay": 0.047866805411030174, "katman": ["Trapez sac L 4770"]},
+   {"p": 331, "ad": "Trapez sac L 4770 (ana çatı) · L 2430 (sağ cumba)", "pay": 0.036420395421436005, "katman": ["Trapez sac L 4770"]},
+   {"p": 409, "ad": "OSB 11 mm", "pay": 0.02497398543184183, "katman": ["OSB 11 mm"]},
+   {"p": 445, "ad": "Nem bariyeri", "pay": 0.01664932362122789, "katman": ["Nem bariyeri"]},
+   {"p": 496, "ad": "Makas (orta)", "pay": 0.013527575442247659, "katman": ["Makas"]},
+   {"p": 425, "ad": "OSB 11 mm", "pay": 0.013527575442247659, "katman": ["OSB 11 mm"]},
+   {"p": 280, "ad": "Aşık (omega)", "pay": 0.011446409989594173, "katman": ["Aşık"]},
+   {"p": 316, "ad": "Çatı izolasyonu · 10 cm rulo cam yünü", "pay": 0.01040582726326743, "katman": ["Çatı izolasyonu · 10 cm rulo cam yünü"]},
+   {"p": 497, "ad": "Makas (orta)", "pay": 0.009365244536940686, "katman": ["Makas"]},
+   {"p": 332, "ad": "Trapez sac L 4770 (ana çatı) · L 2430 (sağ cumba)", "pay": 0.005202913631633715, "katman": ["Trapez sac L 4770"]},
+   {"p": 274, "ad": "Aşık (omega)", "pay": 0.004162330905306972, "katman": ["Aşık"]}]},
+  "Pencere": {"cap": 140, "parcalar": [
+   {"p": 393, "ad": "PVC pencere 120/120", "pay": 0.484, "katman": ["PVC pencere 120/120"]},
+   {"p": 35, "ad": "100'lük yapıştırma dolu pano", "pay": 0.4545, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 34, "ad": "100'lük pencereli pano (120/120)", "pay": 0.033, "katman": ["EPS (strafor) · 84 mm", "Dış betopan · 8 mm"]},
+   {"p": 76, "ad": "H 100 dübelli & kulaklı (dış pano eki)", "pay": 0.0285, "katman": ["H 100 dübelli & kulaklı"]}]},
+  "İç köşe": {"cap": 120, "parcalar": [
+   {"p": 49, "ad": "60'lık yapıştırma dolu pano", "pay": 0.847, "katman": ["EPS (strafor) · 44 mm", "Betopan · 8 mm"]},
+   {"p": 116, "ad": "6'lık köşe direği 60 × 60", "pay": 0.089, "katman": ["6'lık köşe direği 60 × 60"]},
+   {"p": 28, "ad": "60'lık karkaslı + kasalı pano", "pay": 0.064, "katman": ["EPS (strafor) · 44 mm", "60'lık karkaslı + kasalı pano", "Betopan · 8 mm"]}]},
+  "Yan bakış": {"cap": 160, "parcalar": [
+   {"p": 38, "ad": "100'lük yapıştırma dolu pano", "pay": 0.396, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 39, "ad": "100'lük yapıştırma dolu pano", "pay": 0.348, "katman": ["EPS (strafor) · 84 mm", "İç betopan · 8 mm", "Dış betopan · 8 mm"]},
+   {"p": 394, "ad": "PVC pencere 120/180", "pay": 0.142, "katman": ["PVC pencere 120/180"]},
+   {"p": 84, "ad": "H 100 dübelli & kulaklı (dış pano eki)", "pay": 0.1025, "katman": ["H 100 dübelli & kulaklı"]},
+   {"p": 82, "ad": "H 100 dübelli & kulaklı (dış pano eki)", "pay": 0.0115, "katman": ["H 100 dübelli & kulaklı"]}]}
+ }
+}

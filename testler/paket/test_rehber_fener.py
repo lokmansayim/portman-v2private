@@ -10,6 +10,8 @@ Hakem:
   ışığın değdiği yerin en az %1'ini kaplayan her parça listededir, listedeki her parça ışıkta görünür; (4) ışığın değmediği yerde görünen
   parça, fener yokken görünen parçadır.
 - (3) ve (4)'te iki ayrı hesap kıyaslanır: sayfanın listesi ışın atarak (işlemci), kıyas ise ekran kartının çizdiği her pikselin parça numarasıyla.
+- Onaylı hedef örnek: `rehber_fener_onayli/hedef.json` (Lokman, 22 Aralık 2026 22:03:17 kartı "Onaylıyorum"; soru: "Fener'in görünüşü bu hâliyle
+  kalsın mı?"). Sayfanın ayarları ve 15 noktada yazılan adlar bu örnekle kıyaslanır; hedef yalnız Lokman'ın onayıyla değişir (D-02).
 - Telefonda saniyede 30 kare burada ölçülmez (CI'da ekran kartı yoktur); Lokman telefonunda sayfadaki "Akıcılık" satırından okur.
 
 Tarayıcı testleri Node, Playwright ve three.js 0.160.0 (`THREE_DIR`) ister; yoksa atlanır.
@@ -33,6 +35,8 @@ OLCU, TANIM = TABLO["olcu"], TABLO["olcu_tanimi"]
 REHBER = KOK / "araclar" / "paket" / "rehber"
 IE = KOK / "araclar" / "paket" / "girdi" / "TK11_r02_rehber.json"
 R62 = Path(__file__).with_name("rehber62") / "veri.json"
+HEDEF = json.loads((Path(__file__).with_name("rehber_fener_onayli") / "hedef.json").read_text(encoding="utf-8"))
+KIRINTI = 0.008                                                   # listenin eşiği %0,4'tür; iki makinede eşiğin iki yanına düşebilen pay
 DOKU = {1: "EPS", 2: "OSB", 3: "izolasyon", 4: "betopan"}          # kural dosyasındaki `doku` → listede geçmesi gereken ad
 KENAR = 5                                                         # piksel: ışığın tam kenarında iki çizimin yuvarlama payı
 
@@ -48,10 +52,18 @@ def test_kural_kaydi():
         assert s in TABLO["kaynak"], s
     assert {k: v for k, v in OLCU.items() if k not in ("durum", "aciklama")} == {
         "parca": 508, "gorunen_yazilir": True, "isik_disi_kapali": True, "telefon_kare_sn_en_az": 30}
+    assert "22:03:17" in TABLO["kaynak"] and "Fener'in görünüşü bu hâliyle kalsın mı?" in TABLO["kaynak"]
     assert TABLO["kare_hedefi"] == OLCU["telefon_kare_sn_en_az"]
     assert {TABLO[k]["durum"] for k in ("olcu_tanimi", "isik", "katmanlar", "tur")} == {"varsayim"}
     assert (TANIM["gorunen_pay_en_az"], TANIM["liste_payi"]) == (0.01, 0.004)
     assert "Elektrik ve su tesisatı bu modelde yoktur" in TABLO["metin"]["dikkat"] and "deneme sayfasıdır" in TABLO["metin"]["dikkat"]
+
+
+def test_onayli_ayarlar():
+    """Işık, katmanların açılma payı, bakışlar, tur ve sayfanın yazıları Lokman'ın baktığı sayfadaki gibidir."""
+    assert HEDEF["onay"]["saat"] == "2026-12-22 22:03:17 UTC" and HEDEF["onay"]["soz"] == "Onaylıyorum"
+    for k, v in HEDEF["ayar"].items():
+        assert TABLO[k] == v, k
 
 
 def test_rehberin_kendisinde_yok(tmp_path):
@@ -141,6 +153,20 @@ def test_63m2_isikta_gorunen_yazilir(olcum):
                 assert any(DOKU[d].lower() in ad.lower() for ad, _ in liste[p]["katman"]), (n["ad"], s["adlar"][p], DOKU[d])
         katmanlar = {ad for q in n["liste"] for ad, _ in q["katman"]}
         assert n["etiket"] and set(n["etiket"]) <= katmanlar
+
+
+def test_63m2_onayli_hedefle_ayni(olcum):
+    """15 noktada yazılan parçalar, katmanları ve payları onaylı hedef örnekteki gibidir."""
+    n = {q["ad"]: q for q in olcum["olcu"]["noktalar"]}
+    assert list(n) == list(HEDEF["noktalar"])
+    for k, h in HEDEF["noktalar"].items():
+        cikan, beklenen = {q["p"]: q for q in n[k]["liste"]}, {q["p"]: q for q in h["parcalar"]}
+        assert n[k]["cap"] == h["cap"], k
+        assert not [(q["ad"], q["pay"]) for p, q in {**cikan, **beklenen}.items() if (p in cikan) != (p in beklenen) and q["pay"] >= KIRINTI], k
+        for p in cikan.keys() & beklenen.keys():
+            c, b = cikan[p], beklenen[p]
+            assert c["ad"] == b["ad"] and abs(c["pay"] - b["pay"]) < 0.01, (k, c["ad"], c["pay"], b["pay"])
+            assert not {a for a, v in c["katman"] if v >= KIRINTI} - set(b["katman"]), (k, c["ad"])
 
 
 def test_63m2_isigin_disinda_ev_kapali(olcum):
