@@ -25,7 +25,7 @@
   "ayar": "Başlangıç ayarı: 60 mm/saat, 15 km/saat, 225°; 36 saniye.",
   "su_hesabi_farki": "Çözücüdeki bütün su (çatıda duran + inişten inen + kubbeden damlayan + yere düşen + içeri giren) ile ayrıca hesaplanan yağış (yağış alanı × şiddet × süre) arasındaki fark.",
   "iceri_giren": "Çatı örtüsünün altına inen su. Tavanda, OSB'de ya da nem bariyerinde duran su da içeri girmiş sayılır.",
-  "yere_dusen": "Çatıdan iniş dışında yere inen su. Kubbenin deresi yoktur; damlalığından damlayan su ayrı yazılır ve %2'ye girmez.",
+  "yere_dusen": "Çatıdan iniş dışında yere inen su. Kubbenin deresi yoktur; kenarından damlayan su ayrı yazılır ve %2'ye girmez.",
   "aciklama": "Tanımlar oturumun okumasıdır; Lokman'ın sözü değildir."
  },
  "yagmur": {
@@ -64,7 +64,7 @@
    "shingle"
   ],
   "pay_mm": 5,
-  "aciklama": "Çatı örtüsü sayılan parçalar (rehberdeki ad). Üstten bakınca en üstte başka bir parça örtüden 5 mm'den çok yukarıda görünüyorsa orada örtü açıktır. Tek başına duran 1 cm'lik hücre kıvrım çizgisidir, açıklık sayılmaz."
+  "aciklama": "Çatı örtüsü sayılan parçalar (rehberdeki ad). Üstten bakınca en üstte başka bir parça örtüden 5 mm'den çok yukarıda görünüyorsa orada örtü açıktır. Tek başına duran 1 cm'lik hücre kıvrım çizgisidir, açıklık sayılmaz. Harita 1 cm'de bir nokta okur: 1 cm'den dar açıklık görülmeyebilir."
  },
  "dere_alin_bitisik": {
   "durum": "varsayim",
@@ -150,6 +150,8 @@
   "devam": "Devam et",
   "bastan": "Baştan başlat",
   "hiz_rengi": "Akış hızını renkle göster",
+  "hiz_aciklama": "Renk: mavi su yavaş, turkuaz su hızlı akar (turkuaz: saniyede 1,2 m ve üstü).",
+  "numara_aciklama": "Sarı numara, suyun yere düştüğü yeri gösterir.",
   "delik_ac": "Deneme: çatıya delik aç",
   "delik_kapat": "Deneme deliğini kapat",
   "delik_aciklama": "Deneme deliği testin çalıştığını gösterir. Çatıya 30 × 30 cm delik açılır; içeri giren su artar.",
@@ -169,6 +171,6 @@
   },
   "desteklenmiyor": "Bu cihaz testi çalıştıramıyor",
   "desteklenmiyor_alt": "Testi bir bilgisayarda ya da başka bir telefonda açın.",
-  "dikkat": "Bu test bir hesaptır, laboratuvar su testi değildir. Yalnız çatıyı dener; duvarı, pencereyi ve kapıyı denemez. Rüzgârın sacların altına ittiği suyu ölçmez. Veranda köşesinde dere ile alın sacı arasındaki 5 mm aralığı kapalı sayar."
+  "dikkat": "Bu test bir hesaptır, laboratuvar su testi değildir. Yalnız çatıyı dener; duvarı, pencereyi ve kapıyı denemez. 1 cm'den dar açıklığı ve sac bindirmesinin altını görmez. Rüzgârın sacların altına ittiği suyu ölçmez. Veranda köşesinde dere ile alın sacı arasındaki 5 mm aralığı kapalı sayar."
  }
 }

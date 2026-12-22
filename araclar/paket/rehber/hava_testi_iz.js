@@ -1,7 +1,7 @@
 // Hava testi sekmesinin izi (BK-158, D-268): sekme açılır, yağmur sayfanın kendi çözücüsüyle kısa süre koşar, sekme kapanır.
 //   THREE_DIR=<three@0.160.0 klasörü> node hava_testi_iz.js <rehber.html> <cikti klasörü>
 // Çıktı klasörü: iz.json {hatalar (sayfa ve ekran kartı programı hataları), sekme, once, acikken, sonra (sahnenin hâli), ayar, W, H, DT, alan, aralik,
-//   acik, cizgi, inis, kubbe, say (başlangıç ayarı), sel (sağanak), delik, sacsiz (bir çatı sacı kaldırılmış ev), canli, yazi, delikYazi, sacsizYazi, surgu},
+//   acik, alan60 (yağış alanı 40 ve 60 km/saat rüzgârda), cizgi, inis, kubbe, say (başlangıç ayarı), sel (sağanak), delik, sacsiz (bir çatı sacı kaldırılmış ev), canli, yazi, delikYazi, sacsizYazi, surgu},
 //   harita.bin (hücre başına 4 × float32: kot, tür, işaret, yağış payı), durum.bin (sağanağın sonunda su derinliği, iki debi, biriken),
 //   ic.bin (evin içi sayılan hücreler, uint8), su_var.png ve su_yok.png (sağanağın sonunda çatı, su görünürken ve gizliyken).
 const { chromium } = require('playwright');
@@ -55,7 +55,7 @@ const fs = require('fs'), path = require('path');
     await p.evaluate(() => window.__montaj.goTo(0, false)); await p.waitForTimeout(1200);
     iz.once = await hal();
     await p.evaluate(() => { window.__hava.ay.elle = true; }); await p.click('#tabHav');   // `elle`: sayfanın kendi döngüsü su hesabını ilerletmez, burası ilerletir
-    Object.assign(iz, await p.evaluate(() => { const H = window.__hava, m = H.motor(); return m ? { ayar: [H.ay.yagmur, H.ay.ruzgar, H.ay.yon], W: m.W, H: m.Hh, DT: m.DT, alan: m.alan(), aralik: m.say.aralik, acik: m.say.acik, cizgi: m.say.cizgi, inis: m.inisler.map(q => q.hucre), kubbe: !!m.kubbe } : { motor: null }; }));
+    Object.assign(iz, await p.evaluate(() => { const H = window.__hava, m = H.motor(); return m ? { ayar: [H.ay.yagmur, H.ay.ruzgar, H.ay.yon], W: m.W, H: m.Hh, DT: m.DT, alan: m.alan(), aralik: m.say.aralik, acik: m.say.acik, alan60: (() => { const r = H.ay.ruzgar; H.ay.ruzgar = 40; m.yagisYaz(); const a = m.alan(); H.ay.ruzgar = 60; m.yagisYaz(); const b = m.alan(); H.ay.ruzgar = r; m.yagisYaz(); return [a, b]; })(), cizgi: m.say.cizgi, inis: m.inisler.map(q => q.hucre), kubbe: !!m.kubbe } : { motor: null }; }));
     iz.acikken = await hal();
     // su hesabı koşarken sayfa çizilmez (yazılım ekran kartında çizim, hesabın süresini üç katına çıkarır); sonra çizim döngüsü kaldığı yerden sürer
     await p.evaluate(() => { const f = window.requestAnimationFrame.bind(window), k = []; window.requestAnimationFrame = g => { k.push(g); return 0; }; window.__ciz = () => { window.requestAnimationFrame = f; k.splice(0).forEach(g => f(g)); }; });

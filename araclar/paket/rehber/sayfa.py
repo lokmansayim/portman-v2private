@@ -68,7 +68,9 @@ def hava_testi_tablosu(kod: str | None) -> dict:
     t = json.loads(HAVA.read_text(encoding="utf-8"))
     if kod not in t["evler"]:
         return {}
-    return {"hava_testi": {**t["metin"], **{k: t[k] for k in ("yagmur", "kare_hedefi", "dere_alin_bitisik", "ortu", "bakislar")}}}
+    # kural dosyasının açıklamaları ve durumları sayfaya girmez (site herkese açıktır; iç not taşımaz)
+    return {"hava_testi": {**t["metin"], **{k: t[k] for k in ("yagmur", "kare_hedefi", "bakislar")}, "dere_alin_bitisik": {"deger": t["dere_alin_bitisik"]["deger"]},
+                           "ortu": {k: t["ortu"][k] for k in ("parcalar", "pay_mm")}}}
 
 
 SAC = D.parents[2] / "kurallar" / "rehber" / "sac_parcalari.json"

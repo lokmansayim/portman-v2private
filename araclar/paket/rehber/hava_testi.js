@@ -26,6 +26,7 @@ if (D.hava_testi && DR && renderer) {
 .hvlj{display:grid;grid-template-columns:10px 1fr auto;gap:3px 8px;align-items:center;font-size:13px;margin:8px 0 4px}
 .hvlj i{width:10px;height:10px;border-radius:2px}.hvlj b,.hvt td:last-child{font-family:var(--f-mono);font-size:12.5px;font-weight:500;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hvt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.hvt td{padding:4px 0;border-top:1px dashed var(--line)}
+.hvyok :is(.hvcub,.hvlj,label,input,.hvd,.hvt,.note,.eyebrow.rkalt,.dikkat){display:none!important}
 .app.hava .dock,.app.hava .tools{display:none}`;
   document.head.appendChild(st);
   const tabs = document.querySelector('.tabs'); tabs.classList.add('dort');
@@ -40,7 +41,7 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
 <div class="eyebrow rkalt">${HT.bakis_baslik}</div><div class="hvd" id="hvBak"></div>
 <table class="hvt"><tbody id="hvT"></tbody></table>
 <div class="hvd"><button class="rkstd" id="hvAn" type="button" aria-pressed="false">${HT.hiz_rengi}</button><button class="rkstd" id="hvDel" type="button" aria-pressed="false">${HT.delik_ac}</button></div>
-<p class="note">${HT.delik_aciklama}</p>
+<p class="note" id="hvBil" hidden></p><p class="note">${HT.delik_aciklama}</p>
 <p class="dikkat"><b>DİKKAT:</b> ${HT.dikkat}</p>`;
   $(document.getElementById('penPane') ? 'penPane' : 'renkPane').after(pane);
 
@@ -76,15 +77,16 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
     const iOf = x => Math.floor((x - x0) / c), jOf = z => Math.floor((zB - z) / c);
     const hAl = (x, z) => { const i = iOf(x), j = jOf(z); return i < 0 || j < 0 || i >= W || j >= Hh ? 0 : hmap[j * W + i]; };
 
-    /* 2. Hücre türü (T: kot, tür, işaret, pay): 0 yer, 1 çatı, 2 iniş ağzı, 3 iniş suyunun yayıldığı zemin. İşaret 1 kubbenin altı (damlalıktan inen
-       su ayrı sayılır), 2 zeminin sessiz kenarı. Pay: çatı hücresinin yağış payı (`yagisYaz`), inişte iniş numarası, zeminde solma. */
+    /* 2. Hücre türü (T: kot, tür, işaret, pay): 0 yer, 1 çatı, 2 iniş ağzı, 3 iniş suyunun yayıldığı zemin. İşaret 1 kubbenin çevresi (kubbenin
+       kenarından damlayan su ayrı sayılır; 2 hücre yakınında kubbeden yüksek çatı varsa su oradan gelir, sayılmaz), 2 zeminin sessiz kenarı. Pay: çatı hücresinin yağış payı (`yagisYaz`), inişte iniş numarası, zeminde solma. */
     const T = new Float32Array(NC * 4);
     let kubbe = null;
     { const B = new THREE.Box3(); parts.forEach(q => { const u = q.obj.userData.info; if (u && /kubbe/i.test(u.ad + ' ' + ((u.satir[0] || [])[1] || '')) && /shingle|kapama/i.test(u.ad)) B.expandByObject(q.obj); });
-      if (!B.isEmpty()) kubbe = [B.min.x - 0.15, B.min.z - 0.15, B.max.x + 0.15, B.max.z + 0.15]; }
+      if (!B.isEmpty()) kubbe = [B.min.x - 0.15, B.min.z - 0.15, B.max.x + 0.15, B.max.z + 0.15, B.max.y + 0.05]; }
+    const yuksek = (i, j) => { for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < W && b < Hh && hmap[b * W + a] > kubbe[4]) return true; } return false; };
     for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
       const n = j * W + i, x = x0 + (i + 0.5) * c, z = zB - (j + 0.5) * c;
-      T[4 * n] = hmap[n]; T[4 * n + 1] = hmap[n] < YER ? 0 : 1; T[4 * n + 2] = kubbe && x > kubbe[0] && x < kubbe[2] && z > kubbe[1] && z < kubbe[3] ? 1 : 0;
+      T[4 * n] = hmap[n]; T[4 * n + 1] = hmap[n] < YER ? 0 : 1; T[4 * n + 2] = kubbe && x > kubbe[0] && x < kubbe[2] && z > kubbe[1] && z < kubbe[3] && !(hmap[n] < YER && yuksek(i, j)) ? 1 : 0;
     }
     // iniş ağzı ve borunun ucu rehberin iniş parçalarından (ağız aparatı 7 × 5 cm kutu; en alttaki kutu borunun ucu)
     const inisler = [];
@@ -211,7 +213,7 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
       o = a; }` });
     const qs = new THREE.Scene(), qc = new THREE.Camera(), qm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mAki); qm.frustumCulled = false; qs.add(qm);
     const gec = (mat, hedef) => { qm.material = mat; renderer.setRenderTarget(hedef); renderer.render(qs, qc); };
-    const ruzgar = () => { const t = Math.min(1.2, ay.ruzgar / 3.6 / 9), a = ay.yon * Math.PI / 180; return new THREE.Vector3(Math.sin(a) * t, -1, -Math.cos(a) * t); };   // yağmurun hız yönü (düşey bileşen −1)
+    const ruzgar = () => { const t = ay.ruzgar / 3.6 / 9, a = ay.yon * Math.PI / 180; return new THREE.Vector3(Math.sin(a) * t, -1, -Math.cos(a) * t); };   // yağmurun hız yönü (düşey bileşen −1; damla 9 m/sn düşer)
     /* Hücrenin yağış payı (T'nin 4. sayısı): düz çatıda 1; rüzgâra dönük yüz daha çok, arkadaki yüz daha az alır (0–3). Deneme deliği 1'dir.
        Beklenen yağış çözücüden ayrı toplanır: pay × hücre alanı × şiddet × süre. `say.yagan` ise çözücüdeki suyun toplamıdır (çatıda duran + inişten
        inen + kubbeden damlayan + yere düşen + içeri giren). İkisinin farkı "su hesabı farkı"dır. */
@@ -377,9 +379,11 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
           vec3 renk = mix(govde, gok, clamp(F * 1.3 + 0.12, 0., 1.)) + vec3(0.9, 0.95, 1.) * kopuk * 0.6;
           float alfa = clamp(0.30 + 0.55 * F + 0.5 * kopuk, 0., 0.95) * smoothstep(0., 0.04, vU.x);
           gl_FragColor = vec4(renk, alfa); }` });
-    // iniş ağzı evin arkasındaysa etiketi gizlenir: kameradan ağza giden çizgi evin gövdesinden (odaların kutusu) geçmemeli
+    // iniş ağzı evin ya da çatının arkasındaysa etiketi gizlenir: kameradan ağza giden çizgi evin gövdesinden (odaların kutusu) ve çatı yüzeyinden
+    // (üstündeki 30 cm'lik kabuk; saçağın altından geçen çizgi kabuğa girmez) geçmemeli
     const govde = new THREE.Box3(); odaKutu.forEach(q => { govde.expandByPoint(new THREE.Vector3(q.xa, 0, q.za)); govde.expandByPoint(new THREE.Vector3(q.xb, 2.4, q.zb)); });
-    const onde = q => { const y = new THREE.Vector3().subVectors(q, camera.position), u = y.length(), v = new THREE.Ray(camera.position, y.normalize()).intersectBox(govde, new THREE.Vector3()); return !v || v.distanceTo(camera.position) > u - 0.02; };
+    const onde = q => { const y = new THREE.Vector3().subVectors(q, camera.position), u = y.length(), v = new THREE.Ray(camera.position, y.normalize()).intersectBox(govde, new THREE.Vector3()); if (v && v.distanceTo(camera.position) <= u - 0.02) return false;
+      for (let a = 0; a < u; a += 0.05) { const px = camera.position.x + y.x * a, py = camera.position.y + y.y * a, h = hAl(px, camera.position.z + y.z * a); if (h > YER && py < h && py > h - 0.3) return false; } return true; };
     const yaziSprite = () => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 80; const tx = new THREE.CanvasTexture(cv); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, sizeAttenuation: false })); sp.scale.set(0.115, 0.036, 1).multiplyScalar(DAR ? 0.8 : 1); sp.renderOrder = 991;
       sp.userData.yaz = t => { const g = cv.getContext('2d'); g.clearRect(0, 0, 256, 80); g.fillStyle = 'rgba(18,60,92,.88)'; g.beginPath(); g.roundRect(4, 8, 248, 64, 30); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 128, 42); tx.needsUpdate = true; }; return sp; };
     inisler.forEach(p => { p.grup = new THREE.Group(); kok.add(p.grup);
@@ -388,7 +392,7 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
       inisler.forEach((p, i) => { const r = p.debi < 0.3 ? 0 : Math.min(0.014, 0.004 + 0.0017 * Math.sqrt(p.debi));
         if (Math.abs(r - p.akR) > 0.0007 || (r === 0) !== (p.akR === 0)) { if (p.ak) { p.grup.remove(p.ak); p.ak.geometry.dispose(); p.ak = null; } p.akR = r;
           if (r > 0) { const a = p.cikis.clone(), b = p.in.clone(), m = a.clone().addScaledVector(p.yon, a.distanceTo(new THREE.Vector3(b.x, a.y, b.z)) * 0.75); p.ak = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 24, r, 12, false), suMat); { const g = p.ak.geometry, P = g.attributes.position, eg = new THREE.QuadraticBezierCurve3(a, m, b), yan = new THREE.Vector3(-p.yon.z, 0, p.yon.x), v = new THREE.Vector3(); for (let q = 0; q < P.count; q++) { const u = Math.floor(q / 13) / 24, mk = eg.getPoint(u); v.fromBufferAttribute(P, q).sub(mk); const ya = v.dot(yan); v.addScaledVector(yan, -ya); v.multiplyScalar(0.75 - 0.3 * u); v.addScaledVector(yan, ya * (4.4 - 3.3 * u)); v.add(mk); P.setXYZ(q, v.x, v.y, v.z); } P.needsUpdate = true; g.computeVertexNormals(); } p.ak.renderOrder = 895; p.grup.add(p.ak); } }
-        const t = `${f1(p.debi)} L/dk`; p.yazi.visible = p.debi >= 0.3 && onde(p.cikis); if (p.yazi.visible && t !== p.yazilan) { p.yazi.userData.yaz(t); p.yazilan = t; } });
+        const t = `${f1(p.debi)} L/dk`; if (p.debi >= 0.3 && t !== p.yazilan) { p.yazi.userData.yaz(t); p.yazilan = t; } });
     }
     function cikisKare(dt) {   // her karede: akışın yanında damlalar, yere değdiği yerde sıçrama
       suMat.uniforms.t.value += dt;
@@ -432,6 +436,7 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
           say.kacak.forEach(k => { k.debi = 0.6 * k.debi + 0.4 * k.yeniL / dts * 60; k.sp.material.opacity = k.debi > 0.01 ? 1 : 0.55; });
           cikisGuncelle(); yaz(); }
       }
+      inisler.forEach(p => { p.yazi.visible = p.debi >= 0.3 && onde(p.cikis); });   // kamera dönünce ve duraklatılmışken de güncellenir
       const u = su.material.uniforms; u.S.value = A.texture; u.t.value = say.simT; u.yagmur.value = ay.acik ? ay.yagmur / 100 : 0; u.kam.value.copy(camera.position);
       const r = ruzgar(), d = new THREE.Vector3(r.x, 0, r.z), l = d.length(); ok.visible = l > 0.02; if (l > 0.02) { ok.setDirection(d.normalize()); ok.setLength(0.8 + 1.6 * Math.min(1, l), 0.45, 0.28); }
       ygMat.opacity = 0.18 + 0.2 * Math.min(1, ay.yagmur / 100);
@@ -441,10 +446,10 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
       HIZ.kare_sn += (Math.min(ham, 2) - HIZ.kare_sn) * (uyum < 10 ? 0.4 : 0.1);
       if (++uyum % 20) { if (uyum > 10) say.kareSn = 1 / HIZ.kare_sn; return; } const hedef = 1 / HT.kare_hedefi;
       if (HIZ.kare_sn > hedef * 1.04) {   // ekranı 30 kare/sn'de sabit olan telefon yavaş sayılmaz
-        if (HIZ.sinir > 2) HIZ.sinir = Math.max(2, Math.floor(HIZ.sinir * 0.75)); else if (HIZ.piksel < 2) { HIZ.piksel++; renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() * 0.75)); resize(); } }
+        if (HIZ.sinir > 2) HIZ.sinir = Math.max(2, Math.floor(HIZ.sinir * 0.75)); else if (HIZ.piksel < 2) { if (!HIZ.piksel++) HIZ.tam = renderer.getPixelRatio(); renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() * 0.75)); resize(); } }
       else if (HIZ.kare_sn < hedef * 0.75 && HIZ.sinir < HIZ.en_cok) HIZ.sinir++;
       say.kareSn = 1 / HIZ.kare_sn; }
-    const uyumBastan = () => { sonT = 0; uyum = 0; HIZ.piksel = 0; HIZ.kare_sn = 1 / 60; HIZ.sinir = DAR ? 5 : 7; say.kareSn = 0; };   // sekme açılınca ve sayfa yeniden görününce ölçüm baştan başlar
+    const uyumBastan = () => { if (HIZ.piksel) { renderer.setPixelRatio(HIZ.tam); resize(); } sonT = 0; uyum = 0; HIZ.piksel = 0; HIZ.kare_sn = 1 / 60; HIZ.sinir = DAR ? 5 : 7; say.kareSn = 0; };   // sekme açılınca ve sayfa yeniden görününce ölçüm ve çizim çözünürlüğü baştan başlar
     // sis kameranın uzaklığına uyar: dar ekranda kamera uzaklaşınca ev sisin içinde kalmaz
     const sisAyar = () => { const d = Math.max(18, camera.position.distanceTo(controls.target) * 1.05); scene.fog.near = d; scene.fog.far = d + 42; su.material.uniforms.sis.value.set(d, d + 42, 0, 0); };
     function kare() { sisAyar(); if (say.ruzgarDegisti) { say.ruzgarDegisti = false; yagisYaz(); } const t = performance.now() / 1000, ham = sonT ? t - sonT : 1 / 60; sonT = t; if (ay.elle) return; uyarla(ham); ileri(Math.min(0.05, ham));
@@ -454,12 +459,13 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
   }
 
   /* ---------- Yazılar ve düğmeler ---------- */
-  const L = v => (v > 0 && v < 0.05 ? v.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : f1(v)) + ' L';
+  const L = v => (v > 0 && v < 0.001 ? '< 0,001' : v > 0 && v < 0.05 ? v.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : f1(v)) + ' L';
   function yaz() {
     $('hvYagY').textContent = `${ay.yagmur} ${YA.siddet.birim}`; $('hvRuzY').textContent = `${ay.ruzgar} ${YA.ruzgar.birim}`; $('hvYonY').textContent = `${ay.yon}${YA.yon.birim}`;
     $('hvAc').textContent = ay.acik ? HT.yagmur_acik : HT.yagmur_kapali; $('hvAc').setAttribute('aria-pressed', String(ay.acik)); $('hvDur').textContent = ay.duraklat ? HT.devam : HT.duraklat;
     if (!motor) return;
-    const s = motor.say, y = Math.max(s.yagan, 1e-6), yz = v => `%${f1(100 * v / y)}`, ic = s.ic >= 0.0005, H = HT.hesap;
+    const bil = [motor.su.material.uniforms.analiz.value ? HT.hiz_aciklama : '', motor.say.kacak.length ? HT.numara_aciklama : ''].filter(Boolean).join(' '); $('hvBil').hidden = !bil; $('hvBil').textContent = bil;
+    const s = motor.say, y = Math.max(s.yagan, 1e-6), yz = v => `%${f1(100 * v / y)}`, ic = s.ic > 0, H = HT.hesap;
     const bas = ic ? `${H.iceri}: ${L(s.ic)}` : H.iceri_yok, alt = `${f1(s.simT)} saniyede ${f1(s.yagan)} L yağdı. ${H.yere}: ${L(s.yer)} (${yz(s.yer)}).`;
     $('hvSon').classList.toggle('ic', ic); $('hvSon').children[0].textContent = bas; $('hvSon').children[1].textContent = (ic ? [...new Set(s.icYer.map(k => k.ad))].join(', ') + '. ' : '') + alt;
     $('badgeNo').textContent = `${HT.sekme} · ${f1(s.simT)} sn · ${ay.yagmur} ${YA.siddet.birim}`; $('badgeTitle').textContent = bas;
@@ -474,7 +480,7 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
   $('hvAc').addEventListener('click', () => { ay.acik = !ay.acik; yaz(); });
   $('hvDur').addEventListener('click', () => { ay.duraklat = !ay.duraklat; yaz(); });
   $('hvKur').addEventListener('click', () => { if (motor) { motor.kurut(); ay.duraklat = false; ay.acik = true; yaz(); } });
-  $('hvAn').addEventListener('click', e => { if (!motor) return; const v = motor.su.material.uniforms.analiz; v.value = v.value ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', String(!!v.value)); });
+  $('hvAn').addEventListener('click', e => { if (!motor) return; const v = motor.su.material.uniforms.analiz; v.value = v.value ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', String(!!v.value)); yaz(); });
   $('hvDel').addEventListener('click', e => { if (!motor) return; const v = !motor.say.delik; motor.delik(v); motor.kurut(); e.currentTarget.setAttribute('aria-pressed', String(v)); e.currentTarget.textContent = v ? HT.delik_kapat : HT.delik_ac; yaz(); });
   const bak = (i, sn = 1.4) => { let { kamera: p, hedef: h } = HT.bakislar[i]; const o = vp.clientWidth / Math.max(vp.clientHeight, 1);   // dar ekranda kamera uzaklaşır
     if (o < 1.2) { const k = Math.min(2, 1.2 / o); h = [h[0], h[1] + (i ? 0 : 1.2 * (k - 1)), h[2]]; p = p.map((v, q) => h[q] + (v - HT.bakislar[i].hedef[q]) * k); }
@@ -484,12 +490,13 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
 
   /* ---------- Sekmenin açılıp kapanması ---------- */
   const app = document.querySelector('.app'), onceki = { min: controls.minDistance, piksel: renderer.getPixelRatio() };
-  const dongu = () => { if (!acik) return; if (cur !== 0 || cutaway) { $('tabAdim').click(); return; } motor.kare(); requestAnimationFrame(dongu); };   // adım değişirse (ok tuşu) sekme kapanır
+  let kareId = 0;
+  const dongu = () => { cancelAnimationFrame(kareId); if (!acik) return; if (cur !== 0 || cutaway) { $('tabAdim').click(); return; } motor.kare(); kareId = requestAnimationFrame(dongu); };   // adım değişirse (ok tuşu) sekme kapanır
   const ac = () => {
     if (acik) return;
     $('tabRenk').click(); $('renkPane').style.display = 'none'; $('tabRenk').setAttribute('aria-selected', 'false'); pane.style.display = ''; tb.setAttribute('aria-selected', 'true'); clearSel();
     if (!motor) motor = kur();
-    if (!motor) { $('hvSon').classList.add('yok'); $('hvSon').children[0].textContent = HT.desteklenmiyor; $('hvSon').children[1].textContent = HT.desteklenmiyor_alt; return; }
+    if (!motor) { pane.classList.add('hvyok'); $('hvSon').classList.add('yok'); $('hvSon').children[0].textContent = HT.desteklenmiyor; $('hvSon').children[1].textContent = HT.desteklenmiyor_alt; return; }
     acik = true; app.classList.add('hava'); controls.autoRotate = false; controls.minDistance = 0.6; if (DAR) { renderer.setPixelRatio(Math.min(onceki.piksel, 1.5)); resize(); }
     motor.uyumBastan(); motor.hava(); bak(0); yaz(); dongu();
   };

@@ -57,7 +57,7 @@ def test_kural_kaydi():
     assert [TABLO["yagmur"][k]["ilk"] for k in ("siddet", "ruzgar", "yon")] == [60, 15, 225]
     assert TABLO["dere_alin_bitisik"]["durum"] == "varsayim" and TABLO["dere_alin_bitisik"]["deger"] is True
     assert TABLO["olcu_tanimi"]["durum"] == "varsayim" and "Kubbenin deresi yoktur" in TABLO["olcu_tanimi"]["yere_dusen"]
-    for y in ("laboratuvar su testi değildir", "duvarı, pencereyi ve kapıyı denemez", "5 mm aralığı kapalı sayar"):
+    for y in ("laboratuvar su testi değildir", "1 cm'den dar açıklığı ve sac bindirmesinin altını görmez", "duvarı, pencereyi ve kapıyı denemez", "5 mm aralığı kapalı sayar"):
         assert y in TABLO["metin"]["dikkat"], y
 
 
@@ -135,6 +135,7 @@ def test_63m2_harita_rehberin_parcalarindan(olcum):
     assert s["alan"] == pytest.approx(m2, rel=0.03)
     assert s["aralik"] == TABLO["dere_alin_bitisik"]["en_cok_hucre"] == 10
     assert s["acik"] == 2 and s["cizgi"] <= 4
+    assert s["alan60"][1] > s["alan60"][0] > s["alan"]                                       # rüzgâr sürgüsü ucuna kadar etkilidir
     acik = (np.rint(T[..., 1]) == YER) & (T[..., 3] > 0)
     assert int(acik.sum()) == 2 and not (acik & s["oda"]).any()
     assert not (s["oda"] & (np.rint(T[..., 1]) == YER)).any()                                # odaların üstünde çatının örtmediği hücre yok
