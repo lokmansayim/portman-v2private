@@ -8,7 +8,7 @@ if (D.hava_testi && DR && renderer) {
   const HT = D.hava_testi, YA = HT.yagmur, f1 = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const DAR = Math.min(window.innerWidth, window.innerHeight) < 760 || matchMedia('(pointer: coarse)').matches;
   const ay = { yagmur: YA.siddet.ilk, ruzgar: YA.ruzgar.ilk, yon: YA.yon.ilk, acik: true, duraklat: false, elle: false };
-  let motor = null, acik = false;
+  let cozucu = null, acik = false;
 
   /* ---------- Düğme ve pano ---------- */
   const st = document.createElement('style');
@@ -568,25 +568,25 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
   function yaz() {
     $('hvYagY').textContent = `${ay.yagmur} ${YA.siddet.birim}`; $('hvRuzY').textContent = `${ay.ruzgar} ${YA.ruzgar.birim}`; $('hvYonY').textContent = `${ay.yon}${YA.yon.birim}`;
     $('hvAc').textContent = ay.acik ? HT.yagmur_acik : HT.yagmur_kapali; $('hvAc').setAttribute('aria-pressed', String(ay.acik)); $('hvDur').textContent = ay.duraklat ? HT.devam : HT.duraklat;
-    if (!motor) return;
-    const bil = [motor.su.material.uniforms.analiz.value ? HT.hiz_aciklama : '', motor.say.kacak.length ? HT.numara_aciklama : ''].filter(Boolean).join(' '); $('hvBil').hidden = !bil; $('hvBil').textContent = bil;
-    const s = motor.say, y = Math.max(s.yagan, 1e-6), yz = v => `%${f1(100 * v / y)}`, ic = s.ic > 0, H = HT.hesap;
+    if (!cozucu) return;
+    const bil = [cozucu.su.material.uniforms.analiz.value ? HT.hiz_aciklama : '', cozucu.say.kacak.length ? HT.numara_aciklama : ''].filter(Boolean).join(' '); $('hvBil').hidden = !bil; $('hvBil').textContent = bil;
+    const s = cozucu.say, y = Math.max(s.yagan, 1e-6), yz = v => `%${f1(100 * v / y)}`, ic = s.ic > 0, H = HT.hesap;
     const bas = ic ? `${H.iceri}: ${L(s.ic)}` : H.iceri_yok, alt = `${f1(s.simT)} saniyede ${f1(s.yagan)} L yağdı. ${H.yere}: ${L(s.yer)} (${yz(s.yer)}).`;
     $('hvSon').classList.toggle('ic', ic); $('hvSon').children[0].textContent = bas; $('hvSon').children[1].textContent = (ic ? [...new Set(s.icYer.map(k => k.ad))].join(', ') + '. ' : '') + alt;
     $('badgeNo').textContent = `${HT.sekme} · ${f1(s.simT)} sn · ${ay.yagmur} ${YA.siddet.birim}`; $('badgeTitle').textContent = bas;
     const P = [['#5c9ded', s.duran, H.duran], ['#1565c0', s.inis, H.inis], ['#7e57c2', s.kubbe, H.kubbe], ['#ffb300', s.yer, H.yere], ['#6a1b9a', s.ic, H.iceri]];
     $('hvCub').innerHTML = P.map(p => `<i style="width:${100 * p[1] / y}%;background:${p[0]}"></i>`).join('');
     $('hvLj').innerHTML = P.map(p => `<i style="background:${p[0]}"></i><span>${p[2]}</span><b>${L(p[1])}</b>`).join('');
-    $('hvT').innerHTML = motor.inisler.map((p, i) => `<tr><td>${H.inis_no} ${i + 1}</td><td>${f1(p.debi)} L/dk</td></tr>`).join('')
-      + `<tr><td>${H.fark}</td><td>%${f1(100 * motor.fark())}</td></tr><tr><td>${H.akicilik}</td><td>${s.kareSn ? Math.round(s.kareSn) + ' kare/sn' : H.olculuyor}${s.kareSn && s.oran < 0.9 ? ` · ${H.hiz} × ${f1(s.oran)}` : ''}</td></tr>`;
+    $('hvT').innerHTML = cozucu.inisler.map((p, i) => `<tr><td>${H.inis_no} ${i + 1}</td><td>${f1(p.debi)} L/dk</td></tr>`).join('')
+      + `<tr><td>${H.fark}</td><td>%${f1(100 * cozucu.fark())}</td></tr><tr><td>${H.akicilik}</td><td>${s.kareSn ? Math.round(s.kareSn) + ' kare/sn' : H.olculuyor}${s.kareSn && s.oran < 0.9 ? ` · ${H.hiz} × ${f1(s.oran)}` : ''}</td></tr>`;
   }
-  const bagla = (id, ad) => { $(id).value = ay[ad]; $(id).addEventListener('input', e => { ay[ad] = +e.target.value; if (motor && ad !== 'yagmur') motor.say.ruzgarDegisti = true; yaz(); }); };
+  const bagla = (id, ad) => { $(id).value = ay[ad]; $(id).addEventListener('input', e => { ay[ad] = +e.target.value; if (cozucu && ad !== 'yagmur') cozucu.say.ruzgarDegisti = true; yaz(); }); };
   bagla('hvYag', 'yagmur'); bagla('hvRuz', 'ruzgar'); bagla('hvYon', 'yon');
   $('hvAc').addEventListener('click', () => { ay.acik = !ay.acik; yaz(); });
   $('hvDur').addEventListener('click', () => { ay.duraklat = !ay.duraklat; yaz(); });
-  $('hvKur').addEventListener('click', () => { if (motor) { motor.kurut(); ay.duraklat = false; ay.acik = true; yaz(); } });
-  $('hvAn').addEventListener('click', e => { if (!motor) return; const v = motor.su.material.uniforms.analiz; v.value = v.value ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', String(!!v.value)); yaz(); });
-  $('hvDel').addEventListener('click', e => { if (!motor) return; const v = !motor.say.delik; motor.delik(v); motor.kurut(); e.currentTarget.setAttribute('aria-pressed', String(v)); e.currentTarget.textContent = v ? HT.delik_kapat : HT.delik_ac; yaz(); });
+  $('hvKur').addEventListener('click', () => { if (cozucu) { cozucu.kurut(); ay.duraklat = false; ay.acik = true; yaz(); } });
+  $('hvAn').addEventListener('click', e => { if (!cozucu) return; const v = cozucu.su.material.uniforms.analiz; v.value = v.value ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', String(!!v.value)); yaz(); });
+  $('hvDel').addEventListener('click', e => { if (!cozucu) return; const v = !cozucu.say.delik; cozucu.delik(v); cozucu.kurut(); e.currentTarget.setAttribute('aria-pressed', String(v)); e.currentTarget.textContent = v ? HT.delik_kapat : HT.delik_ac; yaz(); });
   const bak = (i, sn = 1.4) => { let { kamera: p, hedef: h } = HT.bakislar[i]; const o = vp.clientWidth / Math.max(vp.clientHeight, 1);   // dar ekranda kamera uzaklaşır
     if (o < 1.2) { const k = Math.min(2, 1.2 / o); h = [h[0], h[1] + (i ? 0 : 1.2 * (k - 1)), h[2]]; p = p.map((v, q) => h[q] + (v - HT.bakislar[i].hedef[q]) * k); }
     tween = { t0: now(), dur: sn, from: camera.position.clone(), to: new THREE.Vector3(...p), fromT: controls.target.clone(), toT: new THREE.Vector3(...h) }; };
@@ -596,25 +596,25 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
   /* ---------- Sekmenin açılıp kapanması ---------- */
   const app = document.querySelector('.app'), onceki = { min: controls.minDistance, piksel: renderer.getPixelRatio() };
   let kareId = 0;
-  const dongu = () => { cancelAnimationFrame(kareId); if (!acik) return; if (cur !== 0 || cutaway) { $('tabAdim').click(); return; } motor.kare(); kareId = requestAnimationFrame(dongu); };   // adım değişirse (ok tuşu) sekme kapanır
+  const dongu = () => { cancelAnimationFrame(kareId); if (!acik) return; if (cur !== 0 || cutaway) { $('tabAdim').click(); return; } cozucu.kare(); kareId = requestAnimationFrame(dongu); };   // adım değişirse (ok tuşu) sekme kapanır
   const ac = () => {
     if (acik) return;
     $('tabRenk').click(); $('renkPane').style.display = 'none'; $('tabRenk').setAttribute('aria-selected', 'false'); pane.style.display = ''; tb.setAttribute('aria-selected', 'true'); clearSel();
-    if (!motor) motor = kur();
-    if (!motor) { pane.classList.add('hvyok'); $('hvSon').classList.add('yok'); $('hvSon').children[0].textContent = HT.desteklenmiyor; $('hvSon').children[1].textContent = HT.desteklenmiyor_alt; return; }
+    if (!cozucu) cozucu = kur();
+    if (!cozucu) { pane.classList.add('hvyok'); $('hvSon').classList.add('yok'); $('hvSon').children[0].textContent = HT.desteklenmiyor; $('hvSon').children[1].textContent = HT.desteklenmiyor_alt; return; }
     acik = true; app.classList.add('hava'); controls.autoRotate = false; controls.minDistance = 0.6; if (DAR) { renderer.setPixelRatio(Math.min(onceki.piksel, 1.5)); resize(); }
-    motor.uyumBastan(); motor.hava(); bak(0); yaz(); dongu();
+    cozucu.uyumBastan(); cozucu.hava(); bak(0); yaz(); dongu();
   };
   const kapa = () => {
     pane.style.display = 'none'; tb.setAttribute('aria-selected', 'false'); if (!acik) return; acik = false;
-    app.classList.remove('hava'); controls.minDistance = onceki.min; renderer.setPixelRatio(onceki.piksel); resize(); motor.havaGeri(); renderUI();
+    app.classList.remove('hava'); controls.minDistance = onceki.min; renderer.setPixelRatio(onceki.piksel); resize(); cozucu.havaGeri(); renderUI();
   };
   tb.addEventListener('click', ac); ['tabAdim', 'tabRenk', 'tabPen'].forEach(id => $(id) && $(id).addEventListener('click', kapa));
-  new MutationObserver(() => { if (acik) setTimeout(motor.hava, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (acik) setTimeout(motor.hava, 0); });
-  document.addEventListener('visibilitychange', () => { if (acik && !document.hidden) motor.uyumBastan(); });
-  renderer.domElement.addEventListener('webglcontextrestored', () => { if (motor) setTimeout(() => { motor.kurut(); yaz(); }, 0); });   // ekran kartı sıfırlanırsa su da hesap da baştan başlar
+  new MutationObserver(() => { if (acik) setTimeout(cozucu.hava, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (acik) setTimeout(cozucu.hava, 0); });
+  document.addEventListener('visibilitychange', () => { if (acik && !document.hidden) cozucu.uyumBastan(); });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { if (cozucu) setTimeout(() => { cozucu.kurut(); yaz(); }, 0); });   // ekran kartı sıfırlanırsa su da hesap da baştan başlar
   pane.addEventListener('keydown', e => e.stopPropagation());   // sürgüde ok tuşu değeri değiştirir; montaj adımına geçmez
   yaz();
-  window.__hava = { ac, kapa, bak, ay, yaz, acik: () => acik, motor: () => motor };
+  window.__hava = { ac, kapa, bak, ay, yaz, acik: () => acik, cozucu: () => cozucu };
 }

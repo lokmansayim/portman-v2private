@@ -185,6 +185,35 @@ def test_yayin_betigi_ve_paket(tmp_path):
     assert ozet[0] == ozet[1]                                                # belirlenimci
 
 
+def test_63m2_sekmelerin_yazisi_aynen(sayfalar):
+    """Site aracı 63 m² sekmelerinin onaylı yazısını değiştirmez (BK-158, 22 Aralık 2026). Alt notun kuralı sekmelerin açıklamasını da eziyordu
+    ("Pencere düzeni" yayında 20 Aralık'tan beri böyleydi); "deneme" sözü geçen düğme yazısı da boş kalıyordu."""
+    ham = sayfalar["63m2"]
+    html, _, _ = temizle.sayfa(ham, R["63m2"], esbuild=None)
+    a, b = _veri(ham), _veri(html)
+    for k in ("dis_renkler", "pencere_duzeni", "hava_testi"):
+        assert a[k] == b[k], k
+    assert b["hava_testi"]["delik_ac"] == "Deneme: çatıya delik aç" and "denemez" in b["hava_testi"]["dikkat"]
+    for x in ("PDZ.aciklama", "HT.aciklama", "HT.delik_aciklama"):
+        assert html.count(f'<p class="note">${{{x}}}</p>') == ham.count(f'<p class="note">${{{x}}}</p>') == 1, x
+    assert html.count(temizle.not_metni(R["63m2"])) == 2                      # alt not: kabukta ve sayfanın verisinde
+
+
+def _yorumsuz(js: str) -> str:
+    """Betiğin yorumları çıkmış hâli (CI'da esbuild yok). Tırnaklı metin ve şablon metni olduğu gibi kalır; onlar siteye de gider."""
+    return re.sub(r""""(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|(//[^\n]*|/\*.*?\*/)""", lambda m: "" if m.group(1) else m.group(0), js, flags=re.S)
+
+
+def test_hava_testi_betiginde_yasak_soz_yok():
+    """"Hava testi" sekmesinin betiği siteye yorumsuz gider; kalan kodda sitenin yasak sözü bulunmaz. Betik katı CI'da koşmaz (esbuild yok);
+    bu yüzden yasak söz taşıyan iç ad (`motor`) 22 Aralık 2026'da `main`'e girdi ve site paketi kurulamadı (BK-158)."""
+    js = (KOK / "araclar" / "paket" / "rehber" / "hava_testi.js").read_text(encoding="utf-8")
+    kod = _yorumsuz(js)
+    assert 0 < len(kod) < len(js)                                             # yorumlar çıktı, kod kaldı
+    assert not ortak.bulgular(kod), ortak.bulgular(kod)[:5]
+    assert ortak.bulgular(kod + "\nlet motor = null;")                        # ölçü kör değil
+
+
 @pytest.mark.skipif(not (ESBUILD and NPM), reason="REHBER_SITE_ESBUILD ve REHBER_SITE_NPM yok (esbuild, three-0.160.0, fontsource)")
 def test_sayfa_tam(sayfalar, tmp_path):
     for kl, ham in sayfalar.items():

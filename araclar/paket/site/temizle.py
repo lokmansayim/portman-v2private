@@ -12,6 +12,7 @@ Temizlik üç katta:
 from __future__ import annotations
 
 import base64
+import html as H
 import io
 import json
 import re
@@ -31,6 +32,8 @@ ON_DEGISIM = [   # cümle düşürmeden önce anlamı koruyan kısa değişimler
     (r'Veranda çatılarında da sıralar kart modelinden, aynı kuralla\.', 'Veranda çatılarında da sıralar aynı düzende.'),
 ]
 ATILAN_ANAHTAR = {'kaynak', 'makas_kaynak', 'dvr_kaynak'}
+EKRAN_METNI = {'hava_testi'}              # sekmenin ekran yazıları (BK-158): iç not taşımaz ("deneme deliği", "duvarı … denemez"), aynen gider;
+                                          # `ortak.denetle` yasak sözleri burada da arar
 TEKRAR = re.compile(r'\bprefabrik prefabrik\b')   # 62 m² verisi: "__PROJE__ prefabrik konut", proje adı "62 m² prefabrik" (hedef örnek)
 KARAR = re.compile(r'\s?\((?:(?:D|İE|BK|PC|M)-\d{2}[;,]?\s*)+\)|(?<=\()(?:D|İE|BK|PC|M)-\d{2}[;,]\s*|[;,]\s*(?:D|İE|BK|PC|M)-\d{2}(?=\))')
 S = r'''(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)'''
@@ -100,7 +103,7 @@ class Temizleyici:
 
     def veri(self, x):
         if isinstance(x, dict):
-            return {k: self.veri(v) for k, v in x.items() if k not in ATILAN_ANAHTAR}
+            return {k: v if k in EKRAN_METNI else self.veri(v) for k, v in x.items() if k not in ATILAN_ANAHTAR}
         if isinstance(x, list):
             return [self.veri(v) for v in x if not kaynak_satiri(v)]
         return self.deger(x)
@@ -179,7 +182,7 @@ def sayfa(html: str, r: dict, esbuild: str | None) -> tuple[str, bytes | None, d
            (r'<h1>[^<]*</h1>', f'<h1>{r["ad"]} · Montaj Rehberi</h1>', 1),
            (r'<span class="chip">[^<]*</span>', f'<span class="chip">{d["kabuk"]["chip"]}</span>', 1),
            (r'(<div class="spec">\s*).*?(\s*</div>)', lambda m_: m_.group(1) + spec + m_.group(2), 1),
-           (r'<p class="note">.*?</p>', f'<p class="note">{not_}</p>', 1),
+           (re.escape(f'<p class="note">{H.escape(ham["kabuk"]["note"], quote=False)}</p>'), f'<p class="note">{not_}</p>', 1),   # yalnız alt not; sekmelerin açıklaması da "note"
            (r'<meta name="claude:viewport-fit-sides"[^>]*>\n?', '', 1),
            (r'<link rel="preconnect"[^>]*>\n?', '', 2),
            (r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>', '<link rel="stylesheet" href="yazi/yazi.css">', 1),
