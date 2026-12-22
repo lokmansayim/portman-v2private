@@ -189,6 +189,8 @@ def hazirla(ie: dict) -> dict:
             odalar.append(kayit)
 
     cati = ie.get("cati", {})
+    devam = [sum(float(v["derinlik"]) for v in plan.dis_verandalar if v["cephe"] in uc and VR.ana_catinin_devami(plan, ie, v))
+             for uc in (("on", "sol"), ("arka", "sag"))]        # D-270: tek çatı; ana çatının iki ucunda verandanın derinliği
     return {
         "sema": "portman.blender_girdi/0.2",
         "kaynak": {"dosya": f"İş Emri {ie.get('is_emri_no')} r{int(ie.get('revizyon', 1)):02d}",
@@ -209,6 +211,7 @@ def hazirla(ie: dict) -> dict:
                                    if v.get("nis") else {}),       # D-109: köşe boşluğuyla tek mahal
                                 "etiket_m2": etiket.get("".join(v["ad"].split()))}
                                for v in plan.dis_verandalar]} if plan.dis_verandalar else {}),     # BK-14: dikme ve kiriş baglantilar'da
+        **({"cati_devami": [_r(b) for b in devam]} if any(devam) else {}),
         **({"kubbeler": [_kubbe_girdisi(kb, kubbe_tabani, ie) for kb in plan.kubbeler]} if plan.kubbeler else {}),
         "kanit": {"motor_uyarilari": plan.uyarilar}, "uyari": [],
     }
@@ -820,6 +823,22 @@ class IfcUretici:
         self.Wd, self.Hd = Wd, Hd
 
     # ------------------------------------------------------------------ çatı, makas, veranda
+    def _devam_makaslari(self, konumlar: list[float], boy: float, td: float, uyari: list[str]) -> list[float]:
+        """D-270 (BK-160): ana çatının devamı olan veranda beşiğinde makaslar tek çatının boyunca, sayısı yükleme listesindeki gibi
+        (`prefabrik_liste.ana_catiya_kat`: ⌈(boy + veranda − 2 × dış duvar) ÷ 125,5⌉ + 1). Evin makasları yerinde kalır (`konumlar`; ev ile
+        veranda arasındaki duvarın üstündeki artık orta makastır); verandada dış kirişin ekseninde baş makas, arası en çok 125,5 olacak
+        kadar eşit aralıkla orta makas. Sayı listeninkiyle tutmazsa bütün boyda eşit aralık, uyarıyla (K16). Devam yoksa `konumlar` aynen."""
+        d0, d1 = self.G.get("cati_devami") or (0.0, 0.0)
+        if not (d0 or d1):
+            return konumlar
+        n0, n1 = (math.ceil(b / 125.5 - 1e-6) for b in (d0, d1))
+        tum = ([td / 2 - d0 * i / n0 for i in range(n0, 0, -1)] + list(konumlar) + [boy - td / 2 + d1 * i / n1 for i in range(1, n1 + 1)])
+        n_liste = math.ceil((boy + d0 + d1 - 2 * td) / 125.5 - 1e-6) + 1
+        if len(tum) != n_liste:
+            uyari.append(f"makas yeri: evin ve verandanın aralıklarıyla {len(tum)} makas, listede {n_liste}; tek çatının boyunda eşit aralıklı {n_liste} makas")
+            tum = [td / 2 - d0 + i * (boy + d0 + d1 - td) / (n_liste - 1) for i in range(n_liste)]
+        return tum
+
     def cati(self):
         if self.G.get("cati_serit"):                                 # İE-24: girintili gövde (ana çatı + paralel cumba)
             return self._cati_serit()
@@ -848,6 +867,8 @@ class IfcUretici:
         zt = lambda x: zs + (min(x, Wd - x) + s) * eg
         alin = [(0, H0), (Wd, H0), (Wd, zt(Wd)), (xm, zt(xm)), (0, zt(0))]
         for ad, ya, yb in (("ALIN_ON", 0, 10), ("ALIN_ARKA", Hd - 10, Hd)):
+            if (self.G.get("cati_devami") or (0.0, 0.0))[ad != "ALIN_ON"]:
+                continue                                        # D-270: kalkan verandanın dış ucunda (`dis_verandalar`)
             pl = self._urun("IfcPlate", ad, predefined="SHEET")
             self._yerlestir(pl); self._temsil(pl, self._prizma_xz(alin, ya, yb), "fiber")
             self._pset(pl, "PortatifEv_Kapsam", {"BOMKalem": "Çatı alın dolgusu (üçgen) — kural teyit edilecek"})
@@ -859,6 +880,7 @@ class IfcUretici:
         # duvarların ekseninde (100'lük dış duvarda PR-R'den önceki dizilimle aynı); uyarı özete ve IFC'ye yazılır (K16)
         td = max(p["kalinlik"] for p in G["panolar"])
         n_liste = math.ceil((Hd - 2 * td) / 125.5 - 1e-6) + 1
+        nere = "evin boyunda" if G.get("cati_devami") else "listede"    # D-270: tek çatıda liste veranda ile birlikte sayar
         def sacak_ekleri(x):
             ar = sorted((p["rect"][1], p["rect"][3]) for p in G["panolar"] if p["yon"] == "y" and p["tur"] == "dis"
                         and abs((p["rect"][0] if x == 0 else p["rect"][2]) - x) < 1e-6)
@@ -878,10 +900,11 @@ class IfcUretici:
                     and all(0 < a < 125.5 + 0.01 for a in (araliklar[0], araliklar[-1]))):
                 ys = aday
             else:
-                uyari.append(f"makas yeri: saçak duvarının pano ekleri düzensiz ({len(aday)} makas, listede {n_liste}; "
+                uyari.append(f"makas yeri: saçak duvarının pano ekleri düzensiz ({len(aday)} makas, {nere} {n_liste}; "
                              f"aralıklar {', '.join(f'{a:g}' for a in (round(x, 2) for x in araliklar))}); eşit aralıklı {n_liste} makas")
         if ys is None:
             ys = [td / 2 + i * (Hd - td) / (n_liste - 1) for i in range(n_liste)]
+        ys = self._devam_makaslari(ys, Hd, td, uyari)
         if uyari:
             self._pset(roof, "PortatifEv_Uyari", {"MakasYeri": " | ".join(uyari)})
         n = len(ys)
@@ -1069,6 +1092,8 @@ class IfcUretici:
         zt = lambda y: zs + (min(y, Hd - y) + s) * eg
         alin = [(0, H0), (Hd, H0), (Hd, zt(Hd)), (ym, zt(ym)), (0, zt(0))]
         for ad, xa, xb in (("ALIN_SOL", 0, td), ("ALIN_SAG", Wd - td, Wd)):
+            if (self.G.get("cati_devami") or (0.0, 0.0))[ad != "ALIN_SOL"]:
+                continue                                        # D-270: kalkan verandanın dış ucunda (`dis_verandalar`)
             pl = self._urun("IfcPlate", ad, predefined="SHEET")
             self._yerlestir(pl); self._temsil(pl, self._prizma_yz(alin, xa, xb), "fiber")
             self._pset(pl, "PortatifEv_Kapsam", {"BOMKalem": "Çatı alın dolgusu (üçgen) — kural teyit edilecek"})
@@ -1081,6 +1106,7 @@ class IfcUretici:
         # kadar düzenli: makas y + `kisa_kenar` x'te köşe x yönünde 10 cm, ilk ek dış yüzden 135,5, baş makas 5'te (PK-02 paftası: makaslar
         # 5, 135,5 … 637,5, 768; geometri hakemi, 16 Kasım).
         n_liste = math.ceil((Wd - 2 * td) / 125.5 - 1e-6) + 1
+        nere = "evin boyunda" if G.get("cati_devami") else "listede"    # D-270: tek çatıda liste veranda ile birlikte sayar
 
         def sacak_ekleri(y):
             ar = sorted((p["rect"][0], p["rect"][2]) for p in G["panolar"] if p["yon"] == "x" and p["tur"] == "dis"
@@ -1101,10 +1127,11 @@ class IfcUretici:
                     and all(0 < a < 125.5 + td / 2 + 0.01 for a in (araliklar[0], araliklar[-1]))):
                 xs = aday
             else:
-                uyari.append(f"makas yeri: saçak duvarının pano ekleri düzensiz ({len(aday)} makas, listede {n_liste}; "
+                uyari.append(f"makas yeri: saçak duvarının pano ekleri düzensiz ({len(aday)} makas, {nere} {n_liste}; "
                              f"aralıklar {', '.join(f'{a:g}' for a in (round(x, 2) for x in araliklar))}); eşit aralıklı {n_liste} makas")
         if xs is None:
             xs = [td / 2 + i * (Wd - td) / (n_liste - 1) for i in range(n_liste)]
+        xs = self._devam_makaslari(xs, Wd, td, uyari)
         if uyari:
             self._pset(roof, "PortatifEv_Uyari", {"MakasYeri": " | ".join(uyari)})
         n = len(xs)

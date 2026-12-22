@@ -4,7 +4,7 @@
   "genisleten_karar": "D-270",
   "is": "BK-159, BK-160",
   "durum": "onaylı",
-  "tanim": "Verandanın üstüne uzayan beşik çatı tek çatıdır. Yükleme listesi çatının hiçbir satırını ev ve veranda diye iki parça saymaz: kaplama (D-269), makas, aşık, alın sacı, baş makas omegası, Z'si ve betopanı, dere ve iniş (D-270). Çatının boyu evin boyu + veranda derinliğidir. Trapez sac adedi her yüzde mahya boyu ÷ kapatma, yukarı; tek satır. Kaplama vidası listeye yazılan kaplama adedinden sayılır. Baş makas 2'dir: evin öteki ucu ve verandanın dış ucu. Ev ile veranda arasındaki duvar çatının altındaki dış duvardır, üstüne 100'lük duvar omegası gelir. Veranda çatısı ana çatının devamıdır: ana çatı beşik, veranda kalkan yüzünde ve gövdeyle aynı ende, eğim, saçak ve topuk ana çatınınki.",
+  "tanim": "Verandanın üstüne uzayan beşik çatı tek çatıdır. Yükleme listesi çatının hiçbir satırını ev ve veranda diye iki parça saymaz: kaplama (D-269), makas, aşık, alın sacı, baş makas omegası, Z'si ve betopanı, dere ve iniş (D-270). Çatının boyu evin boyu + veranda derinliğidir. Trapez sac adedi her yüzde mahya boyu ÷ kapatma, yukarı; tek satır. Kaplama vidası listeye yazılan kaplama adedinden sayılır. Baş makas 2'dir: evin öteki ucu ve verandanın dış ucu. Ev ile veranda arasındaki duvar çatının altındaki dış duvardır, üstüne 100'lük duvar omegası gelir. 3B model (IFC, kart modeli) aynı sayıda makas kurar: evin makasları yerinde, verandada dış kirişin üstünde baş makas, arada en çok 125,5 cm aralıkla orta makas. Veranda çatısı ana çatının devamıdır: ana çatı beşik, veranda kalkan yüzünde ve gövdeyle aynı ende, eğim, saçak ve topuk ana çatınınki.",
   "soz": [
     "Lokman, 22 Aralık 2026 09:40:23 UTC (proje sohbeti; soru: program 77 m² evde verandalı beşik çatıyı iki parça sayıyor, 2 sac fazla yazıyor): \"zaten çatı nereye uzarsa uzasın hesaplanmıyor mu?\"",
     "Lokman, 22 Aralık 2026 09:41:11 UTC: \"iki parça saymasın düzeltebilirsin sorun yok\"",
@@ -24,8 +24,8 @@
     "is_emri/adaylar/PA55.json": "97 m² 2+1 havuz evi; veranda 350 cm derin. Sac 22 + 8 = 30, tek satırda 30. Makas 13 → 12, aşık 59 → 57, alın sacı 11 → 8",
     "testler/motor/veri/D269_77m2.json": "77 m² 2+1 ev ölçüsü; gövde 763 × 773, veranda 237 cm derin. Sac 18 + 6 = 24 idi, 22 oldu. Makas 10 → 9, aşık 44 → 43, alın sacı 12 → 8"
   },
-  "kapsam_disi": "Dar, kaymış ya da eğimi farklı veranda çatısı (90 m² ev, M-02) ayrı çatıdır. Kart modeli (3B) verandanın çatısını ayrı kurar, IFC verandanın makasını kurmaz. Montaj rehberi bu evleri yapmaz. Veranda kirişinin bölünmesi. Mühürlü teklifler yeniden üretilmez.",
-  "kod": "motor/veranda.py › ana_catinin_devami; motor/prefabrik_liste.py › ana_catiya_kat, tek_cati_yazisi, liste",
+  "kapsam_disi": "Dar, kaymış ya da eğimi farklı veranda çatısı (90 m² ev, M-02) ayrı çatıdır. Kart modeli (3B) verandanın aşığını, kaplamasını, baş makas betopanını ve kenar saclarını ayrı kurar. Montaj rehberi bu evleri yapmaz. Veranda kirişinin bölünmesi. Mühürlü teklifler yeniden üretilmez.",
+  "kod": "motor/veranda.py › ana_catinin_devami; motor/prefabrik_liste.py › ana_catiya_kat, tek_cati_yazisi, liste; motor/ifc_uret.py › _devam_makaslari",
   "test": "testler/motor/test_d269_ana_cati_devami.py",
   "test_d270": "testler/motor/test_d270_tek_cati_satirlari.py"
 }

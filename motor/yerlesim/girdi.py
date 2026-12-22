@@ -132,6 +132,7 @@ def kur(ie: dict, plan: dict, makaslar: list[dict]) -> dict:
         "cati_tipi": (ie.get("cati") or {}).get("tip", "besik"),
         "baslangic": {"x": "min", "y": "max" if baslangic.startswith("arka") else "min"},
         "makaslar": makaslar,
+        **({"cati_devami": plan["cati_devami"]} if plan.get("cati_devami") else {}),       # D-270: ana çatının devamı olan veranda beşiği
         "uyarilar": uyarilar,
         **({"d212": True} if (ie.get("rehber") or {}).get("surum") == "D-212" else {}),   # BK-117 (D-212): şimdilik yalnız 63 m² rehberi
         # İE-24: girintili gövde (TK-03): dış çizgi ve çizimdeki çatı (`cati_serit`); çatı katmanları `serit.py`'de. İE-15 K6: çapraz cumbada

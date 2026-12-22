@@ -10,6 +10,8 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK))
+from araclar import havuz_denetimi as HD  # noqa: E402
+from motor import ifc_uret  # noqa: E402
 from motor import prefabrik_liste as PL  # noqa: E402
 from motor import veranda as VR  # noqa: E402
 
@@ -31,6 +33,7 @@ TABLO = {
     "Kapalı dirsek": ((6, 6), (6, 6), (8, 6), 6),
     "PVC iniş kelepçesi": ((12, 12), (12, 12), (16, 12), 12),
 }
+KAPLAMA = {"Trapez sac · ana çatı", "Trapez sac · veranda çatısı", "Trapez sac mahyası", "Trapez vida 5,5 × 60 (trapez sac)"}     # D-269
 GERCEK_FARK = {"Aşık": 1, "Alın sacı": 2, "Baş makas Z'si": 2, "Baş makas betopanı": 2}     # bizde fazla; tek beşikli kayıtta da aynı
 
 
@@ -51,7 +54,7 @@ def test_once_ve_sonra(i, yol, monkeypatch):
     # tabloda olmayan satırlar: yalnız kaplama (D-269) değişir
     ad = lambda s: (s["kalem"], s["olcu"], s["adet"])   # noqa: E731
     degisen = {k for k, *_ in {ad(s) for s in once} ^ {ad(s) for s in sonra}}
-    assert all(k.startswith((*TABLO, YAVRU, "Trapez")) for k in degisen), degisen
+    assert all(k.startswith((*TABLO, YAVRU)) or k in KAPLAMA for k in degisen), degisen
     assert not any(s["kalem"].startswith(YAVRU) for s in sonra)
 
 
@@ -74,3 +77,56 @@ def test_dar_veranda_ayri_cati_kalir():
     ie["verandalar"][0]["bas_cm"] = 125.5
     N = PL.model_motor(copy.deepcopy(ie))
     assert [c["ad"] for c in N["cati"]][0] == "ana çatı" and len(N["cati"]) == 2 and "devam" not in N["cati"][0]
+
+
+def test_kose_boslugu_duvari_bir_kez():
+    """Köşe boşluğundan taşan tam enli veranda (PA-69'dan türetildi): boşluğun duvarları bir kez sayılır, boşluğun ağzında duvar yoktur."""
+    ie = json.loads((KOK / "is_emri/adaylar/PA69.json").read_text(encoding="utf-8"))
+    assert not PL.model_motor(copy.deepcopy(ie))["cati"][0].get("devam")
+    ie["verandalar"][0].update(bas_cm=0, cati={"tip": "besik", "egim_yuzde": 32.9, "sacak_cm": 30})
+    N = PL.model_motor(copy.deepcopy(ie))
+    assert N["cati"][0]["devam"] == ["veranda çatısı"]
+    assert round(N["ic_kalan_dis_duvar_m"], 2) == 8.36                # 11,55 değil: ağız 3,19 m
+
+
+@pytest.mark.parametrize("yol, yer", [
+    (EV67, [-235.0, -115.0, 5.0, 120.04, 235.08, 350.12, 465.17, 580.21, 695.25]),
+    (EV77, [-232.0, -113.5, 5.0, 132.17, 259.33, 386.5, 513.67, 640.83, 768.0]),
+    (EV97, [-345.0, -228.33, -111.67, 5.0, 130.5, 256.0, 381.5, 507.0, 632.5, 758.0, 883.5, 1009.0])])
+def test_3d_makaslari_listeyle_ayni(yol, yer, tmp_path, monkeypatch):
+    """3D modelin makas sayısı listeninki (D-28 madde 1); evin makasları yerinde, veranda makasları önünde. Baş makas iki uçta, kalkan dolgusu
+    evle veranda arasındaki duvarda yok."""
+    import ifcopenshell
+    import ifcopenshell.util.element as ue
+    ie = json.loads((KOK / yol).read_text(encoding="utf-8"))
+    o = ifc_uret.uret(copy.deepcopy(ie), tmp_path / "ev.ifc")
+    c = o["cati"]
+    konum = c.get("makas_x_cm") or c["makas_y_cm"]
+    assert o["sema_hatasi"] == 0 and konum == yer and c["makas"] == len(yer) == _adet(_liste(yol), MAKAS)
+    assert all(b - a < 125.5 + 5 for a, b in zip(yer, yer[1:]))
+    f = ifcopenshell.open(str(tmp_path / "ev.ifc"))
+    kalem = [ue.get_psets(e)["PortatifEv_Kapsam"]["BOMKalem"] for e in f.by_type("IfcElementAssembly") if e.Name.startswith("MAKAS_")]
+    assert kalem.count("Çatı makası (baş)") == 2 and "(baş)" in kalem[0] and "(baş)" in kalem[-1]
+    assert sorted(e.Name for e in f.by_type("IfcPlate") if "ALIN" in e.Name) == ["ALIN_ARKA" if "makas_y_cm" in c else "ALIN_SAG", "VERANDA_ALIN_1"]
+    monkeypatch.setattr(VR, "ana_catinin_devami", lambda *_a: False)       # evin kendi makasları: önceki 3D'nin yerleri
+    e = ifc_uret.uret(copy.deepcopy(ie), tmp_path / "once.ifc")["cati"]
+    assert (e.get("makas_x_cm") or e["makas_y_cm"]) == [x for x in yer if x > 0]
+
+
+@pytest.mark.parametrize("yol", [EV67, EV77, EV97])
+def test_havuz_kapisi(yol):
+    """D-112: bu çatıyı taşıyan ev havuz kapısından geçer; 3D ile liste arasında makas farkı (HD-08) ve eksik parça (HD-09) yok."""
+    r = HD.denetle_prefabrik(json.loads((KOK / yol).read_text(encoding="utf-8")))
+    dur, uyari = HD.kayit_kapisi(r)
+    assert dur == [] and not [u for u in uyari if u.startswith("HD-09")]
+    assert r["makas_3d"] == r["makas"]
+
+
+def test_3d_sayi_tutmazsa_esit_aralik():
+    """Evin ve verandanın aralıkları listeden fazla makas verirse tek çatının boyunda eşit aralık, uyarıyla (K16)."""
+    u = object.__new__(ifc_uret.IfcUretici)
+    u.G, uyari = {"cati_devami": [130.0, 130.0]}, []
+    yer = u._devam_makaslari([5.0, 130.5, 256.0], 261.0, 10.0, uyari)     # 3 + 2 + 2 = 7; liste ⌈(521 − 20) ÷ 125,5⌉ + 1 = 5
+    assert yer == [-125.0, 2.75, 130.5, 258.25, 386.0] and "eşit aralıklı 5 makas" in uyari[0]
+    u.G = {}
+    assert u._devam_makaslari([5.0, 256.0], 261.0, 10.0, uyari) == [5.0, 256.0] and len(uyari) == 1

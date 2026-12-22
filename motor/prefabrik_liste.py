@@ -667,8 +667,11 @@ def model_motor(ie: dict) -> dict:
                "boy_cm": bina_boyu,
                "egim_yuzde": float(c.get("egim_yuzde", 33)), "sacak_cm": float(c.get("sacak_cm", 30)), "kalkan": 2,
                "makas_kosu_cm": bina_boyu - 2 * t_dis}] + _veranda_catilari(plan, ie)) + _kubbe_catilari(plan, ie)
-    cati_, devam_duvari_cm = ana_catiya_kat(cati_, t_dis)
-    ic_kalan_m += devam_duvari_cm / 100
+    cati_ = ana_catiya_kat(cati_, t_dis)
+    # D-270: tek sayılan çatıda ev ile veranda arasındaki duvarda baş makas yok; duvar çatının altındadır, tek beşikli evdeki gibi (D-180) duvar
+    # omegası alır. Boy plandaki duvardan; köşe boşluğundan taşan verandada boşluğun ağzında duvar yok, duvarları yukarıda sayıldı (D-109)
+    ic_kalan_m += sum(g_.exterior.intersection(box(*v["rect"])).length for g_ in getattr(fp, "geoms", [fp])
+                      for v in plan.dis_verandalar if f"{_kucuk(v['ad'])} çatısı" in cati_[0].get("devam", ())) / 100
     return {"kaynak": "Motor", "H0": float(y.get("duvar_yuksekligi_cm", 250)), "W": W, "D": D, "brut_m2": round(brut / 1e4, 3),
             "dis_cevre_m": dis_duvar_m, "ic_kalan_dis_duvar_m": ic_kalan_m, "ic_kirisler_cm": ic_kirisler, "t_dis": t_dis, "panolar": panolar, "ekler": ekler,
             "koseler": dict(Counter("dis" if kk.tur == "dis" else "ic" for kk in plan.koseler)), "cektirme_yerleri": cektirme,
@@ -745,19 +748,18 @@ def _kucuk(x) -> str:
     return str(x).replace("İ", "i").replace("I", "ı").lower()
 
 
-def ana_catiya_kat(cati: list[dict], t_dis: float) -> tuple[list[dict], float]:
-    """D-269 ve D-270 (BK-159, BK-160; Lokman, 22 Aralık 2026 09:41:11 UTC: "iki parça saymasın düzeltebilirsin sorun yok"; kart 12:09:07 UTC
-    "Evet, tek çatı say"): ana çatının devamı olan veranda beşiği (`ana_devami`, `veranda.ana_catinin_devami`) ana çatının boyuna katılır;
-    bütün çatı satırları tek beşikten sayılır. Ana çatının veranda ucundaki kalkanı ve 30 cm saçağı verandanın dış ucuna geçer, iki kez
-    sayılmaz. Ev ile veranda arasındaki duvarın üstünden baş makas kalkar; duvar tek beşikli evdeki gibi (D-180) çatının altındaki dış
-    duvardır, üstüne duvar omegası gelir. Döner: (çatılar, o duvarların boyu cm). Devam yoksa liste aynen, boy 0."""
+def ana_catiya_kat(cati: list[dict], t_dis: float) -> list[dict]:
+    """D-269 ve D-270 (BK-159, BK-160; Lokman, 22 Aralık 2026 09:41:11 UTC: "iki parça saymasın düzeltebilirsin sorun yok"; kart 12:19:09 UTC
+    "Evet, bütün satırlar"): ana çatının devamı olan veranda beşiği (`ana_devami`, `veranda.ana_catinin_devami`) ana çatının boyuna katılır;
+    bütün çatı satırları tek beşikten sayılır. Ana çatının veranda ucundaki kalkanı ve saçağı verandanın dış ucuna geçer, iki kez sayılmaz.
+    Devam yoksa liste aynen. 3D aynı sayıda makas kurar (`ifc_uret.IfcUretici._devam_makaslari`)."""
     devam = [c for c in cati[1:] if c.get("ana_devami")]
     if not devam:
-        return cati, 0.0
+        return cati
     ana, ek = cati[0], sum(c["boy_cm"] for c in devam)
     boy = round(ana["boy_cm"] + ek, 4)
     tek = {**ana, "boy_cm": boy, "makas_kosu_cm": boy - 2 * t_dis, "devam": [c["ad"] for c in devam], "devam_cm": ek}
-    return [tek] + [c for c in cati[1:] if not c.get("ana_devami")], sum(c["aciklik_cm"] for c in devam)
+    return [tek] + [c for c in cati[1:] if not c.get("ana_devami")]
 
 
 def _veranda_catilari(plan, ie: dict) -> list[dict]:
