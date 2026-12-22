@@ -67,10 +67,11 @@
   "aciklama": "Çatı örtüsü sayılan parçalar (rehberdeki ad). Üstten bakınca en üstte başka bir parça örtüden 5 mm'den çok yukarıda görünüyorsa orada örtü açıktır. Tek başına duran 1 cm'lik hücre kıvrım çizgisidir, açıklık sayılmaz. Harita 1 cm'de bir nokta okur: 1 cm'den dar açıklık görülmeyebilir."
  },
  "dere_alin_bitisik": {
-  "durum": "varsayim",
+  "durum": "lokman",
+  "kaynak": "Lokman, 22 Aralık 2026 10:11:05 UTC, karttan seçim: \"Testte kapalı sayılsın\" (soru: \"Seçin: veranda köşesinde dere ile alın sacı arasındaki 5 mm aralık ne olsun?\"; seçeneğin yazısı: \"Model değişmez. Yere düşen su %0,9 kalır. Sayfa bu kabulü DİKKAT yazısında söyler.\").",
   "deger": true,
   "en_cok_hucre": 10,
-  "aciklama": "Modelde dere alın sacının 5 mm önündedir (D-267: \"Dere 0,5 cm öne alınır\"). Veranda köşesinde bu aralık 10 cm boyunca üstten açıktır. Yağmur testi derenin arka duvarını alın sacına bitişik sayar ve bu aralığı kapalı alır. Lokman onaylamadı; hakem değildir."
+  "aciklama": "Modelde dere alın sacının 5 mm önündedir (D-267: \"Dere 0,5 cm öne alınır\"). Veranda köşesinde bu aralık 10 cm boyunca üstten açıktır. Yağmur testi derenin arka duvarını alın sacına bitişik sayar ve bu aralığı kapalı alır. Model değişmez."
  },
  "bakislar": [
   {

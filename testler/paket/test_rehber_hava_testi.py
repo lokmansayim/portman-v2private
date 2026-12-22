@@ -55,7 +55,7 @@ def test_kural_kaydi():
         "su_hesabi_farki_en_cok": 0.02, "iceri_giren_L": 0, "yere_dusen_en_cok": 0.02, "telefon_kare_sn_en_az": 30, "parca": 508}
     assert TABLO["kare_hedefi"] == OLCU["telefon_kare_sn_en_az"]
     assert [TABLO["yagmur"][k]["ilk"] for k in ("siddet", "ruzgar", "yon")] == [60, 15, 225]
-    assert TABLO["dere_alin_bitisik"]["durum"] == "varsayim" and TABLO["dere_alin_bitisik"]["deger"] is True
+    assert TABLO["dere_alin_bitisik"]["durum"] == "lokman" and TABLO["dere_alin_bitisik"]["deger"] is True and "10:11:05" in TABLO["dere_alin_bitisik"]["kaynak"]
     assert TABLO["olcu_tanimi"]["durum"] == "varsayim" and "Kubbenin deresi yoktur" in TABLO["olcu_tanimi"]["yere_dusen"]
     for y in ("laboratuvar su testi değildir", "1 cm'den dar açıklığı ve sac bindirmesinin altını görmez", "duvarı, pencereyi ve kapıyı denemez", "5 mm aralığı kapalı sayar"):
         assert y in TABLO["metin"]["dikkat"], y
