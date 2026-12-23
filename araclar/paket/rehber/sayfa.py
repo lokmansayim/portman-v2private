@@ -79,13 +79,13 @@ FENER = D.parents[2] / "kurallar" / "rehber" / "fener.json"
 
 def fener_tablosu(kod: str | None, deneme: bool = False) -> dict:
     """Fener sekmesi (BK-161, D-271): sayfa verisine `fener` (ışığın sınırları, katman payları, bakışlar, yazılar) eklenir ve sayfaya
-    `fener.js` girer. Rehberin kendisinde yalnız kural dosyasının `evler` listesindeki evde açılır (bugün boştur). `deneme`: ayrı komutla
-    üretilen deneme sayfası; yalnız `deneme_evler` listesindeki evde, sayfa Fener'le açılır (`basta`)."""
+    `fener.js` girer. Rehberin kendisinde yalnız kural dosyasının `evler` listesindeki evde vardır (BK-162, D-272); rehber yine montaj
+    adımlarıyla açılır. `deneme`: ayrı komutla üretilen deneme sayfası; yalnız `deneme_evler` listesindeki evde, sayfa Fener'le açılır (`basta`)."""
     t = json.loads(FENER.read_text(encoding="utf-8"))
     if kod not in (t["deneme_evler"] if deneme else t["evler"]):
         return {}
     # kural dosyasının açıklamaları ve durumları sayfaya girmez (`dis_renk_tablosu` ile aynı kural)
-    return {"fener": {**t["metin"], "kare_hedefi": t["kare_hedefi"], "liste_payi": t["olcu_tanimi"]["liste_payi"], "bakislar": t["bakislar"], "katmanlar": t["katmanlar"]["liste"], "basta": deneme,
+    return {"fener": {**t["metin"], **({} if deneme else t["rehber_metin"]), "kare_hedefi": t["kare_hedefi"], "liste_payi": t["olcu_tanimi"]["liste_payi"], "bakislar": t["bakislar"], "katmanlar": t["katmanlar"]["liste"], "basta": deneme,
                       "isik": {k: t["isik"][k] for k in ("ad", "birim", "en_az", "en_cok", "adim", "ilk")}, "tur": {k: t["tur"][k] for k in ("sure_sn", "noktalar")}}}
 
 
@@ -131,7 +131,8 @@ def fener_sayfasi(rehber: Path, cikti: Path) -> Path:
     s = Path(rehber).read_text(encoding="utf-8")
     al = lambda bas, son: s.split(bas, 1)[1].split(son, 1)[0].replace("<\\/", "</")
     d = json.loads(al('<script type="application/json" id="pafta">', "</script>"))
-    if "fener" in d or not fener_tablosu(d.get("kod"), True):
+    d.pop("fener", None)                                     # rehberin kendi sekmesi; deneme sayfası kendi verisini kurar
+    if not fener_tablosu(d.get("kod"), True):
         raise SystemExit(f"Fener deneme sayfası bu evde kurulmaz: {d.get('kod')} (kurallar/rehber/fener.json › deneme_evler)")
     f = json.loads(FENER.read_text(encoding="utf-8"))["sayfa"]
     y = metin(d, json.loads(al("const GORSELLER = ", ";\n")), json.loads(al("const KAGIT = ", ";\n")), deneme=True)

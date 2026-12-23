@@ -32,7 +32,7 @@ ON_DEGISIM = [   # cümle düşürmeden önce anlamı koruyan kısa değişimler
     (r'Veranda çatılarında da sıralar kart modelinden, aynı kuralla\.', 'Veranda çatılarında da sıralar aynı düzende.'),
 ]
 ATILAN_ANAHTAR = {'kaynak', 'makas_kaynak', 'dvr_kaynak'}
-EKRAN_METNI = {'hava_testi'}              # sekmenin ekran yazıları (BK-158): iç not taşımaz ("deneme deliği", "duvarı … denemez"), aynen gider;
+EKRAN_METNI = {'hava_testi', 'fener'}     # sekmenin ekran yazıları (BK-158, BK-162): iç not taşımaz ("deneme deliği", "duvarı … denemez"), aynen gider;
                                           # `ortak.denetle` yasak sözleri burada da arar
 TEKRAR = re.compile(r'\bprefabrik prefabrik\b')   # 62 m² verisi: "__PROJE__ prefabrik konut", proje adı "62 m² prefabrik" (hedef örnek)
 KARAR = re.compile(r'\s?\((?:(?:D|İE|BK|PC|M)-\d{2}[;,]?\s*)+\)|(?<=\()(?:D|İE|BK|PC|M)-\d{2}[;,]\s*|[;,]\s*(?:D|İE|BK|PC|M)-\d{2}(?=\))')

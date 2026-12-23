@@ -191,11 +191,14 @@ def test_63m2_sekmelerin_yazisi_aynen(sayfalar):
     ham = sayfalar["63m2"]
     html, _, _ = temizle.sayfa(ham, R["63m2"], esbuild=None)
     a, b = _veri(ham), _veri(html)
-    for k in ("dis_renkler", "pencere_duzeni", "hava_testi"):
+    for k in ("dis_renkler", "pencere_duzeni", "hava_testi", "fener"):
         assert a[k] == b[k], k
     assert b["hava_testi"]["delik_ac"] == "Deneme: çatıya delik aç" and "denemez" in b["hava_testi"]["dikkat"]
+    assert b["fener"]["baslik"] == "Bitmiş bina" and "Elektrik ve su tesisatı bu modelde yoktur" in b["fener"]["dikkat"]      # BK-162
     for x in ("PDZ.aciklama", "HT.aciklama", "HT.delik_aciklama"):
         assert html.count(f'<p class="note">${{{x}}}</p>') == ham.count(f'<p class="note">${{{x}}}</p>') == 1, x
+    fener = '<p class="note" style="margin-bottom:8px">${FN.aciklama}</p>'
+    assert html.count(fener) == ham.count(fener) == 1
     assert html.count(temizle.not_metni(R["63m2"])) == 2                      # alt not: kabukta ve sayfanın verisinde
 
 
@@ -204,10 +207,11 @@ def _yorumsuz(js: str) -> str:
     return re.sub(r""""(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|(//[^\n]*|/\*.*?\*/)""", lambda m: "" if m.group(1) else m.group(0), js, flags=re.S)
 
 
-def test_hava_testi_betiginde_yasak_soz_yok():
-    """"Hava testi" sekmesinin betiği siteye yorumsuz gider; kalan kodda sitenin yasak sözü bulunmaz. Betik katı CI'da koşmaz (esbuild yok);
+@pytest.mark.parametrize("dosya", ["hava_testi.js", "fener.js"])
+def test_sekme_betiginde_yasak_soz_yok(dosya):
+    """"Hava testi" ve "Fener" sekmelerinin betiği siteye yorumsuz gider; kalan kodda sitenin yasak sözü bulunmaz. Betik katı CI'da koşmaz (esbuild yok);
     bu yüzden yasak söz taşıyan iç ad (`motor`) 22 Aralık 2026'da `main`'e girdi ve site paketi kurulamadı (BK-158)."""
-    js = (KOK / "araclar" / "paket" / "rehber" / "hava_testi.js").read_text(encoding="utf-8")
+    js = (KOK / "araclar" / "paket" / "rehber" / dosya).read_text(encoding="utf-8")
     kod = _yorumsuz(js)
     assert 0 < len(kod) < len(js)                                             # yorumlar çıktı, kod kaldı
     assert not ortak.bulgular(kod), ortak.bulgular(kod)[:5]
