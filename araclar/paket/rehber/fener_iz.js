@@ -1,14 +1,16 @@
-// Fener deneme sayfasının izi (BK-161, D-271): sekme açılır, fener bakışlara ve ek noktalara konur, sekme kapanır.
-//   THREE_DIR=<three@0.160.0 klasörü> node fener_iz.js <fener.html> <cikti klasörü> <olcu|kullanim>
+// Fener sekmesinin izi (BK-161, BK-162): sekme açılır, fener bakışlara ve ek noktalara konur, sekme kapanır. Sayfa montaj rehberi ya da deneme sayfasıdır.
+//   THREE_DIR=<three@0.160.0 klasörü> node fener_iz.js <rehber.html|fener.html> <cikti klasörü> <olcu|kullanim|sekmeler> [sekme,sekme]
 // Çıktı klasörü (`olcu`): olcu.json {hatalar (sayfa ve ekran kartı programı hataları), once, acikken, sonra (sahnenin hâli), kopya (kopyanın parça sayısı),
 //   noktalar: [{ad, isikta (ışığın değdiği piksel), pay (parça no → ışıkta kapladığı piksel, ekran kartının çizdiği), katman (aynısı, "no|doku" başına), liste (sayfanın yazdığı: no, ad, pay),
 //   disFark (ışığın değmediği yerde parçası değişen piksel), dis (ışığın değmediği piksel), kesik (ışıkta parçası değişen piksel)}],
 //   adlar (parça no → rehberdeki ad)}. FENER_RESIM=1 verilirse bakis_<n>.png de yazılır (göz için; test okumaz, resim yavaş makinede takılabilir)
 // `kullanim`: kullanim.json {hatalar, dokunus (fare, düğme ve parmak adımlarından sonra fenerin, evin ve ayarların hâli)}
+// `sekmeler`: sekmeler.json {hatalar, acilis (sayfa hangi sekmeyle açılır), gecis: {sekme: {once, fener, sonra}}}: verilen her sekmeden Fener'e geçilir, çatı gizlenir, geri dönülür.
+//   Sekme listesi verilirse yalnız onlar koşar: yazılım ekran kartında Hava testi karesi yavaştır, iki yarım aynı anda koşturulur.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
-  const [html, out, is] = process.argv.slice(2), T = process.env.THREE_DIR;
+  const [html, out, is, liste] = process.argv.slice(2), T = process.env.THREE_DIR;
   // WebGL yazılım ekran kartıyla açılır; çalıştırıcıda ilk ayar çizimi açamazsa sıradaki denenir (derinlik.js'teki sıra).
   const SS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
   const BASLATMA = [
@@ -23,7 +25,7 @@ const fs = require('fs'), path = require('path');
     const d = BASLATMA[i];
     try {
       b = await chromium.launch({ args: d.args, channel: d.channel, env: { ...process.env, TMPDIR: '/tmp' } });
-      p = await b.newPage({ viewport: { width: 1000, height: 700 } });
+      p = await b.newPage({ viewport: { width: 1000, height: is === 'sekmeler' ? 480 : 700 } });
       await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', r => r.fulfill({ path: T + '/' + r.request().url().replace('https://cdn.jsdelivr.net/npm/three@0.160.0/', ''), contentType: 'application/javascript' }));
       await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
       hatalar.length = 0;
@@ -40,10 +42,11 @@ const fs = require('fs'), path = require('path');
   p.setDefaultTimeout(180000);                                                               // yavaş makinede bir tıklama birkaç kare bekler; Playwright'ın 30 saniyesi yetmeyebilir
   fs.mkdirSync(out, { recursive: true });
   const iz = { hatalar };
-  await p.waitForFunction(() => window.__fener.acik(), null, { timeout: 60000 });            // deneme sayfası Fener'le açılır
   // Sahne her karede yenilenir; yavaş makinede kare seyrektir. Bu yüzden süreyle birlikte en az `n` kare de beklenir.
   const sur = async (ms, n = 4) => { await p.waitForTimeout(ms); await p.evaluate(n => new Promise(r => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n); };
-  if (is === 'olcu') {
+  await sur(500);
+  iz.acilis = await p.evaluate(() => ({ basta: JSON.parse(document.getElementById('pafta').textContent).fener.basta, acik: window.__fener.acik(), sekme: [...document.querySelectorAll('.tabs [aria-selected="true"]')].map(t => t.id), sekmeler: [...document.querySelectorAll('.tabs [role=tab]')].map(t => t.id) }));
+  if (is !== 'sekmeler') { await p.click('#tabFen'); await sur(500); }                       // deneme sayfası Fener'le açılır, rehber montaj adımlarıyla
   // sahnenin hâli: ışık, sis, zemin, ön onay sayfası, kamera sınırı, tuval ölçüsü ve bütün parçaların yeri ile görünürlüğü
   const hal = () => p.evaluate(() => { const m = window.__montaj; let k = m.parts[0].obj; while (k.parent) k = k.parent; const isik = [], sayfa = [];
     k.traverse(o => { if (o.isLight) isik.push([+o.intensity.toFixed(4), o.color.getHexString(), o.groundColor ? o.groundColor.getHexString() : '']); if (o.name === 'Ön onay sayfası') sayfa.push([o.visible, o.material.color.getHexString()]); });
@@ -52,6 +55,7 @@ const fs = require('fs'), path = require('path');
     const c = document.querySelector('.app canvas') || document.querySelector('canvas');
     return { isik, sayfa, sis: [k.fog.near, k.fog.far, k.fog.color.getHexString()], zemin: k.background.getHexString(), enYakin: m.controls.minDistance, dokunma: [m.controls.touches.ONE, m.controls.touches.TWO, m.controls.mouseButtons.LEFT], cati: document.getElementById('roofTog').getAttribute('aria-pressed'), tuval: [c.width, c.height],
       parca: m.parts.length, parcalar: h, gruplar: [...new Set(m.parts.map(q => q.obj.parent))].map(g => g.visible), sahne: k.children.length, kopya: !!k.children.find(o => o.name === 'Fener'), pano: getComputedStyle(document.getElementById('fenPane')).display }; });
+  if (is === 'olcu') {
   await p.click('#tabAdim'); await p.evaluate(() => { window.__montaj.controls.enableDamping = false; window.__montaj.goTo(0, false); }); await sur(800);
   iz.once = await hal();
   await p.click('#tabFen'); await sur(500); iz.acikken = await hal();
@@ -73,6 +77,29 @@ const fs = require('fs'), path = require('path');
   }
   await p.evaluate(() => { window.__fener.birak(); window.__fener.cati(true); });          // çatı gizliyken kapanır: rehberde çatı yerine gelmeli
   await p.click('#tabAdim'); await sur(500); await p.evaluate(() => window.__montaj.goTo(0, false)); await sur(800); iz.sonra = await hal();
+  } else if (is === 'sekmeler') {
+  // seçili sekme, açık panolar ve çizilen kopya: malzeme başına renk (rehberin görünen parçalarındaki renkle kıyas için), ağ ve köşe sayısı
+  const PANO = ['renkPane', 'penPane', 'havPane', 'fenPane'];
+  const durum = async () => ({ ...await hal(), ...await p.evaluate(PANO => { const rk = new Set(), kp = new Set(), F = window.__fener; let ag = 0, kose = 0; const yer = [0, 0, 0], kopyaYer = [0, 0, 0], v = new window.__montaj.THREE.Vector3();
+    const gez = o => { if (!o.visible) return; if (o.isMesh) { rk.add(o.material.name + ' ' + o.material.color.getHexString()); ag++; const po = o.geometry.attributes.position; kose += po.count; for (let i = 0; i < po.count; i++) { v.fromBufferAttribute(po, i).applyMatrix4(o.matrixWorld); yer[0] += v.x; yer[1] += v.y; yer[2] += v.z; } } o.children.forEach(gez); }; window.__montaj.parts.forEach(q => gez(q.obj));
+    if (F.acik()) F.M().kayit.forEach(r => r.P.forEach((x, i) => { kopyaYer[i % 3] += x; }));
+    if (F.acik()) F.M().kok.traverse(o => { if (o.isMesh && o.geometry.attributes.kA) kp.add(o.material.name + ' ' + o.material.color.getHexString()); });
+    return { sekme: [...document.querySelectorAll('.tabs [aria-selected="true"]')].map(t => t.id), panolar: PANO.filter(i => getComputedStyle(document.getElementById(i)).display !== 'none'), adim: [...document.querySelectorAll('.controls button')].filter(b => b.offsetParent).length,
+      renk: [...rk].sort(), kopyaRenk: [...kp].sort(), ag, kose, yer, kopyaYer, pencere: window.__penDuzen.PD.map(w => w.sec), kopyaAg: F.acik() ? F.M().kayit.length : 0, kopyaKose: F.acik() ? F.M().kayit.reduce((a, r) => a + r.P.length / 3, 0) : 0 }; }, PANO) });
+  iz.gecis = {};
+  // Hava testi açılınca kamera 1,4 saniyede yerine gider, sis onun uzaklığına uyar: rehberin hâli kamera en az 400 ms ve 5 kare kıpırdamadan durunca okunur
+  const dursun = () => p.evaluate(() => new Promise((r, hata) => { const c = window.__montaj.camera, son = c.position.clone(), t0 = performance.now(); let t = t0, n = 0;
+    const f = () => { const s = performance.now(); if (c.position.distanceTo(son) > 1e-6) { son.copy(c.position); t = s; n = 0; } else if (++n >= 5 && s - t > 400) return r(); if (s - t0 > 60000) return hata(new Error('kamera 60 saniyede durmadı')); requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+  const tikla = q => p.evaluate(q => document.querySelector(q).click(), q);
+  const HAZIR = { tabRenk: () => tikla('#kartela button[data-k="7"]'), tabPen: async () => { await tikla('#pdHep'); await tikla('#pdsec button[data-k="2"]'); await p.waitForTimeout(2500); } };   // renk seçilir; bütün pencerelerin düzeni değişir, kanat oynatması biter
+  for (const t of (liste || 'tabAdim,tabRenk,tabPen,tabHav').split(',')) {
+    const g = iz.gecis[t] = {}; await tikla('#' + t); if (HAZIR[t]) await HAZIR[t](); await dursun(); g.once = await durum();
+    await tikla('#tabFen'); await sur(200); g.fener = await durum();
+    await tikla('#fnCat'); await sur(200, 2); g.catisiz = await p.evaluate(() => document.getElementById('roofTog').getAttribute('aria-pressed'));
+    await tikla('#' + t); await dursun(); g.sonra = await durum();
+  }
+  // montajın ortasındaki adımdan Fener'e geçilir: bitmiş bina gelir
+  if (!liste || liste.includes('tabAdim')) { await tikla('#tabAdim'); await p.evaluate(() => window.__montaj.goTo(7, false)); await sur(200); const g = (await durum()).gruplar; await tikla('#tabFen'); await sur(200); iz.ortadan = { once: g, ...await durum() }; }
   } else {
   // fare, düğmeler ve parmak: [fenerin yeri, asılı mı, kameranın yeri, ışığın genişliği, gece mi, çatı gizli mi]
   const oku = () => p.evaluate(() => { const F = window.__fener, m = window.__montaj; return { yer: F.yer().p, asili: F.ay.asili, kamera: m.camera.position.toArray(), cap: F.ay.cap, gece: F.ay.gece, cati: document.getElementById('fnCat').getAttribute('aria-pressed') === 'true' }; });

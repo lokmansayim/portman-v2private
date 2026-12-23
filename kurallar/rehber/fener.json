@@ -1,14 +1,14 @@
 {
- "ad": "Montaj rehberi · Fener sekmesi (deneme sayfası)",
- "karar": "D-271",
- "is_emri": "BK-161",
+ "ad": "Montaj rehberi · Fener sekmesi",
+ "karar": "D-271, D-272",
+ "is_emri": "BK-161, BK-162",
  "durum": "lokman",
- "kaynak": "Lokman, 22 Aralık 2026 UTC: 16:32:27 \"hazırla\" (koordinatörün 16:29:15 önerisine: \"Önce Fener. Rehberde parçalar zaten hazır, 508 parça değişmez. Yalnız 63 m² evde, canlıya dokunmadan bir deneme sayfası hazırlayayım mı?\"); kart 16:37:05 \"Onaylıyorum\" (soru: \"Onaylıyor musunuz: Fener deneme sayfasının ölçüsü bu olsun mu?\"; seçeneğin yazısı: \"508 parça aynen kalır. Işıkta görünen parçanın adı yazılır, görünmeyen yazılmaz. Işığın dışında ev kapalı kalır. Telefonda en az 30 kare/sn.\"); 17:28:17 \"Süper olmuş\"; kart 22:03:17 \"Onaylıyorum\" (soru: \"Onaylıyor musunuz: Fener'in görünüşü bu hâliyle kalsın mı?\")",
+ "kaynak": "Lokman, 22 Aralık 2026 UTC: 16:32:27 \"hazırla\" (koordinatörün 16:29:15 önerisine: \"Önce Fener. Rehberde parçalar zaten hazır, 508 parça değişmez. Yalnız 63 m² evde, canlıya dokunmadan bir deneme sayfası hazırlayayım mı?\"); kart 16:37:05 \"Onaylıyorum\" (soru: \"Onaylıyor musunuz: Fener deneme sayfasının ölçüsü bu olsun mu?\"; seçeneğin yazısı: \"508 parça aynen kalır. Işıkta görünen parçanın adı yazılır, görünmeyen yazılmaz. Işığın dışında ev kapalı kalır. Telefonda en az 30 kare/sn.\"); 17:28:17 \"Süper olmuş\"; kart 22:03:17 \"Onaylıyorum\" (soru: \"Onaylıyor musunuz: Fener'in görünüşü bu hâliyle kalsın mı?\"). 23 Aralık 2026 UTC: 05:45:34 \"ekle\" (oturumun 05:37 mesajına: \"Fener'i 63 m² rehbere sekme olarak eklememi isterseniz buraya \"ekle\" yazın; önce size gösteririm.\"; D-272); kart 06:37:07 \"Onaylıyorum\" (soru: \"Onaylıyor musunuz: Fener, 63 m² rehberde bu hâliyle beşinci sekme olsun mu?\")",
  "kod": "araclar/paket/rehber/fener.js; araclar/paket/rehber/sayfa.py › fener_tablosu, fener_sayfasi",
  "test": "testler/paket/test_rehber_fener.py",
- "kural": "'Fener' sekmesi yalnız deneme sayfasında vardır. Deneme sayfası `deneme_evler` listesindeki evin rehberinden, ayrı komutla üretilir. Rehberin kendisi ve sitedeki sayfa bu sekmeyi taşımaz. Işığın değdiği yerde öndeki katmanlar açılır, arkadaki parçalar görünür. Parçaların adı, adımı, sırası, yazısı ve ölçüsü değişmez. Yükleme listesi ve teklif bu sekmeyi okumaz.",
- "evler": [],
- "evler_aciklama": "Rehberin kendisinde açılacağı evler. Boştur: canlı rehbere girmesi Lokman'ın ayrı onayıdır.",
+ "kural": "'Fener' sekmesi `evler` listesindeki evin montaj rehberinde, sol panelin son sekmesidir; rehber yine montaj adımlarıyla açılır. Sekmenin rehberdeki yazıları `metin`'dir; `rehber_metin`'deki satırlar onun yerine geçer. Deneme sayfası `deneme_evler` listesindeki evin rehberinden, ayrı komutla üretilir ve Fener'le açılır. Işığın değdiği yerde öndeki katmanlar açılır, arkadaki parçalar görünür. Parçaların adı, adımı, sırası, yazısı ve ölçüsü değişmez. Yükleme listesi ve teklif bu sekmeyi okumaz.",
+ "evler": ["TK-11"],
+ "evler_aciklama": "Sekmenin rehberin kendisinde açıldığı evler (D-272, BK-162). Yalnız 63 m² ev. Sitedeki rehber `sabit`tir; canlı kurulum Lokman'ın ayrı onayıdır.",
  "deneme_evler": ["TK-11"],
  "olcu": {
   "durum": "lokman",
@@ -71,6 +71,10 @@
  "sayfa": {
   "baslik": "63 m² ev · Fener (deneme)",
   "tanitim": "Bitmiş 63 m² prefabrik evin üç boyutlu modeli. Gece evin üstünde bir gemici feneri gezer. Işığın değdiği yerde duvarın ve çatının katmanları açılır; çelik profil, pano, makas ve izolasyon görünür, adları yazılır. Fener bir yere asılır, ev döndürülür. Deneme sayfasıdır."
+ },
+ "rehber_metin": {
+  "baslik": "Bitmiş bina",
+  "dikkat": "Çelik parçaların renkleri parça türünü ayırır; gerçek renk değildir. Elektrik ve su tesisatı bu modelde yoktur."
  },
  "metin": {
   "sekme": "Fener",

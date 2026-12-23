@@ -1,5 +1,5 @@
-/* Fener sekmesi (BK-161, D-271; `kurallar/rehber/fener.json`). `sayfa.py` bu dosyayı yalnız deneme sayfasına koyar (`fener_sayfasi`);
-   rehberin kendisi ve sitedeki sayfa bu dosyayı taşımaz. Işığın değdiği yerde öndeki katmanlar daire biçiminde açılır, arkadaki parçalar görünür.
+/* Fener sekmesi (BK-161, BK-162; `kurallar/rehber/fener.json`). `sayfa.py` bu dosyayı yalnız listedeki evin sayfasına koyar
+   (`fener_tablosu`); öteki evlerin sayfası bu dosyayı taşımaz. Işığın değdiği yerde öndeki katmanlar daire biçiminde açılır, arkadaki parçalar görünür.
    Yöntem: sekme açılınca görünen parçaların bir kopyası malzeme başına tek ağa toplanır (dünya koordinatında); rehberin kendi parçaları
    gizlenir, yerleri ve malzemeleri değişmez. Kesim, kopyanın gölgelendiricisindedir: merkezi fenerin değdiği nokta (uP) olan kürenin içinde
    kalan öndeki katman çizilmez. Katman başına yarıçap kural dosyasındadır. Işıkta görünen parça, aynı kesim kuralıyla ışın atılarak bulunur;
@@ -284,7 +284,7 @@ void main() {`;
     const sec = [...m.values()].filter(e => e.pay > 0.012).sort((a, b) => b.pay - a.pay).slice(0, DAR ? 5 : 6);
     etiket = etiket.filter(e => { if (sec.some(s => s.ad === e.ad)) return true; e.el.remove(); e.cz.remove(); e.nk.remove(); return false; });
     sec.forEach(s => { let e = etiket.find(x => x.ad === s.ad);
-      if (!e) { const el = document.createElement('button'), ns = 'http://www.w3.org/2000/svg'; el.type = 'button'; el.className = 'fnet'; el.textContent = s.ad; el.tabIndex = -1; ust.appendChild(el);
+      if (!e) { const el = document.createElement('button'), ns = svg.namespaceURI; el.type = 'button'; el.className = 'fnet'; el.textContent = s.ad; el.tabIndex = -1; ust.appendChild(el);
         e = { ad: s.ad, el, cz: document.createElementNS(ns, 'line'), nk: document.createElementNS(ns, 'circle'), w: new V3(...s.nokta), y: null }; e.nk.setAttribute('r', 3.2); svg.append(e.cz, e.nk); el.addEventListener('click', () => showInfo(parts[e.p].obj)); etiket.push(e); e.bx = el.offsetWidth; e.by = el.offsetHeight; }
       e.p = s.p; e.h = new V3(...s.nokta); });
   }
