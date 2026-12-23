@@ -16,6 +16,7 @@
     "adim": {"okunan": "kurallar/liste/prefabrik.json › kurallar.makas_aralik_cm"},
     "uc_payi_cm": {"deger": 5.0, "durum": "ölçülen", "not": "Baş makas dış duvarın ekseninde, 100'lük duvarda dış yüzden 5 cm içeridedir; ilk pano eki dış yüzden 135,5 cm'dedir. İlk ve son açıklık bu yüzden 125,5 + 5 cm olabilir (PK-02 paftası; BK-46)."},
     "bas_makas_payi_cm": {"okunan": "uc_payi_cm × 2", "durum": "varsayım", "not": "Orta makas baş makasa 10 cm ya da daha yakın konmaz. Son adım oraya düşerse son iki aralık bölünür: makas ortaya en yakın ortak eke, ortak ek yoksa tam ortaya gelir. Makas sayısı azalmaz. Claude'un seçimi; 24 evin hiçbirinde yok, havuzda iki evde var."},
+    "en_kisa_ortak_adim_cm": {"okunan": "125,5 ÷ 2 − eke_oturma_payi_cm = 57,75", "durum": "varsayım", "not": "Ortak ek önceki makasa bundan yakınsa alınmaz; makas 125,5 cm ileri gider. Yarım panodan kısa köşe panosu fazladan makas getirmesin diye. Claude'un seçimi; 24 evin en kısa ortak adımı 62,75 cm."},
     "eke_oturma_payi_cm": {"deger": 5.0, "durum": "varsayım", "not": "Ortak ek yokken 125,5 cm'lik adımın yanındaki ek. Claude'un seçimi; 24 evin tablosu bu değerle çıktı."},
     "ortak_ek_payi_cm": {"deger": 1.0, "durum": "varsayım", "not": "İki saçak duvarındaki ekin aynı ek sayılması için en büyük fark. Claude'un seçimi."},
     "hassasiyet_cm": {"deger": 0.3, "durum": "varsayım", "not": "Pafta ölçülerinin yuvarlama payı (125,6 cm'lik aralık 125,5 sayılır). Claude'un seçimi."},

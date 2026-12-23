@@ -35,13 +35,14 @@ def diz(bas: float, son: float, ekler: list[float], ortak: list[float], sondan: 
     boy = son - bas
     uc, pay, oturma = ADIM_CM + DEGER["uc_payi_cm"], DEGER["hassasiyet_cm"], DEGER["eke_oturma_payi_cm"]
     en_az = 2 * DEGER["uc_payi_cm"]                                   # baş makasın dibine (kendi duvarının üstüne) orta makas konmaz
+    en_kisa = ADIM_CM / 2 - oturma                                    # yarım panodan kısa köşe panosunun eki için makas eklenmez
     icte = lambda v: sorted(u for u in ((e - s) * y for e in v) if en_az < u < boy - en_az)   # noqa: E731
     E, O = icte(ekler), icte(ortak)
     yer = [0.0]
     while boy - yer[-1] > uc + pay:
         c = yer[-1]
         erisim = (uc if c == 0.0 else ADIM_CM) + pay
-        o = [e for e in O if c + en_az < e <= c + erisim]
+        o = [e for e in O if c + en_kisa <= e <= c + erisim]
         if o:
             n = max(o)
         else:

@@ -678,8 +678,8 @@ def model_motor(ie: dict) -> dict:
         from . import kart_model
         try:
             dis_h = kart_model.dis_h_sayilari(ie)
-        except G.IsEmriHatasi as e:                            # 3B model kurulamıyorsa tür sayılmaz; liste tek satır yazar ve söyler (K16)
-            dis_h = {"hata": str(e)}
+        except Exception as e:                                 # noqa: BLE001 — 3B model kurulamazsa liste düşmez: tek satır yazar ve söyler (K16)
+            dis_h = {"hata": f"{type(e).__name__}: {e}"}
     # D-270: tek sayılan çatıda ev ile veranda arasındaki duvarda baş makas yok; duvar çatının altındadır, tek beşikli evdeki gibi (D-180) duvar
     # omegası alır. Boy plandaki duvardan; köşe boşluğundan taşan verandada boşluğun ağzında duvar yok, duvarları yukarıda sayıldı (D-109)
     ic_kalan_m += sum(g_.exterior.intersection(box(*v["rect"])).length for g_ in getattr(fp, "geoms", [fp])

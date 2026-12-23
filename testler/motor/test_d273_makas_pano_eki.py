@@ -15,7 +15,7 @@ from pathlib import Path
 import ifcopenshell
 import pytest
 
-from araclar import crm_fiyat, fiyatla
+from araclar import cati_secenekleri_toplu, cati_varyanti_kaydet, crm_fiyat, fiyatla
 from motor import geometry as G
 from motor import ifc_uret, kart_model, makas_yeri
 from motor import prefabrik_liste as PL
@@ -99,6 +99,7 @@ def test_taninmayan_deger_hata():
     (5, 443, [67.0], [67.0], True, [5, 67.0, 192, 317.5, 443]),                                # dizilim sondan başlar
     (5, 1395, [], [], False, [*(5 + 125.5 * i for i in range(11)), 1327.5, 1395]),             # son adım baş makasın 9,5 cm yanında: aralık bölünür
     (5, 1395, [1322.75], [1322.75], False, [*(5 + 125.5 * i for i in range(11)), 1322.75, 1395]),   # aynı yer, ortak ek varsa ona
+    (5, 506.5, [20], [20], False, [5, 130.5, 256, 381.5, 506.5]),                              # kısa köşe panosunun eki makas getirmez
     (5, 140, [], [], False, [5, 72.5, 140]),                                                   # kısa çatı
 ])
 def test_dizilim(bas, son, ekler, ortak, sondan, beklenen):
@@ -186,11 +187,31 @@ def test_anahtarsiz_ev_kuraldan_gecmez(monkeypatch):
 
 
 def test_beyin_yeni_eve_anahtari_yazar():
-    """Çizimden okunan yeni ev bu kuralla yazılır; kayıtlı evin (havuz, katalog) İş Emri'ne dokunulmaz."""
+    """Çizimden okunan yeni ev bu kuralla yazılır (İş Emri'nin kendisi `testler/gorsel/test_gorsel_okuma.py`'de kıyaslanır)."""
     from beyin import gorsel_okuma
     assert gorsel_okuma.MAKAS_YERI == makas_yeri.PANO_EKI
-    for yol in HAVUZ:
-        assert "makas_yeri" not in (json.loads(yol.read_text(encoding="utf-8")).get("cati") or {}), yol.stem
+
+
+def test_cati_secenegi_kurali_tasir():
+    """Yeni evin çatı seçeneği de aynı kuralla: anahtar evin çatısından taşınır; anahtarsız evin seçeneğine yazılmaz."""
+    ie = _anahtarli(_ev("PK02"))
+    for deger in ({"tip": "kirma", "egim_yuzde": 33}, {"cati": {"tip": "besik", "egim_yuzde": 33}}):
+        yeni, eski = copy.deepcopy(ie), _ev("PK02")
+        cati_varyanti_kaydet.cati_uygula(yeni, copy.deepcopy(deger))
+        cati_varyanti_kaydet.cati_uygula(eski, copy.deepcopy(deger))
+        assert yeni["cati"]["makas_yeri"] == "pano_eki" and "makas_yeri" not in eski["cati"]
+    for kod, anahtar in (("PA08", None), ("PA08", "pano_eki")):
+        ev = json.loads((KOK / "is_emri" / "adaylar" / f"{kod}.json").read_text(encoding="utf-8"))
+        ev = _anahtarli(ev) if anahtar else ev
+        secenekler = cati_secenekleri_toplu.secenekler(ev, G.kur(copy.deepcopy(ev)))
+        assert secenekler and all(x["cati"].get("makas_yeri") == anahtar for x in secenekler)
+
+
+def test_3b_kurulamazsa_liste_dusmez(monkeypatch):
+    """3B modelin hatası yükleme listesini düşürmez: dış H tek satır, nedeni formülde (K16)."""
+    monkeypatch.setattr(kart_model, "dis_h_sayilari", lambda ie: {}["olmayan blok"])
+    h = [s for s in PL.is_emrinden(_anahtarli(_ev("PK02")))["satirlar"] if s["kalem"].startswith("H 100") and "(dış" in s["kalem"]]
+    assert [s["kalem"] for s in h] == ["H 100 (dış pano eki)"] and "UYARI" in h[0]["formul"] and "KeyError" in h[0]["formul"]
 
 
 def test_iki_satirin_fiyati_crmden():
