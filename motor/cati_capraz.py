@@ -118,9 +118,14 @@ def cumba_makaslari(t: dict, ie: dict, plan: G.Plan) -> dict:
             "uzaklik": uzak, "konum": [dis + ic * u for u in uzak], **({"yavru_boylari": yavru} if yavru is not None else {})}
 
 
-def ana_makaslari(plan: G.Plan, eksen: str, a0: float, a1: float, b0: float, b1: float, h: float) -> tuple[list[float], list[str]]:
+def ana_makaslari(plan: G.Plan, eksen: str, a0: float, a1: float, b0: float, b1: float, h: float,
+                  ie: dict | None = None) -> tuple[list[float], list[str]]:
     """Ana çatının makas yerleri (mahya boyunca, `a`), dikdörtgen beşiğin kuralıyla (BK-12 PR-R; `ifc_uret.IfcUretici.cati`'deki kural,
-    burada planın duvarlarından okunur). Dönen: (yerler, uyarılar)."""
+    burada planın duvarlarından okunur). İş Emri `cati.makas_yeri: "pano_eki"` yazıyorsa yerler pano eklerinde (D-273, `makas_yeri`).
+    Dönen: (yerler, uyarılar)."""
+    from . import makas_yeri
+    if ie is not None and makas_yeri.anahtar(ie):
+        return makas_yeri.ana_yerleri(plan, ie), makas_yeri.uyarilar(plan, ie)
     td = 2 * h
     L = a1 - a0
     n_liste = math.ceil((L - 2 * td) / MOD - 1e-6) + 1
@@ -171,11 +176,12 @@ def tanim(plan: G.Plan, ie: dict) -> dict:
     eg = float(c["egim_yuzde"]) / 100.0
     zs = H0 + top
     P, K, eksen = _eksen(ie)
+    from . import makas_yeri as MY
     h = next(d.h for d in plan.duvarlar if d.tur == "dis")
     gx0, gy0, gx1, gy1 = (float(v) for v in G.govde_kutusu(plan))
     (a0, b0), (a1, b1) = K(gx0, gy0), K(gx1, gy1)
     a0, a1, b0, b1 = min(a0, a1), max(a0, a1), min(b0, b1), max(b0, b1)
-    yer, uyarilar = ana_makaslari(plan, eksen, a0, a1, b0, b1, h)               # makas yerleri gövdenin duvarlarından (saçak duvarının ekleri)
+    yer, uyarilar = ana_makaslari(plan, eksen, a0, a1, b0, b1, h, ie)           # makas yerleri gövdenin duvarlarından (saçak duvarının ekleri)
     geri = CP.ana_geri_cm(c, plan)
     duvar_b = None
     if geri is not None:                                                         # İE-15 K6 (D-53 madde 7): ana çatının ayak izi geride
@@ -195,7 +201,7 @@ def tanim(plan: G.Plan, ie: dict) -> dict:
            "mahya": [list(P(a0 - s, bm)), list(P(a1 + s, bm))], "mahya_kotu": round(zs + eg * (bm - b0 + s), 2),
            "makas_ust_boy_cm": round((bm - b0 + s) * math.sqrt(1 + eg * eg), 2), "makas_yuksekligi_cm": round(top + eg * (bm - b0 + s), 2),
            "makaslar": [{"konum": round(x, 2), "rol": "bas" if i in (0, len(yer) - 1) else "orta"} for i, x in enumerate(yer)],
-           "makas_yeri": "pano ekleri" if duzenli else "eşit aralık", "komsu": None,
+           "makas_yeri": MY.ozet(plan, ie) if MY.anahtar(ie) else "pano ekleri" if duzenli else "eşit aralık", "komsu": None,
            **({"geri_cm": round(geri, 2), "duvar_b": duvar_b} if geri is not None else {})}
     m = cumba_makaslari(t, ie, plan)
     cx0, cy0, cx1, cy1 = m["kutu"]

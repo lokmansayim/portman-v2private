@@ -93,6 +93,9 @@ def hazirla(ie: dict) -> dict:
         from .cati_prefabrik import PrefabrikCatiHatasi
         raise PrefabrikCatiHatasi("cumbanın makas_yerleri_cm'si bu çatıda okunmuyor (yalnız çıkıntılı cumbada ya da veranda panelli "
                                   "beşik + cumbada); yok sayılmaz")
+    from . import makas_yeri
+    if makas_yeri.anahtar(ie) and not girinti:      # BK-163 (D-273): düz beşikte makas pano ekine oturur; sayı listede de buradan
+        girinti = {"makas_yerleri": [_r(v, 4) for v in makas_yeri.ana_catisi(plan, ie)], "makas_uyarilari": makas_yeri.uyarilar(plan, ie)}
     kat = Katalog()
     c = Cizici(plan, kat)
     c.ciz_plan(0.0, 0.0, "ANA", "", "")          # BOM kodlu INSERT'ler (yalnız ANA rolü)
@@ -448,6 +451,7 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
     kartı 10:55:51 "Eskiz r02 gibi"): ilki dış kirişte, ötekiler gövdenin dış yüzünden `kose_verandasi_yerleri()`; sığmazsa makas yok, uyarı (K16). Ana makaslar kesilmez."""
     _CIKINTILI_YOLU[0] = True
     from . import cati_prefabrik as CP
+    from . import makas_yeri
     from .cati_capraz import ana_makaslari
     from .cati_serit import _eksen
     from .genel import cati_genel
@@ -461,12 +465,12 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
     ana_k, rs = CP.cumba_dikdortgenleri(c, tuple(float(v) for v in G.govde_kutusu(plan)), plan)
     (a0, b0), (a1, b1) = K(ana_k[0], ana_k[1]), K(ana_k[2], ana_k[3])
     a0, a1, b0, b1 = min(a0, a1), max(a0, a1), min(b0, b1), max(b0, b1)
-    yer, uyarilar = ana_makaslari(plan, eksen, a0, a1, b0, b1, h)
+    yer, uyarilar = ana_makaslari(plan, eksen, a0, a1, b0, b1, h, ie)
     bm = (b0 + b1) / 2
     parcalar = [{"ad": "ana çatı", "rol": "ana", "a": [a0, a1], "b": [b0, b1], "aciklik_cm": round(b1 - b0, 2), "boy_cm": round(a1 - a0, 2),
                  "mahya": [list(P(a0 - s, bm)), list(P(a1 + s, bm))], "mahya_kotu": round(zs + eg * (bm - b0 + s), 2),
                  "makaslar": [{"konum": round(x, 2), "rol": "bas" if i in (0, len(yer) - 1) else "orta"} for i, x in enumerate(yer)],
-                 "makas_yeri": "pano ekleri" if not uyarilar else "eşit aralık", "komsu": None}]
+                 "makas_yeri": makas_yeri.ozet(plan, ie) if makas_yeri.anahtar(ie) else "pano ekleri" if not uyarilar else "eşit aralık", "komsu": None}]
     from . import prefabrik_liste as PL
     lp = []                                                          # cumbaların liste parçaları, `cumbalar` sırasıyla
     try:
@@ -829,7 +833,7 @@ class IfcUretici:
         veranda arasındaki duvarın üstündeki artık orta makastır); verandada dış kirişin ekseninde baş makas, arası en çok 125,5 olacak
         kadar eşit aralıkla orta makas. Sayı listeninkiyle tutmazsa bütün boyda eşit aralık, uyarıyla (K16). Devam yoksa `konumlar` aynen."""
         d0, d1 = self.G.get("cati_devami") or (0.0, 0.0)
-        if not (d0 or d1):
+        if not (d0 or d1) or self.G.get("makas_yerleri"):            # D-273: verandanın makasları `makas_yeri.ana_catisi`'nda
             return konumlar
         yarim = VR.KIRIS_CM / 2
         bas, son = (yarim - d0 if d0 else td / 2), (boy + d1 - yarim if d1 else boy - td / 2)      # verandada dış kirişin ekseni
@@ -891,8 +895,10 @@ class IfcUretici:
                    and all(abs(a[1] - b[0]) < 1e-6 for a, b in zip(ar, ar[1:])))
             return {round(v, 3) for a in ar for v in a if td + 1e-6 < v < Hd - td - 1e-6} if tam else None
         ekler = [e for e in (sacak_ekleri(0), sacak_ekleri(Wd)) if e is not None]
-        uyari, ys = [], None
-        if not ekler:
+        uyari, ys = [], self.G.get("makas_yerleri")                    # BK-163 (D-273): yeni evde yerler plandan hazır (`makas_yeri`)
+        if ys is not None:
+            uyari += self.G["makas_uyarilari"]
+        elif not ekler:
             uyari.append(f"makas yeri: boydan boya kesintisiz saçak duvarı yok; eşit aralıklı {n_liste} makas")
         else:
             if len(ekler) == 2 and ekler[0] != ekler[1]:
@@ -1118,8 +1124,10 @@ class IfcUretici:
                    and all(abs(a[1] - b[0]) < 1e-6 for a, b in zip(ar, ar[1:])))
             return {round(v, 3) for a in ar for v in a if td + 1e-6 < v < Wd - td - 1e-6} if tam else None
         ekler = [e for e in (sacak_ekleri(0), sacak_ekleri(Hd)) if e is not None]
-        uyari, xs = [], None
-        if not ekler:
+        uyari, xs = [], self.G.get("makas_yerleri")                    # BK-163 (D-273): yeni evde yerler plandan hazır (`makas_yeri`)
+        if xs is not None:
+            uyari += self.G["makas_uyarilari"]
+        elif not ekler:
             uyari.append(f"makas yeri: boydan boya kesintisiz saçak duvarı yok; eşit aralıklı {n_liste} makas")
         else:
             if len(ekler) == 2 and ekler[0] != ekler[1]:

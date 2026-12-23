@@ -92,13 +92,19 @@ def geometri(ie: dict) -> dict:
     return {a: ie.get(a) for a in ("mahaller", "acikliklar", "verandalar", "cati")}
 
 
+def yeni_ev(g: dict) -> dict:
+    """BK-163 (D-273; kart 23 Aralık 2026 06:09:40 UTC "Evet, yeni evler için yazın"): çizimden okunan ev yeni çizilen evdir; elle yazılmış
+    onaylı İş Emri'nin (r04) çatısına yalnız makas anahtarı eklenir. Plan ve görünüşler aynıdır; anahtar makasın yerini ve H satırını belirler."""
+    return {**g, "cati": {**g["cati"], "makas_yeri": GO.MAKAS_YERI}}
+
+
 # ─── G1/G4 hedef örneği: TK-01 ───
 def test_tk01_okumasi_teklif_r04_geometrisini_verir():
     """Kabul: TK-01'in okumasından çıkan İş Emri, teklif çalışmasında elle yazılan İş Emri'yle (r04) geometri olarak aynı."""
     d = GO.denetle(TK01, bk14=True)
     assert d["sorular"] == [] and d["cizilemez"] == []
     ie = d["cevrim"]["is_emri"]
-    assert geometri(ie) == geometri(TK01_BEKLENEN)
+    assert geometri(ie) == yeni_ev(geometri(TK01_BEKLENEN))
     # BK-53 (D-121 V5; kart 17 Kasım 2026 04:52:24): çizimden okunan ev yeni çizilen evdir; r04'ün yapısına yalnız pencere ortalama
     # anahtarı eklenir (r04 elle yazılmış onaylı İş Emri'dir, anahtarsız kalır; panoya etkisi `test_bk53_*`).
     beklenen_yapi = {**TK01_BEKLENEN["yapi"], "referans_model": "CIZIM",
@@ -127,7 +133,7 @@ def test_tk01_bugunku_motorda_cizilir(tmp_path):
     from motor import dxf_out
     assert GO.bk14_var() is True
     d = GO.denetle(TK01)
-    assert d["sorular"] == [] and d["cizilemez"] == [] and geometri(d["cevrim"]["is_emri"]) == geometri(TK01_BEKLENEN)
+    assert d["sorular"] == [] and d["cizilemez"] == [] and geometri(d["cevrim"]["is_emri"]) == yeni_ev(geometri(TK01_BEKLENEN))
     ie = json.loads(json.dumps(d["cevrim"]["is_emri"]))
     ie.update(is_emri_no="PM-TEST-TK01", revizyon=1, talep={"bayi_kodu": "TST", "kaynak": GO.KAYNAK})
     sonuc = dxf_out.uret(ie, tmp_path / "plan")
