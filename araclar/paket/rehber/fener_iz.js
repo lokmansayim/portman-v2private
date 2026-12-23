@@ -3,7 +3,7 @@
 // Çıktı klasörü (`olcu`): olcu.json {hatalar (sayfa ve ekran kartı programı hataları), once, acikken, sonra (sahnenin hâli), kopya (kopyanın parça sayısı),
 //   noktalar: [{ad, isikta (ışığın değdiği piksel), pay (parça no → ışıkta kapladığı piksel, ekran kartının çizdiği), katman (aynısı, "no|doku" başına), liste (sayfanın yazdığı: no, ad, pay),
 //   disFark (ışığın değmediği yerde parçası değişen piksel), dis (ışığın değmediği piksel), kesik (ışıkta parçası değişen piksel)}],
-//   adlar (parça no → rehberdeki ad)}, bakis_<n>.png
+//   adlar (parça no → rehberdeki ad)}. FENER_RESIM=1 verilirse bakis_<n>.png de yazılır (göz için; test okumaz, resim yavaş makinede takılabilir)
 // `kullanim`: kullanim.json {hatalar, dokunus (fare, düğme ve parmak adımlarından sonra fenerin, evin ve ayarların hâli)}
 // `sekmeler`: sekmeler.json {hatalar, acilis (sayfa hangi sekmeyle açılır), gecis: {sekme: {once, fener, sonra}}}: verilen her sekmeden Fener'e geçilir, çatı gizlenir, geri dönülür.
 //   Sekme listesi verilirse yalnız onlar koşar: yazılım ekran kartında Hava testi karesi yavaştır, iki yarım aynı anda koşturulur.
@@ -39,6 +39,7 @@ const fs = require('fs'), path = require('path');
     if (!acildi && b) { await b.close().catch(() => {}); b = null; }
   }
   if (!acildi) { console.error('fener izi: hiçbir başlatma ayarıyla çizim açılamadı (WebGL)\n' + JSON.stringify(nedenler, null, 1)); process.exit(3); }
+  p.setDefaultTimeout(180000);                                                               // yavaş makinede bir tıklama birkaç kare bekler; Playwright'ın 30 saniyesi yetmeyebilir
   fs.mkdirSync(out, { recursive: true });
   const iz = { hatalar };
   // Sahne her karede yenilenir; yavaş makinede kare seyrektir. Bu yüzden süreyle birlikte en az `n` kare de beklenir.
@@ -72,7 +73,7 @@ const fs = require('fs'), path = require('path');
       for (let q = 0; q < a.length; q += 4) { const na = a[q] + 256 * a[q + 1], nk = k[q] + 256 * k[q + 1]; if (nk && k[q + 2] > 127) { isikta++; if (na) { pay[na - 1] = (pay[na - 1] || 0) + 1; const d = a[q + 2] >> 1, x = (na - 1) + '|' + d; if (d) katman[x] = (katman[x] || 0) + 1; } if (na !== nk || a[q + 2] & 1) kesik++; } else { dis++; if (na !== nk || a[q + 2] & 1) disFark++; } }
       return { isikta, dis, disFark, kesik, pay, katman, yer: F.yer(), liste: F.gorunen().map(q => ({ p: q.p, ad: q.ad, pay: q.pay, katman: q.katman.map(x => [x.ad, x.pay]) })), isin: [F.sayim.top, F.sayim.n], yazi: [...document.querySelectorAll('#fnL span')].map(x => x.textContent), rozet: document.getElementById('badgeTitle').textContent, etiket: [...document.querySelectorAll('.fnet')].map(x => x.textContent) };
     }, [kam, hed, fen, cap, cati]) });
-    if (i < 7) { await sur(250, 2); await p.screenshot({ path: path.join(out, `bakis_${i}.png`) }); }
+    if (i < 7 && process.env.FENER_RESIM) { await sur(250, 2); await p.screenshot({ path: path.join(out, `bakis_${i}.png`) }); }
   }
   await p.evaluate(() => { window.__fener.birak(); window.__fener.cati(true); });          // çatı gizliyken kapanır: rehberde çatı yerine gelmeli
   await p.click('#tabAdim'); await sur(500); await p.evaluate(() => window.__montaj.goTo(0, false)); await sur(800); iz.sonra = await hal();

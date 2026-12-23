@@ -23,6 +23,7 @@ import json
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -103,14 +104,18 @@ def olcum(tmp_path_factory):
     once = rehber.read_bytes()
     r = subprocess.run([sys.executable, "-m", "araclar.paket.rehber.sayfa", "--fener", str(rehber), str(k / "fener.html")], cwd=KOK, capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr[-2000:]
-    # ölçü ve sekmeler rehberin kendisinde, fare ve parmak deneme sayfasında koşar (iki sayfanın Fener kodu aynıdır). İkişer ikişer: her biri ayrı tarayıcı.
-    s = {}
-    for grup in ((("olcu", rehber, "olcu"), ("kullanim", k / "fener.html", "kullanim")), (("sekme1", rehber, "sekmeler", "tabAdim,tabRenk,tabPen"), ("sekme2", rehber, "sekmeler", "tabHav"))):
-        isler = {ad: subprocess.Popen(["node", str(REHBER / "fener_iz.js"), str(sy), str(k / ad), *is_], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for ad, sy, *is_ in grup}
-        for ad, sy, tur, *_ in grup:
-            yazi, _ = isler[ad].communicate(timeout=900)
-            assert isler[ad].returncode == 0, yazi[-2000:]
-            s[ad] = json.loads((k / ad / f"{tur}.json").read_text(encoding="utf-8"))
+    # ölçü ve sekmeler rehberin kendisinde, fare ve parmak deneme sayfasında koşar (iki sayfanın Fener kodu aynıdır). Her iş ayrı tarayıcıdır ve
+    # birbirine bağlı değildir; aynı anda en çok ikisi koşar (en uzunu önce).
+    isler = {"kullanim": (k / "fener.html", "kullanim"), "olcu": (rehber, "olcu"), "sekme2": (rehber, "sekmeler", "tabHav"), "sekme1": (rehber, "sekmeler", "tabAdim,tabRenk,tabPen")}
+
+    def kos(ad: str) -> dict:
+        sy, tur, *ek = isler[ad]
+        r = subprocess.run(["node", str(REHBER / "fener_iz.js"), str(sy), str(k / ad), tur, *ek], capture_output=True, text=True, timeout=900)
+        assert r.returncode == 0, (ad, (r.stdout + r.stderr)[-2000:])
+        return json.loads((k / ad / f"{tur}.json").read_text(encoding="utf-8"))
+
+    with ThreadPoolExecutor(2) as h:
+        s = dict(zip(isler, h.map(kos, isler)))
     s["rehber"], s["rehber_once"], s["deneme"] = rehber.read_bytes(), once, (k / "fener.html").read_text(encoding="utf-8")
     return s
 
