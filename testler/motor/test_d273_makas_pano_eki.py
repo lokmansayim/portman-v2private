@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import re
 from pathlib import Path
 
@@ -96,7 +97,9 @@ def test_taninmayan_deger_hata():
     (5, 506.5, [67.75, 193.25], [67.75, 193.25], False, [5, 67.75, 193.25, 318.75, 444.25, 506.5]),                                # ortak ek 125,5'ten yakın
     (5, 381.5, [127.0], [], False, [5, 127.0, 252.5, 381.5]),                                  # ortak değil, 5 cm içinde: eke oturur
     (5, 443, [67.0], [67.0], True, [5, 67.0, 192, 317.5, 443]),                                # dizilim sondan başlar
-    (5, 1395, [], [], False, [5, *(5 + 125.5 * i for i in range(1, 10)), 1264.75, 1395]),      # son 9,5 cm: makas konmaz, aralık paylaşılır
+    (5, 1395, [], [], False, [*(5 + 125.5 * i for i in range(11)), 1327.5, 1395]),             # son adım baş makasın 9,5 cm yanında: aralık bölünür
+    (5, 1395, [1322.75], [1322.75], False, [*(5 + 125.5 * i for i in range(11)), 1322.75, 1395]),   # aynı yer, ortak ek varsa ona
+    (5, 140, [], [], False, [5, 72.5, 140]),                                                   # kısa çatı
 ])
 def test_dizilim(bas, son, ekler, ortak, sondan, beklenen):
     assert makas_yeri.diz(bas, son, ekler, ortak, sondan) == pytest.approx(beklenen)
@@ -110,8 +113,9 @@ HAVUZ = sorted((KOK / "is_emri" / "adaylar").glob("*.json"))
 
 
 def test_havuzda_makas_araligi():
-    """Onaylı havuz evlerinde anahtar açılınca: iki makasın arası en çok 130,8 cm (uç payı), en az 50 cm; baş makaslar kalkan duvarlarında."""
-    sayi = 0
+    """Onaylı havuz evlerinde anahtar açılınca: iki makasın arası en çok 130,8 cm (uç payı), en az 50 cm; baş makaslar kalkan
+    duvarlarında; makas sayısı kitabın sayısından (⌈boy ÷ 125,5⌉ + 1) az değil; eke oturmayan makas raporlanır (K16)."""
+    sayi = eksiz = 0
     for yol in HAVUZ:
         ie = G.vadili_veranda(json.loads(yol.read_text(encoding="utf-8")))
         if (ie.get("cati") or {}).get("tip") not in ("besik", "besik_cumba"):
@@ -124,8 +128,31 @@ def test_havuzda_makas_araligi():
         h = next(d.h for d in plan.duvarlar if d.tur == "dis")
         assert (yer[0], yer[-1]) == pytest.approx((a0 + h, a1 - h)), yol.stem
         assert 50 <= min(_aralik(yer)) and max(_aralik(yer)) <= 130.8 + 1e-6, (yol.stem, _aralik(yer))
-        sayi += 1
-    assert sayi >= 60
+        assert len(yer) >= math.ceil((a1 - a0 - 4 * h) / makas_yeri.ADIM_CM - 1e-6) + 1, yol.stem
+        disi = makas_yeri.ek_disi(plan, _anahtarli(ie))
+        assert bool(disi) == bool(makas_yeri.uyarilar(plan, _anahtarli(ie))), yol.stem
+        sayi, eksiz = sayi + 1, eksiz + bool(disi)
+    assert sayi >= 60 and eksiz
+
+
+def test_geri_cekilen_cati_govdenin_duvarindan():
+    """Makası cumba makasından başlayan evde (`ana_makas`, D-53) saçak duvarı gövdenin kenarındadır: ekler ön ve arka dış duvardan, geri
+    çekilmiş çatının kenarından ya da verandanın arkasındaki duvardan değil."""
+    ie = _anahtarli(json.loads((KOK / "is_emri" / "adaylar" / "PA25C.json").read_text(encoding="utf-8")))
+    assert ie["cati"]["cumbalar"][0]["ana_makas"] == "cumba_makasindan"
+    plan = G.kur(ie)
+    assert makas_yeri.ana_dikdortgeni(plan, ie)[2:] == G.govde_kutusu(plan)[1::2]
+    assert makas_yeri.ana_yerleri(plan, ie) == pytest.approx([5, 130.5, 256, 381.5, 507, 632.5, 743.67], abs=0.01)
+
+
+def test_eke_oturmayan_makas_yazilir(tmp_path):
+    """K16: eke oturmayan orta makas 3B modelde uyarı, listede makas satırının formülünde; oturmayan yoksa uyarı yok."""
+    for kod, var in (("PA22", True), ("PA51", False)):
+        ie = _anahtarli(json.loads((KOK / "is_emri" / "adaylar" / f"{kod}.json").read_text(encoding="utf-8")))
+        formul = next(s["formul"] for s in PL.is_emrinden(copy.deepcopy(ie))["satirlar"] if s["kalem"].startswith("Makas (orta)"))
+        assert ("ek dışında" in formul) == var and "pano eklerinde" in formul
+        uyari = ifc_uret.uret(copy.deepcopy(ie), tmp_path / f"{kod}.ifc")["cati"].get("uyari") or []
+        assert any("pano ekinde değil" in u for u in uyari) == var
 
 
 @pytest.mark.parametrize("kod", ["PA08B", "PA25C", "PA51"])

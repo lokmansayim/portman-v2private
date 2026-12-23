@@ -672,7 +672,9 @@ def model_motor(ie: dict) -> dict:
     dis_h = None
     if makas_yeri.anahtar(ie):                                 # BK-163 (D-273): yeni evde makas pano ekinde, H iki tür iki satır
         if serit is None or c.get("tip") == "besik_cumba":     # girintili gövde ve kırma kendi makas yerinden sayılır
-            cati_[0] = {**cati_[0], "makas_adet": len(makas_yeri.ana_catisi(plan, ie)), "makas_yeri": makas_yeri.YAZI}
+            cati_[0] = {**cati_[0], "makas_adet": len(makas_yeri.ana_catisi(plan, ie)), "makas_ozeti": makas_yeri.ozet(plan, ie)}
+            cati_ = [{**p_, "yavru_uyarisi": True} if p_.get("cikintisiz") and p_["makas_adet"] > 1 and not p_.get("kisa_makaslar_cm") else p_
+                     for p_ in cati_]
         from . import kart_model
         try:
             dis_h = kart_model.dis_h_sayilari(ie)
@@ -2514,7 +2516,8 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
         n_m = (km["ana"] + km.get("cumba", 0) + km["kisa"] + km["capraz"] + km["kose_kisa"] if km else
                c["makas_adet"] if "makas_adet" in c else TAVAN(c["makas_kosu_cm"] / makas_ara - 1e-6) + 1)
         n_makas_top += n_m
-        yer = (f"çatı tanımının makas yerleri ({c.get('makas_yeri')}; en çok {mm(makas_ara)} arayla) = {n_m}" if "makas_adet" in c
+        yer = (f"{c['makas_ozeti']} = {n_m}" if "makas_ozeti" in c             # BK-163 (D-273)
+               else f"çatı tanımının makas yerleri ({c.get('makas_yeri')}; en çok {mm(makas_ara)} arayla) = {n_m}" if "makas_adet" in c
                else f"saçak duvarının pano koşusu {mm(c['makas_kosu_cm'])} ÷ {mm(makas_ara)} yukarı + 1 = {n_m}")
         if km and km.get("tur") == "iskelet":                  # BK-64 (D-139): kenar yöntemli kırma, makas planı onaylı eskizden
             kay_ = "BK-64: Lokman'ın 20 Kasım 2026 kartları (makas planı 08:45:03, aşık ve çatı paneli 08:57:26: \"Doğru, eskizdeki gibi\")"
@@ -2650,7 +2653,9 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
             ekle("1005", f"Yavru makas · {ad}", f"L {round((c['aciklik_cm'] + 2 * c['sacak_cm']) * 10)}", n_m - len(kisa_m), "Kural (J8)",
                  (f"çatı tanımının makas yerleri ({c.get('makas_yeri')}) = {n_m}" if "makas_adet" in c else
                   f"ek çatı parçasının pano koşusu {mm(c['makas_kosu_cm'])} ÷ {mm(makas_ara)} yukarı + 1")
-                 + (f", − {len(kisa_m)} kısa (ana çatının üstünde, aşağıdaki satır)" if kisa_m else ""),
+                 + (f", − {len(kisa_m)} kısa (ana çatının üstünde, aşağıdaki satır)" if kisa_m else "")
+                 + ("; UYARI: ana çatının üstündeki yavru makas iki ana makasa oturtulamadı, burada kalkan makasının boyuyla (D-47, K16)"
+                    if c.get("yavru_uyarisi") else ""),
                  c["pafta_kaynagi"] if c.get("pafta_kaynagi") else "PK-03: yavru makas 3 (MK10–MK12)" + (("; çıkıntısız cumba (D-47): AP-13 M8–M9, AP-16 MKS8–MKS9, AP-06 MK09–MK10 paftası 2 "
                                                          "tuttu; paftada ikinci makas kalkan makasından 47–87 cm geride, iki ana makasın arasında "
                                                          + ("kısa (D-61: aşağıdaki satır)" if kisa_m else "kısa; burada yavru makas boyuyla (artık, K16)"))
@@ -3172,7 +3177,7 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
 
 
 # BK-163 (D-273; Lokman, 23 Aralık 2026 06:09:40 UTC "Evet, yeni evler için yazın"): (kart kuralının türü, satırdaki adı, formül)
-DIS_H_TURLERI = (("dubelli_kulakli", "dübelli & kulaklı", "makasın ucu bu H'ye gelir"),
+DIS_H_TURLERI = (("dubelli_kulakli", "dübelli & kulaklı", "makas bu H'nin üstüne gelir"),
                  ("dubelli", "dübelli", "makas gelmez ya da duvar boyunca gider"))
 DIS_H_KAYNAGI = "makas planı ve mühendisin H planı lejantı (D-273); 24 gerçek listenin 19'unda kulaklı H aynı"
 

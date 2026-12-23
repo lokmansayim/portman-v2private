@@ -16,7 +16,6 @@ KURAL = json.loads((_KOK / "kurallar" / "prefabrik" / "makas_yeri.json").read_te
 DEGER = {ad: v["deger"] for ad, v in KURAL["deger"].items() if "deger" in v}
 ADIM_CM = float(json.loads((_KOK / "kurallar" / "liste" / "prefabrik.json").read_text(encoding="utf-8"))["kurallar"]["makas_aralik_cm"]["deger"])
 PANO_EKI = "pano_eki"
-YAZI = "pano eklerinde, D-273"
 
 
 def anahtar(ie: dict) -> bool:
@@ -35,7 +34,7 @@ def diz(bas: float, son: float, ekler: list[float], ortak: list[float], sondan: 
     s, y = (son, -1.0) if sondan else (bas, 1.0)
     boy = son - bas
     uc, pay, oturma = ADIM_CM + DEGER["uc_payi_cm"], DEGER["hassasiyet_cm"], DEGER["eke_oturma_payi_cm"]
-    en_az = DEGER["uc_payi_cm"]                                       # baş makasın kendi duvarındaki ek makas yeri değildir
+    en_az = 2 * DEGER["uc_payi_cm"]                                   # baş makasın dibine (kendi duvarının üstüne) orta makas konmaz
     icte = lambda v: sorted(u for u in ((e - s) * y for e in v) if en_az < u < boy - en_az)   # noqa: E731
     E, O = icte(ekler), icte(ortak)
     yer = [0.0]
@@ -51,16 +50,21 @@ def diz(bas: float, son: float, ekler: list[float], ortak: list[float], sondan: 
             if yakin:
                 n = min(yakin, key=lambda e: abs(e - n))
         yer.append(n)
-    if boy - yer[-1] <= 2 * DEGER["uc_payi_cm"] + pay and len(yer) > 2:   # son makas baş makasın dibinde: konmaz, önceki aralığı paylaşır
-        yer.pop()
-        if boy - yer[-1] > uc + pay:
-            yer[-1] += (boy - yer[-1] - ADIM_CM) / 2
+    if boy - yer[-1] <= en_az + pay:                                  # son orta makas baş makasın dibinde: son iki aralığı böler
+        c = yer[-2]
+        orta = (c + boy) / 2
+        yer[-1] = min((e for e in O if c + en_az < e < boy - en_az), key=lambda e: abs(e - orta), default=orta)
     return sorted(s + y * u for u in [*yer, boy])
 
 
 def ana_yerleri(plan: G.Plan, ie: dict) -> list[float]:
     """Ana çatının makas yerleri, mahya boyunca (planın ekseni). Baş makaslar kalkan duvarlarının ekseninde; ekler makasın iki ucunun oturduğu
     dış duvar çizgilerinden."""
+    return _yerler(plan, ie)[0]
+
+
+def _yerler(plan: G.Plan, ie: dict) -> tuple[list[float], list[float] | None]:
+    """(makas yerleri, iki saçak duvarındaki ekler; saçak duvarı yoksa None ve eşit aralık)."""
     a0, a1, b0, b1 = ana_dikdortgeni(plan, ie)
     mx = (ie.get("cati") or {}).get("makas_ekseni", "x") == "x"        # makas x'i geçer, mahya y boyunca
     yon = "y" if mx else "x"
@@ -69,21 +73,48 @@ def ana_yerleri(plan: G.Plan, ie: dict) -> list[float]:
     sacak = [d for d in plan.duvarlar if d.tur == "dis" and d.yon == yon and b0 - 0.5 <= d.c - d.h and d.c + d.h <= b1 + 0.5
              and any(p.a1 > bas and p.a0 < son for p in d.panolar)]
     if not sacak:
-        return [bas + i * (son - bas) / n for n in [max(1, math.ceil((son - bas) / ADIM_CM - 1e-6))] for i in range(n + 1)]
+        n = max(1, math.ceil((son - bas) / ADIM_CM - 1e-6))
+        return [bas + i * (son - bas) / n for i in range(n + 1)], None
     yuzler = []
     for c in (min(d.c for d in sacak), max(d.c for d in sacak)):       # makasın iki ucunun oturduğu iki çizgi
         yuzler.append(sorted({round(p.a1, 4) for d in sacak if abs(d.c - c) < 0.5 for p in d.panolar[:-1]}))   # iki panonun eki; duvarın ucu değil
     ortak = [e for e in yuzler[0] if any(abs(e - f) <= DEGER["ortak_ek_payi_cm"] for f in yuzler[1])]
     baslangic = str(((ie.get("yapi") or {}).get("dizilim") or {}).get("baslangic") or "on-sol")
-    return diz(bas, son, sorted({*yuzler[0], *yuzler[1]}), ortak, ("arka" if mx else "sag") in baslangic)
+    ekler = sorted({*yuzler[0], *yuzler[1]})
+    return diz(bas, son, ekler, ortak, ("arka" if mx else "sag") in baslangic), ekler
+
+
+def ek_disi(plan: G.Plan, ie: dict) -> list[float] | None:
+    """Hiçbir saçak duvarının ekine gelmeyen orta makasların yeri; saçak duvarı yoksa None (hepsi eşit aralıkta)."""
+    yer, ekler = _yerler(plan, ie)
+    if ekler is None:
+        return None
+    return [v for v in yer[1:-1] if not any(abs(v - e) <= DEGER["ortak_ek_payi_cm"] for e in ekler)]
+
+
+def uyarilar(plan: G.Plan, ie: dict) -> list[str]:
+    """3B modelin uyarısı (K16): eke oturmayan orta makaslar."""
+    disi = ek_disi(plan, ie)
+    if disi is None:
+        return ["makas yeri: çatının altında saçak duvarı yok; makaslar eşit aralıkta (D-273)"]
+    return [f"makas yeri: {len(disi)} orta makas pano ekinde değil ({', '.join(f'{round(v, 2):g}' for v in disi)}); orada ortak ek yok (D-273)"] if disi else []
+
+
+def ozet(plan: G.Plan, ie: dict) -> str:
+    """Yükleme listesindeki makas satırının açıklaması: kaç orta makas ekte, kaçı değil, iki makas arası en çok kaç mm."""
+    yer, disi = ana_catisi(plan, ie), ek_disi(plan, ie)
+    ara = max(b - a for a, b in zip(yer, yer[1:]))
+    nerede = "saçak duvarı yok, eşit aralıkta" if disi is None else "pano eklerinde" + (f"; {len(disi)} orta makas ek dışında, orada iki duvarın ortak eki yok" if disi else "")
+    return f"makas planı: {nerede}; iki makas arası en çok {round(ara * 10)} (D-273)"
 
 
 def ana_dikdortgeni(plan: G.Plan, ie: dict) -> tuple[float, float, float, float]:
-    """Ana çatının dikdörtgeni (a0, a1, b0, b1): a mahya, b makas boyunca. Çapraz cumbalı çatıda cumba dışındaki dikdörtgen."""
+    """Ana çatının altındaki gövdenin dikdörtgeni (a0, a1, b0, b1): a mahya, b makas boyunca. Çıkıntılı cumbada çıkıntının dışı. Makası cumba
+    makasından başlayan evde (`ana_makas`, D-53) çatı geri çekilir ama saçak duvarı gövdenin kenarındadır; dikdörtgen gövdenindir."""
     from . import cati_prefabrik as CP
     kutu = tuple(float(v) for v in G.govde_kutusu(plan))
     c = ie.get("cati") or {}
-    if c.get("tip") == "besik_cumba":
+    if c.get("tip") == "besik_cumba" and CP.ana_geri_cm(c, plan) is None:
         kutu = tuple(CP.cumba_dikdortgenleri(c, kutu, plan)[0])
     x0, y0, x1, y1 = kutu
     return (y0, y1, x0, x1) if c.get("makas_ekseni", "x") == "x" else (x0, x1, y0, y1)

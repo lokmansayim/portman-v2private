@@ -95,7 +95,7 @@ def hazirla(ie: dict) -> dict:
                                   "beşik + cumbada); yok sayılmaz")
     from . import makas_yeri
     if makas_yeri.anahtar(ie) and not girinti:      # BK-163 (D-273): düz beşikte makas pano ekine oturur; sayı listede de buradan
-        girinti = {"makas_yerleri": [_r(v, 4) for v in makas_yeri.ana_catisi(plan, ie)]}
+        girinti = {"makas_yerleri": [_r(v, 4) for v in makas_yeri.ana_catisi(plan, ie)], "makas_uyarilari": makas_yeri.uyarilar(plan, ie)}
     kat = Katalog()
     c = Cizici(plan, kat)
     c.ciz_plan(0.0, 0.0, "ANA", "", "")          # BOM kodlu INSERT'ler (yalnız ANA rolü)
@@ -451,6 +451,7 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
     kartı 10:55:51 "Eskiz r02 gibi"): ilki dış kirişte, ötekiler gövdenin dış yüzünden `kose_verandasi_yerleri()`; sığmazsa makas yok, uyarı (K16). Ana makaslar kesilmez."""
     _CIKINTILI_YOLU[0] = True
     from . import cati_prefabrik as CP
+    from . import makas_yeri
     from .cati_capraz import ana_makaslari
     from .cati_serit import _eksen
     from .genel import cati_genel
@@ -469,7 +470,7 @@ def _cikintili_cumba_tanimi(plan, ie: dict) -> dict:
     parcalar = [{"ad": "ana çatı", "rol": "ana", "a": [a0, a1], "b": [b0, b1], "aciklik_cm": round(b1 - b0, 2), "boy_cm": round(a1 - a0, 2),
                  "mahya": [list(P(a0 - s, bm)), list(P(a1 + s, bm))], "mahya_kotu": round(zs + eg * (bm - b0 + s), 2),
                  "makaslar": [{"konum": round(x, 2), "rol": "bas" if i in (0, len(yer) - 1) else "orta"} for i, x in enumerate(yer)],
-                 "makas_yeri": "pano ekleri" if not uyarilar else "eşit aralık", "komsu": None}]
+                 "makas_yeri": makas_yeri.ozet(plan, ie) if makas_yeri.anahtar(ie) else "pano ekleri" if not uyarilar else "eşit aralık", "komsu": None}]
     from . import prefabrik_liste as PL
     lp = []                                                          # cumbaların liste parçaları, `cumbalar` sırasıyla
     try:
@@ -896,7 +897,7 @@ class IfcUretici:
         ekler = [e for e in (sacak_ekleri(0), sacak_ekleri(Wd)) if e is not None]
         uyari, ys = [], self.G.get("makas_yerleri")                    # BK-163 (D-273): yeni evde yerler plandan hazır (`makas_yeri`)
         if ys is not None:
-            pass
+            uyari += self.G["makas_uyarilari"]
         elif not ekler:
             uyari.append(f"makas yeri: boydan boya kesintisiz saçak duvarı yok; eşit aralıklı {n_liste} makas")
         else:
@@ -1125,7 +1126,7 @@ class IfcUretici:
         ekler = [e for e in (sacak_ekleri(0), sacak_ekleri(Hd)) if e is not None]
         uyari, xs = [], self.G.get("makas_yerleri")                    # BK-163 (D-273): yeni evde yerler plandan hazır (`makas_yeri`)
         if xs is not None:
-            pass
+            uyari += self.G["makas_uyarilari"]
         elif not ekler:
             uyari.append(f"makas yeri: boydan boya kesintisiz saçak duvarı yok; eşit aralıklı {n_liste} makas")
         else:
