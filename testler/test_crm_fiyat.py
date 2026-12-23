@@ -144,17 +144,17 @@ def test_esleme_son_defterin_butun_kalemlerini_kapsar(E):
     D-72'den sonra yeni kalem (Motor'un listesinde olup defterde olmayan anahtar) yalnız eşlemeye girer: kapanmış defter değişmez. Yeni
     anahtarlar defterin kalemlerinden sonra gelir (PR-5, TK-06'nın 15 anahtarı; `test_pr5_tk06_anahtarlari`; r06, metal kiremit vidası;
     `test_r06_mahya_bandi_ve_metal_kiremit_vidasi`; r07, 280 ve 300 cm yükseklik; `test_r07_280_ve_300_yukseklik`; r08, fugalı dış
-    cephe; `test_r08_fugali_duz_desen`; r11, r12: `test_r11_180_pencere`, `test_r12_nimet_dogan_76`; r22, parapetli çatının Boardex'i: `test_r22_parapet_boardex`). Yeni bant da defterin bantlarından sonra gelir (r07, r08)."""
+    cephe; `test_r08_fugali_duz_desen`; r11, r12: `test_r11_180_pencere`, `test_r12_nimet_dogan_76`; r22, parapetli çatının Boardex'i: `test_r22_parapet_boardex`; r23, yeni evin iki satır H'si: `test_r23_h_iki_satir`). Yeni bant da defterin bantlarından sonra gelir (r07, r08)."""
     S = _oku(SON_DEFTER)
     for hat in ("prefabrik", "celik"):
         H, R = E["hatlar"][hat], S["hatlar"][hat]
         assert list(H["kalemler"])[:len(R["kalemler"])] == list(R["kalemler"]) and H["anahtar"] == R["anahtar"] and H["atla"] == R["atla"]
         assert {k: H["kalemler"][k]["birim"] for k in R["kalemler"]} == {k: g["birim"] for k, g in R["kalemler"].items()}
         assert set(H["kalemler"]) - set(R["kalemler"]) == \
-            (set(PR5_ANAHTARLAR) | set(R06_ANAHTARLAR) | set(R07_ANAHTARLAR) | set(R08_ANAHTARLAR) | set(R11_ANAHTARLAR) | set(R12_ANAHTARLAR) | set(R13_ANAHTARLAR) | set(R18_ANAHTARLAR) | set(R22_ANAHTARLAR) if hat == "prefabrik" else set())
+            (set(PR5_ANAHTARLAR) | set(R06_ANAHTARLAR) | set(R07_ANAHTARLAR) | set(R08_ANAHTARLAR) | set(R11_ANAHTARLAR) | set(R12_ANAHTARLAR) | set(R13_ANAHTARLAR) | set(R18_ANAHTARLAR) | set(R22_ANAHTARLAR) | set(R23_ANAHTARLAR) if hat == "prefabrik" else set())
         if hat == "prefabrik":                                              # yeni anahtarlar sürüm sırasıyla, sona
-            assert list(H["kalemler"])[-len(R08_ANAHTARLAR) - len(R11_ANAHTARLAR) - len(R12_ANAHTARLAR) - len(R13_ANAHTARLAR) - len(R18_ANAHTARLAR) - len(R22_ANAHTARLAR):] == \
-                list(R08_ANAHTARLAR) + list(R11_ANAHTARLAR) + list(R12_ANAHTARLAR) + list(R13_ANAHTARLAR) + list(R18_ANAHTARLAR) + list(R22_ANAHTARLAR)
+            assert list(H["kalemler"])[-len(R08_ANAHTARLAR) - len(R11_ANAHTARLAR) - len(R12_ANAHTARLAR) - len(R13_ANAHTARLAR) - len(R18_ANAHTARLAR) - len(R22_ANAHTARLAR) - len(R23_ANAHTARLAR):] == \
+                list(R08_ANAHTARLAR) + list(R11_ANAHTARLAR) + list(R12_ANAHTARLAR) + list(R13_ANAHTARLAR) + list(R18_ANAHTARLAR) + list(R22_ANAHTARLAR) + list(R23_ANAHTARLAR)
         assert [(b["kalem"], b["kalinlik_mm"], b["yukseklik_mm"], [(a["en_mm"], a["alt_haric"]) for a in b["araliklar"]]) for b in H["bantlar"]] == \
                [(b["kalem"], b["kalinlik_mm"], b["yukseklik_mm"], [(a["en_mm"], a.get("alt_haric", False)) for a in b["araliklar"]]) for b in R["bantlar"]] \
                + ([(k, kal, h, [(a[0], a[1]) for a in ar]) for h in (2800, 3000) for k, kal, ar in R07_BANT_ARALIK]
@@ -607,7 +607,28 @@ def test_r22_parapet_boardex(E):
         assert (_kod(K[k]), K[k]["esleme"], K[k]["birim"], K[k].get("hesap")) == ("HM40", "birebir", "adet", "ayni"), k
         assert "D-260" in K[k]["not"] and saat in K[k]["not"], k
     assert not [k for k in K if "OUTWEAR" in k or k.startswith("Parapet kaplaması")]
-    assert list(K)[-1:] == list(R22_ANAHTARLAR)           # yeni anahtar hattın kalemlerinin sonuna (D-72'den sonra defter kapalı)
+
+
+# r23 (23 Aralık 2026): yeni evde dış H iki satır (D-273, BK-163); her tür CRM'in kendi satırından: (kulaklı, dübelli, 3'lü kulaklı, 3'lü dübelli)
+R23_KODLAR = {"2500": ("MA15", "MA18", "MA24", "MA27"), "2800": ("MA16", "MA19", "MA25", "MA28"), "3000": ("MA17", "MA20", "MA26", "MA29")}
+R23_ANAHTARLAR = {ad: kod for boy, (k, d, k3, d3) in R23_KODLAR.items() for tur, h, h3 in (("dübelli & kulaklı", k, k3), ("dübelli", d, d3))
+                  for ad, kod in ((f"H 100 {tur} (dış pano eki) | 100 × 100 × {boy}", h),
+                                  (f"3'lü H 100 × 100 × 60 {tur} (dış duvar T'si) | L {boy}", h3),
+                                  (f"3'lü H 100 × 100 × 100 {tur} (dış duvar T'si) | L {boy}", h3))}
+
+
+def test_r23_h_iki_satir(E):
+    """r23: dübelli & kulaklı ve dübelli H'nin fiyatı CRM'in o türdeki satırı, hesapsız (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC). Tek
+    satırlı H'nin ağırlıklı ortalaması (11 / 9 ve 3 / 5) eski evlerde aynen. 100'lük 3'lü H, 60'lık karşılığının fiyatıyla (D-36)."""
+    K = E["hatlar"]["prefabrik"]["kalemler"]
+    adlar = {x["urunkodu"]: x["urunadi"] for x in _oku(KOK / "testler" / "mihenk" / "crm_20261120-120347.json")["data"]}      # gerçek CRM görüntüsündeki ürün adları
+    for k, kod in R23_ANAHTARLAR.items():
+        assert (_kod(K[k]), K[k]["birim"], K[k]["hesap"], K[k]["esleme"]) == (kod, "adet", "ayni", "kural" if "× 100 dübelli" in k else "birebir"), k
+        assert "D-273" in K[k]["not"], k
+        assert ("Kulaklı" in adlar[kod]) == ("kulaklı" in k) and adlar[kod].startswith("3 Lü") == k.startswith("3'lü"), k
+        assert adlar[kod].endswith("H:" + k[-4:]), k
+    assert list(K)[-len(R23_ANAHTARLAR):] == list(R23_ANAHTARLAR)      # yeni anahtar hattın kalemlerinin sonuna (D-72'den sonra defter kapalı)
+    assert K["H 100 (dış pano eki) | 100 × 100 × 2500"]["agirlik"] == [11, 9]
 
 
 R20_CEYREK_BANT = [   # r20 (17 Aralık 2026): çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249, BK-142)

@@ -104,7 +104,7 @@ def cati_adi(c: dict, plan=None) -> str:
 
 
 def _taban(c: dict) -> dict:
-    return {k: c[k] for k in CATI_ALANLARI if k in c}
+    return {k: c[k] for k in (*CATI_ALANLARI, "makas_yeri") if k in c}        # makas_yeri: yeni evin makas kuralı (D-273)
 
 
 def _salon_cumbasi(plan) -> tuple[list[float] | None, str]:

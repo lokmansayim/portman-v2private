@@ -30,12 +30,14 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import hashlib
 import importlib
 import json
 import math
 import re
 import sys
+import tempfile
 import uuid
 from collections import Counter
 from pathlib import Path
@@ -144,11 +146,21 @@ def makaslar(f: ifcopenshell.file, kutu: _Kutular) -> list[dict]:
     return out
 
 
-def h_turleri(f: ifcopenshell.file, adaylar: list, kural: dict, makas_aralik_cm: float, kutu: _Kutular, d212: bool = False) -> dict[int, dict]:
-    """Dış H adaylarının türü (PK-07 lejantı). Dönen: parça id → {tur, makas, uzaklik_cm}."""
+def h_turleri(f: ifcopenshell.file, adaylar: list, kural: dict, makas_aralik_cm: float, kutu: _Kutular, d212: bool = False,
+              pano_eki: bool = False) -> dict[int, dict]:
+    """Dış H adaylarının türü (PK-07 lejantı). Dönen: parça id → {tur, makas, uzaklik_cm}. `pano_eki` (BK-163, D-273; İş Emri `cati.makas_yeri`):
+    denk gelme payı `makas_yeri.json › kulak_payi_cm`; ana çatının üstünde duran makas duvara oturmaz; duvar boyunca giden makas yalnız
+    H'yi iki yana geçiyorsa kulağı kaldırır."""
     pay_cizgi = kural["duvar_cizgisi_payi_cm"]["deger"]
     pay_denk = makas_aralik_cm * kural["denk_gelme_payi"]["carpan"]
     makaslar_ = makaslar(f, kutu)
+    pay_boyunca = pay_cizgi                                            # makasın ucundan öteye (D-212)
+    if pano_eki:
+        from motor import makas_yeri
+        pay_denk, pay_boyunca = makas_yeri.DEGER["kulak_payi_cm"], -makas_yeri.DEGER["duvar_boyunca_payi_cm"]
+        alt = {e.Name: kutu(e)[0][2] for e in f.by_type("IfcElementAssembly")}
+        ust = max((kutu(w)[1][2] for w in f.by_type("IfcWall")), default=0.0)
+        makaslar_ = [m for m in makaslar_ if alt[m["ad"]] <= ust - pay_boyunca]
     duvarlar = []                                                      # dış duvar parçaları: (uzandığı eksen, orta çizgi, yarı kalınlık, uç, uç)
     for w in f.by_type("IfcWall"):
         if ue.get_psets(w).get("Pset_WallCommon", {}).get("IsExternal") is not True:
@@ -169,8 +181,8 @@ def h_turleri(f: ifcopenshell.file, adaylar: list, kural: dict, makas_aralik_cm:
             # BK-117 (D-212; Lokman, 6 Aralık 2026 05:40:23 UTC: "Makasın düz gittiği yerde makas kulağı var böyle bir şey yok"): duvarın
             # üstünde, bu makasın geldiği yerde duvar boyunca giden bir makas varsa makas duvara değil o makasa bağlanır; H kulaksızdır
             # (kural `h_turu.duvar_boyunca_makas`)
-            if d212 and any(k["eksen"] == yon and abs(k["konum"] - c) <= pay_cizgi
-                            and k["aralik"][0] - pay_cizgi <= m["konum"] <= k["aralik"][1] + pay_cizgi for k in makaslar_):
+            if (d212 or pano_eki) and any(k["eksen"] == yon and abs(k["konum"] - c) <= pay_cizgi
+                                          and k["aralik"][0] - pay_boyunca <= m["konum"] <= k["aralik"][1] + pay_boyunca for k in makaslar_):
                 continue
             ustteki = [(e, xy) for e, xy in H if abs(xy[1 - yon] - c) <= pay_cizgi]
             if not ustteki:
@@ -193,15 +205,46 @@ def _cati_sinirlari(m: dict, yerlesim: dict) -> list[list[str]]:
     return [x for x in sinirlar if x]
 
 
-def siniflandir(f: ifcopenshell.file, kartlar: dict, yerlesim: dict, makas_aralik_cm: float, cati_tipi: str, d212: bool = False) -> list[dict]:
+def _h_adaylari(elemanlar: list, kartlar: dict, ev: dict) -> list:
+    """Kartı `h_turu` kuralına bağlı parçalar: dış duvarın H'leri (pano eki ve 3'lü)."""
+    return [e for e in elemanlar if any(_uyar(e, m, ev) for k in kartlar["kartlar"] for m in k.get("bugunku_ifc", [])
+                                        if m.get("kural", {}).get("ad") == "h_turu")]
+
+
+def dis_h_sayilari(ie: dict) -> dict[str, dict[str, int]]:
+    """BK-163 (D-273): dış H'lerin sayısı türüne göre, {"pano_eki" | "uclu": {"dubelli_kulakli", "dubelli"}}. Yükleme listesi iki satırı buradan
+    yazar; kart modeli ve montaj rehberi aynı kuralı (`h_turleri`) aynı 3B modelde okur (D-28 madde 1). Her çatı tipinde sayar."""
+    metin = json.dumps(ie, ensure_ascii=False, sort_keys=True)
+    return {k: dict(v) for k, v in _dis_h_sayilari(metin).items()}
+
+
+@functools.lru_cache(maxsize=32)
+def _dis_h_sayilari(metin: str) -> dict[str, dict[str, int]]:
+    from motor import ifc_uret
+    kartlar, kurallar = _oku(KARTLAR), _oku(YERLESIM)["kurallar"]
+    aralik = _oku(LISTE_KURALLARI)["kurallar"][kurallar["h_turu"]["denk_gelme_payi"]["okunan"].rsplit(".", 1)[1]]["deger"]
+    with tempfile.TemporaryDirectory() as d:
+        yol = Path(d) / "model.ifc"
+        ifc_uret.uret(json.loads(metin), yol)
+        f = ifcopenshell.open(str(yol))
+    kutu, turler = _Kutular(), kurallar["h_turu"]["turler"]
+    adaylar = _h_adaylari(f.by_type("IfcElement"), kartlar, {"ic_duvar_cm": ic_duvar_cm(f)})
+    tur = h_turleri(f, adaylar, kurallar["h_turu"], aralik, kutu, pano_eki=True) if adaylar else {}
+    out = {c: {t: 0 for t in turler.values()} for c in ("pano_eki", "uclu")}
+    for e in adaylar:
+        out["pano_eki" if (e.Name or "").startswith("H_PANO_EKI_DIS_") else "uclu"][tur[e.id()]["tur"]] += 1
+    return out
+
+
+def siniflandir(f: ifcopenshell.file, kartlar: dict, yerlesim: dict, makas_aralik_cm: float, cati_tipi: str, d212: bool = False,
+                pano_eki: bool = False) -> list[dict]:
     """Her `IfcElement` için rol: kart, görünüm, bileşen, kartsız ya da kural yok. `cati_tipi` İş Emri'ndendir (bugünkü IFC hep beşik çizer)."""
     from motor.yerlesim import girdi
     kutu = _Kutular()
     ev = {"ic_duvar_cm": ic_duvar_cm(f)}
     elemanlar = sorted(f.by_type("IfcElement"), key=lambda e: (e.is_a(), e.Name or "", e.GlobalId))
-    h_adaylari = [e for e in elemanlar if any(_uyar(e, m, ev) for k in kartlar["kartlar"] for m in k.get("bugunku_ifc", [])
-                                               if m.get("kural", {}).get("ad") == "h_turu")]
-    hk = h_turleri(f, h_adaylari, yerlesim["kurallar"]["h_turu"], makas_aralik_cm, kutu, d212) if h_adaylari else {}
+    h_adaylari = _h_adaylari(elemanlar, kartlar, ev)
+    hk = h_turleri(f, h_adaylari, yerlesim["kurallar"]["h_turu"], makas_aralik_cm, kutu, d212, pano_eki) if h_adaylari else {}
     kural_sonucu = {"h_turu": lambda e: hk.get(e.id(), {}).get("tur")}
     out = []
     for e in elemanlar:
@@ -500,7 +543,9 @@ def kart_modeli(ifc_yolu: Path, cikti_yolu: Path, cati_tipi: str, kartlar: dict 
     makas_aralik_cm = liste_kurallari["kurallar"][okunan.rsplit(".", 1)[1]]["deger"]
     f = ifcopenshell.open(str(ifc_yolu))
     # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız İş Emri'nde `rehber.surum: "D-212"` yazan evde (63 m² rehberi)
-    sinif = siniflandir(f, kartlar, yerlesim, makas_aralik_cm, cati_tipi, ((is_emri or {}).get("rehber") or {}).get("surum") == "D-212")
+    from motor import makas_yeri                                      # BK-163 (D-273): `cati.makas_yeri` yazan evde kulaklı H'nin payı
+    sinif = siniflandir(f, kartlar, yerlesim, makas_aralik_cm, cati_tipi, ((is_emri or {}).get("rehber") or {}).get("surum") == "D-212",
+                        makas_yeri.anahtar(is_emri or {}))
     surum = kartlar["surum"]
     kaynak = f"{_goreli(KARTLAR)} sürüm {surum}"
 

@@ -49,8 +49,10 @@ def cati_uygula(ie: dict, deger: dict) -> None:
     """Seçeneğin çatısını şablonun kopyasına yazar: `{"tip": …}` ana çatı; ya da `cati` ve/veya `veranda_catilari` {veranda adı: çatı}."""
     if not isinstance(deger, dict) or not deger:
         raise SystemExit(f"DUR: çatı JSON nesnesi olur: {deger}")
+    makas_yeri = (ie.get("cati") or {}).get("makas_yeri")                          # D-273: evin makas kuralı çatı seçeneğinde de sürer
+    evin = lambda c: {**c, "makas_yeri": makas_yeri} if makas_yeri is not None and "makas_yeri" not in c else c   # noqa: E731
     if "tip" in deger:
-        ie["cati"] = deger
+        ie["cati"] = evin(deger)
         return
     if set(deger) - {"cati", "veranda_catilari", "ana_cati_verandasi"}:
         raise SystemExit(f"DUR: çatı seçeneği {{'tip': …}} ya da cati / veranda_catilari / ana_cati_verandasi alır: {sorted(deger)}")
@@ -75,7 +77,7 @@ def cati_uygula(ie: dict, deger: dict) -> None:
             v.pop("ara_kolon", None)
         ie.clear(); ie.update(yeni)
     if "cati" in deger:
-        ie["cati"] = deger["cati"]
+        ie["cati"] = evin(deger["cati"])
     verandalar = {str(v.get("ad")): v for v in ie.get("verandalar") or []}
     for ad, c in (deger.get("veranda_catilari") or {}).items():
         if ad not in verandalar:

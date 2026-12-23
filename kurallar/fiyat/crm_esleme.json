@@ -1,6 +1,6 @@
 {
  "sema": 1,
- "surum": "2026-12-20-r22",
+ "surum": "2026-12-23-r23",
  "karar": "D-72",
  "muhur": "M-15",
  "aciklama": "Fiyat defteri kaleminin CRM stok fiyatları API'sindeki karşılığı ve fiyatın nasıl hesaplandığı (İE-35). Fiyat yazmaz: fiyat her gün CRM'den gelir, `araclar/crm_fiyat.py` bu dosyayla defter üretir. Anahtarlar ve birimler fiyat defterinin (defter_2026-11 r13) kalemleri; Motor'un listesindeki anahtar. D-72'den sonra defter kapandı: Motor'un yeni anahtarı yalnız buraya, hattın kalemlerinin sonuna girer (r05, TK-06); yeni bant aralığı da bantların sonuna (r07, 280 ve 300 cm yükseklik; r20, D-249: çeyrek pano aralığı yarım pano sınırının altına kadar, 9 bant). Eşleme değişikliği (yeni kalem, Lokman'ın birim cevabı, Samet'in CRM'e eklediği ürün) bu dosyaya PR'la girer; `kaynak` bölümü mühürlü (M-15).",
@@ -2163,6 +2163,132 @@
      "esleme": "birebir",
      "birim": "adet",
      "not": "CRM adı Boardex (HM40), 12,5 × 1200 × 2400, adet; çelik evdeki Boardex satırları gibi. D-260: parapetin dış yüzü ve 40 cm çıkmanın altı tek satır (Lokman 20 Aralık 2026 06:05:46 UTC \"parapet kaplamayı Tek satırda 'Parapet Boardex Kaplama' satırı aç\"); r21'in iki anahtarının yerine (r22)"
+    },
+    "H 100 dübelli & kulaklı (dış pano eki) | 100 × 100 × 2500": {
+     "kod": "MA15",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: H ( Dübelli&Kulaklı) H:2500; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 60 dübelli & kulaklı (dış duvar T'si) | L 2500": {
+     "kod": "MA24",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli Ve Kulaklı) H:2500; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 100 dübelli & kulaklı (dış duvar T'si) | L 2500": {
+     "kod": "MA24",
+     "hesap": "ayni",
+     "esleme": "kural",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli Ve Kulaklı) H:2500; 100'lük 3'lü H, 60'lık karşılığının fiyatı (D-36); yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "H 100 dübelli (dış pano eki) | 100 × 100 × 2500": {
+     "kod": "MA18",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: H ( Dübelli ) H:2500; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 60 dübelli (dış duvar T'si) | L 2500": {
+     "kod": "MA27",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli ) H:2500; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 100 dübelli (dış duvar T'si) | L 2500": {
+     "kod": "MA27",
+     "hesap": "ayni",
+     "esleme": "kural",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli ) H:2500; 100'lük 3'lü H, 60'lık karşılığının fiyatı (D-36); yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "H 100 dübelli & kulaklı (dış pano eki) | 100 × 100 × 2800": {
+     "kod": "MA16",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: H ( Dübelli&Kulaklı) H:2800; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 60 dübelli & kulaklı (dış duvar T'si) | L 2800": {
+     "kod": "MA25",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli Ve Kulaklı) H:2800; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 100 dübelli & kulaklı (dış duvar T'si) | L 2800": {
+     "kod": "MA25",
+     "hesap": "ayni",
+     "esleme": "kural",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli Ve Kulaklı) H:2800; 100'lük 3'lü H, 60'lık karşılığının fiyatı (D-36); yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "H 100 dübelli (dış pano eki) | 100 × 100 × 2800": {
+     "kod": "MA19",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: H ( Dübelli ) H:2800; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 60 dübelli (dış duvar T'si) | L 2800": {
+     "kod": "MA28",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli ) H:2800; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 100 dübelli (dış duvar T'si) | L 2800": {
+     "kod": "MA28",
+     "hesap": "ayni",
+     "esleme": "kural",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli ) H:2800; 100'lük 3'lü H, 60'lık karşılığının fiyatı (D-36); yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "H 100 dübelli & kulaklı (dış pano eki) | 100 × 100 × 3000": {
+     "kod": "MA17",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: H ( Dübelli&Kulaklı) H:3000; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 60 dübelli & kulaklı (dış duvar T'si) | L 3000": {
+     "kod": "MA26",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli Ve Kulaklı) H:3000; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 100 dübelli & kulaklı (dış duvar T'si) | L 3000": {
+     "kod": "MA26",
+     "hesap": "ayni",
+     "esleme": "kural",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli Ve Kulaklı) H:3000; 100'lük 3'lü H, 60'lık karşılığının fiyatı (D-36); yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "H 100 dübelli (dış pano eki) | 100 × 100 × 3000": {
+     "kod": "MA20",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: H ( Dübelli ) H:3000; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 60 dübelli (dış duvar T'si) | L 3000": {
+     "kod": "MA29",
+     "hesap": "ayni",
+     "esleme": "birebir",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli ) H:3000; yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
+    },
+    "3'lü H 100 × 100 × 100 dübelli (dış duvar T'si) | L 3000": {
+     "kod": "MA29",
+     "hesap": "ayni",
+     "esleme": "kural",
+     "birim": "adet",
+     "not": "CRM adı: 3 Lü H ( Dübelli ) H:3000; 100'lük 3'lü H, 60'lık karşılığının fiyatı (D-36); yeni evde H iki satır (D-273; Lokman kartı 23 Aralık 2026 06:09:40 UTC) (r23)"
     }
    },
    "bantlar": [
