@@ -1,0 +1,97 @@
+{
+ "ad": "Montaj rehberi · Fener sekmesi (deneme sayfası)",
+ "karar": "D-271",
+ "is_emri": "BK-161",
+ "durum": "lokman",
+ "kaynak": "Lokman, 22 Aralık 2026 UTC: 16:32:27 \"hazırla\" (koordinatörün 16:29:15 önerisine: \"Önce Fener. Rehberde parçalar zaten hazır, 508 parça değişmez. Yalnız 63 m² evde, canlıya dokunmadan bir deneme sayfası hazırlayayım mı?\"); kart 16:37:05 \"Onaylıyorum\" (soru: \"Onaylıyor musunuz: Fener deneme sayfasının ölçüsü bu olsun mu?\"; seçeneğin yazısı: \"508 parça aynen kalır. Işıkta görünen parçanın adı yazılır, görünmeyen yazılmaz. Işığın dışında ev kapalı kalır. Telefonda en az 30 kare/sn.\"); 17:28:17 \"Süper olmuş\"; kart 22:03:17 \"Onaylıyorum\" (soru: \"Onaylıyor musunuz: Fener'in görünüşü bu hâliyle kalsın mı?\")",
+ "kod": "araclar/paket/rehber/fener.js; araclar/paket/rehber/sayfa.py › fener_tablosu, fener_sayfasi",
+ "test": "testler/paket/test_rehber_fener.py",
+ "kural": "'Fener' sekmesi yalnız deneme sayfasında vardır. Deneme sayfası `deneme_evler` listesindeki evin rehberinden, ayrı komutla üretilir. Rehberin kendisi ve sitedeki sayfa bu sekmeyi taşımaz. Işığın değdiği yerde öndeki katmanlar açılır, arkadaki parçalar görünür. Parçaların adı, adımı, sırası, yazısı ve ölçüsü değişmez. Yükleme listesi ve teklif bu sekmeyi okumaz.",
+ "evler": [],
+ "evler_aciklama": "Rehberin kendisinde açılacağı evler. Boştur: canlı rehbere girmesi Lokman'ın ayrı onayıdır.",
+ "deneme_evler": ["TK-11"],
+ "olcu": {
+  "durum": "lokman",
+  "parca": 508,
+  "gorunen_yazilir": true,
+  "isik_disi_kapali": true,
+  "telefon_kare_sn_en_az": 30,
+  "aciklama": "Lokman, 22 Aralık 2026 16:37:05 UTC kartı; sözler karttaki seçeneğin yazısındadır. Ölçünün nasıl hesaplandığı `olcu_tanimi`'ndadır."
+ },
+ "olcu_tanimi": {
+  "durum": "varsayim",
+  "gorunen_pay_en_az": 0.01,
+  "liste_payi": 0.004,
+  "isik": "Işığın değdiği yer: ev kapalıyken, fenerin gösterdiği noktaya ışık genişliğinin yarısından yakın olan yüzey.",
+  "gorunen_yazilir": "Fener durunca ışığın değdiği yerin en az %1'ini kaplayan her parçanın adı yazılır. Işıkta hiç görünmeyen parçanın adı yazılmaz. Payı %0,4'ten küçük kırıntı yazılmaz. Camın arkasında kalan parça sayılmaz.",
+  "isik_disi_kapali": "Işığın değmediği yerde görünen parça, fener yokken görünen parçayla aynıdır.",
+  "aciklama": "Tanımlar oturumun okumasıdır; Lokman'ın sözü değildir."
+ },
+ "kare_hedefi": 30,
+ "isik": {
+  "durum": "varsayim",
+  "ad": "Işığın genişliği",
+  "birim": "cm",
+  "en_az": 40,
+  "en_cok": 180,
+  "adim": 10,
+  "ilk": 110
+ },
+ "katmanlar": {
+  "durum": "varsayim",
+  "aciklama": "Işığa bakan katmanın açılan dairesi, ışık dairesinin `pay` katıdır: üstteki katman geniş, alttaki dar açılır. Listede olmayan parça hiç açılmaz (çelik profil, makas, aşık, alçıpan, pencere, kapı). `ad` yazılıysa katman bu adla yazılır; yazılı değilse parçanın rehberdeki adı yazılır. `yuz`: adın önüne duvarın yüzü gelir. `olcu`: kalınlık modelden ölçülür. `doku`: kesit yüzeyinin görünüşü.",
+  "liste": [
+   {"anahtar": ["pdis", "pic"], "pay": 1.0, "ad": "betopan", "yuz": true, "olcu": true, "doku": 4},
+   {"anahtar": ["eps"], "pay": 0.62, "ad": "EPS (strafor)", "olcu": true, "doku": 1},
+   {"anahtar": ["betopan"], "pay": 0.85, "doku": 4},
+   {"anahtar": ["shingle", "golge", "roof", "damla"], "pay": 1.0},
+   {"anahtar": ["bitum"], "pay": 0.88},
+   {"anahtar": ["nem"], "pay": 0.84},
+   {"anahtar": ["osb"], "pay": 0.68, "doku": 2},
+   {"anahtar": ["izocam"], "pay": 0.36, "doku": 3},
+   {"anahtar": ["ridge"], "parca": "^Ters mahya", "pay": 0.8},
+   {"anahtar": ["ridge"], "pay": 1.0},
+   {"anahtar": ["trim"], "parca": "^Alın sacı", "pay": 1.0},
+   {"anahtar": ["trim"], "parca": "^Saçak sacı", "pay": 0.85},
+   {"anahtar": ["trim"], "parca": "^Kubbeli kapama", "pay": 0.5},
+   {"anahtar": ["gutter"], "parca": "^Metal dere", "pay": 1.0},
+   {"anahtar": ["asik"], "parca": "^C kapama", "pay": 0.7}
+  ]
+ },
+ "bakislar": [
+  {"ad": "Genel", "kamera": [9.5, 5.6, 12.5], "hedef": [0.2, 1.5, 0.2], "fener": [2.5, 1.35, 4.18], "genislik": 130},
+  {"ad": "Duvar", "kamera": [3.4, 1.75, 6.9], "hedef": [2.55, 1.38, 4.18], "fener": [2.5, 1.35, 4.18], "genislik": 100},
+  {"ad": "Çatı", "kamera": [1.6, 6.1, 5.9], "hedef": [0.6, 3.1, 2.2], "fener": [0.62, 3.3, 2.35], "genislik": 120},
+  {"ad": "Saçak", "kamera": [-1.0, 4.7, 7.8], "hedef": [-0.6, 2.6, 4.2], "fener": [-0.6, 2.75, 4.3], "genislik": 120},
+  {"ad": "Kalkan", "kamera": [-7.6, 3.5, 2.2], "hedef": [-3.9, 2.95, 0.6], "fener": [-3.9, 3.02, 0.6], "genislik": 120},
+  {"ad": "Kubbe", "kamera": [7.3, 4.2, 3.4], "hedef": [4.2, 2.25, 2.2], "fener": [4.28, 2.33, 2.2], "genislik": 80},
+  {"ad": "İç duvar", "kamera": [2.4, 4.9, 6.0], "hedef": [-0.5, 1.3, 2.0], "fener": [-0.6, 1.4, 1.57], "genislik": 100, "cati_gizli": true}
+ ],
+ "tur": {"durum": "varsayim", "sure_sn": 12, "noktalar": [[-3.2, 1.3, 4.18], [2.5, 1.35, 4.18], [1.0, 3.2, 2.7], [4.28, 2.33, 2.2], [2.5, 1.35, 4.18]]},
+ "sayfa": {
+  "baslik": "63 m² ev · Fener (deneme)",
+  "tanitim": "Bitmiş 63 m² prefabrik evin üç boyutlu modeli. Gece evin üstünde bir gemici feneri gezer. Işığın değdiği yerde duvarın ve çatının katmanları açılır; çelik profil, pano, makas ve izolasyon görünür, adları yazılır. Fener bir yere asılır, ev döndürülür. Deneme sayfasıdır."
+ },
+ "metin": {
+  "sekme": "Fener",
+  "baslik": "Bitmiş bina · deneme",
+  "aciklama": "Fenerin ışığı duvarın ve çatının içini gösterir. Işığın değdiği yerde katmanlar sırayla açılır.",
+  "kullan_fare": ["Fareyi evin üstünde gezdirin.", "Tıklayın: fener orada asılı kalır.", "Sürükleyin: ev döner."],
+  "kullan_dokunma": ["Parmağınızı evin üstünde gezdirin.", "İki parmakla evi döndürün.", "\"Feneri as\" düğmesine basın: tek parmak evi döndürür."],
+  "liste_baslik": "Işıkta görünen parçalar",
+  "liste_bos": "Feneri evin üstüne tutun.",
+  "as": "Feneri as",
+  "al": "Feneri al",
+  "gunduz": "Gündüz",
+  "gece": "Gece",
+  "cati_gizle": "Çatıyı gizle",
+  "cati_goster": "Çatıyı göster",
+  "bakis_baslik": "Bakış",
+  "dis": "Dış",
+  "ic": "İç",
+  "adet": "adet",
+  "akicilik": "Akıcılık",
+  "olculuyor": "ölçülüyor",
+  "dikkat": "Çelik parçaların renkleri parça türünü ayırır; gerçek renk değildir. Elektrik ve su tesisatı bu modelde yoktur. Bu bir deneme sayfasıdır."
+ }
+}

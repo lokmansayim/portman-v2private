@@ -1,6 +1,7 @@
 """İE-18 · Montaj rehberi sayfası: kabuk.html (62 m² rehberinin arayüzü) + sahne.js (tek şablon) + veri → tek dosya HTML.
 
     python -m araclar.paket.rehber.sayfa <veri.json> <çıktı.html>
+    python -m araclar.paket.rehber.sayfa --fener <rehber.html> <çıktı.html>      (Fener deneme sayfası, BK-161)
 
 Veri `veri.py`'den (motorun planı ve kimlik kartlı modeli) ya da hedef örnekten (`testler/paket/rehber62/veri.json`) gelir.
 Başlık, rozet, özellik satırı ve kaynak notu verinin `kabuk` alanından; yerleştirme sırası 62 m²'nin `uret.py`'siyle aynı
@@ -73,6 +74,21 @@ def hava_testi_tablosu(kod: str | None) -> dict:
                            "ortu": {k: t["ortu"][k] for k in ("parcalar", "pay_mm")}}}
 
 
+FENER = D.parents[2] / "kurallar" / "rehber" / "fener.json"
+
+
+def fener_tablosu(kod: str | None, deneme: bool = False) -> dict:
+    """Fener sekmesi (BK-161, D-271): sayfa verisine `fener` (ışığın sınırları, katman payları, bakışlar, yazılar) eklenir ve sayfaya
+    `fener.js` girer. Rehberin kendisinde yalnız kural dosyasının `evler` listesindeki evde açılır (bugün boştur). `deneme`: ayrı komutla
+    üretilen deneme sayfası; yalnız `deneme_evler` listesindeki evde, sayfa Fener'le açılır (`basta`)."""
+    t = json.loads(FENER.read_text(encoding="utf-8"))
+    if kod not in (t["deneme_evler"] if deneme else t["evler"]):
+        return {}
+    # kural dosyasının açıklamaları ve durumları sayfaya girmez (`dis_renk_tablosu` ile aynı kural)
+    return {"fener": {**t["metin"], "kare_hedefi": t["kare_hedefi"], "liste_payi": t["olcu_tanimi"]["liste_payi"], "bakislar": t["bakislar"], "katmanlar": t["katmanlar"]["liste"], "basta": deneme,
+                      "isik": {k: t["isik"][k] for k in ("ad", "birim", "en_az", "en_cok", "adim", "ilk")}, "tur": {k: t["tur"][k] for k in ("sure_sn", "noktalar")}}}
+
+
 SAC = D.parents[2] / "kurallar" / "rehber" / "sac_parcalari.json"
 
 
@@ -84,13 +100,14 @@ def sac_tablosu() -> dict:
     return {"sac": {ad: {**p["deger"], "kural": p["kural"]} for ad, p in t["parcalar"].items() if "deger" in p}}
 
 
-def metin(d: dict, gorseller: list | None = None, kagit: dict | None = None) -> str:
+def metin(d: dict, gorseller: list | None = None, kagit: dict | None = None, deneme: bool = False) -> str:
     """`gorseller`: galerinin [[src, başlık], …]'ı (`galeri.uret`; boşsa "Render görselleri" düğmesi görünmez). `kagit`: evin altına serilen
-    ön onay sayfası (`kagit.kur`; yoksa temel plak görünür, İE-15 K6)."""
+    ön onay sayfası (`kagit.kur`; yoksa temel plak görünür, İE-15 K6). `deneme`: Fener deneme sayfası (`fener_tablosu`)."""
     k = d["kabuk"]
     d = {**d, **renk_tablosu(), **sac_tablosu(), **dis_renk_tablosu(d.get("kod")), **pencere_duzeni_tablosu(d.get("kod")),
-         **hava_testi_tablosu(d.get("kod"))}
-    js = (D / "sahne.js").read_text(encoding="utf-8").replace(HAVA_YERI, "\n" + (D / "hava_testi.js").read_text(encoding="utf-8") if "hava_testi" in d else "")
+         **hava_testi_tablosu(d.get("kod")), **fener_tablosu(d.get("kod"), deneme)}
+    ek = [(D / f"{ad}.js").read_text(encoding="utf-8") for ad in ("hava_testi", "fener") if ad in d]     # sekmelerin kodu, sırayla
+    js = (D / "sahne.js").read_text(encoding="utf-8").replace(HAVA_YERI, "\n" + "\n".join(ek) if ek else "")
     s = (D / "kabuk.html").read_text(encoding="utf-8").replace("__SCRIPT__", js)
     s = s.replace("__DATA__", json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     gal = json.dumps(gorseller or [], ensure_ascii=False).replace("</", "<\\/")
@@ -108,6 +125,26 @@ def yaz(d: dict, cikti: Path, gorseller: list | None = None, kagit: dict | None 
     return cikti
 
 
+def fener_sayfasi(rehber: Path, cikti: Path) -> Path:
+    """Üretilmiş montaj rehberinden Fener deneme sayfası (BK-161, D-271): veri, ön onay sayfası ve galeri rehberin kendi sayfasından okunur,
+    sayfa aynı şablonla ve `deneme` ile yeniden kurulur. Rehber dosyası değişmez."""
+    s = Path(rehber).read_text(encoding="utf-8")
+    al = lambda bas, son: s.split(bas, 1)[1].split(son, 1)[0].replace("<\\/", "</")
+    d = json.loads(al('<script type="application/json" id="pafta">', "</script>"))
+    if "fener" in d or not fener_tablosu(d.get("kod"), True):
+        raise SystemExit(f"Fener deneme sayfası bu evde kurulmaz: {d.get('kod')} (kurallar/rehber/fener.json › deneme_evler)")
+    f = json.loads(FENER.read_text(encoding="utf-8"))["sayfa"]
+    y = metin(d, json.loads(al("const GORSELLER = ", ";\n")), json.loads(al("const KAGIT = ", ";\n")), deneme=True)
+    bas, son = y.split("<title>", 1)[0], y.split("</title>", 1)[1]
+    cikti = Path(cikti)
+    cikti.write_text(f'<!DOCTYPE html>\n<html lang="tr">\n<meta charset="utf-8">\n{bas}<title>{html.escape(f["baslik"])}</title>'
+                     f'<meta name="claude:search" content="{html.escape(f["tanitim"])}">{son}', encoding="utf-8")
+    return cikti
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--fener"]:                         # python -m araclar.paket.rehber.sayfa --fener <rehber.html> <çıktı.html>
+        print(fener_sayfasi(*map(Path, sys.argv[2:4])))
+        raise SystemExit
     veri, cikti = sys.argv[1:3]
     print(yaz(json.loads(Path(veri).read_text(encoding="utf-8")), Path(cikti)))
