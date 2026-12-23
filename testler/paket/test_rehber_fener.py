@@ -56,6 +56,7 @@ def test_kural_kaydi():
         "parca": 508, "gorunen_yazilir": True, "isik_disi_kapali": True, "telefon_kare_sn_en_az": 30}
     assert "22:03:17" in TABLO["kaynak"] and "Fener'in görünüşü bu hâliyle kalsın mı?" in TABLO["kaynak"]
     assert '05:45:34 "ekle"' in TABLO["kaynak"] and "Fener'i 63 m² rehbere sekme olarak eklememi isterseniz" in TABLO["kaynak"]
+    assert '06:37:07 "Onaylıyorum"' in TABLO["kaynak"] and "Fener, 63 m² rehberde bu hâliyle beşinci sekme olsun mu?" in TABLO["kaynak"]
     assert TABLO["kare_hedefi"] == OLCU["telefon_kare_sn_en_az"]
     assert {TABLO[k]["durum"] for k in ("olcu_tanimi", "isik", "katmanlar", "tur")} == {"varsayim"}
     assert (TANIM["gorunen_pay_en_az"], TANIM["liste_payi"]) == (0.01, 0.004)
