@@ -668,6 +668,16 @@ def model_motor(ie: dict) -> dict:
                "egim_yuzde": float(c.get("egim_yuzde", 33)), "sacak_cm": float(c.get("sacak_cm", 30)), "kalkan": 2,
                "makas_kosu_cm": bina_boyu - 2 * t_dis}] + _veranda_catilari(plan, ie)) + _kubbe_catilari(plan, ie)
     cati_ = ana_catiya_kat(cati_, t_dis)
+    from . import makas_yeri
+    dis_h = None
+    if makas_yeri.anahtar(ie):                                 # BK-163 (D-273): yeni evde makas pano ekinde, H iki tür iki satır
+        if serit is None or c.get("tip") == "besik_cumba":     # girintili gövde ve kırma kendi makas yerinden sayılır
+            cati_[0] = {**cati_[0], "makas_adet": len(makas_yeri.ana_catisi(plan, ie)), "makas_yeri": makas_yeri.YAZI}
+        from . import kart_model
+        try:
+            dis_h = kart_model.dis_h_sayilari(ie)
+        except G.IsEmriHatasi as e:                            # 3B model kurulamıyorsa tür sayılmaz; liste tek satır yazar ve söyler (K16)
+            dis_h = {"hata": str(e)}
     # D-270: tek sayılan çatıda ev ile veranda arasındaki duvarda baş makas yok; duvar çatının altındadır, tek beşikli evdeki gibi (D-180) duvar
     # omegası alır. Boy plandaki duvardan; köşe boşluğundan taşan verandada boşluğun ağzında duvar yok, duvarları yukarıda sayıldı (D-109)
     ic_kalan_m += sum(g_.exterior.intersection(box(*v["rect"])).length for g_ in getattr(fp, "geoms", [fp])
@@ -686,6 +696,7 @@ def model_motor(ie: dict) -> dict:
             **({"nis_agizlari_cm": nis_agizlari} if nis_agizlari else {}),
             **({"tavan_kirisleri": tavan["kirisler"]} if tavan["kirisler"] else {}),
             **({"tavan_kirisi_uyarilari": tavan["uyarilar"]} if tavan["uyarilar"] else {}),
+            **({"dis_h": dis_h} if dis_h else {}),
             "kapali": [oda(m) for m in kapali], "acik": [{**oda(m), "tur": "veranda"} for m in acik],
             "sigorta_en_uzak": en_uzak,
             # BK-23 (D-55): `yapi.lento_cm` yazılmışsa pencere üst kotu modelde taşınır; liste modülün durumunu okumaz (yazılmamışsa anahtar yok, 200)
@@ -2070,16 +2081,27 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
         ekle("1002", "Kutu profil (kiriş) 100 × 100", "L ?", None, "Kural yok", f"UYARI: {u_} (D-107)", "")
     ec = Counter((e["duvar"], e["cins"]) for e in N["ekler"])
     ek_s = Counter((e["duvar"], e["cins"]) for e in N["ekler"] if e["sacak"])
-    ekle("1002", f"H {dk} (dış pano eki)", f"{dk} × {dk} × {mm(H0)}", ec[("dis", "pano_eki")], "Sayım", "her dış ekte bir H", "kulaklı / dübelli ayrımı: aday",
-         aday=f"kulaklı {ek_s[('dis', 'pano_eki')]} / dübelli {ec[('dis', 'pano_eki')] - ek_s[('dis', 'pano_eki')]}",
-         aday_notu="makasın denk geldiği dış ek kulaklı; PK-01 12 / 7, PK-02 8 / 9, PK-06 13 / 6 tuttu", pafta=("h_plani", "dis"))
+    ayri, uyari_h = _dis_h_turleri(N, ec)                       # BK-163 (D-273): yeni evde dış H iki satır (kulaklı, dübelli)
+    if ayri:
+        for tur, tur_adi, neden in DIS_H_TURLERI:
+            ekle("1002", f"H {dk} {tur_adi} (dış pano eki)", f"{dk} × {dk} × {mm(H0)}", ayri["pano_eki"][tur], "Sayım", f"dış ekte bir H; {neden}",
+                 DIS_H_KAYNAGI, pafta=("h_plani", "dis"))
+    else:
+        ekle("1002", f"H {dk} (dış pano eki)", f"{dk} × {dk} × {mm(H0)}", ec[("dis", "pano_eki")], "Sayım", "her dış ekte bir H" + uyari_h, "kulaklı / dübelli ayrımı: aday",
+             aday=f"kulaklı {ek_s[('dis', 'pano_eki')]} / dübelli {ec[('dis', 'pano_eki')] - ek_s[('dis', 'pano_eki')]}",
+             aday_notu="makasın denk geldiği dış ek kulaklı; PK-01 12 / 7, PK-02 8 / 9, PK-06 13 / 6 tuttu", pafta=("h_plani", "dis"))
     arti = sum(1 for e in N["ekler"] if e.get("arti"))
     ekle("1002", f"H standart {ic_kal} (iç pano eki)", f"{ic_kal} × {ic_kal} × {mm(H0)}", ec[("ic", "pano_eki")], "Sayım", "her iç ekte bir H"
          + (f"; UYARI: {arti} dört kollu (+) birleşim burada pano eki sayıldı, birleşim profili kural kitabında yok" if arti else ""),
          pafta=("h_plani", "h_standart"))
-    ekle("1002", f"3'lü H {dk} × {dk} × {ic_kal} (dış duvar T'si)", f"L {mm(H0)}", ec[("dis", "uclu")], "Sayım", "iç duvarın dış duvara geldiği T", "",
-         aday=f"kulaklı {ek_s[('dis', 'uclu')]} / dübelli {ec[('dis', 'uclu')] - ek_s[('dis', 'uclu')]}", aday_notu="aynı kural; PK-01 2 / 3, PK-02 2 / 3",
-         pafta=("h_plani", "uclu_dis"))
+    if ayri:
+        for tur, tur_adi, neden in DIS_H_TURLERI:
+            ekle("1002", f"3'lü H {dk} × {dk} × {ic_kal} {tur_adi} (dış duvar T'si)", f"L {mm(H0)}", ayri["uclu"][tur], "Sayım",
+                 f"iç duvarın dış duvara geldiği T; {neden}", DIS_H_KAYNAGI, pafta=("h_plani", "uclu_dis"))
+    else:
+        ekle("1002", f"3'lü H {dk} × {dk} × {ic_kal} (dış duvar T'si)", f"L {mm(H0)}", ec[("dis", "uclu")], "Sayım", "iç duvarın dış duvara geldiği T", "",
+             aday=f"kulaklı {ek_s[('dis', 'uclu')]} / dübelli {ec[('dis', 'uclu')] - ek_s[('dis', 'uclu')]}", aday_notu="aynı kural; PK-01 2 / 3, PK-02 2 / 3",
+             pafta=("h_plani", "uclu_dis"))
     ekle("1002", f"3'lü H standart {ic_kal} (iç T)", f"L {mm(H0)}", ec[("ic", "uclu")], "Sayım", "iç–iç T birleşimi", pafta=("h_plani", "uclu_standart"))
     dubelli = ec[("dis", "pano_eki")] + ec[("dis", "uclu")]
     for olcu, n in sorted(Counter(a["olcu"] for a in pen_k).items()):   # O12: pencere alıcıya ait olsa da karkas bizde (PK-07 C × 4)
@@ -3147,6 +3169,26 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
             "satirlar": satirlar,
             "ozet": {"satir": len(satirlar), "adetli": sum(s["adet"] is not None for s in satirlar), "kural_yok": sum(s["dayanak"] == "Kural yok" for s in satirlar),
                      "pafta_katmanli": sum(s["pafta"] is not None for s in satirlar), "aday_li": sum(s["aday"] is not None for s in satirlar)}}
+
+
+# BK-163 (D-273; Lokman, 23 Aralık 2026 06:09:40 UTC "Evet, yeni evler için yazın"): (kart kuralının türü, satırdaki adı, formül)
+DIS_H_TURLERI = (("dubelli_kulakli", "dübelli & kulaklı", "makasın ucu bu H'ye gelir"),
+                 ("dubelli", "dübelli", "makas gelmez ya da duvar boyunca gider"))
+DIS_H_KAYNAGI = "makas planı ve mühendisin H planı lejantı (D-273); 24 gerçek listenin 19'unda kulaklı H aynı"
+
+
+def _dis_h_turleri(N: dict, ec: Counter) -> tuple[dict | None, str]:
+    """Dış H'lerin iki türe ayrılmış sayısı ({"pano_eki" | "uclu": {tür: adet}}) ve uyarı. Anahtarsız evde (None, ""). Ayrılan sayıların
+    toplamı listenin kendi H sayısı değilse ayrım yazılmaz, uyarı yazılır (K16)."""
+    h = N.get("dis_h")
+    if not h:
+        return None, ""
+    if "hata" in h:
+        return None, f"; UYARI: kulaklı ve dübelli ayrılamadı, 3B model kurulmadı ({h['hata']})"
+    fark = [c for c in ("pano_eki", "uclu") if sum(h[c].values()) != ec[("dis", c)]]
+    if fark:
+        return None, f"; UYARI: kulaklı ve dübelli ayrılamadı, 3B modeldeki dış H {[sum(h[c].values()) for c in ('pano_eki', 'uclu')]}, listede {[ec[('dis', c)] for c in ('pano_eki', 'uclu')]}"
+    return h, ""
 
 
 class ListeYazilmaz(Exception):

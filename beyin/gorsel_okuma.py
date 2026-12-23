@@ -1407,6 +1407,11 @@ def izgaraya_oturt(W: float, H: float, makas: str) -> tuple[float, float, list[s
 # kalır (kart 16 Kasım 21:38:12 "Yalnız yeni çizilen evlere"; D-103).
 DIK_DUVAR_PENCERE = "tam_orta"
 
+# BK-163 (D-273; Lokman, kart 23 Aralık 2026 06:09:40 UTC "Evet, yeni evler için yazın"): yeni çizilen evde makas pano ekine oturur, yükleme
+# listesi dübelli & kulaklı ve dübelli H'yi iki satır yazar (`motor/makas_yeri`). Kat planı ve görünüşler değişmez. Havuz, katalog ve onaylı
+# şablonlar anahtarsız kalır (aynı kart: "63 m² ev aynı kalır"; D-103).
+MAKAS_YERI = "pano_eki"
+
 
 def is_emri_prefabrik(kan: dict, o: CizimOkumasi, bk14: bool | None = None, esik: dict | None = None, makas: str | None = None,
                       oturt: bool = True) -> tuple[dict | None, list[str], list[str], list[str]]:
@@ -1736,7 +1741,7 @@ def is_emri_prefabrik(kan: dict, o: CizimOkumasi, bk14: bool | None = None, esik
         "acik_sinirlar": [list(x) for x in acik_sinirlar],
         "acikliklar": acik,
         "cati": {"tip": "besik", "egim_yuzde": egim, "sacak_cm": sacak, "topuk_cm": 10, "makas_yonu": "kisa_kenar",
-                 "makas_ekseni": makas},
+                 "makas_ekseni": makas, "makas_yeri": MAKAS_YERI},
         "cikti": {"pdf": True, "dxf": True, "pafta": "A2",
                   "icerik": ["aksli_plan", "alanli_kopya", "montaj_kopyasi", "on_gorunus", "cati_profili", "ozellik_tablosu"]},
         "ozellikler": {"Çatı Şekli": "Beşik"},

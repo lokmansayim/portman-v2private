@@ -118,9 +118,14 @@ def cumba_makaslari(t: dict, ie: dict, plan: G.Plan) -> dict:
             "uzaklik": uzak, "konum": [dis + ic * u for u in uzak], **({"yavru_boylari": yavru} if yavru is not None else {})}
 
 
-def ana_makaslari(plan: G.Plan, eksen: str, a0: float, a1: float, b0: float, b1: float, h: float) -> tuple[list[float], list[str]]:
+def ana_makaslari(plan: G.Plan, eksen: str, a0: float, a1: float, b0: float, b1: float, h: float,
+                  ie: dict | None = None) -> tuple[list[float], list[str]]:
     """Ana çatının makas yerleri (mahya boyunca, `a`), dikdörtgen beşiğin kuralıyla (BK-12 PR-R; `ifc_uret.IfcUretici.cati`'deki kural,
-    burada planın duvarlarından okunur). Dönen: (yerler, uyarılar)."""
+    burada planın duvarlarından okunur). İş Emri `cati.makas_yeri: "pano_eki"` yazıyorsa yerler pano eklerinde (D-273, `makas_yeri`).
+    Dönen: (yerler, uyarılar)."""
+    from . import makas_yeri
+    if ie is not None and makas_yeri.anahtar(ie):
+        return makas_yeri.ana_yerleri(plan, ie), []
     td = 2 * h
     L = a1 - a0
     n_liste = math.ceil((L - 2 * td) / MOD - 1e-6) + 1
@@ -175,7 +180,7 @@ def tanim(plan: G.Plan, ie: dict) -> dict:
     gx0, gy0, gx1, gy1 = (float(v) for v in G.govde_kutusu(plan))
     (a0, b0), (a1, b1) = K(gx0, gy0), K(gx1, gy1)
     a0, a1, b0, b1 = min(a0, a1), max(a0, a1), min(b0, b1), max(b0, b1)
-    yer, uyarilar = ana_makaslari(plan, eksen, a0, a1, b0, b1, h)               # makas yerleri gövdenin duvarlarından (saçak duvarının ekleri)
+    yer, uyarilar = ana_makaslari(plan, eksen, a0, a1, b0, b1, h, ie)           # makas yerleri gövdenin duvarlarından (saçak duvarının ekleri)
     geri = CP.ana_geri_cm(c, plan)
     duvar_b = None
     if geri is not None:                                                         # İE-15 K6 (D-53 madde 7): ana çatının ayak izi geride

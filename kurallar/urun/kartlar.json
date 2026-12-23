@@ -318,7 +318,7 @@
   {
    "kod": "H-01",
    "ad": "H 100 dübelli & kulaklı (dış pano eki)",
-   "liste": {"grup": "1002", "satirlar": ["H 100 (dış pano eki)"]},
+   "liste": {"grup": "1002", "satirlar": ["H 100 (dış pano eki)"], "ayri_satir": "H 100 dübelli & kulaklı (dış pano eki)"},
    "olcu": "100 × 100 × 2500",
    "birim": "adet",
    "nerede": "Dış duvarda makasa denk gelen pano eki (PK-07 H planı lejantı; kural `kurallar/yerlesim/prefabrik.json › h_turu`)",
@@ -331,7 +331,7 @@
   {
    "kod": "H-02",
    "ad": "H 100 dübelli (dış pano eki)",
-   "liste": {"grup": "1002", "satirlar": ["H 100 (dış pano eki)"]},
+   "liste": {"grup": "1002", "satirlar": ["H 100 (dış pano eki)"], "ayri_satir": "H 100 dübelli (dış pano eki)"},
    "olcu": "100 × 100 × 2500",
    "birim": "adet",
    "nerede": "Dış duvarda makasa denk gelmeyen pano eki (PK-07 H planı lejantı)",
@@ -357,7 +357,7 @@
   {
    "kod": "H-04",
    "ad": "3'lü H 100 × 100 × 60 dübelli & kulaklı (dış duvar T'si)",
-   "liste": {"grup": "1002", "satirlar": ["3'lü H 100 × 100 × 60 (dış duvar T'si)"]},
+   "liste": {"grup": "1002", "satirlar": ["3'lü H 100 × 100 × 60 (dış duvar T'si)"], "ayri_satir": "3'lü H 100 × 100 × 60 dübelli & kulaklı (dış duvar T'si)"},
    "olcu": "L 2500",
    "birim": "adet",
    "nerede": "İç duvarın dış duvara geldiği T'de, makasa denk gelen (PK-07 H planı lejantı; kural `h_turu`)",
@@ -370,7 +370,7 @@
   {
    "kod": "H-05",
    "ad": "3'lü H 100 × 100 × 60 dübelli (dış duvar T'si)",
-   "liste": {"grup": "1002", "satirlar": ["3'lü H 100 × 100 × 60 (dış duvar T'si)"]},
+   "liste": {"grup": "1002", "satirlar": ["3'lü H 100 × 100 × 60 (dış duvar T'si)"], "ayri_satir": "3'lü H 100 × 100 × 60 dübelli (dış duvar T'si)"},
    "olcu": "L 2500",
    "birim": "adet",
    "nerede": "İç duvarın dış duvara geldiği T'de, makasa denk gelmeyen (PK-07 H planı lejantı)",
@@ -409,7 +409,7 @@
   {
    "kod": "H-08",
    "ad": "3'lü H 100 × 100 × 100 dübelli & kulaklı (dış duvar T'si)",
-   "liste": {"grup": "1002", "satirlar": ["3'lü H 100 × 100 × 100 (dış duvar T'si)"]},
+   "liste": {"grup": "1002", "satirlar": ["3'lü H 100 × 100 × 100 (dış duvar T'si)"], "ayri_satir": "3'lü H 100 × 100 × 100 dübelli & kulaklı (dış duvar T'si)"},
    "olcu": "L 2500",
    "birim": "adet",
    "nerede": "İç duvarı 100'lük evde, iç duvarın dış duvara geldiği T'de, makasa denk gelen (kural `h_turu`; 60'lık evde H-04)",
@@ -422,7 +422,7 @@
   {
    "kod": "H-09",
    "ad": "3'lü H 100 × 100 × 100 dübelli (dış duvar T'si)",
-   "liste": {"grup": "1002", "satirlar": ["3'lü H 100 × 100 × 100 (dış duvar T'si)"]},
+   "liste": {"grup": "1002", "satirlar": ["3'lü H 100 × 100 × 100 (dış duvar T'si)"], "ayri_satir": "3'lü H 100 × 100 × 100 dübelli (dış duvar T'si)"},
    "olcu": "L 2500",
    "birim": "adet",
    "nerede": "İç duvarı 100'lük evde, iç duvarın dış duvara geldiği T'de, makasa denk gelmeyen (60'lık evde H-05)",

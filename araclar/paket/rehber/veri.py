@@ -3110,9 +3110,14 @@ def kiyas(kart: Path, kart_kodu: str, L: list[dict]) -> list[dict]:
 
     def tutar(x, ad):
         return x["kalem"] == ad or x["kalem"].startswith(ad + " (") or x["kalem"].startswith(ad + " ·")
+
+    def satir_adi(kod):
+        """BK-163 (D-273): dış H'yi iki satır yazan listede kartın kendi satırı (`ayri_satir`); öteki listede `satirlar`'ın ilki."""
+        kl = KT.get(kod, {}).get("liste") or {}
+        return kl["ayri_satir"] if any(x["kalem"] == kl.get("ayri_satir") for x in L) else (kl.get("satirlar") or [None])[0] or kod
     grup = defaultdict(list)
     for k in SAYIM["kartlar"]:
-        grup[((KT.get(k["kod"], {}).get("liste") or {}).get("satirlar") or [None])[0] or k["kod"]].append(k)
+        grup[satir_adi(k["kod"])].append(k)
     out = []
     for ad, g in grup.items():
         satir = [x for x in L if tutar(x, ad)]

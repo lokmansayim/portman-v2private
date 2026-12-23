@@ -1,0 +1,40 @@
+{
+  "sema": "portman.prefabrik_makas_yeri/1",
+  "kural": "D-273",
+  "is": "BK-163",
+  "durum": "onaylı",
+  "anahtar": "İş Emri `cati.makas_yeri: \"pano_eki\"`; yalnız yeni evler. Anahtarı yazmayan evin planı, 3B modeli, listesi ve teklifi aynen.",
+  "tanim": "1) Beşik çatının makası pano ekine oturur. Dizilim pano diziliminin başındaki baş makastan başlar. Sıradaki makas, 125,5 cm içinde iki saçak duvarında da olan en uzak ektedir. Böyle bir ek yoksa makas 125,5 cm ileri gider; 5 cm içinde bir ek varsa ona oturur. Dizilim öteki baş makasta biter. Son makas öteki baş makasa 10 cm ya da daha yakınsa konmaz; ondan önceki makas aradaki boşluğu paylaşır. 2) Makasın ucunun geldiği dış H dübelli & kulaklıdır. Öteki dış H dübellidir. 3) Duvarın üstüne oturan ve duvar boyunca giden makas H'yi iki yana geçiyorsa o H kulaksızdır. 4) Yükleme listesi iki türü iki satır yazar; ikisinin toplamı dış H sayısıdır. 3'lü H de böyledir.",
+  "soz": [
+    "Lokman, 23 Aralık 2026 05:57:08 UTC (karar kartı \"Kulaklı ve dübelli H'yi yükleme listesinde ayrı satır yazalım mı?\"): \"Kural tutunca ayıralım\". Seçeneğin metni: \"Tutmayan 11 evin nedenini bulurum. Kural tutunca yeni evlerde iki satır yazarım. 63 m² ev aynı kalır.\"",
+    "Lokman, 23 Aralık 2026 06:09:40 UTC (24 evin tablosu gösterildi; karar kartı \"Kulaklı H kuralını bu ölçüyle koda yazalım mı?\"): \"Evet, yeni evler için yazın\". Seçeneğin metni: \"Ölçü: 24 gerçek listede en az 19 ev tam, tutan ev bozulmaz. Yeni evde makas pano ekine oturur, H iki satır olur. 63 m² ev aynı kalır.\"",
+    "Lokman, 16 Kasım 2026 20:56:44 UTC (D-121): \"makas yönündeki akslar çok önemli makasları o akslara oturtuyoruz\""
+  ],
+  "yerini_aldigi_soz": "Lokman, 3 Kasım 2026 09:52 UTC (İE-27): dübelli ve kulaklı için ayrım yapma. Yalnız anahtarı yazan yeni evlerde.",
+  "muhendisin_yazisi": "Dokuz montaj paftasının \"H PROFİL MONTAJ PLANI\" lejantı: dış duvarda çatı makasına denk gelen H dübelli & kulaklı; makasa denk gelmeyen ya da makasın düz oturduğu H dübelli. Paftalardaki sayılar gerçek yükleme listeleriyle 9 evin 9'unda aynı.",
+  "deger": {
+    "adim": {"okunan": "kurallar/liste/prefabrik.json › kurallar.makas_aralik_cm"},
+    "uc_payi_cm": {"deger": 5.0, "durum": "ölçülen", "not": "Baş makas dış duvarın ekseninde, 100'lük duvarda dış yüzden 5 cm içeridedir; ilk pano eki dış yüzden 135,5 cm'dedir. İlk ve son açıklık bu yüzden 125,5 + 5 cm olabilir (PK-02 paftası; BK-46)."},
+    "son_makas_payi_cm": {"okunan": "uc_payi_cm × 2", "durum": "varsayım", "not": "Son makas öteki baş makasa bu kadar yakınsa konmaz; önceki makas en çok 5 cm kayar, iki aralık da 130,5 cm'yi geçmez. Claude'un seçimi; 24 evin hiçbirinde yok, havuzda iki evde var."},
+    "eke_oturma_payi_cm": {"deger": 5.0, "durum": "varsayım", "not": "Ortak ek yokken 125,5 cm'lik adımın yanındaki ek. Claude'un seçimi; 24 evin tablosu bu değerle çıktı."},
+    "ortak_ek_payi_cm": {"deger": 1.0, "durum": "varsayım", "not": "İki saçak duvarındaki ekin aynı ek sayılması için en büyük fark. Claude'un seçimi."},
+    "hassasiyet_cm": {"deger": 0.3, "durum": "varsayım", "not": "Pafta ölçülerinin yuvarlama payı (125,6 cm'lik aralık 125,5 sayılır). Claude'un seçimi."},
+    "kulak_payi_cm": {"deger": 10.0, "durum": "varsayım", "not": "Makasın ekseni ile H'nin ekseni arasındaki en büyük uzaklık. Claude'un seçimi: 6 cm ile 18, 10 ve 15 cm ile 19 ev tam."},
+    "duvar_boyunca_payi_cm": {"deger": 6.0, "durum": "varsayım", "not": "Duvar boyunca giden makasın H'yi iki yana en az bu kadar geçmesi gerekir; makasın alt kotu duvar üstünden en çok bu kadar yukarıdadır. Claude'un seçimi (D-212'nin duvar çizgisi payı)."}
+  },
+  "hakem": {
+    "neyle": "24 gerçek yükleme listesinin dış H satırları (kulaklı, dübelli, 3'lü kulaklı, 3'lü dübelli): testler/motor/veri/D273_h_sayilari.json. Kaynak dosyalar testler/kor/muhur.json'daki mühürlü gerçek listelerdir. Yer için dokuz montaj paftasının H planı.",
+    "olcuyle": "Kulaklı H satırı (100 × 100, pano eki) en az 19 evde tam. Bugün tutan ev bozulmaz. Anahtarı yazmayan her evin listesi ve 63 m² mihenk evi aynı.",
+    "sonuc": "Kulaklı H satırı 24 evin 19'unda tam. 3'lü kulaklı H satırı 19 evde, iki kulaklı satır birlikte 17 evde, dört satırın dördü 12 evde tam. Tek satırlı listenin aday sayısı kulaklı H'yi 7 evde tutuyordu; yedisi de yeni kuralda tam."
+  },
+  "tutmayan_evler": {
+    "AP12": "Mühendis 100'lük iç duvarda da kulaklı H yazmış. Aynı iç duvarlı AP06'da yazmamış; kural yapılmadı.",
+    "AP14": "Bizim pano dizilimimiz paftadan farklı. Paftanın dizilimiyle dört satır da tam.",
+    "AP21": "Mühendis iki 3'lü H'yi düz H satırına yazmış; kulaklı toplam 13 aynı.",
+    "AP23": "Ortak 100'lük duvarın iki H'si; kulaklı toplam 18 aynı.",
+    "AP28": "Bizim pano dizilimimiz paftadan farklı. Paftanın dizilimiyle dört satır da tam."
+  },
+  "kapsam_disi": "Kırma çatının ve girintili gövdenin makas yeri kendi kuralındadır (`cati_iskelet`, `cati_serit`); anahtar bu evlerde yalnız H'yi iki satıra ayırır. Ana çatının devamı olan verandada (D-270) evin makasları ekte, verandanın makasları eşit aralıktadır; bu okuma gerçek listeyle kıyaslanmadı. 160'lık dış duvar. Eski ve mühürlü evler.",
+  "kod": "motor/makas_yeri.py; motor/ifc_uret.py › cati, _cati_y; motor/cati_capraz.py › ana_makaslari; motor/kart_model.py › h_turleri, dis_h_sayilari; motor/prefabrik_liste.py › model_motor, liste",
+  "test": "testler/motor/test_d273_makas_pano_eki.py"
+}
