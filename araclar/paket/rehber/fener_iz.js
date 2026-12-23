@@ -31,8 +31,8 @@ const fs = require('fs'), path = require('path');
       hatalar.length = 0;
       p.on('pageerror', e => hatalar.push(String(e)));
       p.on('console', m => { if (m.type() === 'error') hatalar.push(m.text().slice(0, 400)); });   // three.js, derlenmeyen gölgelendiriciyi buraya yazar
-      await p.goto('file://' + html);
-      await p.waitForFunction(() => window.__montaj && window.__montaj.parts, null, { timeout: 60000 });
+      await p.goto('file://' + html, { timeout: 120000 });
+      await p.waitForFunction(() => window.__montaj && window.__montaj.parts, null, { timeout: 120000 });
       acildi = await p.evaluate(() => !!window.__montaj.controls);          // çizim açıldı mı (WebGL)
       if (!acildi) nedenler.push({ ad: d.ad, neden: 'sayfa çizimi açamadı' });
     } catch (e) { nedenler.push({ ad: d.ad, neden: String(e).slice(0, 600) }); }
@@ -87,9 +87,10 @@ const fs = require('fs'), path = require('path');
     return { sekme: [...document.querySelectorAll('.tabs [aria-selected="true"]')].map(t => t.id), panolar: PANO.filter(i => getComputedStyle(document.getElementById(i)).display !== 'none'), adim: [...document.querySelectorAll('.controls button')].filter(b => b.offsetParent).length,
       renk: [...rk].sort(), kopyaRenk: [...kp].sort(), ag, kose, yer, kopyaYer, pencere: window.__penDuzen.PD.map(w => w.sec), kopyaAg: F.acik() ? F.M().kayit.length : 0, kopyaKose: F.acik() ? F.M().kayit.reduce((a, r) => a + r.P.length / 3, 0) : 0 }; }, PANO) });
   iz.gecis = {};
-  // Hava testi açılınca kamera 1,4 saniyede yerine gider, sis onun uzaklığına uyar: rehberin hâli kamera en az 400 ms ve 5 kare kıpırdamadan durunca okunur
-  const dursun = () => p.evaluate(() => new Promise((r, hata) => { const c = window.__montaj.camera, son = c.position.clone(), t0 = performance.now(); let t = t0, n = 0;
-    const f = () => { const s = performance.now(); if (c.position.distanceTo(son) > 1e-6) { son.copy(c.position); t = s; n = 0; } else if (++n >= 5 && s - t > 400) return r(); if (s - t0 > 60000) return hata(new Error('kamera 60 saniyede durmadı')); requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+  // Hava testi açılınca kamera 1,4 saniyede yerine gider, sis onun uzaklığına uyar: rehberin hâli kamera en az 400 ms ve 5 kare kıpırdamadan durunca okunur.
+  // Süre sınırı yalnız duran kamerayı bekler: Hava testi karesi yazılım ekran kartında 1–4 saniyedir, yavaş çalıştırıcıda beş kare 60 saniyeyi aştı (23 Aralık 2026)
+  const dursun = () => p.evaluate(() => new Promise((r, hata) => { const c = window.__montaj.camera, son = c.position.clone(), t0 = performance.now(); let t = t0, n = 0, kare = 0;
+    const f = () => { const s = performance.now(); kare++; if (c.position.distanceTo(son) > 1e-6) { son.copy(c.position); t = s; n = 0; } else if (++n >= 5 && s - t > 400) return r(); if (s - t0 > 300000) return hata(new Error(`kamera 300 saniyede durmadı (${kare} kare; son kıpırtı ${Math.round((t - t0) / 1000)}. saniyede)`)); requestAnimationFrame(f); }; requestAnimationFrame(f); }));
   const tikla = q => p.evaluate(q => document.querySelector(q).click(), q);
   const HAZIR = { tabRenk: () => tikla('#kartela button[data-k="7"]'), tabPen: async () => { await tikla('#pdHep'); await tikla('#pdsec button[data-k="2"]'); await p.waitForTimeout(2500); } };   // renk seçilir; bütün pencerelerin düzeni değişir, kanat oynatması biter
   for (const t of (liste || 'tabAdim,tabRenk,tabPen,tabHav').split(',')) {
