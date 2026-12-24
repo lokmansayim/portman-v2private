@@ -75,7 +75,9 @@ VADI_SACI = ["sağ cumba arka yüzü · enine kesilmiş (32,5 cm), dere ya da ma
 # BK-117 (D-212): vadiyle birlikte değişen parçalar. Cumbanın 1. sıra aşığı vadide kesilmez (madde 5); veranda deresi 10 cm uzar (madde 8);
 # veranda yüzünün üçüncü sac parçası da tahtanın üstüne çıkar (madde 7); vadinin dereye döküldüğü uçtaki kalkanın alın sacı açılı kesilir (vadi ucu).
 VADI_D212 = ["sağ cumba arka yüzü, 1. sıra · paftada L 90,02 cm",
-             "veranda çatısı hat · 454,45 cm (paftada 444,45) · bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak"] + VADI_SACI[:4] + [
+             "veranda çatısı hat · 454,45 cm (paftada 444,45) · bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak",
+             # BK-164 (D-274): 5. inişin ağzı derenin ucundadır; vadide dere 10 cm uzar, ağız da 10 cm kayar (boru aynı yerde, köşe direğinde)
+             "veranda çatısı hattı · evin köşesi (veranda çatısı deresinin ön ucu) boyunca"] + VADI_SACI[:4] + [
     "veranda çatısı yüzü · dere ya da mahya hattında açıyla kesilir", "veranda çatısı yüzü · tam levha",
     "veranda çatısı yüzü · dere ya da mahya hattında açıyla kesilir",
     # BK-157 (D-267; Lokman, 20.12.2026 07:23:35 UTC "Doğru, koda al ve canlıya kur"): alın köşede uzar, saçak sacının alnını örter
@@ -403,13 +405,13 @@ def test_k4_oteki_parcalar_ayni(d, secimsiz, sahne):
     bir parça fazla (458 → 459, 467 → 468): kubbenin altında 3 alt çerçeve, kalkanda 2 betopan parçası eksik; 3 kubbe saçak sacının
     yerine 3 kubbeli kapama."""
     z, z0, S, S0 = sahne["iz"], sahne["iz0"], d["S"], secimsiz["S"]
-    assert z["hatalar"] == [] == z0["hatalar"] and (z0["N"], z0["parca"], z["N"], z["parca"]) == (19, 499, 20, 508)   # BK-125 (D-220): 501 → 499, 510 → 508 (içteki baş makas omegası); BK-118 (D-213): 455 → 501, 464 → 510 (OSB levhaları, nem şeritleri); BK-117 (D-212): 459 → 455, 468 → 464
+    assert z["hatalar"] == [] == z0["hatalar"] and (z0["N"], z0["parca"], z["N"], z["parca"]) == (19, 501, 20, 510)   # BK-164 (D-274): 499 → 501, 508 → 510, 5. ve 6. dere inişi; BK-125 (D-220): 501 → 499, 510 → 508 (içteki baş makas omegası); BK-118 (D-213): 455 → 501, 464 → 510 (OSB levhaları, nem şeritleri); BK-117 (D-212): 459 → 455, 468 → 464
     yeni_ad = {a for a, _ in YENI} | {METAL}                                              # Z damlalık ve mastik kubbede de var: ayrıca kıyaslanır
     kay = lambda s: s + (s > S0["dere"])                                                  # noqa: E731
     anahtar = lambda p: (p["ad"], p["kod"], json.dumps(p["satir"], ensure_ascii=False), tuple(p["anim"]))   # noqa: E731
     eski = sorted((p for p in z["parts"] if p["ad"] not in yeni_ad), key=lambda p: (p["s"], p["o"]))
     eski0 = sorted((p for p in z0["parts"] if p["ad"] not in yeni_ad), key=lambda p: (kay(p["s"]), p["o"]))
-    assert len(eski) == len(eski0) == 495   # BK-125 (D-220): 497 → 495 (−2 içteki baş makas omegası); BK-118 (D-213): 451 → 497 (+2 kiriş, −2 tavan omegası, OSB 4 → 42, nem bariyeri 4 → 12); BK-117 (D-212): 455 → 451 (tavan omegası −4, alçıpan +2, baş makas omegası −2, betopan −1, trapez mahya +1)
+    assert len(eski) == len(eski0) == 497   # BK-164 (D-274): 495 → 497 (5. ve 6. dere inişi); BK-125 (D-220): 497 → 495 (−2 içteki baş makas omegası); BK-118 (D-213): 451 → 497 (+2 kiriş, −2 tavan omegası, OSB 4 → 42, nem bariyeri 4 → 12); BK-117 (D-212): 455 → 451 (tavan omegası −4, alçıpan +2, baş makas omegası −2, betopan −1, trapez mahya +1)
     # BK-117 (D-212): vadinin dereye döküldüğü uçta dere 10 cm uzar (Lokman 05:46:32 UTC); vadi yalnız seçimli rehberde vardır: kart yazısı farklı tek parça veranda deresi
     kart_farki = [(dict(p["satir"])["Bu parça"], dict(q["satir"])["Bu parça"]) for p, q in zip(eski, eski0) if (p["s"],) + anahtar(p) != (kay(q["s"]),) + anahtar(q)]
     assert kart_farki == [("veranda çatısı hat · 454,45 cm (paftada 444,45) · bir ucu köşede gönyeli (dere köşeyi döner), öteki ucunda kapak",

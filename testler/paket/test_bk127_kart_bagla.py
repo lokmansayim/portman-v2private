@@ -3,8 +3,8 @@
 Lokman, 8 Aralık 2026 04:51:04 UTC, kart "Evet, bağla" (soru: "Kartı olmayan 84 parçaya var olan kartları bağlayayım mı?").
 
 Hakem:
-- Neyle: onaylı rehber izi `rehber_tk11_63_onayli/iz.json` (508 parça; M-22) ve kart kataloğu `kurallar/urun/kartlar.json`.
-- Hangi ölçüyle: aşağıdaki 84 parça tablodaki kartı taşır; parça sayısı 508; her kart kodu katalogda var; kartsız parça 126. Eşik: fark 0.
+- Neyle: onaylı rehber izi `rehber_tk11_63_onayli/iz.json` (510 parça; M-22, D-274) ve kart kataloğu `kurallar/urun/kartlar.json`.
+- Hangi ölçüyle: aşağıdaki 84 parça tablodaki kartı taşır; parça sayısı 510; her kart kodu katalogda var; kartsız parça 126. Eşik: fark 0.
   Komut çıktısının izle aynı olduğu `test_rehber_tk11_onayli.py`'de denetlenir.
 """
 from __future__ import annotations
@@ -41,7 +41,7 @@ def test_anahtar_girdide():
 
 def test_84_parca_kartinda():
     a = json.loads(IZ.read_text(encoding="utf-8"))
-    assert len(a["parts"]) == 508
+    assert len(a["parts"]) == 510
     kartlar = _kartlar()
     for kod, (onek, adet) in BEKLENEN.items():
         assert kod in kartlar, kod

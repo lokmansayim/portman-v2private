@@ -12,11 +12,11 @@
  "deneme_evler": ["TK-11"],
  "olcu": {
   "durum": "lokman",
-  "parca": 508,
+  "parca": 510,
   "gorunen_yazilir": true,
   "isik_disi_kapali": true,
   "telefon_kare_sn_en_az": 30,
-  "aciklama": "Lokman, 22 Aralık 2026 16:37:05 UTC kartı; sözler karttaki seçeneğin yazısındadır. Ölçünün nasıl hesaplandığı `olcu_tanimi`'ndadır."
+  "aciklama": "Lokman, 22 Aralık 2026 16:37:05 UTC kartı; sözler karttaki seçeneğin yazısındadır. Ölçünün nasıl hesaplandığı `olcu_tanimi`'ndadır. Karttaki sayı 508'di; rehbere 5. ve 6. dere inişi girdi, onaylı rehber 510 parçadır (D-274)."
  },
  "olcu_tanimi": {
   "durum": "varsayim",

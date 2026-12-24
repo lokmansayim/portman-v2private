@@ -4,15 +4,15 @@ Lokman, 8 Aralık 2026 07:08:22 UTC, kart "Evet, bu biçimde" (soru: "Montaj paf
 üretilsin?").
 
 Hakem:
-- Neyle: mihenk taşı 63 m² evin onaylı rehber izi `rehber_tk11_63_onayli/iz.json` (508 parça; M-22).
+- Neyle: mihenk taşı 63 m² evin onaylı rehber izi `rehber_tk11_63_onayli/iz.json` (510 parça; M-22, D-274).
 - Hangi ölçüyle: sayfa sayısı rehberin adım sayısı (20); her sayfanın tablosundaki (kart, parça, adet) satırları izdeki o adımın (kod, ad)
   sayımıyla aynı; sayfanın yazısında adım numarası ve "Bu adımda N parça". Eşik: fark 0. Aynı IFC'den iki koşu bayt bayt aynı PDF.
 
 Konu konu pafta (Lokman, 8 Aralık 2026 07:25:22 UTC kart "Konu konu, adım sayfaları da kalsın"; makas ve dere eskizine 07:27:26 UTC
-"Evet Uygundur bu eskiz"): rehberin her parçası tam olarak bir konu sayfasında (508); her konu sayfasının (kart, parça) sayımı izdeki o
+"Evet Uygundur bu eskiz"): rehberin her parçası tam olarak bir konu sayfasında (510); her konu sayfasının (kart, parça) sayımı izdeki o
 sayfanın adımlarıyla aynı; makas sayfasında 17 makas (MK01–MK17); planın dış ölçüsü 763 × 835,75. Eşik: fark 0; belirlenimli.
 DXF (Lokman 07:54:45 UTC "… DXF olarak aynı mühendisinki gibi montaj paftası üret …"): konu sayfasının katmanında rehberin her parçası bir
-kapalı çoklu çizgi (508); birim cm; MK01–MK17 yazıları; dış ölçü 763 ve 835,75; aynı girdi aynı bayt (karma tohumu farklı iki süreçte).
+kapalı çoklu çizgi (510); birim cm; MK01–MK17 yazıları; dış ölçü 763 ve 835,75; aynı girdi aynı bayt (karma tohumu farklı iki süreçte).
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def test_63m2_pafta_rehberle_adim_adim(tmp_path):
     assert sorted(beklenen) == list(range(1, a["N"] + 1))
     # sayfanın verisi (üreten kodun özeti) izle aynı
     oz = RP.yaz(klasor / "TK-11_rehber_modeli.ifc", tmp_path / "ikinci.pdf", "TK-11")
-    assert oz["sayfa"] == a["N"] == 20 and oz["parca"] == 508
+    assert oz["sayfa"] == a["N"] == 20 and oz["parca"] == 510
     for x in oz["adimlar"]:
         assert Counter({(k, ad): n for k, ad, n in x["satir"]}) == beklenen[x["adim"]], x["adim"]
     # PDF'in kendisi: 20 sayfa, her sayfada adım numarası, parça sayısı ve tablodaki her satır
@@ -67,14 +67,14 @@ def test_63m2_pafta_rehberle_adim_adim(tmp_path):
     # belirlenimli: aynı IFC'den aynı başlıkla aynı bayt
     RP.yaz(klasor / "TK-11_rehber_modeli.ifc", tmp_path / "ucuncu.pdf", "TK-11")
     assert (tmp_path / "ikinci.pdf").read_bytes() == (tmp_path / "ucuncu.pdf").read_bytes()
-    assert "Rehber paftası (BK-128, D-223): 20 sayfa, 508 parça" in (klasor / "TK-11_bilgi.md").read_text(encoding="utf-8")
+    assert "Rehber paftası (BK-128, D-223): 20 sayfa, 510 parça" in (klasor / "TK-11_bilgi.md").read_text(encoding="utf-8")
 
     # konu konu pafta
     from araclar.paket.rehber import konu_pafta as RK
     konu = klasor / "TK-11_rehber_konu_paftasi.pdf"
     assert konu.is_file()
     ko = RK.yaz(klasor / "TK-11_rehber_modeli.ifc", tmp_path / "konu1.pdf", "TK-11")
-    assert ko["sayfa"] == len(RK.SAYFALAR) == 10 and ko["parca"] == 508
+    assert ko["sayfa"] == len(RK.SAYFALAR) == 10 and ko["parca"] == 510
     adimlar = [s for x in RK.SAYFALAR for s in x[1]]
     assert sorted(adimlar) == list(range(1, a["N"] + 1))                    # her adım tam olarak bir sayfada
     for x in ko["sayfalar"]:
@@ -103,7 +103,7 @@ def test_63m2_pafta_rehberle_adim_adim(tmp_path):
     assert doc.header["$INSUNITS"] == 5
     msp = doc.modelspace()
     say = Counter(e.dxf.layer for e in msp.query("LWPOLYLINE") if e.dxf.layer[:2].isdigit())
-    assert sum(say.values()) == 508 and len(say) == 10
+    assert sum(say.values()) == 510 and len(say) == 10
     for x in ko["sayfalar"]:
         assert say[next(k for k in say if k.startswith(f"{x['sayfa']:02d}_"))] == x["parca"], x["ad"]
     yazi = {e.dxf.text for e in msp.query("TEXT")}

@@ -27,10 +27,10 @@ def test_anahtar_yalniz_63m2_girdisinde():
 
 def test_hedefte_kose_kartlari():
     """Onaylı izde sağ cumba sağ kalkanının (MKS09) alın sacı köşede uzun kalır; saçak altı kolunda "Köşede" satırı vardır.
-    Parça sayısı 508, alın sacı ve metal dere adedi değişmedi."""
+    Alın sacı ve metal dere adedi değişmedi; parça sayısı D-274'ten beri 510 (önce 508)."""
     a = json.loads(HEDEF.read_text(encoding="utf-8"))
     p = a["parts"]
-    assert a["parca"] == 508
+    assert a["parca"] == 510
     mks09 = [x for x in p if x["ad"] == "Alın sacı" and any(r[0] == "Bu parça" and "(MKS09)" in r[1] for r in x["satir"])]
     assert len(mks09) == 4                                                  # iki yüz × (alın ve üst kıvrımlar + L parçası)
     yazi = [dict(map(tuple, x["satir"])) for x in mks09]

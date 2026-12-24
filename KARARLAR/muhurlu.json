@@ -1642,7 +1642,8 @@
     "D-255",
     "D-257",
     "D-256",
-    "D-267"
+    "D-267",
+    "D-274"
    ],
    "pr": [
     360
@@ -1770,20 +1771,27 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP3WUfC3zRxLZAXz1WDZFFXy",
      "kapanis": "2026-12-20T08:25Z",
      "karar": "D-267"
+    },
+    {
+     "tarih": "2026-12-23T22:10Z",
+     "soz": "Hayır, toplam 6 iniş (kart: 6. iniş ön derede H'den iner. Arka derenin ortasında da boru olsun mu? Seçeneğin yazısı: Rehberin mührü 5. ve 6. iniş için açılır. Liste ve teklif değişmez.)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP8kX3cpdWvbFNx5qENtqJGy",
+     "kapanis": "2026-12-24T05:36Z",
+     "karar": "D-274"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/paket/rehber_tk11_63_onayli/iz.json",
-     "iz": "4bf3e699a363ab9a"
+     "iz": "7ac897f5877aabfc"
     },
     {
      "yer": "testler/paket/test_rehber_tk11_onayli.py",
-     "iz": "9c6404098ba9e5e3"
+     "iz": "5de40fa302dcd902"
     },
     {
      "yer": "araclar/paket/girdi/TK11_r02_rehber.json",
-     "iz": "7ad1f6382ef76656"
+     "iz": "066cd05cc72437a7"
     },
     {
      "yer": "kurallar/rehber/sac_parcalari.json#parcalar.ters_mahya.deger",
@@ -1890,7 +1898,8 @@
     "D-212",
     "D-213",
     "D-220",
-    "D-251"
+    "D-251",
+    "D-274"
    ],
    "pr": [],
    "lokman": [
@@ -1944,16 +1953,23 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPNwemJ8QGWKeZ6ebeos9hnP, cmsg_01UAFvcnfVuTR1wfFux5fQPPX845ecwTU91bT2WMAvcKBH, cmsg_01UAFvcnfVuTR1wfFux5fQPP1XVRG9XtK3i9swna2Y5zRL, cmsg_01UAFvcnfVuTR1wfFux5fQPPV4cvbPgErL9CqNhRgCTgXj",
      "kapanis": "2026-12-18T05:12Z",
      "karar": "D-251"
+    },
+    {
+     "tarih": "2026-12-24T05:35Z",
+     "soz": "Doğru, 6 inişle mühürle (kart: Onaylayın: 63 m2 rehberi bu 6 inişle yeniden mühürlensin mi? Seçeneğin yazısı: Rehber 510 parçayla mühürlenir; mihenk kaydındaki 508 sayısı da 510 olur. Liste, teklif ve canlı site değişmez.)",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP9JMg7QdN4yfB1NXCEx6i3U",
+     "kapanis": "2026-12-24T05:36Z",
+     "karar": "D-274"
     }
    ],
    "kilitler": [
     {
      "yer": "testler/mihenk/TK11_63.json",
-     "iz": "c44eb4e88de1e04d"
+     "iz": "afdb6de978c8ec22"
     },
     {
      "yer": "testler/test_mihenk_63.py",
-     "iz": "1fe7bdf0b94149a4"
+     "iz": "8f5c67c67de82461"
     },
     {
      "yer": "denetim/kos.py::MIHENK_63",

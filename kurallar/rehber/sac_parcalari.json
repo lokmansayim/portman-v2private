@@ -205,6 +205,13 @@
       "okuma": "Oturumun okuması (Lokman'ın sayısı değil): \"köşeye yakın\" iniş, duvarın ucundan 30 cm'ye kadar olan iniştir (saçak payı kadar). Bu iniş köşe direğinin hizasına alınır; daha uzaktaki iniş yerinde kalır. Sundurmanın üstünde biten ve veranda kolonundan inen boru bu satırın dışındadır.",
       "kod": "araclar/paket/rehber/veri.py, araclar/paket/rehber/girinti.py, araclar/paket/rehber/capraz.py › iniş yerleri (eşik sac_sozleri.py › kose_yakin); 62 m² testler/paket/rehber62/donustur.py; yazı araclar/paket/rehber/sac_sozleri.py › INIS_YENI, AGIZ_DIREK"
     },
+    "ek_inis": {
+      "durum": "lokman",
+      "kaynak": "Lokman, 23 Aralık 2026 (UTC; D-274). 21:35:12 (cmsg_01UAFvcnfVuTR1wfFux5fQPPXwTuMPVtLRNY8zDPqiHNUY; soru rehberdeki 4 inişle listedeki 6 inişin farkıydı): \"Listemizdeki gibi olsun\". Eskizlere iğneli notlar: 21:50:26 (cmsg_01UAFvcnfVuTR1wfFux5fQPPFkPki2SX2kDTx59RiLXUkM): \"H tan aşağı insin ortay en yakın pencereye denk gelmeyen H'tan aşağıya insin\"; 21:50:59 (cmsg_01UAFvcnfVuTR1wfFux5fQPPJDPyntF6VRRQvC22ijxdcm): \"6. inişte 1 ve 2 nin tam ortasındaki en yakın H'tan aşağıya insin\". Kart 22:00:03 (cmsg_01UAFvcnfVuTR1wfFux5fQPP8kX3cpdWvbFNx5qENtqJGy; \"6. iniş ön derede H'den iner. Arka derenin ortasında da boru olsun mu?\"): \"Hayır, toplam 6 iniş\".",
+      "kural": "Rehberdeki dere inişi sayısı yükleme listesindeki sayıdır. Veranda deresinin ön ucundaki iniş evin köşe direğinin hizasında iner. Ön derenin ortasındaki iniş, ortaya en yakın H profilinin önünde iner; H profilinin yanında pencere ya da kapı yoktur. Şimdilik yalnız iş emrinde `rehber.ek_inis: \"mahal_ucu_ve_on_orta\"` yazan evde (63 m²).",
+      "okuma": "Oturumun okuması, Lokman'ın sözü değil: (1) \"1 ve 2\" eskizdeki iki ön köşedir; orta, ön derenin ortasıdır. (2) 5. inişin yeri onaylı 85 m² katalog evi ve 37 m² evdeki yerdir (D-246); Lokman eskizde gördü, itiraz etmedi. (3) \"Pencereye denk gelmeyen H\" yanındaki iki panoda pencere ya da kapı olmayan H'dir. (4) İki H eşit uzaklıktaysa rehber kurulmaz; Lokman'a sorulur.",
+      "kod": "araclar/paket/rehber/ek_inis.py"
+    },
     "pencere_kasasi": {
       "deger": {"h_yanagi_cm": 2.5, "pano_cm": 125.5, "pencere_cm": 120.0},
       "durum": "lokman",

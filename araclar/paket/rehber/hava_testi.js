@@ -73,7 +73,8 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
       for (let i = 0; i < NC; i++) { const d = k * (px[4 * i] / 255 / 16777216 + px[4 * i + 1] / 255 / 65536 + px[4 * i + 2] / 255 / 256 + px[4 * i + 3] / 255); h[i] = Math.max(0, yK - (0.1 + d * (yK + 1 - 0.1))); }
       return h;
     };
-    const ORTU = new RegExp(HT.ortu.parcalar.join('|')), hmap = haritaCek(), hOrtu = haritaCek(q => ORTU.test((q.obj.userData.info || {}).ad || ''));
+    // İniş borusu haritaya girmez: çatı örtüsü değildir. Derenin ucundan dışarı çıkan boru üstten görünür; altındaki yer yine yerdir (BK-164, D-274).
+    const BORU = /ni[sş] borusu/i, ORTU = new RegExp(HT.ortu.parcalar.join('|')), hmap = haritaCek(q => !BORU.test((q.obj.userData.info || {}).ad || '')), hOrtu = haritaCek(q => ORTU.test((q.obj.userData.info || {}).ad || ''));
     const iOf = x => Math.floor((x - x0) / c), jOf = z => Math.floor((zB - z) / c);
     const hAl = (x, z) => { const i = iOf(x), j = jOf(z); return i < 0 || j < 0 || i >= W || j >= Hh ? 0 : hmap[j * W + i]; };
 
@@ -90,7 +91,7 @@ ${surgu('hvYag', YA.siddet)}${surgu('hvRuz', YA.ruzgar)}${surgu('hvYon', YA.yon)
     }
     // iniş ağzı ve borunun ucu rehberin iniş parçalarından (ağız aparatı 7 × 5 cm kutu; en alttaki kutu borunun ucu)
     const inisler = [];
-    parts.forEach(q => { const u = q.obj.userData.info; if (!u || !/ni[sş] borusu/i.test(u.ad || '')) return;
+    parts.forEach(q => { const u = q.obj.userData.info; if (!u || !BORU.test(u.ad || '')) return;
       let ap = null, alt = null; const v = new THREE.Vector3();
       q.obj.traverse(o => { if (!o.isMesh || !o.geometry || o.geometry.type !== 'BoxGeometry') return; const p = o.geometry.parameters; o.getWorldPosition(v);
         if (Math.abs(p.width - 0.07) < 1e-6 && Math.abs(p.height - 0.05) < 1e-6) ap = v.clone();
