@@ -17,8 +17,8 @@
   "iceri_giren_L": 0,
   "yere_dusen_en_cok": 0.02,
   "telefon_kare_sn_en_az": 30,
-  "parca": 508,
-  "aciklama": "Lokman, 22 Aralık 2026 08:39:31 UTC kartı; sayılar karttaki seçeneğin yazısındadır. Ölçünün nasıl hesaplandığı `olcu_tanimi`'ndadır."
+  "parca": 510,
+  "aciklama": "Lokman, 22 Aralık 2026 08:39:31 UTC kartı; sayılar karttaki seçeneğin yazısındadır. Ölçünün nasıl hesaplandığı `olcu_tanimi`'ndadır. Karttaki sayı 508'di; rehbere 5. ve 6. dere inişi girdi, onaylı rehber 510 parçadır (D-274)."
  },
  "olcu_tanimi": {
   "durum": "varsayim",

@@ -7,7 +7,7 @@ Hakem:
 - Neyle: `kurallar/rehber/dis_renkler.json` (Polisan'ın resmî E-Kartela › Dış Cephe bölümünden okunan 80 renk) ve komutun çıkardığı sayfa.
 - Hangi ölçüyle: (1) kartela 80 renktir, ad ve kod çifti yinelenmez; (2) sekme yalnız `evler` listesindeki evde vardır, öteki evin
   sayfa verisi değişmez; (3) seçilen renk yalnız boyanan yüzeylerdedir, öteki bütün malzemeler aynı renkte kalır; (4) kutu
-  kapatılınca H profili ve köşe direği kendi rengine döner; (5) "Standart renge dön" her şeyi ilk rengine getirir; (6) parça sayısı 508,
+  kapatılınca H profili ve köşe direği kendi rengine döner; (5) "Standart renge dön" her şeyi ilk rengine getirir; (6) parça sayısı 510 (D-274),
   rehberin izi aynı (`test_rehber_tk11_onayli.py`). Eşik: fark 0.
 
 Tarayıcı testleri Node, Playwright ve three.js 0.160.0 (`THREE_DIR`) ister; yoksa atlanır.
@@ -86,9 +86,9 @@ def sekme_izi(tmp_path_factory):
 
 def test_63m2_secilen_renk_yalniz_boyanan_yuzeyde(sekme_izi):
     """63 m² rehberde sekme vardır, bitmiş binayı açar, 80 renk gösterir. Seçilen renk (Zeytin Yaprağı) dört yüzey türünün boya
-    malzemesindedir; öteki bütün malzemeler seçimden önceki rengindedir. Parça sayısı 508."""
+    malzemesindedir; öteki bütün malzemeler seçimden önceki rengindedir. Parça sayısı 510."""
     s = sekme_izi
-    assert s["hatalar"] == [] and s["sekme"] and s["parca"] == 508 and s["renk_sayisi"] == 80 and s["rozet"] == "Bitmiş bina"
+    assert s["hatalar"] == [] and s["sekme"] and s["parca"] == 510 and s["renk_sayisi"] == 80 and s["rozet"] == "Bitmiş bina"
     assert s["yazi"] == ["Zeytin Yaprağı", "4892 / CD-8165"] and "DİKKAT" in s["dikkat"]
     renk = TABLO["renkler"][SIRA]["hex"].lower()
     boyali = {k for k, v in s["secili"].items() if v["boya"]}

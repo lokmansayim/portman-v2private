@@ -89,7 +89,7 @@ REHBER_ANAHTARLARI = {"oda_sirasi": None, "kubbe": ("karkasli_pano",),      # İ
                       "cati_birlesimi": ("standart", "kalkan_damlaligi"), "kose_inisi": ("kose_diregi",),
                       "panel_ustu_inis": ("ic_kose",), "panel_deresi": ("standart",), "panel_damlaligi": ("sacaga_kadar", "kisa_kol_duvarda"), "panel_kaplamasi": ("sandvic",), "panel_yan_damlaligi": ("duvar_yani",), "panel_sacagi": ("bina_hizasi",),
                       "panel_iskeleti": ("makas_adimi",), "panel_cerceveleri": None, "cumba_ic_ucu": ("tek_c",), "kiris_omegasi": ("sacak",), "panel_kenar_saci": ("sundurma_saclari",), "kose_deresi": ("alin_onunde",),
-                      "surum": ("D-212",), "kubbe_on_penceresi": ("bina_kodu",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",), "cumba_izolasyonu": ("on_duvardan",), "yavru_makas_ucu": ("dereye_kadar",), "vadi_tepesi": ("mahya_altinda",), "ic_kapi": ("lambali",), "alin_kosesi": ("surekli",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
+                      "surum": ("D-212",), "kubbe_on_penceresi": ("bina_kodu",), "bas_makas_omegasi": ("kulak_kesik", "kulak_kesik_verandada"), "sacak_saci": ("omega_altinda",), "ic_bas_makas_omegasi": ("yok",), "osb_kalkan_ucu": ("tam",), "alin_ucu": ("catiya_gore",), "kartsiz_parca": ("var_olan_kart",), "cumba_izolasyonu": ("on_duvardan",), "yavru_makas_ucu": ("dereye_kadar",), "vadi_tepesi": ("mahya_altinda",), "ic_kapi": ("lambali",), "alin_kosesi": ("surekli",), "ek_inis": ("mahal_ucu_ve_on_orta",)}   # BK-117 (D-212): Lokman'ın 6 Aralık 2026 düzeltmeleri şimdilik yalnız bu anahtarı yazan evde (63 m²)                              # BK-100, D-189; `kose_inisi` BK-108
 ADIM_ARALIGI = (0.1, 2.0)   # sn: `rehber.adim.<adım>.aralik` (parçalar tek tek gelir) bu aralıkta
 
 
@@ -122,6 +122,10 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
       makasın yüzünde aşağı bükülür; dere alın sacının önüne asılır (`sahne.js › hizaliSacak`). Vadi bandında alın sacı damlalık gibi
       basamak yapmaz, sacla birlikte eğimle iner (`vadiBindir`). Anahtarsız evde alın köşede düz biter, derenin ucu açık kalır (Lokman,
       10.11.2026 21:26 UTC); vadi bandının sonunda basamak yapar.
+
+    - `ek_inis: "mahal_ucu_ve_on_orta"` (63 m²; BK-164, D-274; Lokman, 23 Aralık 2026 21:35:12 UTC: "Listemizdeki gibi olsun"; 21:50:59 UTC:
+      "6. inişte 1 ve 2 nin tam ortasındaki en yakın H'tan aşağıya insin"): listedeki 6 inişin rehberde eksik ikisi: veranda deresinin açık
+      ucunda köşe direğinin hizasında, ön derenin ortasında pencereye denk gelmeyen H profilinin önünde (`ek_inis.ekle`). Yükleme listesi okumaz.
 
     - `kose_inisi: "kose_diregi"` (BK-108): çapraz cumbalı evde duvarın ucundaki iniş borusu köşe direğinin üstünde, evin köşesinde iner
       (`capraz._cati`; Lokman, 2 Aralık 2026 16:53:53 UTC: "dereyi köşe direğine koy").
@@ -192,7 +196,7 @@ def rehber_anahtarlari(ie: dict, sira: list[str], kubbe_var: bool) -> dict:
             raise Desteklenmiyor(f"`rehber.kubbe` {r['kubbe']!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI['kubbe'])}")
         if not kubbe_var:
             raise Desteklenmiyor("`rehber.kubbe` yazılı ama evde kubbe yok")
-    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi", "panel_iskeleti", "cumba_ic_ucu", "kiris_omegasi", "surum", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu", "kartsiz_parca", "cumba_izolasyonu", "yavru_makas_ucu", "vadi_tepesi", "ic_kapi"):
+    for k in ("makas", "mahal_sacagi", "cati_birlesimi", "kose_inisi", "panel_ustu_inis", "panel_deresi", "panel_damlaligi", "panel_kaplamasi", "panel_yan_damlaligi", "panel_sacagi", "panel_iskeleti", "cumba_ic_ucu", "kiris_omegasi", "surum", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu", "kartsiz_parca", "cumba_izolasyonu", "yavru_makas_ucu", "vadi_tepesi", "ic_kapi", "ek_inis"):
         if k in r and r[k] not in REHBER_ANAHTARLARI[k]:
             raise Desteklenmiyor(f"`rehber.{k}` {r[k]!r}; bilinen değer: {', '.join(REHBER_ANAHTARLARI[k])}")
     return r
@@ -486,6 +490,7 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     from motor.prefabrik_liste import _pr, kurallari_oku
 
     from . import capraz, girinti
+    from . import ek_inis as EKI            # BK-164 (D-274): listedeki 5. ve 6. dere inişi
     from . import sac_sozleri as SS         # BK-109: sac parçalarının yazıları tek yerde
 
     from . import parapet as PRP           # BK-156 (D-266): parapetli kırma çatı; duvarlar vekil beşik çatıyla bu işlevden, çatı ek parça
@@ -2263,6 +2268,10 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                 hat_ad = f"{kucuk(v['ad'])} {'sol' if sol else 'sağ'}"
                 h = next(x for x in dere_hat if x["ad"] == hat_ad)
                 inisler.append({"hat": hat_ad, "s": h["a0"] if v["on"] else h["a1"], "yuz": _r(kol[0] if sol else kol[2]), "duvar": "veranda kolonu", "sw": _r(yc)})
+    if RH.get("ek_inis"):                         # BK-164 (D-274): listedeki 5. ve 6. iniş; dört inişin yeri ve sırası aynı kalır
+        if not MAHAL_SACAK:
+            raise Desteklenmiyor("`rehber.ek_inis` yalnız `rehber.mahal_sacagi: \"standart\"` yazan köşe kırmalı evde yazılır")
+        inisler = EKI.ekle(inisler, dere_hat, GC["mahal_hatlari"], hs, panels, posts, Desteklenmiyor, _r)
     # İç köşe gönyesi (Lokman, 5 Aralık 2026 21:30:54 UTC, 53 m² rehberde cumbanın iç köşesine: "dereleri 63 m² de dış da birleştirdiğin gibi
     # içtede birleştirmen gerekiyor 45 lik açı ile"): dik iki dere iç köşede uç uca buluşuyorsa iki uç 45° kesilir, kapak takılmaz.
     for h in dere_hat:
@@ -2961,6 +2970,10 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
     if any(i_.get("direk") for i_ in inisler):       # BK-109: köşeye yakın iniş köşe direğinin hizasında (Lokman, 2 Aralık 2026 17:29:22 UTC); her yolda
         _de = next(x for x in adim if x.get("ad") == "Dere ve inişler")
         _de["p"] = _de["p"].replace(SS.INIS_ESKI, SS.INIS_YENI)
+    if RH.get("ek_inis"):
+        _de = next(x for x in adim if x.get("ad") == "Dere ve inişler")
+        _de["p"] = EKI.adim_metni(_de["p"], inisler, Desteklenmiyor)
+        metin["inis"]["pafta"] = EKI.pafta_metni(inisler)
     drop = ([0, 0.3] + [1.4] * N_ODA + ([1.2] if VR or GVK or TPV else []) + [0.6, 1.4, 0.8, 0.5, -0.5, 0, 0.7] + ([0.6] if OSB_VAR else []) + [0.6, 0.6] + ([0.9] if CAP or BIRLESIM or CZG else []) +
             [0.9, 0.6] + ([0.6] if TPV or VPN or VPK else []) + [0])
     for x, dr in zip(adim, drop):

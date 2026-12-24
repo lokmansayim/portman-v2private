@@ -4,10 +4,10 @@ Lokman, 22 Aralık 2026 UTC: 16:32:27 "hazırla"; kart 16:37:05 "Onaylıyorum" (
 görünmeyen yazılmaz. Işığın dışında ev kapalı kalır. Telefonda en az 30 kare/sn."). 23 Aralık 2026 UTC 05:45:34 "ekle" (Fener 63 m² rehbere sekme olarak girer).
 
 Hakem:
-- Neyle: `kurallar/rehber/fener.json` › `olcu` (Lokman'ın onayladığı ölçü) ve 63 m² evin onaylı montaj rehberi (508 parça).
+- Neyle: `kurallar/rehber/fener.json` › `olcu` (Lokman'ın onayladığı ölçü) ve 63 m² evin onaylı montaj rehberi (510 parça; D-274'e kadar 508).
 - Hangi ölçüyle: (1) sekme rehberde yalnız `evler` listesindeki evde vardır, deneme sayfası yalnız `deneme_evler` listesindeki evde kurulur; öteki
   evlerin rehberi Fener'in verisini de kodunu da taşımaz; rehber montaj adımlarıyla açılır, öteki dört sekme Fener'den sonra eski hâlindedir;
-  (2) sekme açılıp kapanınca 508 parçanın adı, yeri ve görünürlüğü ile ışık, sis, zemin ve ön onay sayfası eskisi gibidir; (3) 15 noktada
+  (2) sekme açılıp kapanınca 510 parçanın adı, yeri ve görünürlüğü ile ışık, sis, zemin ve ön onay sayfası eskisi gibidir; (3) 15 noktada
   ışığın değdiği yerin en az %1'ini kaplayan her parça listededir, listedeki her parça ışıkta görünür; (4) ışığın değmediği yerde görünen
   parça, fener yokken görünen parçadır; (5) renk ve pencere düzeni seçilmişse ışıkta o renk ve o pencere görünür.
 - (3) ve (4)'te iki ayrı hesap kıyaslanır: sayfanın listesi ışın atarak (işlemci), kıyas ise ekran kartının çizdiği her pikselin parça numarasıyla.
@@ -53,7 +53,7 @@ def test_kural_kaydi():
     for s in ("16:32:27", "hazırla", "16:37:05", "Onaylıyorum", "508 parça aynen kalır. Işıkta görünen parçanın adı yazılır, görünmeyen yazılmaz. Işığın dışında ev kapalı kalır. Telefonda en az 30 kare/sn."):
         assert s in TABLO["kaynak"], s
     assert {k: v for k, v in OLCU.items() if k not in ("durum", "aciklama")} == {
-        "parca": 508, "gorunen_yazilir": True, "isik_disi_kapali": True, "telefon_kare_sn_en_az": 30}
+        "parca": 510, "gorunen_yazilir": True, "isik_disi_kapali": True, "telefon_kare_sn_en_az": 30}
     assert "22:03:17" in TABLO["kaynak"] and "Fener'in görünüşü bu hâliyle kalsın mı?" in TABLO["kaynak"]
     assert '05:45:34 "ekle"' in TABLO["kaynak"] and "Fener'i 63 m² rehbere sekme olarak eklememi isterseniz" in TABLO["kaynak"]
     assert '06:37:07 "Onaylıyorum"' in TABLO["kaynak"] and "Fener, 63 m² rehberde bu hâliyle beşinci sekme olsun mu?" in TABLO["kaynak"]
@@ -143,7 +143,7 @@ def test_63m2_rehber_montaj_adimiyla_acilir(olcum):
 
 
 def test_63m2_oteki_sekmeler_aynen(olcum):
-    """Dört sekmeden Fener'e geçilir, çatı gizlenir, geri dönülür: ışık, sis, zemin, çatı, 508 parça, seçili sekme ve pano eskisi gibidir. Fener
+    """Dört sekmeden Fener'e geçilir, çatı gizlenir, geri dönülür: ışık, sis, zemin, çatı, 510 parça, seçili sekme ve pano eskisi gibidir. Fener
     seçilen dış rengi ve pencere düzenini gösterir. Montajın ortasındaki adımdan geçilince bitmiş bina gelir."""
     g = {**olcum["sekme1"]["gecis"], **olcum["sekme2"]["gecis"]}
     PANO = {"tabAdim": [], "tabRenk": ["renkPane"], "tabPen": ["penPane"], "tabHav": ["havPane"]}
@@ -152,7 +152,7 @@ def test_63m2_oteki_sekmeler_aynen(olcum):
         o, f = x["once"], x["fener"]
         assert o["sekme"] == [t] and o["panolar"] == PANO[t] and not o["kopya"] and o["cati"] == "false", t
         assert x["catisiz"] == "true" and x["sonra"] == o, (t, [k for k in o if o[k] != x["sonra"][k]])
-        assert f["sekme"] == ["tabFen"] and f["panolar"] == ["fenPane"] and f["kopya"] and f["parca"] == 508 and not any(f["gruplar"]), t
+        assert f["sekme"] == ["tabFen"] and f["panolar"] == ["fenPane"] and f["kopya"] and f["parca"] == 510 and not any(f["gruplar"]), t
         assert (f["kopyaAg"], f["kopyaKose"], f["kopyaRenk"]) == (o["ag"], o["kose"], o["renk"]), t                 # kopya, sekmenin gösterdiği evdir
         assert max(abs(a - b) for a, b in zip(f["kopyaYer"], o["yer"])) < 1, t                                      # bütün köşelerin yer toplamı (194.000 köşe, m)
     a, r, p = (g[t]["once"] for t in ("tabAdim", "tabRenk", "tabPen"))
@@ -162,11 +162,11 @@ def test_63m2_oteki_sekmeler_aynen(olcum):
     assert any(o["once"]) and not all(o["once"]) and o["kopyaAg"] == p["ag"] and o["sekme"] == ["tabFen"]
 
 
-def test_63m2_508_parca_aynen(olcum):
-    """Sekme açılınca 508 parçanın kopyası çizilir; kapanınca kopya silinir ve sahne eski hâline döner (çatı Fener'de gizlenmişse geri gelir)."""
+def test_63m2_510_parca_aynen(olcum):
+    """Sekme açılınca 510 parçanın kopyası çizilir; kapanınca kopya silinir ve sahne eski hâline döner (çatı Fener'de gizlenmişse geri gelir)."""
     s = olcum["olcu"]
     assert s["hatalar"] == [] and olcum["kullanim"]["hatalar"] == []
-    assert s["once"]["parca"] == s["kopya"] == OLCU["parca"] == 508
+    assert s["once"]["parca"] == s["kopya"] == OLCU["parca"] == 510
     a, o = s["acikken"], s["once"]
     assert a["kopya"] and a["pano"] == "block" and a["zemin"] != o["zemin"] and a["isik"] != o["isik"] and not any(a["gruplar"])
     assert a["parcalar"] == o["parcalar"]

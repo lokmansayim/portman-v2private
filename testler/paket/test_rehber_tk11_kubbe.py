@@ -179,7 +179,7 @@ def test_girdi_onayli_girdi_ve_rehber_anahtari():
     from araclar.paket import uret
     yeni, onceki = (json.loads(y.read_text(encoding="utf-8")) for y in (IE, IE_ONCEKI))
     rehber = yeni.pop("rehber")
-    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim", "surum", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu", "kartsiz_parca", "ic_kapi", "kubbe_on_penceresi", "alin_kosesi"}   # BK-157 (D-267): veranda köşesinde alın sacı
+    assert set(rehber) == {"oda_sirasi", "adimsiz_oda", "kubbe", "makas", "mahal_sacagi", "cati_birlesimi", "adim", "surum", "bas_makas_omegasi", "sacak_saci", "ic_bas_makas_omegasi", "osb_kalkan_ucu", "alin_ucu", "kartsiz_parca", "ic_kapi", "kubbe_on_penceresi", "alin_kosesi", "ek_inis"}   # BK-164 (D-274): 5. ve 6. dere inişi; BK-157 (D-267): veranda köşesinde alın sacı
     assert rehber["kartsiz_parca"] == "var_olan_kart"   # BK-127 (D-222): Lokman 8 Aralık 2026 04:51:04 UTC kart "Evet, bağla"
     assert (rehber["sacak_saci"], rehber["ic_bas_makas_omegasi"], rehber["osb_kalkan_ucu"], rehber["alin_ucu"]) == ("omega_altinda", "yok", "tam", "catiya_gore")   # BK-125 (D-220): Lokman 7 Aralık 2026 19:24:59, 19:36:03 ve 20:34:28 UTC
     assert rehber["bas_makas_omegasi"] == "kulak_kesik"   # BK-123 (D-218): saçağa çıkan baş makas omegasında iç kulak kesik (Lokman kart 7 Aralık 2026 17:01:54 UTC)
@@ -1004,7 +1004,7 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     aşık adımının listesindedir."""
     from araclar.paket.rehber import sayfa
     z = iz.al(sayfa.yaz(d, tmp_path / "rehber.html"), tmp_path / "iz.json")
-    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (20, 508, 21)   # BK-125 (D-220): 510 → 508; BK-118 (D-213): 464 → 510; BK-117 (D-212): 468 → 464
+    assert z["hatalar"] == [] and (z["N"], z["parca"], len(z["adimlar"])) == (20, 510, 21)   # BK-164 (D-274): 508 → 510, 5. ve 6. dere inişi; BK-125 (D-220): 510 → 508; BK-118 (D-213): 464 → 510; BK-117 (D-212): 468 → 464
     S = d["S"]
     salon = next(r for r in d["rooms"] if r["ad"] == "Yaşama alanı")["step"]
     ad = lambda p: p["ad"]                                                      # noqa: E731
@@ -1018,7 +1018,7 @@ def test_sahnede_kubbe(d, ek, tmp_path):
     assert "Saçak omegası · kubbe" in z["adimlar"][S["omega"]]["satirlar"] and "3 parça" in z["adimlar"][S["omega"]]["satirlar"]
     assert "if (e.kap) g.add(ekMesh(e.kap, mat('pdis', e.adim)));" in SAHNE.read_text(encoding="utf-8")
     assert Counter(p["s"] for p in z["parts"]) == {1: 20, 2: 30, 3: 13, 4: 21, 5: 44, 6: 5, 7: 29, 8: 17, 9: 28, 10: 39, 11: 35, 12: 7, 13: 63, 14: 57,
-                                                   15: 10, 16: 7, 17: 3, 18: 55, 19: 12, 20: 13}   # BK-125 (D-220): adım 7 (−2 içteki baş makas omegası); BK-117 (D-212): adım 7, 9, 10, 11, 18 (dökümü BK-117.md); BK-118 (D-213): adım 6 (+2 kiriş), 10 (−2 tavan omegası), 14 (42 OSB levhası + 12 nem şeridi; dökümü BK-118.md)
+                                                   15: 10, 16: 9, 17: 3, 18: 55, 19: 12, 20: 13}   # BK-164 (D-274): adım 16 (+2 dere inişi); BK-125 (D-220): adım 7 (−2 içteki baş makas omegası); BK-117 (D-212): adım 7, 9, 10, 11, 18 (dökümü BK-117.md); BK-118 (D-213): adım 6 (+2 kiriş), 10 (−2 tavan omegası), 14 (42 OSB levhası + 12 nem şeridi; dökümü BK-118.md)
     # kubbenin çatısı ve pencereleri: adımın öteki parçalarından sonra, ardışık sırayla
     for adim, adlar in ((S["asik"], [ASIK] * 6 + [KAPAMA] * 3), (S["kaplama"], [MEMBRAN] * 3 + [SHINGLE] * 3 + [DAMLA, MASTIK] * 2),
                         (S["dograma"], KUBBE_PENCERELERI)):

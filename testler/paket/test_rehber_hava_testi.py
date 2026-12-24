@@ -6,7 +6,7 @@ halini al".
 
 Hakem:
 - Neyle: `kurallar/rehber/hava_testi.json` › `olcu` (Lokman'ın onayladığı ölçü) ve komutun çıkardığı sayfa.
-- Hangi ölçüyle: (1) sekme yalnız `evler` listesindeki evde vardır, öteki evin sayfası değişmez; (2) sekme açılıp kapanınca 508 parçanın
+- Hangi ölçüyle: (1) sekme yalnız `evler` listesindeki evde vardır, öteki evin sayfası değişmez; (2) sekme açılıp kapanınca 510 parçanın
   yeri ve görünürlüğü, ışık, sis, zemin ve ön onay sayfası eskisi gibidir; (3) başlangıç ayarıyla 36 saniyelik yağmurda su hesabı farkı en
   çok %2, içeri giren su 0 L, yere düşen su en çok %2; (4) çatıya deneme deliği açılınca ya da bir çatı sacı kaldırılınca içeri su girer
   (ölçü körse bu test kırılır); (5) inişe giren litrenin tamamı ağızdan çıkar ve serbest düşüşün gösterdiği yere iner (fark en çok %2).
@@ -52,7 +52,7 @@ def test_kural_kaydi():
     for s in ("08:38:17", "Yağmur, hemen şimdi", "08:39:31", "Onaylıyorum", "08:39:49", "63 m² yi güncelledik tekrar bak en son halini al"):
         assert s in TABLO["kaynak"], s
     assert {k: v for k, v in OLCU.items() if k not in ("durum", "aciklama")} == {
-        "su_hesabi_farki_en_cok": 0.02, "iceri_giren_L": 0, "yere_dusen_en_cok": 0.02, "telefon_kare_sn_en_az": 30, "parca": 508}
+        "su_hesabi_farki_en_cok": 0.02, "iceri_giren_L": 0, "yere_dusen_en_cok": 0.02, "telefon_kare_sn_en_az": 30, "parca": 510}
     assert TABLO["kare_hedefi"] == OLCU["telefon_kare_sn_en_az"]
     assert [TABLO["yagmur"][k]["ilk"] for k in ("siddet", "ruzgar", "yon")] == [60, 15, 225]
     assert TABLO["dere_alin_bitisik"]["durum"] == "lokman" and TABLO["dere_alin_bitisik"]["deger"] is True and "10:11:05" in TABLO["dere_alin_bitisik"]["kaynak"]
@@ -114,21 +114,21 @@ def cozucu(olcum):
 
 
 def test_63m2_sekme_acilir_kapanir_sahne_aynen_doner(olcum):
-    """Sekme açılınca hava değişir; kapanınca ışık, sis, zemin, ön onay sayfası, kamera sınırı ve 508 parçanın yeri ile görünürlüğü eskisi gibidir."""
+    """Sekme açılınca hava değişir; kapanınca ışık, sis, zemin, ön onay sayfası, kamera sınırı ve 510 parçanın yeri ile görünürlüğü eskisi gibidir."""
     s = olcum
     assert s["hatalar"] == [] and s["sekme"]
-    assert s["once"]["parca"] == OLCU["parca"] == 508
+    assert s["once"]["parca"] == OLCU["parca"] == 510
     assert s["acikken"]["hava"] and s["acikken"]["pano"] == "block" and s["acikken"]["isik"] != s["once"]["isik"] and s["acikken"]["sayfa"] == [False]
     assert s["acikken"]["parcalar"] == s["once"]["parcalar"]
     assert s["sonra"] == s["once"]
 
 
 def test_63m2_harita_rehberin_parcalarindan(olcum):
-    """Harita 63 m²'nin çatısını taşır: 4 iniş ağzı ve kubbe bulunur. Yağış alanı, derelerin veri dosyasındaki yerinden hesaplanan çatı
+    """Harita 63 m²'nin çatısını taşır: 6 iniş ağzı ve kubbe bulunur. Yağış alanı, derelerin veri dosyasındaki yerinden hesaplanan çatı
     dikdörtgeniyle %3 içinde aynıdır. Kapalı sayılan dere aralığı yalnız veranda köşesindeki 10 hücredir (10 cm); örtüde başka açıklık
     2 hücredir (kırma mahyasının üst ucu, evin dışında). Yeni bir açıklık sessizce geçemez."""
     s, T = olcum, olcum["harita"]
-    assert s["ayar"] == [60, 15, 225] and len(s["inis"]) == 4 and min(s["inis"]) >= 25 and s["kubbe"]
+    assert s["ayar"] == [60, 15, 225] and len(s["inis"]) == 6 and min(s["inis"]) >= 25 and s["kubbe"]
     h = {q["ad"]: q for q in s["veri"]["dere"]["hatlar"]}
     on, arka, yan = h["ana çatı ve sağ cumba ön"], h["ana çatı arka"], h["veranda çatısı"]
     dere = 16.5                                                                              # cm, derenin eni
@@ -175,7 +175,7 @@ def test_63m2_inis_suyu_kendi_akisinda(olcum):
     gibi kendi fiziksel akışında gelmiyor"). Beklenen değerler burada ayrıca hesaplanır: borudaki süre Wyly ve Eaton'ın son hızından, ağızdaki
     hız Manning'den, düştüğü yer serbest düşüşten. Boruya giren litrenin tamamı yere iner; evin altına su girmez."""
     q, g, yer_y = 0.25e-3, 9.81, -0.1                                                        # m³/sn, m/sn², zeminin kotu (m)
-    assert len(olcum["agiz"]) == 4
+    assert len(olcum["agiz"]) == 6
     for a in olcum["agiz"]:
         cap = 2 * a["en"] * a["kalin"] / (a["en"] + a["kalin"])
         boru = (a["ust"][1] - a["cikis"][1]) / (0.3048 * 3 * (q * 15850.3 / (cap / 0.0254)) ** 0.4)
@@ -211,13 +211,13 @@ def test_63m2_iki_cozucu_ayni(olcum, cozucu):
 
 
 def test_63m2_onaylanan_olcu_36_saniye(olcum, cozucu):
-    """Başlangıç ayarıyla 36 saniye yağmur: su hesabı farkı en çok %2, içeri giren su 0 L, yere düşen su en çok %2; dört iniş de su indirir.
+    """Başlangıç ayarıyla 36 saniye yağmur: su hesabı farkı en çok %2, içeri giren su 0 L, yere düşen su en çok %2; altı iniş de su indirir.
     Kubbeden damlayan su ayrı yazılır (kubbenin deresi yoktur; `olcu_tanimi`)."""
     T, tur = olcum["harita"], np.rint(olcum["harita"][..., 1])
     h, bir = cozucu(UZUN_SN, olcum["ayar"][0])
     yer, kubbe = tur == YER, (tur == YER) & (np.rint(T[..., 2]) == 1)
     L = lambda m, a=bir: float(a[m].astype(np.float64).sum()) * LITRE          # noqa: E731
-    sonuc = {"duran": L(tur == CATI, h), "inis": [L((tur == INIS) & (T[..., 3] == k)) for k in range(4)], "kubbe": L(kubbe & ~olcum["oda"]),
+    sonuc = {"duran": L(tur == CATI, h), "inis": [L((tur == INIS) & (T[..., 3] == k)) for k in range(6)], "kubbe": L(kubbe & ~olcum["oda"]),
              "iceri": L(yer & olcum["oda"]), "yere": L(yer & ~kubbe & ~olcum["oda"])}
     toplam = sonuc["duran"] + sum(sonuc["inis"]) + sonuc["kubbe"] + sonuc["iceri"] + sonuc["yere"]
     beklenen = olcum["alan"] * 60 / 3600 * UZUN_SN

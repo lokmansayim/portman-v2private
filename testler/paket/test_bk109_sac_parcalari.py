@@ -87,6 +87,7 @@ BASKA_HAKEM = {"kubbe_damlaligi": M21, "kubbe_kaplamasi": M21, "kubbe_penceresi"
                "tavan_omegasi_duvar_omegasinda": "testler/paket/test_bk118_damlalik_renk.py",   # BK-118, D-213
                "ic_kiris": "testler/paket/test_bk118_damlalik_renk.py",                         # BK-118, D-213
                "osb_dizilimi": "testler/paket/test_bk118_damlalik_renk.py",                     # BK-118, D-213: OSB levha levha, nem bariyeri serilir
+               "ek_inis": "testler/paket/test_bk164_ek_inis.py",            # BK-164, D-274: listedeki 5. ve 6. dere inişi
                "kubbe_bitum": M21}                                                              # BK-118, D-213: kubbede bitüm izolasyon (M-21 hedefi)
 HAKEM_DEGIL = {"kaplama_vadi", "celik_kapi"}   # celik_kapi: görünüş onaylı, ölçüler varsayım (BK-118, D-213)
 OLCULMEYEN: set[str] = set()

@@ -38,7 +38,7 @@ def test_kayit():
     bitmiş bina, 468 parçadır; sayfa hatası yoktur. Önceki onaylar (D-196, 462 parça; 4 Aralık, 469 parça) kayıtta "Önceki onaylar"
     satırında durur."""
     a = json.loads((HEDEF / "iz.json").read_text(encoding="utf-8"))
-    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 508, 508, 21, [])   # BK-125 (D-220): 510 → 508, içteki baş makas omegası yok; BK-117 (D-212): 468 → 464; BK-118 (D-213): 464 → 510, OSB levhaları ve nem şeritleri ayrı parça (kayıt › Yeniden alınışlar; Lokman 6 Aralık 2026 19:53:26 UTC)
+    assert (a["N"], a["parca"], len(a["parts"]), len(a["adimlar"]), a["hatalar"]) == (20, 510, 510, 21, [])   # BK-164 (D-274): 508 → 510, 5. ve 6. dere inişi; BK-125 (D-220): 510 → 508, içteki baş makas omegası yok; BK-117 (D-212): 468 → 464; BK-118 (D-213): 464 → 510, OSB levhaları ve nem şeritleri ayrı parça (kayıt › Yeniden alınışlar; Lokman 6 Aralık 2026 19:53:26 UTC)
     oku = (HEDEF / "README.md").read_text(encoding="utf-8")
     for s in ('5 Aralık 2026 09:20:15 UTC', '"hepsini onaylıyorum mühürle"', 'cmsg_01UAFvcnfVuTR1wfFux5fQPPUUS8jwjZnaw5FvDuZ1Evpq', "araclar/paket/girdi/TK11_r02_rehber.json",
               "--tavan ters", "fba0c489", "dc137a8f6a88efaec64dc6b0369108666622bb30f8849e4c6e00c8c7d4638a36", "D-200",
@@ -50,7 +50,8 @@ def test_kayit():
               '19 Aralık 2026 05:43:37 UTC', '"bunu onaylıyorum"', "D-255", "a8feffc8ebf5527ed1a0f74ba976b08aa837e4cc0e051612bf75bf67957742a8",
               '19 Aralık 2026 06:30:33 UTC', '"Doğru, koda al ve mührü aç"', "D-257", "e674633e6c0a6884c74aa89e271f78d10b789c9c8a65fd280460f1a356f5059a",
               '19 Aralık 2026 06:28:25 UTC', '"süper onaylıyorum"', "cmsg_01UAFvcnfVuTR1wfFux5fQPPXny1hZR7jj5oG1kc9wMdYB", "D-256", "c89aca3477dfb3785372496974f3e999a08ca848b256bc1c80266b3a78d16310",
-              '20 Aralık 2026 07:23:35 UTC', '"Doğru, koda al ve canlıya kur"', "cmsg_01UAFvcnfVuTR1wfFux5fQPP3WUfC3zRxLZAXz1WDZFFXy", "D-267", "933fd8e8a1cac854471a0994d651fcde461f0f9fe137277b6320b0d4e79426b6"):                       # son satır: önceki onay kayıtta durur
+              '20 Aralık 2026 07:23:35 UTC', '"Doğru, koda al ve canlıya kur"', "cmsg_01UAFvcnfVuTR1wfFux5fQPP3WUfC3zRxLZAXz1WDZFFXy", "D-267", "933fd8e8a1cac854471a0994d651fcde461f0f9fe137277b6320b0d4e79426b6",
+              '24 Aralık 2026 05:35:09 UTC', '"Doğru, 6 inişle mühürle"', "cmsg_01UAFvcnfVuTR1wfFux5fQPP9JMg7QdN4yfB1NXCEx6i3U", "D-274", "4fcd62439a3c10533ea62ccd0fd3233c6fa1fad25291d69bd2535c49c43d2990"):                       # son satır: önceki onay kayıtta durur
         assert s in oku, s
     ie = json.loads(IE.read_text(encoding="utf-8"))
     assert ie["rehber"]["cati_birlesimi"] == "standart"

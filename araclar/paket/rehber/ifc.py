@@ -1,6 +1,6 @@
 """BK-126 (D-221) · Montaj rehberinden IFC: rehberin GLB'si (`glb.js`; her parça bir düğüm, extras: kod, ad, adim, adim_adi) → IFC4.
 
-Lokman, 8 Aralık 2026 04:51:01 UTC kart "Evet, rehberden üretilsin": IFC bundan sonra rehberin parçalarından üretilir (63 m²'de 508 parça).
+Lokman, 8 Aralık 2026 04:51:01 UTC kart "Evet, rehberden üretilsin": IFC bundan sonra rehberin parçalarından üretilir (63 m²'de 510 parça).
 Her parça bir `IfcBuildingElementProxy`; geometri `IfcTriangulatedFaceSet` (dünya koordinatı, metre, z yukarı); özellik takımı
 `PortatifEv_Rehber`: Kod, Ad, Adim, AdimAdi. Temel plak ayrı bir öğe olarak girer (adımı yok, Adim −1).
 Hakem: IFC'deki (kod, ad, adım) çoklu kümesi rehberin izindeki (`iz.py` › parts: kod, ad, s) çoklu kümesine eşit (`testler/paket/test_bk126_ifc_rehberden.py`).

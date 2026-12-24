@@ -8,7 +8,7 @@ Hakem:
 - Hangi ölçüyle: (1) sekme yalnız `evler` listesindeki evde vardır, öteki evin sayfa verisi değişmez; (2) düzeni seçilebilen pencere
   6'dır: 120 cm enindeki 5 pencere ve kubbenin ön penceresi; (3) seçilen düzen yalnız seçili pencerededir; (4) "Evin kendi düzenine
   dön" her pencereyi ilk düzenine getirir; (5) pencereye dokununca kamera kural dosyasındaki uzaklığa gider ve kimlik kartı açılmaz;
-  (6) kubbenin ön penceresi sayfa verisinde hazır gövdeyle değil, yer ve ölçüyle gelir; (7) parça sayısı 508, rehberin izi
+  (6) kubbenin ön penceresi sayfa verisinde hazır gövdeyle değil, yer ve ölçüyle gelir; (7) parça sayısı 510 (D-274), rehberin izi
   onaylı izle aynı (`test_rehber_tk11_onayli.py`). Eşik: fark 0.
 
 Tarayıcı testleri Node, Playwright ve three.js 0.160.0 (`THREE_DIR`) ister; yoksa atlanır.
@@ -117,9 +117,9 @@ def test_63m2_kubbe_on_penceresi_veride_yer_ve_olcu(sayfa_izi):
 
 def test_63m2_sekme_ve_secilebilen_pencereler(sayfa_izi):
     """63 m² rehberde sekme vardır; düzeni seçilebilen 6 pencere odası, ölçüsü ve cephesiyle listelenir. "Ön pencereler" ön cephedeki
-    2 pencereyi, "Bütün pencereler" 6 pencereyi seçer. Parça sayısı 508, sayfa hatası yok."""
+    2 pencereyi, "Bütün pencereler" 6 pencereyi seçer. Parça sayısı 510, sayfa hatası yok."""
     s, _ = sayfa_izi
-    assert s["hatalar"] == [] and s["sekme"] and s["parca"] == 508
+    assert s["hatalar"] == [] and s["sekme"] and s["parca"] == 510
     assert s["pencereler"] == PENCERELER
     assert s["dugmeler"] == [f"{i + 1} · {d['ad']}" for i, d in enumerate(TABLO["duzenler"])]
     assert s["dikkat"] == "DİKKAT: " + TABLO["metin"]["dikkat"]
