@@ -25,13 +25,16 @@ Sunucuda kopyası varsa:
 Seçenekler: --waba <kimlik> · --kok <dizin> (formların sürümü; varsayılan betiğin deposu, yoksa /opt/portman/guncel) · --kaynak <commit>
 (iki formun JSON'u sunucudaki sürümden değil, depodaki o commit'ten okunur; 40 haneli; sürüm kurulmadan düzeltilmiş formu taslağa
 yüklemek için; diske yazılmaz) · --bak (Meta'da hiçbir şeyi kurmaz ve değiştirmez; yalnız var olanı listeler) · --yayimla (5. adım;
---bak ile olmaz) · --form <talep | revizyon | prefabrik | talep2 | celik | celik2 | standart | standart_resimli> (yinelenebilir;
+--bak ile olmaz) · --form <talep | revizyon | prefabrik | talep2 | celik | celik2 | standart | standart_resimli |
+prefabrik_resimli | celik_resimli | album> (yinelenebilir;
 yalnız o formlar kurulur ve yayımlanır. Verilmezse talep ve revizyon: bugünkü davranış. İE-20 PR-6: prefabrik talep formu `--form
 prefabrik` ile, <kök>/kanal/formlar/prefabrik.json. İE-20 PR-8 (D-89): verandasız talep formu `--form talep2` ile, talep2.json; kurulu
 sürüm bu formu tanımıyorsa `--kaynak` ile koşulur. İE-20 PR-9 (D-93): çelik talep formu `--form celik` ile, celik.json; kurulu sürüm
 tanımıyorsa yine `--kaynak` ile. İE-20 PR-12 (D-102): çelik formun ikinci sürümü `--form celik2` ile, celik2.json; yayımlı çelik forma
 dokunmaz. İE-51 (D-279): resimli standart formu `--form standart_resimli` ile, standart_resimli.json; `--kaynak` ile koşmaz, resimleri
-sürümdedir. Yayımlı standart formuna dokunmaz; yayımdan sonra ayarın `standart_flow_id`'si bu formun kimliği yapılır). Çıkış: 0 tamam, 2
+sürümdedir. Yayımlı standart formuna dokunmaz; yayımdan sonra ayarın `standart_flow_id`'si bu formun kimliği yapılır). İE-53: resimli talep
+formları `--form prefabrik_resimli` ve `--form celik_resimli`, hazır evler albümü `--form album`; üçü de `--kaynak` ile koşmaz. Kimlikleri
+ayarın `prefabrik_flow_id`, `celik2_flow_id` ve `album_flow_id`'sine yazılır. Çıkış: 0 tamam, 2
 Meta doğrulama hatası buldu, 1 durdu. Test için: PM_ETC, PM_GRAPH_BASE, PM_RAW_BASE (ağa çıkılmaz).
 """
 from __future__ import annotations
@@ -54,12 +57,17 @@ ETC = os.environ.get("PM_ETC", "/etc/portman")
 GUNCEL = "/opt/portman/guncel"
 RAW = os.environ.get("PM_RAW_BASE", "https://raw.githubusercontent.com/lokmansayim/portman-v2private").rstrip("/")
 TURLER = ("talep", "revizyon")                     # --form verilmezse; main() seçimle değiştirir
-TUM_TURLER = ("talep", "revizyon", "prefabrik", "talep2", "celik", "celik2", "standart", "standart_resimli")
+TUM_TURLER = ("talep", "revizyon", "prefabrik", "talep2", "celik", "celik2", "standart", "standart_resimli", "prefabrik_resimli", "celik_resimli",
+              "album")
 AD = {"talep": "Portman Talep Formu", "revizyon": "Portman Revizyon Formu", "prefabrik": "Portman Prefabrik Talep Formu",
       "talep2": "Portman Talep Formu 2", "celik": "Portman Çelik Talep Formu", "celik2": "Portman Çelik Talep Formu 2",
-      "standart": "Portman Standart Formu", "standart_resimli": "Portman Resimli Standart Formu"}
-EKRAN = {"talep2": "TALEP", "celik": "TALEP_C", "celik2": "TALEP_C", "standart": "STANDART_P", "standart_resimli": "STANDART_P"}      # kurulu sürümün form modülü bu türü tanımıyorsa (yeni form sürümden önce taslağa kurulur)
+      "standart": "Portman Standart Formu", "standart_resimli": "Portman Resimli Standart Formu",
+      "prefabrik_resimli": "Portman Resimli Prefabrik Talep Formu", "celik_resimli": "Portman Resimli Çelik Talep Formu",
+      "album": "Portman Hazır Evler"}
+EKRAN = {"talep2": "TALEP", "celik": "TALEP_C", "celik2": "TALEP_C", "standart": "STANDART_P", "standart_resimli": "STANDART_P",
+         "prefabrik_resimli": "TALEP_P", "celik_resimli": "TALEP_C", "album": "ALBUM"}      # kurulu sürümün form modülü bu türü tanımıyorsa (yeni form sürümden önce taslağa kurulur)
 KATEGORI = ["OTHER"]
+AYRI_YUKLE = 1024 * 1024                           # bayt; bundan büyük JSON kurma isteğine konmaz
 KIMLIK = re.compile(r"^[0-9]{5,30}$")
 BELIRTEC: str = ""
 PNID: str = ""                                     # kanalın numara kimliği (WA_PHONE_NUMBER_ID; gönderilebilirlik denetimi)
@@ -149,6 +157,8 @@ def kok_bul(arg: str | None) -> Path:
 def talep_formu_modulu(kok: Path):
     """Canlı kodun form modülü (kanal/talep_formu.py; yalnız standart kitaplık): form tanımı ve sunulan veri aynı yerden."""
     yol = kok / "kanal" / "talep_formu.py"
+    if str(yol.parent) not in sys.path:
+        sys.path.insert(0, str(yol.parent))        # İE-53: albüm formu `kanal/album.py`'den kurulur
     spec = importlib.util.spec_from_file_location("portman_talep_formu", yol)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -173,9 +183,9 @@ def onizleme_verisi(tf, tur: str, tanim: dict) -> dict:
     """Etkileşimli önizlemenin ekran verisi: talep → kartı ve taslağı olmayan yeni bayiye sunulan veri; revizyon → formun örnek değeri."""
     if tur == "talep":
         return tf.ekran_verisi(None, None)
-    if tur == "prefabrik":
+    if tur in ("prefabrik", "prefabrik_resimli"):
         return tf.prefabrik_ekran_verisi(None, None)
-    if tur in ("celik", "celik2"):                 # kurulu sürüm çelik formu tanımıyorsa prefabrik formun verisi (ilk ekranın alanları aynı)
+    if tur in ("celik", "celik2", "celik_resimli"):                 # kurulu sürüm çelik formu tanımıyorsa prefabrik formun verisi (ilk ekranın alanları aynı)
         return getattr(tf, "celik_ekran_verisi", tf.prefabrik_ekran_verisi)(None, None)
     if tur == "talep2":                            # ilk formun verisi, veranda yok (`talep_formu.talep2_ekran_verisi` ile aynı)
         return {k: v for k, v in tf.ekran_verisi(None, None).items() if k != "veranda"}
@@ -261,6 +271,10 @@ def formlari_listele(waba: str) -> tuple[list[dict] | None, str]:
     return out, ""
 
 
+def json_yukle(fid: str, metin: str) -> tuple[int, dict | None, str]:
+    return istek("POST", f"{fid}/assets", dosya=("file", "flow.json", metin.encode("utf-8"), {"name": "flow.json", "asset_type": "FLOW_JSON"}))
+
+
 def formu_kur(waba: str, tur: str, tanim: dict, var: list[dict], bak: bool) -> tuple[str | None, str, list[str]]:
     """Dönen (kimlik, ne yapıldı, doğrulama hataları)."""
     ad = AD[tur]
@@ -272,8 +286,7 @@ def formu_kur(waba: str, tur: str, tanim: dict, var: list[dict], bak: bool) -> t
         not_ = f" (aynı adla {len(taslaklar)} taslak var; ilki kullanıldı)" if len(taslaklar) > 1 else ""
         if bak:
             return fid, "taslak var; --bak: dokunulmadı" + not_, []
-        kod, g, h = istek("POST", f"{fid}/assets", dosya=("file", "flow.json", metin.encode("utf-8"),
-                                                           {"name": "flow.json", "asset_type": "FLOW_JSON"}))
+        kod, g, h = json_yukle(fid, metin)
         if kod != 200 or g is None:
             return fid, f"DURDU: taslağın JSON'u güncellenemedi (POST /<flow>/assets: HTTP {kod} {h})".strip(), []
         return fid, "taslak vardı; JSON'u sürümdeki formla güncellendi" + not_, hatalar(g.get("validation_errors"))
@@ -282,10 +295,16 @@ def formu_kur(waba: str, tur: str, tanim: dict, var: list[dict], bak: bool) -> t
         return str(f["id"]), f"durum {f.get('status')}: yayımlanmış form değiştirilemez; dokunulmadı", []
     if bak:
         return None, "yok; --bak: kurulmadı", []
-    kod, g, h = istek("POST", f"{waba}/flows", govde={"name": ad, "categories": KATEGORI, "flow_json": metin, "publish": False})
+    buyuk = len(metin.encode("utf-8")) > AYRI_YUKLE   # İE-53: resimli büyük form önce boş kurulur, JSON'u dosya olarak yüklenir
+    kod, g, h = istek("POST", f"{waba}/flows", govde={"name": ad, "categories": KATEGORI, **({} if buyuk else {"flow_json": metin}), "publish": False})
     if kod != 200 or g is None or not KIMLIK.match(str(g.get("id") or "")):
         return None, f"DURDU: taslak kurulamadı (POST /<waba>/flows: HTTP {kod} {h})".strip(), []
-    return str(g["id"]), "yeni taslak kuruldu", hatalar(g.get("validation_errors"))
+    fid = str(g["id"])
+    if buyuk:
+        kod, g, h = json_yukle(fid, metin)
+        if kod != 200 or g is None:
+            return fid, f"DURDU: taslak kuruldu, JSON'u yüklenemedi (POST /<flow>/assets: HTTP {kod} {h})".strip(), []
+    return fid, "yeni taslak kuruldu", hatalar(g.get("validation_errors"))
 
 
 def saglik(g: dict) -> tuple[str, list[str]]:

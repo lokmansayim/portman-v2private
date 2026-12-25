@@ -1,0 +1,15 @@
+{
+  "prompts": [
+    "Yeni ev planı istiyorum",
+    "Hazır evleri görmek istiyorum",
+    "Elimde çizim var",
+    "Nasıl çalışır?"
+  ],
+  "commands": [
+    {"command_name": "evler", "command_description": "Hazır evler albümü"},
+    {"command_name": "form", "command_description": "Talep formu"},
+    {"command_name": "planlarim", "command_description": "Planlarım"},
+    {"command_name": "yetkili", "command_description": "Lokman Bey'e haber ver"},
+    {"command_name": "nasil", "command_description": "Nasıl çalışır?"}
+  ]
+}
