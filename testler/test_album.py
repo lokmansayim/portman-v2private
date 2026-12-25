@@ -5,6 +5,7 @@ yazılı sınırlarındadır; resimli talep formları bugünkü formlardan yaln�
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
 import shutil
@@ -103,6 +104,17 @@ def test_albumun_cevabi():
 
 
 # ───────────────────────── resimli talep formları ─────────────────────────
+# Lokman'ın sonuç resminde onayladığı sekiz yeni resim (D-281, 25 Aralık 2026 13:48:12 UTC); sha256, ilk 16 hane
+ONAYLI_TALEP = {"celik_dis_80": "086534384a3e54a0", "celik_dis_140": "a45e25e702dfab61", "celik_ic_alcipan": "f2427abc550d7171",
+                "celik_ic_osb": "1f8de590888afd79", "kat_1": "a624c8376010f3fa", "kat_2": "9eefd17e138383a1", "oda_1_0": "3b6234496619c19e",
+                "oda_5_1": "78d88395843e187c"}
+
+
+def test_talep_formu_resimleri_onaylanan_resimler():
+    yol = TF.FORMLAR / "secenek"
+    assert {ad: hashlib.sha256((yol / f"{ad}.jpg").read_bytes()).hexdigest()[:16] for ad in ONAYLI_TALEP} == ONAYLI_TALEP
+
+
 @pytest.mark.parametrize("resimli,kaynak,degisen", [
     ("prefabrik_resimli", "prefabrik", {"kat", "oda", "kaplama", "cati_rengi", "yukseklik", "dis_duvar", "ic_duvar", "tavan", "pencere_rengi", "ek"}),
     ("celik_resimli", "celik2", {"kat", "oda", "kaplama", "cati_rengi", "pencere_rengi", "dis_duvar", "ic_duvar", "ek"})])
