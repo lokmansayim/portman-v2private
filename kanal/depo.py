@@ -1003,15 +1003,18 @@ class Depo:
 
     def alinti_gerekir(self, satir_id_: str, mesaj_id: str) -> bool:
         """Bu satır bayinin mesajını alıntılasın mı: bayi arka arkaya yazdıysa evet, tek mesajda hayır. Arka arkaya: bu mesajdan sonra bir mesajı
-        daha var, ya da bu mesaj geldiğinde önceki mesajı cevap almamıştı. Cevabın yalnız ilk giden satırı alıntılar."""
+        daha var, ya da bu mesaj geldiğinde önceki mesajının cevabı bitmemişti (işi sürüyordu ya da satırlarının hepsi gitmemişti; "hazırlıyorum"
+        cevap sayılmaz). Cevabın yalnız ilk giden satırı alıntılar."""
         with self.baglan() as c:
             return c.execute(
                 "SELECT 1 FROM mesajlar m WHERE m.id = %(m)s AND m.sahiplenildi "
                 "AND NOT EXISTS (SELECT 1 FROM giden g WHERE g.mesaj_id = m.id AND g.alinti_id IS NOT NULL AND g.id <> %(g)s) "
                 "AND EXISTS (SELECT 1 FROM mesajlar d WHERE d.gonderen = m.gonderen AND d.sahiplenildi AND d.id <> m.id AND ("
                 "    (d.wa_zamani, d.alindi) > (m.wa_zamani, m.alindi) "
-                "    OR (d.alindi > m.alindi - make_interval(secs => %(sn)s) AND NOT EXISTS (SELECT 1 FROM giden g WHERE g.mesaj_id = d.id "
-                "        AND g.alici = d.gonderen AND g.kabul_zamani <= m.alindi))))",
+                "    OR (d.alindi > m.alindi - make_interval(secs => %(sn)s) AND ("
+                "        EXISTS (SELECT 1 FROM isler j WHERE j.mesaj_id = d.id AND (j.bitti IS NULL OR j.bitti > m.alindi)) "
+                "        OR EXISTS (SELECT 1 FROM giden g WHERE g.mesaj_id = d.id AND g.alici = d.gonderen AND g.kaynak = 'ajan' "
+                "            AND g.durum NOT IN ('gonderilmedi', 'belirsiz') AND (g.kabul_zamani IS NULL OR g.kabul_zamani > m.alindi))))))",
                 {"m": mesaj_id, "g": satir_id_, "sn": self.ARKA_ARKAYA_SN}).fetchone() is not None
 
     def alinti_yaz(self, satir_id_: str, mesaj_id: str) -> None:

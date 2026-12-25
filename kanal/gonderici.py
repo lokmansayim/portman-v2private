@@ -73,7 +73,7 @@ class GonderenMeta:
 
     def _alinti(self, r: dict) -> str | None:
         """Bu satırın alıntılayacağı gelen mesaj (İE-49; kural Depo.alinti_gerekir) ya da None. Hata cevabı düşürmez: alıntısız gider."""
-        if (self.ayar_oku().get("alintili_cevap") or {}).get("acik") is not True:
+        if not AY.acik_mi(self.ayar_oku(), "alintili_cevap"):
             return None
         try:
             if self.depo.alinti_gerekir(r["id"], r["mesaj_id"]):
@@ -163,11 +163,17 @@ class GonderenMeta:
 
 
 # ───────────────────────── İE-49: okundu / yazıyor ─────────────────────────
+OKUNDU_TUR_SN = 5                   # bir turda bildirime ayrılan süre: bekleyen cevaplar bundan uzun beklemez (+ süren son çağrı)
+
+
 def okundu_bildir(depo: Depo, istemci: M.GraphIstemci, en_fazla: int = 5) -> dict:
     """Cevap verilecek mesajı "okundu" yapar; işi sürüyorsa "yazıyor"u da gösterir ve yeniler. Mesaj değildir, ücreti yoktur.
-    Hata günlüğe yazılır, cevapların gönderimini durdurmaz."""
+    Hata günlüğe yazılır, cevapların gönderimini durdurmaz: bağlantı hatasında ya da süre dolunca kalanlar sonraki tura kalır."""
     say = {"bildirildi": 0, "hata": 0}
+    bitis = time.monotonic() + OKUNDU_TUR_SN
     for m in depo.okundu_adaylari(istemci.ayar.phone_number_id, en_fazla):
+        if time.monotonic() >= bitis:
+            break
         depo.okundu_denendi(m["id"])
         try:
             istemci.okundu(m["id"], yaziyor=bool(m["suruyor"]))
@@ -175,12 +181,15 @@ def okundu_bildir(depo: Depo, istemci: M.GraphIstemci, en_fazla: int = 5) -> dic
         except Exception as e:
             say["hata"] += 1
             log("okundu bildirilemedi:", kimlik_izi(m["id"]), type(e).__name__, M.maskele(str(e), istemci.ayar.access_token)[:160])
+            if getattr(e, "kod", None) is None:                # bağlantı kurulamadı ya da zaman aşımı: ötekiler de beklerdi
+                break
     return say
 
 
 # ───────────────────────── gelen medya ─────────────────────────
 _AD = re.compile(r"[^A-Za-z0-9._-]+")
 _UZANTI = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "application/pdf": ".pdf", "audio/ogg": ".ogg", "audio/mpeg": ".mp3",
+           "audio/mp4": ".m4a", "audio/aac": ".aac", "audio/amr": ".amr",
            "video/mp4": ".mp4", "application/msword": ".doc", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
            "application/vnd.ms-excel": ".xls", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx", "text/plain": ".txt"}
 
@@ -223,7 +232,7 @@ def tur(depo: Depo, gonderen: GonderenMeta, istemci: M.GraphIstemci, veri: Path 
         if say["dry_run"]:
             say["tutuldu"] = depo.dry_run_tut()
         else:
-            if (ayar.get("okundu_yaziyor") or {}).get("acik") is True:
+            if AY.acik_mi(ayar, "okundu_yaziyor"):
                 try:
                     say["okundu"] = okundu_bildir(depo, istemci)      # cevaplardan önce: tik ve "yazıyor" ilk cevaptan önce görünsün
                 except Exception as e:

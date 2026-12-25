@@ -96,6 +96,12 @@ def oku(veri) -> dict:
     return a
 
 
+def acik_mi(ayar: dict, anahtar: str) -> bool:
+    """`{"acik": true}` biçimli ayar açık mı. Başka biçim (elle yazılmış `true`) kapalı sayılır; hata yükselmez."""
+    v = ayar.get(anahtar)
+    return isinstance(v, dict) and v.get("acik") is True
+
+
 def yaz(veri, anahtar: str, deger) -> dict:
     """Tek anahtarı değiştirir (atomik). Değer JSON olarak yorumlanır ('true', '5', '"metin"'); değilse metin."""
     p = dosya(veri)
@@ -136,6 +142,7 @@ def _sablon_kaliplari():
     import meta_api as _M
     return _M.SABLON_AD_KALIBI, _M.SABLON_DIL_KALIBI
 MANTIKSAL = ("enabled", "dry_run", "patron_teknik_not", "mesaj_katmani")
+ACIK_BICIMLI = ("okundu_yaziyor", "alintili_cevap")           # İE-49: değer {"acik": true} ya da {"acik": false}
 
 
 def main(argv=None) -> int:
@@ -158,6 +165,8 @@ def main(argv=None) -> int:
         deger = deger_coz(ns.deger)
         if ns.anahtar in MANTIKSAL and not isinstance(deger, bool):
             print(f"DUR: {ns.anahtar} için değer true ya da false olmalı", file=sys.stderr); return 1
+        if ns.anahtar in ACIK_BICIMLI and not (isinstance(deger, dict) and isinstance(deger.get("acik"), bool)):
+            print(f"DUR: {ns.anahtar} için değer '{{\"acik\": true}}' ya da '{{\"acik\": false}}' olmalı", file=sys.stderr); return 1
         if ns.anahtar == "mode" and deger not in MODLAR:
             print(f"DUR: mode şunlardan biri olmalı: {', '.join(MODLAR)}", file=sys.stderr); return 1
         if ns.anahtar == "enabled_at" and not isinstance(deger, int):

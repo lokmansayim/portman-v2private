@@ -131,6 +131,25 @@ def test_okundu_hatasi_cevabi_durdurmaz_ve_her_turda_denenmez(depo, gonderici, m
     assert len(meta.okundular()) == 2 and tek(depo, "SELECT okundu_bildirildi FROM mesajlar")["okundu_bildirildi"] is not None
 
 
+def test_baglanti_hatasinda_ve_sure_dolunca_kalan_sonraki_tura_kalir(depo, gonderici, meta, monkeypatch):
+    """İnceleme bulgusu: asılı kalan bildirim çağrısı bekleyen cevapları geciktirmesin."""
+    t = time.time()
+    for i in range(3):
+        depo.mesaj_kaydet(selam(f"m{i}", ts=t - 5 + i))
+    isle(depo)
+    asil = M.GraphIstemci.okundu; cagri = []
+
+    def kop(self, mid, yaziyor=False):
+        cagri.append(mid); raise M.MetaHatasi("bağlantı: timed out")
+    monkeypatch.setattr(M.GraphIstemci, "okundu", kop)
+    say = gonderici()
+    assert len(cagri) == 1 and say["okundu"] == {"bildirildi": 0, "hata": 1} and say["kabul_edildi"] == 1
+    monkeypatch.setattr(M.GraphIstemci, "okundu", asil); monkeypatch.setattr(G, "OKUNDU_TUR_SN", 0)
+    assert gonderici()["okundu"] == {"bildirildi": 0, "hata": 0} and meta.okundular() == []
+    monkeypatch.setattr(G, "OKUNDU_TUR_SN", 5)
+    assert gonderici()["okundu"]["bildirildi"] == 2 and M.OKUNDU_ZAMAN_ASIMI_SN <= 5
+
+
 # ───────────────────────── alıntılı cevap ─────────────────────────
 def test_tek_mesajda_alinti_yok_iki_mesajda_ikisi_de_alintili(depo, gonderici, meta):
     t = time.time()
@@ -165,6 +184,18 @@ def test_cevabin_yalniz_ilk_satiri_alintilar_erken_satir_dahil(depo, gonderici, 
     gonderici()
     erken, sonra = meta.gidenler()
     assert erken["context"] == {"message_id": a["id"]} and "context" not in sonra
+
+
+def test_hazirliyorum_satiri_cevap_sayilmaz(depo, gonderici, meta):
+    """İnceleme bulgusu: "hazırlıyorum" gittikten sonra yazılan ikinci mesajın cevabı da kendi mesajını alıntılar."""
+    a = selam("bir", ts=time.time() - 5); depo.mesaj_kaydet(a)
+    alinan = depo.is_al("test-isleyici")
+    depo.ara_satir_yaz(alinan["is"]["id"], "test-isleyici", a["id"], W.giden_metin(a, "Planınızı hazırlıyorum.", depo.ERKEN_SIRA))
+    gonderici()
+    b = selam("iki"); depo.mesaj_kaydet(b)
+    depo.is_geri_birak(alinan["is"]["id"], "test-isleyici", "test"); isle(depo); isle(depo); gonderici()
+    erken, ca, cb = meta.gidenler()
+    assert "context" not in erken and ca["context"] == {"message_id": a["id"]} and cb["context"] == {"message_id": b["id"]}
 
 
 def test_patron_bildirimi_alintilamaz_ve_ayar_kapaliyken_yuk_aynidir(depo, gonderici, meta):
@@ -247,6 +278,12 @@ def test_kayitsiz_gonderenin_sesi_ve_bayinin_videosu_inmez(depo):
     assert sorgu(depo, "SELECT * FROM gelen_dosyalar") == []
 
 
+@pytest.mark.parametrize("mime, uzanti", [("audio/ogg; codecs=opus", ".ogg"), ("audio/mpeg", ".mp3"), ("audio/mp4", ".m4a"), ("audio/aac", ".aac"),
+                                          ("audio/amr", ".amr")])
+def test_ses_dosyasi_uzantili_iner(mime, uzanti):
+    assert G.guvenli_ad(None, mime, "77001") == f"medya_77001{uzanti}"
+
+
 # ───────────────────────── ayar ─────────────────────────
 def test_ayarlar_varsayilan_kapali_ve_birlesir(tmp_path):
     assert AY.VARSAYILAN["okundu_yaziyor"] == {"acik": False} and AY.VARSAYILAN["alintili_cevap"] == {"acik": False}
@@ -254,3 +291,12 @@ def test_ayarlar_varsayilan_kapali_ve_birlesir(tmp_path):
     assert AY.main(["--veri", str(tmp_path), "yaz", "okundu_yaziyor", '{"acik": true}']) == 0
     a = AY.oku(tmp_path)
     assert a["okundu_yaziyor"] == {"acik": True} and a["alintili_cevap"] == {"acik": False}
+
+
+@pytest.mark.parametrize("anahtar", ["okundu_yaziyor", "alintili_cevap"])
+def test_yanlis_bicimli_ayar_yazilmaz_ve_gonderimi_durdurmaz(depo, gonderici, meta, tmp_path, capsys, anahtar):
+    """İnceleme bulgusu: `ayar.sh okundu_yaziyor true` reddedilir; elle yazılmışsa kapalı sayılır, cevap gider."""
+    assert AY.main(["--veri", str(tmp_path), "yaz", anahtar, "true"]) == 1 and "DUR" in capsys.readouterr().err
+    assert AY.oku(tmp_path)[anahtar] == {"acik": False}
+    depo.mesaj_kaydet(selam()); isle(depo)
+    assert gonderici({**AYAR_KAPALI, anahtar: True})["kabul_edildi"] == 1 and meta.okundular() == []
