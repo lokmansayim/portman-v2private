@@ -1,7 +1,8 @@
 """İE-53 · Bayinin gönderdiği kişi kartı: müşterinin adı planın kaydına yazılır.
 
-Kart (Meta: `type = contacts`) yalnız ad ve telefon için okunur. Ad açık talebe ya da plana yazılır, planın sonraki sürümünde görünür (D-33);
-açık iş yoksa bayinin 24 saat içindeki yeni talebine geçer. Telefon yalnız kayıtta ve panelde durur: çizime, sohbete, günlüğe ve Lokman'ın
+Kart (Meta: `type = contacts`) yalnız ad ve telefon için okunur. Çizilmiş planı bekleyen bayide ad planın sonraki sürümünde görünür (D-33).
+Plan henüz yoksa ad `musteri_karti`'nda bekler: talep yazıyla, formla, albümle ya da çizimle tamamlansın, 24 saat içindeki ilk yeni plana yazılır
+ve kart o zaman düşer. Telefon yalnız kayıtta ve panelde durur: çizime, sohbete, günlüğe ve Lokman'ın
 bildirimine yazılmaz. LLM yok; ayarı yok."""
 from __future__ import annotations
 
@@ -55,20 +56,40 @@ def isle(k, kisi: dict) -> tuple[str, str | None]:
         return ADSIZ, None
     d = k.d
     kayit = KAYDEDILDI.format(ad=ad)
-    if d.get("asama") in ACIK_ASAMALAR and d.get("taslak"):
+    co = d.get("cizim_okuma") or {}
+    yeni_cizim = co.get("durum") in ("teyit", "soru", "duzeltme") and not co.get("revizyon")      # kart, planı henüz çizilmemiş çizime ait
+    if d.get("asama") in ACIK_ASAMALAR and d.get("taslak") and not yeni_cizim:
         d["taslak"]["musteri"] = {**(d["taslak"].get("musteri") or {}), "ad": ad}
-        return f"{kayit} {SONRAKI_SURUMDE if d.get('son_is_emri') else PLANDA}", ad
+        if d.get("son_is_emri"):
+            if co.get("durum") == "cizildi":           # bayinin çiziminden çizilen plan: sürümü bu kayıttan kurulur (`worker._cizim_plani`)
+                co["standart_musteri"] = {**(co.get("standart_musteri") or {}), "ad": ad}
+            return f"{kayit} {SONRAKI_SURUMDE}", ad
     d["musteri_karti"] = {"ad": ad, "zaman": int(time.time())}
     return f"{kayit} {YENI_PLANDA if d.get('son_is_emri') else PLANDA}", ad
 
 
-def talebe_yaz(talep, d: dict, simdi: float | None = None):
-    """Yeni talepte müşteri adı yoksa bekleyen kartın adını koyar (kart bir kez kullanılır; 24 saatten eskisi düşer) → Talep."""
+def bekleyen_ad(d: dict, simdi: float | None = None) -> str | None:
+    """Plana yazılmayı bekleyen kartın adı; 24 saatten eski kart düşer."""
     kart = d.get("musteri_karti")
-    if not kart or talep.niyet != "yeni_talep":
+    if not kart:
+        return None
+    if (time.time() if simdi is None else simdi) - int(kart.get("zaman") or 0) > GECERLI_SN:
+        d.pop("musteri_karti")
+        return None
+    return kart["ad"]
+
+
+def talebe_yaz(talep, d: dict, simdi: float | None = None):
+    """Yeni talepte ve açık taslakta müşteri adı yoksa bekleyen kartın adını koyar → Talep. Bayi başka bir ad yazdıysa kart düşer."""
+    ad = bekleyen_ad(d, simdi)
+    if not ad:
         return talep
-    d.pop("musteri_karti")
-    if (time.time() if simdi is None else simdi) - int(kart.get("zaman") or 0) > GECERLI_SN or (talep.musteri and talep.musteri.ad):
+    if talep.musteri and talep.musteri.ad:
+        if talep.musteri.ad.split() != ad.split():
+            d.pop("musteri_karti")
+        return talep
+    taslakta = d.get("asama") == "topluyor" and ((d.get("taslak") or {}).get("musteri") or {}).get("ad")
+    if talep.niyet != "yeni_talep" or taslakta:
         return talep
     from beyin.sema import Musteri
-    return talep.model_copy(update={"musteri": (talep.musteri or Musteri()).model_copy(update={"ad": kart["ad"]})})
+    return talep.model_copy(update={"musteri": (talep.musteri or Musteri()).model_copy(update={"ad": ad})})

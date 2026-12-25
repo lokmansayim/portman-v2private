@@ -2,7 +2,8 @@
 
 Meta açılış sorusunu ve "/" komutunu düz yazı olarak gönderir (`text.body`); metinleri `menu.json`'dadır, numaraya `vps/menu_kur.py` yazar.
 Bayi aynı işi kendi sözüyle de ister ("planlarım", "yetkiliyle görüşmek istiyorum"). `coz` yalnız bütünüyle tanıdığı mesajı alır (K18): başka söz
-taşıyan mesaj bugünkü yoldan gider. LLM çağrılmaz; açık talep ve bekleyen soru değişmez.
+taşıyan mesaj ("/form 2+1 70 m²" dahil) bugünkü yoldan gider. LLM çağrılmaz; açık talep ve bekleyen soru değişmez. Tek istisna: "yeni ev planı
+istiyorum" planı çizilmemiş taslağı kapatır (bugünkü yolda da öyle).
 
 Ayar `menu.acik` (kapalı başlar): kapalıyken bu mesajlar bugünkü yoldan gider. Kayıtsız gönderen ve mühendis bu yola girmez."""
 from __future__ import annotations
@@ -22,7 +23,8 @@ PLAN_EN_COK = 10                                                          # Meta
 _ISTEK = r"(?: (?:goster|gosterin|gosterir misin|gosterir misiniz|gormek istiyorum|gorebilir miyim|gorebilir miyiz|goreyim))?"
 _SOZ = {
     "evler": rf"(?:hazir )?evler(?:i|iniz|inizi)?{_ISTEK}|hazir (?:ev )?planlar(?:i|iniz|inizi)?{_ISTEK}|(?:hazir )?ev modelleri{_ISTEK}|album",
-    "form": r"(?:yeni )?(?:bir )?ev plani istiyorum|(?:talep )?formu?(?: gonder| gonderin| gonderir misin| gonderir misiniz| doldurmak istiyorum)?",
+    "yeni": r"(?:yeni )?(?:bir )?ev plani istiyorum",
+    "form": r"(?:talep )?formu?(?: gonder| gonderin| gonderir misin| gonderir misiniz| doldurmak istiyorum)?",
     "planlarim": rf"(?:eski |onceki |son )?planlarim(?:i)?{_ISTEK}",
     "yetkili": r"(?:bir )?yetkili(?:yle| ile)? (?:gorusmek|konusmak) istiyorum|yetkili|(?:biriyle|birisiyle|lokman beyle|lokman bey ile) "
                r"(?:gorusmek|konusmak) istiyorum|beni aray(?:in|abilir misiniz)",
@@ -43,14 +45,14 @@ DURUM = {"onay_bekliyor": "onay bekliyor", "onaylandi": "onaylandı", "yerini_al
 
 
 def coz(gelen: dict, settings: dict) -> str | None:
-    """Mesaj menünün işi mi: evler | form | planlarim | yetkili | nasil | cizim | plan ("Planlarım" listesinden seçim); değilse None."""
+    """Mesaj menünün işi mi: evler | yeni | form | planlarim | yetkili | nasil | cizim | plan ("Planlarım" listesinden seçim); değilse None."""
     if not AY.acik_mi(settings, "menu") or not settings.get("mesaj_katmani") or not gelen.get("bayi") or gelen.get("role") == "muhendis":
         return None
     if gelen.get("reply_id"):
         return "plan" if PLAN_KIMLIGI.match(str(gelen["reply_id"])) else None
     if gelen.get("type") != "text":
         return None
-    komut = re.match(r"\s*/([A-Za-z]+)\b", str(gelen.get("text") or ""))
+    komut = re.fullmatch(r"\s*/([A-Za-z]+)[\s.!?]*", str(gelen.get("text") or ""))
     if komut:
         return komut.group(1).lower() if komut.group(1).lower() in KOMUTLAR else None
     s = W.sade_soz(gelen.get("text"))
@@ -119,7 +121,7 @@ def _plan(depo, gelen: dict, k) -> list[dict]:
 
 # ───────────────────────── iş ─────────────────────────
 def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
-    """Menü isteğinin cevabı ({"satirlar", "sonuc"}). Konuşmanın durumu değişmez."""
+    """Menü isteğinin cevabı ({"satirlar", "sonuc"}). Konuşmanın durumunu yalnız "yeni" değiştirir (açık taslak kapanır)."""
     from beyin.karar import ORNEK_METNI
     if komut == "nasil":
         return W.isle({**gelen, "text": "Nasıl çalışır?"}, settings, k=k)
@@ -131,7 +133,9 @@ def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
             satirlar = [W.giden_form(gelen, album.DAVET, 1, "album", settings, TF.album_tokeni(W.satir_id(gelen["id"], 0)[4:16]), {})]
         else:
             satirlar = [W.giden_metin(gelen, album.ALBUMSUZ, 1)]
-    elif komut == "form":
+    elif komut in ("yeni", "form"):
+        if komut == "yeni" and k.d.get("asama") == "topluyor":
+            k.sifirla(); k.not_dus("kural", "menü: yeni ev planı istendi, açık taslak kapandı")
         taslak = (k.d.get("taslak") if k.d.get("asama") == "topluyor" else None) or None
         fs = W.talep_formu_sunusu(gelen, gelen.get("bayi"), taslak, settings)
         satirlar = [W.form_satiri(gelen, FORM_DAVETI, fs, settings) if fs is not None else W.giden_metin(gelen, FORMSUZ.format(ornek=ORNEK_METNI), 1)]
