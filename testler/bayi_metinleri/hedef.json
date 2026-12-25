@@ -6,6 +6,17 @@
  "selam_hitapsiz": "Merhaba. Hangi model ya da ölçü için ön onay planı hazırlayalım? Örnek: \"Tek kat prefabrik, 2+1, 85 m²\" veya \"Tek kat çelik, 2+1, 88 m²\".",
  "anlasilmadi": "Anlayamadım. Ön onay planı için model kodu (örn. P6001) ya da ölçü ve oda programı (örn. \"Tek kat prefabrik, 2+1, 85 m²\") yazabilirsiniz.",
  "yazili_olmayan": "Şu an yalnız yazılı talepleri işleyebiliyorum. Talebinizi yazıyla iletirseniz (örn. \"Tek kat prefabrik, 2+1, 85 m²\" veya \"Tek kat çelik, 2+1, 88 m²\") ön onay planını hazırlarım. Gönderdiğiniz dosyayı Lokman Bey'e ilettim.",
+ "onay_sesli_mesaj": "Lokman, 25 Aralık 2026 06:32:12 UTC: \"Okundu, yazıyor ve alnıtıyı 3. sesli mesajı onaylıyorum\" (İE-49, D-276; eskiz IE49_eskiz.png, 3. sütun)",
+ "sesli_mesaj": "Sesli mesajınızı aldım ama dinleyemiyorum. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım. Ses kaydınızı Lokman Bey'e ilettim.",
+ "sesli_mesaj_kayit_inmedi": "Sesli mesajınızı aldım ama dinleyemiyorum. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım.",
+ "sesli_mesaj_cizim_okuma_kapali": "Sesli mesajınızı aldım ama dinleyemiyorum. Talebinizi yazın; ön onay planını hazırlarım. Ses kaydınızı Lokman Bey'e ilettim.",
+ "onay_ikinci_paket": "Lokman, 25 Aralık 2026 09:33:31 UTC, kart \"Onaylıyor musunuz: ikinci WhatsApp paketi resimdeki gibi olsun?\" → \"Evet, hepsi resimdeki gibi olsun\" (İE-52, D-280; IE52_sonuc.png)",
+ "video": "Videonuzu aldım ama izleyemiyorum. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım. Videonuzu Lokman Bey'e ilettim.",
+ "video_kayit_inmedi": "Videonuzu aldım ama izleyemiyorum. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım.",
+ "konum_istegi": "Arsanın yerini haritadan gönderin. Sevkiyat ve montaj için kullanırız. Zorunlu değildir.",
+ "konum_kaydedildi": "Konumu kaydettim.",
+ "konum_evsiz": "Konumu kaydettim. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım.",
+ "isaret_onay_degil": "👍 işaretinizi gördüm. Planı onaylamak için bu mesajdaki Onayla düğmesine basın.",
  "ornekler": {
   "Tek kat prefabrik, 2+1, 85 m²": {"talep": {"yapi_turu": "prefabrik", "kat_sayisi": 1, "oda_programi": "2+1", "alan_m2": 85}, "set": ["PA06", "PA05", "PA04"]},
   "Tek kat çelik, 2+1, 88 m²": {"talep": {"yapi_turu": "celik", "kat_sayisi": 1, "oda_programi": "2+1", "alan_m2": 88}, "set": ["Ç8801", "KT02", "KT03", "Ç8201"]}

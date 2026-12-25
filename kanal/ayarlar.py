@@ -65,6 +65,17 @@ VARSAYILAN = {
     # İE-39 PR-2 (D-90): havuz evinin açık planında bayinin "sağa yarım pano uzat" sözü koddan okunur (LLM ve ek çağrı yok); dış duvar
     # yarım pano (62,75 cm) kayar, "1 pano" 125,5 cm. Bugün sağ ve ön duvar; kural tutmazsa bayiye gerekçe gider. Kapalıyken bugünkü yol.
     "yarim_pano": {"acik": False},
+    # İE-49 (D-276): gönderici cevap verilecek mesajı "okundu" yapar (mavi tik), iş sürerken "yazıyor" gösterir. Mesaj değildir, ücreti yoktur.
+    "okundu_yaziyor": {"acik": False},
+    # İE-49 (D-276): bayi arka arkaya yazdıysa her cevabın ilk satırı kendi mesajını alıntılar; tek mesajda alıntı yok.
+    "alintili_cevap": {"acik": False},
+    # İE-51 (D-279): plan ve çatı seçimi kayan resim kartlarıyla (kanal/kartlar.py). `taban_url`: kart resimlerinin https adresi
+    # (https://<alan>/kart); `vps/kart_ac.sh` ikisini birlikte yazar. İsteğe bağlı `oran`: kart resminin eni ÷ boyu. Kapalıyken, adres
+    # yokken ya da kart kurulamazsa bugünkü üçlü görsel ve düğmeler gider.
+    "kayan_kart": {"acik": False, "taban_url": None},
+    # İE-52 (D-280): plan onaylanınca bayiden arsanın konumu WhatsApp'ın kendi "Konum gönder" düğmesiyle istenir (kanal/konum.py); ev başına
+    # bir ek mesaj. Kapalıyken istenmez; bayinin kendiliğinden gönderdiği konum yine kaydedilir.
+    "konum_isteme": {"acik": False},
 }
 ANAHTARLAR = tuple(VARSAYILAN)
 SABLON_ANAHTARLARI = ("sablon_patron_bildirim", "sablon_bayi_dosyalar_hazir", "sablon_muhendis_kontrol", "sablon_muhendis_hatirlatma",
@@ -85,11 +96,17 @@ def oku(veri) -> dict:
     if isinstance(d, dict):
         for k, v in d.items():
             if k in ("llm", "plan_uretimi", "llm_once_revizyon", "banka_germe", "gorsel_okuma", "talep_formu", "bayi_kaydi",
-                     "yarim_pano") and isinstance(v, dict):
+                     "yarim_pano", "okundu_yaziyor", "alintili_cevap", "kayan_kart", "konum_isteme") and isinstance(v, dict):
                 a[k] = {**a[k], **v}
             else:
                 a[k] = v
     return a
+
+
+def acik_mi(ayar: dict, anahtar: str) -> bool:
+    """`{"acik": true}` biçimli ayar açık mı. Başka biçim (elle yazılmış `true`) kapalı sayılır; hata yükselmez."""
+    v = ayar.get(anahtar)
+    return isinstance(v, dict) and v.get("acik") is True
 
 
 def yaz(veri, anahtar: str, deger) -> dict:
@@ -132,6 +149,7 @@ def _sablon_kaliplari():
     import meta_api as _M
     return _M.SABLON_AD_KALIBI, _M.SABLON_DIL_KALIBI
 MANTIKSAL = ("enabled", "dry_run", "patron_teknik_not", "mesaj_katmani")
+ACIK_BICIMLI = ("okundu_yaziyor", "alintili_cevap", "kayan_kart")   # İE-49, İE-51: değer {"acik": true} ya da {"acik": false}
 
 
 def main(argv=None) -> int:
@@ -154,6 +172,8 @@ def main(argv=None) -> int:
         deger = deger_coz(ns.deger)
         if ns.anahtar in MANTIKSAL and not isinstance(deger, bool):
             print(f"DUR: {ns.anahtar} için değer true ya da false olmalı", file=sys.stderr); return 1
+        if ns.anahtar in ACIK_BICIMLI and not (isinstance(deger, dict) and isinstance(deger.get("acik"), bool)):
+            print(f"DUR: {ns.anahtar} için değer '{{\"acik\": true}}' ya da '{{\"acik\": false}}' olmalı", file=sys.stderr); return 1
         if ns.anahtar == "mode" and deger not in MODLAR:
             print(f"DUR: mode şunlardan biri olmalı: {', '.join(MODLAR)}", file=sys.stderr); return 1
         if ns.anahtar == "enabled_at" and not isinstance(deger, int):

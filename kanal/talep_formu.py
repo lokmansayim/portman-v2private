@@ -41,6 +41,7 @@ alan listesi kartı 14 Kasım 2026 20:40 UTC "Evet, bu listeyle kur"):
     eski formdan gelen "trapez" ve "osb_trapez" cevapları okunmaya devam eder (`C_KAPLAMA`)."""
 from __future__ import annotations
 
+import base64
 import json
 import re
 from pathlib import Path
@@ -124,8 +125,30 @@ KOSE_KISA_CM, KOSE_UZUN_CM = 20.0, 10.0                                         
 KENAR_EN_COK_M = 40.0                                                               # bundan büyük kenar santimetre sayılır (700 → 7 m)
 
 
+RESIM_EN_COK = 100 * 1024                                                           # Meta: seçenek resmi en çok 100 KB (Flow JSON 6.0)
+
+
 def tanim(tur: str) -> dict:
-    return json.loads((FORMLAR / f"{tur}.json").read_text(encoding="utf-8"))
+    """Formun Flow JSON'u. Dosyada `kaynak` yazıyorsa (İE-51, `standart_resimli`) form o formdan türer (`_resimli`)."""
+    t = json.loads((FORMLAR / f"{tur}.json").read_text(encoding="utf-8"))
+    return _resimli(tanim(t["kaynak"]), t["alanlar"]) if "kaynak" in t else t
+
+
+def _resimli(form: dict, alanlar: dict) -> dict:
+    """Kaynak formun adı verilen alanlarının yalnız görünüşünü değiştirir (tür, seçeneğin resmi ya da rengi). Kimlik, yazı, seçili gelen
+    değer ve gönderilen cevap kaynağınkidir. Kaynakta olup tarifte olmayan seçenek KeyError verir: resimsiz seçenek sessizce girmez."""
+    kutular = {c.get("name"): c for e in form["screens"] for c in e["layout"]["children"]}
+    for ad, t in alanlar.items():
+        kutular[ad].update(t["alan"])
+        for s in kutular[ad]["data-source"]:
+            ek = dict(t["secenekler"][s["id"]]); resim = ek.pop("resim", None)
+            if resim:
+                veri = (FORMLAR / resim).read_bytes()
+                if len(veri) > RESIM_EN_COK:
+                    raise ValueError(f"{resim} {len(veri)} bayt; en çok {RESIM_EN_COK}")
+                ek["image"] = base64.b64encode(veri).decode("ascii")
+            s.update(ek)
+    return form
 
 
 def talep_tokeni(iz: str, taslaktan: bool = False) -> str:
