@@ -24,6 +24,9 @@ os.umask(0o077)
 SURUM = "kanal-v2.0"    # İE-06: tek sunucu; v1.3 mesaj katmanı (image, interactive, buton kimlikleri) aynen
 GELEN_YAZILI = ("text", "button", "interactive")
 GORSEL_TURLERI = ("image", "document")      # İE-20: `gorsel_okuma.acik` iken okunan gelen medya (plan resmi, el çizimi, PDF)
+# İE-49 (D-276): sesli mesajın cevabı; hedef örnek testler/bayi_metinleri/hedef.json › sesli_mesaj*
+SES_CEVABI = "Sesli mesajınızı aldım ama dinleyemiyorum. {istek}; ön onay planını hazırlarım."
+SES_ILETILDI = " Ses kaydınızı Lokman Bey'e ilettim."
 # Kısa cevaplı sorular buton taşır (kimlik dilbilgisi: kanal/etkilesim.py). Metinle cevap yolu her zaman açık kalır.
 SORU_BUTONLARI = {"pencere_islem": [("q:pencere_islem:degistir", "Değiştir"), ("q:pencere_islem:ekle", "Ekle")],
                   "yeni_mi_degisiklik": [("q:yeni_mi_degisiklik:yeni", "Yeni talep"), ("q:yeni_mi_degisiklik:degisiklik", "Değişiklik")]}
@@ -334,6 +337,14 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     form = gelen.get("form") if isinstance(gelen.get("form"), dict) else None    # İE-20 PR-2: talep ya da revizyon formunun cevabı
     medya = gorsel_acik(settings) and (gelen.get("type") in GORSEL_TURLERI      # İE-20: çizim okunur (kalıcı akış dosyayı indirip okur)
                                        or (form is not None and form.get("tur") == "talep" and bool(form.get("dosyalar"))))
+    if gelen.get("type") == "audio":              # İE-49: ses dinlenmez, yazıya çevrilmez; kayıt panelde ("ses" kaydını kalici.bir_is yazar)
+        indi = bool(((cikarim or {}).get("ses") or {}).get("indi"))
+        ekle(SES_CEVABI.format(istek="Talebinizi yazın ya da çizimini gönderin" if gorsel_acik(settings) else "Talebinizi yazın")
+             + (SES_ILETILDI if indi and not patron_mu else ""))
+        patrona(f"Portman: {kim} sesli mesaj gönderdi. " + ("Panelden indirip dinleyebilirsiniz." if indi
+                                                             else "Ses kaydı indirilemedi."))
+        sonuc.update(eylem="cevapla", gerekce="sesli mesaj", ses="indi" if indi else "inmedi")
+        return {"satirlar": satirlar, "sonuc": sonuc}
     if not medya and (gelen.get("type") not in GELEN_YAZILI or not ((gelen.get("text") or "").strip() or gelen.get("reply_id"))):
         from beyin.karar import ORNEK_METNI                # BK-28 (pano 196): çalışan örnekler, tek kaynak
         ekle(f"Şu an yalnız yazılı talepleri işleyebiliyorum. Talebinizi yazıyla iletirseniz (örn. {ORNEK_METNI}) ön onay planını hazırlarım."

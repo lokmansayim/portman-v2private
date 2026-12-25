@@ -225,6 +225,12 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
                    if gelen.get("bayi") else {"durum": "atlandi", "neden": "kayıtsız gönderen"}}
         if not depo.cikarim_kaydet(j["id"], sahip, cikarim):
             return {"durum": "atildi", "is_id": j["id"], "neden": "kira kaybedildi (okuma kaydı)"}
+    ses = gelen.get("type") == "audio" and not muhendis_mu
+    if ses and "ses" not in (cikarim or {}):
+        # İE-49: "Ses kaydınızı Lokman Bey'e ilettim" yalnız kayıt gerçekten indiyse yazılır (gönderici indirir; LLM yok, ses dinlenmez)
+        cikarim = {**(cikarim or {}), "ses": {"indi": medya_bekle(depo, gelen, settings, en_cok_sn=SES_BEKLE_SN) is not None}}
+        if not depo.cikarim_kaydet(j["id"], sahip, cikarim):
+            return {"durum": "atildi", "is_id": j["id"], "neden": "kira kaybedildi (ses kaydı)"}
     if yazili and cikarim is None and not muhendis_mu and not kayit_mu:
         if gelen.get("reply_id"):                    # İE-04: buton/liste cevabı; LLM çağrılmaz, kimlik kayıtla doğrulanır
             etk = ET.coz(gelen, d, depo.giden_satiri)
@@ -257,7 +263,7 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
             def ara_gonder(metin: str) -> dict | None:    # İE-14 (inceleme C7): "hazırlıyorum" uzun üretimden önce, ayrılmış sırayla gider
                 s = W.giden_metin(gelen, metin, depo.ERKEN_SIRA)
                 return s if depo.ara_satir_yaz(j["id"], sahip, gelen["id"], s) else None
-            cikti = W.isle(gelen, settings, k=k, cikarim=cikarim if (yazili or gorsel) else None, proje_koku=hazirlik, giden_bul=depo.giden_satiri, katalog=katalog,
+            cikti = W.isle(gelen, settings, k=k, cikarim=cikarim if (yazili or gorsel or ses) else None, proje_koku=hazirlik, giden_bul=depo.giden_satiri, katalog=katalog,
                            ek_kaydet=ek_kaydet, ara_gonder=ara_gonder)
             # Onay denetimi kuralın sonucuna bakar: hangi yoldan olursa olsun (ör. süresi dolan D-01 sorusundan sonra) bir onay
             # kaydedildiyse, onay bayinin gördüğü revizyona bağlanabiliyor mu diye sınanır; bağlanamıyorsa onay yazılmaz.
@@ -314,13 +320,17 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
 
 MEDYA_BEKLE_SN = 60                 # İE-20: gelen dosyanın indirilmesi beklenir (gönderici her turda indirir; çoğu birkaç saniye)
 DOSYA_KAYDI_SN = 10                 # webhook mesajı ve dosya kaydını ayrı yazar: dosya kaydı bu kadar beklenir
+SES_BEKLE_SN = 30                   # İE-49: ses kaydı en çok bu kadar beklenir (cevap kaydın içeriğine bağlı değil)
 
 
-def medya_bekle(depo: Depo, gelen: dict, settings: dict, uyu=time.sleep) -> dict | None:
+def medya_bekle(depo: Depo, gelen: dict, settings: dict, uyu=time.sleep, en_cok_sn: float | None = None) -> dict | None:
     """İE-20: gelen mesajın dosyası indirilene kadar bekler ve kaydını döner ({yol, mime, boyut, sha256, …}). Dosya kaydı
     `DOSYA_KAYDI_SN` içinde gelmezse (webhook mesajı önce, dosya kaydını hemen sonra yazar; kayıtsız gönderenin medya sınırında
-    hiç yazılmaz), gönderici üç denemede indiremediyse ya da süre dolduysa None. Ajan WhatsApp'a bağlanmaz: indirme göndericinin işidir."""
+    hiç yazılmaz), gönderici üç denemede indiremediyse ya da süre dolduysa None. Ajan WhatsApp'a bağlanmaz: indirme göndericinin işidir. en_cok_sn: ayardaki
+    süreden kısa bir tavan (İE-49, ses)."""
     bekle = float((settings.get("gorsel_okuma") or {}).get("bekle_sn", MEDYA_BEKLE_SN))
+    if en_cok_sn is not None:
+        bekle = min(bekle, en_cok_sn)
     gecen = 0.0                                     # beklenen süre (saniyelik uykular)
     while True:
         d = depo.mesajin_dosyasi(gelen["id"])

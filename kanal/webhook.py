@@ -39,6 +39,7 @@ GELECEK_SN = 60
 NABIZ_SINIR_SN = 180                # ajan ve gönderici nabzı bundan eskiyse /saglik 503
 NABIZ_SH_SINIR_SN = 900             # nabiz.sh'nin dosyası bundan eskiyse /saglik 503 (zamanlayıcı 5 dk)
 MEDYA_INDIRILEN = ("image", "document")   # indirilen gelen medya türleri (IE-06: görsel ve belge)
+MEDYA_INDIRILEN_KAYITLI = ("audio",)          # İE-49: ses kaydı yalnız sahiplenilen gönderenden (Lokman panelden indirip dinler)
 KAYITSIZ_MEDYA_SINIRI = 3           # kayıtsız gönderen başına 24 saatte indirilen dosya tavanı
 SURUM_DOSYASI = KOD.parent / "SURUM"
 
@@ -121,9 +122,10 @@ def mesaj_isle(k: Kanal, m: dict, adlar: dict, ayar: dict, simdi: int) -> str:
         r = k.depo.kayitsiz_mesaj_kaydet(satir, None if eski else ayar.get("kayitsiz_cevap"), kayit=adim)
         etiket = ("kayit:" + r["kayit"]) if r.get("kayit") else "kayitsiz"
         sonuc = (etiket + ("+cevap" if r["cevap"] else "")) if r["yeni"] else "tekrar"
-    # Medya: yalnız görsel ve belge indirilir (video, ses, çıkartma yalnız kayıt). Kayıtsız gönderen için 24 saatte en çok
+    # Medya: görsel, belge ve (İE-49) sahiplenilen gönderenin sesi indirilir; video ve çıkartma yalnız kayıt. Kayıtsız gönderen için 24 saatte en çok
     # KAYITSIZ_MEDYA_SINIRI dosya (disk ve Meta indirme kotası; hattı bilen herkes dosya yollayabilir).
-    dosyalar = [(medya_id, dosya_adi, mime)] if medya_id and tur in MEDYA_INDIRILEN else []
+    inecek = MEDYA_INDIRILEN + (MEDYA_INDIRILEN_KAYITLI if sonuc == "sahiplenildi" else ())
+    dosyalar = [(medya_id, dosya_adi, mime)] if medya_id and tur in inecek else []
     dosyalar += [(d["id"], d.get("file_name"), d.get("mime_type")) for d in (satir.get("form") or {}).get("dosyalar") or []]   # formdaki dosya
     if sonuc != "tekrar":
         for medya_id, dosya_adi, mime in dosyalar:

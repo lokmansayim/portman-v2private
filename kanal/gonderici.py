@@ -11,7 +11,9 @@ Kurallar (feature.php ile aynı; docs/is_emirleri/IE-06.md):
   - BK-07: rol='test' kartından (kuru koşu) doğan ya da ona giden satır dry_run'dan bağımsız her zaman tutulur ('test_karti');
   - messages POST'u başladıktan sonra her hata 'belirsiz' sayılır ve otomatik tekrar edilmez; medya yükleme/doğrulama hatası
     POST'tan önce olduğu için bir kez daha denenir (document/image/interactive), etkileşim sınırı hatası denenmez;
-  - yüklenen medyanın kimliği satırda saklanır, yeniden denemede yeniden yüklenmez.
+  - yüklenen medyanın kimliği satırda saklanır, yeniden denemede yeniden yüklenmez;
+  - İE-49: `okundu_yaziyor.acik` iken cevap verilecek mesaj "okundu" yapılır ve iş sürerken "yazıyor" görünür (`okundu_bildir`);
+    `alintili_cevap.acik` iken bayi arka arkaya yazdıysa cevabın ilk satırı kendi mesajını alıntılar.
 Sırlar /etc/portman/whatsapp.env'den (systemd EnvironmentFile); günlüğe anahtar, numara ve metin yazılmaz.
 Komut satırı: python kanal/gonderici.py [--tek] (PORTMAN_PG_DSN, PORTMAN_KANAL_DIR, WA_* ortam değişkenleri)
 """
@@ -68,6 +70,18 @@ class GonderenMeta:
         if simdi - z > self._TEST_KARTI_TAZE_SN:
             kume = frozenset(self.depo.test_kartlari()); self._test_kartlari = (simdi, kume)
         return numara in kume
+
+    def _alinti(self, r: dict) -> str | None:
+        """Bu satırın alıntılayacağı gelen mesaj (İE-49; kural Depo.alinti_gerekir) ya da None. Hata cevabı düşürmez: alıntısız gider."""
+        if (self.ayar_oku().get("alintili_cevap") or {}).get("acik") is not True:
+            return None
+        try:
+            if self.depo.alinti_gerekir(r["id"], r["mesaj_id"]):
+                self.depo.alinti_yaz(r["id"], r["mesaj_id"])
+                return str(r["mesaj_id"])
+        except Exception as e:
+            log("alıntı kurulamadı:", kimlik_izi(r["mesaj_id"]), type(e).__name__)
+        return None
 
     def __call__(self, r: dict) -> str:
         gelen = r.get("gelen") or {}
@@ -131,7 +145,9 @@ class GonderenMeta:
                     baslik_medya = medya
                 else:
                     medya_id = medya
-            yuk = M.mesaj_yuku(satir, alici, medya_id=medya_id, baslik_medya_id=baslik_medya)
+            # İE-49: yalnız ajanın bayiye cevabı alıntılar; bildirim, panel ve şablon satırı değil
+            alinti = self._alinti(r) if kaynak == "ajan" and not bildirim and not sablon else None
+            yuk = M.mesaj_yuku(satir, alici, medya_id=medya_id, baslik_medya_id=baslik_medya, alinti_id=alinti)
         except M.DosyaGecersiz as e:
             raise K.Gonderilmedi(f"Yükleme/doğrulama başarısız; gönderilmedi. {e}") from None
         except (M.EtkilesimGecersiz, M.SablonGecersiz, ValueError) as e:
@@ -144,6 +160,22 @@ class GonderenMeta:
             raise K.YenidenDene("Gönderilmedi: disabled_before_send")
         cevap = self.istemci.gonder(yuk)                            # buradan sonra her hata belirsizdir (kalici.gonder)
         return M.kabul_edilen_wamid(cevap, alici)
+
+
+# ───────────────────────── İE-49: okundu / yazıyor ─────────────────────────
+def okundu_bildir(depo: Depo, istemci: M.GraphIstemci, en_fazla: int = 5) -> dict:
+    """Cevap verilecek mesajı "okundu" yapar; işi sürüyorsa "yazıyor"u da gösterir ve yeniler. Mesaj değildir, ücreti yoktur.
+    Hata günlüğe yazılır, cevapların gönderimini durdurmaz."""
+    say = {"bildirildi": 0, "hata": 0}
+    for m in depo.okundu_adaylari(istemci.ayar.phone_number_id, en_fazla):
+        depo.okundu_denendi(m["id"])
+        try:
+            istemci.okundu(m["id"], yaziyor=bool(m["suruyor"]))
+            depo.okundu_kaydet(m["id"]); say["bildirildi"] += 1
+        except Exception as e:
+            say["hata"] += 1
+            log("okundu bildirilemedi:", kimlik_izi(m["id"]), type(e).__name__, M.maskele(str(e), istemci.ayar.access_token)[:160])
+    return say
 
 
 # ───────────────────────── gelen medya ─────────────────────────
@@ -191,6 +223,11 @@ def tur(depo: Depo, gonderen: GonderenMeta, istemci: M.GraphIstemci, veri: Path 
         if say["dry_run"]:
             say["tutuldu"] = depo.dry_run_tut()
         else:
+            if (ayar.get("okundu_yaziyor") or {}).get("acik") is True:
+                try:
+                    say["okundu"] = okundu_bildir(depo, istemci)      # cevaplardan önce: tik ve "yazıyor" ilk cevaptan önce görünsün
+                except Exception as e:
+                    log("okundu turu hatası:", type(e).__name__, M.maskele(str(e), istemci.ayar.access_token)[:160])
             say.update(K.gonder(depo, gonderen, en_fazla=20))
     if istemci.ayar.access_token:
         say["medya"] = medya_indir(depo, istemci, veri)

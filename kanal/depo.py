@@ -970,6 +970,54 @@ class Depo:
             return c.execute("UPDATE giden SET durum = 'gonderilmedi', hata = 'dry_run: gönderilmedi (sonradan da gönderilmez)' "
                              "WHERE durum = 'bekliyor'").rowcount
 
+    # ───────────────────────── İE-49: okundu / yazıyor ve alıntılı cevap ─────────────────────────
+    OKUNDU_TAZE_SN = 600            # bundan eski mesaja bildirim gitmez (gönderici ya da ayar kapalıyken birikenler)
+    YAZIYOR_YENILE_SN = 20          # Meta "yazıyor"u 25 saniye sonra kaldırır; iş sürerse önce yenilenir (başarısız deneme de bu arayla)
+    YAZIYOR_EN_COK = 9              # mesaj başına en çok bildirim (~3 dakika)
+    ARKA_ARKAYA_SN = 900            # cevapsız önceki mesaj bundan eskiyse "arka arkaya" sayılmaz
+
+    def okundu_adaylari(self, phone_number_id: str, en_fazla: int = 5) -> list[dict]:
+        """Okundu bildirilecek mesajlar: {id, suruyor}. Sahiplenilmiş (cevap verilecek) taze mesaj hiç bildirilmediyse; ya da işi sürüyorsa
+        ve son bildirim eskidiyse (aynı bayinin yalnız son açık mesajı yenilenir). Test kartı (kuru koşu) ve başka numaradan gelen girmez."""
+        acik = "('sirada', 'isleniyor')"
+        with self.baglan() as c:
+            return c.execute(
+                f"SELECT m.id, j.durum IN {acik} AS suruyor FROM mesajlar m JOIN isler j ON j.mesaj_id = m.id "
+                "WHERE m.sahiplenildi AND m.alindi > now() - make_interval(secs => %s) AND m.yaziyor_sayisi < %s "
+                "AND (m.yaziyor_bildirildi IS NULL OR m.yaziyor_bildirildi < now() - make_interval(secs => %s)) "
+                "AND m.id LIKE 'wamid.%%' AND m.ham->>'source' = 'Meta imzalı webhook' AND m.ham->>'phone_number_id' = %s "
+                "AND NOT EXISTS (SELECT 1 FROM bayiler b WHERE b.numara = m.gonderen AND b.rol = 'test') "
+                f"AND (m.okundu_bildirildi IS NULL OR (j.durum IN {acik} AND NOT EXISTS (SELECT 1 FROM mesajlar s JOIN isler sj ON sj.mesaj_id = s.id "
+                f"     WHERE s.gonderen = m.gonderen AND s.sahiplenildi AND sj.durum IN {acik} AND (s.wa_zamani, s.alindi) > (m.wa_zamani, m.alindi)))) "
+                "ORDER BY m.alindi LIMIT %s",
+                (self.OKUNDU_TAZE_SN, self.YAZIYOR_EN_COK, self.YAZIYOR_YENILE_SN, str(phone_number_id), en_fazla)).fetchall()
+
+    def okundu_denendi(self, mesaj_id: str) -> None:
+        """Dış çağrıdan önce: deneme sayılır. Meta hata verirse aynı mesaj her turda değil, YAZIYOR_YENILE_SN arayla yeniden denenir."""
+        with self.baglan() as c, c.transaction():
+            c.execute("UPDATE mesajlar SET yaziyor_bildirildi = now(), yaziyor_sayisi = yaziyor_sayisi + 1 WHERE id = %s", (mesaj_id,))
+
+    def okundu_kaydet(self, mesaj_id: str) -> None:
+        with self.baglan() as c, c.transaction():
+            c.execute("UPDATE mesajlar SET okundu_bildirildi = coalesce(okundu_bildirildi, now()) WHERE id = %s", (mesaj_id,))
+
+    def alinti_gerekir(self, satir_id_: str, mesaj_id: str) -> bool:
+        """Bu satır bayinin mesajını alıntılasın mı: bayi arka arkaya yazdıysa evet, tek mesajda hayır. Arka arkaya: bu mesajdan sonra bir mesajı
+        daha var, ya da bu mesaj geldiğinde önceki mesajı cevap almamıştı. Cevabın yalnız ilk giden satırı alıntılar."""
+        with self.baglan() as c:
+            return c.execute(
+                "SELECT 1 FROM mesajlar m WHERE m.id = %(m)s AND m.sahiplenildi "
+                "AND NOT EXISTS (SELECT 1 FROM giden g WHERE g.mesaj_id = m.id AND g.alinti_id IS NOT NULL AND g.id <> %(g)s) "
+                "AND EXISTS (SELECT 1 FROM mesajlar d WHERE d.gonderen = m.gonderen AND d.sahiplenildi AND d.id <> m.id AND ("
+                "    (d.wa_zamani, d.alindi) > (m.wa_zamani, m.alindi) "
+                "    OR (d.alindi > m.alindi - make_interval(secs => %(sn)s) AND NOT EXISTS (SELECT 1 FROM giden g WHERE g.mesaj_id = d.id "
+                "        AND g.alici = d.gonderen AND g.kabul_zamani <= m.alindi))))",
+                {"m": mesaj_id, "g": satir_id_, "sn": self.ARKA_ARKAYA_SN}).fetchone() is not None
+
+    def alinti_yaz(self, satir_id_: str, mesaj_id: str) -> None:
+        with self.baglan() as c, c.transaction():
+            c.execute("UPDATE giden SET alinti_id = %s WHERE id = %s", (mesaj_id, satir_id_))
+
     # ───────────────────────── İE-06: gelen medya ─────────────────────────
     def gelen_dosya_ekle(self, mesaj_id: str, medya_id: str, dosya_adi: str | None, mime: str | None) -> None:
         with self.baglan() as c, c.transaction():

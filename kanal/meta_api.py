@@ -31,6 +31,7 @@ GORSEL_ALTYAZI = 1024
 PDF_EN_COK = 25 * 1024 * 1024
 GORSEL_EN_COK = 5 * 1024 * 1024
 MEDYA_INDIRME_EN_COK = 25 * 1024 * 1024
+OKUNDU_ZAMAN_ASIMI_SN = 10                      # İE-49: okundu / yazıyor bildirimi
 GOVDE_EN_COK = 2 * 1024 * 1024                  # webhook gövdesi (feature.php: 2 MiB)
 DURUMLAR = ("sent", "delivered", "read", "failed")
 TESLIM_SIRASI = {"accepted": 0, "sent": 1, "failed": 2, "delivered": 3, "read": 4}
@@ -371,12 +372,25 @@ def sablon_yuku(satir: dict) -> dict:
     return out
 
 
-def mesaj_yuku(satir: dict, alici: str, medya_id: str | None = None, baslik_medya_id: str | None = None) -> dict:
+def okundu_yuku(mesaj_id: str, yaziyor: bool = False) -> dict:
+    """İE-49: gelen mesajı "okundu" yapar (bayide mavi tik). yaziyor: bayide "yazıyor" görünür; ilk cevapla ya da 25 saniye sonra kendiliğinden
+    kalkar. Mesaj değildir: alıcısı ve wamid'i yoktur."""
+    if not wamid_gecerli(mesaj_id):
+        raise ValueError("wamid")
+    yuk: dict = {"messaging_product": "whatsapp", "status": "read", "message_id": str(mesaj_id)}
+    if yaziyor:
+        yuk["typing_indicator"] = {"type": "text"}
+    return yuk
+
+
+def mesaj_yuku(satir: dict, alici: str, medya_id: str | None = None, baslik_medya_id: str | None = None, alinti_id: str | None = None) -> dict:
     """Giden satırın (hosting biçimi: kind, body, filename, interactive) Meta messages yükü. biz_opaque_callback_data = satır id:
     Meta durum bildiriminde geri gelir, wamid yazılamamış satır bununla eşlenir. kind 'template' (İE-07): Meta onaylı şablon,
-    24 saat penceresi dışında da gider (utility; ücretli)."""
+    24 saat penceresi dışında da gider (utility; ücretli). alinti_id (İE-49): cevabın alıntıladığı gelen mesaj (wamid)."""
     kind = str(satir.get("kind") or "text")
     yuk: dict = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": alici, "biz_opaque_callback_data": satir["id"]}
+    if alinti_id:
+        yuk["context"] = {"message_id": str(alinti_id)}
     govde = str(satir.get("body") or "")
     if kind == "template":
         yuk["type"] = "template"; yuk["template"] = sablon_yuku(satir)
@@ -498,6 +512,12 @@ class GraphIstemci:
 
     def gonder(self, yuk: dict) -> dict:
         return self._json("POST", f"{self.ayar.phone_number_id}/messages", body=yuk)
+
+    def okundu(self, mesaj_id: str, yaziyor: bool = False) -> None:
+        """İE-49: okundu (ve "yazıyor") bildirimi. Kısa zaman aşımı: bekleyen cevapların gönderimini geciktirmesin."""
+        cevap = self._json("POST", f"{self.ayar.phone_number_id}/messages", body=okundu_yuku(mesaj_id, yaziyor), timeout=OKUNDU_ZAMAN_ASIMI_SN)
+        if cevap.get("success") is not True:
+            raise MetaHatasi("read_response")
 
     def medya_yukle(self, yol: Path, mime: str, dosya_adi: str) -> str:
         ctype, govde = _multipart({"messaging_product": "whatsapp", "type": mime}, ("file", dosya_adi, mime, Path(yol).read_bytes()))
