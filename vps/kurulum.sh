@@ -606,7 +606,8 @@ if [ ! -f "$KOK/data/settings.json" ]; then
  "gorsel_okuma": {"acik": false, "model": "claude-opus-5-5", "effort": "medium", "timeout_s": 180, "max_tokens": 8000, "bekle_sn": 60, "ikinci_bakis": false, "okuma_sayisi": 1},
  "talep_formu": {"acik": false, "talep_flow_id": null, "revizyon_flow_id": null, "taslak": true},
  "bayi_kaydi": {"acik": false, "gunluk_en_cok": 10},
- "yarim_pano": {"acik": false}
+ "yarim_pano": {"acik": false},
+ "standart_adimi": {"acik": false}
 }
 EOF
   chmod 640 "$KOK/data/settings.json"

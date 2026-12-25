@@ -3,7 +3,8 @@
 Kimlik dilbilgisi (docs/is_emirleri/IE-04-mesaj-katmani.md): s:<set>:<kod> seçim · o:<is_emri_no>:<rev> onay ·
 r:<is_emri_no>:<rev> revizyon isteği · q:<alan>:<deger> bekleyen sorunun kısa cevabı · c:<iz>:d|z çizim okumasının teyidi (İE-20:
 Doğru / Düzelt; <iz> konuşmadaki `cizim_okuma.iz`) · y:<iz>:prefabrik|celik yapı tipi (İE-20 PR-6: talep formundan önce iki düğme;
-<iz> sorunun gittiği mesajın izi, durum tutmaz).
+<iz> sorunun gittiği mesajın izi, durum tutmaz) · t:<is_emri_no>:<rev> teklif iste · d:<is_emri_no>:<rev> değiştir ·
+g:<is_emri_no>-r<rev>:plan|cati|ozellik|standart onaydan sonraki adım (İE-50, D-277; kanal/standart_adimi.py).
 
 Kural: görünen başlık metni tek başına seçim kimliği sayılmaz. Kimlik çözülür; cevabın verildiği giden mesaj (context_id →
 giden satırı) bulunabiliyorsa kimliğin o mesajın butonları arasında olduğu doğrulanır; sonra güncellik denetlenir. Güncel
@@ -13,8 +14,9 @@ deterministik bir Talep'e çevrilir. Serbest metin bu dosyaya girmez (LLM yolu d
 from __future__ import annotations
 import re
 
-BUTON_ID = re.compile(r"^(s|o|r|q|c|y):([^:]{1,120}):([^:]{1,60})$")
+BUTON_ID = re.compile(r"^(s|o|r|q|c|y|t|d|g):([^:]{1,120}):([^:]{1,60})$")
 YAPI_TIPI = {"prefabrik": "prefabrik", "celik": "çelik"}       # y:<iz>:<deger> → bayinin sözü gibi okunan metin
+ADIMLAR = {"plan": "plan", "cati": "çatı", "ozellik": "özellikler", "standart": "standart kalsın"}      # g:<plan>:<adım> (İE-50)
 KISA_CEVAP = {  # q:<alan>:<deger> → kural katmanının okuyacağı metin
     "pencere_islem": {"degistir": "değiştir", "ekle": "ekle"},
     "yeni_mi_degisiklik": {"yeni": "yeni", "degisiklik": "değişiklik"},
@@ -103,6 +105,22 @@ def coz(gelen: dict, d: dict | None, giden_bul=None) -> dict:
                     "talep": _talep("onay", f"{a} r{rev:02d} onaylandı (buton)"), "not": f"onay butonu: {a} r{rev:02d}"}
         return {"gecerli": True, "tur": "revize", "kimlik": kimlik, "metin": "revize et",
                 "talep": _talep("red", f"{a} r{rev:02d} için değişiklik istendi (buton)"), "not": f"revizyon butonu: {a} r{rev:02d}"}
+    if tur in ("t", "d", "g"):                       # İE-50 (D-277): özetin düğmeleri ve geri dönülen adım
+        import standart_adimi as SA
+        st = SA.aktif(d)
+        eski = (a != f"{guncel[0]}-r{guncel[1]:02d}") if tur == "g" else (a, b) != (guncel[0], str(guncel[1]))
+        if st is None or eski or (tur != "g" and st.get("durum") == "form") or (tur == "g" and b not in ADIMLAR):
+            return {"gecerli": False, "kimlik": kimlik, "neden": "eski adım düğmesi",
+                    "mesaj": "Bu düğme eski bir mesaja ait. " + (f"Güncel plan {guncel[0]} r{guncel[1]:02d}. " if guncel[0] else "")
+                             + "Son mesajdaki düğmeleri kullanın ya da isteğinizi yazın."}
+        if tur == "t":
+            return {"gecerli": True, "tur": "teklif", "kimlik": kimlik, "metin": "teklif istiyorum",
+                    "talep": _talep("onay", f"{a} r{guncel[1]:02d} için teklif istendi (buton)"), "not": f"teklif iste butonu: {a} r{guncel[1]:02d}"}
+        if tur == "d":
+            return {"gecerli": True, "tur": "degistir", "kimlik": kimlik, "metin": "değiştir",
+                    "talep": _talep("diger", "özette değişiklik istendi (buton)"), "not": "özet butonu: değiştir"}
+        return {"gecerli": True, "tur": "adim", "secim": b, "kimlik": kimlik, "metin": ADIMLAR[b],
+                "talep": _talep("diger", f"özette değişecek adım: {ADIMLAR[b]} (buton)"), "not": f"adım butonu: {b}"}
     if tur == "y":                                   # İE-20 PR-6: yapı tipi düğmesi; bayi "prefabrik" ya da "çelik" yazmış gibi yeni talep
         if b not in YAPI_TIPI:
             return {"gecerli": False, "kimlik": kimlik, "neden": "bilinmeyen yapı tipi", "mesaj": "Bu cevabı tanıyamadım; lütfen yazarak cevaplayın."}

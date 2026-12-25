@@ -137,6 +137,9 @@ def prefabrik_onay_kancasi(gelen: dict, d: dict | None, cikti: dict) -> None:
     if (gelen.get("role") or "bayi") not in ("bayi", "test") or celik_plani_mi(d) or sonuc.get("gerekce") != "plan onaylandı" \
             or not onay.get("kabul") or not onay.get("is_emri_no"):
         return
+    if sonuc.get("standart_adimi"):                   # İE-50 (D-277): onay ve "teklif istiyor" bildirimini adım yazdı (worker.isle)
+        sonuc["patron_bildirimi"] = "standart adımı"
+        return
     no, rev = str(onay["is_emri_no"]), int(onay.get("rev") or 1)
     kod = S.bayi_kodu(gelen.get("bayi"), gelen["sender"])
     satirlar = cikti["satirlar"]
