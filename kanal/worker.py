@@ -27,6 +27,12 @@ GORSEL_TURLERI = ("image", "document")      # İE-20: `gorsel_okuma.acik` iken o
 # İE-49 (D-276): sesli mesajın cevabı; hedef örnek testler/bayi_metinleri/hedef.json › sesli_mesaj*
 SES_CEVABI = "Sesli mesajınızı aldım ama dinleyemiyorum. {istek}; ön onay planını hazırlarım."
 SES_ILETILDI = " Ses kaydınızı Lokman Bey'e ilettim."
+# İE-52 (D-280): videonun cevabı; hedef örnek testler/bayi_metinleri/hedef.json › video*
+VIDEO_CEVABI = "Videonuzu aldım ama izleyemiyorum. {istek}; ön onay planını hazırlarım."
+VIDEO_ILETILDI = " Videonuzu Lokman Bey'e ilettim."
+# Dinlenmeyen ve izlenmeyen kayıt: tür → (çıkarımdaki adı, bayiye cevap, indiyse eki, Patron'a haber, indiyse eki, inmediyse eki)
+KAYITLI_MEDYA = {"audio": ("ses", SES_CEVABI, SES_ILETILDI, "sesli mesaj", "Panelden indirip dinleyebilirsiniz.", "Ses kaydı indirilemedi."),
+                 "video": ("video", VIDEO_CEVABI, VIDEO_ILETILDI, "video", "Panelden indirip izleyebilirsiniz.", "Video indirilemedi.")}
 # Kısa cevaplı sorular buton taşır (kimlik dilbilgisi: kanal/etkilesim.py). Metinle cevap yolu her zaman açık kalır.
 SORU_BUTONLARI = {"pencere_islem": [("q:pencere_islem:degistir", "Değiştir"), ("q:pencere_islem:ekle", "Ekle")],
                   "yeni_mi_degisiklik": [("q:yeni_mi_degisiklik:yeni", "Yeni talep"), ("q:yeni_mi_degisiklik:degisiklik", "Değişiklik")]}
@@ -337,14 +343,21 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     form = gelen.get("form") if isinstance(gelen.get("form"), dict) else None    # İE-20 PR-2: talep ya da revizyon formunun cevabı
     medya = gorsel_acik(settings) and (gelen.get("type") in GORSEL_TURLERI      # İE-20: çizim okunur (kalıcı akış dosyayı indirip okur)
                                        or (form is not None and form.get("tur") == "talep" and bool(form.get("dosyalar"))))
-    if gelen.get("type") == "audio":              # İE-49: ses dinlenmez, yazıya çevrilmez; kayıt panelde ("ses" kaydını kalici.bir_is yazar)
-        indi = bool(((cikarim or {}).get("ses") or {}).get("indi"))
-        ekle(SES_CEVABI.format(istek="Talebinizi yazın ya da çizimini gönderin" if gorsel_acik(settings) else "Talebinizi yazın")
-             + (SES_ILETILDI if indi and not patron_mu else ""))
-        patrona(f"Portman: {kim} sesli mesaj gönderdi. " + ("Panelden indirip dinleyebilirsiniz." if indi
-                                                             else "Ses kaydı indirilemedi."))
-        sonuc.update(eylem="cevapla", gerekce="sesli mesaj", ses="indi" if indi else "inmedi")
+    istek = "Talebinizi yazın ya da çizimini gönderin" if gorsel_acik(settings) else "Talebinizi yazın"
+    if gelen.get("type") in KAYITLI_MEDYA:        # İE-49, İE-52: ses dinlenmez, video izlenmez; kayıt panelde ("indi" kaydını kalici.bir_is yazar)
+        ad, cevap, iletildi, ne, indi_eki, inmedi_eki = KAYITLI_MEDYA[gelen["type"]]
+        indi = bool(((cikarim or {}).get(ad) or {}).get("indi"))
+        ekle(cevap.format(istek=istek) + (iletildi if indi and not patron_mu else ""))
+        patrona(f"Portman: {kim} {ne} gönderdi. " + (indi_eki if indi else inmedi_eki))
+        sonuc.update(eylem="cevapla", gerekce=ne, **{ad: "indi" if indi else "inmedi"})
         return {"satirlar": satirlar, "sonuc": sonuc}
+    if isinstance(gelen.get("konum"), dict):      # İE-52: arsanın konumu; evin kaydına depo yazar (işle aynı işlemde)
+        import konum as KO
+        no = KO.evin_nosu(gelen, getattr(k, "d", None), giden_bul)
+        ekle(KO.KAYDEDILDI if no else f"{KO.KAYDEDILDI} {istek}; ön onay planını hazırlarım.")
+        patrona(KO.PATRONA.format(kim=kim))
+        sonuc.update(eylem="cevapla", gerekce="konum", konum=no or "evsiz")
+        return {"satirlar": satirlar, "sonuc": sonuc, "konum": {"is_emri_no": no, **gelen["konum"], "mesaj_id": gelen["id"]}}
     if not medya and (gelen.get("type") not in GELEN_YAZILI or not ((gelen.get("text") or "").strip() or gelen.get("reply_id"))):
         from beyin.karar import ORNEK_METNI                # BK-28 (pano 196): çalışan örnekler, tek kaynak
         ekle(f"Şu an yalnız yazılı talepleri işleyebiliyorum. Talebinizi yazıyla iletirseniz (örn. {ORNEK_METNI}) ön onay planını hazırlarım."

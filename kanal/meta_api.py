@@ -260,13 +260,18 @@ def etkilesim_yuku(satir: dict, baslik_medya_id: str | None) -> dict:
     i = satir.get("interactive") if isinstance(satir.get("interactive"), dict) else {}
     tip = str(i.get("type") or "")
     govde = str(((i.get("body") or {}).get("text") if isinstance(i.get("body"), dict) else None) or satir.get("body") or "").strip()
-    if tip not in ("button", "list", "cta_url", "flow", "carousel"):
+    if tip not in ("button", "list", "cta_url", "flow", "carousel", "location_request_message"):
         raise EtkilesimGecersiz("interactive_invalid: type")
     if govde == "" or len(govde) > L["govde"]:
         raise EtkilesimGecersiz("interactive_invalid: body")
     out: dict = {"type": tip, "body": {"text": govde}}
     if tip == "carousel":
         out["action"] = {"cards": _kart_yukleri(i)}
+        return out
+    if tip == "location_request_message":           # İE-52: düğmenin yazısını ("Konum gönder") WhatsApp koyar; üst ve alt bilgi yok
+        if i.get("header") is not None or i.get("footer") is not None:
+            raise EtkilesimGecersiz("interactive_invalid: location header")
+        out["action"] = {"name": "send_location"}
         return out
     altbilgi = (i.get("footer") or {}).get("text") if isinstance(i.get("footer"), dict) else None
     if altbilgi is not None and str(altbilgi).strip() != "":

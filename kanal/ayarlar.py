@@ -73,6 +73,9 @@ VARSAYILAN = {
     # (https://<alan>/kart); `vps/kart_ac.sh` ikisini birlikte yazar. İsteğe bağlı `oran`: kart resminin eni ÷ boyu. Kapalıyken, adres
     # yokken ya da kart kurulamazsa bugünkü üçlü görsel ve düğmeler gider.
     "kayan_kart": {"acik": False, "taban_url": None},
+    # İE-52 (D-280): plan onaylanınca bayiden arsanın konumu WhatsApp'ın kendi "Konum gönder" düğmesiyle istenir (kanal/konum.py); ev başına
+    # bir ek mesaj. Kapalıyken istenmez; bayinin kendiliğinden gönderdiği konum yine kaydedilir.
+    "konum_isteme": {"acik": False},
 }
 ANAHTARLAR = tuple(VARSAYILAN)
 SABLON_ANAHTARLARI = ("sablon_patron_bildirim", "sablon_bayi_dosyalar_hazir", "sablon_muhendis_kontrol", "sablon_muhendis_hatirlatma",
@@ -93,7 +96,7 @@ def oku(veri) -> dict:
     if isinstance(d, dict):
         for k, v in d.items():
             if k in ("llm", "plan_uretimi", "llm_once_revizyon", "banka_germe", "gorsel_okuma", "talep_formu", "bayi_kaydi",
-                     "yarim_pano", "okundu_yaziyor", "alintili_cevap", "kayan_kart") and isinstance(v, dict):
+                     "yarim_pano", "okundu_yaziyor", "alintili_cevap", "kayan_kart", "konum_isteme") and isinstance(v, dict):
                 a[k] = {**a[k], **v}
             else:
                 a[k] = v

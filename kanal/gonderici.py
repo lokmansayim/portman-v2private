@@ -34,6 +34,7 @@ for _yol in (KOD.parent, KOD):
         sys.path.insert(0, str(_yol))
 
 import ayarlar as AY                                                       # noqa: E402
+import isaret as IS                                                        # noqa: E402
 import kalici as K                                                         # noqa: E402
 import meta_api as M                                                       # noqa: E402
 import nabiz as NB                                                         # noqa: E402
@@ -73,6 +74,8 @@ class GonderenMeta:
 
     def _alinti(self, r: dict) -> str | None:
         """Bu satırın alıntılayacağı gelen mesaj (İE-49; kural Depo.alinti_gerekir) ya da None. Hata cevabı düşürmez: alıntısız gider."""
+        if (r.get("gelen") or {}).get("type") == IS.TUR:              # İE-52: işaretin cevabı her zaman işaretlenen mesajı alıntılar
+            return str(r["gelen"]["context_id"])
         if not AY.acik_mi(self.ayar_oku(), "alintili_cevap"):
             return None
         try:
@@ -111,7 +114,8 @@ class GonderenMeta:
         gonderen_numara = str(gelen.get("sender") or "")
         if self._test_karti_mi(gonderen_numara) or (alici != gonderen_numara and self._test_karti_mi(alici)):
             raise K.Gonderilmedi("Gönderilmedi: test_karti (kuru koşu kartı; satır her zaman tutulur, dry_run gerekmez)")
-        son = self.depo.son_gelen_zamani(alici) if (bildirim or panel) else float(gelen.get("timestamp") or 0)
+        isaret = gelen.get("type") == IS.TUR                       # İE-52: işaret pencere açmaz; pencere bayinin son mesajından ölçülür
+        son = self.depo.son_gelen_zamani(alici) if (bildirim or panel or isaret) else float(gelen.get("timestamp") or 0)
         acik = bool(son) and time.time() - float(son) < PENCERE_SN
         satir = dict(r.get("satir") or {}); satir.update(id=r["id"], kind=r["kind"], body=r["govde"])
         if not sablon and not acik:

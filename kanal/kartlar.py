@@ -166,16 +166,26 @@ def kart_resmi(im, oran: float = ORAN):
     return zemin
 
 
+def _yazi_tipini_sabitle() -> None:
+    """Kart resmi her makinede aynı çıksın: matplotlib'in kendi varsayılanları ve DejaVu Sans (canlı sunucunun plan görsellerindeki yazı tipi).
+    Makinenin ayar dosyası (MATPLOTLIBRC) başka yazı tipi verirse kart resmi değişiyordu. `rc_context` içinde çağrılır."""
+    import matplotlib
+    matplotlib.rcdefaults()
+    matplotlib.rcParams.update({"font.family": ["sans-serif"], "font.sans-serif": ["DejaVu Sans"], "text.hinting": "default"})
+
+
 def plan_resmi(ie: dict, odalar: dict | None):
     """Prefabrik planın kart için çizimi: Motor'un plan görseli (aynı çizim), yazısı kart boyunda okunacak ölçekte; vektörden resme."""
     import tempfile
+    import matplotlib
     import pymupdf
     from PIL import Image
     from motor import bayi_gorseli as BG, geometry as G
     pl = G.kur(G.vadili_veranda(ie))
     x = [0.0, float(pl.W)] + [v["rect"][i] for v in pl.dis_verandalar for i in (0, 2)] + [n[0] for kb in pl.kubbeler for n in kb["dis"]]
     en = max(x) - min(x) + 240                                    # plan_gorseli'nin çerçevesi ve iki yanındaki 120 cm pay
-    with tempfile.TemporaryDirectory(prefix="pm_kart_") as d:
+    with tempfile.TemporaryDirectory(prefix="pm_kart_") as d, matplotlib.rc_context():
+        _yazi_tipini_sabitle()
         yol = BG.plan_gorseli(ie, Path(d) / "plan.pdf", {"rooms_m2": odalar or {}}, int(round(en / PLAN_CM_PX)))
         with pymupdf.open(str(yol)) as b:
             r = b[0].rect                                         # dar evde başlık ve alt not sayfadan taşar: sayfa yanlardan genişler

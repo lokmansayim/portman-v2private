@@ -225,10 +225,10 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
                    if gelen.get("bayi") else {"durum": "atlandi", "neden": "kayıtsız gönderen"}}
         if not depo.cikarim_kaydet(j["id"], sahip, cikarim):
             return {"durum": "atildi", "is_id": j["id"], "neden": "kira kaybedildi (okuma kaydı)"}
-    ses = gelen.get("type") == "audio" and not muhendis_mu
-    if ses and "ses" not in (cikarim or {}):
-        # İE-49: "Ses kaydınızı Lokman Bey'e ilettim" yalnız kayıt gerçekten indiyse yazılır (gönderici indirir; LLM yok, ses dinlenmez)
-        cikarim = {**(cikarim or {}), "ses": {"indi": medya_bekle(depo, gelen, settings, en_cok_sn=SES_BEKLE_SN) is not None}}
+    ses = None if muhendis_mu else (W.KAYITLI_MEDYA.get(str(gelen.get("type") or "")) or (None,))[0]      # "ses" | "video"
+    if ses and ses not in (cikarim or {}):
+        # İE-49, İE-52: "… Lokman Bey'e ilettim" yalnız kayıt gerçekten indiyse yazılır (gönderici indirir; LLM yok, kayıt açılmaz)
+        cikarim = {**(cikarim or {}), ses: {"indi": medya_bekle(depo, gelen, settings, en_cok_sn=SES_BEKLE_SN) is not None}}
         if not depo.cikarim_kaydet(j["id"], sahip, cikarim):
             return {"durum": "atildi", "is_id": j["id"], "neden": "kira kaybedildi (ses kaydı)"}
     if yazili and cikarim is None and not muhendis_mu and not kayit_mu:
@@ -246,6 +246,7 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
         if not depo.cikarim_kaydet(j["id"], sahip, cikarim):
             return {"durum": "atildi", "is_id": j["id"], "neden": "kira kaybedildi (çıkarım kaydı)"}
     hazirlik = W.KANAL / "projects" / ".hazirlik" / f"is{j['id']}-{uuid.uuid4().hex[:8]}"      # her deneme kendi klasöründe
+    import konum as KO
     import muhendis as MH                              # İE-08 8b; burada: `kalici.py goc` ve eski paket düzenleri (Kapı M) muhendis.py'siz çalışır
     try:
         if muhendis_mu:
@@ -285,6 +286,7 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
                 cikti["sonuc"]["onay"] = {a: denetim.get(a) for a in ("kabul", "is_emri_no", "rev", "pdf_wamid", "alinti_id", "sinir", "neden")}
                 MH.onay_kancasi(depo, gelen, d, cikti)          # İE-08 8b: çelik onayı → mühendis kontrol kaydı ve bildirimi (aynı işlemde)
                 MH.prefabrik_onay_kancasi(gelen, d, cikti)      # BK-28 (pano 199): prefabrik onayı → Patron'a metin + şablon
+                KO.istek_kancasi(gelen, k, cikti, settings)     # İE-52: arsanın konumu istenir (ayar `konum_isteme`; ev başına bir kez)
             MH.plan_degisti_kancasi(depo, gelen, d, cikti)      # BK-10: onaydan sonra yeni revizyon → önceki kontroller kapanır (aynı işlemde)
     except Exception:
         hata = traceback.format_exc()[-2500:]
@@ -320,7 +322,7 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
 
 MEDYA_BEKLE_SN = 60                 # İE-20: gelen dosyanın indirilmesi beklenir (gönderici her turda indirir; çoğu birkaç saniye)
 DOSYA_KAYDI_SN = 10                 # webhook mesajı ve dosya kaydını ayrı yazar: dosya kaydı bu kadar beklenir
-SES_BEKLE_SN = 30                   # İE-49: ses kaydı en çok bu kadar beklenir (cevap kaydın içeriğine bağlı değil)
+SES_BEKLE_SN = 30                   # İE-49, İE-52: ses ve video kaydı en çok bu kadar beklenir (cevap kaydın içeriğine bağlı değil)
 
 
 def medya_bekle(depo: Depo, gelen: dict, settings: dict, uyu=time.sleep, en_cok_sn: float | None = None) -> dict | None:

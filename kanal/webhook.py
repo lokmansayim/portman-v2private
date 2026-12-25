@@ -30,6 +30,8 @@ import ayarlar as AY                                  # noqa: E402
 import meta_api as M                                  # noqa: E402
 import nabiz as NB                                    # noqa: E402
 import talep_formu as TF                              # noqa: E402
+import isaret as IS                                  # noqa: E402  (İE-52: bayinin mesaja koyduğu işaret)
+import konum as KO                                    # noqa: E402  (İE-52: arsanın konumu)
 import kayit as KY                                    # noqa: E402  (İE-22: WhatsApp'tan bayi kaydı)
 from depo import Depo, kimlik_izi, maske             # noqa: E402
 
@@ -39,7 +41,7 @@ GELECEK_SN = 60
 NABIZ_SINIR_SN = 180                # ajan ve gönderici nabzı bundan eskiyse /saglik 503
 NABIZ_SH_SINIR_SN = 900             # nabiz.sh'nin dosyası bundan eskiyse /saglik 503 (zamanlayıcı 5 dk)
 MEDYA_INDIRILEN = ("image", "document")   # indirilen gelen medya türleri (IE-06: görsel ve belge)
-MEDYA_INDIRILEN_KAYITLI = ("audio",)          # İE-49: ses kaydı yalnız sahiplenilen gönderenden (Lokman panelden indirip dinler)
+MEDYA_INDIRILEN_KAYITLI = ("audio", "video")  # İE-49, İE-52: ses ve video yalnız sahiplenilen gönderenden (Lokman panelden indirir)
 KAYITSIZ_MEDYA_SINIRI = 3           # kayıtsız gönderen başına 24 saatte indirilen dosya tavanı
 SURUM_DOSYASI = KOD.parent / "SURUM"
 
@@ -83,7 +85,22 @@ def kuyruk_satiri(m: dict, mid: str, gonderen: str, tur: str, ts: int, adlar: di
     if rj is not None:                             # İE-20 PR-2: talep ya da revizyon formunun cevabı; metin panel için özet
         satir["form"] = TF.cevap_ozeti(rj)
         satir["text"] = TF.metin(satir["form"])[:M.METIN_EN_COK]
+    konum = KO.coz(m)
+    if konum is not None:
+        satir["konum"] = konum
     return satir
+
+
+def isaret_isle(k: Kanal, m: dict, mid: str, gonderen: str, ts: int, adlar: dict, ayar: dict, simdi: int) -> str:
+    """İE-52: bayinin mesaja koyduğu işaret. Yalnız sahiplenilen gönderenin taze işareti yazılır (kayıtsız ve eski: bugünkü gibi atlanır)."""
+    v = IS.coz(m); bayi = k.depo.gelen_bayisi(gonderen)
+    if v is None or not izinli_mi(bayi, str(ayar.get("mode") or "patron")) \
+            or ts < int(ayar.get("enabled_at") or 0) or ts > simdi + GELECEK_SN or simdi - ts >= ESKI_SN:
+        return "atlandi"
+    satir = kuyruk_satiri(m, mid, gonderen, IS.TUR, ts, adlar, bayi, ayar, k.meta.phone_number_id, simdi)
+    satir.update(isaret=v, context_id=v["hedef"], text=v["isaret"] or IS.KALDIRILDI)
+    r = k.depo.isaret_kaydet(satir)
+    return ("isaret+cevap" if r["cevap"] else "isaret") if r["yeni"] else "tekrar"
 
 
 def izinli_mi(bayi: dict | None, mode: str) -> bool:
@@ -102,8 +119,12 @@ def mesaj_isle(k: Kanal, m: dict, adlar: dict, ayar: dict, simdi: int) -> str:
         ts = int(m.get("timestamp") or 0)
     except (TypeError, ValueError):
         ts = 0
-    if not M.wamid_gecerli(mid) or not M.numara_gecerli(gonderen) or tur == "reaction":
+    if not M.wamid_gecerli(mid) or not M.numara_gecerli(gonderen):
         return "atlandi"
+    if tur == IS.TUR:
+        sonuc = isaret_isle(k, m, mid, gonderen, ts, adlar, ayar, simdi)
+        log("işaret", kimlik_izi(mid), "kimden", maske(gonderen), "→", sonuc)
+        return sonuc
     bayi = k.depo.gelen_bayisi(gonderen)
     mode = str(ayar.get("mode") or "patron")
     izinli = izinli_mi(bayi, mode)
@@ -122,7 +143,7 @@ def mesaj_isle(k: Kanal, m: dict, adlar: dict, ayar: dict, simdi: int) -> str:
         r = k.depo.kayitsiz_mesaj_kaydet(satir, None if eski else ayar.get("kayitsiz_cevap"), kayit=adim)
         etiket = ("kayit:" + r["kayit"]) if r.get("kayit") else "kayitsiz"
         sonuc = (etiket + ("+cevap" if r["cevap"] else "")) if r["yeni"] else "tekrar"
-    # Medya: görsel, belge ve (İE-49) sahiplenilen gönderenin sesi indirilir; video ve çıkartma yalnız kayıt. Kayıtsız gönderen için 24 saatte en çok
+    # Medya: görsel, belge ve (İE-49, İE-52) sahiplenilen gönderenin sesi ve videosu indirilir; çıkartma yalnız kayıt. Kayıtsız gönderen için 24 saatte en çok
     # KAYITSIZ_MEDYA_SINIRI dosya (disk ve Meta indirme kotası; hattı bilen herkes dosya yollayabilir).
     inecek = MEDYA_INDIRILEN + (MEDYA_INDIRILEN_KAYITLI if sonuc == "sahiplenildi" else ())
     dosyalar = [(medya_id, dosya_adi, mime)] if medya_id and tur in inecek else []

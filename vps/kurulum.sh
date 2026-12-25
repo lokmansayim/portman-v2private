@@ -627,7 +627,8 @@ if [ ! -f "$KOK/data/settings.json" ]; then
  "yarim_pano": {"acik": false},
  "okundu_yaziyor": {"acik": false},
  "alintili_cevap": {"acik": false},
- "kayan_kart": {"acik": false, "taban_url": null}
+ "kayan_kart": {"acik": false, "taban_url": null},
+ "konum_isteme": {"acik": false}
 }
 EOF
   chmod 640 "$KOK/data/settings.json"

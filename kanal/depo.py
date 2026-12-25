@@ -254,6 +254,35 @@ class Depo:
                     cevap = True
             return {"yeni": True, "cevap": cevap}
 
+    def isaret_kaydet(self, gelen: dict) -> dict:
+        """İE-52: bayinin bir mesaja koyduğu işaret (kanal/isaret.py). Mesaj olarak yazılır, iş açılmaz (isler 'bitti', eylem 'isaret').
+        Bu bayiye giden ve onay bekleyen planın mesajına 👍 konduysa cevap satırı da yazılır; aynı plan mesajına bir kez.
+        Dönen: {"yeni": bool, "cevap": bool}."""
+        import isaret as IS
+        gelen = _nulsuz(gelen); mid = str(gelen["id"]); gonderen = str(gelen["sender"]); hedef = gelen["isaret"]["hedef"]
+        with self.baglan() as c, c.transaction():
+            r = c.execute(
+                "INSERT INTO mesajlar (id, gonderen, bayi_kod, tur, metin, alinti_id, wa_zamani, ham, kaynak, sahiplenildi) "
+                "VALUES (%s, %s, %s, %s, %s, %s, to_timestamp(%s), %s, 'vps', false) ON CONFLICT (id) DO NOTHING RETURNING id",
+                (mid, gonderen, (gelen.get("bayi") or {}).get("kod"), IS.TUR, gelen.get("text") or "", hedef, _zaman(gelen.get("timestamp")),
+                 Jsonb(gelen))).fetchone()
+            if r is None:
+                return {"yeni": False, "cevap": False}
+            j = c.execute("INSERT INTO isler (mesaj_id, gonderen, durum, sonuc, basladi, bitti) VALUES (%s, %s, 'bitti', %s, now(), now()) RETURNING id",
+                          (mid, gonderen, Jsonb({"eylem": "isaret", "gerekce": "mesaja işaret"}))).fetchone()
+            g = c.execute("SELECT satir FROM giden WHERE dis_id = %s AND alici = %s FOR UPDATE", (hedef, gonderen)).fetchone() \
+                if IS.begeni_mi(gelen["isaret"]["isaret"]) else None
+            plan = IS.onay_dugmesi((g or {}).get("satir"))
+            if plan is None or not c.execute(
+                    "SELECT 1 FROM revizyonlar r JOIN konusmalar k ON k.gonderen = r.gonderen WHERE r.gonderen = %s AND r.is_emri_no = %s "
+                    "AND r.rev = %s AND r.durum = 'onay_bekliyor' AND NOT k.durum ? 'cati_adimi' "       # çatı adımı: Onayla'ya zaten basıldı
+                    "AND NOT EXISTS (SELECT 1 FROM giden x JOIN mesajlar m ON m.id = x.mesaj_id WHERE m.tur = %s AND m.alinti_id = %s)",
+                    (gonderen, *plan, IS.TUR, hedef)).fetchone():
+                return {"yeni": True, "cevap": False}
+            c.execute("INSERT INTO giden (id, is_id, mesaj_id, sira, alici, tur, kind, govde, satir) VALUES (%s, %s, %s, 1, %s, 'cevap', 'text', %s, %s)",
+                      (satir_id(mid, 1), j["id"], mid, gonderen, IS.CEVAP, Jsonb(metin_satiri(gelen, IS.CEVAP, 1, gonderen, "cevap"))))
+            return {"yeni": True, "cevap": True}
+
     # ───────────────────────── iş alma ─────────────────────────
     def is_al(self, sahip: str, kira_sn: int = KIRA_SN, en_cok: int = EN_COK_DENEME) -> dict | None:
         """Sıradaki işi kiralar: {"is": iş satırı, "gelen": kuyruk satırı}. Kirası dolmuş ve deneme hakkı bitmiş işler
@@ -411,6 +440,10 @@ class Depo:
                      s.get("file"), s.get("sha256"), bagli, Jsonb(s), str(s.get("kaynak") or "ajan")))
             # İE-08 8b: bayinin çelik onayı → mühendis kontrol kaydı; mühendisin işi → kontrol güncellemesi ve bayinin onay mesajına
             # bağlı satırlar (Patron'a, bayiye "kontrol sürüyor"); hepsi bu işle aynı işlemde (kanal/muhendis.py)
+            ko = cikti.get("konum")                     # İE-52 (göç 013): arsanın konumu evin kaydına; yeniden gönderilirse son konum
+            if ko and ko.get("is_emri_no"):
+                c.execute("UPDATE projeler SET konum = %s WHERE id IN (SELECT proje_id FROM revizyonlar WHERE gonderen = %s AND is_emri_no = %s)",
+                          (Jsonb({a: v for a, v in ko.items() if a != "is_emri_no"}), gelen["sender"], ko["is_emri_no"]))
             if cikti.get("muhendis_kontrolu"):
                 self._kontrol_ac(c, gelen, bayi_kod, cikti["muhendis_kontrolu"])
             # İE-14 (göç 007): yeni plan üretiminin kaydı; seçilen yeni planın r01'i üretime bağlanır
@@ -937,7 +970,7 @@ class Depo:
         """Numaradan gelen son mesajın WhatsApp zamanı (epoch): Patron bildirimlerinde 24 saat penceresi için."""
         with self.baglan() as c:
             r = c.execute("SELECT extract(epoch FROM max(wa_zamani))::float8 AS t FROM mesajlar WHERE gonderen = %s AND wa_zamani <= now() "
-                          "AND tur <> %s", (str(numara), self.ILK_TEMAS_TURU)).fetchone()     # 8b: panelin başlangıç kaydı pencere açmaz
+                          "AND tur <> ALL(%s)", (str(numara), list(self.PENCERE_ACMAYAN))).fetchone()     # 8b: panelin başlangıç kaydı; İE-52: işaret
         return float(r["t"]) if r and r["t"] is not None else None
 
     def giden_durum_satiri(self, wamid: str, opaque: str | None) -> dict | None:
@@ -1070,13 +1103,19 @@ class Depo:
                 "SELECT * FROM ("
                 " SELECT 'gelen' AS yon, id, tur AS kind, metin AS govde, extract(epoch FROM wa_zamani)::float8 AS zaman, NULL::text AS durum, "
                 "        NULL::text AS teslim, sahiplenildi, ham->>'reply_id' AS reply_id, NULL::text AS dosya_adi, NULL::text AS kaynak, NULL::text AS hata, "
-                "        NULL::jsonb AS kartlar "
+                "        NULL::jsonb AS kartlar, ham->'konum' AS konum "
                 "        FROM mesajlar WHERE gonderen = %s AND tur <> 'panel_ilk_temas' "
                 " UNION ALL "
                 " SELECT 'giden', id, kind, govde, extract(epoch FROM olusturuldu)::float8, durum, teslim_durumu, true, NULL, (satir->>'filename'), kaynak, hata, "
-                "        satir#>'{interactive,action,cards}' "
+                "        satir#>'{interactive,action,cards}', NULL::jsonb "
                 "        FROM giden WHERE alici = %s OR alici_cozuldu = %s"
                 ") x ORDER BY zaman DESC, id LIMIT %s", (numara, numara, numara, en_fazla)).fetchall()[::-1]
+
+    def ev_konumlari(self, numara: str) -> list[dict]:
+        """İE-52: bayinin evlerinin arsa konumları (yeniden eskiye): {is_emri_no, konum}."""
+        with self.baglan() as c:
+            return c.execute("SELECT ilk_is_emri_no AS is_emri_no, konum FROM projeler WHERE gonderen = %s AND konum IS NOT NULL ORDER BY id DESC LIMIT 20",
+                             (str(numara),)).fetchall()
 
     # ───────────────────────── İE-07: panelden gönderim ─────────────────────────
     PANEL_SIRA_BASI = 101           # ajan satırları 1..n; panel satırları 101'den (açık işin isi_bitir'iyle UNIQUE çakışmasın)
@@ -1085,8 +1124,8 @@ class Depo:
         """Numaranın son gelen mesajı (ham) ve iş kimliği: panel satırının ebeveyni. Hiç mesaj yoksa None."""
         with self.baglan() as c:
             return c.execute("SELECT m.id, m.ham, j.id AS is_id, extract(epoch FROM m.wa_zamani)::float8 AS zaman FROM mesajlar m "
-                             "JOIN isler j ON j.mesaj_id = m.id WHERE m.gonderen = %s AND m.tur <> %s ORDER BY m.wa_zamani DESC, j.id DESC LIMIT 1",
-                             (str(numara), self.ILK_TEMAS_TURU)).fetchone()
+                             "JOIN isler j ON j.mesaj_id = m.id WHERE m.gonderen = %s AND m.tur <> ALL(%s) ORDER BY m.wa_zamani DESC, j.id DESC LIMIT 1",
+                             (str(numara), list(self.PENCERE_ACMAYAN))).fetchone()
 
     def panel_giden_ekle(self, numara: str, satir_uret) -> str:
         """Panelden yazılan satırı (metin, PDF, şablon) bayinin SON gelen mesajına ve onun işine bağlı olarak yazar; giden.kaynak = 'panel'.
@@ -1094,7 +1133,8 @@ class Depo:
         mesajından ölçülür (kanal/gonderici.py). Hiç mesaj yoksa ValueError('gelen_yok')."""
         with self.baglan() as c, c.transaction():
             r = c.execute("SELECT m.id, m.ham, j.id AS is_id FROM mesajlar m JOIN isler j ON j.mesaj_id = m.id WHERE m.gonderen = %s "
-                          "AND m.tur <> %s ORDER BY m.wa_zamani DESC, j.id DESC LIMIT 1 FOR UPDATE OF m", (str(numara), self.ILK_TEMAS_TURU)).fetchone()
+                          "AND m.tur <> ALL(%s) ORDER BY m.wa_zamani DESC, j.id DESC LIMIT 1 FOR UPDATE OF m",
+                          (str(numara), list(self.PENCERE_ACMAYAN))).fetchone()
             if r is None:
                 raise ValueError("gelen_yok")
             n = c.execute("SELECT greatest(coalesce(max(sira), 0) + 1, %s) AS n FROM giden WHERE mesaj_id = %s", (self.PANEL_SIRA_BASI, r["id"])).fetchone()["n"]
@@ -1107,6 +1147,7 @@ class Depo:
 
     ILK_TEMAS_TURU = "panel_ilk_temas"         # İE-08 8b M4: panelin hiç yazmamış karta açtığı başlangıç kaydı (gerçek gelen mesaj değil)
     ILK_TEMAS_KAYNAGI = "panel ilk temas"      # kanal/gonderici.py ILK_TEMAS_KAYNAGI ile aynı (testle denetlenir)
+    PENCERE_ACMAYAN = (ILK_TEMAS_TURU, "reaction")      # bayinin mesajı sayılmayan kayıtlar (İE-52: kanal/isaret.py TUR)
 
     def ilk_temas_ekle(self, numara: str, satir_uret) -> str:
         """İE-08 8b M4 (İE-07 bulgusu b): kartın gelen mesajı yokken panelden şablon (karşılama, bilgi hazır). Satır gerçek bir gelen
@@ -1258,7 +1299,7 @@ class Depo:
         """D-19 (b): bu mesajla göndericinin bir önceki mesajı arasındaki süre (sn; WhatsApp gönderim anları); önceki mesaj yoksa None."""
         with self.baglan() as c:
             r = c.execute("SELECT extract(epoch FROM m.wa_zamani - max(o.wa_zamani))::float8 AS sn FROM mesajlar m "
-                          "JOIN mesajlar o ON o.gonderen = m.gonderen AND o.id <> m.id AND o.wa_zamani <= m.wa_zamani "
+                          "JOIN mesajlar o ON o.gonderen = m.gonderen AND o.id <> m.id AND o.wa_zamani <= m.wa_zamani AND o.tur <> 'reaction' "
                           "WHERE m.id = %s AND m.gonderen = %s GROUP BY m.wa_zamani", (mesaj_id, gonderen)).fetchone()
         return float(r["sn"]) if r and r["sn"] is not None else None
 
