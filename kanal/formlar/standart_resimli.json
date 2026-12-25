@@ -1,0 +1,22 @@
+{
+  "kaynak": "standart",
+  "alanlar": {
+    "kaplama": {
+      "alan": {"type": "RadioButtonsGroup", "media-size": "large"},
+      "secenekler": {
+        "trapez": {"resim": "kaplama/trapez.jpg", "alt-text": "Trapez kesitli tek sac"},
+        "kiremit": {"resim": "kaplama/kiremit.jpg", "alt-text": "OSB üstünde kiremit desenli sac"},
+        "tek_kat": {"resim": "kaplama/tek_kat.jpg", "alt-text": "Üstü trapez sac, altı yalıtım köpüğü"},
+        "shingle": {"resim": "kaplama/shingle.jpg", "alt-text": "OSB üstünde shingle"},
+        "sandvic": {"resim": "kaplama/sandvic.jpg", "alt-text": "İki sac arasında yalıtım köpüğü"}
+      }
+    },
+    "cati_rengi": {
+      "alan": {"type": "RadioButtonsGroup"},
+      "secenekler": {
+        "antrasit": {"color": "383E42"},
+        "kirmizi": {"color": "6D342D"}
+      }
+    }
+  }
+}

@@ -69,6 +69,10 @@ VARSAYILAN = {
     "okundu_yaziyor": {"acik": False},
     # İE-49 (D-276): bayi arka arkaya yazdıysa her cevabın ilk satırı kendi mesajını alıntılar; tek mesajda alıntı yok.
     "alintili_cevap": {"acik": False},
+    # İE-51 (D-279): plan ve çatı seçimi kayan resim kartlarıyla (kanal/kartlar.py). `taban_url`: kart resimlerinin https adresi
+    # (https://<alan>/kart); `vps/kart_ac.sh` ikisini birlikte yazar. İsteğe bağlı `oran`: kart resminin eni ÷ boyu. Kapalıyken, adres
+    # yokken ya da kart kurulamazsa bugünkü üçlü görsel ve düğmeler gider.
+    "kayan_kart": {"acik": False, "taban_url": None},
 }
 ANAHTARLAR = tuple(VARSAYILAN)
 SABLON_ANAHTARLARI = ("sablon_patron_bildirim", "sablon_bayi_dosyalar_hazir", "sablon_muhendis_kontrol", "sablon_muhendis_hatirlatma",
@@ -89,7 +93,7 @@ def oku(veri) -> dict:
     if isinstance(d, dict):
         for k, v in d.items():
             if k in ("llm", "plan_uretimi", "llm_once_revizyon", "banka_germe", "gorsel_okuma", "talep_formu", "bayi_kaydi",
-                     "yarim_pano", "okundu_yaziyor", "alintili_cevap") and isinstance(v, dict):
+                     "yarim_pano", "okundu_yaziyor", "alintili_cevap", "kayan_kart") and isinstance(v, dict):
                 a[k] = {**a[k], **v}
             else:
                 a[k] = v
@@ -142,7 +146,7 @@ def _sablon_kaliplari():
     import meta_api as _M
     return _M.SABLON_AD_KALIBI, _M.SABLON_DIL_KALIBI
 MANTIKSAL = ("enabled", "dry_run", "patron_teknik_not", "mesaj_katmani")
-ACIK_BICIMLI = ("okundu_yaziyor", "alintili_cevap")           # İE-49: değer {"acik": true} ya da {"acik": false}
+ACIK_BICIMLI = ("okundu_yaziyor", "alintili_cevap", "kayan_kart")   # İE-49, İE-51: değer {"acik": true} ya da {"acik": false}
 
 
 def main(argv=None) -> int:

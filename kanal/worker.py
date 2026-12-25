@@ -579,7 +579,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         ekle(metin + "\n\nSeçmek için kodunu yazın.")
         sonuc["secenek_seti"] = {"id": karar.secenek_seti["id"], "adaylar": [a["kod"] for a in karar.secenek_seti["adaylar"]]}
     elif karar.eylem == "secenek" and karar.secenek_seti:
-        for r in secenek_satirlari(gelen, karar, katalog, metin, proje_koku):
+        for r in secenek_satirlari(gelen, karar, katalog, metin, proje_koku, settings):
             ekle_satir(r)
         kart_son_yeri(k, proje_koku)
         sonuc["secenek_seti"] = {"id": karar.secenek_seti["id"], "adaylar": [a["kod"] for a in karar.secenek_seti["adaylar"]]}
@@ -795,9 +795,31 @@ def okuma_gorseli(gelen: dict, ob: dict, proje_koku: Path | None) -> dict | None
         return None
 
 
-def secenek_satirlari(gelen: dict, karar, katalog, metin: str, proje_koku: Path | None) -> list[dict]:
-    """Seçenek seti: bileşik görsel (varsa) başlıklı buton mesajı (en çok 3 seçim) + üçten çok aday varsa tam liste."""
+def kart_satirlari(gelen: dict, st: dict, katalog, metin: str, proje_koku: Path | None, settings: dict | None) -> list[dict] | None:
+    """İE-51: plan ve çatı seçimi kayan resim kartlarıyla (kanal/kartlar.py). Ayar kapalıysa ya da kart kurulamazsa None (bugünkü mesaj)."""
+    ayar = (settings or {}).get("kayan_kart")
+    if not isinstance(ayar, dict) or ayar.get("acik") is not True:
+        return None
+    import kartlar as KR
+    try:
+        kok = (Path(proje_koku) if proje_koku else KANAL / "projects") / f"SECENEK-{st['id']}" / "r01"
+        i = KR.etkilesim(metin, st, katalog, ayar, KT_KOK(), KANAL / "yayin" / "kart", kok)
+    except KR.KartYok as e:                         # beklenen: set kartla anlatılamıyor, adres ya da görsel yok
+        log("kayan kart yok, bugünkü seçenek mesajı:", maske_numaralar(str(e)[:160])); return None
+    except Exception as e:                          # kart üretilemezse akış durmaz
+        log("kayan kart üretilemedi:", maske_numaralar(f"{type(e).__name__}: {str(e)[:160]}")); return None
+    r = giden_metin(gelen, i["body"]["text"], 0)
+    r.update(kind="interactive", interactive=i, is_emri_no=None, revizyon=None)
+    return [r]
+
+
+def secenek_satirlari(gelen: dict, karar, katalog, metin: str, proje_koku: Path | None, settings: dict | None = None) -> list[dict]:
+    """Seçenek seti: bileşik görsel (varsa) başlıklı buton mesajı (en çok 3 seçim) + üçten çok aday varsa tam liste. İE-51: ayar açıksa
+    onların yerine kayan resim kartları (`kart_satirlari`)."""
     st = karar.secenek_seti
+    kartli = kart_satirlari(gelen, st, katalog, metin, proje_koku, settings)
+    if kartli:
+        return kartli
     adaylar = st["adaylar"]
     butonlar = [(b["id"], b["baslik"]) for b in (karar.butonlar or [])]
     gorsel = None

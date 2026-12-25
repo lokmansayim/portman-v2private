@@ -69,14 +69,15 @@ yerel_soketler() {
 nginx_sablon() { cat <<'EOF'
 # Portman · nginx sitesi (İE-06). kurulum.sh __ALAN__ yerine alan adını yazar; sertifika yoksa 443 bloğunu (BASLA..BITIS) çıkarır.
 # Dışa açık yollar yalnız: /webhook (Meta), /saglik (dış izleyici), /panel/ (yönetici), /3d/<anahtar>/ (bayiye 3D sayfası, İE-21),
-# /rehber/<anahtar>/ (bayiye montaj rehberi, İE-34). Gerisi 404.
+# /rehber/<anahtar>/ (bayiye montaj rehberi, İE-34), /kart/<anahtar>.png (WhatsApp kart resmi, İE-51). Gerisi 404.
 # Erişim günlüğünde sorgu dizesi yok (hub.verify_token GET sorgusunda gelir; $uri onu içermez); /panel/ yolları günlüğe hiç yazılmaz
-# (URL'de numara var; K09); /3d/ ve /rehber/ yolları anahtarsız yazılır (adresteki anahtar sayfanın tek kilididir; hata günlüğüne de bulunamayan
+# (URL'de numara var; K09); /3d/, /rehber/ ve /kart/ yolları anahtarsız yazılır (adresteki anahtar sayfanın tek kilididir; hata günlüğüne de bulunamayan
 # dosya ve hız sınırı satırı yazılmaz, yalnız yapılandırma hatası gibi error düzeyi kalır).
 # Ubuntu 24.04'ün nginx'i 1.24: "http2 on;" yönergesi yok, http2 listen parametresiyle verilir.
 log_format pm_kisa '$remote_addr $request_method $uri $status $body_bytes_sent $request_time';
 log_format pm_3d '$remote_addr $request_method /3d/- $status $body_bytes_sent $request_time';
 log_format pm_rehber '$remote_addr $request_method /rehber/- $status $body_bytes_sent $request_time';
+log_format pm_kart '$remote_addr $request_method /kart/- $status $body_bytes_sent $request_time';
 limit_req_zone $binary_remote_addr zone=pm_giris:1m rate=10r/m;
 limit_req_zone $binary_remote_addr zone=pm_genel:10m rate=30r/s;
 
@@ -163,6 +164,23 @@ server {
     }
     location ~ "^/rehber/([A-Za-z0-9_-]{22})$" { access_log /var/log/nginx/portman.access.log pm_rehber; return 301 /rehber/$1/; }   # sonundaki / düşmüşse
     location /rehber/ { access_log /var/log/nginx/portman.access.log pm_rehber; return 404; }   # öteki /rehber/ yolları; anahtar günlüğe girmez
+    # İE-51: /kart/<22 karakterlik ad>.png → /opt/portman/data/yayin/kart/<ad>.png (kanal/kartlar.py yazar; dizini vps/nginx_uygula.sh açar).
+    # Meta kayan kartın resmini bu adresten alır; ad resmin özetidir, resimde yalnız katalog planı vardır. Kurallar /3d/ ile aynı.
+    location ~ "^/kart/[A-Za-z0-9_-]{22}\.png$" {
+        limit_req zone=pm_genel burst=50 nodelay;
+        if ($request_method !~ ^(GET|HEAD)$) { return 405; }
+        access_log /var/log/nginx/portman.access.log pm_kart;
+        log_not_found off;
+        limit_req_log_level notice;
+        root /opt/portman/data/yayin;
+        add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options DENY always;
+        add_header Referrer-Policy no-referrer always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+    }
+    location /kart/ { access_log /var/log/nginx/portman.access.log pm_kart; return 404; }       # öteki /kart/ yolları; ad günlüğe girmez
     location / { return 404; }
 }
 # --443-BITIS--
@@ -435,11 +453,11 @@ if [ -z "$TEST" ]; then
 fi
 install -d -m 755 "$KOK" "$KOK/surumler" "$KOK/kaynak" "$WEBROOT"
 install -d -m 750 "$KOK/data" "$KOK/data/projects" "$KOK/data/nabiz" "$KOK/logs"
-install -d -m 755 "$KOK/data/yayin" "$KOK/data/yayin/3d" "$KOK/data/yayin/rehber"     # İE-21 3D, İE-34 montaj rehberi; nginx data'dan geçer (o+x, liste yok; nginx_uygula.sh aynı)
+install -d -m 755 "$KOK/data/yayin" "$KOK/data/yayin/3d" "$KOK/data/yayin/rehber" "$KOK/data/yayin/kart"     # İE-21 3D, İE-34 montaj rehberi, İE-51 kart resmi; nginx data'dan geçer (o+x, liste yok; nginx_uygula.sh aynı)
 chmod 751 "$KOK/data"
 install -d -m 700 "$ETC"
 if [ -z "$TEST" ]; then chown -R "$KULLANICI:$KULLANICI" "$KOK/data" "$KOK/logs"; fi
-echo "   $KOK/{surumler,data,logs,kaynak} · yayın $KOK/data/yayin/{3d,rehber} · $ETC (700) · ACME kökü $WEBROOT"
+echo "   $KOK/{surumler,data,logs,kaynak} · yayın $KOK/data/yayin/{3d,rehber,kart} · $ETC (700) · ACME kökü $WEBROOT"
 
 echo "== [3/9] dağıtım anahtarı (GitHub deploy key, yalnız okuma)"
 if [ ! -f "$ETC/deploy_key" ]; then
@@ -608,7 +626,8 @@ if [ ! -f "$KOK/data/settings.json" ]; then
  "bayi_kaydi": {"acik": false, "gunluk_en_cok": 10},
  "yarim_pano": {"acik": false},
  "okundu_yaziyor": {"acik": false},
- "alintili_cevap": {"acik": false}
+ "alintili_cevap": {"acik": false},
+ "kayan_kart": {"acik": false, "taban_url": null}
 }
 EOF
   chmod 640 "$KOK/data/settings.json"

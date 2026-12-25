@@ -24,7 +24,7 @@ GRAPH_SURUM_VARSAYILAN = "v23.0"
 # WhatsApp Cloud API sınırları (feature.php PM_KANAL_WA ile aynı)
 SINIR = {"buton": 3, "buton_baslik": 20, "buton_id": 256, "liste_dugme": 20, "liste_satir": 10, "satir_baslik": 24,
          "satir_aciklama": 72, "satir_id": 200, "bolum_baslik": 24, "govde": 1024, "altbilgi": 60, "baslik_metin": 60, "cta_metin": 20,
-         "flow_cta": 20, "flow_token": 200, "flow_veri": 4000}
+         "flow_cta": 20, "flow_token": 200, "flow_veri": 4000, "kart_en_az": 2, "kart": 10, "kart_metin": 160, "kart_satir_sonu": 2}
 METIN_EN_COK = 4000
 BELGE_ALTYAZI = 1000
 GORSEL_ALTYAZI = 1024
@@ -115,7 +115,7 @@ def gelen_metin(m: dict) -> str:
         return str((m.get("button") or {}).get("text") or "")
     if kind == "interactive":
         i = m.get("interactive") or {}
-        return str((i.get("button_reply") or {}).get("title") or (i.get("list_reply") or {}).get("title") or "")
+        return str((i.get("button_reply") or {}).get("title") or (i.get("list_reply") or {}).get("title") or _tur_cevabi(i).get("title") or "")
     if kind in MEDYA_TURLERI:
         return str(medya.get("caption") or medya.get("filename") or "")
     if kind == "location":
@@ -123,14 +123,24 @@ def gelen_metin(m: dict) -> str:
     return ""
 
 
+def _tur_cevabi(i: dict) -> dict:
+    """İE-51: kart düğmesinin cevabı. Meta carousel cevabının biçimini belgelemiyor; `button_reply` değilse alan `type`'ın adıyla okunur
+    ({"type": "x", "x": {"id", "title"}}). Form cevabında (`nfm_reply`) kimlik yoktur, etkilenmez."""
+    v = i.get(str(i.get("type") or ""))
+    return v if isinstance(v, dict) else {}
+
+
 def cevap_kimligi(m: dict) -> tuple[str | None, str | None]:
-    """(reply_id, reply_kind): interactive.button_reply.id | interactive.list_reply.id (ikisi de varsa list_reply) | button.payload."""
+    """(reply_id, reply_kind): interactive.button_reply.id | interactive.list_reply.id (ikisi de varsa list_reply) | button.payload.
+    İkisi de yoksa `type`'ın adını taşıyan alanın kimliği (İE-51)."""
     kind = str(m.get("type") or ""); kimlik = None; tur = None
     if kind == "interactive" and isinstance(m.get("interactive"), dict):
         for k in ("button_reply", "list_reply"):
             v = m["interactive"].get(k)
             if isinstance(v, dict) and v.get("id") is not None:
                 kimlik, tur = str(v["id"]), k
+        if kimlik is None and _tur_cevabi(m["interactive"]).get("id") is not None:
+            kimlik, tur = str(_tur_cevabi(m["interactive"])["id"]), str(m["interactive"]["type"])[:40]
     elif kind == "button" and isinstance(m.get("button"), dict) and m["button"].get("payload") is not None:
         kimlik, tur = str(m["button"]["payload"]), "button"
     if kimlik is None or kimlik == "" or len(kimlik.encode("utf-8")) > 256 or re.search(r"[\x00-\x1f]", kimlik):
@@ -215,17 +225,49 @@ def dosya_denetle(yol, izinli: tuple[str, ...], kok: Path, sha256: str | None = 
     return gercek, mime
 
 
+def _kart_yukleri(i: dict) -> list[dict]:
+    """İE-51: kayan resim kartları (carousel). Meta: 2–10 kart; üst bilgi ve alt bilgi yok; kart resmi yalnız https adresinden; kart metni
+    ≤160 karakter, en çok 2 satır sonu; her kartta bir hızlı cevap düğmesi (kartın `type`'ı belgede "cta_url")."""
+    L = SINIR
+    if i.get("header") is not None or i.get("footer") is not None:
+        raise EtkilesimGecersiz("interactive_invalid: carousel header")
+    a = i.get("action") if isinstance(i.get("action"), dict) else {}
+    kartlar = a.get("cards") if isinstance(a.get("cards"), list) else []
+    if not L["kart_en_az"] <= len(kartlar) <= L["kart"]:
+        raise EtkilesimGecersiz("interactive_invalid: cards")
+    ids: set[str] = set(); out: list[dict] = []
+    for n, k in enumerate(kartlar):
+        try:
+            url = str(k["header"]["image"]["link"]); metin = str(k["body"]["text"]).strip()
+            (b,) = k["action"]["buttons"]; q = b["quick_reply"]; rid = str(q["id"]); baslik = str(q["title"])
+        except (KeyError, TypeError, ValueError):
+            raise EtkilesimGecersiz("interactive_invalid: card") from None
+        if not _CTA_URL.match(url):
+            raise EtkilesimGecersiz("interactive_invalid: card image")
+        if metin == "" or len(metin) > L["kart_metin"] or metin.count("\n") > L["kart_satir_sonu"]:
+            raise EtkilesimGecersiz("interactive_invalid: card body")
+        if rid == "" or len(rid) > L["buton_id"] or baslik == "" or len(baslik) > L["buton_baslik"] or rid in ids:
+            raise EtkilesimGecersiz("interactive_invalid: card button")
+        ids.add(rid)
+        out.append({"card_index": n, "type": "cta_url", "header": {"type": "image", "image": {"link": url}}, "body": {"text": metin},
+                    "action": {"buttons": [{"type": "quick_reply", "quick_reply": {"id": rid, "title": baslik}}]}})
+    return out
+
+
 def etkilesim_yuku(satir: dict, baslik_medya_id: str | None) -> dict:
     """Etkileşimli mesajın Meta yükü; sınırlar burada da denetlenir (aşan satır gönderilmez: EtkilesimGecersiz)."""
     L = SINIR
     i = satir.get("interactive") if isinstance(satir.get("interactive"), dict) else {}
     tip = str(i.get("type") or "")
     govde = str(((i.get("body") or {}).get("text") if isinstance(i.get("body"), dict) else None) or satir.get("body") or "").strip()
-    if tip not in ("button", "list", "cta_url", "flow"):
+    if tip not in ("button", "list", "cta_url", "flow", "carousel"):
         raise EtkilesimGecersiz("interactive_invalid: type")
     if govde == "" or len(govde) > L["govde"]:
         raise EtkilesimGecersiz("interactive_invalid: body")
     out: dict = {"type": tip, "body": {"text": govde}}
+    if tip == "carousel":
+        out["action"] = {"cards": _kart_yukleri(i)}
+        return out
     altbilgi = (i.get("footer") or {}).get("text") if isinstance(i.get("footer"), dict) else None
     if altbilgi is not None and str(altbilgi).strip() != "":
         if len(str(altbilgi)) > L["altbilgi"]:
