@@ -10,6 +10,13 @@
  "sesli_mesaj": "Sesli mesajınızı aldım ama dinleyemiyorum. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım. Ses kaydınızı Lokman Bey'e ilettim.",
  "sesli_mesaj_kayit_inmedi": "Sesli mesajınızı aldım ama dinleyemiyorum. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım.",
  "sesli_mesaj_cizim_okuma_kapali": "Sesli mesajınızı aldım ama dinleyemiyorum. Talebinizi yazın; ön onay planını hazırlarım. Ses kaydınızı Lokman Bey'e ilettim.",
+ "onay_ikinci_paket": "BEKLİYOR: İE-52, D-280; eskiz IE52_eskiz.png",
+ "video": "Videonuzu aldım ama izleyemiyorum. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım. Videonuzu Lokman Bey'e ilettim.",
+ "video_kayit_inmedi": "Videonuzu aldım ama izleyemiyorum. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım.",
+ "konum_istegi": "Arsanın yerini haritadan gönderin. Sevkiyat ve montaj için kullanırız. Zorunlu değildir.",
+ "konum_kaydedildi": "Konumu kaydettim.",
+ "konum_evsiz": "Konumu kaydettim. Talebinizi yazın ya da çizimini gönderin; ön onay planını hazırlarım.",
+ "isaret_onay_degil": "👍 işaretinizi gördüm. Planı onaylamak için bu mesajdaki Onayla düğmesine basın.",
  "ornekler": {
   "Tek kat prefabrik, 2+1, 85 m²": {"talep": {"yapi_turu": "prefabrik", "kat_sayisi": 1, "oda_programi": "2+1", "alan_m2": 85}, "set": ["PA06", "PA05", "PA04"]},
   "Tek kat çelik, 2+1, 88 m²": {"talep": {"yapi_turu": "celik", "kat_sayisi": 1, "oda_programi": "2+1", "alan_m2": 88}, "set": ["Ç8801", "KT02", "KT03", "Ç8201"]}

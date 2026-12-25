@@ -271,10 +271,11 @@ def test_medya_bekle_tavani(depo):
     assert sum(uyku) == kalici.SES_BEKLE_SN == 30
 
 
-def test_kayitsiz_gonderenin_sesi_ve_bayinin_videosu_inmez(depo):
+def test_kayitsiz_gonderenin_sesi_ve_bayinin_cikartmasi_inmez(depo):
+    """İE-52'den beri bayinin videosu da iner (test_ie52_konum_isaret_video.py); kayıtsız gönderenin sesi ve çıkartma inmez."""
     depo.bayi_yaz(NUMARA_A, ad="Deneme Bayi A", kod="TSTA")
     assert webhook_mesaji(depo, "audio", "wamid.SES3", numara=NUMARA_B).startswith("kayitsiz")
-    assert webhook_mesaji(depo, "video", "wamid.VID3") == "sahiplenildi"
+    assert webhook_mesaji(depo, "sticker", "wamid.CIK3") == "sahiplenildi"
     assert sorgu(depo, "SELECT * FROM gelen_dosyalar") == []
 
 
