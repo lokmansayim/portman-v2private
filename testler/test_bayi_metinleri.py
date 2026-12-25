@@ -81,6 +81,17 @@ def test_yazili_olmayan_mesaj_hedefle_ayni():
     assert bayiye == [HEDEF["yazili_olmayan"]]
 
 
+@pytest.mark.parametrize("anahtar, indi, cizim", [("sesli_mesaj", True, True), ("sesli_mesaj_kayit_inmedi", False, True),
+                                                  ("sesli_mesaj_cizim_okuma_kapali", True, False)])
+def test_sesli_mesaj_hedefle_ayni(anahtar, indi, cizim):
+    """İE-49 (D-276): onaylı ses cevabı. "İlettim" yalnız kayıt indiyse, "çizimini gönderin" yalnız çizim okuma açıkken yazılır."""
+    import worker as W
+    g = {"id": "wamid.IE49SES", "sender": BAYI["numara"], "name": "", "role": "bayi", "bayi": BAYI, "type": "audio", "text": ""}
+    s = W.isle(g, {"mesaj_katmani": True, "patron_teknik_not": False, "gorsel_okuma": {"acik": cizim}}, cikarim={"ses": {"indi": indi}})
+    assert [x["body"] for x in s["satirlar"] if x["to"] == BAYI["numara"]] == [HEDEF[anahtar]]
+    assert s["sonuc"]["gerekce"] == "sesli mesaj"
+
+
 @pytest.mark.parametrize("ornek", list(HEDEF["ornekler"]))
 def test_ornek_talep_secenek_setine_gider(tmp_path, ornek):
     """Metindeki örnek, canlının kabul kümesiyle yönlendirmeye düşmez: prefabrikte sıralama sorusu + set, çelikte doğrudan set."""

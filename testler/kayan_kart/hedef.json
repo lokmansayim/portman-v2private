@@ -1,0 +1,230 @@
+{
+ "onay": {
+  "komut": "python -m testler.kayan_kart.ornek <klasör> [--ciz]",
+  "kim": "Lokman",
+  "tarih": "2026-12-25T07:39:51Z",
+  "dayanak": "Proje thread'i \"WhatsApp'ın yeni özelliklerini araştırmak\", karar kartı cmsg_01UAFvcnfVuTR1wfFux5fQPP753wCAmZGLAVNmykijWtsS: \"Onaylıyor musunuz: plan, çatı ve form eskizdeki gibi resimli olsun?\" → \"Üçü de eskizdeki gibi olsun\". Onaylanan: kartların metni, sırası ve düğmeleri. Eskizde resim kareydi; Meta'nın belgesi kart resminin yatay kesildiğini yazdığı için resim yatay zemine konur, çizim aynıdır.",
+  "acik": "Yatay resmin görünüşü: Lokman, 25 Aralık 2026 08:46:00 UTC, sonuç resmine \"onaylıyorum\". Üç plan kartının izi yazı tipi sabitlenince yeniden donduruldu (Inter → DejaVu Sans; çizim aynı): Lokman, 09:33:31 UTC, kart \"Evet, hepsi resimdeki gibi olsun\" (D-280, D-02).",
+  "karar": "D-279 (KARARLAR/D-279.md), İE-51; akış M-08 (İE-25, D-94); D-28 madde 2-3; yeniden dondurma yalnız Lokman'ın onayıyla ve gerekçeli kararla (D-02)"
+ },
+ "ozet": {
+  "talep": "85 m² 2+1 prefabrik",
+  "oncelik": "fark etmez",
+  "plan_kartlari": {
+   "tur": "alan",
+   "adaylar": [
+    "PA06",
+    "PA05",
+    "PA04"
+   ],
+   "yuk": {
+    "type": "carousel",
+    "body": {
+     "text": "85 m² civarı 2+1 için 3 plan var. Resimleri yana kaydırın. Beğendiğiniz planın düğmesine basın ya da kodunu yazın (örn. \"PA-06\")."
+    },
+    "action": {
+     "cards": [
+      {
+       "card_index": 0,
+       "type": "cta_url",
+       "header": {
+        "type": "image",
+        "image": {
+         "link": "{kart}"
+        }
+       },
+       "body": {
+        "text": "*PA-06 · 87 m² · 2+1*\nKapalı 72,6 m²\nVeranda 14,4 m²"
+       },
+       "action": {
+        "buttons": [
+         {
+          "type": "quick_reply",
+          "quick_reply": {
+           "id": "s:{set}:PA06",
+           "title": "Seç: PA-06"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "card_index": 1,
+       "type": "cta_url",
+       "header": {
+        "type": "image",
+        "image": {
+         "link": "{kart}"
+        }
+       },
+       "body": {
+        "text": "*PA-05 · 82 m² · 2+1*\nKapalı 74,8 m²\nVeranda 7,1 m²"
+       },
+       "action": {
+        "buttons": [
+         {
+          "type": "quick_reply",
+          "quick_reply": {
+           "id": "s:{set}:PA05",
+           "title": "Seç: PA-05"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "card_index": 2,
+       "type": "cta_url",
+       "header": {
+        "type": "image",
+        "image": {
+         "link": "{kart}"
+        }
+       },
+       "body": {
+        "text": "*PA-04 · 78 m² · 2+1*\nKapalı 70,1 m²\nVeranda 7,8 m²"
+       },
+       "action": {
+        "buttons": [
+         {
+          "type": "quick_reply",
+          "quick_reply": {
+           "id": "s:{set}:PA04",
+           "title": "Seç: PA-04"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "resim_izleri": [
+    "24943436368be51304fe375e1a5631de7842be4403a49f3b91636d9c0c69b340",
+    "018fc30a8e91f2e8288e7d67d4fce29c62d65a89c251e7d40671d915032e17d4",
+    "f734d35379d78b5b1e88f8b644ceea11f35f0ddb08004e9fa9bbd71f8fda4f2c"
+   ]
+  },
+  "plan_secimi": {
+   "metin": "Seç: PA-06",
+   "kaynak": "PA06",
+   "revizyon": 1,
+   "cati": {
+    "tip": "besik",
+    "egim_yuzde": 33,
+    "sacak_cm": 30,
+    "topuk_cm": 10,
+    "makas_yonu": "kisa_kenar",
+    "makas_ekseni": "x"
+   }
+  },
+  "cati_kartlari": {
+   "tur": "cati_varyanti",
+   "adaylar": [
+    "PA06",
+    "PA06K",
+    "PA06C"
+   ],
+   "yuk": {
+    "type": "carousel",
+    "body": {
+     "text": "Planınız onaylandı (r01). Şimdi çatıyı seçin. Bu eve 3 çatı uygulanır. Plan aynı kalır; yalnız çatı değişir. Resimleri yana kaydırın."
+    },
+    "action": {
+     "cards": [
+      {
+       "card_index": 0,
+       "type": "cta_url",
+       "header": {
+        "type": "image",
+        "image": {
+         "link": "{kart}"
+        }
+       },
+       "body": {
+        "text": "*PA-06 · evin çatısı*\nBeşik, kalkan önde"
+       },
+       "action": {
+        "buttons": [
+         {
+          "type": "quick_reply",
+          "quick_reply": {
+           "id": "s:{set}:PA06",
+           "title": "Seç: PA-06"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "card_index": 1,
+       "type": "cta_url",
+       "header": {
+        "type": "image",
+        "image": {
+         "link": "{kart}"
+        }
+       },
+       "body": {
+        "text": "*PA-06-K · çatı K*\nKırma"
+       },
+       "action": {
+        "buttons": [
+         {
+          "type": "quick_reply",
+          "quick_reply": {
+           "id": "s:{set}:PA06K",
+           "title": "Seç: PA-06-K"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "card_index": 2,
+       "type": "cta_url",
+       "header": {
+        "type": "image",
+        "image": {
+         "link": "{kart}"
+        }
+       },
+       "body": {
+        "text": "*PA-06-C · çatı C*\nBeşik + salonda cumba"
+       },
+       "action": {
+        "buttons": [
+         {
+          "type": "quick_reply",
+          "quick_reply": {
+           "id": "s:{set}:PA06C",
+           "title": "Seç: PA-06-C"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "resim_izleri": [
+    "0c7c3c79d010e4f3db79d3a921f1fbc2265403f2112f74b324a4a8d86f846055",
+    "cfce34e090b42081e4bd7a5fcd9f379d66b17625f7a730c0a3fc614cfa3b09a8",
+    "3251e5d7e153ab297ac7f47a1f15ec1eb47a349a56854fc3b68d629ab899b417"
+   ]
+  },
+  "cati_secimi": {
+   "metin": "Seç: PA-06-K",
+   "kaynak": "PA06K",
+   "revizyon": 2,
+   "cati": {
+    "tip": "kirma",
+    "egim_yuzde": 33,
+    "sacak_cm": 30,
+    "topuk_cm": 10,
+    "makas_yonu": "kisa_kenar",
+    "makas_ekseni": "x"
+   }
+  }
+ }
+}

@@ -31,7 +31,7 @@ KISA_CEVAP = {  # q:<alan>:<deger> → kural katmanının okuyacağı metin
 
 
 def mesaj_kimlikleri(satir: dict | None) -> set[str]:
-    """Bir giden satırın (hosting biçimi) taşıdığı buton ve liste satırı kimlikleri."""
+    """Bir giden satırın (hosting biçimi) taşıdığı buton, liste satırı ve kart düğmesi kimlikleri."""
     if not satir or satir.get("kind") != "interactive":
         return set()
     i = satir.get("interactive") or {}
@@ -41,6 +41,10 @@ def mesaj_kimlikleri(satir: dict | None) -> set[str]:
         for r in (sec.get("rows") or []):
             if isinstance(r, dict):
                 ids.add(str(r.get("id")))
+    for k in a.get("cards") or []:                   # İE-51: kayan resim kartlarının düğmeleri
+        for b in (((k or {}).get("action") or {}).get("buttons") or []):
+            if isinstance(b, dict):
+                ids.add(str((b.get("quick_reply") or {}).get("id")))
     return ids
 
 

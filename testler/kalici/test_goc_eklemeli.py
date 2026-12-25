@@ -148,3 +148,18 @@ def test_007_r3_sutunlari_ve_008_okuma_kiyaslari_tekrar_kosulabilir(depo):
         with pytest.raises(Exception):
             with c.transaction():
                 c.execute("INSERT INTO okuma_kiyaslari (mesaj_id, gonderen, sinif) VALUES ('wamid.G8', '900000000111', 'aynı')")
+
+
+def test_012_okundu_alinti_tekrar_kosulabilir(depo):
+    """İE-49: 012 iki kez koşar, şema aynı kalır; eski biçimli INSERT'ler (yeni alanlar verilmeden) çalışır."""
+    sql = (GOC / "012_okundu_alinti.sql").read_text(encoding="utf-8")
+    sutunlar = "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public' ORDER BY 1, 2"
+    with depo.baglan() as c:
+        once = c.execute(sutunlar).fetchall()
+        with c.transaction():
+            c.execute(sql)
+        assert c.execute(sutunlar).fetchall() == once
+        with c.transaction():
+            c.execute("INSERT INTO mesajlar (id, gonderen, tur, metin, wa_zamani, ham) VALUES ('wamid.G12', '900000000111', 'text', 'x', now(), '{}')")
+        r = c.execute("SELECT okundu_bildirildi, yaziyor_bildirildi, yaziyor_sayisi FROM mesajlar WHERE id = 'wamid.G12'").fetchone()
+        assert r == {"okundu_bildirildi": None, "yaziyor_bildirildi": None, "yaziyor_sayisi": 0}
