@@ -1063,15 +1063,18 @@ class Depo:
                 "LEFT JOIN bayiler b ON b.numara = g.gonderen ORDER BY g.son DESC LIMIT %s", (en_fazla,)).fetchall()
 
     def konusma_mesajlari(self, numara: str, en_fazla: int = 300) -> list[dict]:
-        """Bir numaranın gelen ve giden mesajları, zaman sırasıyla (giden: durum, teslim durumu, kaynak (ajan | panel) ve hata ile)."""
+        """Bir numaranın gelen ve giden mesajları, zaman sırasıyla (giden: durum, teslim durumu, kaynak (ajan | panel), hata ve İE-51
+        kayan resim kartları ile)."""
         with self.baglan() as c:
             return c.execute(
                 "SELECT * FROM ("
                 " SELECT 'gelen' AS yon, id, tur AS kind, metin AS govde, extract(epoch FROM wa_zamani)::float8 AS zaman, NULL::text AS durum, "
-                "        NULL::text AS teslim, sahiplenildi, ham->>'reply_id' AS reply_id, NULL::text AS dosya_adi, NULL::text AS kaynak, NULL::text AS hata "
+                "        NULL::text AS teslim, sahiplenildi, ham->>'reply_id' AS reply_id, NULL::text AS dosya_adi, NULL::text AS kaynak, NULL::text AS hata, "
+                "        NULL::jsonb AS kartlar "
                 "        FROM mesajlar WHERE gonderen = %s AND tur <> 'panel_ilk_temas' "
                 " UNION ALL "
-                " SELECT 'giden', id, kind, govde, extract(epoch FROM olusturuldu)::float8, durum, teslim_durumu, true, NULL, (satir->>'filename'), kaynak, hata "
+                " SELECT 'giden', id, kind, govde, extract(epoch FROM olusturuldu)::float8, durum, teslim_durumu, true, NULL, (satir->>'filename'), kaynak, hata, "
+                "        satir#>'{interactive,action,cards}' "
                 "        FROM giden WHERE alici = %s OR alici_cozuldu = %s"
                 ") x ORDER BY zaman DESC, id LIMIT %s", (numara, numara, numara, en_fazla)).fetchall()[::-1]
 

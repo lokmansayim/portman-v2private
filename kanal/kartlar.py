@@ -34,6 +34,8 @@ KAYDIR = "Resimleri yana kaydırın."
 _ALAN_SONU = re.compile(r"Planın düğmesine basın ya da kodunu yazın \((örn\. \"[^\"\n]+\")\)\.")
 _CATI_SONU = re.compile(r"Birini seçin ya da yazın \(örn\. \"[^\"\n]+\"\)\.")
 _ILK_UC = re.compile(r" İlk \d+ plan:$")
+_PLAN_SAYISI = re.compile(r" için (\d+) plan var\.")
+LISTE_NOTU = ("Önce listeden seçin (numara ya da düğme).", "Önce kartlardan seçin (kod ya da düğme).")     # beyin/karar.py; kartta numara yok
 
 
 class KartYok(ValueError):
@@ -64,7 +66,9 @@ def ana_metin(metin: str, adaylar: list[dict], tur: str) -> tuple[str, list[str]
     if not m:
         raise KartYok("mesajın son cümlesi tanınmadı")
     son = f"{KAYDIR} Beğendiğiniz planın düğmesine basın ya da kodunu yazın ({m.group(1)})." if tur == "alan" else KAYDIR
-    govde = (_ILK_UC.sub("", on) + " " + son + kalan[m.end():]).strip()
+    n_plan = _PLAN_SAYISI.search(on)                              # sette en çok 10 plan durur; bulunan sayı büyükse kaçının geldiği yazılır
+    ilk = f" İlk {len(adaylar)} plan aşağıda." if n_plan and int(n_plan.group(1)) > len(adaylar) else ""
+    govde = (_ILK_UC.sub(ilk, on) + " " + son + kalan[m.end():].replace(*LISTE_NOTU)).strip()
     if len(govde) > GOVDE_EN_COK:
         raise KartYok(f"ana metin {len(govde)} karakter")
     return govde, [s[len(b):] for s, b in zip(satirlar[bas:bas + n], basliklar)]

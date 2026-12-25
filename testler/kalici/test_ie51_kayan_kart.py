@@ -19,6 +19,7 @@ import kalici
 import meta_api as M
 import worker as W
 from test_celik_akisi import BAYI_KART, buton, hizli_genel, kabul  # noqa: F401  (hizli_genel: fixture)
+from test_panel import DOGRU, Istemci, pn  # noqa: F401  (pn: fixture)
 
 PNID = "106000000000001"
 TABAN = "https://portman.ornek.invalid/kart"
@@ -87,6 +88,16 @@ def test_plan_kartlari_metaya_gider_ve_kart_dugmesi_secer(depo, pf, hizli_motor,
     dis = tek(depo, "SELECT dis_id FROM giden WHERE kind = 'interactive' ORDER BY olusturuldu DESC, sira DESC LIMIT 1")["dis_id"]
     r = isle(depo, buton(f"s:{st['id']}:PA05", context_id=dis), KART)                       # kimlik o mesajın kartlarında aranır
     assert r["eylem"] == "is_emri" and tek(depo, "SELECT is_emri FROM revizyonlar")["is_emri"]["talep"]["kaynak"] == "PA05", r
+
+
+def test_panelde_kart_yazilari_gorunur(depo, pf, pn):
+    """Panelde yalnız ana metin değil, bayiye giden her kartın kodu ve m²'si de okunur."""
+    plan_seti(depo, KART)
+    numara = tek(depo, "SELECT alici FROM giden WHERE kind = 'interactive' ORDER BY olusturuldu DESC LIMIT 1")["alici"]
+    c = Istemci(pn); c.giris(DOGRU)
+    kod, h, _ = c.git("GET", f"/panel/konusma/{numara}"); h = h.decode()
+    assert kod == 200 and "[kart 1] PA-06 · 87 m² · 2+1 · Kapalı 72,6 m² · Veranda 14,4 m²" in h and "[kart 3] PA-04 · " in h
+    assert h.count("[kart ") == 3
 
 
 def test_plan_kartlarindan_yaziyla_secim(depo, pf, hizli_motor):

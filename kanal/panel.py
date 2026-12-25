@@ -433,6 +433,15 @@ def sablon_engeli(p: Panel, numara: str, b: dict | None) -> str | None:
     return None
 
 
+def kart_yazisi(kartlar) -> str:
+    """İE-51: kayan resim kartlarının yazısı, kart başına bir satır (bayiye hangi planların gittiği panelde de görülsün)."""
+    out = ""
+    for n, k in enumerate(kartlar if isinstance(kartlar, list) else [], 1):
+        metin = str(((k or {}).get("body") or {}).get("text") or "").replace("*", "")
+        out += f"\n[kart {n}] " + " · ".join(s for s in metin.split("\n") if s)
+    return out
+
+
 def konusma_sayfasi(p: Panel, oturum: dict, numara: str, hata: str | None = None, bilgi: str | None = None) -> str:
     b = p.depo.bayi_oku(numara)
     if b:
@@ -456,7 +465,7 @@ def konusma_sayfasi(p: Panel, oturum: dict, numara: str, hata: str | None = None
             ust += f' · {e(m["dosya_adi"])}'
         if m.get("reply_id"):
             ust += f' · cevap: {e(m["reply_id"])}'
-        ogeler.append(f'<li class="{"giden" if giden else "gelen"}"><div class="ust">{ust}</div>{e(m["govde"] or "")}</li>')
+        ogeler.append(f'<li class="{"giden" if giden else "gelen"}"><div class="ust">{ust}</div>{e((m["govde"] or "") + kart_yazisi(m.get("kartlar")))}</li>')
     liste = '<ul class="mesajlar">' + "".join(ogeler) + "</ul>" if ogeler else "<p>Mesaj yok.</p>"
     liste += "<h2>Cevap yaz</h2>" + cevap_formu(p, oturum, numara, b, hata, bilgi)
     dosyalar = []

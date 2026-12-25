@@ -67,6 +67,24 @@ def test_dort_planda_ilk_uc_sozu_kalkar():
     assert govde.startswith("85 m² civarı 2+1 için 4 plan var. Resimleri yana kaydırın.")
 
 
+def test_ondan_cok_planda_kacinin_geldigi_yazilir():
+    """Set en çok 10 plan taşır (`secenek.EN_COK_SUNUM`); mesaj bulunan bütün planları sayar."""
+    adaylar = [{**_adaylar()[0], "kod": f"PA{n}", "gosterim": f"PA-{n}", "sira": n - 9} for n in range(10, 20)]
+    metin = ("70 m² civarı 2+1 için 14 plan var. Öncelik: geniş salon. İlk 3 plan:\n\n1. PA-10 · 87 m²\n2. PA-11 · 87 m²\n3. PA-12 · 87 m²\n\n"
+             "Planın düğmesine basın ya da kodunu yazın (örn. \"PA-10\").")
+    govde, _ = KR.ana_metin(metin, adaylar, "alan")
+    assert govde.startswith("70 m² civarı 2+1 için 14 plan var. Öncelik: geniş salon. İlk 10 plan aşağıda. Resimleri yana kaydırın.")
+
+
+def test_yeniden_sunulan_sette_numara_sozu_kalmaz():
+    """Kartlarda sıra numarası yok; çelik setin "numara ya da düğme" notu (beyin/karar.py) kartlarda kodu söyler."""
+    from beyin import karar
+    eski, yeni = KR.LISTE_NOTU
+    assert Path(karar.__file__).read_text(encoding="utf-8").count(f'"{eski}"') == 1                 # not değişirse burası da değişir
+    govde, _ = KR.ana_metin(ALAN + " " + eski, _adaylar(), "alan")
+    assert govde.endswith(yeni) and "numara" not in govde
+
+
 @pytest.mark.parametrize("metin, tur", [(ALAN, "yeni_plan"), ("Plan yok.", "alan"), (ALAN.replace("Planın düğmesine", "Birinin düğmesine"), "alan"),
                                         ("x" * 900 + " " + ALAN, "alan"), (ALAN, "cati_varyanti")])
 def test_taninmayan_ya_da_sigmayan_metinde_kart_yok(metin, tur):
