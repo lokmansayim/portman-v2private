@@ -354,6 +354,8 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     if isinstance(gelen.get("konum"), dict):      # İE-52: arsanın konumu; evin kaydına depo yazar (işle aynı işlemde)
         import konum as KO
         no = KO.evin_nosu(gelen, getattr(k, "d", None), giden_bul)
+        if no:
+            KO.tamamla(k.d, no)                   # konumu gelen evden onayda yeniden istenmez
         ekle(KO.KAYDEDILDI if no else f"{KO.KAYDEDILDI} {istek}; ön onay planını hazırlarım.")
         patrona(KO.PATRONA.format(kim=kim))
         sonuc.update(eylem="cevapla", gerekce="konum", konum=no or "evsiz")

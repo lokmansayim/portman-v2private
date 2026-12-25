@@ -194,7 +194,7 @@ def okundu_bildir(depo: Depo, istemci: M.GraphIstemci, en_fazla: int = 5) -> dic
 _AD = re.compile(r"[^A-Za-z0-9._-]+")
 _UZANTI = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "application/pdf": ".pdf", "audio/ogg": ".ogg", "audio/mpeg": ".mp3",
            "audio/mp4": ".m4a", "audio/aac": ".aac", "audio/amr": ".amr",
-           "video/mp4": ".mp4", "application/msword": ".doc", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+           "video/mp4": ".mp4", "video/3gpp": ".3gp", "application/msword": ".doc", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
            "application/vnd.ms-excel": ".xls", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx", "text/plain": ".txt"}
 
 

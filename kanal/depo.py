@@ -258,6 +258,7 @@ class Depo:
         """İE-52: bayinin bir mesaja koyduğu işaret (kanal/isaret.py). Mesaj olarak yazılır, iş açılmaz (isler 'bitti', eylem 'isaret').
         Bu bayiye giden ve onay bekleyen planın mesajına 👍 konduysa cevap satırı da yazılır; aynı plan mesajına bir kez.
         Dönen: {"yeni": bool, "cevap": bool}."""
+        import etkilesim as ET
         import isaret as IS
         gelen = _nulsuz(gelen); mid = str(gelen["id"]); gonderen = str(gelen["sender"]); hedef = gelen["isaret"]["hedef"]
         with self.baglan() as c, c.transaction():
@@ -273,11 +274,10 @@ class Depo:
             g = c.execute("SELECT satir FROM giden WHERE dis_id = %s AND alici = %s FOR UPDATE", (hedef, gonderen)).fetchone() \
                 if IS.begeni_mi(gelen["isaret"]["isaret"]) else None
             plan = IS.onay_dugmesi((g or {}).get("satir"))
-            if plan is None or not c.execute(
-                    "SELECT 1 FROM revizyonlar r JOIN konusmalar k ON k.gonderen = r.gonderen WHERE r.gonderen = %s AND r.is_emri_no = %s "
-                    "AND r.rev = %s AND r.durum = 'onay_bekliyor' AND NOT k.durum ? 'cati_adimi' "       # çatı adımı: Onayla'ya zaten basıldı
-                    "AND NOT EXISTS (SELECT 1 FROM giden x JOIN mesajlar m ON m.id = x.mesaj_id WHERE m.tur = %s AND m.alinti_id = %s)",
-                    (gonderen, *plan, IS.TUR, hedef)).fetchone():
+            k = c.execute("SELECT durum FROM konusmalar WHERE gonderen = %s", (gonderen,)).fetchone() if plan else None
+            # Hatırlatma yalnız düğme bugün çalışıyorsa gider (düğmeye basılmış gibi sınanır); çatı adımında Onayla'ya zaten basılmıştır
+            if k is None or "cati_adimi" in k["durum"] or not (ET.coz({"reply_id": "o:%s:%d" % plan}, k["durum"]) or {}).get("gecerli") or c.execute(
+                    "SELECT 1 FROM giden x JOIN mesajlar m ON m.id = x.mesaj_id WHERE m.tur = %s AND m.alinti_id = %s", (IS.TUR, hedef)).fetchone():
                 return {"yeni": True, "cevap": False}
             c.execute("INSERT INTO giden (id, is_id, mesaj_id, sira, alici, tur, kind, govde, satir) VALUES (%s, %s, %s, 1, %s, 'cevap', 'text', %s, %s)",
                       (satir_id(mid, 1), j["id"], mid, gonderen, IS.CEVAP, Jsonb(metin_satiri(gelen, IS.CEVAP, 1, gonderen, "cevap"))))
@@ -1090,10 +1090,10 @@ class Depo:
         with self.baglan() as c:
             return c.execute(
                 "SELECT g.gonderen, g.n, extract(epoch FROM g.son)::float8 AS son, s.metin AS son_metin, s.tur AS son_tur, s.sahiplenildi, "
-                "b.ad, b.kod, b.rol, b.firma, b.aktif FROM (SELECT gonderen, count(*) AS n, max(wa_zamani) AS son FROM mesajlar WHERE tur <> 'panel_ilk_temas' "
-                "GROUP BY gonderen) g LEFT JOIN LATERAL (SELECT metin, tur, sahiplenildi FROM mesajlar WHERE gonderen = g.gonderen AND tur <> 'panel_ilk_temas' "
+                "b.ad, b.kod, b.rol, b.firma, b.aktif FROM (SELECT gonderen, count(*) AS n, max(wa_zamani) AS son FROM mesajlar WHERE tur <> ALL(%s) "
+                "GROUP BY gonderen) g LEFT JOIN LATERAL (SELECT metin, tur, sahiplenildi FROM mesajlar WHERE gonderen = g.gonderen AND tur <> ALL(%s) "
                 "ORDER BY wa_zamani DESC, alindi DESC LIMIT 1) s ON true "
-                "LEFT JOIN bayiler b ON b.numara = g.gonderen ORDER BY g.son DESC LIMIT %s", (en_fazla,)).fetchall()
+                "LEFT JOIN bayiler b ON b.numara = g.gonderen ORDER BY g.son DESC LIMIT %s", (*[list(self.PENCERE_ACMAYAN)] * 2, en_fazla)).fetchall()
 
     def konusma_mesajlari(self, numara: str, en_fazla: int = 300) -> list[dict]:
         """Bir numaranın gelen ve giden mesajları, zaman sırasıyla (giden: durum, teslim durumu, kaynak (ajan | panel), hata ve İE-51
@@ -1207,9 +1207,9 @@ class Depo:
                 "(SELECT count(*) FROM giden WHERE durum = 'bekliyor') AS bekleyen_giden, "
                 "(SELECT count(*) FROM giden WHERE durum = 'belirsiz' AND olusturuldu > now() - interval '24 hours') AS belirsiz_24s, "
                 "(SELECT count(*) FROM giden WHERE durum = 'gonderilmedi' AND olusturuldu > now() - interval '24 hours') AS gonderilmedi_24s, "
-                "(SELECT count(*) FROM mesajlar WHERE alindi > now() - interval '24 hours' AND tur <> 'panel_ilk_temas') AS gelen_24s, "
+                "(SELECT count(*) FROM mesajlar WHERE alindi > now() - interval '24 hours' AND tur <> ALL(%s)) AS gelen_24s, "
                 "(SELECT count(*) FROM gelen_dosyalar WHERE yol IS NULL AND deneme < 3) AS bekleyen_medya, "
-                "(SELECT count(*) FROM bayiler WHERE aktif) AS aktif_bayi").fetchone()
+                "(SELECT count(*) FROM bayiler WHERE aktif) AS aktif_bayi", (list(self.PENCERE_ACMAYAN),)).fetchone()
 
     # ───────────────────────── İE-08 8b: mühendis teknik kontrolü (göç 006) ─────────────────────────
     CIPA_SIRA_BASI = 201            # bayinin onay mesajına sonradan bağlanan satırlar (mühendis kararı, hatırlatma); panel 101'den

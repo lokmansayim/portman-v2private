@@ -122,6 +122,13 @@ def test_konum_ev_basina_bir_kez_istenir_ve_ayar_kapaliyken_istenmez(depo, bayi,
     assert ret["satirlar"] == []
 
 
+def test_konumu_gelen_evden_onayda_yeniden_istenmez(depo, bayi, gonderici, hizli_motor):
+    p = plan(depo, gonderici)
+    gelir(depo, "location", YER, "wamid.KONUM0"); assert isle(depo, KONUM)["konum"] == p["satir"]["is_emri_no"]      # bayi konumu kendiliğinden gönderdi
+    g = onayla(depo, p, KONUM)
+    assert HEDEF["konum_istegi"] not in [r["govde"] for r in gidenler(depo) if r["mesaj_id"] == g["id"]]
+
+
 def test_evi_olmayan_konum_kaydedilir_ve_talep_istenir(depo, bayi):
     assert gelir(depo, "location", YER, "wamid.KONUM2") == "sahiplenildi"
     r = isle(depo, {**KATMAN, **OKUMA})
@@ -155,6 +162,19 @@ def test_baska_isaret_baska_mesaj_ve_onayli_plan_cevap_dogurmaz(depo, bayi, gond
     assert tepki(depo, "wamid.BILINMEYEN", "👍", "wamid.T3") == "isaret"
     onayla(depo, p, KATMAN); n = len(gidenler(depo))
     assert tepki(depo, p["dis_id"], "👍", "wamid.T4") == "isaret" and len(gidenler(depo)) == n
+
+
+def test_dugmesi_calismayan_plana_begeni_hatirlatma_dogurmaz(depo, bayi, gonderici, hizli_motor):
+    """Bayi "Revize et"e bastı: eski revizyon kayıtta "onay bekliyor" kalır ama Onayla artık çalışmaz."""
+    p = plan(depo, gonderici); no, rev = IS.onay_dugmesi(p["satir"])
+    assert depo.mesaj_kaydet(buton(f"r:{no}:{rev}", p["dis_id"])); isle(depo)
+    assert tepki(depo, p["dis_id"]) == "isaret"
+
+
+def test_isaret_gelen_kutusunda_son_mesajin_yerine_gecmez(depo, bayi, gonderici, hizli_motor):
+    p = plan(depo, gonderici); [once] = depo.konusma_listesi()
+    tepki(depo, p["dis_id"], "❤️", ts=int(time.time()) + 1)
+    assert depo.konusma_listesi() == [once] and once["son_metin"] == "PA-04 olsun" and once["sahiplenildi"]
 
 
 def test_kayitsiz_ya_da_eski_isaret_yazilmaz(depo, bayi):
@@ -195,6 +215,11 @@ def test_video_inmediyse_ilettim_yazmaz_ve_kayitsizin_videosu_inmez(depo, bayi, 
     n = tek(depo, "SELECT count(*) AS n FROM gelen_dosyalar")["n"]
     assert gelir(depo, "video", {"id": "77004", "mime_type": "video/mp4"}, "wamid.VID3", numara=NUMARA_B).startswith("kayitsiz")
     assert tek(depo, "SELECT count(*) AS n FROM gelen_dosyalar")["n"] == n
+
+
+@pytest.mark.parametrize("mime, uzanti", [("video/mp4", ".mp4"), ("video/3gpp", ".3gp")])
+def test_video_dosyasi_uzantili_iner(mime, uzanti):
+    assert G.guvenli_ad(None, mime, "77002") == f"medya_77002{uzanti}"
 
 
 # ───────────────────────── ayar ve yük ─────────────────────────

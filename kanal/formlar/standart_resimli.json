@@ -43,8 +43,8 @@
     "tavan": {
       "alan": {},
       "secenekler": {
-        "asma": {"resim": "secenek/tavan_asma.jpg", "alt-text": "Omega ve H profilleri arasında alçıpan levhalar"},
-        "ters": {"resim": "secenek/tavan_ters.jpg", "alt-text": "Omegaların altında tek parça alçıpan levhalar"}
+        "asma": {"resim": "secenek/tavan_asma.jpg", "alt-text": "Beyaz profiller arasında alçıpan levhalar"},
+        "ters": {"resim": "secenek/tavan_ters.jpg", "alt-text": "Profilsiz düz tavan"}
       }
     },
     "pencere_rengi": {

@@ -1,6 +1,6 @@
 """İE-52 (D-280) · Arsanın konumu: onaydan sonra WhatsApp'ın kendi "Konum gönder" düğmesiyle istenir, gelen konum evin kaydına yazılır.
 
-İstek (`istek_kancasi`) `konum_isteme.acik` ayarına bağlıdır ve ev başına bir kez gider; bayi göndermezse iş durmaz. Gelen konum ayardan
+İstek (`istek_kancasi`) `konum_isteme.acik` ayarına bağlıdır ve ev başına bir kez gider (konumu gelmiş evde gitmez); bayi göndermezse iş durmaz. Gelen konum ayardan
 bağımsız işlenir (`worker.isle`): bayi konumu kendiliğinden de gönderebilir. LLM yok; konum yalnız kaydedilir, plana ya da fiyata girmez.
 Meta: `interactive.type = location_request_message`, `action.name = send_location`; cevap `type = location` ve isteğin `context.id`'si."""
 from __future__ import annotations
@@ -40,18 +40,23 @@ def evin_nosu(gelen: dict, d: dict | None, giden_bul=None) -> str | None:
     return str((satir or {}).get("is_emri_no") or ((d or {}).get("son_is_emri") or {}).get("is_emri_no") or "") or None
 
 
+def tamamla(d: dict, no: str) -> None:
+    """Bu evin konumu istendi ya da geldi: bir daha istenmez (konuşmada son 20 ev durur)."""
+    d["konum_tamam"] = [x for x in d.get("konum_tamam") or [] if x != no][-19:] + [no]
+
+
 def istek_kancasi(gelen: dict, k, cikti: dict, settings: dict) -> None:
     """kalici.bir_is: planın onayı kaydedildiyse (onay denetimi kabul) bayiye konum isteği satırı (yerinde), öteki satırlardan sonra."""
     import worker as W
     onay = (cikti.get("sonuc") or {}).get("onay") or {}
     no = str(onay.get("is_emri_no") or "")
     if not AY.acik_mi(settings, "konum_isteme") or settings.get("mesaj_katmani") is False or not onay.get("kabul") or not no \
-            or k.d.get("konum_istenen") == no:
+            or no in (k.d.get("konum_tamam") or []):
         return
     sira = max((int(s.get("seq") or 0) for s in cikti["satirlar"]), default=0) + 1
     s = W.giden_metin(gelen, ISTEK, sira)
     s.update(kind="interactive", is_emri_no=no, revizyon=int(onay.get("rev") or 1),
              interactive={"type": "location_request_message", "body": {"text": ISTEK}, "action": {"name": "send_location"}})
     cikti["satirlar"].append(s)
-    k.d["konum_istenen"] = no
+    tamamla(k.d, no)
     cikti["sonuc"]["konum_istendi"] = no
