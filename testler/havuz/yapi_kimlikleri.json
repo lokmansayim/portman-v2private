@@ -13495,7 +13495,7 @@
    "gosterim": "PA-54",
    "yapi_turu": "prefabrik",
    "kaynak": "is_emri/adaylar/PA54.json",
-   "kaynak_sha256": "81102f9ad9a6ce4b5f06205ef59a3b94a4c696a82aa61ab049b9b9ae5ade9688",
+   "kaynak_sha256": "c884b089f4dbc5874fd9ed7356539f6581f3f6e53a8e644caeb387312179cba3",
    "alan_olcusu": "motor_net",
    "oda_programi": "2+1",
    "dis_olcu_cm": [
@@ -13506,9 +13506,9 @@
    "kapali_m2": 51.96,
    "veranda_m2": 0.0,
    "cati": "besik",
-   "duzen": "zincir",
+   "duzen": "salon_merkezli",
    "merkez": "SALON+MUTFAK",
-   "imza": "aec5cd60a8d29ff7",
+   "imza": "d0ce482c28c92583",
    "mahaller": [
     {
      "ad": "SALON+MUTFAK",
@@ -13532,7 +13532,7 @@
      ],
      "sinif": "ic",
      "alan_m2": 3.38,
-     "derinlik": null,
+     "derinlik": 2,
      "cepheler": [
       "K"
      ],
@@ -13571,7 +13571,7 @@
     {
      "a": "SALON+MUTFAK",
      "b": "WC",
-     "kapi": 0,
+     "kapi": 1,
      "acik": false,
      "ortak_duvar_cm": 376.5
     },
@@ -13641,14 +13641,14 @@
     "yatak": 2,
     "banyo": 1,
     "mahal": 4,
-    "kapi": 3,
+    "kapi": 4,
     "pencere": 5,
     "islak_orani": 0.07,
     "pencere_taban_orani": 0.154,
     "dis_duvar_m_m2": null,
     "cati_yuzey_orani": null,
     "derinlik_en_cok": 2,
-    "derinlik_ortalama": 1.67
+    "derinlik_ortalama": 1.75
    }
   },
   {
