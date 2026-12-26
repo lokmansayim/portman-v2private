@@ -42,7 +42,8 @@ def test_her_ev_albumde_bir_kez_ve_kaydindaki_yazisiyla(form):
         ev, yuk = evler[s["id"]], s["on-click-action"]["payload"]
         assert s["main-content"]["title"] == f"{ev['gosterim']} · {AL._sayi(ev['katalog_m2'])} m²" and yuk["kod"] == ev["kod"]
         assert yuk["ad"].endswith(ev["oda_programi"]) and yuk["olcu"] == s["main-content"]["metadata"]
-        assert base64.b64decode(s["start"]["image"]) == (AL.RESIMLER / f"{ev['kod']}.jpg").read_bytes()
+        assert base64.b64decode(s["start"]["image"]) == (AL.KARELER / f"{ev['kod']}.jpg").read_bytes()
+        assert base64.b64decode(yuk["resim"]) == (AL.RESIMLER / f"{ev['kod']}.jpg").read_bytes()     # son ekranda büyük resim
     assert AL.evler()["PA58"]["ozet"]["dis_olcu_cm"] and AL.alt_satir(evler["PA58"]) == "763 × 710 cm · veranda 11,1 m²"      # eskizdeki satır
     assert {f.stem for f in AL.RESIMLER.glob("*.jpg")} == set(evler)
 
@@ -68,7 +69,7 @@ def test_meta_sinirlari(form):
                 assert len(s["main-content"]["title"]) <= 30 and len(s["main-content"]["metadata"]) <= 80 and "end" not in s and s["start"]["alt-text"]
                 assert s["on-click-action"]["next"]["name"] in kimlikler
                 veri = base64.b64decode(s["start"]["image"], validate=True)
-                assert len(veri) <= 100 * 1024 and Image.open(io.BytesIO(veri)).size == (600, 450)
+                assert len(veri) <= 100 * 1024 and Image.open(io.BytesIO(veri)).size == (300, 300)      # kare: Meta kırpmaz
     son = form["screens"][-1]
     assert son["terminal"] and son["layout"]["children"][-1]["on-click-action"] == {"name": "complete", "payload": {"kod": "${data.kod}"}}
     for ls in _listeler(form).values():                                      # son ekrana geçen yük ekranın veri tanımıyla aynı
@@ -85,6 +86,26 @@ def test_resimler_bugunku_cizimle_ayni():
         yeni = np.asarray(AR.ev_resmi(AL.evler()[kod]).convert("L"), dtype=np.int16)
         eski = np.asarray(Image.open(AL.RESIMLER / f"{kod}.jpg").convert("L"), dtype=np.int16)
         assert (abs(yeni - eski) > 60).mean() < 0.004, kod
+
+
+def test_satir_resmi_kare_ve_planin_butunu():
+    """Meta satırdaki 4:3 resmi kareye kırptı, planın iki yanı kesildi (taslak önizlemesi, 26 Aralık 2026). Satırın resmi onaylanan resmin
+    bütününü gösteren kare hâlidir; dört yanında boş zemin vardır, yani hiçbir çizgi kenara dayanmaz."""
+    import numpy as np
+    from PIL import Image
+    from araclar import album_resimleri as AR
+    kaynak = {**{k: AL.RESIMLER / f"{k}.jpg" for k in AL.evler()}, **{ad: TF.FORMLAR / "secenek" / f"{ad}.jpg" for ad in AR.KARE_SECENEK}}
+    assert {y.stem for y in AL.KARELER.glob("*.jpg")} == set(kaynak)
+    for ad, yol in kaynak.items():
+        im = Image.open(AL.KARELER / f"{ad}.jpg")
+        eski, yeni = (np.asarray(x.convert("L"), dtype=np.int16) for x in (im, AR.kare(Image.open(yol))))
+        assert im.size == (300, 300) and (abs(yeni - eski) > 60).mean() < 0.004, ad
+        kenar = np.concatenate([eski[:3].ravel(), eski[-3:].ravel(), eski[:, :3].ravel(), eski[:, -3:].ravel()])
+        assert kenar.min() > 200, ad
+    kutu = next(c for e in TF.tanim("prefabrik_resimli")["screens"] for c in e["layout"]["children"] if c.get("name") == "oda")
+    celik = next(c for e in TF.tanim("celik_resimli")["screens"] for c in e["layout"]["children"] if c.get("name") == "oda")
+    assert [o["image"] for o in kutu["data-source"]] == [o["image"] for o in celik["data-source"]]
+    assert all(Image.open(io.BytesIO(base64.b64decode(o["image"]))).size == (300, 300) for o in kutu["data-source"])
 
 
 def test_eksik_resim_ve_grupsuz_ev_albumu_durdurur(tmp_path, monkeypatch):
@@ -139,7 +160,7 @@ def test_oda_programlarinda_onayli_evin_plani():
     kutu = next(c for e in TF.tanim("prefabrik_resimli")["screens"] for c in e["layout"]["children"] if c.get("name") == "oda")
     evler = AL.evler()
     for o in kutu["data-source"]:
-        ev = next((k for k in evler if (AL.RESIMLER / f"{k}.jpg").read_bytes() == base64.b64decode(o["image"])), None)
+        ev = next((k for k in evler if (AL.KARELER / f"{k}.jpg").read_bytes() == base64.b64decode(o["image"])), None)
         assert (evler[ev]["oda_programi"] if ev else None) == (o["id"] if any(e["oda_programi"] == o["id"] for e in evler.values()) else None), o["id"]
 
 

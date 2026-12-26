@@ -12,12 +12,12 @@
     "oda": {
       "alan": {"type": "RadioButtonsGroup", "media-size": "large"},
       "secenekler": {
-        "1+0": {"resim": "secenek/oda_1_0.jpg", "alt-text": "Tek oda"},
-        "1+1": {"resim": "album/PA45.jpg", "alt-text": "Bir yatak odası ve salon: PA-45 kat planı"},
-        "2+1": {"resim": "album/PA54.jpg", "alt-text": "İki yatak odası ve salon: PA-54 kat planı"},
-        "3+1": {"resim": "album/PA59.jpg", "alt-text": "Üç yatak odası ve salon: PA-59 kat planı"},
-        "4+1": {"resim": "album/PA13.jpg", "alt-text": "Dört yatak odası ve salon: PA-13 kat planı"},
-        "5+1": {"resim": "secenek/oda_5_1.jpg", "alt-text": "Beş yatak odası ve salon"}
+        "1+0": {"resim": "kare/oda_1_0.jpg", "alt-text": "Tek oda"},
+        "1+1": {"resim": "kare/PA45.jpg", "alt-text": "Bir yatak odası ve salon: PA-45 kat planı"},
+        "2+1": {"resim": "kare/PA54.jpg", "alt-text": "İki yatak odası ve salon: PA-54 kat planı"},
+        "3+1": {"resim": "kare/PA59.jpg", "alt-text": "Üç yatak odası ve salon: PA-59 kat planı"},
+        "4+1": {"resim": "kare/PA13.jpg", "alt-text": "Dört yatak odası ve salon: PA-13 kat planı"},
+        "5+1": {"resim": "kare/oda_5_1.jpg", "alt-text": "Beş yatak odası ve salon"}
       }
     }
   }
