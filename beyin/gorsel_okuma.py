@@ -2118,7 +2118,7 @@ def _ozet(okuma: dict, den: dict) -> tuple[list[str], list[str]]:
         s.append(_bas_buyuk(", ".join(kp) + "."))
     if den.get("zincir_tutuyor") and not any("küçük farkla" in n for n in den.get("notlar") or []) and o.zincirler:
         s.append("Ölçü zincirleri toplamla tutuyor.")
-    v = bayi_notlari(den.get("notlar") or [])
+    v = bayi_notlari(den.get("notlar") or [], bool(den.get("form_gidiyor")))
     v.extend(sade_tahminler(den.get("tahminler") or []))
     return s, v
 
@@ -2137,7 +2137,8 @@ _SADE_NOT = [
     (re.compile(r"^ölçüsü çizimde yazmayan sınırları en yakın pano aksına oturttum \((.+)\)$"),
      lambda m: f"Ölçüsü yazmayan duvarları en yakın pano aksına getirdim: {m[1]}."),
     (re.compile(r"^oda sınırlarını pano ızgarasına oturttum \(en çok ([\d,]+) cm kayma(?:; en çok değişen (.+))?\)$"),
-     lambda m: f"Duvarlar pano aksına en çok {m[1]} cm kaydı." + (f" En çok değişen oda: {m[2]}." if m[2] else "")),
+     lambda m: " ".join(([] if m[2] and float(m[1].replace(",", ".")) <= 0.5 else [f"Duvarlar pano aksına en çok {m[1]} cm kaydı."])    # İE-50: "0 cm" yazılmaz
+                        + ([f"En çok değişen oda: {m[2]}."] if m[2] else []))),
     (re.compile(r"^ölçüsü yazmayan pencereler: (.+)$"), lambda m: f"Ölçüsü yazmayan pencereleri standart ölçüyle çizdim: {m[1]}."),
     (re.compile(r"^pencerelerin yüksekliği standart: (.+)$"), lambda m: f"Pencere yüksekliği standart: {m[1]}."),
     (re.compile(r"^girişi çizimdeki yerinden ([\d,]+) cm (\S+) koydum; daha yakınında boş pano yok$"),
@@ -2145,9 +2146,10 @@ _SADE_NOT = [
 ]
 
 
-def bayi_notlari(notlar: list[str]) -> list[str]:
+def bayi_notlari(notlar: list[str], form_gidiyor: bool = False) -> list[str]:
     """BK-80 (D-155; 26 Kasım canlı denemesi, Lokman kart 06:41:28 UTC): kodun notları bayiye Sade Teknik Türkçe ile gider (D-70). Çizimde
-    yazmayıp standart alınanlar (yapı türü, yükseklik, çatı, mahya) tek satırda; plan onayından sonra standart formunda değişir (D-148).
+    yazmayıp standart alınanlar (yapı türü, yükseklik, çatı, mahya) tek satırda. Standartlar formu bu cevapla birlikte gidiyorsa (`form_gidiyor`) değişikliğin yeri olarak yazılır (D-148; İE-50: canlı
+    krokide metin "plan onaylanınca formda gelir" derken form hemen gelmişti, 26 Aralık 2026 23:13).
     Pano aksına oturtma notları kısa cümlelerle. Kalıba uymayan not aynen (büyük harfle, noktayla) gider; hiçbiri düşmez (K21). Notların
     kendisi (`den["notlar"]`) değişmez: kayıtlar ve testler onu okur."""
     cik, standart, standart_var = [], [], False
@@ -2166,8 +2168,8 @@ def bayi_notlari(notlar: list[str]) -> list[str]:
             else:
                 cik.append(_bas_buyuk(n) + ".")
     if standart_var:
-        cik.insert(0, ("Çizimde yazmayanları standart aldım: " + ", ".join(standart) + ". " if standart else "")
-                   + "Plan onaylanınca standartlar formda gelir; değişikliği orada yapabilirsiniz.")
+        cik.insert(0, "Çizimde yazmayanları standart aldım" + (": " + ", ".join(standart) if standart else "") + "."
+                   + (" Standartlar formda seçili; değişikliği orada yapabilirsiniz." if form_gidiyor else ""))
     return cik
 
 

@@ -227,8 +227,14 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
     if gorsel and "gorsel" not in (cikarim or {}):
         # İE-20: plan resmi ya da PDF; dosyayı gönderici indirir (ajanın WhatsApp anahtarı yok): inene kadar beklenir, sonra okunur
         # (LLM, 1 çağrı). Okuma iş satırına yazılır: yeniden denenen iş dosyayı yeniden okutmaz.
-        cikarim = {**(cikarim or {}), "gorsel": W.gorsel_oku(gelen, settings, medya_bekle(depo, gelen, settings))
-                   if gelen.get("bayi") else {"durum": "atlandi", "neden": "kayıtsız gönderen"}}
+        if gelen.get("bayi"):
+            dosya = medya_bekle(depo, gelen, settings)
+            erken = W.erken_standart_formu(gelen, d, settings, dosya, depo.ERKEN_SIRA)      # İE-50: bot okurken bayi özellikleri seçer
+            if erken is not None and depo.ara_satir_yaz(j["id"], sahip, gelen["id"], erken):
+                cikarim = {**(cikarim or {}), "erken_form": True}
+            cikarim = {**(cikarim or {}), "gorsel": W.gorsel_oku(gelen, settings, dosya)}
+        else:
+            cikarim = {**(cikarim or {}), "gorsel": {"durum": "atlandi", "neden": "kayıtsız gönderen"}}
         if not depo.cikarim_kaydet(j["id"], sahip, cikarim):
             return {"durum": "atildi", "is_id": j["id"], "neden": "kira kaybedildi (okuma kaydı)"}
     ses = None if muhendis_mu else (W.KAYITLI_MEDYA.get(str(gelen.get("type") or "")) or (None,))[0]      # "ses" | "video"

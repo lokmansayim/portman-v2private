@@ -82,13 +82,31 @@ def test_a7_bos_sohbette_yalniz_kod(s, niyet):
     assert k.eylem == "secenek" and s2.k.d["secenek_seti"]["tur"] == "cati_varyanti"
 
 
-def test_acik_planin_ustune_yazilan_kod_bugunku_yoldan(s):
-    """Açık plan (PA-04 r01) varken LLM'siz "PA-05" yeni model seçimi sayılmaz (bugünkü yol; model değişikliği LLM okumasıyla)."""
+def test_acik_planin_ustune_yazilan_baska_kod_o_evin_secimidir(s):
+    """İE-50: açık plan (PA-04 r01) onay beklerken LLM'siz "PA-05" o evin planını getirir. Önce bugünkü yoldan "Anlayamadım" geliyordu;
+    Lokman canlıda gördü (26 Aralık 2026 20:20:21 UTC: "PA-54 yazdım prefabrik mi çelik mi diye form gönderdi"). LLM kodu verince de böyle."""
     s.yaz("PA-04", niyet="diger")
-    assert s.plan["revizyon"] == 1
+    no = s.plan["is_emri_no"]
     k = s.yaz("PA-05", niyet="diger")
-    assert k.eylem == "cevapla" and k.gerekce == "anlaşılmadı"
-    assert s.plan["talep"]["kaynak"] == "PA04"
+    assert k.eylem == "is_emri" and s.plan["talep"]["kaynak"] == "PA05", k.mesaj
+    assert s.plan["is_emri_no"] != no and s.plan["revizyon"] == 1
+
+
+@pytest.mark.parametrize("metin", ["PA-04", "PA-04 uygun", "PA-04 olsun"])
+def test_acik_planin_kendi_kodu_yeni_plan_acmaz(s, metin):
+    """Açık planın kendi kodu seçim değildir: plan aynı kalır, yeni plan ve onay yazılmaz."""
+    s.yaz("PA-04", niyet="diger")
+    no = s.plan["is_emri_no"]
+    k = s.yaz(metin, niyet="diger")
+    assert k.eylem != "is_emri" and k.gerekce != K.PLAN_ONAYI, k.mesaj
+    assert (s.plan["is_emri_no"], s.plan["revizyon"]) == (no, 1)
+
+
+@pytest.mark.parametrize("metin", ["PA-05 ile bu planın farkı ne?", "PA-05 olmasın", "PA-05'in mutfağı gibi olsun"])
+def test_acik_planda_kodlu_baska_soz_secim_degildir(s, metin):
+    s.yaz("PA-04", niyet="diger")
+    k = s.yaz(metin, niyet="diger")
+    assert s.plan["talep"]["kaynak"] == "PA04" and k.eylem != "is_emri", k.mesaj
 
 
 def test_bilinmeyen_kod_secilmez(s):

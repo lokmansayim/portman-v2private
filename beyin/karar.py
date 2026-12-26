@@ -409,9 +409,13 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
                 t = Talep(niyet="yeni_talep", guven=t.guven, ozet=f"{kod} seçildi", katalog_kodu=kod)
     # BK-29 PR-3 (pano 208; denetim A5, A7): bayinin yalnız model kodu yazdığı kısa mesaj ("PA-04", "PA-04 olsun") LLM kodu vermese de o
     # modelin seçimidir (K18: kural bayinin kendi sözünü okur). Açık sette "PA-04 olsun" aynı listeyi yeniden getiriyor, boş sohbette
-    # "PA-04" "Anlayamadım" alıyordu. Yalnız açık set ya da açık plan olmayan konuşma; açık planın üstüne yazılan kod bugünkü yoldan gider.
-    if t.katalog_kodu is None and (_set_acik(k) or not _acik_plan_var(k)):
+    # "PA-04" "Anlayamadım" alıyordu. İE-50 (canlı, 26 Aralık 2026 23:19): açık planın üstüne yazılan başka evin kodu da o evin seçimidir
+    # (LLM kodu verince de böyle). Açık planın kendi kodu ("PA-54 uygun") seçim değildir, bugünkü yoldan gider.
+    if t.katalog_kodu is None:
         kod = _yalniz_kod(metin, katalog)
+        if kod and not _set_acik(k) and _acik_plan_var(k) and \
+                Katalog.taban_kod(kod) == Katalog.taban_kod(str((k.d["son_is_emri"].get("talep") or {}).get("kaynak") or "")):
+            kod = None
         if kod:
             k.not_dus("kural", f"mesajda yalnız model kodu: {kod}")
             t = t.model_copy(update={"niyet": "yeni_talep", "katalog_kodu": kod, "belirsizlikler": []})

@@ -330,7 +330,7 @@ class Depo:
     ERKEN_SIRA = 99                 # iş sürerken yazılan satır ("hazırlıyorum"); ajan satırları 1..n ile, hata yolunun 1–3'üyle çakışmaz
 
     def ara_satir_yaz(self, is_id: int, sahip: str, mesaj_id: str, s: dict) -> bool:
-        """İş sürerken bir metin satırı (İE-14: yeni plan üretiminden önce "hazırlıyorum"; inceleme C7). Sırası `ERKEN_SIRA`: yeniden
+        """İş sürerken bir satır (İE-14: yeni plan üretiminden önce "hazırlıyorum"; inceleme C7; İE-50: çizim okunurken Standartlar formu). Sırası `ERKEN_SIRA`: yeniden
         denenen iş başka karar verse de ajan satırlarıyla çakışmaz (kayıt döngüsü yok). Kira bu işleyicideyse ayrı işlemde yazılır ve
         gönderici hemen alır (olusturuldu sırasıyla önce gider); yeniden denemede aynı kimlik (ON CONFLICT: bir kez). Dönen: kayıtta mı."""
         assert s["seq"] == self.ERKEN_SIRA, "erken satır ayrılmış sırayla yazılır"
@@ -339,8 +339,8 @@ class Depo:
             if j is None:
                 return False
             c.execute("INSERT INTO giden (id, is_id, mesaj_id, sira, alici, tur, kind, govde, satir, kaynak) "
-                      "VALUES (%s, %s, %s, %s, %s, %s, 'text', %s, %s, 'ajan') ON CONFLICT (id) DO NOTHING",
-                      (s["id"], is_id, mesaj_id, s["seq"], s["to"], s.get("tur") or "cevap", s.get("body") or "", Jsonb(s)))
+                      "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'ajan') ON CONFLICT (id) DO NOTHING",
+                      (s["id"], is_id, mesaj_id, s["seq"], s["to"], s.get("tur") or "cevap", s.get("kind") or "text", s.get("body") or "", Jsonb(s)))
             return True
 
     def cikarim_kaydet(self, is_id: int, sahip: str, cikarim: dict) -> bool:

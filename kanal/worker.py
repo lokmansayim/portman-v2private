@@ -709,7 +709,11 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         sonuc["form_sunuldu"] = fs[0]
     else:
         ekle(metin)
-    if medya and form is None and katman and (sf := standart_formu_satiri(gelen, k, settings)) is not None:
+    if (cikarim or {}).get("erken_form"):          # İE-50: form okuma sürerken gitti (`erken_standart_formu`)
+        sonuc["form_sunuldu"] = "standart"
+        if (celik_notu := erken_formu_bagla(gelen, k)):
+            ekle(celik_notu)
+    elif medya and form is None and katman and (sf := standart_formu_satiri(gelen, k, settings)) is not None:
         ekle_satir(sf)                            # D-148: çizim gelince standart formu (okumanın cevabından sonra)
         sonuc["form_sunuldu"] = "standart"
     if adim.get("ardindan") and adim["sunum"] == "form":        # İE-50 (D-277): onayın cevabından sonra Standartlar formu
@@ -1408,14 +1412,16 @@ def _etiket_komutu(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: Pa
 
 
 def _cizim_sonucu(gelen: dict, settings: dict, k, okuma: dict, dosya: dict | None, bayi, proje_koku: Path | None, mesaj_id: str,
-                  bas: str = "", revizyon: bool = False, kayit: dict | None = None) -> tuple:
-    """Okuma → kod denetimi → bayiye teyit, soru ya da çizilemez (görseliyle). Konuşmaya `cizim_okuma` yazılır."""
+                  bas: str = "", revizyon: bool = False, kayit: dict | None = None, onceki: dict | None = None) -> tuple:
+    """Okuma → kod denetimi → bayiye teyit, soru ya da çizilemez (görseliyle). Konuşmaya `cizim_okuma` yazılır. `onceki`: aynı çizimin
+    düzeltmeden önceki kaydı; İE-50: giden Standartlar formu ve bayinin ondaki seçimleri düzeltmeyle düşmez."""
     from beyin import karar as KR, gorsel_okuma as GO
     den = GO.denetle(okuma, ayar=_esik(settings))
+    den["form_gidiyor"] = not revizyon and not den["cizilemez"] and _standart_formu_gider(gelen, okuma, settings)
     iz = hashlib.sha256(f"{mesaj_id}|{json.dumps(okuma, sort_keys=True)}".encode()).hexdigest()[:10]
     gorsel = _cizim_gorseli(gelen, okuma, den, proje_koku) if settings.get("mesaj_katmani") and den.get("kanonik") and (den["kanonik"] or {}).get("W") else None
     co = {"iz": iz, "okuma": okuma, "sorular": list(den["sorular"]), "dosya": dosya, "mesaj_id": mesaj_id, "revizyon": revizyon,
-          "zaman": int(time.time())}
+          "zaman": int(time.time()), **{a: onceki[a] for a in ("standart_iz", "standart", "standart_musteri") if (onceki or {}).get(a)}}
     k.d["cizim_okuma"] = co
     ek = {"gorsel": gorsel, "kayit": {**(kayit or {}), "iz": iz, "sorular": len(den["sorular"]), "cizilemez": list(den["cizilemez"])}}
     if den["cizilemez"]:
@@ -1459,9 +1465,10 @@ def _cizim_medya(gelen: dict, settings: dict, k, g: dict, bayi, proje_koku: Path
         return KR._bitir(k, KR.Karar(eylem="cevapla", gerekce=f"çizim: plan değil ({okuma.get('tur')})",
                                      mesaj="Gönderdiğiniz resimden plan çıkaramıyorum (ölçülü bir kat planı değil). Dış ölçüyü (örn. 8 × 9 m) ve oda "
                                            "sayısını (örn. 3+1) yazar mısınız? Elinizde ölçülü bir çizim varsa onu da gönderebilirsiniz.")), {"kayit": kayit}
+    on_secim = k.d.pop("cizim_on_secim", None)                  # İE-50: okunamayan önceki çizimle giden formdaki seçimler
     if k.d.get("asama") in ("onaylandi", "yonlendirildi"):      # kapanmış proje: yeni çizim yeni talep
         k.sifirla()
-    return _cizim_sonucu(gelen, settings, k, okuma, g.get("dosya"), bayi, proje_koku, gelen["id"], kayit=kayit)
+    return _cizim_sonucu(gelen, settings, k, okuma, g.get("dosya"), bayi, proje_koku, gelen["id"], kayit=kayit, onceki=on_secim)
 
 
 def _cizim_duzeltme(gelen: dict, settings: dict, k, talep, cikarim: dict | None, katalog, bayi, proje_koku: Path | None, ek_kaydet,
@@ -1475,7 +1482,7 @@ def _cizim_duzeltme(gelen: dict, settings: dict, k, talep, cikarim: dict | None,
         if st is not None:
             k.not_dus("gelen", talep.ozet or "", {"niyet": talep.niyet, "guven": talep.guven})
             return _cizim_sonucu(gelen, settings, k, st[0], co.get("dosya"), bayi, proje_koku, gelen["id"],
-                                 bas="Standart: " + " ".join(st[1]) + "\n\n", revizyon=False, kayit={"standart_zincir": True})
+                                 bas="Standart: " + " ".join(st[1]) + "\n\n", revizyon=False, kayit={"standart_zincir": True}, onceki=co)
     dz = (cikarim or {}).get("gorsel_duzeltme")
     if dz is None:
         dz = gorsel_duzelt(co, gelen.get("text") or "", settings, revizyon=revizyon)
@@ -1523,7 +1530,7 @@ def _cizim_duzeltme(gelen: dict, settings: dict, k, talep, cikarim: dict | None,
             if uzun:
                 ek["on_metin"] = ("Bu değişiklikte varsaydıklarım:\n" + "\n".join(f"• {x}" for x in yeni_var))[:GO.METIN_SINIRI]
             return karar, ek
-    return _cizim_sonucu(gelen, settings, k, yeni, co.get("dosya"), bayi, proje_koku, gelen["id"], bas=bas, revizyon=revizyon, kayit=kayit)
+    return _cizim_sonucu(gelen, settings, k, yeni, co.get("dosya"), bayi, proje_koku, gelen["id"], bas=bas, revizyon=revizyon, kayit=kayit, onceki=co)
 
 
 def _oda_programi(okuma: dict) -> str | None:
@@ -1537,18 +1544,68 @@ STANDART_FORM_METNI = ("Çiziminizi aldım. Standart özellikler formda seçili:
                       "60 mm iç duvar, asma tavan, beyaz pencere. Değiştirmek isterseniz formu açın.")
 
 
+def _standart_formu_gider(gelen: dict, okuma: dict, settings: dict) -> bool:
+    """Çizimle birlikte Standartlar formu gider mi (D-148)? Çelik okumada, form ayarda yokken ve talep formla geldiyse gitmez. Varsayım
+    mesajı da bunu okur: "Standartlar formda seçili" yalnız form gidiyorsa yazar (`gorsel_okuma.bayi_notlari`)."""
+    return bool(okuma.get("yapi_turu") != "celik" and not gelen.get("form") and settings.get("mesaj_katmani")
+                and form_kimligi(settings, "standart"))
+
+
+ERKEN_FORM_METNI = ("Çiziminizi aldım, okuyorum. Bu sırada evin özelliklerini seçebilirsiniz. Standartlar formda seçili: 2,50 m pano, "
+                    "trapez sac, antrasit çatı, 100 mm dış duvar, 60 mm iç duvar, asma tavan, beyaz pencere.")
+_CELIK_SOZU = re.compile(r"\bçelik", re.IGNORECASE)
+
+
+def erken_standart_formu(gelen: dict, d: dict | None, settings: dict, dosya: dict | None, sira: int) -> dict | None:
+    """İE-50 (Lokman, 26 Aralık 2026 20:31:33 UTC: "öyle yap bot çizimi okuyana kadar özellikler gitsin"): dosya inince, okuma başlamadan
+    giden Standartlar formu. Adım kapalıyken, talep formundan gelen dosyada, okunmayan dosyada ve çelik olduğu belli talepte (altyazı, açık
+    taslak ya da bayi kartı) None. Seçimler önceki çizimde kaydedildiyse (`cizim_on_secim`) form yeniden gitmez."""
+    from beyin import gorsel_okuma as GO
+    import standart_adimi as SA
+    import talep_formu as TF
+    d = d or {}
+    if not SA.acik(settings) or not dosya or not dosya.get("yol") or not _standart_formu_gider(gelen, {}, settings):
+        return None
+    bilgi = _dosya_bilgisi(dosya)
+    if GO.okunabilir_mi(bilgi["mime"], bilgi["boyut"]) or _CELIK_SOZU.search(gelen.get("text") or ""):
+        return None
+    if "celik" in ((d.get("taslak") or {}).get("yapi_turu"), TF.kart_varsayilanlari(gelen.get("bayi")).get("yapi")):
+        return None
+    if (d.get("cizim_on_secim") or {}).get("standart"):
+        return None
+    return giden_form(gelen, ERKEN_FORM_METNI, sira, "standart", settings, TF.standart_tokeni(satir_id(gelen["id"], 0)[4:16]), {})
+
+
+def erken_formu_bagla(gelen: dict, k) -> str | None:
+    """İE-50: erken giden formun belirteci bu çizimin okumasına yazılır. Okuma olmadıysa (resim plan değil, okuma hatası) seçimler sonraki
+    çizim için `cizim_on_secim`de bekler. Dönen: çelik okumada bayiye not (form prefabrik içindir), yoksa None."""
+    iz = satir_id(gelen["id"], 0)[4:16]
+    co = k.d.get("cizim_okuma") or {}
+    if co.get("mesaj_id") != gelen["id"]:
+        k.d["cizim_on_secim"] = {**(k.d.get("cizim_on_secim") or {}), "standart_iz": iz}
+        return None
+    co["standart_iz"] = iz
+    return "Gönderdiğim özellik formu prefabrik ev içindir. Çelik evde formu doldurmayın." if (co.get("okuma") or {}).get("yapi_turu") == "celik" else None
+
+
 def standart_formu_satiri(gelen: dict, k, settings: dict) -> dict | None:
     """D-148 (Lokman, 23 Kasım 2026 11:55:43 UTC; 24 Kasım 06:55:41 UTC "sana elle çizim geldiği anda formu gönder"): bayi çizimi formsuz
     gönderdiyse okumanın cevabıyla birlikte standart formu gider (tek ekran, standartlar seçili). Yalnız prefabrik okumada (çelik okumada
-    çelik formu ayrı), form kimliği ayarda varsa (`talep_formu.standart_flow_id`) ve mesaj katmanı açıkken; yoksa None (bugünkü yol)."""
+    çelik formu ayrı), form kimliği ayarda varsa (`talep_formu.standart_flow_id`) ve mesaj katmanı açıkken; yoksa None (bugünkü yol).
+    İE-50: adım açıkken de çizimle gider (Lokman, 26 Aralık 2026 20:30:08 UTC: "form baştan gelince açıkcası can alıcı duruyor"); bayi
+    doldurmadan planı onaylarsa form onaydan sonra yeniden gelir."""
     import talep_formu as TF
     co = k.d.get("cizim_okuma") or {}
-    if (gelen.get("form") or not co or co.get("revizyon") or co.get("durum") not in ("teyit", "soru")
-            or (co.get("okuma") or {}).get("yapi_turu") == "celik" or not form_kimligi(settings, "standart")):
+    if (not co or co.get("revizyon") or co.get("standart") or co.get("durum") not in ("teyit", "soru")
+            or not _standart_formu_gider(gelen, co.get("okuma") or {}, settings)):
         return None
     iz = satir_id(gelen["id"], 0)[4:16]
     co["standart_iz"] = iz
     return giden_form(gelen, STANDART_FORM_METNI, 0, "standart", settings, TF.standart_tokeni(iz), {})
+
+
+def _secim_metni(sd: list[str]) -> str:
+    return ("Standart dışı seçimleriniz: " + ", ".join(sd) + ". ") if sd else "Standart özellikler aynen kaldı. "
 
 
 def _cizim_standart(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: Path | None) -> tuple:
@@ -1560,6 +1617,16 @@ def _cizim_standart(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: P
     co = k.d.get("cizim_okuma")
     m = TF.TOKEN.match(oz.get("token") or "")
     k.not_dus("gelen", "standart formu", {"niyet": "form", "guven": "yuksek"})
+    on = k.d.get("cizim_on_secim") or {}
+    if m and m.group(2) == on.get("standart_iz") and m.group(2) != (co or {}).get("standart_iz"):      # İE-50: resim okunamadı, seçim bekler
+        bo, mus = TF.standart_ozellikleri(oz)
+        k.d["cizim_on_secim"] = {**on, "standart": bo, "standart_musteri": {**(on.get("standart_musteri") or {}), **mus}}
+        return KR._bitir(k, KR.Karar(eylem="cevapla", gerekce="standart formu: çizim bekleniyor", mesaj=_secim_metni(TF.standart_disi(oz))
+                                     + "Seçimlerinizi kaydettim. Ölçülü çizimi gönderin; planı bu seçimlerle çizerim.")), {}
+    if co and m and m.group(2) == co.get("standart_iz") and (co.get("okuma") or {}).get("yapi_turu") == "celik":
+        return KR._bitir(k, KR.Karar(eylem="cevapla", gerekce="standart formu: çizim çelik",
+                                     mesaj="Bu form prefabrik ev içindir. Çiziminiz çelik ev; formdaki seçimleri kullanmadım. "
+                                           "Değişiklik isterseniz yazın.")), {}
     if not co or not m or m.group(2) != co.get("standart_iz"):
         return KR._bitir(k, KR.Karar(eylem="cevapla", gerekce="standart formu: eski ya da tanınmayan",
                                      mesaj="Bu form güncel çiziminize ait değil. Değişikliği yazarak iletirseniz devam ederim.")), {}
@@ -1568,7 +1635,11 @@ def _cizim_standart(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: P
     eski_bo, eski_mus = co.get("standart") or {}, co.get("standart_musteri") or {}
     yeni_mus = {**eski_mus, **mus}                 # İE-53: formda ad yazılmadıysa kişi kartının adı kalır
     co["standart"], co["standart_musteri"] = bo, yeni_mus
-    secim = ("Standart dışı seçimleriniz: " + ", ".join(sd) + ". ") if sd else "Standart özellikler aynen kaldı. "
+    secim = _secim_metni(sd)
+    if co.get("durum") == "devredildi":            # İE-50: form okumadan önce gitti; çizim otomatik çizilemedi, Lokman'da
+        return KR._bitir(k, KR.Karar(eylem="cevapla", gerekce="standart formu: çizim Lokman'da", mesaj=secim + "Seçimlerinizi kaydettim. "
+                                     "Çiziminize Lokman Bey bakıyor; size dönüş yapacak.")), \
+            {"patrona": f"Portman: {maske(gelen['sender'])} çizimi için özellik seçti. " + (("Standart dışı: " + ", ".join(sd) + ".") if sd else "Özellikler standart.")}
     if co.get("durum") != "cizildi":
         karar = KR.Karar(eylem="cevapla", gerekce="standart formu: plan öncesi kaydedildi", mesaj=secim + "Plan bu seçimlerle çizilecek.")
         if co.get("durum") in ("teyit", "soru", "duzeltme"):   # İE-50: plan bayinin cevabını bekler; "çizilecek" deyip susulmaz (canlı, 25 Aralık 10:38)
@@ -1604,7 +1675,7 @@ def _cizim_plani(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: Path
     ek = {"kayit": {**(kayit or {}), "iz": co.get("iz"), "cizim": True}}
     if den["sorular"] or den["cizilemez"] or not den.get("cevrim"):       # teyitten sonra değişen durum (ör. Motor sürümü): yeniden sunulur
         return _cizim_sonucu(gelen, settings, k, co["okuma"], co.get("dosya"), bayi, proje_koku, co.get("mesaj_id") or gelen["id"],
-                             revizyon=bool(co.get("revizyon")), kayit=kayit)
+                             revizyon=bool(co.get("revizyon")), kayit=kayit, onceki=co)
     revizyon = bool(co.get("revizyon")) and ((k.d.get("son_is_emri") or {}).get("talep") or {}).get("kaynak") == GO.KAYNAK
     from kisi import bekleyen_ad                   # İE-53: müşterinin adı kişi kartından (yeni plan) ya da planın kaydından (sürüm)
     ad = ((k.d.get("taslak") or {}).get("musteri") or {}).get("ad") if revizyon else bekleyen_ad(k.d)
