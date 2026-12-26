@@ -151,7 +151,9 @@ class GonderenMeta:
                     medya_id = medya
             # İE-49: yalnız ajanın bayiye cevabı alıntılar; bildirim, panel ve şablon satırı değil
             alinti = self._alinti(r) if kaynak == "ajan" and not bildirim and not sablon else None
-            yuk = M.mesaj_yuku(satir, alici, medya_id=medya_id, baslik_medya_id=baslik_medya, alinti_id=alinti)
+            # Kart resimleri de yüklenip kimlikle gider; Meta bizim adresimizden alamadı (131000, 26 Aralık 2026)
+            kart_medyalari = [self.istemci.medya_yukle(p, "image/png", p.name) for p in M.kart_resimleri(satir, self.veri)] or None
+            yuk = M.mesaj_yuku(satir, alici, medya_id=medya_id, baslik_medya_id=baslik_medya, alinti_id=alinti, kart_medyalari=kart_medyalari)
         except M.DosyaGecersiz as e:
             raise K.Gonderilmedi(f"Yükleme/doğrulama başarısız; gönderilmedi. {e}") from None
         except (M.EtkilesimGecersiz, M.SablonGecersiz, ValueError) as e:
@@ -159,7 +161,7 @@ class GonderenMeta:
         except M.MetaHatasi as e:                                   # medya yüklenemedi: POST başlamadı
             if int(r.get("deneme") or 0) < MEDYA_YENIDEN:
                 raise K.YenidenDene(f"Medya yüklenemedi; bir kez daha denenecek. {str(e)[:160]}") from None
-            raise K.Gonderilmedi(f"Yükleme/doğrulama başarısız; gönderilmedi. {str(e)[:160]}") from None
+            raise (K.Reddedildi if satir.get("yedek") else K.Gonderilmedi)(f"Yükleme/doğrulama başarısız; gönderilmedi. {str(e)[:160]}") from None
         if self.ayar_oku().get("enabled") is not True:
             raise K.YenidenDene("Gönderilmedi: disabled_before_send")
         try:

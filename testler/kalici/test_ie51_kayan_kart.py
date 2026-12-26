@@ -79,11 +79,13 @@ def test_plan_kartlari_metaya_gider_ve_kart_dugmesi_secer(depo, pf, hizli_motor,
     ayar = {**KART, "enabled": True, "dry_run": False}
     G.tur(depo, G.GonderenMeta(depo, istemci, W.KANAL, ayar_oku=lambda: ayar), istemci, W.KANAL, ayar)
     y = meta.gidenler()[-1]
-    assert meta.tipler()[-1] == "interactive/carousel" and "media" not in meta.tipler()       # resim yüklenmez, adresinden alınır
+    assert meta.tipler()[-4:] == ["media", "media", "media", "interactive/carousel"]          # resimler önce WhatsApp'a yüklenir (131000)
     assert set(y["interactive"]) == {"type", "body", "action"} and [k["card_index"] for k in y["interactive"]["action"]["cards"]] == [0, 1, 2]
-    for k in y["interactive"]["action"]["cards"]:
-        ad = k["header"]["image"]["link"].removeprefix(TABAN + "/")
-        assert (kanal_dizini / "yayin" / "kart" / ad).read_bytes().startswith(b"\x89PNG")
+    yuklenen = [i["data"] for i in meta.istekler if i["url"].endswith("/media")][-3:]
+    for n, k in enumerate(y["interactive"]["action"]["cards"]):                               # Meta bizim adresi hiç görmez; sıra karışmaz
+        assert k["header"] == {"type": "image", "image": {"id": str(1000 + meta.medya_sayac - 2 + n)}}
+        ad = s["interactive"]["action"]["cards"][n]["header"]["image"]["link"].removeprefix(TABAN + "/")
+        assert (kanal_dizini / "yayin" / "kart" / ad).read_bytes() in yuklenen[n]
     assert len(list((kanal_dizini / "projects" / f"SECENEK-{st['id']}" / "r01").glob("kart_*.png"))) == 3          # iş kaydında kopyası var
     dis = tek(depo, "SELECT dis_id FROM giden WHERE kind = 'interactive' ORDER BY olusturuldu DESC, sira DESC LIMIT 1")["dis_id"]
     r = isle(depo, buton(f"s:{st['id']}:PA05", context_id=dis), KART)                       # kimlik o mesajın kartlarında aranır
@@ -226,6 +228,26 @@ def test_kart_telefona_ulasmazsa_eski_mesaj_siraya_girer(depo, pf, hizli_motor):
     assert meta.tipler()[-2:] == ["media", "interactive/button"] and meta.tipler().count("interactive/carousel") == 1
 
 
+def test_kart_resmi_yoksa_eski_mesaj_gider(depo, pf, hizli_motor, kanal_dizini):
+    plan_seti(depo, KART); meta = SahteMeta()
+    next((kanal_dizini / "yayin" / "kart").glob("*.png")).unlink()
+    gonderim(depo, meta)
+    kart_, yedek = kayitlar(depo)
+    assert kart_["durum"] == "gonderilmedi" and "card image file" in kart_["hata"] and yedek["durum"] == "kabul_edildi"
+    assert "interactive/carousel" not in meta.tipler() and meta.tipler()[-2:] == ["media", "interactive/button"]
+
+
+def test_kart_resmi_yuklenemezse_bir_kez_daha_dener_sonra_eski_mesaj_siraya_girer(depo, pf, hizli_motor):
+    plan_seti(depo, KART); meta = SahteMeta(); meta.hatalar["media"] = True
+    gonderim(depo, meta)
+    [k] = kayitlar(depo)
+    assert k["durum"] == "bekliyor" and "Medya yüklenemedi" in k["hata"]
+    gonderim(depo, meta)
+    assert [x["tip"] for x in kayitlar(depo)] == ["carousel", "button"] and kayitlar(depo)[0]["durum"] == "gonderilmedi"
+    meta.hatalar.clear(); gonderim(depo, meta)
+    assert kayitlar(depo)[1]["durum"] == "kabul_edildi" and "interactive/carousel" not in meta.tipler()
+
+
 @pytest.mark.parametrize("neden", ["ulasti", "secildi", "sunucu_hatasi"])
 def test_yedek_gereksizken_gitmez(depo, pf, hizli_motor, neden):
     """Kart ulaştıysa, bayi yazıyla seçtiyse (set kapandı) ya da gönderimin sonucu belirsizse (5xx) ikinci mesaj gitmez."""
@@ -280,6 +302,15 @@ def test_kart_sinirinda_gider():
 def test_sinir_disi_kart_gonderilmez(bozuk):
     with pytest.raises(M.EtkilesimGecersiz):
         M.etkilesim_yuku(bozuk, None)
+
+
+def test_yuklenmis_resimle_kart_yuku():
+    s = satir([kart(0), kart(1)])
+    y = M.etkilesim_yuku(s, None, ["11", "22"])
+    assert [k["header"]["image"] for k in y["action"]["cards"]] == [{"id": "11"}, {"id": "22"}] and TABAN not in str(y)
+    for bozuk in (["11"], ["11", "x"], []):
+        with pytest.raises(M.EtkilesimGecersiz):
+            M.etkilesim_yuku(s, None, bozuk)
 
 
 @pytest.mark.parametrize("tur", ["button_reply", "quick_reply", "carousel_reply"])
