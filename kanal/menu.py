@@ -128,12 +128,15 @@ def _plan(depo, gelen: dict, k) -> list[dict]:
         return []
     durum = _durum(p, k)
     metin = f"Planınız: {no} r{int(rev):02d}" + (f", {DURUM[durum]}." if durum in DURUM else ".")
-    return W.plan_dosya_satirlari(gelen, p["is_emri"], Path(p["pdf_yolu"]), metin, dugme=_acik_plan(p, k) and W.onay_dugmesi_gerekir(k))
+    acik = _acik_plan(p, k)
+    return W.plan_dosya_satirlari(gelen, p["is_emri"], Path(p["pdf_yolu"]), metin, W.plan_dugmeleri(k) if acik else [],
+                                  taslak=acik and W.onay_dugmesi_gerekir(k))
 
 
 # ───────────────────────── iş ─────────────────────────
 def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
     """Menü isteğinin cevabı ({"satirlar", "sonuc"}). Konuşmanın durumunu yalnız "yeni" değiştirir (açık taslak kapanır)."""
+    import standart_adimi as SA
     from beyin.karar import ORNEK_METNI
     if komut == "nasil":
         return W.isle({**gelen, "type": "text", "text": "Nasıl çalışır?", "reply_id": None}, settings, k=k)
@@ -148,6 +151,9 @@ def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
             satirlar = [W.giden_form(gelen, album.DAVET, 1, "album", settings, TF.album_tokeni(W.satir_id(gelen["id"], 0)[4:16]), {})]
         else:
             satirlar = [W.giden_metin(gelen, album.ALBUMSUZ, 1)]
+    elif komut == "form" and not gelen.get("reply_id") and not gelen["text"].lstrip().startswith("/") and (SA.aktif(k.d) or {}).get("durum") == "form" \
+            and SA.acik(settings) and W.form_kimligi(settings, "standart"):
+        satirlar = [W.standartlar_satiri(gelen, k, SA.YENIDEN_METNI, settings)]          # İE-50: beklenen form talep formu değil, Standartlar formu
     elif komut in ("yeni", "form"):
         if komut == "yeni" and k.d.get("asama") == "topluyor":
             k.sifirla(); k.not_dus("kural", "menü: yeni ev planı istendi, açık taslak kapandı")

@@ -297,6 +297,8 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
                 MH.onay_kancasi(depo, gelen, d, cikti)          # İE-08 8b: çelik onayı → mühendis kontrol kaydı ve bildirimi (aynı işlemde)
                 MH.prefabrik_onay_kancasi(gelen, d, cikti)      # BK-28 (pano 199): prefabrik onayı → Patron'a metin + şablon
                 KO.istek_kancasi(gelen, k, cikti, settings)     # İE-52: arsanın konumu istenir (ayar `konum_isteme`; ev başına bir kez)
+            elif gerekce == "teklif istendi":                   # İE-50 (standart_adimi.TEKLIF_ISTENDI): konum formdan ve özetten sonra istenir
+                KO.istek_kancasi(gelen, k, cikti, settings)
             MH.plan_degisti_kancasi(depo, gelen, d, cikti)      # BK-10: onaydan sonra yeni revizyon → önceki kontroller kapanır (aynı işlemde)
     except Exception:
         hata = traceback.format_exc()[-2500:]

@@ -1126,10 +1126,12 @@ def _onay_kaydet(k: Konusma, katalog: Katalog, cati: str | None = None, not_: st
     # İE-08 8b (plan kararı 6, Lokman 14.10): çelik plan onaydan sonra mühendisin teknik kontrolüne gider (kanal/muhendis.py)
     sonraki = ("Plan teknik kontrole gönderildi; sonucu size bildireceğiz." if (k.d["son_is_emri"].get("yapi") or {}).get("sistem") == "celik"
                else "Teklif aşamasına geçiliyor.")
+    if getattr(k, "standart_adimi_acik", False) and (k.d["son_is_emri"].get("yapi") or {}).get("sistem") != "celik":
+        sonraki = ""                                           # İE-50 (D-277): ardından Standartlar formu ya da özet gider (kanal/standart_adimi.py)
     a = katalog.aday(cati) if cati else None
     on = f"Çatı: {_cati_adi(a)} ({SC.gosterim(a)}). Plan r{int(rev):02d} aynen kalır{'; ' + not_ if not_ else ''}. " if a else ""
     return _bitir(k, Karar(eylem="cevapla", gerekce=PLAN_ONAYI, revizyon=rev,
-                           mesaj=f"{on}Onayınız kaydedildi ({k.d['son_is_emri'].get('is_emri_no')}, revizyon {rev}). {sonraki}"))
+                           mesaj=f"{on}Onayınız kaydedildi ({k.d['son_is_emri'].get('is_emri_no')}, revizyon {rev}). {sonraki}".rstrip()))
 
 
 def _cati_soruyla_bekler(k: Konusma, karar: Karar, secim: str) -> bool:
@@ -5725,7 +5727,7 @@ def _cati_adimi(k: Konusma, t: Talep, metin: str | None, katalog: Katalog) -> tu
     _cati_secildi(k, secim)
     k.d.pop("cati_adimi", None)
     k.cati_adimi_secimi = secim                                # `karar_ver`: istek geri çevrilir ya da plan değişmezse çatı seçimi düşmez
-    if secim.upper() == str(ca["kod"]).upper() and not ek:
+    if secim.upper() == str(ca.get("plan_kod") or ca["kod"]).upper() and not ek:     # İE-50: set özetten yeniden açıldıysa planın bugünkü çatısı
         k.not_dus("kural", f"onaydan sonraki çatı setinde evin çatısı: {secim}; plan r{rev:02d} onaylandı")
         return t, _onay_kaydet(k, katalog, cati=secim)
     k.cati_secimi = secim
@@ -8700,6 +8702,8 @@ def _plan_durumu_cevabi(k: Konusma) -> str:
         return ""
     etiket = f"{no} r{int(ie.get('revizyon') or 1):02d}"
     celik = (ie.get("yapi") or {}).get("sistem") == "celik"
+    if getattr(k, "adim_durumu", ""):                 # İE-50 (D-277): Standartlar formu ya da özet cevap bekliyor (kanal/standart_adimi.py yazar)
+        return k.adim_durumu
     if k.d.get("asama") == "onaylandi":
         if celik:
             return (f"Onayladığınız plan ({etiket}) teknik kontrolde. Kontrol bitince teklifi PortatifEv hazırlar ve bu sohbete gönderir. "

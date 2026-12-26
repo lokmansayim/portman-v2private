@@ -65,6 +65,7 @@ def isleme_ayari(ayar: dict) -> dict:
             "gorsel_okuma": dict(ayar.get("gorsel_okuma") or {}),                  # İE-20: çizim okuma (kapalıyken bugünkü cevap)
             "talep_formu": dict(ayar.get("talep_formu") or {}),                    # İE-20 PR-2: talep ve revizyon formu (kapalıyken bugünkü metin)
             "yarim_pano": dict(ayar.get("yarim_pano") or {}),                      # İE-39 PR-2: "sağa yarım pano uzat" (kapalıyken bugünkü yol)
+            "standart_adimi": dict(ayar.get("standart_adimi") or {}),              # İE-50 (D-277): onaydan sonra Standartlar formu ve özet (kapalı)
             "konum_isteme": dict(ayar.get("konum_isteme") or {}),                  # İE-52: onaydan sonra arsanın konumu istenir (kapalıyken istenmez)
             "menu": dict(ayar.get("menu") or {}),                                  # İE-53: açılış soruları ve kısa menü (kapalıyken bugünkü yol)
             "kayan_kart": dict(ayar.get("kayan_kart") or {}),                      # İE-51: kayan resim kartları (kapalıyken bugünkü görsel)
