@@ -866,11 +866,20 @@ def kart_satirlari(gelen: dict, st: dict, katalog, metin: str, proje_koku: Path 
 
 def secenek_satirlari(gelen: dict, karar, katalog, metin: str, proje_koku: Path | None, settings: dict | None = None) -> list[dict]:
     """Seçenek seti: bileşik görsel (varsa) başlıklı buton mesajı (en çok 3 seçim) + üçten çok aday varsa tam liste. İE-51: ayar açıksa
-    onların yerine kayan resim kartları (`kart_satirlari`)."""
+    onların yerine kayan resim kartları (`kart_satirlari`). İE-53: kartlı satır bu mesajı `yedek` olarak taşır; Meta kartları kabul
+    etmezse ya da telefona ulaştıramazsa gönderici ve webhook onu sıraya koyar (`Depo.yedek_sirala`). Bayi cevapsız kalmaz."""
     st = karar.secenek_seti
     kartli = kart_satirlari(gelen, st, katalog, metin, proje_koku, settings)
+    rows = _secenek_mesaji(gelen, karar, metin, proje_koku)
     if kartli:
+        kartli[-1]["yedek"] = {"set": st["id"], "satirlar": rows}
         return kartli
+    return rows
+
+
+def _secenek_mesaji(gelen: dict, karar, metin: str, proje_koku: Path | None) -> list[dict]:
+    """Seçenek setinin kartsız mesajı: bileşik görsel ve düğmeler (+ üçten çok adayda tam liste)."""
+    st = karar.secenek_seti
     adaylar = st["adaylar"]
     butonlar = [(b["id"], b["baslik"]) for b in (karar.butonlar or [])]
     gorsel = None

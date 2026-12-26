@@ -979,6 +979,28 @@ class Depo:
         with self.baglan() as c, c.transaction():
             c.execute("UPDATE giden SET hata = %s WHERE id = %s", (hata[:300], satir_id_))
 
+    YEDEK_SIRA = 1000               # yedek satırın sırası: 1000 + 10 × asıl satırın sırası + n (ajan satırlarıyla ve ERKEN_SIRA ile çakışmaz)
+
+    def yedek_sirala(self, satir_id_: str) -> int:
+        """İE-53: Meta'nın kabul etmediği ya da telefona ulaştıramadığı satırın yedeğini (`satir.yedek`: {"set", "satirlar"}) sıraya
+        koyar; gönderici öteki satırlar gibi gönderir. Bir kez yazılır (aynı kimlik). Yedeğin seti artık açık değilse (bayi seçti, vazgeçti,
+        yeni talep yazdı) yazılmaz. Dönen: yazılan satır sayısı."""
+        with self.baglan() as c, c.transaction():
+            r = c.execute("SELECT id, is_id, mesaj_id, sira, alici, kaynak, satir FROM giden WHERE id = %s FOR UPDATE", (satir_id_,)).fetchone()
+            yedek = ((r or {}).get("satir") or {}).get("yedek") or {}
+            satirlar = yedek.get("satirlar") or []
+            if not satirlar or c.execute("SELECT 1 FROM secenek_setleri WHERE id = %s AND durum = 'acik'", (yedek.get("set"),)).fetchone() is None:
+                return 0
+            n = 0
+            for i, s in enumerate(satirlar[:9], 1):
+                sira = self.YEDEK_SIRA + 10 * int(r["sira"]) + i
+                s = {**s, "id": satir_id(r["mesaj_id"], sira), "seq": sira, "to": r["alici"], "yedegi": r["id"]}
+                n += c.execute("INSERT INTO giden (id, is_id, mesaj_id, sira, alici, tur, kind, govde, dosya, sha256, satir, kaynak) "
+                               "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (id) DO NOTHING",
+                               (s["id"], r["is_id"], r["mesaj_id"], sira, r["alici"], s.get("tur") or "cevap", s.get("kind") or "text",
+                                s.get("body") or "", s.get("file"), s.get("sha256"), Jsonb(s), r["kaynak"])).rowcount
+            return n
+
     def son_gelen_zamani(self, numara) -> float | None:
         """Numaradan gelen son mesajın WhatsApp zamanı (epoch): Patron bildirimlerinde 24 saat penceresi için."""
         with self.baglan() as c:
