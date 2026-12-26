@@ -479,6 +479,8 @@ def konusma_sayfasi(p: Panel, oturum: dict, numara: str, hata: str | None = None
             ust += f' · cevap: {e(m["reply_id"])}'
         if m.get("konum"):
             ust += f' · {harita_bagi(m["konum"])}'
+        if isinstance(m.get("kisi"), dict) and m["kisi"].get("telefon"):      # İE-53: müşterinin telefonu yalnız burada
+            ust += f' · telefon: {e(m["kisi"]["telefon"])}'
         ogeler.append(f'<li class="{"giden" if giden else "gelen"}"><div class="ust">{ust}</div>{e((m["govde"] or "") + kart_yazisi(m.get("kartlar")))}</li>')
     liste = '<ul class="mesajlar">' + "".join(ogeler) + "</ul>" if ogeler else "<p>Mesaj yok.</p>"
     liste += "<h2>Cevap yaz</h2>" + cevap_formu(p, oturum, numara, b, hata, bilgi)

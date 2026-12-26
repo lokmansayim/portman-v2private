@@ -1,5 +1,5 @@
-"""İE-50 (D-277) · Standartlar adımı ile WhatsApp'ın yeni özellikleri birlikte açıkken (İE-51 kayan kart, İE-52 konum isteme). Gerçek Postgres,
-sahte WhatsApp, kayıtlı okuma; LLM ve ağ yok.
+"""İE-50 (D-277) · Standartlar adımı ile WhatsApp'ın yeni özellikleri birlikte açıkken (İE-51 kayan kart, İE-52 konum isteme, İE-53 menü,
+"Planlarım", albüm, kişi kartı). Gerçek Postgres, sahte WhatsApp, kayıtlı okuma; LLM ve ağ yok.
 
 Kural: bayiye bir seferde tek soru. Konum plan onayında değil, form ve özet bittikten sonra ("Teklif iste") bir kez istenir.
 Adım kapalıyken konum bugünkü gibi onaydan hemen sonra istenir (`test_ie52_konum_isaret_video.py`)."""
@@ -8,14 +8,16 @@ from __future__ import annotations
 import json
 import time
 
-from conftest import KOK, NUMARA_A, mesaj, tek
+from conftest import KOK, NUMARA_A, mesaj, talep, tek
 
 import kalici
 import standart_adimi as SA
+import talep_formu as TF
+from test_cati_onaydan_sonra import _pf_kabul
 from test_celik_akisi import BAYI_KART, isle_hepsi
 from test_prefabrik_formu_akisi import kabul as havuz_kabul
 from test_prefabrik_formu_akisi import pf_ayar, sec, set_al
-from test_standart_adimi import ACIK, HEDEF, bas, bayi, dugmeler, durum, forma_kadar, formu_gonder, ozete_kadar
+from test_standart_adimi import ACIK, HEDEF, bas, bayi, dugmeler, durum, form_token, forma_kadar, formu_gonder, ozete_kadar, rev, yaz
 from test_standart_adimi_kaynak import onayla
 
 METIN = json.loads((KOK / "testler" / "bayi_metinleri" / "hedef.json").read_text(encoding="utf-8"))
@@ -116,3 +118,118 @@ def test_ozetten_cati_degisikligi_kayan_kartla(depo, wa, hizli_motor, kanal_dizi
     r, g = bas(depo, dugme, s)
     assert r["eylem"] == "is_emri", r
     assert tek(depo, "SELECT alici FROM giden WHERE mesaj_id = %s ORDER BY sira LIMIT 1", g["id"])["alici"] == NUMARA_A
+
+
+# ───────────────────────── İE-53: menü, "Planlarım", albüm, kişi kartı ─────────────────────────
+HEPSI = {**ACIK, "konum_isteme": {"acik": True}, "menu": {"acik": True},
+         "talep_formu": {**ACIK["talep_formu"], "album_flow_id": "5555555555", "prefabrik_flow_id": "6666666666", "talep2_flow_id": "7777777777"}}
+
+
+def kart_gonder(depo, ad: str = "Ayşe Örnek") -> tuple[dict, dict]:
+    time.sleep(1.1)
+    g = mesaj("", None, bayi=BAYI_KART, tur="contacts")
+    g["kisi"] = {"ad": ad, "telefon": "905550001122", "adet": 1}
+    assert depo.mesaj_kaydet(g)
+    [r] = isle_hepsi(depo, HEPSI)
+    return r, g
+
+
+def soz(depo, metin: str) -> tuple[dict, dict]:
+    """Menünün tanıdığı söz: kayıtlı okuma yok; LLM'e gitse iş hataya düşer."""
+    g = mesaj(metin, None, bayi=BAYI_KART)
+    assert depo.mesaj_kaydet(g)
+    [r] = isle_hepsi(depo, HEPSI)
+    assert r["eylem"] == "cevapla" and r["gerekce"].startswith("menü: "), r
+    return r, g
+
+
+def test_kisi_karti_form_beklerken_bu_planindir(depo, wa, hizli_motor):
+    """Müşterinin kartı form beklerken geldi: ad sonraki eve değil bu plana yazılır; özette ve planın kaydında görünür."""
+    _, token, _ = forma_kadar(depo, wa, HEPSI)
+    r, g = kart_gonder(depo)
+    assert [s["body"] for s in bayi(depo, g)] == ["Müşteri adını kaydettim: Ayşe Örnek. Özetinizde bu ad yazacak."]
+    assert "musteri_karti" not in durum(depo) and durum(depo)["standart_adimi"]["durum"] == "form"
+    r, g = formu_gonder(depo, token, HEPSI, musteri_sevk="Muğla")
+    ozet = bayi(depo, g)[0]["body"]
+    assert "\nMüşteri: Ayşe Örnek\n" in ozet, ozet
+    assert rev(depo)["is_emri"]["talep"]["musteri_adi"] == "Ayşe Örnek" and "905550001122" not in json.dumps(durum(depo))
+
+
+def test_kisi_karti_ozet_beklerken(depo, wa, hizli_motor):
+    """Özet gittikten sonra gelen kart: özet ve düğmeleri aynen; ad planın sonraki sürümünde yazar (bugünkü cümle)."""
+    _, token, _ = forma_kadar(depo, wa, HEPSI)
+    _, g = formu_gonder(depo, token, HEPSI, kaplama="sandvic")
+    ozet = bayi(depo, g)[0]
+    kalici.gonder(depo, wa)
+    r, g = kart_gonder(depo)
+    assert bayi(depo, g)[0]["body"] == METIN["kisi_plan_var"] and durum(depo)["standart_adimi"]["durum"] == "ozet"
+    kalici.gonder(depo, wa)
+    r, g = bas(depo, dugmeler(ozet)["Teklif iste"], HEPSI)
+    assert durum(depo)["standart_adimi"]["durum"] == "teklif" and "musteri_karti" not in durum(depo), r
+
+
+def test_planlarim_adimin_dugmeleriyle_gelir(depo, wa, hizli_motor):
+    """"Planlarım" adımı bozmaz. Form beklerken onaylı plan düğmesiz gelir; özet beklerken [Teklif iste] [Değiştir] ile gelir."""
+    r01, token, _ = forma_kadar(depo, wa, HEPSI)
+    kalici.gonder(depo, wa)
+    soz(depo, "planlarım")
+    _, g = bas(depo, f"p:{r01['is_emri_no']}:1", HEPSI)
+    ss = bayi(depo, g)
+    assert ss[0]["body"] == f"Planınız: {r01['is_emri_no']} r01, onaylandı." and not dugmeler(ss[0]) and "TASLAK" not in ss[1]["body"], ss
+    assert durum(depo)["standart_adimi"]["durum"] == "form"
+    formu_gonder(depo, token, HEPSI, kaplama="sandvic")
+    kalici.gonder(depo, wa)
+    _, g = bas(depo, f"p:{r01['is_emri_no']}:2", HEPSI)
+    s = bayi(depo, g)[0]
+    assert list(dugmeler(s)) == HEDEF["ozet_dugmeleri"] and s["body"].endswith("r02, onay bekliyor."), s
+    kalici.gonder(depo, wa)
+    r, g = bas(depo, dugmeler(s)["Teklif iste"], HEPSI)
+    assert r["gerekce"] == "plan onaylandı", r
+    teklif_ve_konum(depo, g)
+
+
+def test_form_sozu_beklenen_formu_getirir(depo, wa, hizli_motor):
+    """Standartlar formu beklerken "formu gönder" o formdur; "/form" komutu talep formunu getirir (menünün işi). Teklif istendikten sonra
+    "form" yine talep formudur."""
+    _, token, _ = forma_kadar(depo, wa, HEPSI)
+    _, g = soz(depo, "formu gönder")
+    [s] = bayi(depo, g)
+    assert form_token(s) == token and s["body"] == SA.YENIDEN_METNI
+    _, g = soz(depo, "/form")
+    assert "sf:" not in json.dumps(bayi(depo, g)[0]["interactive"])
+    r, g = formu_gonder(depo, token, HEPSI)                                                       # talep formu gelse de adım sürer
+    assert bayi(depo, g)[0]["body"] == HEDEF["ozet_standart"], r
+    _, g = soz(depo, "formu gönder")
+    assert "sf:" not in json.dumps(bayi(depo, g)[0]["interactive"])
+
+
+def test_albumden_baska_ev_secilince_adim_yeni_eve_gecer(depo, wa, hizli_motor):
+    """Özet beklerken albümden başka ev seçildi: yeni plan çizilir, eski evin seçimi taşınmaz; yeni evin onayından sonra form yeniden gelir."""
+    _, token, _ = forma_kadar(depo, wa, HEPSI)
+    formu_gonder(depo, token, HEPSI, kaplama="sandvic")
+    kalici.gonder(depo, wa)
+    _pf_kabul(depo, ("PA04",))
+    _, g = soz(depo, "hazır evler")
+    jeton = bayi(depo, g)[0]["interactive"]["action"]["parameters"]["flow_token"]
+    time.sleep(1.1)
+    oz = TF.cevap_ozeti(json.dumps({"flow_token": jeton, "kod": "PA04"}))
+    g = mesaj(TF.metin(oz), None, bayi=BAYI_KART, tur="interactive")
+    g["form"] = oz
+    assert depo.mesaj_kaydet(g)
+    [r] = isle_hepsi(depo, HEPSI)
+    assert (r["eylem"], r["gerekce"]) == ("is_emri", "şablon PA04"), r
+    assert (rev(depo)["is_emri"].get("bina_ozellikleri") or {}).get("Çatı Kaplaması") != "sandviç panel"
+    g = onayla(depo, wa, HEPSI)
+    assert bayi(depo, g)[1]["body"] == HEDEF["form"] and form_token(bayi(depo, g)[1]) == f"sf:{durum(depo)['standart_adimi']['iz']}"
+
+
+def test_talepteki_musteri_adi_ozette(depo, wa, hizli_motor):
+    """Müşterinin adı talepte yazıldıysa (D-185) özet onu planın kaydından okur."""
+    _pf_kabul(depo, ("PA04",))
+    t = talep(ozet="PA-04", katalog_kodu="PA-04", yapi_turu="prefabrik", musteri={"ad": "Ahmet Yılmaz"})
+    r, _ = yaz(depo, "Ahmet Yılmaz için PA-04 olsun", t, HEPSI)
+    assert r["eylem"] == "is_emri", r
+    onayla(depo, wa, HEPSI)
+    kalici.gonder(depo, wa)
+    r, g = yaz(depo, "standart kalsın", talep("onay", ""), HEPSI)
+    assert "\nMüşteri: Ahmet Yılmaz\n" in bayi(depo, g)[0]["body"], bayi(depo, g)[0]["body"]

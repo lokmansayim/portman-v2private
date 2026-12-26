@@ -48,12 +48,13 @@ from pathlib import Path
 
 FORMLAR = Path(__file__).resolve().parent / "formlar"
 EKRAN = {"talep": "TALEP", "revizyon": "REVIZYON", "prefabrik": "TALEP_P", "talep2": "TALEP", "celik": "TALEP_C", "celik2": "TALEP_C",
-         "standart": "STANDART_P"}
+         "standart": "STANDART_P", "album": "ALBUM"}
 DUGME = {"talep": "Talep formu", "revizyon": "Revizyon formu", "prefabrik": "Talep formu", "talep2": "Talep formu",
-         "celik": "Talep formu", "celik2": "Talep formu", "standart": "Standartlar"}     # flow_cta (≤ 20)
+         "celik": "Talep formu", "celik2": "Talep formu", "standart": "Standartlar", "album": "Hazır evler"}     # flow_cta (≤ 20)
 # tf:<iz>[:1] talep · pf:<iz>[:1] prefabrik talep formu · cf:<iz>[:1] çelik talep formu · rv:<İş Emri no>:<rev> revizyon
 # sf:<iz> standart formu (D-148, 24 Kasım 2026): çizimle gelen talepte bayiye giden tek ekranlı form; iz çizim mesajının izi
-TOKEN = re.compile(r"^(tf|pf|cf|rv|sf):([^:\s]{1,80})(?::([0-9]{1,3}))?$")
+# al:<iz> hazır evler albümü (İE-53, `kanal/album.py`)
+TOKEN = re.compile(r"^(tf|pf|cf|rv|sf|al):([^:\s]{1,80})(?::([0-9]{1,3}))?$")
 TOKEN_FORMU = {"pf": "prefabrik", "cf": "celik"}  # token öneki → cevabın `form` alanı (ilk form ve verandasız form: alan yok)
 FLOW_ID = re.compile(r"^[0-9]{1,40}$")
 MEDYA_ID = re.compile(r"^[0-9]{1,40}$")
@@ -129,9 +130,21 @@ RESIM_EN_COK = 100 * 1024                                                       
 
 
 def tanim(tur: str) -> dict:
-    """Formun Flow JSON'u. Dosyada `kaynak` yazıyorsa (İE-51, `standart_resimli`) form o formdan türer (`_resimli`)."""
-    t = json.loads((FORMLAR / f"{tur}.json").read_text(encoding="utf-8"))
-    return _resimli(tanim(t["kaynak"]), t["alanlar"]) if "kaynak" in t else t
+    """Formun Flow JSON'u. Dosyada `kaynak` yazıyorsa (İE-51, `standart_resimli`; İE-53, `prefabrik_resimli` ve `celik_resimli`) form o
+    formdan türer (`_resimli`); `al` öteki tariflerin adı verilen alanlarını aynen alır. Hazır evler albümü ev kayıtlarından kurulur
+    (İE-53, `album.tanim`)."""
+    if tur == "album":
+        import album
+        return album.tanim()
+    t = _tarif(tur)
+    if "kaynak" not in t:
+        return t
+    alinan = {ad: _tarif(oteki)["alanlar"][ad] for oteki, adlar in t.get("al", {}).items() for ad in adlar}
+    return _resimli(tanim(t["kaynak"]), {**alinan, **t["alanlar"]})
+
+
+def _tarif(tur: str) -> dict:
+    return json.loads((FORMLAR / f"{tur}.json").read_text(encoding="utf-8"))
 
 
 def _resimli(form: dict, alanlar: dict) -> dict:
@@ -167,6 +180,10 @@ def standart_ozellikleri(oz: dict) -> tuple[dict, dict]:
     seçimlerin hepsi yazılır (standart da; bayi formda gördü), ek istekler tek satır; müşteri adı ve teslim yeri maskeli."""
     t = _prefabrik_talebi({"alanlar": {a: v for a, v in (oz.get("alanlar") or {}).items() if a not in ("kat", "oda", "alan", "en", "boy", "not")}}, {})
     return dict(t.get("bina_ozellikleri") or {}), dict(t.get("musteri") or {})
+
+
+def album_tokeni(iz: str) -> str:
+    return f"al:{iz}"
 
 
 def revizyon_tokeni(no: str, rev: int) -> str:
@@ -206,10 +223,14 @@ def cevap_ozeti(rj) -> dict:
     rj = rj if isinstance(rj, dict) else {}
     token = _dize(rj.get("flow_token"), 120)
     m = TOKEN.match(token)
-    tur = {"tf": "talep", "pf": "talep", "cf": "talep", "rv": "revizyon", "sf": "standart"}.get(m.group(1)) if m else "bilinmiyor"
+    tur = {"tf": "talep", "pf": "talep", "cf": "talep", "rv": "revizyon", "sf": "standart", "al": "album"}.get(m.group(1)) if m else "bilinmiyor"
     a: dict = {}
     if tur == "standart":                          # D-148: yalnız prefabrik formun ikinci ekranının alanları (kat, oda, ölçü yok)
         return {"tur": tur, "form": "standart", "token": token, "alanlar": _form_alanlari(rj, "prefabrik"), "dosyalar": []}
+    if tur == "album":                             # İE-53: bayinin seçtiği ev; havuzda olmayan kod atılır
+        import album
+        ev = album.ev_bul(_dize(rj.get("kod"), 20))
+        return {"tur": tur, "form": "album", "token": token, "alanlar": {"kod": ev["kod"]} if ev else {}, "dosyalar": []}
     if tur == "talep" and m.group(1) in TOKEN_FORMU:
         form = TOKEN_FORMU[m.group(1)]
         return {"tur": tur, "form": form, "token": token, "alanlar": _form_alanlari(rj, form), "dosyalar": _dosyalar(rj.get("dosya"))}
@@ -484,6 +505,9 @@ def metin(oz: dict) -> str:
     if oz.get("tur") == "standart":
         sd = standart_disi(oz)
         return "Standart formu: " + (", ".join(sd) if sd else "standartlar aynen") + "."
+    if oz.get("tur") == "album" and a.get("kod"):
+        import album
+        return album.tam_ad(album.ev_bul(a["kod"]))
     return "Form cevabı."
 
 

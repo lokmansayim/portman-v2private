@@ -607,6 +607,19 @@ class Depo:
                              "WHERE gonderen = %s AND is_emri_no = %s AND (%s::int IS NULL OR rev = %s) ORDER BY rev DESC LIMIT 1",
                              (gonderen, is_emri_no, rev, rev)).fetchone()
 
+    def son_planlar(self, gonderen: str, en_cok: int) -> list[dict]:
+        """İE-53 ("Planlarım"): bayinin projelerinin son sürümü (doğrulanmış, dosyalı), yeniden eskiye."""
+        with self.baglan() as c:
+            return c.execute("SELECT * FROM (SELECT DISTINCT ON (proje_id) id, proje_id, rev, is_emri_no, durum, is_emri, pdf_yolu, uretildi FROM revizyonlar "
+                             "WHERE gonderen = %s AND dogrulandi AND pdf_yolu IS NOT NULL ORDER BY proje_id, rev DESC) x "
+                             "ORDER BY uretildi DESC, id DESC LIMIT %s", (gonderen, en_cok)).fetchall()
+
+    def planin_kaydi(self, gonderen: str, is_emri_no: str, rev: int) -> dict | None:
+        """Bayinin kendi planı (İş Emri'yle); başka bayinin planı için None."""
+        with self.baglan() as c:
+            return c.execute("SELECT proje_id, rev, is_emri_no, durum, is_emri, pdf_yolu FROM revizyonlar WHERE gonderen = %s AND is_emri_no = %s AND rev = %s "
+                             "AND dogrulandi AND pdf_yolu IS NOT NULL ORDER BY id DESC LIMIT 1", (gonderen, is_emri_no, rev)).fetchone()
+
     def cikti_yolu(self, gonderen: str, is_emri_no: str, rev: int | None = None) -> str | None:
         r = self.revizyon(gonderen, is_emri_no, rev)
         return r["pdf_yolu"] if r else None
@@ -1103,11 +1116,11 @@ class Depo:
                 "SELECT * FROM ("
                 " SELECT 'gelen' AS yon, id, tur AS kind, metin AS govde, extract(epoch FROM wa_zamani)::float8 AS zaman, NULL::text AS durum, "
                 "        NULL::text AS teslim, sahiplenildi, ham->>'reply_id' AS reply_id, NULL::text AS dosya_adi, NULL::text AS kaynak, NULL::text AS hata, "
-                "        NULL::jsonb AS kartlar, ham->'konum' AS konum "
+                "        NULL::jsonb AS kartlar, ham->'konum' AS konum, ham->'kisi' AS kisi "
                 "        FROM mesajlar WHERE gonderen = %s AND tur <> 'panel_ilk_temas' "
                 " UNION ALL "
                 " SELECT 'giden', id, kind, govde, extract(epoch FROM olusturuldu)::float8, durum, teslim_durumu, true, NULL, (satir->>'filename'), kaynak, hata, "
-                "        satir#>'{interactive,action,cards}', NULL::jsonb "
+                "        satir#>'{interactive,action,cards}', NULL::jsonb, NULL::jsonb "
                 "        FROM giden WHERE alici = %s OR alici_cozuldu = %s"
                 ") x ORDER BY zaman DESC, id LIMIT %s", (numara, numara, numara, en_fazla)).fetchall()[::-1]
 

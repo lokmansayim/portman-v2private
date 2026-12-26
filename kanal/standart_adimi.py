@@ -58,6 +58,22 @@ def aktif(d: dict | None) -> dict | None:
     return st if d.get("asama") in ("onaylandi", "onay_bekliyor", "revizyon") else None
 
 
+def musteri_yaz(d: dict, ad: str) -> str | None:
+    """İE-53'ün kişi kartı bu adımda gelirse müşterinin adı bu planındır: özete ve planın sonraki sürümüne yazılır. Dönen: form | ozet;
+    adım kapalıysa ya da teklif istendiyse None (bugünkü yol)."""
+    st = aktif(d)
+    if st is None or st.get("durum") not in ("form", "ozet"):
+        return None
+    st["mus"] = {**(st.get("mus") or {}), "ad": ad}
+    for a in ("taslak", "plan_taslagi"):
+        if d.get(a):
+            d[a]["musteri"] = {**(d[a].get("musteri") or {}), "ad": ad}
+    co = d.get("cizim_okuma") or {}
+    if co.get("durum") == "cizildi":
+        co["standart_musteri"] = {**(co.get("standart_musteri") or {}), "ad": ad}
+    return st["durum"]
+
+
 def etiket(d: dict) -> str:
     no, rev = _plan(d)
     return f"{no} r{rev:02d}"
@@ -215,6 +231,7 @@ def _plan_degisikligi(ie: dict) -> str:
 
 
 def ozet_metni(d: dict, katalog) -> str:
+    from beyin import karar as KR
     st = d["standart_adimi"]
     ie, bo, mus = d.get("son_is_emri") or {}, st.get("bo") or {}, st.get("mus") or {}
     ev, cati = _ev_ve_cati(d, katalog)
@@ -223,7 +240,8 @@ def ozet_metni(d: dict, katalog) -> str:
     if _plan_degisikligi(ie):
         satirlar.append(f"Plan değişikliği: {_plan_degisikligi(ie)}")
     satirlar += [f"Standart dışı: {', '.join(sd)}", "Öteki özellikler standart."] if sd else ["Özellikler: standart"]
-    satirlar += ([f"Müşteri: {mus['ad']}"] if mus.get("ad") else []) + ([f"Teslim yeri: {mus['sevk_adresi']}"] if mus.get("sevk_adresi") else [])
+    ad, adres = mus.get("ad") or KR._musteri_adi(ie), mus.get("sevk_adresi") or (ie.get("kunye") or {}).get("sevk_adresi")
+    satirlar += ([f"Müşteri: {ad}"] if ad else []) + ([f"Teslim yeri: {adres}"] if adres else [])       # formdan, karttan ya da planın kaydından
     return "\n".join(satirlar + _islenmeyen(ie, bo)) + f"\n\n{OZET_SONU}"
 
 
@@ -310,8 +328,7 @@ def secimi_isle(k, katalog, bayi, bo: dict, mus: dict, cizim_plani) -> tuple:
         KR._cati_adimini_kapat(k, k.d.get("secenek_seti") or {}, "özellik seçimi geldi")
         k.d.pop("cati_onayi_dustu", None)
     st, son = k.d["standart_adimi"], copy.deepcopy(k.d["son_is_emri"])
-    if not mus:
-        mus = dict(st.get("mus") or {})
+    mus = {**(st.get("mus") or {}), **mus}                    # formda yazılmayan ad ve adres önceki seçimden ya da kişi kartından
     no, rev = _plan(k.d)
     onayli = k.d.get("onaylanan") == [no, rev]
     d1 = copy.deepcopy(k.d)

@@ -77,7 +77,7 @@ class SahteGraph:
                     g = json.loads(govde)
                     s.sayac += 1
                     fid = f"9100{s.sayac}"
-                    s.formlar[fid] = {"name": g["name"], "status": "DRAFT", "json": g["flow_json"]}
+                    s.formlar[fid] = {"name": g["name"], "status": "DRAFT", "json": g.get("flow_json")}
                     return self._cevap(200, {"id": fid, "success": True, "validation_errors": s.dogrulama})
                 if yol.endswith("/assets") and self.command == "POST":
                     fid = yol.split("/")[0]

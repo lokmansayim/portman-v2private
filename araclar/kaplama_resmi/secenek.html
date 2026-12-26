@@ -12,7 +12,15 @@ function epsTane(g,x0,y0,z0,a,b,eksen){let s=11;const R=()=>(s=(s*16807)%2147483
  for(let i=0;i<a*b*.55;i++){const q=new T.Mesh(G,m[i%2]);const u=R()*(a-1.2)+.6,v=R()*(b-1.2)+.6;if(eksen==='y'){q.rotation.x=-Math.PI/2;q.position.set(x0+u,y0+.03,z0+v)}else{q.position.set(x0+u,y0+v,z0+.03)}g.add(q)}}
 // duvar panosu köşe parçası: önde dış yüz, üstte kesit görünür
 function duvar(g,k,yuz){const en=60,h=34,l=.8*1.6;kutu(g,0,0,0,en,h,l,mal(yuz));kutu(g,0,0,l,en,h-.01,k-2*l,mal(EPS));kutu(g,0,0,k-l,en,h,l,mal(yuz));epsTane(g,0,h,l,en,k-2*l,'y')}
+// İE-53 · çelik duvar: 12,5 mm levha + çelik karkas + 12,5 mm alçıpan (duvar_tipleri.json DIS-80, DIS-140, IC-80); yalıtım pakette yok, çizilmez
+function celikDuvar(g,k,yuz,osb){const en=60,h=34,l=2,zn=mal(0x9aa3a8,.45,.5),t=.35;const on=osb?mal(0xc79a5b,.95):mal(yuz);
+ kutu(g,0,0,k+l,en,h,l,on);kutu(g,0,0,0,en,h,l,mal(0xf6f4ee));kutu(g,0,0,l,en,t,k,zn);
+ for(const x of[1,28,54]){kutu(g,x,0,l,t,h,k,zn);kutu(g,x,0,l,5,h,t,zn);kutu(g,x,0,l+k-t,5,h,t,zn)}
+ if(osb){let s=23;const R=()=>(s=(s*16807)%2147483647)/2147483647;const mm=[0xd9b071,0xb3854a,0xe0bd84,0xa8793f].map(c=>mal(c,.95));
+  for(let i=0;i<620;i++){const q=new T.Mesh(new T.PlaneGeometry(1.4+R()*3.2,.5+R()*.8),mm[i%4]);q.position.set(2.4+R()*(en-4.8),1.6+R()*(h-3.2),k+2*l+.02+i*2e-5);q.rotation.z=R()*3.14;g.add(q)}
+  kutu(g,0,0,k+2*l,24,h,1.6,mal(0xf6f4ee))}}
 const TUR={
+ celik_dis_80(g){celikDuvar(g,8,BET)}, celik_dis_140(g){celikDuvar(g,14,BET)}, celik_ic_alcipan(g){celikDuvar(g,8,0xf6f4ee)}, celik_ic_osb(g){celikDuvar(g,8,0,1)},
  dis_duvar_100(g){duvar(g,10,BET)}, dis_duvar_160(g){duvar(g,16,BET)}, ic_duvar_60(g){duvar(g,6,0xe4e2da)}, ic_duvar_100(g){duvar(g,10,0xe4e2da)},
  ek_alcipan(g){const h=34;kutu(g,0,0,0,60,h,1.2,mal(BET));kutu(g,0,0,1.2,60,h,7.6,mal(EPS));kutu(g,0,0,8.8,60,h,1.2,mal(BET));epsTane(g,0,h,1.2,60,7.6,'y');kutu(g,0,0,10,42,h,1.6,mal(0xfaf8f2));kutu(g,0,0,11.6,41.2,h,.25,mal(0xffffff));kutu(g,0,h,10,42,.12,1.85,mal(0xd9d2c0))},
  ek_lata(g){const n=3,p=26,h=52;for(let i=0;i<n;i++)kutu(g,i*p,0,0,p-.4,h,3,mal(0xd9d7cf));for(let i=1;i<n;i++)kutu(g,i*p-2.6,0,3,5,h,1.2,mal(AGAC));kutu(g,-.4,0,3,6,h,1.4,mal(0x8f6a3c));kutu(g,-1.6,0,-22,1.4,h,26.4,mal(0x8f6a3c)).scale.set(1,1,.25);kutu(g,n*p-6,0,3,6,h,1.4,mal(0x8f6a3c));kutu(g,-.2,0,-24,.3,h,24,mal(0xc9c6bc))},

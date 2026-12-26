@@ -231,7 +231,9 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
         cikarim = {**(cikarim or {}), ses: {"indi": medya_bekle(depo, gelen, settings, en_cok_sn=SES_BEKLE_SN) is not None}}
         if not depo.cikarim_kaydet(j["id"], sahip, cikarim):
             return {"durum": "atildi", "is_id": j["id"], "neden": "kira kaybedildi (ses kaydı)"}
-    if yazili and cikarim is None and not muhendis_mu and not kayit_mu:
+    import menu as MN                                  # İE-53; burada: `kalici.py goc` ve eski paket düzenleri (Kapı M) menu.py'siz çalışır
+    komut = None if muhendis_mu or kayit_mu else MN.coz(gelen, settings)      # açılış sorusu, "/" komutu, "Planlarım": LLM'siz
+    if yazili and cikarim is None and not muhendis_mu and not kayit_mu and komut is None:
         if gelen.get("reply_id"):                    # İE-04: buton/liste cevabı; LLM çağrılmaz, kimlik kayıtla doğrulanır
             etk = ET.coz(gelen, d, depo.giden_satiri)
             cikarim = {"etkilesim": etk, "talep": etk.get("talep"), "meta": {"backend": "etkilesim", "kimlik": etk.get("kimlik"), "gecerli": etk.get("gecerli")}}
@@ -254,6 +256,8 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
         elif kayit_mu:
             import kayit as KY                           # İE-22: kart, talep ve karşılama işle aynı işlemde (depo._isi_bitir › kayit_karari)
             cikti = KY.isle(depo, gelen, settings)
+        elif komut is not None:
+            cikti = MN.isle(depo, gelen, k, settings, komut)
         else:
             katalog = W.katalog_nesnesi(settings, kabul_edilmis=depo.kabul_edilmis_adaylar())      # K-A10: kabul kaydı olmayan 'gecerli' aday sunulmaz
             ekli = dict(cikarim or {})
