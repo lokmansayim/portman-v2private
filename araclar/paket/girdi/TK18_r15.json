@@ -1,0 +1,297 @@
+{
+ "is_emri_no": "PM-TK18-48M2",
+ "revizyon": 15,
+ "talep": {
+  "bayi": {
+   "kod": "TK18",
+   "ad": "Aykut Prefabrik"
+  },
+  "musteri_adi": "Eren Aykut",
+  "metin": "Showroom teklifi (Lokman, 7 Aralık 2026 11:54 UTC): bayinin SketchUp planının fotoğrafı (dış 1000 × 480 cm). Sol: showroom 590 × 480; orta 250 genişlikte üstte 150'lik oda, altta 320'lik mutfak (tezgâh); sağ 120 genişlikte üstte WC (duş, klozet), altta 320'lik oda."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 280,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 888.5,
+   "y": 522
+  },
+  "referans_model": "CIZIM",
+  "grid": {
+   "x_pano": 7,
+   "y_pano": 4
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": true,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "dik_duvar_pencere": "tam_orta",
+   "dis_pano_dayanagi": [
+    {
+     "y": 198.25,
+     "aralik_cm": [
+      10,
+      198.25
+     ],
+     "cephe": "sag"
+    },
+    {
+     "x": 67.75,
+     "aralik_cm": [
+      5,
+      381.5
+     ],
+     "cephe": "on"
+    },
+    {
+     "y": 72.75,
+     "aralik_cm": [
+      10,
+      386.5
+     ],
+     "cephe": "sol"
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     5,
+     386.5,
+     507,
+     512
+    ]
+   ]
+  },
+  {
+   "ad": "SHOWROOM",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5,
+     10,
+     507,
+     386.5
+    ]
+   ]
+  },
+  {
+   "ad": "ODA 1",
+   "tur": "calisma",
+   "konum_cm": [
+    [
+     507.0,
+     10,
+     758.0,
+     135.5
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_cm": [
+    [
+     507.0,
+     135.5,
+     758.0,
+     512
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "wc",
+   "konum_cm": [
+    [
+     758.0,
+     10,
+     883.5,
+     198.25
+    ]
+   ]
+  },
+  {
+   "ad": "ODA 2",
+   "tur": "depo",
+   "konum_cm": [
+    [
+     758.0,
+     198.25,
+     883.5,
+     512
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "240x200",
+   "mahal": "SHOWROOM",
+   "duvar": "sol",
+   "bolmeler": [
+    {
+     "tur": "sabit",
+     "en_cm": 60
+    },
+    {
+     "tur": "kanat",
+     "en_cm": 60,
+     "mentese": "sol"
+    },
+    {
+     "tur": "kanat",
+     "en_cm": 60,
+     "mentese": "sag"
+    },
+    {
+     "tur": "sabit",
+     "en_cm": 60
+    }
+   ]
+  },
+  {
+   "tur": "pencere",
+   "olcu": "240x200",
+   "mahal": "SHOWROOM",
+   "duvar": "on",
+   "pano": 0,
+   "acilis": "surgulu"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "SHOWROOM"
+   ],
+   "pano": 3,
+   "mentese": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SHOWROOM",
+    "MUTFAK"
+   ],
+   "pano": 1
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "MUTFAK",
+    "ODA 1"
+   ]
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "MUTFAK",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "ODA 1",
+   "duvar": "arka",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "arka"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "__DIS__",
+    "WC"
+   ],
+   "duvar": "sag"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "__DIS__",
+    "ODA 2"
+   ],
+   "duvar": "sag",
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "ODA 2",
+   "duvar": "sag",
+   "pano": 1
+  }
+ ],
+ "cati": {
+  "tip": "kirma",
+  "egim_yuzde": 45,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_ekseni": "y",
+  "cumbalar": [
+   {
+    "cephe": "on",
+    "bas_cm": 507,
+    "bit_cm": 888.5,
+    "cikinti_cm": 0,
+    "ana_makas": "cumba_makasindan"
+   }
+  ]
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ]
+ },
+ "ozellikler": {
+  "Çatı Şekli": "Beşik"
+ },
+ "alici_ait": {
+  "kalemler": [],
+  "kaynak": "—"
+ },
+ "pafta_uyarilari": [],
+ "varsayimlar": [],
+ "eksikler": [],
+ "dikmeler": [],
+ "verandalar": []
+}
