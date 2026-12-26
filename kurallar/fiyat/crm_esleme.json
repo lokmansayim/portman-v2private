@@ -1,6 +1,6 @@
 {
  "sema": 1,
- "surum": "2026-12-23-r23",
+ "surum": "2026-12-26-r24",
  "karar": "D-72",
  "muhur": "M-15",
  "aciklama": "Fiyat defteri kaleminin CRM stok fiyatları API'sindeki karşılığı ve fiyatın nasıl hesaplandığı (İE-35). Fiyat yazmaz: fiyat her gün CRM'den gelir, `araclar/crm_fiyat.py` bu dosyayla defter üretir. Anahtarlar ve birimler fiyat defterinin (defter_2026-11 r13) kalemleri; Motor'un listesindeki anahtar. D-72'den sonra defter kapandı: Motor'un yeni anahtarı yalnız buraya, hattın kalemlerinin sonuna girer (r05, TK-06); yeni bant aralığı da bantların sonuna (r07, 280 ve 300 cm yükseklik; r20, D-249: çeyrek pano aralığı yarım pano sınırının altına kadar, 9 bant). Eşleme değişikliği (yeni kalem, Lokman'ın birim cevabı, Samet'in CRM'e eklediği ürün) bu dosyaya PR'la girer; `kaynak` bölümü mühürlü (M-15).",
@@ -1500,12 +1500,20 @@
     },
     "Nem bariyeri | m²": {
      "kod": "HM49",
-     "hesap": "oran",
-     "pay": 1,
-     "payda": 150,
-     "esleme": "birim varsayımı",
+     "hesap": "ayni",
+     "esleme": "birebir",
      "birim": "m²",
-     "not": "CRM'de nem bariyeri 150 m² paket; paket fiyatı ÷ 150 m² fiyatı sayıldı. Öneri: Lokman'ın birim cevabına kadar onay bekler (TK-06, PR-5)"
+     "baslangic": "2026-12-26",
+     "onceki": {
+      "kod": "HM49",
+      "hesap": "oran",
+      "pay": 1,
+      "payda": 150,
+      "esleme": "birim varsayımı",
+      "birim": "m²",
+      "not": "CRM'de nem bariyeri 150 m² paket; paket fiyatı ÷ 150 m² fiyatı sayıldı. Öneri: Lokman'ın birim cevabına kadar onay bekler (TK-06, PR-5)"
+     },
+     "not": "CRM birimi 26 Aralık 2026 görüntüsünden beri m2 (25 Aralık görüntüsünde Paket); fiyat m² fiyatı, bölünmez. Önceki görüntüler aynen: paket fiyatı ÷ 150 (BK-166, r24)"
     },
     "Alçıpan destek straforu | paket / 60 m²": {
      "kod": "HM48",
