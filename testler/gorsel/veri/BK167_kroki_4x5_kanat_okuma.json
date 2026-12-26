@@ -1,0 +1,110 @@
+{
+ "tur": "plan",
+ "yapi_turu": null,
+ "kat_sayisi": null,
+ "giris_kenari": "alt",
+ "dis_olcu": {
+  "yatay_cm": 500.0,
+  "dusey_cm": 400.0
+ },
+ "zincirler": [
+  {
+   "kenar": "ust",
+   "olculer_cm": [
+    500.0
+   ],
+   "toplam_cm": null,
+   "kapsam": "govde"
+  },
+  {
+   "kenar": "sol",
+   "olculer_cm": [
+    400.0
+   ],
+   "toplam_cm": null,
+   "kapsam": "govde"
+  },
+  {
+   "kenar": "sag",
+   "olculer_cm": [
+    400.0
+   ],
+   "toplam_cm": null,
+   "kapsam": "govde"
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "AÇIK MUTFAK",
+   "islev": "salon",
+   "alan_m2": null,
+   "dikdortgenler": [
+    [
+     0.0,
+     0.0,
+     300.0,
+     100.0
+    ],
+    [
+     0.0,
+     100.0,
+     500.0,
+     400.0
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "islev": "wc",
+   "alan_m2": null,
+   "dikdortgenler": [
+    [
+     300.0,
+     0.0,
+     500.0,
+     100.0
+    ]
+   ]
+  }
+ ],
+ "kapilar": [
+  {
+   "arasinda": [
+    "DIŞ",
+    "AÇIK MUTFAK"
+   ],
+   "kenar": "alt",
+   "genislik_cm": null,
+   "konum_cm": 370.0
+  }
+ ],
+ "pencereler": [
+  {
+   "oda": "AÇIK MUTFAK",
+   "kenar": "alt",
+   "olcu": "300x200",
+   "adet": 1,
+   "konum_cm": 250.0
+  }
+ ],
+ "verandalar": [],
+ "cati": {
+  "tip": null,
+  "mahya": null,
+  "egim_yuzde": null,
+  "sacak_cm": null
+ },
+ "duvar_yuksekligi_cm": 250.0,
+ "tahminler": [
+  "300/200 pencerenin ortası alt kenarda yaklaşık 250 cm",
+  "sürgülü giriş kanadının ortası alt kenarda yaklaşık 370 cm (300 cm'lik doğramanın sağ parçası)",
+  "h:2500 mm kabul edildi, 250 cm"
+ ],
+ "emin_olunamayanlar": [
+  "WC kapısı net çizilmemiş: kapı WC'nin sol duvarında mı, genişliği ne kadar?",
+  "Giriş, 300/200 pencerenin sağındaki sürgülü kanattan mı, ayrıca bir giriş kapısı olacak mı? Sürgülü kanadın genişliği kaç cm?",
+  "WC'de pencere çizilmemiş; pencere ya da havalandırma istenir mi?",
+  "Notta gizli dere parapet çatı yazıyor; parapet yüksekliği ve hangi cephelerde olacağı yazmıyor."
+ ],
+ "ozet": "5,00 x 4,00 m tek hacimli yapı: sol üstte açık mutfak, sağ üstte 2 x 1 m WC, alt cephede 300/200 sürgülü giriş penceresi, gizli dere parapet çatı."
+}
