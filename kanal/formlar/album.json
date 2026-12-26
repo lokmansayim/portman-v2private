@@ -1,0 +1,12 @@
+{
+  "tur": "album",
+  "version": "7.3",
+  "ev_resmi": true,
+  "gruplar": [
+    {"ekran": "EVLER_A", "baslik": "1+1", "oda": ["1+1"], "ornek": "PA45"},
+    {"ekran": "EVLER_B", "baslik": "2+1 · küçük", "oda": ["2+1"], "en_cok_m2": 66, "ornek": "PA58"},
+    {"ekran": "EVLER_C", "baslik": "2+1 · büyük", "oda": ["2+1"], "en_az_m2": 67, "ornek": "PA64"},
+    {"ekran": "EVLER_D", "baslik": "3+1", "oda": ["3+1"], "en_cok_m2": 91, "ornek": "PA59"},
+    {"ekran": "EVLER_E", "baslik": "3+1 ve 4+1 · büyük", "oda": ["3+1", "4+1"], "en_az_m2": 92, "ornek": "PA13"}
+  ]
+}

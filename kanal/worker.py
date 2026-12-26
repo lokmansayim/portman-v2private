@@ -360,6 +360,14 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         patrona(KO.PATRONA.format(kim=kim))
         sonuc.update(eylem="cevapla", gerekce="konum", konum=no or "evsiz")
         return {"satirlar": satirlar, "sonuc": sonuc, "konum": {"is_emri_no": no, **gelen["konum"], "mesaj_id": gelen["id"]}}
+    if isinstance(gelen.get("kisi"), dict) and k is not None:     # İE-53: müşterinin kişi kartı
+        import kisi as KS
+        cevap, ad = KS.isle(k, gelen["kisi"])
+        ekle(cevap)
+        if ad:
+            patrona(KS.PATRONA.format(kim=kim, ad=ad))
+        sonuc.update(eylem="cevapla", gerekce="kişi kartı", kisi="kaydedildi" if ad else "okunamadı")
+        return {"satirlar": satirlar, "sonuc": sonuc}
     if not medya and (gelen.get("type") not in GELEN_YAZILI or not ((gelen.get("text") or "").strip() or gelen.get("reply_id"))):
         from beyin.karar import ORNEK_METNI                # BK-28 (pano 196): çalışan örnekler, tek kaynak
         ekle(f"Şu an yalnız yazılı talepleri işleyebiliyorum. Talebinizi yazıyla iletirseniz (örn. {ORNEK_METNI}) ön onay planını hazırlarım."
@@ -374,11 +382,18 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     if katalog is None:
         katalog = katalog_nesnesi(settings)
     metin_kural = gelen.get("text") or ""
+    kisi_karti, kart_asama = k.d.get("musteri_karti"), k.d.get("asama")          # İE-53: plana yazılmayı bekleyen kişi kartı; kapanan taslakla düşmez
     fc = None; form_on = ""
     if form is not None:
         fc = (cikarim or {}).get("form") or form_cikarimi(gelen, k.d, giden_bul)
         if fc is not None and fc.get("durum") not in ("talep", "standart"):
             return _form_cevabi(gelen, k, fc, sonuc, satirlar, ekle, patrona, kim)
+        if form.get("tur") == "album" and katalog.aday(form["alanlar"]["kod"]) is None:      # İE-53: formda olup bayiye açılmamış ev
+            import album
+            ekle(album.SUNULMUYOR)
+            patrona(album.SUNULMUYOR_PATRONA.format(kim=kim, ev=album.tam_ad(album.ev_bul(form["alanlar"]["kod"]))))
+            sonuc.update(eylem="cevapla", gerekce="albüm: ev bayiye açık değil")
+            return {"satirlar": satirlar, "sonuc": sonuc}
         if fc is not None and fc.get("durum") == "standart":
             pass                                      # D-148: çizim okumasının standart formu; `cizim_karari` işler (taslağa dokunulmaz)
         elif fc is not None and medya:
@@ -460,6 +475,13 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         sonuc.update(eylem="hata", gerekce="çıkarım hatası", hata=hata)
         return {"satirlar": satirlar, "sonuc": sonuc, "hata": hata}
 
+    if kisi_karti:
+        import kisi as KS
+        k.d["musteri_karti"] = kisi_karti
+        talep = KS.talebe_yaz(talep, k.d)
+        kisi_karti = k.d.get("musteri_karti")
+    if form is not None and form.get("tur") == "album" and k.d.get("cati_adimi"):
+        _album_cati_adiminda(k, katalog, form["alanlar"]["kod"])
     d0 = _anlik(k.d)                               # İE-08 A4 "hak düşmez": çelik çizim düşerse konuşma bu duruma döner
     pu_kayit = None
     pu_ayar = settings.get("plan_uretimi") or {}
@@ -521,6 +543,11 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
             x["kod"] = kod_
             x["dogrulama"] = a.get("dogrulama")
         pu_kayit = {**kayit, "plan_kodu": kodlar[0] if kodlar else None}                # göç 007 kaydı
+    if kisi_karti:                                 # İE-53: kart, yeni planı çizilene kadar bekler; bayinin iptal ettiği taslakla düşer
+        k.d.pop("musteri_karti", None)
+        yeni_plan = karar.eylem == "is_emri" and (karar.is_emri or {}).get("is_emri_no") != son0.get("is_emri_no")
+        if not yeni_plan and not (kart_asama == "topluyor" and k.d.get("asama") == "bos"):
+            k.d["musteri_karti"] = kisi_karti
     if etk is not None:
         sonuc["buton"] = etk["kimlik"]
     if karar.kullanilan_talep:      # D-01: bayi "yeni"/"değişiklik" diye cevap verdi; işlenen, bekletilen mesajın talebidir
@@ -968,6 +995,14 @@ def form_sunusu(gelen: dict, karar, k, bayi: dict | None, settings: dict, metin:
     return None
 
 
+def _album_cati_adiminda(k, katalog, kod: str) -> None:
+    """İE-53: "Hangi çatı olsun?" beklerken albümden başka ev seçildi: bayi "PA-58 olsun" yazmış gibi çatı adımı kapanır, o evin planı çizilir.
+    Aynı ev seçildiyse adım açık kalır (çatı seçimi sayılmaz, çatı yeniden sorulur)."""
+    from beyin import karar as KR
+    if katalog.taban_kod(kod) != katalog.taban_kod(k.d["cati_adimi"].get("kod")):
+        KR._cati_adimini_kapat(k, k.d.get("secenek_seti") or {}, "albümden başka ev seçildi")
+
+
 def form_cikarimi(gelen: dict, d: dict | None, giden_bul=None) -> dict | None:
     """Form cevabının LLM'siz çözümü (kalıcı akışta işten önce; iş satırına yazılır). None: revizyon formunun açıklaması bayinin yazısı
     gibi okunacak (bugünkü yol, LLM). Dönen `durum`: talep (talep formu → Talep) | eski | bilinmiyor | bos | dosya (LLM'siz cevap, `mesaj`)."""
@@ -978,6 +1013,11 @@ def form_cikarimi(gelen: dict, d: dict | None, giden_bul=None) -> dict | None:
     satir = giden_bul(ctx) if ctx and giden_bul is not None else None
     if oz.get("tur") == "standart" and (satir is None or TF.satir_tokeni(satir) == oz.get("token")):
         return {"durum": "standart"}                 # D-148: çizim okumasının standart formu (`cizim_karari` iz ile denetler)
+    if oz.get("tur") == "album" and (oz.get("alanlar") or {}).get("kod") and (satir is None or TF.satir_tokeni(satir) == oz.get("token")):
+        import album                                 # İE-53: albümden seçilen ev, kodla gelen talep gibi ("PA-58 olsun")
+        ev = album.ev_bul(oz["alanlar"]["kod"])
+        return {"durum": "talep", "dosya": False, "taslaga": False, "talep": {"niyet": "yeni_talep", "guven": "yuksek", "yapi_turu": "prefabrik",
+                                                                              "ozet": album.tam_ad(ev), "katalog_kodu": ev["gosterim"]}}
     if oz.get("tur") not in ("talep", "revizyon") or (satir is not None and TF.satir_tokeni(satir) != oz.get("token")):
         return {"durum": "bilinmiyor", "mesaj": "Bu formu tanıyamadım; isteğinizi yazarak iletirseniz devam ederim."}
     m = TF.TOKEN.match(oz.get("token") or "")
@@ -1449,13 +1489,14 @@ def _cizim_standart(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: P
     bo, mus = TF.standart_ozellikleri(oz)
     sd = TF.standart_disi(oz)
     eski_bo, eski_mus = co.get("standart") or {}, co.get("standart_musteri") or {}
-    co["standart"], co["standart_musteri"] = bo, mus
+    yeni_mus = {**eski_mus, **mus}                 # İE-53: formda ad yazılmadıysa kişi kartının adı kalır
+    co["standart"], co["standart_musteri"] = bo, yeni_mus
     secim = ("Standart dışı seçimleriniz: " + ", ".join(sd) + ". ") if sd else "Standart özellikler aynen kaldı. "
     if co.get("durum") != "cizildi":
         return KR._bitir(k, KR.Karar(eylem="cevapla", gerekce="standart formu: plan öncesi kaydedildi",
                                      mesaj=secim + "Plan bu seçimlerle çizilecek.")), {"kayit": {"standart": len(sd)}}
     son = k.d.get("son_is_emri") or {}
-    if (son.get("talep") or {}).get("kaynak") != GO.KAYNAK or (bo == eski_bo and mus == eski_mus) or (not sd and not mus and not eski_bo):
+    if (son.get("talep") or {}).get("kaynak") != GO.KAYNAK or (bo == eski_bo and yeni_mus == eski_mus) or (not sd and not mus and not eski_bo):
         no, rev = _form_plani(k.d)
         return KR._bitir(k, KR.Karar(eylem="cevapla", gerekce="standart formu: plan değişmedi",
                                      mesaj=secim + (f"Planınız ({no} r{rev:02d}) değişmedi." if no else ""))), {"kayit": {"standart": len(sd)}}
@@ -1479,15 +1520,20 @@ def _cizim_plani(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: Path
         return _cizim_sonucu(gelen, settings, k, co["okuma"], co.get("dosya"), bayi, proje_koku, co.get("mesaj_id") or gelen["id"],
                              revizyon=bool(co.get("revizyon")), kayit=kayit)
     revizyon = bool(co.get("revizyon")) and ((k.d.get("son_is_emri") or {}).get("talep") or {}).get("kaynak") == GO.KAYNAK
+    from kisi import bekleyen_ad                   # İE-53: müşterinin adı kişi kartından (yeni plan) ya da planın kaydından (sürüm)
+    ad = ((k.d.get("taslak") or {}).get("musteri") or {}).get("ad") if revizyon else bekleyen_ad(k.d)
+    mus = {**({"ad": ad} if ad else {}), **(co.get("standart_musteri") or {})}
     if not revizyon:
         k.sifirla()
     co["durum"] = "cizildi"; co["sorular"] = []
+    if mus:
+        co["standart_musteri"] = mus
     k.d["cizim_okuma"] = co
     k.d["son_soru_alani"] = None
     program = _oda_programi(co["okuma"])
     kan = den["kanonik"]
     ozet = f"Çiziminizdeki plan ({GO._m(kan['W'])} × {GO._m(kan['H'])} m" + (f", {program}" if program else "") + ")."
-    ts = {"ozet": ozet, "varyantlar": [], "pencereler": [], "oda_programi": program, "yapi_turu": den["yapi_turu"]}
+    ts = {"ozet": ozet, "varyantlar": [], "pencereler": [], "oda_programi": program, "yapi_turu": den["yapi_turu"], **({"musteri": mus} if mus else {})}
     if den["yapi_turu"] == "celik":
         c = den["cevrim"]
         aday = KR.uretilen_aday({"tanim": c["tanim"], "ozet": c.get("ozet"), "plan": c["plan"], "yol": "cizim"},
@@ -1499,9 +1545,7 @@ def _cizim_plani(gelen: dict, settings: dict, k, katalog, bayi, proje_koku: Path
         return KR._celik_dali(k, bayi, katalog, aday, k.d["taslak"]), ek
     if co.get("standart"):                     # D-148: standart formunun seçimleri (İş Emri'ne `form_ozellik` işler)
         ts.update(form="prefabrik", bina_ozellikleri=dict(co["standart"]))
-        if co.get("standart_musteri"):
-            ts["musteri"] = dict(co["standart_musteri"])
-    k.d["taslak"] = {"ozet": ozet, "oda_programi": program, "yapi_turu": "prefabrik"}
+    k.d["taslak"] = {"ozet": ozet, "oda_programi": program, "yapi_turu": "prefabrik", **({"musteri": dict(mus)} if mus else {})}
     sablon = den["cevrim"]["is_emri"]
     if revizyon and co.get("etiket_islemleri"):      # BK-88: etiket komutuyla yapılan değişiklik okumanın revizyonunda kaybolmaz
         from beyin import etiket_komut as EK
@@ -1773,6 +1817,23 @@ def plan_yeniden_satirlari(gelen: dict, k, metin: str, proje_koku: str | Path | 
             break
     if hedef is None:
         return []
+    return _plan_satirlari(gelen, ie, metin, hedef, m, katman, katman and onay_dugmesi_gerekir(k))
+
+
+def onay_dugmesi_gerekir(k) -> bool:
+    """Konuşmanın planı onay bekliyor mu (çatı adımı değil): planla birlikte [Onayla] [Revize et] gider."""
+    return k.d.get("asama") == "onay_bekliyor" and not k.d.get("cati_adimi")
+
+
+def plan_dosya_satirlari(gelen: dict, ie: dict, pdf: Path, metin: str, dugme: bool) -> list[dict]:
+    """İE-53 ("Planlarım"): kayıttaki bir planın görseli ve PDF'i (`revizyonlar.pdf_yolu`). Dosya yoksa boş liste."""
+    m = {**(oku(pdf.parent / "manifest.json", {}) or {}), "pdf": pdf.name}
+    return _plan_satirlari(gelen, ie, metin, pdf.parent, m, True, dugme, taslak=dugme) if pdf.is_file() else []
+
+
+def _plan_satirlari(gelen: dict, ie: dict, metin: str, hedef: Path, m: dict, katman: bool, dugme: bool, taslak: bool = True) -> list[dict]:
+    """`taslak`: belgenin altına "ön onaya sunulan taslak" yazılır; onaylanmış ya da kapanmış planda yazılmaz."""
+    no, rev = ie.get("is_emri_no"), int(ie.get("revizyon") or 1)
     pdf = hedef / str(m["pdf"])
     celik = (ie.get("yapi") or {}).get("sistem") == "celik"
     ad = f"Portman_{no}_r{rev:02d}.pdf" if celik else pdf.name
@@ -1782,14 +1843,13 @@ def plan_yeniden_satirlari(gelen: dict, k, metin: str, proje_koku: str | Path | 
             gorsel = {"file": str(hedef / g), "filename": g, "sha256": _sha(hedef / g), "mime": "image/png"}
             break
     satirlar = []
-    dugme = katman and k.d.get("asama") == "onay_bekliyor" and not k.d.get("cati_adimi")
     if katman and (gorsel or dugme):
         satirlar.append(giden_etkilesim(gelen, metin, 0, butonlar=[(f"o:{no}:{rev}", "Onayla"), (f"r:{no}:{rev}", "Revize et")],
                                         gorsel=gorsel, altbilgi=f"{no} r{rev:02d}", is_emri_no=no, revizyon=rev) if dugme else
                         giden_gorsel(gelen, Path(gorsel["file"]), gorsel["filename"], metin, 0, gorsel["sha256"], no, rev))
     else:
         satirlar.append(giden_metin(gelen, metin.replace("plan görseli ve PDF aşağıda", "PDF aşağıda"), 0))
-    satirlar.append(giden_belge(gelen, pdf, ad, f"{no} r{rev:02d} · ÖN ONAYA SUNULAN TASLAK", 0, no, rev, _sha(pdf)))
+    satirlar.append(giden_belge(gelen, pdf, ad, f"{no} r{rev:02d}" + (" · ÖN ONAYA SUNULAN TASLAK" if taslak else ""), 0, no, rev, _sha(pdf)))
     return satirlar
 
 
@@ -1817,12 +1877,16 @@ _NASIL_SOZU = re.compile(r"^(portman |bu |sistem |bu sistem |burasi |siz )?nasil
                          r"|yapiyorsun|yapiyorsunuz)$|^(bu )?(sistem|portman) (ne|nedir|ne ise yarar|ne yapar)$")
 
 
+def sade_soz(metin: str | None) -> str:
+    """Sözün kıyas hâli: küçük harf, Türkçe harfler ASCII, noktalama boşluk."""
+    s = str(metin or "").translate(str.maketrans("ıİçÇğĞöÖşŞüÜâî", "iiccggoossuuai")).lower()
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", s).split())
+
+
 def nasil_calisir_sozu(metin: str | None) -> bool:
     """BK-29 tur 6 (pano 206; kabul seti D3): mesaj yalnız "Nasıl çalışır?" sorusu mu (K18: bayinin kendi sözü). Başka söz taşıyan
     cümle ("bu pencere nasıl çalışır", "nasıl çalışır, fiyat ne") bugünkü yoldan gider."""
-    s = str(metin or "").translate(str.maketrans("ıİçÇğĞöÖşŞüÜâî", "iiccggoossuuai")).lower()
-    s = " ".join(re.sub(r"[^a-z0-9 ]", " ", s).split())
-    return bool(_NASIL_SOZU.match(s))
+    return bool(_NASIL_SOZU.match(sade_soz(metin)))
 
 
 def nasil_calisir_mesaji(gelen: dict) -> bool:

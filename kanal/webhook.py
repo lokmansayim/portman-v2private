@@ -31,6 +31,7 @@ import meta_api as M                                  # noqa: E402
 import nabiz as NB                                    # noqa: E402
 import talep_formu as TF                              # noqa: E402
 import isaret as IS                                  # noqa: E402  (İE-52: bayinin mesaja koyduğu işaret)
+import kisi as KS                                     # noqa: E402  (İE-53: müşterinin kişi kartı)
 import konum as KO                                    # noqa: E402  (İE-52: arsanın konumu)
 import kayit as KY                                    # noqa: E402  (İE-22: WhatsApp'tan bayi kaydı)
 from depo import Depo, kimlik_izi, maske             # noqa: E402
@@ -88,6 +89,9 @@ def kuyruk_satiri(m: dict, mid: str, gonderen: str, tur: str, ts: int, adlar: di
     konum = KO.coz(m)
     if konum is not None:
         satir["konum"] = konum
+    kisi = KS.coz(m)
+    if kisi is not None:                           # İE-53: müşterinin kişi kartı; telefon yalnız kayıtta
+        satir.update(kisi=kisi, text=KS.metin(kisi))
     return satir
 
 
