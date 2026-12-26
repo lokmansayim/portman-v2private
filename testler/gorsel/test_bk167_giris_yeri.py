@@ -1,4 +1,4 @@
-"""BK-167 (D-283): çizim okumada giriş, çizimdeki yerine en yakın panoya oturur; uzakta kalırsa bayiye yazılır. LLM yok, kayıtlı okumalarla:
+"""BK-167 (D-284): çizim okumada giriş, çizimdeki yerine en yakın panoya oturur; uzakta kalırsa bayiye yazılır. LLM yok, kayıtlı okumalarla:
 4 × 5 m kroki (iki okunuşu) ve 54 m² el çizimi, Opus 5.6 denemesi 25 Aralık 2026; 76 m² okuması BK-72."""
 from __future__ import annotations
 

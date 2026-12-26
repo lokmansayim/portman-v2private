@@ -1122,7 +1122,7 @@ def _denetle(okuma: dict, ayar: dict | None = None, bk14: bool | None = None) ->
 
 KONUM = "_konum_cm"                     # BK-72: açıklığın çizimdeki yeri (Motor çerçevesi); İş Emri'ne yazılmaz, `_motor_denemesi` alır
 GIRIS = "_giris"                        # BK-167: açıklık evin girişi (dış kapı ya da geniş sürgülü giriş); değeri cephesi; İş Emri'ne yazılmaz
-GIRIS_YERI_CM = MOD / 4                 # BK-167 (D-283): girişin ortası okunan yerinden bundan uzaksa daha yakın pano aranır, kalırsa bayiye yazılır
+GIRIS_YERI_CM = MOD / 4                 # BK-167 (D-284): girişin ortası okunan yerinden bundan uzaksa daha yakın pano aranır, kalırsa bayiye yazılır
 YERLESIM_DENEME = 3                     # BK-72: Motor'un açıklık hatasında en çok bu kadar açıklığın panosu aranır
 BIRLIKTE_DENEME = 512                   # BK-73: yeri okunan açıklıkların birlikte denenen pano sırası (dayanak seçeneği başına)
 
@@ -1279,7 +1279,7 @@ def _yerlesim_ara(ie: dict, hata: str, G) -> tuple[dict | None, list[str]]:
 
 
 def _girisi_yerlestir(ie: dict, G) -> list[str]:
-    """BK-167 (D-283): giriş çizimdeki yerine en yakın panoya oturur. 25 Aralık 2026 canlı planı: 4 × 5 m krokide 300/200 giriş
+    """BK-167 (D-284): giriş çizimdeki yerine en yakın panoya oturur. 25 Aralık 2026 canlı planı: 4 × 5 m krokide 300/200 giriş
     duvarın ortasında (250), Motor ızgara panosunda bırakmıştı (193,25).
     Girişin ortası okunan yerinden `GIRIS_YERI_CM`'den uzaksa kod duvarın öteki panolarını dener, duvarın panolarını yarım aksa da dayar
     (`dis_pano_dayanagi`; onaylı örnek 46 m² ofis D-260 ve 54 m² ev TK-14). Ekler tam ya da yarım aksta kalır (D-121).
