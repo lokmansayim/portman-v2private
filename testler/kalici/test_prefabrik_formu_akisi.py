@@ -198,8 +198,8 @@ def test_acik_plan_eski_yapi_dugmesiyle_kapanmaz(depo, wa, tmp_path, hizli_motor
     no = tek(depo, "SELECT is_emri_no FROM revizyonlar ORDER BY id DESC LIMIT 1")["is_emri_no"]
     assert depo.mesaj_kaydet(buton(ids[0], dis0))                               # eski [Prefabrik] düğmesi
     isle_hepsi(depo, s)
-    [y] = bayiye(depo)
-    assert y["kind"] == "text" and f"güncel plan {no} r01" in y["govde"]
+    [y] = bayiye(depo)                                                          # D-282: reddedilmez, boş form gider; plan durur
+    assert parametreler(y["satir"])["flow_id"] == "3333333333" and parametreler(y["satir"])["flow_token"] != parametreler(satir)["flow_token"]
     d = tek(depo, "SELECT durum FROM konusmalar WHERE gonderen = %s", NUMARA_A)["durum"]
     assert d["asama"] == "onay_bekliyor" and d["son_is_emri"]["is_emri_no"] == no
     assert len(sorgu(depo, "SELECT 1 FROM revizyonlar")) == 1

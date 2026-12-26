@@ -128,10 +128,12 @@ def coz(gelen: dict, d: dict | None, giden_bul=None) -> dict:
     if tur == "y":                                   # İE-20 PR-6: yapı tipi düğmesi; bayi "prefabrik" ya da "çelik" yazmış gibi yeni talep
         if b not in YAPI_TIPI:
             return {"gecerli": False, "kimlik": kimlik, "neden": "bilinmeyen yapı tipi", "mesaj": "Bu cevabı tanıyamadım; lütfen yazarak cevaplayın."}
-        if guncel[0] and d.get("asama") in ("onay_bekliyor", "revizyon"):       # açık plan eski düğmeyle kapanmaz (yeni talep yazıyla açılır)
-            return {"gecerli": False, "kimlik": kimlik, "neden": "açık plan varken yapı tipi düğmesi",
-                    "mesaj": f"Bu düğme eski bir mesaja ait; güncel plan {guncel[0]} r{guncel[1]:02d}. Planı onaylayın ya da değişikliği yazın. "
-                             "Yeni talep için talebinizi yazın."}
+        import standart_adimi as SA
+        adimda = (SA.aktif(d) or {}).get("durum") in ("form", "ozet")            # İE-50: Standartlar formu ya da özet beklerken plan açık sayılır
+        if guncel[0] and (adimda or d.get("asama") in ("onay_bekliyor", "revizyon")):       # İE-53 (Lokman'ın denemesi, 26 Aralık 2026): açık
+            # plan düğmeyle kapanmaz; yalnız seçilen tipin formu gider (`worker.isle`), yeni talebi formun kendisi açar
+            return {"gecerli": True, "tur": "yapi_form", "secim": b, "kimlik": kimlik, "metin": YAPI_TIPI[b], "talep": None,
+                    "not": f"yapı tipi düğmesi: {b} (açık plan durur)"}
         return {"gecerli": True, "tur": "yapi", "secim": b, "kimlik": kimlik, "metin": YAPI_TIPI[b],
                 "talep": _talep("yeni_talep", f"Yapı tipi: {YAPI_TIPI[b]}", yapi_turu=b), "not": f"yapı tipi düğmesi: {b}"}
     if tur == "c":                                   # İE-20: çizim okumasının teyidi

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import time
 
+import pytest
 from conftest import KOK, NUMARA_A, mesaj, talep, tek
 
 import kalici
@@ -233,3 +234,52 @@ def test_talepteki_musteri_adi_ozette(depo, wa, hizli_motor):
     kalici.gonder(depo, wa)
     r, g = yaz(depo, "standart kalsın", talep("onay", ""), HEPSI)
     assert "\nMüşteri: Ahmet Yılmaz\n" in bayi(depo, g)[0]["body"], bayi(depo, g)[0]["body"]
+
+
+@pytest.mark.parametrize("adim", ["form", "ozet"])
+def test_menu_listesi_ve_yapi_dugmesi_adimi_bozmaz(depo, wa, hizli_motor, adim):
+    """D-282 adımla birlikte: "/" ve "menü" listeyi getirir, listedeki "Talep formu" ile eski yapı tipi düğmesi yeni talebin formudur.
+    Üçü de planı kapatmaz; form ya da özet beklemeye devam eder."""
+    _, token, _ = forma_kadar(depo, wa, HEPSI)
+    if adim == "ozet":
+        formu_gonder(depo, token, HEPSI, kaplama="sandvic")
+    kalici.gonder(depo, wa)
+    once = durum(depo)
+    for s in ("/", "menü"):
+        _, g = soz(depo, s)
+        assert [x["id"] for x in bayi(depo, g)[0]["interactive"]["action"]["sections"][0]["rows"]][:2] == ["m:evler", "m:form"]
+    kalici.gonder(depo, wa)
+    _, g = bas(depo, "m:form", HEPSI)                                                             # yapı tipi sorulur; Standartlar formu gelmez
+    tip = dugmeler(bayi(depo, g)[0])
+    assert list(tip) == ["Prefabrik", "Çelik"], tip
+    kalici.gonder(depo, wa)
+    r, g = bas(depo, tip["Prefabrik"], HEPSI)
+    [m] = bayi(depo, g)
+    assert r["gerekce"] == "açık plan varken talep formu" and m["interactive"]["type"] == "flow" and "sf:" not in json.dumps(m["interactive"]), r
+    kalici.gonder(depo, wa)
+    d = durum(depo)
+    assert all(d.get(a) == once.get(a) for a in ("standart_adimi", "onaylanan", "asama", "son_is_emri")), d
+    if adim == "form":
+        r, g = formu_gonder(depo, token, HEPSI)
+        assert bayi(depo, g)[0]["body"] == HEDEF["ozet_standart"], r
+
+
+def test_kartlar_reddedilirse_yedek_cati_mesaji_adima_gelir(depo, wa, hizli_motor, kanal_dizini):
+    """İE-51'in yedeği adımla birlikte: Meta çatı kartlarını almazsa eski çatı mesajı gider; düğmesi çatıyı seçer, onaydan sonra adım sürer."""
+    (kanal_dizini / "yayin" / "kart").mkdir(parents=True)
+    s = {**ACIK, "kayan_kart": {"acik": True, "taban_url": "https://portman.ornek.invalid/kart"}}
+    _, ozet = ozete_kadar(depo, wa, kaplama="sandvic")
+    _, g = bas(depo, dugmeler(ozet)["Değiştir"], s)
+    kalici.gonder(depo, wa)
+    bas(depo, dugmeler(bayi(depo, g)[0])["Çatı"], s)
+
+    def reddeden(satir):
+        if (satir["satir"].get("interactive") or {}).get("type") == "carousel":
+            raise kalici.Reddedildi("Meta kabul etmedi")
+        return wa(satir)
+
+    assert kalici.gonder(depo, reddeden)["yedek"] == 1
+    y = tek(depo, "SELECT satir FROM giden WHERE satir ? 'yedegi'")["satir"]
+    dugme = next(v for ad, v in dugmeler(y).items() if v.endswith(":PA06K"))
+    r, g = bas(depo, dugme, s)
+    assert r["eylem"] == "is_emri" and durum(depo)["asama"] == "onay_bekliyor", r

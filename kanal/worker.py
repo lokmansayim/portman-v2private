@@ -443,6 +443,15 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
             sonuc.update(eylem="cevapla", gerekce=f"eski buton: {etk.get('neden')}", buton=etk.get("kimlik"), asama=k.d.get("asama"))
             return {"satirlar": satirlar, "sonuc": sonuc}
         metin_kural = etk["metin"]
+        if etk["tur"] == "yapi_form":
+            s = yapi_formu_satiri(gelen, bayi, etk["secim"], settings)
+            k.not_dus("gelen", f"buton {etk['kimlik']}", {"niyet": "buton", "guven": "yuksek"})
+            k.not_dus("kural", etk["not"])
+            k.not_dus("giden", s["body"], {"eylem": "cevapla", "gerekce": "açık plan varken talep formu"})
+            k.kaydet()
+            ekle_satir(s)
+            sonuc.update(eylem="cevapla", gerekce="açık plan varken talep formu", buton=etk["kimlik"], asama=k.d.get("asama"))
+            return {"satirlar": satirlar, "sonuc": sonuc}
     try:
         if etk is not None:
             from beyin.sema import Talep
@@ -905,11 +914,20 @@ def kart_satirlari(gelen: dict, st: dict, katalog, metin: str, proje_koku: Path 
 
 def secenek_satirlari(gelen: dict, karar, katalog, metin: str, proje_koku: Path | None, settings: dict | None = None) -> list[dict]:
     """Seçenek seti: bileşik görsel (varsa) başlıklı buton mesajı (en çok 3 seçim) + üçten çok aday varsa tam liste. İE-51: ayar açıksa
-    onların yerine kayan resim kartları (`kart_satirlari`)."""
+    onların yerine kayan resim kartları (`kart_satirlari`). İE-53: kartlı satır bu mesajı `yedek` olarak taşır; Meta kartları kabul
+    etmezse ya da telefona ulaştıramazsa gönderici ve webhook onu sıraya koyar (`Depo.yedek_sirala`). Bayi cevapsız kalmaz."""
     st = karar.secenek_seti
     kartli = kart_satirlari(gelen, st, katalog, metin, proje_koku, settings)
+    rows = _secenek_mesaji(gelen, karar, metin, proje_koku)
     if kartli:
+        kartli[-1]["yedek"] = {"set": st["id"], "satirlar": rows}
         return kartli
+    return rows
+
+
+def _secenek_mesaji(gelen: dict, karar, metin: str, proje_koku: Path | None) -> list[dict]:
+    """Seçenek setinin kartsız mesajı: bileşik görsel ve düğmeler (+ üçten çok adayda tam liste)."""
+    st = karar.secenek_seti
     adaylar = st["adaylar"]
     butonlar = [(b["id"], b["baslik"]) for b in (karar.butonlar or [])]
     gorsel = None
@@ -1018,6 +1036,13 @@ def form_satiri(gelen: dict, metin: str, fs: tuple, settings: dict) -> dict:
             govde = (govde + "\n\n" if govde else "") + YAPI_SORUSU
         return giden_etkilesim(gelen, govde, 0, butonlar=[(f"y:{fs[1]}:{deger}", baslik) for deger, baslik in YAPI_DUGMELERI])
     return giden_form(gelen, metin, 0, fs[0], settings, fs[1], fs[2], is_emri_no=fs[3], revizyon=fs[4])
+
+
+def yapi_formu_satiri(gelen: dict, bayi: dict | None, yapi: str, settings: dict) -> dict:
+    """Açık plan varken basılan yapı tipi düğmesinin cevabı: seçilen tipin boş talep formu. Formu ayarda olmayan tipte talep yazıyla istenir."""
+    b = {**(bayi or {}), "varsayilanlar": {**((bayi or {}).get("varsayilanlar") or {}), "yapi_turu": yapi}}
+    fs = talep_formu_sunusu(gelen, b, None, settings)
+    return form_satiri(gelen, YAPI_FORM_METNI[fs[0]], fs, settings) if fs is not None else giden_metin(gelen, "Yeni talep için talebinizi yazın.", 0)
 
 
 def _form_plani(d: dict | None) -> tuple[str, int]:

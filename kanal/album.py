@@ -19,6 +19,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[1]
 FORMLAR = Path(__file__).resolve().parent / "formlar"
 RESIMLER = FORMLAR / "album"
+KARELER = FORMLAR / "kare"                                                        # satır resmi: Meta satırdaki resmi kareye kırpar
 KAYIT = KOK / "beyin" / "veri" / "adaylar_prefabrik.json"
 HAVUZ = KOK / "beyin" / "veri" / "havuz"
 LISTE_EN_COK, LISTE_EKRANDA = 20, 2
@@ -87,8 +88,8 @@ def gruplar(t: dict | None = None) -> list[tuple[dict, list[dict]]]:
     return out
 
 
-def _resim(kod: str) -> str:
-    yol = RESIMLER / f"{kod}.jpg"
+def _resim(kod: str, klasor: Path | None = None) -> str:
+    yol = (klasor or RESIMLER) / f"{kod}.jpg"
     if not yol.is_file():
         raise AlbumHatasi(f"{kod} resmi yok; python -m araclar.album_resimleri koşun")
     veri = yol.read_bytes()
@@ -126,14 +127,14 @@ def tanim() -> dict:
     t = _oku(FORMLAR / "album.json")
     resimli, gr = bool(t["ev_resmi"]), gruplar(t)
     ekranlar = [_ekran("ALBUM", "Hazır evler", [_liste("gruplar", [
-        _satir(g["ekran"].lower(), g["baslik"], f"{len(e)} ev · {_m2_araligi(e)}", _resim(g["ornek"]), f"{g['baslik']} evlerden birinin kat planı",
+        _satir(g["ekran"].lower(), g["baslik"], f"{len(e)} ev · {_m2_araligi(e)}", _resim(g["ornek"], KARELER), f"{g['baslik']} evlerden birinin kat planı",
                g["ekran"], {}) for g, e in gr])])]
     for g, e in gr:
         if g["ornek"] not in {x["kod"] for x in e}:
             raise AlbumHatasi(f"{g['baslik']} grubunun örnek evi {g['ornek']} bu grupta değil")
         parca = [e[i:i + LISTE_EN_COK] for i in range(0, len(e), LISTE_EN_COK)]
         ekranlar.append(_ekran(g["ekran"], f"Evler · {g['baslik']}", [
-            _liste(f"evler_{i + 1}", [_satir(x["kod"], baslik(x), alt_satir(x), _resim(x["kod"]), f"{x['gosterim']} kat planı", "EV", _ev_yuku(x, resimli))
+            _liste(f"evler_{i + 1}", [_satir(x["kod"], baslik(x), alt_satir(x), _resim(x["kod"], KARELER), f"{x['gosterim']} kat planı", "EV", _ev_yuku(x, resimli))
                                       for x in p], _m2_araligi(p) if len(parca) > 1 else None) for i, p in enumerate(parca)]))
     ornek = _ev_yuku(gr[0][1][0], resimli)
     cocuk = [{"type": "TextHeading", "text": "${data.ad}"}, {"type": "TextBody", "text": "${data.olcu}"}]

@@ -273,7 +273,7 @@ PR5_ANAHTARLAR = {
     "Kutu profil (kiriş) 100 × 100 | L 4342,5": ("MA11", "kural"),
     "Pencere alt panel (120/100) | 100 × 1250 × 1000": ("YP1", "kural"),
     "Pencere alt panel (120/160) | 100 × 1250 × 400": ("YP1", "kural"),
-    "Nem bariyeri | m²": ("HM49", "birim varsayımı"),
+    "Nem bariyeri | m²": ("HM49", "birebir"),               # r24: 26 Aralık 2026'dan önceki görüntüde "birim varsayımı" (`onceki`)
     "Alçıpan destek straforu | paket / 60 m²": ("HM48", "birim sorusu"),
     "Özel pencere karkası (120×100) (100'lük çektirme U'su + 100'lük H geçen) | 1200 × 1000": (None, "CRM'de yok"),
     "Özel pencere karkası (120×160) (100'lük çektirme U'su + 100'lük H geçen) | 1200 × 1600": (None, "CRM'de yok"),
@@ -286,7 +286,7 @@ PR5_ANAHTARLAR = {
 
 def test_pr5_tk06_anahtarlari(E, A):
     """TK-06'nın 15 anahtarı: CRM'de aynı ürün birebir; kutu profil ve pencere alt paneli D-75 kuralıyla (kardeşleriyle aynı kayıt);
-    nem bariyeri 150 m² paketten m² fiyatı, öneri (onay bekler); destek straforu birim sorusu (CRM paketi 50 m², liste 60 m²); CRM'de
+    nem bariyeri 26 Aralık 2026'dan önceki görüntüde 150 m² paketten m² fiyatı, öneri (onay bekler; sonrası `test_r24_nem_bariyeri_m2_fiyati`); destek straforu birim sorusu (CRM paketi 50 m², liste 60 m²); CRM'de
     olmayanlar fiyatsız. Fiyatlı listede öneri toplama girmez, fiyatsız satır "fiyat yok" yazar, sıfır yazmaz (koordinatör, 11 Kasım)."""
     P = E["hatlar"]["prefabrik"]["kalemler"]
     for k, (kod, tur) in PR5_ANAHTARLAR.items():
@@ -295,7 +295,8 @@ def test_pr5_tk06_anahtarlari(E, A):
     assert P["Kutu profil (kiriş) 100 × 100 | L 3150"] == P["Kutu profil (kiriş) 100 × 100 | L 4342,5"] == kp
     assert P["Pencere alt panel (120/100) | 100 × 1250 × 1000"] == P["Pencere alt panel (120/160) | 100 × 1250 × 400"] == ap
     assert all(P[f"PVC pencere | {o}"]["kdv_grubu"] == "Pencereler" for o in ("120/100", "120/160", "160/180"))
-    nem = P["Nem bariyeri | m²"]
+    nem = P["Nem bariyeri | m²"]["onceki"]                    # sahte görüntü 9 Kasım 2026: eski kayıt geçer
+    assert nem["esleme"] == "birim varsayımı"
     assert (nem["hesap"], nem["pay"], nem["payda"], nem["birim"]) == ("oran", 1, 150, "m²")
     assert (E["kdv"]["kodlar"]["HM49"], E["kdv"]["kodlar"]["HM48"]) == ("Membran", "EPS")
     B = kategorili(A)
@@ -629,6 +630,39 @@ def test_r23_h_iki_satir(E):
         assert adlar[kod].endswith("H:" + k[-4:]), k
     assert list(K)[-len(R23_ANAHTARLAR):] == list(R23_ANAHTARLAR)      # yeni anahtar hattın kalemlerinin sonuna (D-72'den sonra defter kapalı)
     assert K["H 100 (dış pano eki) | 100 × 100 × 2500"]["agirlik"] == [11, 9]
+
+
+def test_r24_nem_bariyeri_m2_fiyati(E):
+    """r24 (BK-166): CRM nem bariyerini (HM49) 25 Aralık 2026 görüntüsüne kadar paketle ("Paket", 4.400 TL), 26 Aralık'tan beri m² ile ("m2",
+    50 TL) yazıyor. 26 Aralık'tan beri CRM fiyatı bölünmeden m² fiyatıdır (50 TL; bölünseydi 0,33 TL); önceki görüntü aynen paket ÷ 150
+    (29,33 TL, öneri): kapanmış teklif kendi gününün görüntüsüyle aynı çıkar."""
+    k = "Nem bariyeri | m²"
+    g = E["hatlar"]["prefabrik"]["kalemler"][k]
+    assert (g["kod"], g["hesap"], g["esleme"], g["birim"], g["baslangic"]) == ("HM49", "ayni", "birebir", "m²", "2026-12-26")
+    A = C.anlik_oku(KOK / "testler" / "mihenk" / "crm_20261120-120347.json")         # gerçek görüntü: "Paket", 4.400 TL
+    assert [(x["birim"], x["fiyat"]) for x in A["data"] if x["urunkodu"] == "HM49"] == [("Paket", 4400)]
+    paket = C.defter_uret(A, E)["hatlar"]["prefabrik"]["kalemler"]
+
+    def defter(gun: str, birim: str, fiyat: float) -> dict:
+        B = copy.deepcopy(A)
+        B["generated_at"] = f"{gun}T06:16:16+03:00"
+        for x in B["data"]:
+            if x["urunkodu"] == "HM49":
+                x.update(birim=birim, fiyat=fiyat)
+        return C.defter_uret(B, E)
+
+    for gun, birim, fiyat, beklenen in (("2026-12-24", "Paket", 4400, (29.33, False, "birim varsayımı")),
+                                        ("2026-12-25", "Paket", 4400, (29.33, False, "birim varsayımı")),
+                                        ("2026-12-26", "m2", 50, (50.0, True, "eşleşti")), ("2026-12-27", "m2", 50, (50.0, True, "eşleşti"))):
+        x = defter(gun, birim, fiyat)["hatlar"]["prefabrik"]["kalemler"][k]
+        assert (x["fiyat"], x["onay"], x["durum"]) == beklenen and (x["kaynak"], x["birim"], x["kdv"]) == ("CRM", "m²", 0.2), gun
+    assert (paket[k]["fiyat"], paket[k]["onay"]) == (29.33, False)
+    # fiyatlı listede 190 m² çatı: 26 Aralık görüntüsüyle 9.500 TL, --oneri istemeden toplama girer
+    from motor import prefabrik_liste as PL
+    L = PL.is_emrinden(_oku(IE_TK04))
+    L["satirlar"] = [{**L["satirlar"][0], "kalem": "Nem bariyeri", "olcu": "m²", "adet": 190, "birim": "m²"}]
+    R = F.fiyatla(L, defter("2026-12-26", "m2", 50), "prefabrik")
+    assert (R["satirlar"][0]["birim_fiyat"], R["satirlar"][0]["tutar"], R["ozet"]["toplam"]) == (50.0, 9500.0, 9500.0)
 
 
 R20_CEYREK_BANT = [   # r20 (17 Aralık 2026): çeyrek pano = aynı tür ve boydaki tam panonun CRM fiyatı ÷ 4 (D-249, BK-142)
