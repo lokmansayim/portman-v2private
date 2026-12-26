@@ -1,0 +1,35 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}</style><script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const W=1200,H=900,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.append(r.domElement);
+const L=100,D=62; // cm: numune eni ve eğim boyu
+const mal=(c,ro=.55,me=.25)=>new T.MeshStandardMaterial({color:c,roughness:ro,metalness:me,side:T.DoubleSide});
+// yükseklik alanından levha: f(x,s) üst yüz (cm); g(x,s) alt yüz; kenarlar kapalı
+function levha(f,g,x0,x1,s0,s1,nx,ns,m,mk){const P=(fn,x,s)=>[x-L/2,fn(x,s),D/2-s];const grid=(fn)=>{const v=[],i=[];for(let a=0;a<=ns;a++)for(let b=0;b<=nx;b++)v.push(...P(fn,x0+(x1-x0)*b/nx,s0+(s1-s0)*a/ns));for(let a=0;a<ns;a++)for(let b=0;b<nx;b++){const k=a*(nx+1)+b;i.push(k,k+1,k+nx+1,k+1,k+nx+2,k+nx+1)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(v,3));G.setIndex(i);return G};
+ const G=new T.Group();const add=(q,mm,duz)=>{let k=q;if(duz){k=q.toNonIndexed()}k.computeVertexNormals();const o=new T.Mesh(k,mm);o.castShadow=o.receiveShadow=true;G.add(o)};
+ add(grid(f),m,1);add(grid(g),m,1);
+ const serit=(pts)=>{const v=[],i=[];pts.forEach(([a,b],k)=>{v.push(...a,...b);if(k){const q=2*k;i.push(q-2,q-1,q,q-1,q+1,q)}});const K=new T.BufferGeometry();K.setAttribute('position',new T.Float32BufferAttribute(v,3));K.setIndex(i);return K};
+ for(const s of[s0,s1]){const p=[];for(let b=0;b<=nx;b++){const x=x0+(x1-x0)*b/nx;p.push([P(f,x,s),P(g,x,s)])}add(serit(p),mk||m,1)}
+ for(const x of[x0,x1]){const p=[];for(let a=0;a<=ns;a++){const s=s0+(s1-s0)*a/ns;p.push([P(f,x,s),P(g,x,s)])}add(serit(p),mk||m,1)}
+ return G}
+const trap=(ara,h,tepe,taban)=>x=>{const u=Math.abs(((x-ara/2)%ara+ara)%ara-ara/2);return u<tepe/2?h:u<taban/2?h*(1-(u-tepe/2)/((taban-tepe)/2)):0};
+const ANT=0x4a5158,KENAR=0x2f3438,PU=0xe9c44f,OSBR=0xc79a5b;
+function osb(t){const g=new T.Group();const o=new T.Mesh(new T.BoxGeometry(L,1.1,D),mal(OSBR,.95,0));o.position.y=t-.55;o.castShadow=o.receiveShadow=true;g.add(o);
+ // OSB yongaları
+ const m=[0xb98848,0xd6ae72,0xa87a3e].map(c=>new T.MeshStandardMaterial({color:c,roughness:1}));let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<900;i++){const q=new T.Mesh(new T.PlaneGeometry(2+R()*5,.5+R()*1.2),m[i%3]);q.rotation.x=-Math.PI/2;q.rotation.z=R()*3;q.position.set((R()-.5)*(L-6),t+.02+R()*.02,(R()-.5)*(D-6));g.add(q)}return g}
+const TUR={
+ trapez(g){const f=trap(20,2.7,4.2,7.4);g.add(levha(x=>f(x)+.08,x=>f(x)-.08,0,L,0,D,L*5,1,mal(ANT)))},
+ tek_kat(g){const f=trap(20,2.7,4.2,7.4);g.add(levha(x=>f(x)+1.14,x=>f(x)+1.0,0,L,0,D,L*5,1,mal(ANT)));g.add(levha(x=>f(x)+.9,x=>f(x)-.1,0,L,.05,D-.05,L*5,1,mal(PU,.95,0)))},
+ sandvic(g){const f=trap(25,3.5,4.2,7.4);g.add(levha(x=>f(x)+4.12,x=>f(x)+4.0,0,L,0,D,L*5,1,mal(ANT)));g.add(levha(x=>f(x)+3.9,x=>.0,0,L,.05,D-.05,L*5,1,mal(PU,.95,0)));g.add(levha(x=>.1,x=>-.12,0,L,0,D,2,1,mal(0xe9ebec)))},
+ kiremit(g){g.add(osb(0));const w=x=>{const p=18.3,u=((x%p)+p)%p/p;return u<.62?2.3*Math.sin(Math.PI*u/.62):-.0-.35*Math.sin(Math.PI*(u-.62)/.38)};const a=35;
+  for(let k=0;k*a<D-14;k++){const s0=k?24+(k-1)*a:-3,s1=24+k*a>D?D:24+k*a;if(s0>=D-14)break;g.add(levha((x,s)=>w(x)+2.9-1.8*(s-s0)/a,(x,s)=>w(x)+2.7-1.8*(s-s0)/a,0,L,s0,Math.min(s1+1.2,D-12),L*4,1,mal(ANT,.5,.25)))}},
+ shingle(g){g.add(osb(0));const mm=[0x4b535b,0x424a51,0x555d65,0x474f56].map(c=>mal(c,.97,0));const z=new T.Mesh(new T.BoxGeometry(L,.25,D-12),mal(0x2b3035,1,0));z.position.set(0,.12,6);z.receiveShadow=true;g.add(z);
+  let i=0;for(let s=-1,k=0;s<D-14;s+=13.3,k++)for(let x=-(k%2)*16.65;x<L;x+=33.3){const x0=Math.max(0,x+.4),x1=Math.min(L,x+32.9);if(x1-x0<1)continue;const q=new T.Mesh(new T.BoxGeometry(x1-x0,.45,14.1),mm[(i*7+k*3)%4]);i++;q.position.set((x0+x1)/2-L/2,.55,D/2-s-7);q.rotation.x=-.03*-1;q.castShadow=q.receiveShadow=true;g.add(q)}}
+};
+window.ciz=(t)=>{const s=new T.Scene();s.background=new T.Color(0xf3f5f6);const g=new T.Group();TUR[t](g);g.rotation.x=.30;s.add(g);
+ s.add(new T.HemisphereLight(0xffffff,0xa9b1b8,1.7));const d=new T.DirectionalLight(0xffffff,3.2);d.position.set(-120,130,60);d.castShadow=true;d.shadow.mapSize.set(4096,4096);const c=d.shadow.camera;c.left=c.bottom=-130;c.right=c.top=130;c.far=500;d.shadow.bias=-.0006;d.shadow.normalBias=.12;s.add(d);
+ const f=new T.DirectionalLight(0xffffff,.9);f.position.set(100,40,140);s.add(f);
+ const k=new T.PerspectiveCamera(22,W/H,1,2000);k.position.set(88,82,210);k.lookAt(1,-1,2);r.render(s,k);return r.domElement.toDataURL('image/jpeg',.92)};
+window.hazir=1;
+</script>

@@ -44,7 +44,9 @@ for _yol in (KOD.parent, KOD):
         sys.path.insert(0, str(_yol))
 
 import ayarlar as AY                                  # noqa: E402
+import isaret as IS                                  # noqa: E402  (İE-52)
 import kayit as KY                                    # noqa: E402  (İE-22)
+import konum as KO                                    # noqa: E402  (İE-52)
 from depo import Depo, maske                          # noqa: E402
 
 SURUM = "kanal-v2.0"
@@ -433,6 +435,21 @@ def sablon_engeli(p: Panel, numara: str, b: dict | None) -> str | None:
     return None
 
 
+def kart_yazisi(kartlar) -> str:
+    """İE-51: kayan resim kartlarının yazısı, kart başına bir satır (bayiye hangi planların gittiği panelde de görülsün)."""
+    out = ""
+    for n, k in enumerate(kartlar if isinstance(kartlar, list) else [], 1):
+        metin = str(((k or {}).get("body") or {}).get("text") or "").replace("*", "")
+        out += f"\n[kart {n}] " + " · ".join(s for s in metin.split("\n") if s)
+    return out
+
+
+def harita_bagi(konum) -> str:
+    """İE-52: konumun "haritada aç" bağlantısı (Google Haritalar yeni sekmede); konum yoksa boş."""
+    adres = KO.harita_adresi(konum) if isinstance(konum, dict) else None
+    return f'<a href="{e(adres)}" target="_blank" rel="noopener noreferrer">haritada aç</a>' if adres else ""
+
+
 def konusma_sayfasi(p: Panel, oturum: dict, numara: str, hata: str | None = None, bilgi: str | None = None) -> str:
     b = p.depo.bayi_oku(numara)
     if b:
@@ -440,6 +457,8 @@ def konusma_sayfasi(p: Panel, oturum: dict, numara: str, hata: str | None = None
                 f' · {"aktif" if b["aktif"] else "PASİF"} · <a href="/panel/bayi/{e(numara)}">düzenle</a></p>') + kayit_karti(p, oturum, numara, kart_var=True)
     else:
         kart = f'<p class="durum">Kayıtsız numara · <a href="/panel/bayi/yeni?numara={e(numara)}">bayi olarak ekle</a></p>' + kayit_karti(p, oturum, numara)
+    for k in p.depo.ev_konumlari(numara):
+        kart += f'<p class="durum">Arsa konumu · {e(k["is_emri_no"])} · {harita_bagi(k["konum"])}</p>'
     ogeler = []
     for m in p.depo.konusma_mesajlari(numara):
         giden = m["yon"] == "giden"
@@ -450,13 +469,19 @@ def konusma_sayfasi(p: Panel, oturum: dict, numara: str, hata: str | None = None
                 ust += " · <b>panel</b>"
             if m.get("hata") and m.get("durum") in ("gonderilmedi", "belirsiz"):
                 ust += f' · {e(_hata_kisa(m["hata"]))}'
+        elif m["kind"] == IS.TUR:
+            ust = f'{zaman(m["zaman"])} · mesaja işaret (onay sayılmaz)'
         elif not m.get("sahiplenildi"):
             ust += " · alınmadı (kayıtsız ya da eski)"
         if m.get("dosya_adi"):
             ust += f' · {e(m["dosya_adi"])}'
         if m.get("reply_id"):
             ust += f' · cevap: {e(m["reply_id"])}'
-        ogeler.append(f'<li class="{"giden" if giden else "gelen"}"><div class="ust">{ust}</div>{e(m["govde"] or "")}</li>')
+        if m.get("konum"):
+            ust += f' · {harita_bagi(m["konum"])}'
+        if isinstance(m.get("kisi"), dict) and m["kisi"].get("telefon"):      # İE-53: müşterinin telefonu yalnız burada
+            ust += f' · telefon: {e(m["kisi"]["telefon"])}'
+        ogeler.append(f'<li class="{"giden" if giden else "gelen"}"><div class="ust">{ust}</div>{e((m["govde"] or "") + kart_yazisi(m.get("kartlar")))}</li>')
     liste = '<ul class="mesajlar">' + "".join(ogeler) + "</ul>" if ogeler else "<p>Mesaj yok.</p>"
     liste += "<h2>Cevap yaz</h2>" + cevap_formu(p, oturum, numara, b, hata, bilgi)
     dosyalar = []

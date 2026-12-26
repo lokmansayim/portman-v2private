@@ -1,0 +1,26 @@
+{
+  "kaynak": "celik2",
+  "al": {"prefabrik_resimli": ["kat", "oda"], "standart_resimli": ["kaplama", "cati_rengi", "pencere_rengi"]},
+  "alanlar": {
+    "dis_duvar": {
+      "alan": {},
+      "secenekler": {
+        "80": {"resim": "secenek/celik_dis_80.jpg", "alt-text": "80 mm çelik karkaslı dış duvar"},
+        "140": {"resim": "secenek/celik_dis_140.jpg", "alt-text": "140 mm çelik karkaslı dış duvar"}
+      }
+    },
+    "ic_duvar": {
+      "alan": {},
+      "secenekler": {
+        "alcipan": {"resim": "secenek/celik_ic_alcipan.jpg", "alt-text": "İki yüzü alçıpan iç duvar"},
+        "osb": {"resim": "secenek/celik_ic_osb.jpg", "alt-text": "Alçıpanın altında OSB olan iç duvar"}
+      }
+    },
+    "ek": {
+      "alan": {"media-size": "large"},
+      "secenekler": {
+        "cift_yalitim": {"resim": "secenek/ek_cift_yun.jpg", "alt-text": "Üst üste iki kat mineral yün"}
+      }
+    }
+  }
+}
