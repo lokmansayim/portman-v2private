@@ -19,9 +19,11 @@ import worker as W
 AYAR = json.loads((Path(__file__).resolve().parent / "menu.json").read_text(encoding="utf-8"))
 KOMUTLAR = tuple(k["command_name"] for k in AYAR["commands"])
 PLAN_KIMLIGI = re.compile(r"^p:([^:\s]{1,80}):([0-9]{1,3})$")      # "Planlarım" listesinin satırı: p:<İş Emri no>:<rev>
+MENU_KIMLIGI = re.compile(r"^m:([a-z]{1,20})$")                       # komut listesinin satırı: m:<komut>
 PLAN_EN_COK = 10                                                          # Meta: listede en çok 10 satır
 _ISTEK = r"(?: (?:goster|gosterin|gosterir misin|gosterir misiniz|gormek istiyorum|gorebilir miyim|gorebilir miyiz|goreyim))?"
 _SOZ = {
+    "menu": r"menu(?:yu)?(?: goster| ac)?|komutlar",
     "evler": rf"(?:hazir )?evler(?:i|iniz|inizi)?{_ISTEK}|hazir (?:ev )?planlar(?:i|iniz|inizi)?{_ISTEK}|(?:hazir )?ev modelleri{_ISTEK}|album",
     "yeni": r"(?:yeni )?(?:bir )?ev plani istiyorum",
     "form": r"(?:talep )?formu?(?: gonder| gonderin| gonderir misin| gonderir misiniz| doldurmak istiyorum)?",
@@ -38,6 +40,10 @@ CIZIM_IST = "Çiziminizin fotoğrafını ya da PDF'ini buraya gönderin. Okuyup 
 CIZIM_KAPALI = "Çiziminizi buraya gönderin, Lokman Bey'e iletirim. Oda sayısını ve metrekareyi yazarsanız ön onay planını hazırlarım."
 YETKILI = "Lokman Bey'e haber verdim. Size dönüş yapacak."
 YETKILI_PATRONA = "Portman: {kim} sizinle görüşmek istiyor. Panelden yazabilirsiniz."
+MENU = "Ne yapmak istersiniz? Listeden seçin."
+MENU_SATIRLARI = (("evler", "Hazır evler", "Resimli ev albümü"), ("form", "Talep formu", "Yeni ev planı için"),
+                  ("planlarim", "Planlarım", "Son planlarınız"), ("yetkili", "Yetkili", "Lokman Bey'e haber verin"),
+                  ("nasil", "Nasıl çalışır?", "Tek sayfalık anlatım"))
 PLANLAR = "Son planlarınız. Açmak istediğinizi seçin."
 PLAN_YOK = "Henüz planınız yok. Yeni plan için oda sayısını ve metrekareyi yazın."
 PLAN_BULUNAMADI = "Bu planı bulamadım. \"Planlarım\" yazarsanız güncel listeyi gönderirim."
@@ -45,13 +51,19 @@ DURUM = {"onay_bekliyor": "onay bekliyor", "onaylandi": "onaylandı", "yerini_al
 
 
 def coz(gelen: dict, settings: dict) -> str | None:
-    """Mesaj menünün işi mi: evler | yeni | form | planlarim | yetkili | nasil | cizim | plan ("Planlarım" listesinden seçim); değilse None."""
+    """Mesaj menünün işi mi: menu ("/" ya da "menü") | evler | yeni | form | planlarim | yetkili | nasil | cizim | plan ("Planlarım" listesinden
+    seçim); değilse None."""
     if not AY.acik_mi(settings, "menu") or not settings.get("mesaj_katmani") or not gelen.get("bayi") or gelen.get("role") == "muhendis":
         return None
     if gelen.get("reply_id"):
-        return "plan" if PLAN_KIMLIGI.match(str(gelen["reply_id"])) else None
+        if PLAN_KIMLIGI.match(str(gelen["reply_id"])):
+            return "plan"
+        m = MENU_KIMLIGI.match(str(gelen["reply_id"]))
+        return m.group(1) if m and m.group(1) in KOMUTLAR else None
     if gelen.get("type") != "text":
         return None
+    if re.fullmatch(r"\s*/\s*", str(gelen.get("text") or "")):              # bayi komut seçmeden yalnız "/" gönderdi
+        return "menu"
     komut = re.fullmatch(r"\s*/([A-Za-z]+)[\s.!?]*", str(gelen.get("text") or ""))
     if komut:
         return komut.group(1).lower() if komut.group(1).lower() in KOMUTLAR else None
@@ -124,10 +136,13 @@ def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
     """Menü isteğinin cevabı ({"satirlar", "sonuc"}). Konuşmanın durumunu yalnız "yeni" değiştirir (açık taslak kapanır)."""
     from beyin.karar import ORNEK_METNI
     if komut == "nasil":
-        return W.isle({**gelen, "text": "Nasıl çalışır?"}, settings, k=k)
+        return W.isle({**gelen, "type": "text", "text": "Nasıl çalışır?", "reply_id": None}, settings, k=k)
     kim = f"{(gelen.get('bayi') or {}).get('ad') or gelen.get('name') or ''} ({W.maske(gelen['sender'])})"
     sonuc = {"eylem": "cevapla", "gerekce": f"menü: {komut}"}
-    if komut == "evler":
+    if komut == "menu":
+        satirlar = [W.giden_etkilesim(gelen, MENU, 1, liste={"dugme": "Menüyü aç", "bolumler": [{"baslik": "Menü", "satirlar": [
+            {"id": f"m:{ad}", "baslik": baslik, "aciklama": aciklama} for ad, baslik, aciklama in MENU_SATIRLARI]}]})]
+    elif komut == "evler":
         if W.form_kimligi(settings, "album"):
             import talep_formu as TF
             satirlar = [W.giden_form(gelen, album.DAVET, 1, "album", settings, TF.album_tokeni(W.satir_id(gelen["id"], 0)[4:16]), {})]

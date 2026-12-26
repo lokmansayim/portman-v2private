@@ -443,6 +443,15 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
             sonuc.update(eylem="cevapla", gerekce=f"eski buton: {etk.get('neden')}", buton=etk.get("kimlik"), asama=k.d.get("asama"))
             return {"satirlar": satirlar, "sonuc": sonuc}
         metin_kural = etk["metin"]
+        if etk["tur"] == "yapi_form":
+            s = yapi_formu_satiri(gelen, bayi, etk["secim"], settings)
+            k.not_dus("gelen", f"buton {etk['kimlik']}", {"niyet": "buton", "guven": "yuksek"})
+            k.not_dus("kural", etk["not"])
+            k.not_dus("giden", s["body"], {"eylem": "cevapla", "gerekce": "açık plan varken talep formu"})
+            k.kaydet()
+            ekle_satir(s)
+            sonuc.update(eylem="cevapla", gerekce="açık plan varken talep formu", buton=etk["kimlik"], asama=k.d.get("asama"))
+            return {"satirlar": satirlar, "sonuc": sonuc}
     try:
         if etk is not None:
             from beyin.sema import Talep
@@ -970,6 +979,13 @@ def form_satiri(gelen: dict, metin: str, fs: tuple, settings: dict) -> dict:
             govde = (govde + "\n\n" if govde else "") + YAPI_SORUSU
         return giden_etkilesim(gelen, govde, 0, butonlar=[(f"y:{fs[1]}:{deger}", baslik) for deger, baslik in YAPI_DUGMELERI])
     return giden_form(gelen, metin, 0, fs[0], settings, fs[1], fs[2], is_emri_no=fs[3], revizyon=fs[4])
+
+
+def yapi_formu_satiri(gelen: dict, bayi: dict | None, yapi: str, settings: dict) -> dict:
+    """Açık plan varken basılan yapı tipi düğmesinin cevabı: seçilen tipin boş talep formu. Formu ayarda olmayan tipte talep yazıyla istenir."""
+    b = {**(bayi or {}), "varsayilanlar": {**((bayi or {}).get("varsayilanlar") or {}), "yapi_turu": yapi}}
+    fs = talep_formu_sunusu(gelen, b, None, settings)
+    return form_satiri(gelen, YAPI_FORM_METNI[fs[0]], fs, settings) if fs is not None else giden_metin(gelen, "Yeni talep için talebinizi yazın.", 0)
 
 
 def _form_plani(d: dict | None) -> tuple[str, int]:
