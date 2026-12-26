@@ -200,3 +200,33 @@ def test_kayit_ve_karar(kod, proje, kaynak, karar, pano):
     d87 = " ".join(D87.split())                                                      # satır kırılımı sözü bölmesin
     assert f'"{SOZ_71}"' in d87 and f'"{SOZ_45}"' in d87 and f'{KART[0]}, Lokman kartta seçti: **"{KART[1]}"**' in d87
     assert KART_SORU in d87 and KART_METNI in d87 and KART_SORU in D103 and KART_METNI in D103
+
+
+# ---------------- D-283 (26 Aralık 2026): 52 m² 2+1 (PA-54) WC kapısı paftanın elektrik planındaki yerinde
+D283_KART = ("17:35:54", "Evet, resimdeki gibi eklensin")
+
+
+def test_pa54_wc_kapisi_paftadaki_yerinde():
+    """82 cm kapı salon ile WC arasındaki 122,5'lik panonun ortasında, WC'ye açılır, menteşe yatak odası duvarı tarafında."""
+    karar = (KOK / "KARARLAR" / "D-283.md").read_text(encoding="utf-8")
+    assert all(s in karar for s in D283_KART)
+    kaynak = json.loads((KOK / "testler/havuz/is_emirleri/HD220.json").read_text(encoding="utf-8"))
+    kayit = json.loads((KOK / "is_emri/adaylar/PA54.json").read_text(encoding="utf-8"))
+    assert kayit["acikliklar"] == kaynak["acikliklar"]
+    plan = G.kur(copy.deepcopy(kayit))
+    kapilar = [(d, p) for d in plan.duvarlar for p in d.panolar if p.acilim is not None and p.acilim.tur == "ic_kapi" and "WC" in p.acilim.arasi]
+    assert len(kapilar) == 1
+    d, p = kapilar[0]
+    a = p.acilim
+    assert d.yon == "x" and (p.a0, p.a1) == pytest.approx((381.5, 504.0)) and d.c == pytest.approx(plan.H - 198.25)
+    assert a.genislik == 82 and a.kayma == 0 and a.arasi == ("SALON+MUTFAK", "WC")      # kapı arasi[0]'dan arasi[1]'e açılır
+    assert G.mentese_ucu(a) == 1                                                        # +x ucu: yatak odası duvarı (x 507)
+    assert sum(len(w.panolar) for w in plan.duvarlar) == 38
+    kapisiz = {**copy.deepcopy(kayit), "acikliklar": [k for k in kayit["acikliklar"] if "WC" not in (k.get("arasi") or [])]}
+    once, sonra = ({(s["grup"], s["kalem"], s["olcu"]): s["adet"] for s in PL.is_emrinden(copy.deepcopy(ie))["satirlar"]} for ie in (kapisiz, kayit))
+    fark = {k: (once.get(k), sonra.get(k)) for k in once.keys() | sonra.keys() if once.get(k) != sonra.get(k)}
+    assert (len(once), len(sonra)) == (110, 111), fark                                  # D-283 tablosu
+    assert {k[1:]: v for k, v in fark.items()} == {
+        ("60'lık yapıştırma dolu pano", "60 × 1220 × 2500"): (2, 1),
+        ("60'lık karkaslı + kasalı pano", "60 × 1220 × 2500"): (None, 1),
+        ("Amerikan kapı (80'lik kanat) (SAĞ)", "82 × 196"): (1, 2)}, fark
