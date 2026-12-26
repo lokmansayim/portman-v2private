@@ -141,7 +141,8 @@ def test_yalniz_bolu_isareti_komut_listesini_getirir(depo, bayi, gonderici, meta
     yaz(depo, "/", ALBUM); gonderici()
     s = gidenler(depo)[-1]; i = meta.gidenler()[-1]["interactive"]
     satirlar = i["action"]["sections"][0]["rows"]
-    assert i["type"] == "list" and s["govde"] == MN.MENU and tuple(x["id"].removeprefix("m:") for x in satirlar) == MN.KOMUTLAR
+    assert {"govde": s["govde"], "dugme": i["action"]["button"], "satirlar": [[x["title"], x["description"]] for x in satirlar]} == HEDEF["menu_listesi"]
+    assert i["type"] == "list" and tuple(x["id"].removeprefix("m:") for x in satirlar) == MN.KOMUTLAR
     for x, beklenen in zip(satirlar, (HEDEF["album_daveti"], HEDEF["menu_form"], HEDEF["planlarim"], HEDEF["menu_yetkili"], None)):
         n = len(gidenler(depo))
         assert sec(depo, s, x["id"], ALBUM)["eylem"] == "cevapla"
