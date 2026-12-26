@@ -26,6 +26,8 @@ Lokman, 9 Kasım 2026 13:10: "bunu kural olarak al ve mühürle bundan sonra tek
   fiyatsız: fugalı vasistaslı pano, karkaslı özel pencere panosu, dış çelik kapı panosu, H latası. Lataların KDV'si "Betopan" (okuma).
   r17 (4 Aralık 2026, D-206): metal tahtanın fiyatı 60'lık 244 cm çektirme U'sunun fiyatıdır (Lokman 4 Aralık 21:42:16 UTC); kayıt U'nun
   koduna bağlı, `baslangic: 2026-12-04`. Başlangıçtan önceki görüntü `onceki` kaydıyla hesaplanır (satır fiyatsız; kapanmış teklif aynen).
+  r24 (26 Aralık 2026, BK-166): CRM nem bariyerini (`HM49`) 26 Aralık görüntüsünden beri m² ile yazıyor (önce "Paket"); fiyat bölünmeden
+  m² fiyatıdır, `baslangic: 2026-12-26`. Önceki görüntü `onceki` kaydıyla aynen: paket fiyatı ÷ 150, öneri.
 - **Onay.** Eşleme `birebir` ya da `kural` ise onaylı; `yakın` ve `birim varsayımı` öneri (`--oneri`); `birim sorusu` ve `CRM'de yok`
   fiyatsız. O gün fiyatı 0 ya da boş olan kod, listede olmayan kod ve birden çok satırdaki kod fiyatsız; kayıt aynı kodun satırını
   adıyla (`icerir`) ya da ölçüsüyle (`crm_olcu`) seçebilir. `bekletme`: Lokman'ın kararıyla şimdilik

@@ -40,6 +40,7 @@ _NUMARA = re.compile(r"^[1-9][0-9]{7,14}$")      # pm_contact: ülke koduyla 8�
 _WAMID = re.compile(r"^wamid\.[A-Za-z0-9=_\-+/]{1,294}$")
 _CTA_URL = re.compile(r"^https://[^\s\"'<>]{4,1900}$")
 _MEDYA_ID = re.compile(r"^[0-9]{1,40}$")
+_KART_DOSYASI = re.compile(r"/([A-Za-z0-9_-]{22}\.png)$")                  # kartlar.ANAHTAR
 _EKRAN = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")   # Flow ekran kimliği
 
 
@@ -225,9 +226,10 @@ def dosya_denetle(yol, izinli: tuple[str, ...], kok: Path, sha256: str | None = 
     return gercek, mime
 
 
-def _kart_yukleri(i: dict) -> list[dict]:
-    """İE-51: kayan resim kartları (carousel). Meta: 2–10 kart; üst bilgi ve alt bilgi yok; kart resmi yalnız https adresinden; kart metni
-    ≤160 karakter, en çok 2 satır sonu; her kartta bir hızlı cevap düğmesi (kartın `type`'ı belgede "cta_url")."""
+def _kart_yukleri(i: dict, medyalar: list[str] | None = None) -> list[dict]:
+    """İE-51: kayan resim kartları (carousel). Meta: 2–10 kart; üst bilgi ve alt bilgi yok; kart metni ≤160 karakter, en çok 2 satır sonu;
+    her kartta bir hızlı cevap düğmesi (kartın `type`'ı belgede "cta_url"). `medyalar`: kart resimlerinin WhatsApp'a yüklenmiş kimlikleri,
+    kart sırasıyla. Canlıda hep onlarla gider: Meta resmi satırdaki https adresinden alamadı, kart düştü (131000, 26 Aralık 2026)."""
     L = SINIR
     if i.get("header") is not None or i.get("footer") is not None:
         raise EtkilesimGecersiz("interactive_invalid: carousel header")
@@ -235,6 +237,8 @@ def _kart_yukleri(i: dict) -> list[dict]:
     kartlar = a.get("cards") if isinstance(a.get("cards"), list) else []
     if not L["kart_en_az"] <= len(kartlar) <= L["kart"]:
         raise EtkilesimGecersiz("interactive_invalid: cards")
+    if medyalar is not None and (len(medyalar) != len(kartlar) or not all(_MEDYA_ID.match(str(m)) for m in medyalar)):
+        raise EtkilesimGecersiz("interactive_invalid: card media")
     ids: set[str] = set(); out: list[dict] = []
     for n, k in enumerate(kartlar):
         try:
@@ -249,12 +253,13 @@ def _kart_yukleri(i: dict) -> list[dict]:
         if rid == "" or len(rid) > L["buton_id"] or baslik == "" or len(baslik) > L["buton_baslik"] or rid in ids:
             raise EtkilesimGecersiz("interactive_invalid: card button")
         ids.add(rid)
-        out.append({"card_index": n, "type": "cta_url", "header": {"type": "image", "image": {"link": url}}, "body": {"text": metin},
+        resim = {"link": url} if medyalar is None else {"id": str(medyalar[n])}
+        out.append({"card_index": n, "type": "cta_url", "header": {"type": "image", "image": resim}, "body": {"text": metin},
                     "action": {"buttons": [{"type": "quick_reply", "quick_reply": {"id": rid, "title": baslik}}]}})
     return out
 
 
-def etkilesim_yuku(satir: dict, baslik_medya_id: str | None) -> dict:
+def etkilesim_yuku(satir: dict, baslik_medya_id: str | None, kart_medyalari: list[str] | None = None) -> dict:
     """Etkileşimli mesajın Meta yükü; sınırlar burada da denetlenir (aşan satır gönderilmez: EtkilesimGecersiz)."""
     L = SINIR
     i = satir.get("interactive") if isinstance(satir.get("interactive"), dict) else {}
@@ -266,7 +271,7 @@ def etkilesim_yuku(satir: dict, baslik_medya_id: str | None) -> dict:
         raise EtkilesimGecersiz("interactive_invalid: body")
     out: dict = {"type": tip, "body": {"text": govde}}
     if tip == "carousel":
-        out["action"] = {"cards": _kart_yukleri(i)}
+        out["action"] = {"cards": _kart_yukleri(i, kart_medyalari)}
         return out
     if tip == "location_request_message":           # İE-52: düğmenin yazısını ("Konum gönder") WhatsApp koyar; üst ve alt bilgi yok
         if i.get("header") is not None or i.get("footer") is not None:
@@ -430,7 +435,8 @@ def okundu_yuku(mesaj_id: str, yaziyor: bool = False) -> dict:
     return yuk
 
 
-def mesaj_yuku(satir: dict, alici: str, medya_id: str | None = None, baslik_medya_id: str | None = None, alinti_id: str | None = None) -> dict:
+def mesaj_yuku(satir: dict, alici: str, medya_id: str | None = None, baslik_medya_id: str | None = None, alinti_id: str | None = None,
+               kart_medyalari: list[str] | None = None) -> dict:
     """Giden satırın (hosting biçimi: kind, body, filename, interactive) Meta messages yükü. biz_opaque_callback_data = satır id:
     Meta durum bildiriminde geri gelir, wamid yazılamamış satır bununla eşlenir. kind 'template' (İE-07): Meta onaylı şablon,
     24 saat penceresi dışında da gider (utility; ücretli). alinti_id (İE-49): cevabın alıntıladığı gelen mesaj (wamid)."""
@@ -454,7 +460,7 @@ def mesaj_yuku(satir: dict, alici: str, medya_id: str | None = None, baslik_medy
         if govde.strip() != "":
             yuk["image"]["caption"] = _kes(govde, GORSEL_ALTYAZI)
     elif kind == "interactive":
-        yuk["type"] = "interactive"; yuk["interactive"] = etkilesim_yuku(satir, baslik_medya_id)
+        yuk["type"] = "interactive"; yuk["interactive"] = etkilesim_yuku(satir, baslik_medya_id, kart_medyalari)
     else:
         if govde.strip() == "":
             raise ValueError("empty_text")
@@ -475,6 +481,25 @@ def baslik_gorseli_var(satir: dict) -> bool:
     i = satir.get("interactive") if isinstance(satir.get("interactive"), dict) else {}
     h = i.get("header") if isinstance(i.get("header"), dict) else {}
     return h.get("type") == "image"
+
+
+def kart_resimleri(satir: dict, veri: Path) -> list[Path]:
+    """Kayan kartlı satırın resim dosyaları, kart sırasıyla (`kartlar.yayinla` yazar: <veri>/yayin/kart/<22 karakter>.png); kart yoksa []."""
+    i = satir.get("interactive") if isinstance(satir.get("interactive"), dict) else {}
+    if i.get("type") != "carousel":
+        return []
+    out = []
+    for k in (i.get("action") or {}).get("cards") or []:
+        try:
+            ad = _KART_DOSYASI.search(str(k["header"]["image"]["link"])).group(1)
+            yol = Path(veri) / "yayin" / "kart" / ad
+            tamam = 0 < yol.stat().st_size <= GORSEL_EN_COK and yol.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+        except (AttributeError, KeyError, TypeError, OSError):
+            tamam = False
+        if not tamam:
+            raise EtkilesimGecersiz("interactive_invalid: card image file")
+        out.append(yol)
+    return out
 
 
 # ───────────────────────── Graph API istemcisi ─────────────────────────

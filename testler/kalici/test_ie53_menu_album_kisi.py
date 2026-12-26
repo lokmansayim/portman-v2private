@@ -61,6 +61,7 @@ def sec(depo, satir: dict, kimlik: str, ayar: dict, numara: str = NUMARA_A) -> d
     ("Elimde çizim var", "cizim"), ("Nasıl çalışır?", None), ("/nasil", "nasil"), ("/planlarim", "planlarim"), ("Planlarım", "planlarim"),
     ("planlarımı göster", "planlarim"), ("yetkiliyle görüşmek istiyorum", "yetkili"), ("/yetkili", "yetkili"), ("/bilinmeyen", None),
     ("2+1 70 m² ev planı istiyorum", None), ("hazır evlerden 3+1 olanı istiyorum", None), ("yeni talep", None), ("evet", None),
+    ("/", "menu"), (" / ", "menu"), ("menü", "menu"), ("Menü.", "menu"), ("menüde ne var", None), ("//", None),
     ("elimde çizim var ama 1 oda eklenecek", None), ("/form 2+1 70 m² ev istiyorum", None), ("/evler 3+1 olsun", None), ("", None)])
 def test_taninan_sozler(metin, komut):
     g = {"type": "text", "text": metin, "bayi": BAYI, "role": "bayi"}
@@ -87,6 +88,69 @@ def test_menu_cevaplari_llmsiz_ve_acik_isi_degistirmez(depo, bayi, gonderici, hi
     yaz(depo, "/nasil", MENU)
     assert any("interactive" not in r["satir"] and str(r["satir"].get("filename") or "").startswith("Portman_Nasil_calisir") for r in gidenler(depo)[-2:])
     assert tek(depo, "SELECT durum FROM konusmalar WHERE gonderen = %s", NUMARA_A)["durum"]["asama"] == once["asama"] == "onay_bekliyor"
+
+
+def dugme(depo, kimlik_sonu: str, mid: str, ayar: dict) -> dict:
+    """Son düğmeli mesajın `…:<kimlik_sonu>` düğmesine basılır → işin sonucu."""
+    s = next(r for r in reversed(gidenler(depo)) if ((r["satir"].get("interactive") or {}).get("type")) == "button")
+    [kimlik] = [b["reply"]["id"] for b in s["satir"]["interactive"]["action"]["buttons"] if b["reply"]["id"].endswith(":" + kimlik_sonu)]
+    gelir(depo, "interactive", {"type": "button_reply", "button_reply": {"id": kimlik, "title": "x"}}, mid, context={"id": s["dis_id"], "from": "1"})
+    return isle(depo, ayar)
+
+
+@pytest.mark.parametrize("asama", ["onay_bekliyor", "revizyon", "cati_adimi"])
+@pytest.mark.parametrize("tip,flow,davet", [("prefabrik", "222", "Prefabrik talep formunu doldurun."), ("celik", "333", "Çelik talep formunu doldurun.")])
+def test_acik_plan_varken_form_dugmesi(depo, bayi, gonderici, hizli_motor, llmsiz, asama, tip, flow, davet):  # noqa: F811
+    """Lokman'ın denemesi, 26 Aralık 2026: plan onay beklerken "form" → [Prefabrik] "Bu düğme eski bir mesaja ait" diye reddediliyordu.
+    Seçilen tipin formu gelir; açık plan ve konuşmanın adımı değişmez, planın düğmesi yine geçerlidir."""
+    if asama == "cati_adimi":
+        for x in ("PA06", "PA06K", "PA06C"):
+            depo.aday_yaz(x, "gecerli", referans_model=x, muhendis_kabulu={"kim": "test", "tarih": "2026-12-25", "not": ""})
+        assert depo.mesaj_kaydet(mesaj("PA-06 olsun", talep(ozet="PA-06", katalog_kodu="PA-06", yapi_turu="prefabrik"), bayi=BAYI)); isle(depo)
+    else:
+        plan(depo, gonderici)
+    gonderici()
+    p = next(r for r in gidenler(depo) if IS.onay_dugmesi(r["satir"]))
+    if asama != "onay_bekliyor":
+        g = GA.buton(("o" if asama == "cati_adimi" else "r") + ":%s:%d" % IS.onay_dugmesi(p["satir"]), p["dis_id"]); g["timestamp"] += 2
+        assert depo.mesaj_kaydet(g); isle(depo, ALBUM); gonderici()
+    ayni = ("asama", "taslak", "son_is_emri", "cati_adimi", "secenek_seti", "son_soru_alani", "revizyon")
+    once = {a: durum(depo).get(a) for a in ayni}
+    assert bool(once["cati_adimi"]) == (asama == "cati_adimi") and once["asama"] == ("revizyon" if asama == "revizyon" else "onay_bekliyor")
+    yaz(depo, "/form", ALBUM); gonderici()
+    r = dugme(depo, tip, "wamid.TIP1", ALBUM)
+    s = gidenler(depo)[-1]
+    assert r["eylem"] == "cevapla" and s["govde"].startswith(davet), r
+    assert s["satir"]["interactive"]["action"]["parameters"]["flow_id"] == flow
+    assert {a: durum(depo).get(a) for a in ayni} == once
+
+
+def test_acik_plan_varken_gelen_form_yeni_plani_cizer(depo, bayi, gonderici, hizli_motor, llmsiz):  # noqa: F811
+    p = plan(depo, gonderici); yaz(depo, "form", ALBUM); gonderici(); dugme(depo, "prefabrik", "wamid.TIP2", ALBUM); gonderici()
+    s = gidenler(depo)[-1]
+    alanlar = {"flow_token": TF.satir_tokeni(s["satir"]), "kat": "1", "oda": "2+1", "alan": "78"}
+    gelir(depo, "interactive", {"type": "nfm_reply", "nfm_reply": {"name": "flow", "body": "Sent", "response_json": json.dumps(alanlar)}},
+          "wamid.TIP3", context={"id": s["dis_id"], "from": "1"})
+    r = isle(depo, ALBUM)
+    assert r["eylem"] in ("is_emri", "secenek"), r
+    assert (durum(depo).get("son_is_emri") or {}).get("is_emri_no") != p["satir"]["is_emri_no"]
+
+
+def test_yalniz_bolu_isareti_komut_listesini_getirir(depo, bayi, gonderici, meta, hizli_motor, llmsiz):  # noqa: F811
+    plan(depo, gonderici); once = durum(depo)
+    yaz(depo, "/", ALBUM); gonderici()
+    s = gidenler(depo)[-1]; i = meta.gidenler()[-1]["interactive"]
+    satirlar = i["action"]["sections"][0]["rows"]
+    assert {"govde": s["govde"], "dugme": i["action"]["button"], "satirlar": [[x["title"], x["description"]] for x in satirlar]} == HEDEF["menu_listesi"]
+    assert i["type"] == "list" and tuple(x["id"].removeprefix("m:") for x in satirlar) == MN.KOMUTLAR
+    for x, beklenen in zip(satirlar, (HEDEF["album_daveti"], HEDEF["menu_form"], HEDEF["planlarim"], HEDEF["menu_yetkili"], None)):
+        n = len(gidenler(depo))
+        assert sec(depo, s, x["id"], ALBUM)["eylem"] == "cevapla"
+        yeni = gidenler(depo)[n:]
+        assert any((r["govde"] or "").startswith(beklenen) for r in yeni) if beklenen else \
+            any(str(r["satir"].get("filename") or "").startswith("Portman_Nasil_calisir") for r in yeni), x
+    assert durum(depo)["asama"] == once["asama"] and durum(depo)["son_is_emri"] == once["son_is_emri"]
+    assert MN.coz({"reply_id": "m:bilinmeyen", "bayi": BAYI}, MENU) is None
 
 
 def test_yetkili_lokmana_haber_verir(depo, bayi, llmsiz):  # noqa: F811

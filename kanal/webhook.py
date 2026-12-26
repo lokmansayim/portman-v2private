@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -162,6 +163,12 @@ def mesaj_isle(k: Kanal, m: dict, adlar: dict, ayar: dict, simdi: int) -> str:
     return sonuc
 
 
+def _hata_yazisi(e: dict) -> str:
+    """Meta'nın teslimat hatası: kod, başlık ve (İE-53) ayrıntı. Başlık çoğu kez yalnız "Something went wrong" der; neden ayrıntıdadır."""
+    d = e.get("error_data"); ayrinti = re.sub(r"\d{8,}", "***", maske_metin(str((d or {}).get("details") or "") if isinstance(d, dict) else ""))[:160]
+    return f"{e.get('code', 0)} {str(e.get('title') or '')[:120]}" + (f" ({ayrinti})" if ayrinti else "")
+
+
 def durum_isle(k: Kanal, st: dict) -> str:
     """Meta durum bildirimi (sent/delivered/read/failed) → giden satırı; eşleşme wamid ya da biz_opaque_callback_data ile."""
     mid = str(st.get("id") or ""); durum = str(st.get("status") or ""); alici = str(st.get("recipient_id") or "")
@@ -182,8 +189,10 @@ def durum_isle(k: Kanal, st: dict) -> str:
     if satir.get("dis_id") is None:
         k.depo.gonderim_sonucu(satir["id"], "kabul_edildi", dis_id=mid, kabul_zamani=float(ts) if ts else None)
     if durum == "failed":
-        hatalar = [f"{(e or {}).get('code', 0)} {str((e or {}).get('title') or '')[:120]}" for e in (st.get("errors") or []) if isinstance(e, dict)]
+        hatalar = [_hata_yazisi(e) for e in (st.get("errors") or []) if isinstance(e, dict)]
         k.depo.teslim_hatasi_yaz(satir["id"], "Meta teslimat hatası: " + "; ".join(hatalar))
+        if satir.get("teslim_durumu") not in ("delivered", "read") and k.depo.yedek_sirala(satir["id"]):      # İE-53: kart ulaşmadı, yedeği gider
+            log("yedek seçenek mesajı sıraya girdi:", kimlik_izi(mid), "; ".join(hatalar)[:120])
     k.depo.teslim_bildir(satir["id"], durum, teslim_zamani=float(ts) if ts and durum in ("delivered", "read") else None,
                          gonderildi_zamani=float(ts) if ts and durum == "sent" else None)
     k.depo.olay_kaydet(anahtar, "durum")

@@ -10,6 +10,7 @@ import base64
 import hashlib
 import io
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -41,7 +42,7 @@ ONAYLI_SECENEK = {
 }
 RESIMLI = {"kaplama": "kaplama/{}", "yukseklik": "secenek/yukseklik_{}", "dis_duvar": "secenek/dis_duvar_{}", "ic_duvar": "secenek/ic_duvar_{}",
            "tavan": "secenek/tavan_{}", "ek": "secenek/ek_{}"}
-RENKLI = {"cati_rengi": {"antrasit": "383E42", "kirmizi": "6D342D"}, "pencere_rengi": {"beyaz": "FFFFFF", "antrasit": "383E42"}}
+RENKLI = {"cati_rengi": {"antrasit": "#383E42", "kirmizi": "#6D342D"}, "pencere_rengi": {"beyaz": "#FFFFFF", "antrasit": "#383E42"}}
 
 
 def _alanlar(f: dict) -> dict:
@@ -76,6 +77,14 @@ def test_resimler_onayli_ve_meta_sinirinda():
     assert izler == {**{f"kaplama/{k}": v for k, v in ONAYLI.items()}, **{f"secenek/{k}": v for k, v in ONAYLI_SECENEK.items()}}
     assert {ad: {o["id"]: o["color"] for o in a[ad]["data-source"]} for ad in RENKLI} == RENKLI
     assert len(json.dumps(TF.tanim("standart_resimli"))) < 10 * 1024 * 1024  # Meta: Flow JSON ≤ 10 MB
+
+
+@pytest.mark.parametrize("tur", ["standart_resimli", "prefabrik_resimli", "celik_resimli"])
+def test_renk_kodu_metanin_kalibinda(tur):
+    """Meta'nın taslak denetimi (26 Aralık 2026 08:51 UTC): "Property 'color' should match the pattern '^#([A-Fa-f0-9]{6})$'". Kalıba uymayan
+    renk, aynı alanın sabit `init-value`'sunu da hatalı gösterir."""
+    renkler = [o["color"] for e in TF.tanim(tur)["screens"] for c in e["layout"]["children"] for o in c.get("data-source") or [] if "color" in o]
+    assert len(renkler) == 4 and all(re.fullmatch(r"#[A-Fa-f0-9]{6}", r) for r in renkler)
 
 
 def test_kaynaga_eklenen_secenek_resimsiz_girmez(tmp_path, monkeypatch):

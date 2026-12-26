@@ -14,8 +14,8 @@
     "cati_rengi": {
       "alan": {"type": "RadioButtonsGroup"},
       "secenekler": {
-        "antrasit": {"color": "383E42"},
-        "kirmizi": {"color": "6D342D"}
+        "antrasit": {"color": "#383E42"},
+        "kirmizi": {"color": "#6D342D"}
       }
     },
     "yukseklik": {
@@ -50,8 +50,8 @@
     "pencere_rengi": {
       "alan": {},
       "secenekler": {
-        "beyaz": {"color": "FFFFFF"},
-        "antrasit": {"color": "383E42"}
+        "beyaz": {"color": "#FFFFFF"},
+        "antrasit": {"color": "#383E42"}
       }
     },
     "ek": {

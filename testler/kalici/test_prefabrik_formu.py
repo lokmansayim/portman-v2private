@@ -371,11 +371,12 @@ def test_yapi_tipi_dugmesi():
     r = ET.coz({"reply_id": "y:abc123:celik"}, None)
     assert r["gecerli"] is True and r["talep"]["yapi_turu"] == "celik" and r["metin"] == "çelik"
     assert ET.coz({"reply_id": "y:abc123:ahsap"}, {})["neden"] == "bilinmeyen yapı tipi"
-    # açık plan eski düğmeyle kapanmaz
+    # açık plan düğmeyle kapanmaz: yalnız form gider, talep işlenmez (İE-53; akışı test_ie53_menu_album_kisi.py'de)
     d = {"asama": "onay_bekliyor", "son_is_emri": {"is_emri_no": "PM-X-1", "revizyon": 2}}
-    r = ET.coz({"reply_id": "y:abc123:prefabrik"}, d)
-    assert r["gecerli"] is False and r["neden"] == "açık plan varken yapı tipi düğmesi" and "PM-X-1 r02" in r["mesaj"]
-    assert ET.coz({"reply_id": "y:abc123:prefabrik"}, {**d, "asama": "onaylandi"})["gecerli"] is True
+    for asama in ("onay_bekliyor", "revizyon"):
+        r = ET.coz({"reply_id": "y:abc123:prefabrik"}, {**d, "asama": asama})
+        assert (r["gecerli"], r["tur"], r["secim"], r["talep"]) == (True, "yapi_form", "prefabrik", None)
+    assert ET.coz({"reply_id": "y:abc123:prefabrik"}, {**d, "asama": "onaylandi"})["tur"] == "yapi"
     # bugünkü düğmeler aynen
     assert ET.coz({"reply_id": "o:PM-X-1:2"}, d)["gecerli"] is True
 
