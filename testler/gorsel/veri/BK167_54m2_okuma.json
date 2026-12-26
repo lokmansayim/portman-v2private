@@ -1,0 +1,247 @@
+{
+ "tur": "plan",
+ "yapi_turu": null,
+ "kat_sayisi": null,
+ "giris_kenari": "sol",
+ "dis_olcu": {
+  "yatay_cm": 600.0,
+  "dusey_cm": 900.0
+ },
+ "zincirler": [
+  {
+   "kenar": "ust",
+   "olculer_cm": [
+    300.0,
+    300.0
+   ],
+   "toplam_cm": 600.0,
+   "kapsam": "govde"
+  },
+  {
+   "kenar": "sag",
+   "olculer_cm": [
+    350.0,
+    350.0,
+    200.0
+   ],
+   "toplam_cm": null,
+   "kapsam": "govde"
+  },
+  {
+   "kenar": "sol",
+   "olculer_cm": [
+    500.0,
+    400.0
+   ],
+   "toplam_cm": 900.0,
+   "kapsam": "govde"
+  },
+  {
+   "kenar": "alt",
+   "olculer_cm": [
+    200.0,
+    100.0,
+    300.0
+   ],
+   "toplam_cm": null,
+   "kapsam": "govde"
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "SALON",
+   "islev": "salon",
+   "alan_m2": null,
+   "dikdortgenler": [
+    [
+     0.0,
+     0.0,
+     300.0,
+     500.0
+    ],
+    [
+     200.0,
+     500.0,
+     300.0,
+     700.0
+    ]
+   ]
+  },
+  {
+   "ad": "ODA 1",
+   "islev": "yatak_odasi",
+   "alan_m2": 10.5,
+   "dikdortgenler": [
+    [
+     300.0,
+     0.0,
+     600.0,
+     350.0
+    ]
+   ]
+  },
+  {
+   "ad": "ODA 2",
+   "islev": "yatak_odasi",
+   "alan_m2": 10.5,
+   "dikdortgenler": [
+    [
+     300.0,
+     350.0,
+     600.0,
+     700.0
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO TUVALET",
+   "islev": "banyo",
+   "alan_m2": 6.0,
+   "dikdortgenler": [
+    [
+     300.0,
+     700.0,
+     600.0,
+     900.0
+    ]
+   ]
+  },
+  {
+   "ad": "AYAKKABILIK",
+   "islev": "antre",
+   "alan_m2": null,
+   "dikdortgenler": [
+    [
+     200.0,
+     700.0,
+     300.0,
+     900.0
+    ]
+   ]
+  }
+ ],
+ "kapilar": [
+  {
+   "arasinda": [
+    "DIŞ",
+    "AYAKKABILIK"
+   ],
+   "kenar": "sol",
+   "genislik_cm": null,
+   "konum_cm": 800.0
+  },
+  {
+   "arasinda": [
+    "AYAKKABILIK",
+    "SALON"
+   ],
+   "kenar": null,
+   "genislik_cm": null,
+   "konum_cm": null
+  },
+  {
+   "arasinda": [
+    "AYAKKABILIK",
+    "BANYO TUVALET"
+   ],
+   "kenar": null,
+   "genislik_cm": null,
+   "konum_cm": null
+  },
+  {
+   "arasinda": [
+    "SALON",
+    "ODA 1"
+   ],
+   "kenar": null,
+   "genislik_cm": null,
+   "konum_cm": null
+  },
+  {
+   "arasinda": [
+    "SALON",
+    "ODA 2"
+   ],
+   "kenar": null,
+   "genislik_cm": null,
+   "konum_cm": null
+  }
+ ],
+ "pencereler": [
+  {
+   "oda": "SALON",
+   "kenar": "ust",
+   "olcu": null,
+   "adet": 1,
+   "konum_cm": 175.0
+  },
+  {
+   "oda": "SALON",
+   "kenar": "sol",
+   "olcu": null,
+   "adet": 1,
+   "konum_cm": 150.0
+  },
+  {
+   "oda": "SALON",
+   "kenar": "sol",
+   "olcu": null,
+   "adet": 1,
+   "konum_cm": 390.0
+  },
+  {
+   "oda": "ODA 1",
+   "kenar": "ust",
+   "olcu": null,
+   "adet": 1,
+   "konum_cm": 455.0
+  },
+  {
+   "oda": "ODA 1",
+   "kenar": "sag",
+   "olcu": null,
+   "adet": 1,
+   "konum_cm": 170.0
+  },
+  {
+   "oda": "ODA 2",
+   "kenar": "sag",
+   "olcu": null,
+   "adet": 1,
+   "konum_cm": 520.0
+  },
+  {
+   "oda": "BANYO TUVALET",
+   "kenar": "alt",
+   "olcu": null,
+   "adet": 1,
+   "konum_cm": 515.0
+  }
+ ],
+ "verandalar": [
+  {
+   "kenar": "sol",
+   "bas_cm": 500.0,
+   "bit_cm": 900.0,
+   "derinlik_cm": 200.0,
+   "alan_m2": 8.0
+  }
+ ],
+ "cati": {
+  "tip": null,
+  "mahya": null,
+  "egim_yuzde": null,
+  "sacak_cm": null
+ },
+ "duvar_yuksekligi_cm": null,
+ "tahminler": [
+  "Pencere ve giriş kapısı yerleri çizimdeki orana göre alındı",
+  "Alt kenar zincirindeki 200 cm, verandanın yanında yazan 2 m derinlikten alındı (fotoğraf kenarı kesik)",
+  "Veranda 6x9 m dış ölçünün içinde, köşede: 200x400 cm"
+ ],
+ "emin_olunamayanlar": [
+  "Çizimde mutfak yazmıyor; mutfak salonun içinde mi olacak, hangi duvarda?",
+  "Pencere ve kapı ölçüleri yazmıyor; özel bir ölçü istiyor musunuz? (Banyo penceresi vasistas yazılmış)"
+ ],
+ "ozet": "6x9 m dış ölçü içinde salon, 2 oda, banyo-tuvalet, ayakkabılık ve köşede 8 m² verandalı ev planı."
+}
