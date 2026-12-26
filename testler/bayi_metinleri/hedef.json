@@ -24,6 +24,9 @@
  "menu_form": "Yeni ev planı için talep formunu doldurun. İsterseniz talebinizi yazın.",
  "menu_cizim": "Çiziminizin fotoğrafını ya da PDF'ini buraya gönderin. Okuyup ön onay planını hazırlarım.",
  "menu_yetkili": "Lokman Bey'e haber verdim. Size dönüş yapacak.",
+ "onay_menu_listesi": "Lokman, 26 Aralık 2026 11:07:52 UTC, kart \"Onaylıyor musunuz: iki düzeltme resimdeki gibi olsun mu?\" → \"Evet, ikisi de resimdeki gibi olsun\" (İE-53, D-282; IE53_duzeltme.png)",
+ "menu_listesi": {"govde": "Ne yapmak istersiniz? Listeden seçin.", "dugme": "Menüyü aç", "satirlar": [
+  ["Hazır evler", "Resimli ev albümü"], ["Talep formu", "Yeni ev planı için"], ["Planlarım", "Son planlarınız"], ["Yetkili", "Lokman Bey'e haber verin"], ["Nasıl çalışır?", "Tek sayfalık anlatım"]]},
  "planlarim": "Son planlarınız. Açmak istediğinizi seçin.",
  "planlarim_yok": "Henüz planınız yok. Yeni plan için oda sayısını ve metrekareyi yazın.",
  "kisi_plan_yok": "Müşteri adını kaydettim: Ayşe Örnek. Planınızda bu ad yazacak.",

@@ -1,5 +1,5 @@
 """İE-51 (D-279) · Kayan resim kartları: plan ve çatı seçiminde her seçenek kendi resmi, ölçüsü ve düğmesiyle bir kart (WhatsApp interaktif
-"carousel"; Meta: 2–10 kart, kart resmi yalnız açık https adresinden). `worker.secenek_satirlari` ayar açıkken (`kayan_kart.acik`) kullanır.
+"carousel"; Meta: 2–10 kart). `worker.secenek_satirlari` ayar açıkken (`kayan_kart.acik`) kullanır.
 
 - Metin kodun bugünkü mesajından çıkar (`beyin/secenek.mesaj_metni`, `cati_mesaji`): numaralı seçenek satırları kartlara geçer, son cümle
   Lokman'ın onayladığı eskizdeki cümle olur; öteki notlar aynen kalır. Hiçbir şey kesilmez: metin tanınmazsa ya da Meta'nın sınırına
@@ -8,7 +8,9 @@
   ve çelikte kayıttaki görsel. Meta kart resmini cihaza göre yatay kesebilir (şablon kartlarının belgesi); resim bu yüzden yatay beyaz zemine
   ortalanır, alt alta iki parçalı görsel (ön ve sol görünüş; plan ve perspektifler) yan yana konur. Oran ayardan (`kayan_kart.oran`).
 - Yayın: `<veri>/yayin/kart/<22 karakter>.png`; ad resmin özetidir (aynı resim bir kez yazılır), nginx yalnız bu adı sunar
-  (`vps/nginx/portman.conf`, `/kart/`). Resimde bayi, müşteri ve İş Emri bilgisi yoktur: yalnız katalog planı.
+  (`vps/nginx/portman.conf`, `/kart/`). Meta resmi bu adresten alamadı (131000, 26 Aralık 2026): gönderici yayın dizinindeki dosyayı
+  WhatsApp'a yükler, kart yüklenen kimlikle gider (`meta_api.kart_resimleri`); satırdaki adres dosyanın adını taşır.
+  Resimde bayi, müşteri ve İş Emri bilgisi yoktur: yalnız katalog planı.
 """
 from __future__ import annotations
 

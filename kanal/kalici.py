@@ -41,6 +41,11 @@ class Gonderilmedi(Exception):
     """Gönderici dış çağrı yapmadan vazgeçti (ör. dosya doğrulaması): satır kesin olarak gönderilmedi."""
 
 
+class Reddedildi(Gonderilmedi):
+    """Meta mesajı kabul etmedi ya da mesaj Meta'nın sınırına uymuyor (HTTP 4xx, EtkilesimGecersiz): kesin gönderilmedi. Satırın yedeği varsa
+    (İE-53: kayan kartın eski seçenek mesajı) sıraya girer."""
+
+
 class YenidenDene(Exception):
     """İE-06: dış çağrı (messages POST) yapılmadan vazgeçildi ve satır bir kez daha denenecek (ör. medya yüklenemedi):
     satır 'bekliyor'a döner, deneme sayısı artmış kalır; gönderici bir sonraki turda yeniden alır (feature.php upload_failed)."""
@@ -176,12 +181,13 @@ def _on_not(cikti: dict, gelen: dict, metin: str) -> None:
     satirlar = cikti.setdefault("satirlar", [])
     for s in satirlar:
         if s.get("to") == gelen["sender"] and not s.get("erken") and s.get("kind") in ("text", "interactive"):
-            yeni = f"{metin}\n\n{s.get('body') or ''}".strip()
-            if s.get("kind") == "interactive":
-                s["body"] = yeni[:W.WA_GOVDE]
-                s["interactive"]["body"]["text"] = W._govde(yeni, W.WA_GOVDE)
-            else:
-                s["body"] = yeni[:4000]
+            for y in [s, *((s.get("yedek") or {}).get("satirlar") or [])[:1]]:      # İE-53: yedek mesaj da aynı notla başlar
+                yeni = f"{metin}\n\n{y.get('body') or ''}".strip()
+                if y.get("kind") == "interactive":
+                    y["body"] = yeni[:W.WA_GOVDE]
+                    y["interactive"]["body"]["text"] = W._govde(yeni, W.WA_GOVDE)
+                else:
+                    y["body"] = yeni[:4000]
             return
     sira = max([int(s.get("seq") or 0) for s in satirlar if int(s.get("seq") or 0) < Depo.ERKEN_SIRA] + [0]) + 1
     satirlar.append(W.giden_metin(gelen, metin, sira))
@@ -400,8 +406,9 @@ def _dosyalari_sil(yer, hazirlik: Path) -> None:
 def gonder(depo: Depo, gonderici, en_fazla: int = 100) -> dict:
     """Bekleyen giden satırlarını sırayla doğrudan gönderir (canlıda kanal/gonderici.py'nin Meta göndericisi; testlerde sahte).
     gonderici(satir) WhatsApp API kabul ederse giden mesaj kimliğini döner; Gonderilmedi → kesin gönderilmedi; YenidenDene →
-    satır bekliyor'a döner ve tur biter (sonraki turda yeniden); başka her hata → belirsiz (otomatik yeniden gönderilmez)."""
-    say = {"kabul_edildi": 0, "belirsiz": 0, "gonderilmedi": 0, "yeniden": 0, "yarim_belirsiz": depo.yarim_gonderimleri_belirsiz_say()}
+    satır bekliyor'a döner ve tur biter (sonraki turda yeniden); başka her hata → belirsiz (otomatik yeniden gönderilmez).
+    Reddedildi → gönderilmedi; satırın yedeği varsa sıraya girer ve aynı turda gider."""
+    say = {"kabul_edildi": 0, "belirsiz": 0, "gonderilmedi": 0, "yeniden": 0, "yedek": 0, "yarim_belirsiz": depo.yarim_gonderimleri_belirsiz_say()}
     for _ in range(en_fazla):
         r = depo.gonderime_al()
         if r is None:
@@ -417,6 +424,8 @@ def gonder(depo: Depo, gonderici, en_fazla: int = 100) -> dict:
             depo.gonderim_sonucu(r["id"], "kabul_edildi", dis_id=dis_id); say["kabul_edildi"] += 1
         except Gonderilmedi as e:
             depo.gonderim_sonucu(r["id"], "gonderilmedi", hata=str(e)[:300]); say["gonderilmedi"] += 1
+            if isinstance(e, Reddedildi):
+                say["yedek"] += depo.yedek_sirala(r["id"])
         except YenidenDene as e:
             depo.gonderim_geri_birak(r["id"], str(e)[:300]); say["yeniden"] += 1
             break
