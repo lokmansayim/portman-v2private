@@ -476,6 +476,10 @@ class Depo:
                 r = self._kayit_karari(c, int(kk["id"]), kk["islem"], "whatsapp", gelen["id"])
                 if r["sonuc"] in ("zaten", "yok") or r["kart_var"] != bool(kk.get("kart_var")) or r["kart_acildi"] != (kk["islem"] == "onay" and not kk.get("kart_var")):
                     raise Cakisma(f"kayıt talebi {kk['id']}: karar yazılırken durum değişti ({r['sonuc']})")
+            for kid, alanlar, beklenen in cikti.get("kapi_guncelle") or []:     # İE-50 (göç 014): sondaki onay kapısı (kanal/onay_kapisi.py)
+                self._kapi_guncelle(c, kid, alanlar, beklenen)
+            if cikti.get("onay_kapisi"):
+                self._kapi_ac(c, cikti["onay_kapisi"])
             for cs in cikti.get("cipa_satirlari") or []:
                 self._cipa_satir_yaz(c, cs["mesaj_id"], cs["satirlar"])
             c.execute("UPDATE isler SET durum = %s, sonuc = %s, hata = %s, bitti = now(), sahip = NULL, kira_bitis = NULL WHERE id = %s",
@@ -1393,6 +1397,56 @@ class Depo:
         with self.baglan() as c, c.transaction():
             return len(c.execute("UPDATE muhendis_kontrolleri SET patron_durum = 'durdu' WHERE bayi = %s AND patron_durum = 'bekliyor' RETURNING id",
                                  (str(bayi),)).fetchall())
+
+    # ───────────────────────── İE-50: sondaki onay kapısı (göç 014; kanal/onay_kapisi.py) ─────────────────────────
+    _KAPI_ALANLARI = {"durum", "satir_id", "bekleyen", "bekleyen_zamani", "konusma", "muhendis", "muhendis_cevabi", "karar_zamani"}
+
+    def _kapi_ac(self, c, k: dict) -> None:
+        """Lokman'ın kararını bekleyen kayıt. Aynı planın önceki açık kayıtları kapanır; aynı revizyon için yeniden teklif istendiyse
+        kayıt yeniden açılır."""
+        c.execute("UPDATE onay_kapisi SET durum = 'degisti', karar_zamani = now(), bekleyen = NULL, konusma = NULL "
+                  "WHERE bayi = %s AND durum IN ('lokmanda', 'muhendiste') AND (is_emri_no, rev) <> (%s, %s)", (k["bayi"], k["is_emri_no"], int(k["rev"])))
+        c.execute("INSERT INTO onay_kapisi (is_emri_no, rev, bayi, bayi_kod, bayi_rev, cipa_mesaj_id, ozet, satir_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
+                  "ON CONFLICT (is_emri_no, rev) DO UPDATE SET durum = 'lokmanda', cipa_mesaj_id = EXCLUDED.cipa_mesaj_id, bayi_rev = EXCLUDED.bayi_rev, "
+                  "ozet = EXCLUDED.ozet, satir_id = EXCLUDED.satir_id, bekleyen = NULL, konusma = NULL, muhendis_cevabi = NULL, karar_zamani = NULL",
+                  (k["is_emri_no"], int(k["rev"]), k["bayi"], k.get("bayi_kod"), int(k["bayi_rev"]), k["cipa_mesaj_id"], k["ozet"], k["satir_id"]))
+
+    def _kapi_guncelle(self, c, kid: int, alanlar: dict, beklenen) -> None:
+        r = c.execute("SELECT durum FROM onay_kapisi WHERE id = %s FOR UPDATE", (int(kid),)).fetchone()
+        if r is None or r["durum"] not in beklenen:
+            raise Cakisma(f"onay kapısı {kid}: kayıt bu arada değişti ({(r or {}).get('durum')})")
+        parca, deger = [], []
+        for a, v in alanlar.items():
+            if a not in self._KAPI_ALANLARI:
+                raise ValueError(f"onay kapısı alanı: {a!r}")
+            if v == self.SIMDI:
+                parca.append(f"{a} = now()")
+            else:
+                parca.append(f"{a} = %s"); deger.append(Jsonb(v) if a == "konusma" and v is not None else v)
+        c.execute(f"UPDATE onay_kapisi SET {', '.join(parca)} WHERE id = %s", (*deger, int(kid)))
+
+    def kapi(self, is_emri_no: str, rev: int) -> dict | None:
+        with self.baglan() as c:
+            return c.execute("SELECT * FROM onay_kapisi WHERE is_emri_no = %s AND rev = %s", (str(is_emri_no), int(rev))).fetchone()
+
+    def kapi_bekleyen(self, bekleyen: str, en_cok_sn: float, muhendis: str | None = None) -> dict | None:
+        """Not beklenen en son kayıt ('patron_notu' | 'muhendis_notu'); süresi geçen sayılmaz."""
+        with self.baglan() as c:
+            return c.execute("SELECT * FROM onay_kapisi WHERE bekleyen = %s AND durum IN ('lokmanda', 'muhendiste') "
+                             "AND bekleyen_zamani > now() - make_interval(secs => %s) AND (%s::text IS NULL OR muhendis = %s) "
+                             "ORDER BY bekleyen_zamani DESC, id DESC LIMIT 1", (bekleyen, float(en_cok_sn), muhendis, muhendis)).fetchone()
+
+    def gitmeyen_kapilar(self) -> list[dict]:
+        """Lokman'ın kararını bekleyen ama düğmeli mesajı 24 saat penceresi kapalı olduğu için gitmeyen kayıtlar (satırıyla)."""
+        with self.baglan() as c:
+            return c.execute("SELECT k.id, g.satir FROM onay_kapisi k JOIN giden g ON g.id = k.satir_id WHERE k.durum = 'lokmanda' "
+                             "AND g.durum = 'gonderilmedi' AND g.hata LIKE '%%reply_window_closed%%' ORDER BY k.id").fetchall()
+
+    def giden_kaydi(self, satir_id: str | None) -> dict | None:
+        """Giden satırın hosting biçimi, kendi kimliğiyle (`giden.id`)."""
+        with self.baglan() as c:
+            r = c.execute("SELECT satir FROM giden WHERE id = %s", (str(satir_id or ""),)).fetchone()
+        return r["satir"] if r else None
 
     def revizyon_kaydi(self, is_emri_no: str, rev: int) -> dict | None:
         with self.baglan() as c:

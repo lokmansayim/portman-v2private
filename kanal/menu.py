@@ -117,7 +117,7 @@ def _planlar(depo, gelen: dict, settings: dict, k) -> dict:
         return W.giden_metin(gelen, PLAN_YOK, 1)
     katalog = W.katalog_nesnesi(settings, kabul_edilmis=depo.kabul_edilmis_adaylar())
     satirlar = [_satir(p, katalog, k) for p in planlar]
-    return W.giden_etkilesim(gelen, PLANLAR, 1, liste={"dugme": "Planları gör", "bolumler": [{"baslik": "Planlarınız", "satirlar": satirlar}]})
+    return W.giden_etkilesim(gelen, PLANLAR, 1, liste={"dugme": "Önceki planlarım", "bolumler": [{"baslik": "Planlarınız", "satirlar": satirlar}]})
 
 
 def _plan(depo, gelen: dict, k) -> list[dict]:

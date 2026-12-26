@@ -225,10 +225,10 @@ def _m2_yazi(x) -> str:
     return f"{round(v, 1):g}".replace(".", ",")
 
 
-def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY, yakin: bool = False) -> str:
+def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY, yakin: bool = False, ilk: str = "") -> str:
     """Seçenek mesajının gövdesi: ilk üç plan alanıyla. D-172 (bayi deneyimi tur 2; Lokman, kart 28 Kasım 2026 21:12:17 UTC "Altısı da
     olsun"): puan, hesap satırı, "katalog", "Kurallardan geçen" ve "doğrulanmış aday … (hedef 3)" bayiye yazılmaz; sıra ve puan
-    kayıtta aynı (`puanla`). `yakin`: talebin m²'sine ±%10 içinde plan yok, aynı oda programının en yakın planları sunuluyor."""
+    kayıtta aynı (`puanla`). `ilk`: çağıranın yazdığı ilk cümle. `yakin`: talebin m²'sine ±%10 içinde plan yok, aynı oda programının en yakın planları sunuluyor."""
     n = len(siralanmis)
     satirlar = []
     for a in siralanmis[:EN_COK_GORSEL]:
@@ -246,7 +246,9 @@ def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY, y
         bas = (f"{ts.get('alan_m2'):g} m² civarı {oda}{celik}".strip() if _f(ts.get("alan_m2")) is not None
                else (f"{oda}{celik}".strip() or "talebiniz"))
     onc = f" Öncelik: {ONCELIKLER.get(ts.get('oncelik'), 'belirtilmedi')}." if ts.get("oncelik") in ONCELIKLER else ""
-    if yakin:
+    if ilk:                                    # İE-50: "Daha küçük 2+1 evler aşağıda." gibi hazır ilk cümle (`karar._baska_evler`)
+        govde = ilk
+    elif yakin:
         k = min(n, EN_COK_GORSEL)          # tek plan: "En yakın 4+1 plan aşağıda."; birden çok: "En yakın 1+1 planlar aşağıda."
         govde = f"{bas} için tam uyan plan yok. " + (f"En yakın {oda} plan aşağıda." if k == 1 else f"En yakın {oda} planlar aşağıda.")
     elif not n:

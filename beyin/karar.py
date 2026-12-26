@@ -14,9 +14,11 @@ from . import secenek as SC
 from . import numara                     # BK-08 madde 9: gerekçedeki serbest metin maskelenir
 from . import celik                      # İE-08: çelik aday zarfı, D-09 antet bilgisi
 from . import celik_okuma as CO          # İE-08 PR-2b: çelik revizyonunda bayinin sözünden pencere / çatı / dış 140 okuması (K18)
+from . import ozellik_sozu as OZS          # İE-50: "iç duvarlar 100 olsun" sözü
 from . import form_ozellik               # İE-20 PR-6: prefabrik talep formundaki standart dışı seçimler İş Emri'ne
 from . import yarim_pano as YP            # İE-39 (D-90): havuz evinde dış duvar yarım pano kayar
 from . import yarim_pano_okuma as YPO     # İE-39 PR-2: bayinin "sağa yarım pano uzat" sözü (K18; ayar `yarim_pano.acik`)
+from . import soru_cevap as SCV          # İE-50: bayinin sorusuna planın kendisinden cevap, "başka ev göster" sözleri
 from . import cati_cevabi as CC          # İE-42 (17 Kasım 2026): çatı setine cevabı LLM okur (havuzdan örnekle), kod karar verir
 
 MOD = 125.5
@@ -170,6 +172,10 @@ def karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, met
     k.degismedi_tam = False                         # İE-42 (hakem tur 3, 4): bu mesajın her istek cümlesi D-86 notunda (planda zaten var)
     k.cati_fiyat_sorusu = False                     # İE-42 (hakem tur 4, D-E): çatı setinde seçimle birlikte fiyat, süre ya da teslim sorusu
     k.fiyat_notu = False                            # bayi deneyimi tur 1 (S02): fiyat sorusuyla gelen talep; cevabın sonunda fiyat cümlesi
+    k.mutfak_salonda = ""                           # İE-50: "mutfak penceresi" açık mutfaklı planda salonun penceresi sayıldı
+    k.yapilamayan, k.istek_sozleri = [], []         # İE-50: çizime işlenemeyen istekler ve talebin özel istekleri (akış durmaz, not edilir)
+    talep, sozden = _ozellik_sozunu_isle(k, talep, metin)
+    k.bu_talep = talep
     d0 = json.loads(json.dumps(k.d))                # BK-29 (pano 200): geri çevrilen istek açık planı kapatmaz; konuşma buna döner
     karar = _karar_ver(talep, k, bayi, katalog, metin)
     karar = _ilk_mesaj_onu(d0, karar, metin)
@@ -200,11 +206,117 @@ def karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, met
         karar.mesaj = f"{(karar.mesaj or '').rstrip()} {FIYAT_SORUSU_CEVABI}".strip()   # bayi deneyimi tur 1 (S02): soru cevapsız kalmaz
     if k.cati_fiyat_sorusu and secim and FIYAT_SORUSU_CEVABI not in (karar.mesaj or ""):
         karar.mesaj = f"{(karar.mesaj or '').rstrip()} {FIYAT_SORUSU_CEVABI}".strip()   # hakem tur 4, D-E: soru cevapsız kalmaz
+    if k.mutfak_salonda and karar.gerekce != PLAN_DEGISMEDI:
+        karar.mesaj = k.mutfak_salonda + (karar.mesaj or "")
+    _istek_notu(k, d0, karar, sozden)
     if k.kullanilan_talep is not None:
         karar.kullanilan_talep = k.kullanilan_talep.model_dump(mode="json")
     if k.bekleyen_not:              # D-01: bekletilen mesaj işlenmeden düştüyse bayi bunu bu cevapta öğrenir
         karar.mesaj = k.bekleyen_not + karar.mesaj
     return karar
+
+
+# ── İE-50 · yapılamayan istek akışı durdurmaz (Lokman, 26 Aralık 2026 20:34:42: "bayi yine en sona kadar gitsin") ─────────────────────────
+# `k.istek_notu` (kanal/worker; standart adımı açıkken) kapalıysa bugünkü yol: yapılamayan istek insana devredilir.
+ISTEK_NOTU = "Şu isteğinizi çizime işleyemedim, not aldım: {}. Lokman Bey bakacak."
+ISTEK_NOTU_COK = "Şu isteklerinizi çizime işleyemedim, not aldım: {}. Lokman Bey bakacak."
+TALEBE_YAZDIM = "Talebinize yazdım: {}."
+TALEPTE_VAR = "Talebinizde zaten yazılı: {}."
+ONCE_EV = "Önce evi seçin: yukarıdaki planın düğmesine basın ya da kodunu yazın (örn. \"{}\")."
+_CIZIME = ("Pano Yüksekliği", "İç Duvar")          # sohbette yazılınca planı değiştiren özellikler; ötekiler talebe yazılır (D-188)
+
+
+def _ozellik_sozunu_isle(k: Konusma, t: Talep, metin: str | None) -> tuple[Talep, dict]:
+    """Bayinin yazdığı özellik ("iç duvarlar 100 olsun") formun değeriyle talebe girer; LLM'in aynı söz için yazdığı satır düşer."""
+    if not getattr(k, "istek_notu", False) or not (metin or "").strip() or getattr(k, "prefabrik_formu", None) or getattr(k, "celik_formu", None):
+        return t, {}
+    ts, ie = k.d.get("taslak") or {}, k.d.get("son_is_emri") or {}
+    if "celik" in (t.yapi_turu, None if t.yapi_turu else ts.get("yapi_turu")) or (ie.get("yapi") or {}).get("sistem", "prefabrik") != "prefabrik" \
+            or k.d.get("cati_adimi") or t.niyet in ("soru", "selam"):
+        return t, {}
+    bo, kalan = OZS.oku(metin)
+    if not bo:
+        return t, {}
+    if bo.get(OZS.EK):                                          # önceki ek istekler durur
+        onceki = str((ts.get("bina_ozellikleri") or {}).get(OZS.EK) or "")
+        bo[OZS.EK] = "; ".join(dict.fromkeys([x for x in onceki.split("; ") if x] + bo[OZS.EK].split("; ")))
+    llm = {a: v for a, v in (t.bina_ozellikleri or {}).items() if not (kalan == "" or OZS.oku(f"{a} {v}")[0])}
+    degisen = {"bina_ozellikleri": {**llm, **bo}, "ozel_istekler": [] if kalan == "" else [x for x in t.ozel_istekler if not OZS.oku(x)[0]],
+               "varyantlar": [v for v in t.varyantlar if v.tur not in ("diger", "cati_degistir", "yukseklik_degistir")
+                              or not (kalan == "" or OZS.oku(v.aciklama)[0])]}
+    if t.niyet == "diger" and _acik_plan_var(k):
+        degisen["niyet"] = "revizyon"
+    k.not_dus("kural", "özellik bayinin sözünden: " + ", ".join(OZS.yazi(bo)))
+    return t.model_copy(update=degisen), bo
+
+
+def _soz_ayni(a: str, b: str) -> bool:
+    """İki istek sözü aynı mı: biri ötekinin sözcüklerini tümüyle taşıyorsa ("çelik kapı", "dış kapı çelik kapı olsun")."""
+    x, y = (set(CO.norm(s).split()) - {"olsun", "istiyorum", "da", "de", "bir", "bi", "lazim", "istiyoruz"} for s in (a, b))
+    return bool(x and y) and (x <= y or y <= x)
+
+
+def _istek_notu(k: Konusma, d0: dict, karar: Karar, sozden: dict) -> None:
+    """Planla ya da "plan değişmedi" cevabıyla birlikte: işlenemeyen istek ve yalnız talebe yazılan özellik bayiye söylenir, konuşmaya yazılır.
+    İstek yeni bir plana (r01) kadar durur; özet ve Lokman'a giden mesaj oradan okur (`d["yapilamayan"]`)."""
+    if not getattr(k, "istek_notu", False):
+        return
+    st, st0 = k.d.get("secenek_seti") or {}, d0.get("secenek_seti") or {}
+    if karar.eylem == "secenek" and st0.get("durum") == "acik" and st.get("tur") != "cati_varyanti" \
+            and [a.get("kod") for a in st.get("adaylar") or []] == [a.get("kod") for a in st0.get("adaylar") or []]:
+        # Açık sette evi seçmeden istek yazdı: aynı evler ikinci kez gitmez (Lokman, 26 Aralık 2026 21:03: "karışıklık olmasın"); istek durur.
+        t = k.bu_talep
+        sozler = [*OZS.yazi(sozden), *(f"“{x}”" for x in dict.fromkeys([*(v.aciklama for v in t.varyantlar), *(_pencere_istegi(p.model_dump()) for p in t.pencereler),
+                                                                       *t.ozel_istekler]) if x)]
+        if sozler:
+            eski_id, yeni_id = st0.get("id"), st.get("id")
+            k.d["secenek_seti"], k.d["eski_setler"] = st0, d0.get("eski_setler") or []
+            k.not_dus("kural", f"açık sette istek: set yeniden gitmedi ({yeni_id} → {eski_id})")
+            karar.eylem, karar.secenek_seti, karar.butonlar, karar.gerekce = "cevapla", None, None, "istek not edildi, ev bekleniyor"
+            karar.mesaj = f"Not aldım: {', '.join(sozler)}. " + ONCE_EV.format(SC.gosterim((st0.get("adaylar") or [{}])[0]))
+            k.kaydet()
+        return
+    ie = k.d.get("son_is_emri") or {}
+    ayni_talep = ie.get("is_emri_no") and ie.get("is_emri_no") == (d0.get("son_is_emri") or {}).get("is_emri_no")
+    if karar.eylem != "is_emri" and karar.gerekce != PLAN_DEGISMEDI:
+        return
+    if (ie.get("yapi") or {}).get("sistem", "prefabrik") != "prefabrik":
+        return
+    eski = list(d0.get("yapilamayan") or []) if ayni_talep else []
+    yeni: list[str] = []
+    for x in [*k.yapilamayan, *k.istek_sozleri]:
+        x = str(x or "").strip(" .,;")
+        if x and not any(_soz_ayni(x, y) for y in [e.get("metin") or "" for e in eski] + yeni):
+            yeni.append(x)
+    k.d["yapilamayan"] = eski + [{"metin": x, "rev": int(ie.get("revizyon") or 1)} for x in yeni]
+    if not k.d["yapilamayan"]:
+        k.d.pop("yapilamayan")
+    not_ = []
+    if yeni:
+        not_.append((ISTEK_NOTU if len(yeni) == 1 else ISTEK_NOTU_COK).format(", ".join(f"“{x}”" for x in yeni)))
+    # talebe yazılan özellik bir kez söylenir; plandan önceki mesajlarda yazılanlar da ilk planda (formdan gelenler formun kendi notunda)
+    ts = k.d.get("taslak") or {}
+    bo = {a: v for a, v in (ts.get("bina_ozellikleri") or {}).items() if OZS.formda_mi(a, v)} if ts.get("form") != "prefabrik" else {}
+    soylenen = dict(d0.get("talebe_yazilan") or {}) if ayni_talep else {}
+    talebe = {a: v for a, v in {**bo, **sozden}.items() if a not in _CIZIME and soylenen.get(a) != v}
+    if talebe:
+        k.d["talebe_yazilan"] = {**soylenen, **talebe}
+    elif not ayni_talep:
+        k.d.pop("talebe_yazilan", None)
+    if karar.gerekce == PLAN_DEGISMEDI and sozden:              # plan geri döndü: seçim taslakta ve planın kaydında kalır
+        for a in ("taslak", "plan_taslagi", "son_is_emri"):
+            if isinstance(k.d.get(a), dict):
+                k.d[a]["bina_ozellikleri"] = {**(k.d[a].get("bina_ozellikleri") or {}), **sozden}
+    if talebe:
+        not_.append(TALEBE_YAZDIM.format(", ".join(OZS.yazi(talebe))))
+    elif sozden and karar.gerekce == PLAN_DEGISMEDI:
+        not_.append(TALEPTE_VAR.format(", ".join(OZS.yazi(sozden))))
+    if not_:
+        if karar.eylem == "is_emri" and YAZILAN_KAPLAMA_NOTU in (karar.mesaj or "") and list(talebe) == ["Çatı Kaplaması"]:
+            not_ = not_[:-1]                                     # D-188: çatı kaplaması kendi üç cümlesiyle söylendi
+        karar.mesaj = f"{(karar.mesaj or '').strip()} {' '.join(not_)}".strip() if karar.eylem == "is_emri" else f"{' '.join(not_)} {(karar.mesaj or '').strip()}".strip()
+        k.not_dus("kural", "bayiye not: " + " ".join(not_))
+        k.kaydet()
 
 
 _UNVANLAR = {"bey", "hanim", "sayin", "usta", "abi", "abla", "hoca", "hocam"}
@@ -263,6 +375,15 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
             return _soru(k, "pencere_islem", "Anlayamadım. " + (k.d.get("pencere_islem_sorusu") or
                          "Mevcut pencerenin ölçüsünü mü değiştirelim, yoksa ikinci bir pencere mi ekleyelim? \"değiştir\" ya da \"ekle\" yazmanız yeterli."))
 
+    # İE-50 (canlı, 27 Aralık 2026 00:02): pencere sorusu açıkken "iptal" "Anlayamadım" alıyor, soru yineleniyordu. Bayinin açık iptal sözü
+    # sorunun cevabı değildir; soru düşer ve talep açık plandaki gibi ilk yazışta kapanır (BK-29 tur 5).
+    if k.d.get("son_soru_alani") in PENCERE_SORULARI and _iptal_sozu(metin):
+        for a in ("pencere_secim", "pencere_mahal_sorusu", "pencere_islem_sorusu"):
+            k.d.pop(a, None)
+        k.d["son_soru_alani"] = None
+        k.not_dus("kural", "pencere sorusu açıkken iptal: soru düştü, talep kapandı")
+        t = Talep(niyet="red", guven=t.guven, ozet="")
+
     # BK-29 PR-2 (pano 201, 210; 13 Kasım 2026 denetimi): askıdaki "Hangi odanın penceresi?" ve "Hangi pencere?" sorularının cevabı.
     # Düğme (q:pencere_mahal:<n> → "seçenek <n>", q:pencere_secim:<n> → "<n>") ya da kısa yazı ("Oda 1", "soldaki", "120x100", "ikisi de")
     # bekleyen pencere isteğine işlenir; LLM'in bu kısa cevaba verdiği içerik yok sayılır (K18). İçerikli yeni istek soruyu düşürür (bayiye
@@ -271,6 +392,14 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         ps = k.d["pencere_mahal_sorusu"]
         ad = _oda_cevabi(metin, ps.get("odalar") or [])
         if ad and _pencere_odasi_yaz(k.d["taslak"], ps.get("hedef") or {}, ad):
+            if ps.get("istenen"):                    # aynı oda sözünü taşıyan öteki satır: oda ikinci kez sorulmaz (canlı, 27 Aralık 2026 01:06)
+                ayni = varyant._norm(ps["istenen"])
+                for p in k.d["taslak"].get("pencereler") or []:
+                    if varyant._norm(p.get("mahal") or "") == ayni and p.get("pencere_sira") is None:
+                        p["mahal"] = ad
+                for v in k.d["taslak"].get("varyantlar") or []:
+                    if v.get("tur") == "pencere_degistir" and varyant._norm(str((v.get("parametreler") or {}).get("mahal") or "")) == ayni:
+                        v["parametreler"] = {**v["parametreler"], "mahal": ad}
             k.d.pop("pencere_mahal_sorusu", None); k.d["son_soru_alani"] = None
             k.not_dus("kural", f"pencere_mahal cevabı: {ad}")
             t = Talep(niyet="yeni_talep", guven=t.guven, ozet="")
@@ -296,6 +425,9 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
                         p["_dusur"] = True
                     else:
                         p["pencere_sira"] = sorted({i for j in secim for i in ps["secenekler"][j]["sira"]})
+                        for r in k.d["taslak"]["pencereler"]:
+                            if r is not p and _ayni_pencere_istegi(r, p, ps):
+                                r["_dusur"] = True           # aynı sözün ikinci satırı: aynı soru bir daha sorulmaz
                         p["islem"] = "degistir"               # hakem 1: soru değiştirme sözünden doğdu; LLM'in "ekle"si kalmaz
             dusen = [p for p in k.d["taslak"].get("pencereler") or [] if p.get("_dusur")]
             k.d["taslak"]["pencereler"] = [p for p in k.d["taslak"].get("pencereler") or [] if not p.get("_dusur")]
@@ -325,6 +457,11 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
             if not ayni_oda:                                  # aynı odanın penceresini yeniden yazdıysa bu mesaj sorunun yerine geçer
                 k.bekleyen_not = "Önceki pencere sorumu cevaplamadığınız için o değişikliği uygulamadım; bu mesajınızı işliyorum. "
             k.not_dus("kural", "pencere_secim sorusu cevaplanmadan yeni istek geldi: soru düştü")
+            if t.niyet in ("yeni_talep", "revizyon") and k.d.get("son_is_emri") and _tam_talep(t):
+                # İE-50 (canlı, 27 Aralık 2026 00:02): "2+1 70 metrekare prefabrik ev istiyorum" açık pencere sorusunda eski planın
+                # revizyonu sayılıyor, yeni ev hiç gelmiyordu. Oda programı ile m² yazan mesaj, soru yokken olduğu gibi yeni projedir.
+                k.d["asama"], k.bekleyen_not = "onay_bekliyor", ""
+                t = t.model_copy(update={"niyet": "yeni_talep"})
 
     # İE-04: askıdaki öncelik sorusunun cevabı ("bütçe", "yaşam alanı", "kısa montaj", "fark etmez"; buton kimliği q:oncelik:<deger>
     # aynı metne çevrilir). Kısa ve açık cevap taslağa yazılır; LLM'in bu kısa cevaba verdiği içerik yok sayılır. Cevap değilse
@@ -401,12 +538,20 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
     if k.d.get("son_soru_alani") == "secenek" and _set_acik(k) and not _ODA_PROGRAMI.search(metin or "") and not k.d.get("cati_adimi"):
         st = k.d["secenek_seti"]
         no = CO.okuma_cevabi(metin, {"tur": "secim", "adaylar": st.get("adaylar") or []})
-        if no and len(no.get("secimler") or []) == 1:
-            kod = next((a.get("kod") for a in st.get("adaylar") or [] if a.get("sira") == no["secimler"][0] + 1), None)
+        sira = no["secimler"][0] + 1 if no and len(no.get("secimler") or []) == 1 else _plan_sirasi(metin, st.get("adaylar") or [])
+        kalan = ""
+        if not sira:                                          # "46 olsun bi de çelik kapı istiyorum": seçim işlenir, istek talebe yazılır
+            sira, kalan = _secim_ve_istek(metin, st.get("adaylar") or [])
+        if sira:
+            kod = next((a.get("kod") for a in st.get("adaylar") or [] if a.get("sira") == sira), None)
             if kod:
-                k.not_dus("kural", f"seçenek setine yazılı numara: {no['secimler'][0] + 1} → {kod}")
-                metin = f"{kod} olsun"
-                t = Talep(niyet="yeni_talep", guven=t.guven, ozet=f"{kod} seçildi", katalog_kodu=kod)
+                k.not_dus("kural", f"seçenek setine yazılı numara: {sira} → {kod}")
+                metin = f"{kod} olsun" + (f", {kalan}" if kalan else "")
+                t = Talep(niyet="yeni_talep", guven=t.guven, ozet=f"{kod} seçildi", katalog_kodu=kod,
+                          **({a: v for a, v in t.model_dump().items() if a in ("pencereler", "varyantlar", "ozel_istekler", "bina_ozellikleri") and v}
+                             if kalan else {}))
+                if kalan and not (t.pencereler or t.varyantlar or t.ozel_istekler or t.bina_ozellikleri):
+                    t = t.model_copy(update={"ozel_istekler": [kalan]})
     # BK-29 PR-3 (pano 208; denetim A5, A7): bayinin yalnız model kodu yazdığı kısa mesaj ("PA-04", "PA-04 olsun") LLM kodu vermese de o
     # modelin seçimidir (K18: kural bayinin kendi sözünü okur). Açık sette "PA-04 olsun" aynı listeyi yeniden getiriyor, boş sohbette
     # "PA-04" "Anlayamadım" alıyordu. İE-50 (canlı, 26 Aralık 2026 23:19): açık planın üstüne yazılan başka evin kodu da o evin seçimidir
@@ -506,6 +651,15 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         t = t.model_copy(update={"niyet": "yeni_talep"})
         k.fiyat_notu = True
 
+    # İE-50 (canlı deneme, 26–27 Aralık 2026): "daha küçüğü yok mu", "65 metrekare olabilir mi", "iki planın farkı ne", "kaç metrekare",
+    # "3 gündür teklif bekliyorum" aynı fiyat cümlesini alıyordu. Bayinin sözü okunur (K18), cevap ev kaydından yazılır.
+    geri = _onceki_hale_don(k, t, bayi, katalog, metin) or _bekletme_cevabi(k, t, metin)
+    if geri is not None:
+        return geri
+    t, sohbet = _sohbet_sozu(k, t, metin, katalog)
+    if sohbet is not None:
+        return sohbet
+
     # 1) niyete göre
     if t.niyet == "selam":
         return _bitir(k, Karar(eylem="cevapla", gerekce="selam",
@@ -539,6 +693,11 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         ek = " Açık bir plan talebiniz devam ediyor; ölçü/model bilgisini yazınca planı hazırlarım." if k.d["asama"] == "topluyor" else ""
         return _bitir(k, Karar(eylem="cevapla", gerekce="genel soru",
                                 mesaj="Fiyat, süre ve teslim bilgisi ön onaylı planın ardından teklifle gelir. Plan için model kodu ya da ölçü/oda programı yazmanız yeterli." + ek))
+    if t.niyet == "diger" and _acik_plan_var(k) and not _set_acik(k):      # İE-50: açık planda yeni talep örneği karışıklık yapıyordu
+        ie = k.d["son_is_emri"]
+        return _bitir(k, Karar(eylem="cevapla", gerekce="anlaşılmadı",
+                                mesaj=f"Anlayamadım. Açık planınız {ie.get('is_emri_no')} r{int(ie.get('revizyon') or 1):02d}. Değişikliği tek cümleyle yazın "
+                                      "(örn. \"mutfak penceresi 120x120 olsun\"). Başka ev için kodunu yazın (örn. \"PA-54\")."))
     if t.niyet == "diger":
         return _bitir(k, Karar(eylem="cevapla", gerekce="anlaşılmadı",
                                 mesaj=f"Anlayamadım. Ön onay planı için model kodu (örn. P6001) ya da ölçü ve oda programı (örn. \"{ORNEK_PREFABRIK}\") yazabilirsiniz."))
@@ -553,6 +712,12 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         return _bitir(k, Karar(eylem="cevapla", gerekce="onaylanacak plan yok",
                                 mesaj="Onaylanacak açık bir plan görünmüyor. Yeni plan için model kodu ya da ölçü yazabilirsiniz."))
     if t.niyet == "red":
+        if k.d["asama"] == "topluyor" and k.d.get("son_soru_alani") in PENCERE_SORULARI and k.d.get("son_is_emri") and not _iptal_sozu(metin):
+            # İE-50: açık planın pencere sorusuna "yok, vazgeçtim" ya da "beğenmedim": soru düşer, plan ölmez ("Talep kapatıldı" geliyordu)
+            k.d["taslak"] = json.loads(json.dumps(k.d.get("plan_taslagi") or k.d["taslak"]))
+            for a in ("pencere_secim", "pencere_mahal_sorusu", "pencere_islem_sorusu"):
+                k.d.pop(a, None)
+            k.d["son_soru_alani"], k.d["asama"] = None, "onay_bekliyor"
         if k.d["asama"] in ("onay_bekliyor", "uretildi") and not _iptal_sozu(metin):
             k.d["asama"] = "revizyon"
             return _bitir(k, Karar(eylem="sor", soru_alani="revizyon_ne", gerekce="plan reddedildi",
@@ -703,6 +868,17 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
     if cok_kat is not None:
         return cok_kat
     if not ts.get("oda_programi"):
+        if getattr(k, "oncelik_sorulmaz", False) and ts.get("alan_m2") and float(ts["alan_m2"]) <= KUCUK_EV_M2 and ts.get("yapi_turu") != "celik":
+            kucuk = _secenekler(k, katalog, ts)                # İE-50: "30 metrekare ofis": bu m²'de oda sayısı ayırt etmez, evler gösterilir
+            if kucuk is None:
+                evler = SC.tek_plan([a for a in katalog.gorunur_adaylar() if a.get("yapi_turu", "prefabrik") != "celik" and a.get("katalog_m2")])
+                evler = sorted(evler, key=lambda a: (abs(float(a["katalog_m2"]) - float(ts["alan_m2"])), str(a["kod"])))[:SC.EN_COK_GORSEL]
+                kucuk = _secenekler(k, katalog, ts, uygun=[{**a, "sira": i, "puan": None, "hesap": ""} for i, a in enumerate(evler, 1)],
+                                    gerekce_on="küçük ev, en yakın: ",
+                                    ilk=f"{_sayi(float(ts['alan_m2']))} m² için hazır planımız yok. En yakın evler aşağıda. Kendi çiziminiz varsa "
+                                        "fotoğrafını gönderin; planı ondan hazırlarım.") if evler else None
+            if kucuk is not None:
+                return kucuk
         return _soru(k, "oda_programi", "Kaç oda istiyorsunuz? (örn. 2+1, 3+1, tek oda)")
     nx = ny = None
     if ts.get("yapi_turu") == "celik":
@@ -759,6 +935,9 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         return _bitir(k, Karar(eylem="yonlendir", gerekce="m² için plan yok",
                                 mesaj=f"{ts['alan_m2']:g} m² {SC.oda_adi(ts['oda_programi'])} için hazır planımız yok. Talebinizi PortatifEv'e iletiyorum; size dönüş yapılacak."))
     else:
+        kartlar = _oda_kartlari(k, katalog, ts, metin)         # İE-50: kart açıkken m² sorulmaz, evler hemen gösterilir
+        if kartlar is not None:
+            return kartlar
         return _soru(k, "dis_olcu", "Dış ölçü (kısa x uzun, metre) ya da yaklaşık m² verir misiniz?")
 
     W, H = dis_olcu_cm(nx, ny)
@@ -6417,6 +6596,357 @@ def _yalniz_kod(metin: str | None, katalog: Katalog) -> str | None:
     return kodlar[0]
 
 
+_PLAN_DOLGU = _KOD_DOLGU | {"no", "nolu", "numara", "numarali", "kodlu", "siradaki", "sirada", "siradakini", "olan", "olani", "ev", "evi", "evin", "planin",
+                            "begendim", "begendik", "hosuma", "gitti", "olabilir", "alalim", "devam", "edelim", "ile", "biz", "ben", "bana",
+                            "daha", "cok", "en", "su", "o", "hocam", "abi", "merhaba", "inci", "nci", "uncu", "unci"}
+_KOD_NUMARASI = re.compile(r"\b(?:numarali|nolu|no lu|kodlu)\b")      # yalın "5" kod sayılmaz (sette beş plan yoksa seçim değildir)
+_PLAN_SIRASI = {**{w: n for w, n in CO._ODA_SAYI.items()}, "birincisi": 1, "ilkini": 1, "ikincisini": 2, "ucuncusu": 3, "ucuncusunu": 3, "dorduncusu": 4,
+                "besincisi": 5, "son": -1, "sonuncu": -1, "sonuncusu": -1, "sonuncusunu": -1}
+
+
+def _plan_sirasi(metin: str | None, adaylar: list[dict]) -> int | None:
+    """Açık sette sözle seçim: "ilk plan olsun", "2. plan", "sonuncusu", "42 numaralı planı beğendim" (kartta PA-42 yazar). Mesaj yalnız bir
+    sıra ya da kod numarası ve seçim sözcükleri taşır; başka söz, soru ya da iki ayrı okuma varsa None (K21)."""
+    if "?" in (metin or "") or not adaylar:
+        return None
+    sira: set[int] = set()
+    for w in CO.norm(metin).split():
+        if w in _PLAN_SIRASI:
+            sira.add(_PLAN_SIRASI[w] if _PLAN_SIRASI[w] > 0 else len(adaylar))
+        elif re.fullmatch(r"\d{1,2}", w):
+            n = int(w)
+            kodla = {a.get("sira") for a in adaylar if ((n > len(adaylar) and len(CO.norm(metin).split()) > 1) or _KOD_NUMARASI.search(CO.norm(metin))) and (m := re.search(r"(\d+)[A-Z]?$", str(a.get("kod") or ""))) and int(m.group(1)) == n}
+            sirayla = {a.get("sira") for a in adaylar if a.get("sira") == n}
+            if not kodla | sirayla:
+                return None
+            sira |= kodla | sirayla
+        elif w not in _PLAN_DOLGU:
+            return None
+    return sira.pop() if len(sira) == 1 else None
+
+
+def _secim_ve_istek(metin: str | None, adaylar: list[dict]) -> tuple[int | None, str]:
+    """Açık sette seçim ve ardından istek: "46 olsun bi de çelik kapı istiyorum" → (sıra, "çelik kapı istiyorum"). İlk cümlecik tek başına
+    seçim değilse (None, ""). "9 numaralıyı ayna yapıp gönderir misin" gibi virgülsüz cümlede kod numarası ve kalan söz ayrılır."""
+    m = re.match(r"\s*(\d{1,3})\s*(?:numaralı|nolu|no'lu|no lu|kodlu)\w*(?:\s+(?:ev|evi|plan|planı|model|modeli))?\s+(.{4,})$", (metin or "").strip(), re.I | re.S)
+    if m and (sira := _plan_sirasi(f"{m.group(1)} numaralı", adaylar)):
+        return sira, m.group(2).strip()
+    m = re.match(r"(.{1,60}?)\s*(?:,|;|\.\s|\bbi de\b|\bbir de\b|\bbide\b|\bama\b|\bayrıca\b)\s*(.{4,})$", (metin or "").strip(), re.I | re.S)
+    if not m or "?" in (metin or ""):
+        return None, ""
+    sira = _plan_sirasi(m.group(1), adaylar)
+    return (sira, re.sub(r"^(?:bi de|bir de|bide|ayrıca)\s+", "", m.group(2).strip(), flags=re.I)) if sira else (None, "")
+
+
+# ───────────────────────── İE-50: sohbet sözleri (soru, "başka ev göster") ─────────────────────────
+KUCUK_EV_M2 = 45.0           # bu m²'ye kadar oda programı sorulmaz: kayıttaki küçük evler oda sayısıyla değil m²'yle ayrılır
+KART_EN_COK = 10             # Meta: kayan resimde en çok 10 kart
+
+
+def _gosterilen_kodlar(k: Konusma) -> set[str]:
+    out = {str(a.get("kod")).upper() for st in [k.d.get("secenek_seti") or {}, *(k.d.get("eski_setler") or [])] for a in st.get("adaylar") or []}
+    kaynak = ((k.d.get("son_is_emri") or {}).get("talep") or {}).get("kaynak")
+    return out | ({str(Katalog.taban_kod(kaynak) or kaynak).upper()} if kaynak else set())
+
+
+def _yayili(adaylar: list[dict], n: int = KART_EN_COK) -> list[dict]:
+    """m²'ye göre küçükten büyüğe sıralı listeden en küçüğü ve en büyüğü de alan n örnek."""
+    s = sorted(adaylar, key=lambda a: (SC._f(a.get("katalog_m2")) or 0, str(a["kod"])))
+    return s if len(s) <= n else [s[round(i * (len(s) - 1) / (n - 1))] for i in range(n)]
+
+
+def _oda_kartlari(k: Konusma, katalog: Katalog, ts: dict, metin: str | None) -> Karar | None:
+    """Oda programı belli, m² yazılmamış ("3 oda 1 salon"): kayan kart açıkken m² sorulmaz; o oda programının evleri küçükten büyüğe
+    gösterilir. "çok büyük olmasın", "ekonomik" denirse en küçükleri. Kart kapalıysa ya da ev yoksa None (bugünkü soru)."""
+    if not getattr(k, "oncelik_sorulmaz", False) or ts.get("yapi_turu") == "celik":
+        return None
+    evler = SC.tek_plan([a for a in katalog.gorunur_adaylar() if a.get("oda_programi") == ts["oda_programi"]
+                         and a.get("yapi_turu", "prefabrik") != "celik" and int(a.get("kat") or 1) == int(ts.get("kat_sayisi") or 1)])
+    if len(evler) < 2:
+        return None
+    s = CO.norm(metin)
+    kucuk = bool(re.search(r"\bbuyuk (?:olma\w*|istemiyor\w*)|\bkucuk\w*|\bekonomik\w*|\bucuz\w*|\butce\w*|\bbutce\w*", s))
+    n, oda = len(evler), SC.oda_adi(ts["oda_programi"])
+    evler = sorted(evler, key=lambda a: (SC._f(a.get("katalog_m2")) or 0, str(a["kod"])))
+    sirali = evler[:KART_EN_COK] if kucuk else _yayili(evler)
+    ilk = (f"{n} {oda} ev planımız var." if n > len(sirali) else f"{oda} için {n} ev planımız var.") + \
+          (f" En küçük {len(sirali)} ev aşağıda." if kucuk and n > len(sirali) else f" Küçükten büyüğe {len(sirali)} örnek aşağıda." if n > len(sirali) else "") + \
+          (" m² yazarsanız o ölçüdeki evleri gösteririm." if n > len(sirali) else "")
+    for i, a in enumerate(sirali, 1):
+        sirali[i - 1] = {**a, "sira": i, "puan": None, "hesap": ""}
+    return _secenekler(k, katalog, ts, uygun=sirali, ilk=ilk, gerekce_on="oda belli, m² yok: ")
+
+
+def _baska_evler(k: Konusma, katalog: Katalog, yon: str, baska_oda: str | None = None) -> Karar | None:
+    """"daha küçüğü yok mu", "daha büyük var mı", "başka ev göster": açık set ya da açık planla aynı oda programı ve yapı türünden, henüz
+    gösterilmemiş evler. Yoksa bayiye açıkça söylenir. Açık plan kapanmaz: bayi yeni ev seçince kapanır."""
+    ts = dict(k.d.get("taslak") or {})
+    ie = k.d.get("son_is_emri") or {}
+    st = k.d.get("secenek_seti") or {}
+    acik = [katalog.aday(a.get("kod")) or a for a in st.get("adaylar") or []] if st.get("durum") == "acik" and st.get("tur") != "cati_varyanti" else []
+    plan = katalog.aday(Katalog.taban_kod((ie.get("talep") or {}).get("kaynak") or (ie.get("yapi") or {}).get("kod"))) if ie else None
+    kaynak = acik or ([plan] if plan else [])
+    oda = ts.get("oda_programi") or (kaynak[0].get("oda_programi") if kaynak else None)
+    if not oda or baska_oda == oda:
+        return None
+    oda = baska_oda or oda
+    celik_mi = (kaynak[0].get("yapi_turu") == "celik") if kaynak else ts.get("yapi_turu") == "celik"
+    m2 = [SC._f(a.get("katalog_m2")) for a in kaynak if SC._f(a.get("katalog_m2")) is not None] or \
+         ([float(ts["alan_m2"])] if ts.get("alan_m2") else [])
+    evler = SC.tek_plan([a for a in katalog.gorunur_adaylar() if a.get("oda_programi") == oda
+                         and (a.get("yapi_turu", "prefabrik") == "celik") == celik_mi and SC._f(a.get("katalog_m2")) is not None])
+    gosterilen = _gosterilen_kodlar(k)
+    yeni = [a for a in evler if str(a["kod"]).upper() not in gosterilen]
+    oda_yazi = SC.oda_adi(oda) + (" çelik" if celik_mi else "")
+    al = lambda a: SC._f(a["katalog_m2"])
+    if baska_oda and yon == "baska":
+        orta = sum(m2) / len(m2) if m2 else 0.0
+        secilen = sorted(yeni, key=lambda a: (abs(al(a) - orta), str(a["kod"])))[:KART_EN_COK]
+        yok, ilk = f"{oda_yazi} evimiz yok.", f"{oda_yazi} evler aşağıda."
+    elif yon == "kucuk":
+        sinir = min(m2) if m2 else None
+        secilen = sorted([a for a in yeni if sinir is None or al(a) < sinir], key=lambda a: (-al(a), str(a["kod"])))[:KART_EN_COK]
+        yok, ilk = f"Daha küçük {oda_yazi} evimiz yok.", f"Daha küçük {oda_yazi} evler aşağıda."
+    elif yon == "buyuk":
+        sinir = max(m2) if m2 else None
+        secilen = sorted([a for a in yeni if sinir is None or al(a) > sinir], key=lambda a: (al(a), str(a["kod"])))[:KART_EN_COK]
+        yok, ilk = f"Daha büyük {oda_yazi} evimiz yok.", f"Daha büyük {oda_yazi} evler aşağıda."
+    else:
+        orta = float(ts["alan_m2"]) if ts.get("alan_m2") else (sum(m2) / len(m2) if m2 else 0.0)
+        secilen = sorted(yeni, key=lambda a: (abs(al(a) - orta), str(a["kod"])))[:KART_EN_COK]
+        yok, ilk = f"Başka {oda_yazi} evimiz yok; hepsini gösterdim.", f"Başka {oda_yazi} evler aşağıda."
+    if not secilen:
+        oneri = "Başka oda sayısı yazabilirsiniz (örn. \"2+1\")." if oda != "2+1" else "Başka oda sayısı yazabilirsiniz (örn. \"3+1\")."
+        return _bitir(k, Karar(eylem="cevapla", gerekce="başka ev yok", mesaj=f"{yok} {oneri}"))
+    if ie:                                                     # yeni ev aranıyor: seçim bu setten yeni talep olur; eski plan "Planlarım"da durur
+        eski = {a: ts[a] for a in ("musteri", "bina_ozellikleri", "ozel_istekler") if ts.get(a)}
+        gecmis_set = [st] if st.get("adaylar") else []
+        no = f"{ie.get('is_emri_no')} r{int(ie.get('revizyon') or 1):02d}"
+        eski_setler = [*(k.d.get("eski_setler") or []), *gecmis_set, {"durum": "eskidi", "adaylar": [{"kod": a["kod"]} for a in kaynak]}][-5:]
+        k.sifirla()
+        k.d["eski_setler"], k.d["asama"] = eski_setler, "topluyor"
+        k.d["taslak"] = {**eski, "oda_programi": oda, **({"yapi_turu": "celik"} if celik_mi else {})}
+        k.not_dus("kural", f"açık plan varken başka ev istendi ({yon}): {no} kapandı")
+        ts = k.d["taslak"]
+    else:
+        ts.pop("alan_m2", None)
+        k.d["taslak"].pop("alan_m2", None); k.d["taslak"].pop("katalog_kodu", None)
+        k.d["taslak"]["oda_programi"] = oda
+    secilen = [{**a, "sira": i, "puan": None, "hesap": ""} for i, a in enumerate(secilen, 1)]
+    return _secenekler(k, katalog, {**ts, "oda_programi": oda}, uygun=secilen, ilk=ilk, gerekce_on=f"{yon} ev istendi: ")
+
+
+def _soruda_ev(k: Konusma, metin: str | None, katalog: Katalog) -> tuple[dict | None, dict | None]:
+    """Sorunun evi: mesajda yazılı tek ev kodu, yoksa açık plan. Dönen (İş Emri, ev kaydı)."""
+    kodlar = SCV.kodlar(metin, katalog)
+    if len(kodlar) == 1:
+        a = kodlar[0]
+        yol = katalog.sablon_yolu(a["kod"]) if a.get("motor") != "genel" else None
+        return (json.loads(yol.read_text(encoding="utf-8")) if yol is not None else None), a
+    if _acik_plan_var(k):
+        ie = k.d["son_is_emri"]
+        return ie, katalog.aday((ie.get("talep") or {}).get("kaynak") or (ie.get("yapi") or {}).get("kod"))
+    return None, None
+
+
+def _teslim_sorusu(metin: str | None) -> bool:
+    return bool(re.search(r"\b(?:teslim\w*|kac gun\w*|kac hafta\w*|kac ay\w*|ne zaman|sure\w*)\b", CO.norm(metin)))
+
+
+_GERI_AL = re.compile(r"\b(?:(?:onceki|bir onceki|eski|ilk) (?:hal\w*|plan\w*|sekl\w*|sekil\w*|durum\w*|cizim\w*)\b.*\b(?:don\w*|al\w*|getir\w*|kalsin|olsun|gec\w*|iyi\w*|guzel\w*)"
+                      r"|geri al\w*|(?:degisikli\w+|yaptigimizi) (?:geri|iptal)\w*|eskisi gibi (?:kalsin|olsun)|eskisi (?:daha )?(?:iyi\w*|guzel\w*))\b")
+
+
+def _onceki_hale_don(k: Konusma, t: Talep, bayi: dict | None, katalog: Katalog, metin: str | None) -> Karar | None:
+    """"önceki hâline dönelim", "değişikliği geri al" (canlı, 27 Aralık 2026 01:09: "Neyi değiştirelim?" geliyordu): açık planın bir önceki
+    revizyonu ("ilk hâline" denirse r01'i) kendi taslağından yeniden çizilir, yeni revizyon numarasıyla gelir. Mesajda başka istek varsa,
+    önceki revizyon yoksa ya da plan çizimden kurulduysa None: bugünkü yol."""
+    gecmis = k.d.get("onceki_planlar") or []
+    if not gecmis or not _acik_plan_var(k) or k.d.get("cati_adimi") or t.pencereler or t.varyantlar or t.katalog_kodu or "?" in (metin or "") \
+            or not _GERI_AL.search(CO.norm(metin)):
+        return None
+    ilk = bool(re.search(r"\bilk (?:hal|plan|sek|durum|ciz)\w*", CO.norm(metin)))
+    hedef = next((g for g in gecmis if g["rev"] == 1), None) if ilk else gecmis[-1]
+    yol = katalog.sablon_yolu(hedef["kaynak"]) if hedef else None
+    if yol is None:
+        return None
+    ts = json.loads(json.dumps(hedef["taslak"]))
+    for a in ("musteri",):                                   # adın sonradan yazıldığı plan geri alınınca ad kalır
+        if (k.d.get("taslak") or {}).get(a):
+            ts[a] = k.d["taslak"][a]
+    d0 = json.loads(json.dumps(k.d))
+    k.d["taslak"], k.d["son_soru_alani"], k.rev0 = ts, None, int(k.d.get("revizyon") or 0)
+    karar = _is_emri_uret(k, bayi or {}, katalog, json.loads(yol.read_text(encoding="utf-8")), hedef["kaynak"], ts)
+    if karar.eylem != "is_emri":
+        k.d = d0
+        return None
+    k.d["onceki_planlar"] = [g for g in gecmis if g["rev"] < hedef["rev"]]       # ikinci "önceki hâli" bir öncekine gider
+    k.d["plan_kaynagi"] = hedef["kaynak"]
+    k.not_dus("kural", f"önceki hâline dönüldü: r{hedef['rev']:02d}")
+    karar.mesaj = f"Planı r{hedef['rev']:02d} hâline döndürdüm (r{int(karar.revizyon):02d}). Ön onay planınız hazır; plan görseli ve PDF ektedir."
+    k.kaydet()
+    return karar
+
+
+_BEKLET = re.compile(r"\b(?:sorayim|soralim|soracagim|soracagiz|gostereyim|gosterelim|gosterecegim|konusayim|konusalim|konusacagim|danisayim|danisacagim|"
+                     r"dusuneyim|dusunelim|dusunecegim|dusunsun|donerim|doneriz|donecegim|donecegiz|doneyim|haber ver(?:irim|iriz|ecegim|ecegiz)|"
+                     r"yazarim|yazariz|yazacagim|arayacagim|ararim|bakayim bir|bi bakayim|bir bakayim|sonra bakarim|sonra bakariz)\b")
+
+
+def _bekletme_cevabi(k: Konusma, t: Talep, metin: str | None) -> Karar | None:
+    """"müşteriye sorayım yarın dönerim", "tamam bir düşüneyim": istek ya da onay değildir (canlı, 27 Aralık 2026 01:13: "Anlayamadım" geliyordu).
+    Plan ve açık evler durur; bayiye söylenir. Mesajda istek, ölçü ya da soru varsa None."""
+    if _icerikli(t) or t.niyet == "soru" or "?" in (metin or "") or not 0 < len((metin or "").split()) <= 12 or k.d.get("cati_adimi") \
+            or k.d.get("standart_adimi") or not _BEKLET.search(CO.norm(metin)) or _iptal_sozu(metin):
+        return None
+    ie = k.d.get("son_is_emri") or {}
+    if _acik_plan_var(k) and k.d.get("asama") != "onaylandi":
+        no, rev = ie.get("is_emri_no"), int(ie.get("revizyon") or 1)
+        return _bitir(k, Karar(eylem="cevapla", gerekce="bayi sonra dönecek", mesaj=f"Tamam. Planınız ({no} r{rev:02d}) duruyor. Hazır olunca \"Onayla\" düğmesine "
+                               "basın ya da değişikliği yazın.", butonlar=[{"id": f"o:{no}:{rev}", "baslik": "Onayla"}, {"id": f"r:{no}:{rev}", "baslik": "Revize et"}]))
+    st = k.d.get("secenek_seti") or {}
+    if _set_acik(k) and st.get("adaylar"):
+        return _bitir(k, Karar(eylem="cevapla", gerekce="bayi sonra dönecek",
+                               mesaj=f"Tamam, evler yukarıda duruyor. Karar verince evin kodunu yazın (örn. \"{SC.gosterim(st['adaylar'][0])}\")."))
+    return _bitir(k, Karar(eylem="cevapla", gerekce="bayi sonra dönecek", mesaj="Tamam. Hazır olunca ev kodunu ya da m² ve oda sayısını yazın."))
+
+
+_EV_DEGIL = re.compile(r"\b(?:degil\w*|olmasin|istemi\w+|begenme\w+|yerine|gibi|benze\w+|kadar|haric|disinda|fark\w*|kiyas\w*|karsilas\w*)\b")
+
+
+def _sozdeki_ev(t: Talep, metin: str | None, katalog: Katalog) -> str | None:
+    """Mesajda tek bir ev kodu var ve bayi o evi istiyor: "PA-38 alayım, mutfağın penceresini kaldır", "PA-38 planını gönder yeter". LLM bu
+    kodları yazmaz (`prompt.md` yalnız P ve Ç kodlarını sayar). Soru, olumsuz ya da kıyas sözünde None; kod LLM'den geldiyse None."""
+    if t.katalog_kodu or t.niyet == "soru" or "?" in (metin or "") or _EV_DEGIL.search(CO.norm(metin)):
+        return None
+    evler = SCV.kodlar(metin, katalog)
+    return str(evler[0]["kod"]).upper() if len(evler) == 1 else None
+
+
+def _koddan_sonraki_istek(t: Talep, metin: str | None, katalog: Katalog) -> list[str]:
+    """"PA-04, müşteri salonu büyük istiyor": LLM isteği hiçbir alana yazmadıysa ev kodundan sonraki cümlecikler özel istektir (sessiz düşmez)."""
+    if t.varyantlar or t.pencereler or t.bina_ozellikleri or (t.musteri and (t.musteri.ad or t.musteri.sevk_adresi)):
+        return []
+    parcalar = [p.strip() for p in re.split(r"[,;\n]|\.\s", metin or "") if p.strip()]
+    i = next((i for i, p in enumerate(parcalar) if SCV.kodlar(p, katalog)), None)
+    return [p for p in parcalar[i + 1:] if len(p.split()) >= 2 and not _yalniz_tesekkur(p) and not re.search(r"\bmusteri\w* ad\w*\b", CO.norm(p))] if i is not None else []
+
+
+def _sohbet_sozu(k: Konusma, t: Talep, metin: str | None, katalog: Katalog) -> tuple[Talep, Karar | None]:
+    """İE-50: soru ve gezinti sözleri. Dönen (talep, karar): karar varsa cevap odur; yoksa talep (düzeltilmiş niyetle) bugünkü yoldan işlenir.
+    Çatı seti açıkken ve askıda okuma sorusu varken karışmaz."""
+    if t.niyet in ("selam", "onay") or k.d.get("cati_adimi") or getattr(k, "cati_secimi", None) or _iptal_sozu(metin) \
+            or _musteriye_gonderme_sorusu(metin) or _plan_yeniden_istegi(metin):
+        return t, None
+    acik_plan, set_acik = _acik_plan_var(k), _set_acik(k)
+    ev = _sozdeki_ev(t, metin, katalog) if getattr(k, "istek_notu", False) else None
+    if ev and str(Katalog.taban_kod(((k.d.get("son_is_emri") or {}).get("talep") or {}).get("kaynak") or "")).upper() != (ev if acik_plan else None):
+        t = t.model_copy(update={"katalog_kodu": ev, "niyet": "yeni_talep", "ozel_istekler": t.ozel_istekler or _koddan_sonraki_istek(t, metin, katalog)})
+        k.not_dus("kural", f"ev kodu bayinin sözünden: {ev}")
+        return t, None
+    soru = t.niyet == "soru" or (t.niyet == "diger" and any(_soru_cumlesi(h) for h in _cumleler(metin)))
+    # 1) başka ev göster ("2 odalısı yok mu bunun, daha ufak": başka oda programının evleri)
+    yon, oda_sozu = SCV.goreli(metin), SCV.oda_sozu(metin)
+    if oda_sozu and t.alan_m2 is None and (acik_plan or set_acik) and t.niyet in ("soru", "red", "diger", "yeni_talep") and not (t.pencereler or t.varyantlar):
+        karar = _baska_evler(k, katalog, *oda_sozu)
+        if karar is not None:
+            return t, karar
+    if yon and (acik_plan or set_acik or (k.d.get("taslak") or {}).get("oda_programi")):
+        karar = _baska_evler(k, katalog, yon)
+        if karar is not None:
+            return t, karar
+    # 2) iki evin farkı
+    ikisi = SCV.kodlar(metin, katalog)
+    if len(ikisi) == 2 and (t.niyet == "soru" or re.search(r"\bfark\w*|\bkiyas\w*|\bkarsilas\w*|\bhangisi\w*", CO.norm(metin))) and all(a.get("katalog_m2") for a in ikisi):
+        st = k.d.get("secenek_seti") or {}
+        sette = {str(a.get("kod")).upper() for a in st.get("adaylar") or []} if set_acik else set()
+        butonlar = [{"id": f"s:{st['id']}:{a['kod']}", "baslik": f"Seç: {SC.gosterim(a)}"[:20]} for a in ikisi] \
+            if all(str(a["kod"]).upper() in sette for a in ikisi) else None
+        return t, _bitir(k, Karar(eylem="cevapla", gerekce="iki evin farkı", butonlar=butonlar,
+                                  mesaj=SCV.karsilastir(*ikisi) + ("" if butonlar else "\nBeğendiğiniz evin kodunu yazın.")))
+    # 3) arsaya sığan evler
+    arsa = SCV.arsa_olcusu(metin)
+    if arsa and not acik_plan and getattr(k, "oncelik_sorulmaz", False):
+        oda = t.oda_programi or (k.d.get("taslak") or {}).get("oda_programi")
+        evler = SCV.arsaya_sigan(katalog, arsa, oda)
+        yazi = f"{_sayi(arsa[0])} x {_sayi(arsa[1])} m arsaya"
+        if evler:
+            k.d["asama"] = "topluyor"
+            sirali = [{**a, "sira": i, "puan": None, "hesap": ""} for i, a in enumerate(evler[:KART_EN_COK], 1)]
+            return t, _secenekler(k, katalog, dict(k.d.get("taslak") or {}), uygun=sirali, gerekce_on="arsaya sığan evler: ",
+                                  ilk=f"{yazi} dış ölçüsü sığan {len(evler)} ev var. Belediyenin istediği çekme mesafesini düşmedim.")
+        return t, _bitir(k, Karar(eylem="cevapla", gerekce="arsaya sığan ev yok",
+                                  mesaj=f"{yazi} sığan hazır evimiz yok. Evin en büyük dış ölçüsünü yazarsanız Lokman Bey'e iletirim."))
+    # 4) m² aralığı, soru biçiminde yazılmış talep, "bu küçük geldi, 100 m² yok mu"
+    aralik = SCV.m2_araligi(metin)
+    if aralik and t.alan_m2 is None and not acik_plan:
+        t = t.model_copy(update={"alan_m2": round(sum(aralik) / 2, 1), "niyet": "yeni_talep"})
+        k.not_dus("kural", f"m² aralığı bayinin sözünden: {aralik[0]:g}–{aralik[1]:g}")
+    m2 = _ev_m2_sozleri(metin)
+    if t.niyet in ("soru", "red") and not acik_plan and (_mesajda_talep_bilgisi(t, metin) or len(m2) == 1):
+        t = t.model_copy(update={"niyet": "yeni_talep", "alan_m2": t.alan_m2 if t.alan_m2 is not None else (m2[0] if len(m2) == 1 else None)})
+        if _fiyat_sorusu(metin):
+            k.fiyat_notu = True
+        k.not_dus("kural", "soru biçiminde yazılmış talep")
+    elif t.niyet in ("soru", "red") and acik_plan and _tam_talep(t) and _mesajda_talep_bilgisi(t, metin) and not _ayni_ev(k, t, katalog):
+        t = t.model_copy(update={"niyet": "yeni_talep"})
+        k.not_dus("kural", "açık plan varken soru biçiminde yazılmış yeni talep")
+    if t.niyet == "yeni_talep":
+        return t, (_baska_kalmadi(k, t, katalog) if set_acik and t.alan_m2 is not None and re.search(r"\bbaska\w*", CO.norm(metin)) else None)
+    # 5) "ne önerirsin"
+    if soru and SCV.oneri_sozu(metin):
+        if set_acik and (k.d["secenek_seti"].get("adaylar") or []):
+            ilk = next((a for a in k.d["secenek_seti"]["adaylar"] if a.get("sira") == 1), k.d["secenek_seti"]["adaylar"][0])
+            return t, _bitir(k, Karar(eylem="cevapla", gerekce="öneri: setin ilk evi",
+                                      mesaj=f"İsteğinize en yakın ev {SC.gosterim(ilk)} ({_m2_metni(ilk)}). Bu evi isterseniz \"{SC.gosterim(ilk)} olsun\" yazın."))
+        if not acik_plan and not t.oda_programi and not (k.d.get("taslak") or {}).get("oda_programi"):
+            k.d["asama"] = "topluyor"
+            return t, _soru(k, "oda_programi", SCV.ONERI, [{"id": f"q:oda_programi:{o}", "baslik": o} for o in SCV.ONERI_ODALARI])
+    if not soru:
+        return t, (_soru_yaniti(k, metin, SCV.GECIKME, True) if t.niyet == "diger" and SCV.konular(metin) == ["gecikme"] else None)
+    # 6) iki katlı ev sorusu
+    if not acik_plan and _sozdeki_kat(metin) >= 2:
+        return t, _cok_katli_prefabrik(k, katalog, {"kat_sayisi": 2}, metin)
+    # 7) plandan cevap; bilinmeyen soru Lokman'a
+    ie, aday = _soruda_ev(k, metin, katalog)
+    c = SCV.cevapla(metin, ie, aday, standart=getattr(k, "standart_yazi", ""), fiyat=_fiyat_sorusu(metin) or _teslim_sorusu(metin))
+    if c is not None:
+        return t, _soru_yaniti(k, metin, *c)
+    return t, None
+
+
+def _baska_kalmadi(k: Konusma, t: Talep, katalog: Katalog) -> Karar | None:
+    """"100 metrekareye yakın başka yok mu": o ölçünün evleri zaten gösterildiyse aynı kartlar bir daha gitmez, bayiye söylenir."""
+    ts = {**(k.d.get("taslak") or {}), "alan_m2": t.alan_m2, "pano": None}
+    ts.update({a: v for a, v in (("oda_programi", t.oda_programi), ("yapi_turu", t.yapi_turu)) if v})
+    evler = SC.tek_plan(SC.uygun_adaylar(katalog, ts)) if ts.get("oda_programi") else []
+    if not evler or any(str(a["kod"]).upper() not in _gosterilen_kodlar(k) for a in evler):
+        return None
+    ad = SC.oda_adi(ts["oda_programi"]) + (" çelik" if ts.get("yapi_turu") == "celik" else "")
+    return _bitir(k, Karar(eylem="cevapla", gerekce="başka ev yok",
+                            mesaj=f"{_sayi(float(t.alan_m2))} m² civarında başka {ad} evimiz yok; hepsini gösterdim. Başka m² ya da oda sayısı yazabilirsiniz."))
+
+
+def _ayni_ev(k: Konusma, t: Talep, katalog: Katalog) -> bool:
+    """Mesajdaki oda programı ve m² açık planın eviyle aynı mı ("bu ev 3+1 84 m² değil mi" yeni talep değildir)?"""
+    _, a = _soruda_ev(k, None, katalog)
+    return bool(a) and a.get("oda_programi") == t.oda_programi and t.alan_m2 is not None and abs(float(a.get("katalog_m2") or 0) - float(t.alan_m2)) <= 1.0
+
+
+def _m2_metni(a: dict) -> str:
+    return f"{SC._m2_yazi(a.get('katalog_m2'))} m²"
+
+
+def _sayi(x: float) -> str:
+    return f"{x:g}".replace(".", ",")
+
+
+def _soru_yaniti(k: Konusma, metin: str | None, mesaj: str, haber: bool) -> Karar:
+    if haber:
+        k.patrona_soru = (metin or "").strip()                 # kanal (`worker.isle`) Lokman'a bildirim satırı yazar
+    return _bitir(k, Karar(eylem="cevapla", gerekce="soru: Lokman'a iletildi" if haber else "soru: plandan cevap", mesaj=mesaj))
+
+
 _FIYAT_DOLGU = {"fiyat", "fiyati", "fiyatini", "fiyatlari", "ne", "nedir", "kadar", "kac", "kaca", "para", "lira", "tl", "olur", "acaba",
                 "bunun", "onun", "modelin", "modelinin", "planin", "planinin", "ogrenebilir", "miyim", "miyiz", "alabilir", "verir",
                 "verebilir", "misiniz", "musunuz", "mi", "hocam", "abi", "merhaba", "selam", "su", "sizin", "guncel", "yaklasik"}
@@ -7385,10 +7915,22 @@ def _yeni_plan_revizyonu(k: Konusma, bayi: dict, aday: dict, ts: dict, son: dict
                             mesaj=f"{on_bilgi}{uyg}{not_}Ön onay planınız hazır; plan görseli ve PDF ektedir."))
 
 
+VARYANT_ADI = {"ayna_x": "planı sağ sol ayna yap", "ayna_y": "planı ön arka ayna yap"}
+
+
+def _pencere_istegi(p: dict) -> str:
+    """Çizime işlenemeyen pencere isteğinin yazısı: "Mutfak: 120x120 pencere ekle"."""
+    oda = str(p.get("mahal") or "").strip()
+    oda = SC._kucuk(oda) if oda.isupper() else oda
+    ek = {"ekle": "pencere ekle", "kaldir": "pencereyi kaldır"}.get(p.get("islem"), "pencere")
+    return " ".join(x for x in ((oda[:1].upper() + oda[1:] + ":") if oda else "", str(p.get("olcu") or ""), ek) if x)
+
+
 def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak: str, ts: dict, on_bilgi: str = "") -> Karar:
     ie = json.loads(json.dumps(sablon))
     notlar = []
-    for v in ts.get("varyantlar") or []:
+    not_al = getattr(k, "istek_notu", False)          # İE-50: yapılamayan istek akışı durdurmaz, not edilir (`_istek_notu`)
+    for v in list(ts.get("varyantlar") or []):
         tur = v.get("tur")
         try:
             if tur == "ayna_x":
@@ -7402,9 +7944,9 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
                 if not yeni:
                     return _soru(k, "pencere_olcu", "Pencereyi hangi ölçüye değiştirelim? (120x120, 120x180, 60x40 …)")
                 mahal = p.get("mahal")
-                eslesen = _mahal_eslestir(ie, mahal) if mahal else _mahal_eslestir_metinde(ie, acik)
+                eslesen = _mahal_bul(k, ie, mahal) if mahal else _mahal_eslestir_metinde(ie, acik)
                 if len(eslesen) != 1:
-                    return _oda_sorusu(k, ie, f"Hangi odanın penceresini {yeni} yapalım?", {"tur": "varyant", "aciklama": acik}, eslesen)
+                    return _oda_sorusu(k, ie, f"Hangi odanın penceresini {yeni} yapalım?", {"tur": "varyant", "aciklama": acik}, eslesen, mahal)
                 # G-3/G-4 (29.09): oda ve ölçü belli; değişikliği satır yolu B1 kurallarıyla uygular. Bu mesajda aynı odanın satırı varsa
                 # varyant düşer (not iki kez yazılmaz); yoksa varyant, geldiği mesajdaki sözle satıra çevrilir. Oda parametrede değil yalnız
                 # açıklamada yazılı olsa da (Astra) söz belirsizse B1 sorar: pencere varyant yoluyla sessizce değişmez. BK-29 PR-2: önceki
@@ -7422,11 +7964,19 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
                         satir["soz_niyeti"] = p["soz_niyeti"]
                     ts.setdefault("pencereler", []).append(satir)
                 ts["varyantlar"] = [x for x in ts.get("varyantlar") or [] if x is not v]
+            elif not_al:
+                k.yapilamayan.append(v.get("aciklama") or VARYANT_ADI.get(tur, tur))
+                ts["varyantlar"] = [x for x in ts.get("varyantlar") or [] if x is not v]
             else:
                 return _bitir(k, Karar(eylem="yonlendir", gerekce=f"varyant desteklenmiyor: {tur}",
                                         mesaj=f"\"{v.get('aciklama','')}\" değişikliği otomatik yapılamıyor. " + YONLENDIRME
                                               + " " + PREFABRIK_YAPILABILEN))   # bayi deneyimi tur 1 (S07, S08): ne yapılabildiği söylenir
         except varyant.VaryantHatasi as e:
+            if not_al:
+                k.yapilamayan.append(VARYANT_ADI.get(tur) or v.get("aciklama") or tur)
+                k.not_dus("kural", f"varyant uygulanamadı, not edildi: {tur} ({e})")
+                ts["varyantlar"] = [x for x in ts.get("varyantlar") or [] if x is not v]
+                continue
             return _bitir(k, Karar(eylem="yonlendir", gerekce=f"varyant hatası: {e}", mesaj=f"Değişiklik uygulanamadı ({e}). " + YONLENDIRME))
     if ts.get("yarim_pano"):                          # İE-39 PR-2 (D-90): bayinin yarım pano komutları, şablondan sırayla
         yp = _yarim_pano_uygula(k, ie, ts)
@@ -7451,7 +8001,7 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
             # hata: LLM 'ekle' dedi; B1: LLM boş ya da 'degistir' verince belirsiz söz sessizce değişiklik sayılıyordu):
             #   açık değiştirme sözü → ölçü değişikliği; açık ekleme sözü → ekleme (v0.1'de yönlendirme); ikisi de yoksa → SORULUR.
             # Söz, pencere satırının geldiği mesajdan kaydedilir (soz_niyeti); eski kayıtlarda son mesaja bakılır.
-            eslesen = _mahal_eslestir(ie, p.get("mahal"))
+            eslesen = _mahal_bul(k, ie, p.get("mahal"))
             mevcut = [a for a in ie.get("acikliklar", []) if a["tur"] == "pencere" and a.get("mahal") == (eslesen[0] if len(eslesen) == 1 else None)]
             niyet = p.get("soz_niyeti")
             if niyet is None:   # v1.1.1'den kalan kayıt: İş Emri'ne girmiş satır değişiklik sayılır, yoksa son mesaja bakılır
@@ -7482,15 +8032,19 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
                     k.d["pencere_islem_sorusu"] = (f"{eslesen[0]} odasında zaten bir pencere var ({mevcut[0].get('olcu', '?')}). "
                                                    f"Ölçüsünü {p['olcu']} yapalım mı, yoksa ikinci bir pencere mi ekleyelim? \"değiştir\" ya da \"ekle\" yazmanız yeterli.")
                     return _soru(k, "pencere_islem", k.d["pencere_islem_sorusu"])
+        if p.get("islem") in ("ekle", "kaldir") and not_al:
+            k.yapilamayan.append(_pencere_istegi(p))
+            ts["pencereler"] = [x for x in ts.get("pencereler") or [] if x is not p0]
+            continue
         if p.get("islem") in ("ekle", "kaldir"):
             return _bitir(k, Karar(eylem="yonlendir", gerekce="pencere ekle/kaldır v0.1'de yok",
                                     mesaj="Pencere ekleme/kaldırma otomatik yapılamıyor. " + YONLENDIRME))
         if p.get("islem") == "degistir" or (p.get("olcu") and ie.get("acikliklar")):
             if not p.get("olcu"):
                 return _soru(k, "pencere_olcu", "Pencereyi hangi ölçüye değiştirelim? (120x120, 120x180, 60x40 …)")
-            eslesen = _mahal_eslestir(ie, p.get("mahal"))
+            eslesen = _mahal_bul(k, ie, p.get("mahal"))
             if len(eslesen) != 1:
-                return _oda_sorusu(k, ie, "Hangi odanın penceresi?", {"tur": "satir", "anahtar": list(_pencere_anahtari(p0))}, eslesen)
+                return _oda_sorusu(k, ie, "Hangi odanın penceresi?", {"tur": "satir", "anahtar": list(_pencere_anahtari(p0))}, eslesen, p.get("mahal"))
             oda = _oda_pencereleri(ie, eslesen[0])
             sira = p0.get("pencere_sira")
             if sira is None and len(oda) > 1:                  # BK-29 PR-2: hangi pencere? sözden ya da soruyla (pencere_sira kayda yazılır)
@@ -7506,6 +8060,11 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
                 else:
                     p0["_oda"] = eslesen[0]                 # not aşağıda, örtüşmeler ayrıldıktan sonra
             except varyant.VaryantHatasi as e:
+                if not_al:
+                    k.yapilamayan.append(_pencere_istegi({**p, "mahal": eslesen[0]}))
+                    k.not_dus("kural", f"pencere değişmedi, not edildi: {e}")
+                    ts["pencereler"] = [x for x in ts.get("pencereler") or [] if x is not p0]
+                    continue
                 return _bitir(k, Karar(eylem="yonlendir", gerekce=f"pencere hatası: {e}", mesaj=f"Pencere değişikliği uygulanamadı ({e}). " + YONLENDIRME))
     if ts.get("pencereler"):
         ts["pencereler"] = _tekillestir(_secilenleri_ayir(ts["pencereler"]), "pencereler")   # seçilen pencerenin eski satırı düşer
@@ -7529,6 +8088,8 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
     # İE-20 PR-6: prefabrik talep formundaki standart dışı seçimler (pano yüksekliği, iç duvar, çatı kaplaması …) İş Emri'ne
     if ts.get("form") == "prefabrik":
         notlar += form_ozellik.uygula(ie, ts.get("bina_ozellikleri"), k.d.get("son_is_emri"))
+    elif not_al:                                       # İE-50: sohbette yazılan yükseklik ve iç duvar çizime işlenir
+        notlar += form_ozellik.uygula(ie, {a: v for a, v in (ts.get("bina_ozellikleri") or {}).items() if a in _CIZIME}, k.d.get("son_is_emri"))
     kap_notu = ""
     yk = ts.pop("yazilan_kaplama_pf", None)            # D-188: formsuz talepte yazılan çatı kaplaması (taslak burada tüketilir)
     if yk and not ts.get("form"):
@@ -7540,9 +8101,11 @@ def _is_emri_uret(k: Konusma, bayi: dict, katalog: Katalog, sablon: dict, kaynak
             k.not_dus("kural", "prefabrik: bayinin yazdığı çatı kaplaması çizime işlenmedi, talebe yazıldı (D-188)")
             kap_notu = YAZILAN_KAPLAMA_NOTU
     ie["ozel_istekler"] = list(ts.get("ozel_istekler") or [])
+    if not_al:
+        k.istek_sozleri = list(ie["ozel_istekler"])
     ie.setdefault("eksikler", [])
     son = k.d.get("son_is_emri") or {}
-    if son and (son.get("talep") or {}).get("kaynak") == kaynak and _plan_ozu(ie) == _plan_ozu(son):
+    if son and (son.get("talep") or {}).get("kaynak") == kaynak and _plan_ozu(ie, not_al) == _plan_ozu(son, not_al):
         # BK-29 PR-2: "Hangi pencere?" sorusuna "hiçbiri" dendi ve mesajda başka değişiklik yok: aynı plan yeniden çizilmez, revizyon
         # hakkı harcanmaz; plan açık kalır (karar_ver → _plani_acik_tut). D-86 (Lokman 13 Kasım 21:36 kartı "Değişmedi desin"; tur 4 canlı
         # gözlem 3, …4303 r03 → …4342 r04): aynı değişiklik yeniden istenince de aynı plan yeni numarayla çizilmez; bayiye "Planınız (… rNN)
@@ -7931,6 +8494,19 @@ def _mahal_eslestir(ie: dict, mahal: str | None) -> list[str]:
     return [a for a in adlar if q in varyant._norm(a) or varyant._norm(a) in q]
 
 
+def _mahal_bul(k: Konusma, ie: dict, mahal: str | None) -> list[str]:
+    """`_mahal_eslestir`; planda ayrı mutfak yoksa ve tek salon varsa "mutfak" salondur (açık mutfak; canlı, 27 Aralık 2026 01:04: bayi
+    "mutfak penceresi" yazdı, bot dört kez oda sordu). Bayiye söylenir (`k.mutfak_salonda`)."""
+    out = _mahal_eslestir(ie, mahal)
+    if out or not re.fullmatch(r"(?:acik )?mutfa(?:k|g)\w*", CO.norm(mahal)):
+        return out
+    salon = [m["ad"] for m in ie["mahaller"] if re.search(r"\bsalon|\boturma", CO.norm(m["ad"]))]
+    if len(salon) != 1:
+        return out
+    k.mutfak_salonda = f"Bu planda mutfak {salon[0]} odasının içinde. "
+    return salon
+
+
 def _eski_taslak(k: Konusma) -> bool:
     """Taslağın son değiştiği an (selam ya da genel soru cevabı saymaz); eski durum dosyasında yoksa son kayıt anı."""
     son = k.d.get("taslak_zamani") or k.d.get("guncellendi") or 0
@@ -8087,7 +8663,7 @@ def _seti_kapat(k: Konusma, kod: str) -> None:
 
 
 def _secenekler(k: Konusma, katalog: Katalog, ts: dict, uygun: list[dict] | None = None, tur: str = "alan", referans: dict | None = None,
-                ek_not: str = "", bas: str | None = None, gerekce_on: str = "", yakin: bool = False) -> Karar | None:
+                ek_not: str = "", bas: str | None = None, gerekce_on: str = "", yakin: bool = False, ilk: str = "") -> Karar | None:
     """İE-04: aday kaydından uyan aday varsa seçenek seti. Önce (bir kez) öncelik sorulur; sonra set sunulur. Hiç aday yoksa None
     (çağıran bugünkü davranışa döner). Set kaydı konuşmadadır; kimlikler s:<set>:<kod>; eski set 'eskidi' olur.
     İE-08: `uygun` verilirse (çatı seti, tur 'cati_varyanti') sıra hazırdır, puanlanmaz; çelikte öncelik sorusu hiç sorulmaz (Lokman, 12.10.2026).
@@ -8097,7 +8673,8 @@ def _secenekler(k: Konusma, katalog: Katalog, ts: dict, uygun: list[dict] | None
     if not uygun:
         return None
     celik_mi = ts.get("yapi_turu") == "celik" or SC.celik_seti_mi(uygun)
-    if ts.get("oncelik") is None and len(uygun) >= 2 and not celik_mi and tur != "cati_varyanti" and not yakin:   # İE-37: çatı setinde
+    if ts.get("oncelik") is None and len(uygun) >= 2 and not celik_mi and tur != "cati_varyanti" and not yakin \
+            and not getattr(k, "oncelik_sorulmaz", False):      # İE-50: kayan kartlar açıkken sorulmaz; bayi evleri yan yana görür. İE-37: çatı setinde
                                                                                                     # öncelik yok; D-172: en yakın planlarda da
         k.d["taslak"]["oncelik_soruldu"] = True
         return _soru(k, "oncelik", "Sıralamada ne öne çıksın: bütçe mi, yaşam alanı mı, kısa montaj mı? Fark etmezse \"fark etmez\" yazın.",
@@ -8113,13 +8690,14 @@ def _secenekler(k: Konusma, katalog: Katalog, ts: dict, uygun: list[dict] | None
         k.d["eski_setler"] = k.d["eski_setler"][-5:]
     k.d["secenek_seti"] = st
     test_var = any(a.get("durum") == "test" for a in st["adaylar"])
-    mesaj = SC.cati_mesaji(sirali, referans or sirali[0], bas) if tur == "cati_varyanti" else SC.mesaj_metni(sirali, ts, yakin=yakin)
+    mesaj = SC.cati_mesaji(sirali, referans or sirali[0], bas) if tur == "cati_varyanti" else SC.mesaj_metni(sirali, ts, yakin=yakin, ilk=ilk)
     if test_var:
         mesaj = "[TEST VERİSİ — gerçek seçenek değildir] " + mesaj
     if ek_not:
         mesaj = f"{mesaj}\n\n{ek_not}"
     butonlar = [{"id": f"s:{st['id']}:{a['kod']}", "baslik": f"{a['sira']}. {SC.gosterim(a)}"[:20]} for a in sirali[:SC.EN_COK_GORSEL]]
-    k.d["soru_sayisi"] += 1
+    if not getattr(k, "oncelik_sorulmaz", False):              # İE-50: kart setine bakmak soru değildir; dördüncü sette "Talebi netleştiremedim" geliyordu
+        k.d["soru_sayisi"] += 1
     k.d["son_soru_alani"] = "secenek"
     if k.d["soru_sayisi"] > MAX_SORU:
         return _bitir(k, Karar(eylem="yonlendir", gerekce="soru sınırı", mesaj="Talebi netleştiremedim. " + YONLENDIRME))
@@ -8404,6 +8982,16 @@ def _pencere_secimi(k: Konusma, ie: dict, mahal: str, p0: dict) -> list[int] | K
         # tek pencere ya da çoğul söz ("mutfak pencereleri", "sol ve ön pencereleri", "arka pencereleri"): sözün kapsadığı hepsi
         k.not_dus("kural", f"BK-29: {mahal} penceresi bayinin sözünden seçildi ({'; '.join(_grup_adi(gruplar[i]) for i in kalan)})")
         return sorted(i for j in kalan for i in gruplar[j]["sira"])
+    # İE-50 (canlı, 27 Aralık 2026 01:07): "120x120 yapalım" sorusu zaten 120x120 olan pencereleri de seçenek yazıyordu. Onlar seçenek değildir;
+    # geriye tek pencere kalırsa o değişir. Bu odanın bir penceresi bu ölçüye daha önce çevrildiyse söz o pencere için de olabilir: sorulur.
+    farkli = [i for i in kalan if gruplar[i]["olcu"] != p0.get("olcu")]
+    if farkli and len(farkli) < len(kalan):
+        once = any(r is not p0 and r.get("pencere_sira") and r.get("olcu") == p0.get("olcu") and varyant._norm(r.get("mahal") or "") == varyant._norm(mahal)
+                   for r in k.d["taslak"].get("pencereler") or [])
+        kalan = kalan if once else farkli
+        if len(kalan) == 1 and len(gruplar[kalan[0]]["sira"]) == 1 and not once:
+            k.not_dus("kural", f"{mahal}: öteki pencereler zaten {p0['olcu']}; değişen {_grup_adi(gruplar[kalan[0]])}")
+            return list(gruplar[kalan[0]]["sira"])
     n = len(_oda_pencereleri(ie, mahal))
     if len(kalan) == 1:
         # hakem 5: aynı ölçü ve aynı duvardaki pencereleri bayi ayırt edemez; tekil sözle hepsi sessizce değişmez, sorulur
@@ -8420,7 +9008,8 @@ def _pencere_secimi(k: Konusma, ie: dict, mahal: str, p0: dict) -> list[int] | K
         liste = "; ".join(f"{i}) {_grup_adi(g)}" for i, g in enumerate(secenekler, 1))
         metin = f"{mahal} odasında {n} pencere var. Hangisini {p0['olcu']} yapalım? {liste}."
         butonlar = [{"id": f"q:pencere_secim:{i}", "baslik": _grup_adi(g, kisa=True)} for i, g in enumerate(secenekler, 1)]
-    k.d["pencere_secim"] = {"mahal": mahal, "olcu": p0["olcu"], "satir": list(_pencere_anahtari(p0)), "secenekler": secenekler,
+    k.d["pencere_secim"] = {"mahal": mahal, "olcu": p0["olcu"], "soz": p0.get("soz") or k.d.get("son_metin"),
+                            "satir": list(_pencere_anahtari(p0)), "secenekler": secenekler,
                             "metin": metin, "butonlar": butonlar}
     return _soru(k, "pencere_secim", metin, butonlar)
 
@@ -8461,23 +9050,51 @@ def _pencere_secim_cevabi(metin: str | None, secenekler: list[dict]) -> list[int
     return kalan if len(kalan) == 1 else None
 
 
-def _oda_sorusu(k: Konusma, ie: dict, soru: str, hedef: dict, eslesen: list[str] | None = None) -> Karar:
+PENCERE_SORULARI = ("pencere_secim", "pencere_mahal", "pencere_islem", "pencere_olcu")
+
+
+def _ayni_pencere_istegi(r: dict, secilen: dict, ps: dict) -> bool:
+    """LLM bir sözü iki satır yazabilir ("salon penceresi 280x210" → SALON ve SALON VE MUTFAK; canlı, 27 Aralık 2026 00:00). İkinci satır:
+    ölçüsü aynı ya da henüz okunmamış, penceresi seçilmemiş, sorulan odanın adını taşıyor ve bayinin sözü o adı ayrıca anmıyor."""
+    if r.get("pencere_sira") is not None or r.get("islem") == "ekle" or r.get("olcu") not in (None, secilen.get("olcu")):
+        return False
+    ad, oda = (set(CO.norm(x or "").split()) - {"ve"} for x in (r.get("mahal"), ps.get("mahal")))
+    if not ad or not ad <= oda:
+        return False
+    ayri = ad - set(CO.norm(secilen.get("mahal") or "").split())
+    soz = CO.norm(ps.get("soz") or "").split()
+    return not (ayri and all(any(w.startswith(_govde(a)) for w in soz) for a in ayri))
+
+
+def _tam_talep(t: Talep) -> bool:
+    """Mesaj tek başına yeni bir ev talebi mi: oda programı ile m² ya da dış ölçü birlikte."""
+    return bool(t.oda_programi and (t.alan_m2 is not None or (t.dis_olcu is not None and (t.dis_olcu.en_m or t.dis_olcu.boy_m))))
+
+
+def _oda_sorusu(k: Konusma, ie: dict, soru: str, hedef: dict, eslesen: list[str] | None = None, istenen: str | None = None) -> Karar:
     """"Hangi odanın penceresi?" sorusu; seçenekler pencereli odalar (bayinin sözü birkaç odaya uyuyorsa yalnız onlar), her odaya bir
     düğme (3'ten çoksa liste; q:pencere_mahal:<n>). hedef: cevabın yazılacağı bekleyen istek (varyant ya da pencere satırı)."""
     odalar = [m["ad"] for m in ie["mahaller"] if any(a.get("mahal") == m["ad"] for a in ie["acikliklar"] if a["tur"] == "pencere")]
     if eslesen and len(eslesen) > 1:
         odalar = [o for o in odalar if o in eslesen] or odalar
-    metin = f"{soru} Seçenekler: {', '.join(odalar)}."
+    # İE-50 (canlı, 27 Aralık 2026 01:04): "mutfak penceresi" istendi, planda ayrı mutfak yok; bayi sorunun nedenini görmüyordu
+    yok = f"Bu planda ayrı {SC._kucuk(istenen)} yok. " if istenen and not eslesen and len(istenen) <= 30 else ""
+    metin = f"{yok}{soru} Seçenekler: {', '.join(odalar)}."
     butonlar = [{"id": f"q:pencere_mahal:{i}", "baslik": ad[:20]} for i, ad in enumerate(odalar[:10], 1)]
-    k.d["pencere_mahal_sorusu"] = {"odalar": odalar[:10], "hedef": hedef, "metin": metin, "butonlar": butonlar}
+    k.d["pencere_mahal_sorusu"] = {"odalar": odalar[:10], "hedef": hedef, "metin": metin, "butonlar": butonlar, **({"istenen": istenen} if yok else {})}
     return _soru(k, "pencere_mahal", metin, butonlar)
 
 
 def _oda_cevabi(metin: str | None, odalar: list[str]) -> str | None:
     """Oda sorusunun kısa cevabı: düğme ("seçenek 2") ya da oda adı ("Oda 1", "ODA 1", "salon"). Yalnız numara yazılırsa oda adındaki
     numarayla karışır ("2" → "ODA 2" mi ikinci seçenek mi?): cevap sayılmaz, soru yinelenir (K21)."""
-    if not metin or not odalar or len(metin.split()) > 4 or _olcu_bul(metin):
+    if not metin or not odalar or _olcu_bul(metin):
         return None
+    if len(metin.split()) > 4:                        # "mutfak salonun içinde işte, salon" (canlı, 27 Aralık 2026 01:05): tek oda anan kısa cümle
+        if len(metin.split()) > 8 or _olumsuz_ya_da_soru(metin):
+            return None
+        gecen = [o for o in odalar if varyant._norm(o) and varyant._norm(o) in varyant._norm(metin)]
+        return gecen[0] if len(gecen) == 1 else None
     m = re.fullmatch(r"\s*se[cç]enek\s+(\d{1,2})\s*", metin, re.IGNORECASE)
     if m:
         i = int(m.group(1))
@@ -8548,9 +9165,11 @@ def _bekleyen_olcuyu_yaz(ts: dict, olcu: str) -> bool:
     return yazildi
 
 
-def _plan_ozu(ie: dict) -> str:
-    """Planın bayinin gördüğü içeriği (numara, tarih, varsayım notları ve talep metni hariç): aynıysa plan değişmemiştir."""
-    o = {a: b for a, b in ie.items() if a not in ("is_emri_no", "revizyon", "talep", "kunye", "varsayimlar")}
+def _plan_ozu(ie: dict, yalniz_cizim: bool = False) -> str:
+    """Planın bayinin gördüğü içeriği (numara, tarih, varsayım notları ve talep metni hariç): aynıysa plan değişmemiştir.
+    `yalniz_cizim` (İE-50): yalnız talebe yazılan özellik ve not edilen istek yeni revizyon çizdirmez."""
+    disi = ("is_emri_no", "revizyon", "talep", "kunye", "varsayimlar") + (("bina_ozellikleri", "ozel_istekler") if yalniz_cizim else ())
+    o = {a: b for a, b in ie.items() if a not in disi}
     o["_musteri"] = (ie.get("talep") or {}).get("musteri_adi") or ""
     o["_sevk"] = (ie.get("kunye") or {}).get("sevk_adresi") or ""
     return json.dumps(o, sort_keys=True, ensure_ascii=False)
@@ -8815,6 +9434,12 @@ def _bitir(k: Konusma, karar: Karar) -> Karar:
         k.d["bekleyen_onay"] = karar.is_emri.get("is_emri_no") if karar.is_emri else None
         k.d["asama"] = "onay_bekliyor"
         k.d["soru_sayisi"] = 0      # BK-29: soru hakkı (MAX_SORU) her planda yenilenir; prefabrikte talebin soruları revizyonda tükeniyordu
+        kaynak = str(((karar.is_emri or {}).get("talep") or {}).get("kaynak") or "")
+        if yeni_rev > 1 and k.d.get("plan_taslagi") is not None and k.d.get("plan_kaynagi"):     # İE-50: "önceki hâline dönelim"
+            k.d["onceki_planlar"] = ((k.d.get("onceki_planlar") or []) + [{"rev": yeni_rev - 1, "kaynak": k.d["plan_kaynagi"], "taslak": k.d["plan_taslagi"]}])[-4:]
+        elif yeni_rev <= 1:
+            k.d.pop("onceki_planlar", None)
+        k.d["plan_kaynagi"] = kaynak
         k.d["plan_taslagi"] = json.loads(json.dumps(k.d.get("taslak") or {}))   # BK-29: planı üreten taslak; geri çevrilen istekten sonra buna dönülür
     elif karar.eylem == "yonlendir":
         k.d["asama"] = "yonlendirildi"; k.d["taslak"] = {}; k.d["soru_sayisi"] = 0   # insana devredildi; taslak kapanır

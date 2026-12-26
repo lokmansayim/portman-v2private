@@ -48,10 +48,13 @@ def giden(depo, g: dict) -> list[dict]:
 
 
 def plan_seti(depo, ayar: dict) -> tuple[dict, list[dict]]:
-    """"85 m² 2+1 prefabrik" → öncelik sorusu → "fark etmez" → üç planlı set."""
-    isle(depo, mesaj("85 m² 2+1 prefabrik", talep(ozet="85 m² 2+1", alan_m2=85, oda_programi="2+1", yapi_turu="prefabrik"), bayi=BAYI_KART), ayar)
-    g = mesaj("fark etmez", talep(ozet="fark etmez"), bayi=BAYI_KART)
+    """"85 m² 2+1 prefabrik" → üç planlı set. Kayan kart açıkken öncelik sorulmaz (İE-50); kapalıyken önce o soru gelir."""
+    g = mesaj("85 m² 2+1 prefabrik", talep(ozet="85 m² 2+1", alan_m2=85, oda_programi="2+1", yapi_turu="prefabrik"), bayi=BAYI_KART)
     r = isle(depo, g, ayar)
+    if not (isinstance(ayar.get("kayan_kart"), dict) and ayar["kayan_kart"].get("acik") is True):
+        assert r["eylem"] == "sor", r
+        g = mesaj("fark etmez", talep(ozet="fark etmez"), bayi=BAYI_KART)
+        r = isle(depo, g, ayar)
     assert r["eylem"] == "secenek", r
     return tek(depo, "SELECT id, adaylar FROM secenek_setleri WHERE durum = 'acik'"), giden(depo, g)
 

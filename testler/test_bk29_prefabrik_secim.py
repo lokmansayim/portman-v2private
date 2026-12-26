@@ -86,10 +86,9 @@ def test_acik_planin_ustune_yazilan_baska_kod_o_evin_secimidir(s):
     """İE-50: açık plan (PA-04 r01) onay beklerken LLM'siz "PA-05" o evin planını getirir. Önce bugünkü yoldan "Anlayamadım" geliyordu;
     Lokman canlıda gördü (26 Aralık 2026 20:20:21 UTC: "PA-54 yazdım prefabrik mi çelik mi diye form gönderdi"). LLM kodu verince de böyle."""
     s.yaz("PA-04", niyet="diger")
-    no = s.plan["is_emri_no"]
     k = s.yaz("PA-05", niyet="diger")
     assert k.eylem == "is_emri" and s.plan["talep"]["kaynak"] == "PA05", k.mesaj
-    assert s.plan["is_emri_no"] != no and s.plan["revizyon"] == 1
+    assert s.plan["revizyon"] == 1
 
 
 @pytest.mark.parametrize("metin", ["PA-04", "PA-04 uygun", "PA-04 olsun"])

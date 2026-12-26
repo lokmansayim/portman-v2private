@@ -500,6 +500,13 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     import standart_adimi as SA                      # İE-50 (D-277): onaydan sonra Standartlar formu, özet, teklif isteği
     k.standart_adimi_acik = SA.acik(settings) and form_kimligi(settings, "standart") is not None      # kapalıysa bugünkü yol
     k.adim_durumu = SA.durum_cevabi(k.d)
+    k.standart_yazi = SA.standart_yazisi()           # İE-50: "neler dahil" sorusunun cevabı (formun standartları)
+    k.istek_notu = SA.acik(settings)                 # İE-50: yapılamayan istek akışı durdurmaz, not edilir (Lokman, 26 Aralık 2026 20:34:42)
+    import ayarlar as AY
+    import onay_kapisi as OK                         # İE-50: "Teklif iste"den sonra plan önce Lokman'a gider
+    k.onay_kapisi_acik = OK.acik(settings)
+    k.oncelik_sorulmaz = AY.acik_mi(settings, "kayan_kart")   # İE-50 (Lokman, 26 Aralık 2026 21:03: "yeni özellikler
+                                                                                    # kalsın eskiler karışıklık olmasın"): evler hemen gelir
     son0 = k.d.get("son_is_emri") or {}
     # D-101: revizyon (prefabrik ve çelik) talebin numarasını taşır. O numaranın sıradaki revizyon klasörü doluysa (kaydı yazılamamış yarım bir
     # işin klasörü; `kalici._yerlestir` üzerine yazmaz ve iş sıraya geri dönerdi) bu iş yeni numara alır: iş aynı klasörde dönüp durmaz.
@@ -721,10 +728,13 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         sonuc["form_sunuldu"] = "standart"
     elif adim.get("ardindan"):                                  # bayi özellikleri daha önce seçti: doğrudan özet
         ekle_satir(ozet_satiri(gelen, k, adim["metin"], proje_koku, katman))
+    teklif_istendi = False
     if adim.get("ardindan") or adim.get("teklif"):
         import sablonlar as S
         kod = S.bayi_kodu(bayi, sender)
-        if adim.get("teklif"):
+        if adim.get("teklif") and k.onay_kapisi_acik:
+            teklif_istendi = True                     # Lokman'a kontrol mesajını `onay_kapisi.teklif_kancasi` yazar (kalıcı akış)
+        elif adim.get("teklif"):
             patrona(SA.teklif_bildirimi(k.d, katalog, kod), sablon=True, is_emri_no=_form_plani(k.d)[0])
         elif adim.get("ilk"):
             patrona(SA.onay_bildirimi(k.d, kod))
@@ -732,6 +742,8 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         sonuc["standart_adimi"] = (k.d.get("standart_adimi") or {}).get("durum")
     if cizim_ek.get("patrona"):
         patrona(cizim_ek["patrona"])
+    if getattr(k, "patrona_soru", None):             # İE-50: cevabı kayıtta olmayan soru ya da geciken iş (`beyin/soru_cevap.py`)
+        patrona(f"Portman: {kim} soruyor: \"{maske_numaralar(k.patrona_soru)[:300]}\". Panelden cevaplayabilirsiniz.", sablon=True)
     if teknik:
         ekle(teknik.strip())
     if cizim and not cizim["passed"]:
@@ -748,7 +760,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         model_notu = f" Katalog notu ({model['code']}): {model['not']}" if model and model.get("not") else ""   # D-07: yalnız Patron'a
         patrona(f"Portman yönlendirme: {kim} — {karar.gerekce}.{model_notu} Mesaj: \"{maske_numaralar(gelen.get('text') or '')[:300]}\"",
                 sablon=True, is_emri_no=sonuc.get("is_emri_no"))
-    return {"satirlar": satirlar, "sonuc": sonuc, **({"plan_uretimi": pu_kayit} if pu_kayit else {}),
+    return {"satirlar": satirlar, "sonuc": sonuc, **({"teklif_istendi": True} if teklif_istendi else {}), **({"plan_uretimi": pu_kayit} if pu_kayit else {}),
             **({"okuma_kiyasi": okuma_k} if okuma_k else {})}
 
 
@@ -1066,7 +1078,8 @@ def form_sunusu(gelen: dict, karar, k, bayi: dict | None, settings: dict, metin:
     if karar.soru_alani == "revizyon_ne" and karar.eylem == "sor" and no and form_kimligi(settings, "revizyon"):
         return ("revizyon", TF.revizyon_tokeni(no, rev), {"plan": f"{no} r{rev:02d} planı için değişikliğinizi yazın; isterseniz dosya da ekleyin."},
                 no, rev)
-    if (karar.eylem == "sor" and karar.soru_alani in FORM_SORULARI) or (karar.eylem == "cevapla" and karar.gerekce in FORM_CEVAPLARI):
+    if (karar.eylem == "sor" and karar.soru_alani in FORM_SORULARI) or (karar.eylem == "cevapla" and karar.gerekce in FORM_CEVAPLARI
+                                                                                   and not (karar.gerekce == "anlaşılmadı" and no and k.d.get("asama") == "onay_bekliyor")):
         taslak = (k.d.get("taslak") if k.d.get("asama") == "topluyor" else None) or None
         return talep_formu_sunusu(gelen, bayi, taslak, settings)
     return None

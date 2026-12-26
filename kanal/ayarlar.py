@@ -68,6 +68,8 @@ VARSAYILAN = {
     # İE-50 (D-277; Lokman, 25 Aralık 2026 07:17:41 UTC "Çatı seçiminden sonra, fiyattan önce"): prefabrik plan (ve çatı) onaylanınca
     # Standartlar formu, sonra özet, sonra teklif isteği (kanal/standart_adimi.py; LLM yok). Formun kimliği (`talep_formu.standart_flow_id`)
     # ve mesaj katmanı gerekir. Kapalıyken onaydan sonra bugünkü "Teklif aşamasına geçiliyor." cevabı.
+    # `onay_kapisi` (Lokman, 26 Aralık 2026 20:34:42 UTC "en son bana veya mühendise gider"): "Teklif iste"den sonra plan önce Lokman'a gider
+    # (kanal/onay_kapisi.py). Yalnız `true` yazılırsa açıktır; kapalıyken "teklif istiyor" bildirimi gider.
     "standart_adimi": {"acik": False},
     # İE-49 (D-276): gönderici cevap verilecek mesajı "okundu" yapar (mavi tik), iş sürerken "yazıyor" gösterir. Mesaj değildir, ücreti yoktur.
     "okundu_yaziyor": {"acik": False},

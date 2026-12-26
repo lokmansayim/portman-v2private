@@ -155,6 +155,9 @@ def coz(gelen: dict, d: dict | None, giden_bul=None) -> dict:
     if d.get("son_soru_alani") != a:
         return {"gecerli": False, "kimlik": kimlik, "neden": "soru artık askıda değil",
                 "mesaj": "Bu buton cevaplanmış ya da kapanmış bir soruya ait; güncel isteğinizi yazın."}
+    if a == "oda_programi" and re.fullmatch(r"[1-5]\+[01]", b):                # İE-50: "Kaç odalı ev gerekiyor?" düğmesi
+        return {"gecerli": True, "tur": "soru", "kimlik": kimlik, "metin": b, "talep": _talep("yeni_talep", f"{b} ev", oda_programi=b),
+                "not": f"soru butonu: {a} = {b}"}
     metin = KISA_CEVAP.get(a, {}).get(b)
     if metin is None:
         return {"gecerli": False, "kimlik": kimlik, "neden": "bilinmeyen kısa cevap", "mesaj": "Bu cevabı tanıyamadım; lütfen yazarak cevaplayın."}

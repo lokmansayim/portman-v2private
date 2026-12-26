@@ -28,6 +28,8 @@ YENIDEN_METNI = "Özellikleri formda seçin. Form standartlarla açılır."
 FORMDA_METNI = "Bu seçim Standart özellikler formunda. Formu açın, seçin ve gönderin."
 KALSIN_SORUSU = "Özellikler standart kalsın mı? Değişiklik varsa formu açın."
 OZET_SONU = "Özet doğruysa \"Teklif iste\" düğmesine basın."
+TEKLIF_HAZIRLANIR = "PortatifEv fiyatı hazırlar ve size gönderir."
+KONTROLDE = "Planınız PortatifEv'de kontrol ediliyor. Sonucu bu sohbete yazacağız."
 DUGMEYE_BASIN = "Teklif için \"Teklif iste\" düğmesine basın. Değişiklik varsa \"Değiştir\" düğmesine basın."
 NEYI_SORUSU = "Neyi değiştirelim?"
 DIS_160 = "Dış duvar 160 mm çizimde gösterilmez; çizim 100 mm duvarla hazırlanır."
@@ -97,6 +99,8 @@ def durum_cevabi(d: dict) -> str:
                 "Fiyat ve teslim süresi teklifte yazar.")
     if st and st.get("durum") == "ozet":
         return f"Özetiniz ({etiket(d)}) hazır. {OZET_SONU} Fiyat ve teslim süresi teklifte yazar."
+    if st and st.get("kontrolde"):
+        return f"Teklif isteğiniz kayıtlı ({etiket(d)}). {KONTROLDE} Fiyat ve teslim süresi teklifte yazar."
     return ""
 
 
@@ -173,6 +177,12 @@ def bilinen_secim(d: dict) -> tuple[dict, dict] | None:
     if ts.get("form") == "prefabrik" and all(a in bo for a in STANDART_BO):   # prefabrik talep formunun ikinci ekranı
         return {a: v for a, v in bo.items() if a in STANDART_BO or a == TF.EK_OZELLIK}, dict(ts.get("musteri") or {})
     return None
+
+
+def standart_yazisi() -> str:
+    """Prefabrik evin standart özellikleri tek cümlede ("neler dahil" sorusu); kaynak formun seçili gelen değerleri (`TF.STANDART`)."""
+    return "Standart özellikler: " + ", ".join(("" if ad == "tavan" else f"{TF.OZELLIK_ADI[ad]} ") + izinli[TF.STANDART[ad]]
+                                               for ad, (izinli, _) in TF.OZELLIKLER.items()) + "."
 
 
 def standart_disi(ie: dict, bo: dict) -> list[str]:
@@ -358,13 +368,16 @@ def _teklif_iste(k, katalog) -> tuple:
     from beyin import karar as KR
     st, e = k.d["standart_adimi"], etiket(k.d)
     if st["durum"] == "teklif":
-        return _cevap(k, f"Teklif isteğiniz kayıtlı ({e}). PortatifEv fiyatı hazırlar ve size gönderir.", "teklif isteği zaten var"), {}
+        return _cevap(k, f"Teklif isteğiniz kayıtlı ({e}). " + (KONTROLDE if st.get("kontrolde") else TEKLIF_HAZIRLANIR), "teklif isteği zaten var"), {}
     no, rev = _plan(k.d)
     yeni_onay = k.d.get("onaylanan") != [no, rev]             # özet yeni revizyonla geldiyse bu düğme o revizyonun onayıdır
     st["durum"] = "teklif"
     k.d.update(asama="onaylandi", son_soru_alani=None, onaylanan=[no, rev])
     k.not_dus("kural", f"bayi teklif istedi: {e}" + ("; özetteki revizyon onaylandı" if yeni_onay else ""))
-    karar = _cevap(k, f"Teklif isteğinizi aldım ({e}). PortatifEv fiyatı hazırlar ve size gönderir.", KR.PLAN_ONAYI if yeni_onay else TEKLIF_ISTENDI)
+    if getattr(k, "onay_kapisi_acik", False):                 # sondaki onay kapısı: plan önce Lokman'a gider (kanal/onay_kapisi.py)
+        st["kontrolde"] = True
+    karar = _cevap(k, f"Teklif isteğinizi aldım ({e}). " + (KONTROLDE if st.get("kontrolde") else TEKLIF_HAZIRLANIR),
+                   KR.PLAN_ONAYI if yeni_onay else TEKLIF_ISTENDI)
     karar.revizyon = rev
     return karar, {"teklif": True}
 
