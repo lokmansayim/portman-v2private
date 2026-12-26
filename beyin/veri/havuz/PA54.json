@@ -23,7 +23,7 @@
   "brut_m2": 51.96,
   "pano": 38,
   "pencere": 5,
-  "kapi": 3,
+  "kapi": 4,
   "odalar": {
    "SALON+MUTFAK": 24.26,
    "WC": 3.38,
@@ -32,7 +32,7 @@
   }
  },
  "kaynak": {
-  "metin": "HD-220 montaj paftasından (DWG HD-220;1, plan 69) İş Emri (İE-43, disk arşivi Parti 2; ad yok; paftanın başlığı 52 m², brüt 51,96). Havuz: D-174 (Lokman 28 Kasım 2026 20:43:37 kartı \"Onaylıyorum, böyle kalsın\": banyo duvarının ucunda yarım pano; 20:55:21 kartı \"Onaylıyorum, Motor'daki gibi\": beşik). Asıl uygulanmış proje: D-103.",
+  "metin": "HD-220 montaj paftasından (DWG HD-220;1, plan 69) İş Emri (İE-43, disk arşivi Parti 2; ad yok; paftanın başlığı 52 m², brüt 51,96). Havuz: D-174 (Lokman 28 Kasım 2026 20:43:37 kartı \"Onaylıyorum, böyle kalsın\": banyo duvarının ucunda yarım pano; 20:55:21 kartı \"Onaylıyorum, Motor'daki gibi\": beşik). Asıl uygulanmış proje: D-103. WC kapısı paftanın elektrik planından eklendi (HD-220;1, plan 71): D-283 (Lokman kartı 26 Aralık 2026 17:35:54 UTC \"Evet, resimdeki gibi eklensin\").",
   "dosya": "testler/havuz/is_emirleri/HD220.json",
   "ayna": null,
   "karar": "D-174",
@@ -59,7 +59,7 @@
      "60x40": 1
     },
     "dis_kapi": 1,
-    "ic_kapi": 2,
+    "ic_kapi": 3,
     "veranda": 0,
     "kat": 1
    }

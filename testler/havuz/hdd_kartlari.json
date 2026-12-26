@@ -502,7 +502,7 @@
    },
    "dis_kapi_adedi": null,
    "ic_kapi_adedi": null,
-   "kapi_adedi": 3,
+   "kapi_adedi": 4,
    "veranda_adedi": 0,
    "kart_sha256": "49593e3bdee38ba441cd8a38dc2607d19b2926b6b8a479acb68e5d1a4231a50d",
    "kaynak": {
@@ -517,7 +517,8 @@
    },
    "varsayim": [
     "Dış ölçü 888,5 × 584,75 cm, verandasız: brüt 51,96 m², paftanın başlığı 52 m².",
-    "Banyo duvarının ucunda ucu boşta yarım pano (D-167); çatı beşik 8 makas (Lokman kartı 28 Kasım 2026 20:55:21, D-174)."
+    "Banyo duvarının ucunda ucu boşta yarım pano (D-167); çatı beşik 8 makas (Lokman kartı 28 Kasım 2026 20:55:21, D-174).",
+    "Kapı 4: WC kapısı paftanın elektrik planında (plan 71) çizili, ölçülü planda (plan 69) değil (D-283)."
    ]
   },
   "HD-217": {
