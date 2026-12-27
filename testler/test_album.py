@@ -140,7 +140,14 @@ def test_talep_formu_resimleri_onaylanan_resimler():
     ("prefabrik_resimli", "prefabrik", {"kat", "oda", "kaplama", "cati_rengi", "yukseklik", "dis_duvar", "ic_duvar", "tavan", "pencere_rengi", "ek"}),
     ("celik_resimli", "celik2", {"kat", "oda", "kaplama", "cati_rengi", "pencere_rengi", "dis_duvar", "ic_duvar", "ek"})])
 def test_talep_formu_yalniz_gorunuste_degisir(resimli, kaynak, degisen):
+    """Resimli form kaynağından yalnız görünüşte ve kalkan "Önceliğiniz" sorusunda ayrılır (D-286; Lokman, 27 Aralık 2026 05:28:46 UTC:
+    "bu formu komple kaldıracaktın"). Soru hem ekrandan hem gönderilen cevaptan çıkar."""
     r, s = TF.tanim(resimli), TF.tanim(kaynak)
+    ilk = s["screens"][0]["layout"]
+    assert [c["name"] for c in ilk["children"] if c.get("name") == "oncelik"] == ["oncelik"] and "oncelik" not in json.dumps(r)
+    ilk["children"] = [c for c in ilk["children"] if c.get("name") != "oncelik"]
+    gonder = s["screens"][1]["layout"]["children"][-1]["on-click-action"]["payload"]
+    assert gonder.pop("oncelik") == "${screen.%s.form.oncelik}" % s["screens"][0]["id"]
     assert r["version"] == s["version"] and [e["id"] for e in r["screens"]] == [e["id"] for e in s["screens"]]
     fark = set()
     for a, b in zip(r["screens"], s["screens"]):
