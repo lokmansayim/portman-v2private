@@ -24,9 +24,8 @@ def s(tmp_path) -> Sohbet:
 
 
 def _set(s: Sohbet) -> list[str]:
-    """Tek kat prefabrik, 2+1, 85 m² → öncelik → bütçe: set PA-06, PA-04, PA-05 (canlının kabul kümesiyle)."""
-    s.yaz("Tek kat prefabrik, 2+1, 85 m²", yapi_turu="prefabrik", kat_sayisi=1, oda_programi="2+1", alan_m2=85)
-    k = s.dugme("q:oncelik:butce")
+    """Tek kat prefabrik, 2+1, 85 m² → set PA-06, PA-05, PA-04 (canlının kabul kümesiyle)."""
+    k = s.yaz("Tek kat prefabrik, 2+1, 85 m²", yapi_turu="prefabrik", kat_sayisi=1, oda_programi="2+1", alan_m2=85)
     assert k.eylem == "secenek"
     return [a["kod"] for a in s.k.d["secenek_seti"]["adaylar"]]
 
@@ -35,14 +34,14 @@ def _set(s: Sohbet) -> list[str]:
 @pytest.mark.parametrize("metin", ["PA-04 olsun", "PA04", "pa 04 olsun lütfen"])
 def test_a5_sette_yazili_kod(s, metin, niyet):
     """A5: LLM kodu vermese de bayinin yazdığı kod seçimdir; set "seçildi" kapanır."""
-    assert _set(s) == ["PA06", "PA04", "PA05"]
+    assert _set(s) == ["PA06", "PA05", "PA04"]
     k = s.yaz(metin, niyet=niyet)
     assert k.eylem == "is_emri" and s.plan["talep"]["kaynak"] == "PA04", k.mesaj
     assert s.k.d["secenek_seti"]["durum"] == "secildi" and s.k.d["secenek_seti"]["secilen_kod"] == "PA04"
 
 
 @pytest.mark.parametrize("niyet", ["yeni_talep", "diger"])
-@pytest.mark.parametrize("metin, kod", [("3", "PA05"), ("üçüncü", "PA05"), ("2 olsun", "PA04")])
+@pytest.mark.parametrize("metin, kod", [("3", "PA04"), ("üçüncü", "PA04"), ("2 olsun", "PA05")])
 def test_a6_prefabrik_sette_yazili_numara(s, metin, kod, niyet):
     """A6: "3" düğmeyle aynıdır (prefabrikte de); LLM'in bu kısa cevaba verdiği niyet yok sayılır."""
     _set(s)

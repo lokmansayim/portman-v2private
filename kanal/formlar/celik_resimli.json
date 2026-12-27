@@ -1,5 +1,6 @@
 {
   "kaynak": "celik2",
+  "cikar": ["oncelik"],
   "al": {"prefabrik_resimli": ["kat", "oda"], "standart_resimli": ["kaplama", "cati_rengi", "pencere_rengi"]},
   "alanlar": {
     "dis_duvar": {

@@ -43,7 +43,7 @@ def test_sayfa_yayin_denetiminden_gecer(sayfa):
     assert sorun == [] and bilgi["baslik"] == "Portman WhatsApp Kılavuzu"
     assert "__VERI__" not in s and "__GORSELLER__" not in s
     veri = json.loads(re.search(r"const VERI=(\{.*?\});\n", s).group(1))
-    assert [len(b["adimlar"]) for b in veri["bolumler"]] == [8, 7, 4]
+    assert [len(b["adimlar"]) for b in veri["bolumler"]] == [6, 7, 4]      # D-286: "Portman önceliği sorar" ve düğmesi (iki adım) kalktı
     gorsel = json.loads(re.search(r"const IMG=(\{.*?\});\n", s).group(1))
     assert sorted(gorsel) == ["cati", "kaynak", "plan", "plan3", "r02", "set", "yerlesim"]
     assert all(v.startswith("data:image/jpeg;base64,") for v in gorsel.values())

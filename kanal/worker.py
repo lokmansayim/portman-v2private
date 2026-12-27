@@ -408,12 +408,11 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
                 patrona(f"Portman: {kim} revizyon formuna dosya ekledi; panelden bakabilirsiniz.")
         elif not medya:
             metin_kural = ""                          # formun özeti kural katmanına bayinin sözü diye gitmez
-            if form.get("form") == "prefabrik":       # İE-20 PR-6: öncelik formda seçildi (sohbette sorulmaz); ölçü ve seçimler ön notta
+            if form.get("form") == "prefabrik":       # İE-20 PR-6: ölçü ve seçimler ön notta
+                k.prefabrik_formu = {}                # `karar._form_izi` taslağa yazar
+            if form.get("form") == "celik":           # İE-20 PR-9 (D-93): dış duvar 140 mm karkas formda seçildi
                 import talep_formu as TF
-                k.prefabrik_formu = {"oncelik": TF.oncelik(form)}     # `karar._form_izi` taslağa yazar
-            if form.get("form") == "celik":           # İE-20 PR-9 (D-93): öncelik ve dış duvar 140 mm karkas formda seçildi
-                import talep_formu as TF
-                k.celik_formu = {"oncelik": TF.celik_onceligi(form), "dis140": TF.celik_dis140(form),
+                k.celik_formu = {"dis140": TF.celik_dis140(form),
                                  "kaplama": TF.celik_kaplamasi(form),                  # İE-20 PR-11 (D-97): çizime işlenen çatı kaplaması
                                  "anahtarlar": TF.celik_anahtarlari()}                # `karar._form_izi` taslağa yazar
             if form.get("dosyalar") and not form_on:

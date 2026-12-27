@@ -30,7 +30,6 @@ def s(tmp_path) -> Sohbet:
 
 def _plan(s, metin, **llm):
     s.yaz(metin, niyet="yeni_talep", oda_programi="2+1", alan_m2=80, yapi_tipi="prefabrik", **llm)
-    s.yaz("fark etmez", niyet="soru")
     return s.yaz("PA-04", niyet="yeni_talep", katalog_kodu="PA04")
 
 

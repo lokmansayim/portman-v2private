@@ -47,7 +47,7 @@ def test_m2_en_yakin_tek_plan(h):
     assert [b["baslik"] for b in k.butonlar] == ["1. PA-13"] and "Dış ölçü" not in k.mesaj
 
 
-def test_m2_en_yakin_uc_plan_oncelik_sorulmaz(h):
+def test_m2_en_yakin_uc_plan(h):
     k = h.yaz("1+1 30 metrekare küçük bir ev", oda_programi="1+1", alan_m2=30)
     assert k.eylem == "secenek"
     assert k.mesaj.startswith("30 m² civarı 1+1 için tam uyan plan yok. En yakın 1+1 planlar aşağıda.")
@@ -68,7 +68,7 @@ def test_m2_yuzde_elliden_uzak_plan_sunulmaz(h):
 
 def test_tam_uyan_plan_varken_bugunku_set(s):
     k = s.yaz("2+1 85 m2 prefabrik", yapi_turu="prefabrik", oda_programi="2+1", alan_m2=85)
-    assert (k.eylem, k.soru_alani) == ("sor", "oncelik")
+    assert (k.eylem, k.soru_alani) == ("secenek", "secenek")
 
 
 # ── 2. selam ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -78,7 +78,7 @@ def test_tam_uyan_plan_varken_bugunku_set(s):
                                        ("Selam abi 2+1 prefabrik 70 m2", "Merhaba. ")])
 def test_selamla_baslayan_talep(s, metin, on):
     k = s.yaz(metin, yapi_turu="prefabrik", oda_programi="2+1", alan_m2=70)
-    assert k.mesaj.startswith(on + "Sıralamada ne öne çıksın")
+    assert k.mesaj.startswith(on + "70 m² civarı 2+1 için ")
 
 
 def test_selam_yalniz_ilk_mesajda(s):
@@ -91,7 +91,7 @@ def test_selam_yalniz_ilk_mesajda(s):
 
 def test_selamsiz_talep_bugunku_gibi(s):
     k = s.yaz("2+1 prefabrik 70 m2", yapi_turu="prefabrik", oda_programi="2+1", alan_m2=70)
-    assert k.mesaj.startswith("Sıralamada ne öne çıksın")
+    assert k.mesaj.startswith("70 m² civarı 2+1 için ")
 
 
 # ── 3. müşteriye gönderme ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -136,10 +136,9 @@ def test_iki_kat_celik_bugunku_gibi(s):
 # ── 6. seçenek mesajı ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def test_secenek_metni_sade(s):
-    s.yaz("2+1 70 m2 prefabrik", yapi_turu="prefabrik", oda_programi="2+1", alan_m2=70)
-    k = s.dugme("q:oncelik:yasam")
+    k = s.yaz("2+1 70 m2 prefabrik", yapi_turu="prefabrik", oda_programi="2+1", alan_m2=70)
     assert k.eylem == "secenek"
-    assert k.mesaj.startswith("70 m² civarı 2+1 için ") and " plan var. Öncelik: yaşam alanı." in k.mesaj
+    assert k.mesaj.startswith("70 m² civarı 2+1 için ") and " plan var." in k.mesaj and "ncelik" not in k.mesaj
     assert "1. PA-03 · 70 m² (kapalı 60,6 m², veranda 9,3 m²)" in k.mesaj
     assert k.mesaj.endswith('Planın düğmesine basın ya da kodunu yazın (örn. "PA-03").')
     assert not any(x in k.mesaj for x in ("puan", "katalog", "Kurallardan", "hedef", "aday"))

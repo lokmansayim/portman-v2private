@@ -63,7 +63,7 @@ def test_olculu_fiyat_sorusu_talep_sayilir(s):
 
 def test_m2_ve_oda_programli_fiyat_sorusu(s):
     k = s.yaz("2+1 85 m2 prefabrik kaça olur", niyet="soru", yapi_turu="prefabrik", oda_programi="2+1", alan_m2=85)
-    assert (k.eylem, k.soru_alani) == ("sor", "oncelik")
+    assert (k.eylem, k.soru_alani) == ("secenek", "secenek")
     assert k.mesaj.rstrip().endswith(K.FIYAT_SORUSU_CEVABI)
 
 

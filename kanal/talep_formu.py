@@ -74,7 +74,6 @@ SABIT_VARSAYILAN = {"yapi": "prefabrik", "kat": "1", "cati": "besik", "veranda":
 KART_ALANLARI = {"yapi_turu": ("yapi", YAPI), "kat_sayisi": ("kat", KAT), "cati": ("cati", CATI), "veranda": ("veranda", VERANDA)}
 
 # ── Prefabrik talep formu (İE-20 PR-6). Kimlikler formun `data-source` kimlikleridir; yazılar Portman Sözlüğü'nün terimleri. ──
-ONCELIK = {"butce": "bütçe", "yasam": "yaşam alanı", "montaj": "kısa montaj", "yok": "fark etmez"}   # `karar` taslağındaki `oncelik` değerleri
 KAPLAMA = {"trapez": "trapez sac", "kiremit": "kiremit desen sac + OSB + nem bariyeri", "tek_kat": "tek kat panel",
            "shingle": "shingle + OSB + membran", "sandvic": "sandviç panel"}        # D-74 (M-16): standart trapez sac, dördü opsiyon
 CATI_RENGI = {"antrasit": "antrasit gri", "kirmizi": "kırmızı (RAL 3009)"}
@@ -131,7 +130,7 @@ RESIM_EN_COK = 100 * 1024                                                       
 
 def tanim(tur: str) -> dict:
     """Formun Flow JSON'u. Dosyada `kaynak` yazıyorsa (İE-51, `standart_resimli`; İE-53, `prefabrik_resimli` ve `celik_resimli`) form o
-    formdan türer (`_resimli`); `al` öteki tariflerin adı verilen alanlarını aynen alır. Hazır evler albümü ev kayıtlarından kurulur
+    formdan türer (`_resimli`); `al` öteki tariflerin adı verilen alanlarını aynen alır, `cikar` kaynağın adı verilen sorularını formdan düşürür. Hazır evler albümü ev kayıtlarından kurulur
     (İE-53, `album.tanim`)."""
     if tur == "album":
         import album
@@ -140,11 +139,24 @@ def tanim(tur: str) -> dict:
     if "kaynak" not in t:
         return t
     alinan = {ad: _tarif(oteki)["alanlar"][ad] for oteki, adlar in t.get("al", {}).items() for ad in adlar}
-    return _resimli(tanim(t["kaynak"]), {**alinan, **t["alanlar"]})
+    return _resimli(_cikar(tanim(t["kaynak"]), t.get("cikar", ())), {**alinan, **t["alanlar"]})
 
 
 def _tarif(tur: str) -> dict:
     return json.loads((FORMLAR / f"{tur}.json").read_text(encoding="utf-8"))
+
+
+def _cikar(form: dict, adlar) -> dict:
+    """Kaynak formun adı verilen sorularını formdan ve gönderilen cevaptan düşürür (D-286: "Önceliğiniz"). Kaynakta olmayan ad KeyError verir."""
+    for ad in adlar:
+        ekran = next((e for e in form["screens"] if any(c.get("name") == ad for c in e["layout"]["children"])), None)
+        if ekran is None:
+            raise KeyError(ad)
+        ekran["layout"]["children"] = [c for c in ekran["layout"]["children"] if c.get("name") != ad]
+        for e in form["screens"]:
+            for c in e["layout"]["children"]:
+                (c.get("on-click-action") or {}).get("payload", {}).pop(ad, None)
+    return form
 
 
 def _resimli(form: dict, alanlar: dict) -> dict:
@@ -257,7 +269,7 @@ def _form_alanlari(rj: dict, form: str) -> dict:
     (alan yazılmaz). İkinci ekranın seçimleri forma göre (`FORM_SECIMLERI`)."""
     ozellikler, ekler = FORM_SECIMLERI[form]
     a: dict = {}
-    for ad, izinli in (("kat", KAT), ("oda", ODA), ("oncelik", ONCELIK), *((ad, v[0]) for ad, v in ozellikler.items())):
+    for ad, izinli in (("kat", KAT), ("oda", ODA), *((ad, v[0]) for ad, v in ozellikler.items())):
         v = _dize(rj.get(ad), 20)
         if v in izinli:
             a[ad] = v
@@ -439,8 +451,6 @@ def celik_notu(oz: dict, cizim: bool = True) -> str:
         if cizim:
             p.append(("Çizime işlerim. " if len(islenen) == len(sd) else f"Çizime yalnız {' ve '.join(islenen)} işlerim. ") + C_ISLENEMEZSE
                      if islenen else "Bu seçimler çizimi değiştirmez.")
-    if a.get("oncelik") == "montaj":
-        p.append("Çelik planlarda kısa montaj sıralaması yok.")
     return " ".join(p)
 
 
@@ -456,13 +466,6 @@ def celik_cizim_notu(oz: dict) -> str:
     sd = celik_standart_disi(oz) if oz.get("form") == "celik" else []
     return ("Formdaki standart dışı seçimlerinizi plana işlemedim: " + ", ".join(sd) + ". "
             "Planı gördükten sonra değişiklik olarak yazabilirsiniz.") if sd else ""
-
-
-def celik_onceligi(oz: dict) -> str | None:
-    """Çelik formda seçilen sıralama önceliği: butce | yasam; kısa montaj ve "fark etmez" → yok (çelik adaylarda pano sayısı yoktur,
-    kısa montajın ölçüsü yok; bayiye `celik_notu` söyler). Form çelik değilse ya da seçim yoksa None."""
-    v = (oz.get("alanlar") or {}).get("oncelik") if oz.get("form") == "celik" else None
-    return None if v is None else (v if v in ("butce", "yasam") else "yok")
 
 
 def _olcu(x: float) -> str:
@@ -600,11 +603,6 @@ def _celik_talebi(oz: dict, t: dict) -> dict:
     if a.get("not"):
         t["ozel_istekler"] = [numara.maskele(a["not"])]
     return t
-
-
-def oncelik(oz: dict) -> str | None:
-    """Prefabrik formda seçilen sıralama önceliği (butce | yasam | montaj); seçilmediyse None (soru sohbette sorulur)."""
-    return (oz.get("alanlar") or {}).get("oncelik") if oz.get("form") == "prefabrik" else None
 
 
 def kart_varsayilanlari(bayi: dict | None) -> dict:

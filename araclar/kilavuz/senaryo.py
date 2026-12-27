@@ -85,11 +85,10 @@ def uret(gorseller: Path | None = None) -> dict:
     m: dict[str, dict] = {}
     g = (lambda ad: Path(gorseller) / ad) if gorseller else None
     with tempfile.TemporaryDirectory(prefix="kilavuz_") as d:
-        # Bölüm 1: talep → öncelik → seçenek seti → plan → "tamam" → Onayla → çatı
+        # Bölüm 1: talep → seçenek seti → plan → "tamam" → Onayla → çatı
         s = _Sohbet(Path(d) / "b1")
         talep = "Tek kat prefabrik, 2+1, 85 m²"
-        m["b1.talep"] = _kayit(s.yaz(talep, yapi_turu="prefabrik", oda_programi="2+1", alan_m2=85), "sor")
-        m["b1.set"] = _kayit(s.dugme("q:oncelik:yasam"), "secenek")
+        m["b1.set"] = _kayit(s.yaz(talep, yapi_turu="prefabrik", oda_programi="2+1", alan_m2=85), "secenek")      # D-286: sıralama sorusu yok
         if g:
             _set_gorseli(s, g("set.png"), talep)
         k = s.dugme(f"s:{s.set_id}:PA06")

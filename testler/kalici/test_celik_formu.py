@@ -29,7 +29,7 @@ STD = dict(TF.C_STANDART)
 
 
 def _cevap(**alan) -> dict:
-    return TF.cevap_ozeti(json.dumps({"flow_token": "cf:abc123", "kat": "1", "oda": "2+1", "oncelik": "butce", **STD, **alan}, ensure_ascii=False))
+    return TF.cevap_ozeti(json.dumps({"flow_token": "cf:abc123", "kat": "1", "oda": "2+1", **STD, **alan}, ensure_ascii=False))
 
 
 # ─── form tanımı ───
@@ -90,8 +90,10 @@ def test_form_lokmanin_onayladigi_alan_listesi():
     assert (e1["title"], e2["title"]) == ("Çelik talep formu", "Standart özellikler")
     assert list(c1) == ["kat", "oda", "alan", "en", "boy", "oncelik"]
     assert [c1[a]["label"] for a in c1] == ["Kat", "Oda programı", "Yaklaşık alan (m²)", "Kısa kenar (m)", "Uzun kenar (m)", "Önceliğiniz"]
-    assert ids(c1["kat"]) == list(TF.KAT) and ids(c1["oda"]) == list(TF.ODA) and ids(c1["oncelik"]) == list(TF.ONCELIK)
-    assert yazilar(c1["oncelik"]) == ["Bütçe", "Yaşam alanı", "Kısa montaj", "Fark etmez"]
+    assert ids(c1["kat"]) == list(TF.KAT) and ids(c1["oda"]) == list(TF.ODA)
+    # `celik.json` Meta'da yayımlanmış eski sürümün kaydıdır; bayiye sunulan resimli sürümde soru yok (D-286)
+    r1 = [c.get("name") for c in TF.tanim("celik_resimli")["screens"][0]["layout"]["children"] if "name" in c]
+    assert r1 == ["kat", "oda", "alan", "en", "boy"]
     assert not c1["alan"].get("required") and not c1["en"].get("required") and not c1["boy"].get("required")
     assert "pano" not in json.dumps(e1, ensure_ascii=False).lower()          # varsayım 1: çelikte ölçü pano katına yuvarlanmaz
     assert list(c2) == ["kaplama", "cati_rengi", "dis_duvar", "ic_duvar", "pencere_rengi", "ek", "musteri", "il", "ilce", "not", "dosya"]
@@ -135,7 +137,7 @@ def test_standartlar_kural_kitabiyla_ayni():
 def test_cevap_ozeti_token_ve_form():
     oz = _cevap(alan=88)
     assert (oz["tur"], oz["form"], oz["token"]) == ("talep", "celik", "cf:abc123")
-    assert oz["alanlar"] == {"kat": "1", "oda": "2+1", "oncelik": "butce", **STD, "alan": 88.0}
+    assert oz["alanlar"] == {"kat": "1", "oda": "2+1", **STD, "alan": 88.0}
     assert TF.celik_tokeni("abc") == "cf:abc" and TF.celik_tokeni("abc", taslaktan=True) == "cf:abc:1"
     assert TF.TOKEN.match("cf:abc:1").group(3) == "1" and TF.TOKEN_FORMU == {"pf": "prefabrik", "cf": "celik"}
     # tanınmayan değer atılır; prefabrik formun seçenekleri çelik formda geçmez (ve tersi)
@@ -201,9 +203,8 @@ def test_ozet_baslik_ve_bayiye_not():
     assert TF.celik_notu(oz) == ("Standart dışı seçimlerinizi aldım: çatı kaplaması trapez sac + OSB, dış duvar 140 mm karkas, "
                                  "çatıda çift kat yalıtım. Çizime yalnız dış duvar 140 mm karkası işlerim. "
                                  "İşleyemezsem plan mesajında yazarım.")
-    oz = _cevap(alan=88, pencere_rengi="antrasit", oncelik="montaj")
-    assert TF.celik_notu(oz) == ("Standart dışı seçimlerinizi aldım: pencere rengi antrasit gri. Bu seçimler çizimi değiştirmez. "
-                                 "Çelik planlarda kısa montaj sıralaması yok.")
+    oz = _cevap(alan=88, pencere_rengi="antrasit")
+    assert TF.celik_notu(oz) == ("Standart dışı seçimlerinizi aldım: pencere rengi antrasit gri. Bu seçimler çizimi değiştirmez.")
     assert TF.celik_notu(_cevap(alan=88)) == "" and TF.celik_notu(_cevap(en=8, boy=11)) == ""       # söylenecek şey yoksa not yok
     assert TF.celik_notu({"form": "prefabrik", "alanlar": {"dis_duvar": "140"}}) == ""
     assert TF.olcu_notu(_cevap(en=8, boy=11)) == ""                                               # prefabrik notu çelik forma yazılmaz
@@ -213,22 +214,17 @@ def test_ozet_baslik_ve_bayiye_not():
         "Planı gördükten sonra değişiklik olarak yazabilirsiniz.")
     assert TF.celik_cizim_notu(_cevap(alan=88)) == "" and TF.celik_cizim_notu({"form": "prefabrik", "alanlar": {"dis_duvar": "140"}}) == ""
     for kap in ("kiremit", "osb_trapez", "shingle"):
-        for cumle in re.split(r"(?<=\.) ", TF.celik_notu(_cevap(en=8, alan=88, kaplama=kap, dis_duvar="140", oncelik="montaj"))):
+        for cumle in re.split(r"(?<=\.) ", TF.celik_notu(_cevap(en=8, alan=88, kaplama=kap, dis_duvar="140"))):
             assert len(cumle.split()) <= 20, cumle                                                    # D-70: açıklama cümlesi en çok 20 kelime
 
 
-def test_oncelik_ve_dis140():
-    assert TF.celik_onceligi(_cevap(oncelik="butce")) == "butce" and TF.celik_onceligi(_cevap(oncelik="yasam")) == "yasam"
-    assert TF.celik_onceligi(_cevap(oncelik="montaj")) == "yok" and TF.celik_onceligi(_cevap(oncelik="yok")) == "yok"
-    assert TF.celik_onceligi(TF.cevap_ozeti(json.dumps({"flow_token": "cf:abc123"}))) is None
-    assert TF.oncelik(_cevap()) is None and TF.celik_onceligi({"form": "prefabrik", "alanlar": {"oncelik": "butce"}}) is None
+def test_dis140_ve_siralama_sorulmaz():
+    """D-286: "Önceliğiniz" sorusu kalktı; eski yayındaki form alanı gönderse de okunmaz ve seti sıralamaz."""
     assert TF.celik_dis140(_cevap(dis_duvar="140")) is True and TF.celik_dis140(_cevap()) is False
-    # çelik adaylarda bütçe ve yaşam alanı sıralamasının ölçüsü var (kapalı alan, oda alanları); pano sayısı yok (kısa montaj ölçülmez)
+    assert "oncelik" not in _cevap(oncelik="butce")["alanlar"]
     adaylar = [a for a in json.loads((KOK / "beyin" / "veri" / "adaylar.json").read_text(encoding="utf-8")) if a.get("yapi_turu") == "celik"]
-    assert adaylar and all(a.get("kapali_m2") and (a.get("ozet") or {}).get("odalar") for a in adaylar)
-    assert not any((a.get("ozet") or {}).get("pano") for a in adaylar)
-    sirali = SC.puanla(adaylar[:3], {"alan_m2": adaylar[0]["katalog_m2"], "oncelik": "yok"})
-    assert not any("önceliği" in a["hesap"] for a in sirali)
+    ts = {"alan_m2": adaylar[0]["katalog_m2"]}
+    assert SC.puanla(adaylar[:3], {**ts, "oncelik": "butce"}) == SC.puanla(adaylar[:3], ts)
 
 
 # ─── form izi taslakta, dış duvar 140 mm karkas çizime ───
@@ -242,32 +238,32 @@ def _konusma(tmp_path, taslak: dict | None = None) -> Konusma:
 
 def test_form_izi_taslakta(tmp_path):
     k = _konusma(tmp_path, {"olcu_formdan": True, "form": "prefabrik"})
-    k.celik_formu = {"oncelik": "yasam", "dis140": True}
+    k.celik_formu = {"dis140": True}
     KR._form_izi(k, Talep.model_validate(TF.talep(_cevap(alan=88, dis_duvar="140"))))
     ts = k.d["taslak"]
-    assert ts["form"] == "celik" and ts["oncelik"] == "yasam" and ts["form_dis140"] is True and "olcu_formdan" not in ts
+    assert ts["form"] == "celik" and "oncelik" not in ts and ts["form_dis140"] is True and "olcu_formdan" not in ts
     assert k.celik_formu is None
     # aynı taslağa ikinci form 80 mm ile gelirse seçim kalkar; prefabrik form da kaldırır
-    k.celik_formu = {"oncelik": "yok", "dis140": False}
+    k.celik_formu = {"dis140": False}
     KR._form_izi(k, Talep.model_validate(TF.talep(_cevap(alan=88))))
-    assert "form_dis140" not in ts and ts["oncelik"] == "yok"
+    assert "form_dis140" not in ts
     # form yeniden gelince formun yazdığı satırlarda son form geçerli: standarda dönen seçimin eski değeri taslakta kalmaz;
     # formun yazmadığı satır (bayinin sohbette yazdığı) ve bu formda yine seçilen satır kalır
     assert set(TF.celik_anahtarlari()) == {"Çatı Kaplaması", "Çatı Kaplama Rengi", "İç Duvarlar", "Pencere Rengi", "Ek İstekler"}
     ilk = Talep.model_validate(TF.talep(_cevap(alan=88, kaplama="kiremit", pencere_rengi="antrasit", cati_rengi="kirmizi", ek=["cift_yalitim"])))
     k.birlestir(ilk.model_dump())
     ts["bina_ozellikleri"]["Zemin"] = "laminat"
-    k.celik_formu = {"oncelik": "yok", "dis140": False, "anahtarlar": TF.celik_anahtarlari()}
+    k.celik_formu = {"dis140": False, "anahtarlar": TF.celik_anahtarlari()}
     KR._form_izi(k, ilk)
     assert ts["bina_ozellikleri"] == {"Çatı Kaplaması": "kiremit desen sac + OSB", "Çatı Kaplama Rengi": "kırmızı (RAL 3009)",
                                       "Pencere Rengi": "antrasit gri", "Ek İstekler": "çatıda çift kat yalıtım", "Zemin": "laminat"}
     ikinci = Talep.model_validate(TF.talep(_cevap(alan=88, pencere_rengi="antrasit")))
     k.birlestir(ikinci.model_dump())
-    k.celik_formu = {"oncelik": "yok", "dis140": False, "anahtarlar": TF.celik_anahtarlari()}
+    k.celik_formu = {"dis140": False, "anahtarlar": TF.celik_anahtarlari()}
     KR._form_izi(k, ikinci)
     assert ts["bina_ozellikleri"] == {"Çatı Kaplama Rengi": "antrasit gri", "Pencere Rengi": "antrasit gri", "Zemin": "laminat"}
     ts["form_dis140"] = True
-    k.prefabrik_formu = {"oncelik": "butce"}
+    k.prefabrik_formu = {}
     KR._form_izi(k, Talep.model_validate({"niyet": "yeni_talep", "guven": "yuksek", "ozet": "x"}))
     assert ts["form"] == "prefabrik" and "form_dis140" not in ts
 
@@ -517,15 +513,15 @@ def test_on_not_cati_kaplamasini_soyler():
 def test_form_izi_kaplamayi_tasir(tmp_path):
     """`form_kaplama` yalnız çelik formun mesajında yazılır; form standarda dönerse ya da prefabrik form gelirse kalkar."""
     k = _konusma(tmp_path)
-    k.celik_formu = {"oncelik": "yok", "dis140": False, "kaplama": "sandvic_panel", "anahtarlar": TF.celik_anahtarlari()}
+    k.celik_formu = {"dis140": False, "kaplama": "sandvic_panel", "anahtarlar": TF.celik_anahtarlari()}
     KR._form_izi(k, Talep.model_validate(TF.talep(_cevap(alan=88, kaplama="sandvic"))))
     assert k.d["taslak"]["form"] == "celik" and k.d["taslak"]["form_kaplama"] == "sandvic_panel"
     assert k.d["taslak"]["form_kaplama_yazi"] == "sandviç panel"                                  # formun özellik satırına yazdığı değer
-    k.celik_formu = {"oncelik": "yok", "dis140": False, "kaplama": None, "anahtarlar": TF.celik_anahtarlari()}
+    k.celik_formu = {"dis140": False, "kaplama": None, "anahtarlar": TF.celik_anahtarlari()}
     KR._form_izi(k, Talep.model_validate(TF.talep(_cevap(alan=88))))
     assert "form_kaplama" not in k.d["taslak"] and "form_kaplama_yazi" not in k.d["taslak"]
     k.d["taslak"]["form_kaplama"] = "sandvic_panel"
-    k.prefabrik_formu = {"oncelik": None}
+    k.prefabrik_formu = {}
     KR._form_izi(k, Talep.model_validate({"niyet": "yeni_talep", "guven": "yuksek", "ozet": ""}))
     assert k.d["taslak"]["form"] == "prefabrik" and "form_kaplama" not in k.d["taslak"]
 
@@ -683,7 +679,7 @@ def test_formdan_once_yazilan_kaplama_son_soz_degildir(tmp_path):
     def form_gelir(k, **ek):
         t = Talep.model_validate({**TF.talep(_cevap(alan=88, kaplama="sandvic")), **ek})
         k.birlestir(t.model_dump())
-        k.celik_formu = {"oncelik": "yok", "dis140": False, "kaplama": "sandvic_panel", "anahtarlar": TF.celik_anahtarlari()}
+        k.celik_formu = {"dis140": False, "kaplama": "sandvic_panel", "anahtarlar": TF.celik_anahtarlari()}
         KR._form_izi(k, t, "")
         return k.d["taslak"]
 

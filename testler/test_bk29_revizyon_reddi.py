@@ -30,8 +30,6 @@ def s(tmp_path) -> Sohbet:
 
 def _pa04(s: Sohbet):
     k = s.yaz("Tek kat prefabrik, 2+1, 78 m²", yapi_turu="prefabrik", kat_sayisi=1, oda_programi="2+1", alan_m2=78)
-    assert k.soru_alani == "oncelik", k.mesaj
-    k = s.dugme("q:oncelik:butce")
     assert k.eylem == "secenek", k.mesaj
     k = s.dugme("s:{set}:PA04")
     assert k.eylem == "is_emri" and s.plan["revizyon"] == 1, k.mesaj
@@ -122,11 +120,10 @@ def test_yeni_talep_reddi_eski_plani_kapatir(s):
 
 
 def test_soru_hakki_her_planda_yenilenir(s):
-    """Prefabrikte talepten plana 4 soru (oda, ölçü, öncelik, set) soruldu; revizyondaki ilk soru "Talebi netleştiremedim" olmaz."""
+    """Prefabrikte talepten plana 3 soru (oda, ölçü, set) soruldu; revizyondaki ilk soru "Talebi netleştiremedim" olmaz."""
     assert s.yaz("prefabrik ev istiyorum", yapi_turu="prefabrik").soru_alani == "oda_programi"
     assert s.yaz("2+1", oda_programi="2+1").soru_alani == "dis_olcu"
-    assert s.yaz("78 m²", alan_m2=78).soru_alani == "oncelik"
-    assert s.yaz("fark etmez").eylem == "secenek"
+    assert s.yaz("78 m²", alan_m2=78).eylem == "secenek"
     assert s.dugme("s:{set}:PA04").eylem == "is_emri"
     k = s.yaz("pencere 120x120 olsun", varyantlar=[{"tur": "pencere_degistir", "aciklama": "pencere 120x120 olsun", "parametreler": {"yeni": "120x120"}}])
     assert k.eylem == "sor" and k.soru_alani == "pencere_mahal", k.mesaj

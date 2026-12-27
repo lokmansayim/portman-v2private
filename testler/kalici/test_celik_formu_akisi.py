@@ -21,7 +21,7 @@ from test_gorsel_akisi import buton
 from test_prefabrik_formu_akisi import dugmeli, gonder_ve_dis, pf_ayar, yapi_dugmeleri
 from test_talep_formu_akisi import bayiye, form_cevabi, form_satiri, isle_hepsi, parametreler, son_sonuc
 
-STD = {"kat": "1", "oda": "2+1", "oncelik": "butce", **TF.C_STANDART}
+STD = {"kat": "1", "oda": "2+1", **TF.C_STANDART}
 
 
 def cf_ayar(tmp_path) -> dict:
@@ -76,13 +76,12 @@ def test_celik_formu_dis_140_plana_islenir(depo, wa, tmp_path, hizli_genel):  # 
     assert j["cikarim"]["form"]["durum"] == "talep" and j["sonuc"]["llm"]["backend"] == "form", r        # LLM'siz
     t = j["cikarim"]["form"]["talep"]
     assert t["yapi_turu"] == "celik" and t["alan_m2"] == 88 and t["dis_olcu"] == {"en_m": 8.0, "boy_m": 11.0} and "veranda" not in t
-    # hazır çelik planlar m²'ye göre; soru yok (öncelik formda seçildi, çatı plandan sonra)
+    # hazır çelik planlar m²'ye göre; soru yok (çatı plandan sonra)
     assert r["eylem"] == "secenek" and "4 aday" in r["gerekce"], r
     st = tek(depo, "SELECT adaylar FROM secenek_setleri WHERE durum = 'acik'")
     assert {a["kod"] for a in st["adaylar"]} == {"Ç8801", "KT02", "KT03", "Ç8201"}
-    assert any("bütçe önceliği" in (a.get("hesap") or "") for a in st["adaylar"])                         # formdaki öncelik seti sıraladı
     d, _ = depo.konusma_oku(NUMARA_A)
-    assert d["taslak"]["form"] == "celik" and d["taslak"]["form_dis140"] is True and d["taslak"]["oncelik"] == "butce"
+    assert d["taslak"]["form"] == "celik" and d["taslak"]["form_dis140"] is True
     assert d["taslak"]["form_kaplama"] == "sandvic_panel"                                                 # PR-11 (D-97): kitabın anahtarı
     assert "olcu_formdan" not in d["taslak"] and "pano" not in {k for k, v in d["taslak"].items() if v}
     govde = dugmeli(depo)["satir"]["body"]
@@ -140,7 +139,7 @@ def test_celik_formu_cati_kaplamasi_plana_islenir(depo, wa, tmp_path, hizli_gene
     kabul(depo, YEDI)
     s = cf_ayar(tmp_path)
     satir, dis = celik_formu(depo, wa, s)
-    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "oncelik": "yok", "kaplama": secim}, dis)
+    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "kaplama": secim}, dis)
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "secenek", r
     govde = dugmeli(depo)["satir"]["body"]
@@ -162,7 +161,7 @@ def test_celik_formu_hesaplanmayan_kaplama_ozel_istekte_kalir(depo, wa, tmp_path
     kabul(depo, YEDI)
     s = cf_ayar(tmp_path)
     satir, dis = celik_formu(depo, wa, s)
-    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "oncelik": "yok", "kaplama": "osb_trapez"}, dis)
+    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "kaplama": "osb_trapez"}, dis)
     [r] = isle_hepsi(depo, s)
     govde = dugmeli(depo)["satir"]["body"]
     assert govde.startswith("Standart dışı seçimlerinizi aldım: çatı kaplaması trapez sac + OSB. Bu seçimler çizimi değiştirmez. "), govde
@@ -199,7 +198,7 @@ def _sandvic_formu(depo, wa, tmp_path, kaplama: str = "sandvic") -> dict:
     kabul(depo, YEDI)
     s = cf_ayar(tmp_path)
     satir, dis = celik_formu(depo, wa, s)
-    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "oncelik": "yok", "kaplama": kaplama}, dis)
+    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "kaplama": kaplama}, dis)
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "secenek", r
     return s
@@ -462,7 +461,7 @@ def test_standart_formdan_sonra_yazilan_kaplama_form_yenilenince_son_soz_form(de
     s = cf_ayar(tmp_path)
     satir, dis = celik_formu(depo, wa, s)
     jeton = parametreler(satir)["flow_token"]
-    form_cevabi(depo, tmp_path, jeton, {**STD, "alan": 88, "oncelik": "yok", "kaplama": "tek_kat"}, dis)
+    form_cevabi(depo, tmp_path, jeton, {**STD, "alan": 88, "kaplama": "tek_kat"}, dis)
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "secenek", r
     soz = "çatı kiremit olsun"
@@ -470,7 +469,7 @@ def test_standart_formdan_sonra_yazilan_kaplama_form_yenilenince_son_soz_form(de
     [r] = isle_hepsi(depo, s)
     d, _ = depo.konusma_oku(NUMARA_A)
     assert d["taslak"]["yazilan_kaplama"] == [soz]
-    form_cevabi(depo, tmp_path, jeton, {**STD, "alan": 88, "oncelik": "yok", "kaplama": "sandvic"}, dis)
+    form_cevabi(depo, tmp_path, jeton, {**STD, "alan": 88, "kaplama": "sandvic"}, dis)
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "secenek", r
     d, _ = depo.konusma_oku(NUMARA_A)
@@ -608,7 +607,7 @@ def test_celik_formu_standart_secimle_bugunku_plan(depo, wa, tmp_path, hizli_gen
     kabul(depo, YEDI)
     s = cf_ayar(tmp_path)
     satir, dis = celik_formu(depo, wa, s)
-    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "oncelik": "yok"}, dis)
+    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88}, dis)
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "secenek" and "4 aday" in r["gerekce"], r
     govde = dugmeli(depo)["satir"]["body"]
@@ -633,7 +632,7 @@ def test_celik_formu_yaziyla_secim_islenemeyen_140(depo, wa, tmp_path, hizli_gen
     kabul(depo, YEDI)
     s = cf_ayar(tmp_path)
     satir, dis = celik_formu(depo, wa, s)
-    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "oncelik": "yok", "dis_duvar": "140"}, dis)
+    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": 88, "dis_duvar": "140"}, dis)
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "secenek", r
     govde = dugmeli(depo)["satir"]["body"]
@@ -668,7 +667,7 @@ def test_celik2_kimligi_varsa_yeni_form_sunulur_cevabi_ayni_yoldan(depo, wa, tmp
     assert satir["body"] == "Çelik talep formunu doldurun. İsterseniz talebinizi yazın."
     p = parametreler(satir)
     assert p["flow_id"] == "6666666666" and p["flow_token"].startswith("cf:") and p["flow_action_payload"]["screen"] == "TALEP_C"
-    form_cevabi(depo, tmp_path, p["flow_token"], {**STD, "alan": 88, "oncelik": "yok", "kaplama": "shingle"}, dis_form)
+    form_cevabi(depo, tmp_path, p["flow_token"], {**STD, "alan": 88, "kaplama": "shingle"}, dis_form)
     [r] = isle_hepsi(depo, s)
     j = tek(depo, "SELECT cikarim, sonuc FROM isler ORDER BY id DESC LIMIT 1")
     assert j["cikarim"]["form"]["durum"] == "talep" and j["sonuc"]["llm"]["backend"] == "form", r        # LLM'siz

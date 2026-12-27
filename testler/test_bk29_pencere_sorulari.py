@@ -27,9 +27,8 @@ def s(tmp_path) -> Sohbet:
 
 
 def _plan(s: Sohbet, kod: str):
-    """Prefabrik plan r01: talep → öncelik → set (PA-06'da çatı seti: evin çatısı) ya da doğrudan kod."""
+    """Prefabrik plan r01: talep → set (PA-06'da çatı seti: evin çatısı) ya da doğrudan kod."""
     k = s.yaz("Tek kat prefabrik, 2+1, 85 m²", yapi_turu="prefabrik", kat_sayisi=1, oda_programi="2+1", alan_m2=85)
-    k = s.dugme("q:oncelik:butce")
     if kod in [a["kod"] for a in s.k.d["secenek_seti"]["adaylar"]]:
         k = s.dugme("s:{set}:" + kod)
         if k.eylem == "secenek":                                           # PA-06: çatı seti, evin çatısı

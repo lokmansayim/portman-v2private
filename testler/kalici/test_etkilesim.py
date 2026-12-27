@@ -49,34 +49,34 @@ def kimlikler(satir: dict) -> list[str]:
     return sorted(ET.mesaj_kimlikleri(satir))
 
 
-# ───────────────────────── seçenek seti, öncelik, seçim ─────────────────────────
+# ───────────────────────── seçenek seti, seçim ─────────────────────────
 def test_secenek_akisi_butonla(depo, wa, hizli_motor):
-    # 1) tarif → öncelik sorusu butonlarla
+    # 1) tarif → seçenek seti hemen gelir; sıralama sorusu yok (D-286)
     g1 = mesaj("90 m² civarı 3+1 istiyorum", T_3ARTI1)
     assert depo.mesaj_kaydet(g1)
     [r1] = isle_hepsi(depo)
-    assert r1["eylem"] == "sor" and "oncelik" in (r1["gerekce"] or "")
+    assert r1["eylem"] == "secenek", r1
     kalici.gonder(depo, wa)
-    soru = gonderilen_satir(depo, "interactive")
-    assert kimlikler(soru["satir"]) == ["q:oncelik:butce", "q:oncelik:montaj", "q:oncelik:yasam"]
-    assert soru["dis_id"]
+    ilk = gonderilen_satir(depo, "interactive")
+    assert ilk["dis_id"]
+    # eski sohbette duran "Bütçe önce" düğmesi: soru artık yok, set açık kalır
+    depo.mesaj_kaydet(buton("Bütçe önce", "q:oncelik:butce", None))
+    [re_] = isle_hepsi(depo)
+    assert re_["eylem"] == "cevapla" and "eski buton" in re_["gerekce"], re_
 
-    # 2) öncelik butonu → seçenek seti (görsel başlıklı buton mesajı; üç aday)
-    depo.mesaj_kaydet(buton("Bütçe önce", "q:oncelik:butce", soru["dis_id"]))
+    # 2) aynı talep yeniden → yeni set (görsel başlıklı buton mesajı; üç aday); ilk set eskir
+    depo.mesaj_kaydet(mesaj("90 m² civarı 3+1 istiyorum", T_3ARTI1))
     [r2] = isle_hepsi(depo)
     assert r2["eylem"] == "secenek", r2
     kalici.gonder(depo, wa)
     st = tek(depo, "SELECT * FROM secenek_setleri WHERE durum = 'acik'")
-    assert st and [a["kod"] for a in st["adaylar"]] == ["TEST02", "TEST01", "TEST03"]      # bütçe: en küçük kapalı alan öne
+    assert st and [a["kod"] for a in st["adaylar"]] == ["TEST02", "TEST01", "TEST03"]      # alan yakınlığı
     assert all(a["durum"] == "test" for a in st["adaylar"])
     sec = gonderilen_satir(depo, "interactive")
     assert kimlikler(sec["satir"]) == sorted(f"s:{st['id']}:{k}" for k in ("TEST01", "TEST02", "TEST03"))
     assert sec["satir"]["interactive"]["header"]["type"] == "image" and Path(sec["satir"]["file"]).is_file()
     assert "TEST VERİSİ" in sec["satir"]["body"]
-    soru_kaydi = tek(depo, "SELECT alan, durum FROM sorular WHERE alan = 'oncelik'")
-    assert soru_kaydi["durum"] == "cevaplandi"
-    llm = tek(depo, "SELECT cikarim FROM isler ORDER BY id DESC LIMIT 1")["cikarim"]
-    assert llm["meta"]["backend"] == "etkilesim"                        # buton cevabında LLM çağrılmadı
+    assert tek(depo, "SELECT count(*) n FROM sorular WHERE alan = 'oncelik'")["n"] == 0
 
     # 3) eski/yanlış buton: hiçbir durum değişmez
     depo.mesaj_kaydet(buton("1. TEST01", "s:ss_0000000000000000:TEST01", sec["dis_id"]))
@@ -85,7 +85,7 @@ def test_secenek_akisi_butonla(depo, wa, hizli_motor):
     assert tek(depo, "SELECT durum FROM secenek_setleri WHERE id = %s", st["id"])["durum"] == "acik"
     assert tek(depo, "SELECT count(*) n FROM revizyonlar")["n"] == 0
     # kimlik doğru ama cevaplanan mesajın butonlarında yok (başka mesaja verilmiş): reddedilir
-    depo.mesaj_kaydet(buton("2. TEST02", f"s:{st['id']}:TEST02", soru["dis_id"]))
+    depo.mesaj_kaydet(buton("2. TEST02", f"s:{st['id']}:TEST02", ilk["dis_id"]))
     [r3b] = isle_hepsi(depo)
     assert r3b["eylem"] == "cevapla" and "butonlarında yok" in r3b["gerekce"]
     assert tek(depo, "SELECT durum FROM secenek_setleri WHERE id = %s", st["id"])["durum"] == "acik"
@@ -179,13 +179,11 @@ def test_ucb_yayin_dizini_yoksa_baglanti_gitmez(depo, wa, hizli_motor):
 
 
 def test_serbest_metin_yolu_acik(depo, wa, hizli_motor):
-    """Butonsuz da aynı yol: öncelik metinle, seçim kod yazarak; set metinle de kapanır."""
+    """Butonsuz da aynı yol: seçim kod yazarak; set metinle de kapanır."""
     depo.mesaj_kaydet(mesaj("90 m² civarı 3+1", T_3ARTI1, numara=NUMARA_B, bayi=BAYI_B))
-    [r1] = isle_hepsi(depo); assert r1["eylem"] == "sor"
-    depo.mesaj_kaydet(mesaj("fark etmez", T_DIGER, numara=NUMARA_B, bayi=BAYI_B))
-    [r2] = isle_hepsi(depo); assert r2["eylem"] == "secenek", r2
+    [r1] = isle_hepsi(depo); assert r1["eylem"] == "secenek", r1
     st = tek(depo, "SELECT id, adaylar FROM secenek_setleri WHERE gonderen = %s AND durum = 'acik'", NUMARA_B)
-    assert [a["kod"] for a in st["adaylar"]] == ["TEST02", "TEST01", "TEST03"]          # öncelik yok: yalnız alan yakınlığı
+    assert [a["kod"] for a in st["adaylar"]] == ["TEST02", "TEST01", "TEST03"]          # yalnız alan yakınlığı
     depo.mesaj_kaydet(mesaj("TEST01 olsun", talep(ozet="TEST01 seçildi", katalog_kodu="TEST01"), numara=NUMARA_B, bayi=BAYI_B))
     [r3] = isle_hepsi(depo); assert r3["eylem"] == "is_emri", r3
     assert tek(depo, "SELECT durum, secilen_kod FROM secenek_setleri WHERE id = %s", st["id"]) == {"durum": "secildi", "secilen_kod": "TEST01"}
@@ -195,9 +193,7 @@ def test_katman_kapaliyken_v12_davranisi(depo, wa, hizli_motor):
     """settings.mesaj_katmani yokken: seçenek metinle, plan metin + PDF (canlı v1.2 ile aynı satır türleri)."""
     ayar = {**AYAR, "test_adaylari": True}
     depo.mesaj_kaydet(mesaj("90 m² civarı 3+1", T_3ARTI1))
-    [r1] = isle_hepsi(depo, ayar); assert r1["eylem"] == "sor"
-    depo.mesaj_kaydet(mesaj("bütçe", T_DIGER))
-    [r2] = isle_hepsi(depo, ayar); assert r2["eylem"] == "secenek"
+    [r1] = isle_hepsi(depo, ayar); assert r1["eylem"] == "secenek"
     kalici.gonder(depo, wa)
     assert all(x["kind"] == "text" for x in wa.gonderilen) and "Seçmek için kodunu yazın" in wa.gonderilen[-1]["govde"]
     depo.mesaj_kaydet(mesaj("TEST02", talep(ozet="TEST02", katalog_kodu="TEST02")))

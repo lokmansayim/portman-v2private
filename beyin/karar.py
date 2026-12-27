@@ -61,12 +61,10 @@ def bayileri_yukle() -> dict:
 
 def _form_izi(k: Konusma, t: Talep, metin: str = "") -> None:
     """İE-20 PR-6: prefabrik talep formundan gelen talebin izi taslakta. Form mesajında (`k.prefabrik_formu`; `kanal/worker` yazar):
-    `form = "prefabrik"` (formdaki seçimler İş Emri'ne işlenir, `form_ozellik`), öncelik taslağa yazılır (sohbette sorulmaz; plan başka
-    bir mesajda çıksa da), ölçü "formdan" diye işaretlenir (pano + m² birlikte: hazır planlar m²'ye göre). Sonraki bir mesajda bayi
+    `form = "prefabrik"` (formdaki seçimler İş Emri'ne işlenir, `form_ozellik`), ölçü "formdan" diye işaretlenir (pano + m² birlikte: hazır planlar m²'ye göre). Sonraki bir mesajda bayi
     ölçüyü sohbette yazarsa ölçü izi kalkar; plan henüz çıkmadıysa formun hesapladığı öteki değer de düşer: bayinin son sözü bugünkü
     yoldan okunur (pano ya da dış ölçü yazdıysa m², m² yazdıysa pano).
-    İE-20 PR-9 (D-93): çelik talep formunun mesajında (`k.celik_formu`) `form = "celik"`; öncelik taslağa yazılır (çelikte öncelik
-    sohbette sorulmaz; formda seçilen bütçe ya da yaşam alanı seti sıralar), dış duvar 140 mm karkas seçimi `form_dis140` olarak durur
+    İE-20 PR-9 (D-93): çelik talep formunun mesajında (`k.celik_formu`) `form = "celik"`; dış duvar 140 mm karkas seçimi `form_dis140` olarak durur
     (`_celik_is_emri_uret` ilk planda çizime işler). Çelikte ölçü yuvarlanmaz: ölçü izi yok.
     İE-20 PR-11 (D-97): formda seçilen ve genel motorun hesapladığı çatı kaplaması `form_kaplama` olarak durur; ilk planda tanıma yazılır
     (pafta tablosu ve yükleme listesi o kaplamayla çıkar)."""
@@ -88,8 +86,6 @@ def _form_izi(k: Konusma, t: Talep, metin: str = "") -> None:
         ts["form"] = "celik"
         ts.pop("olcu_formdan", None)
         ts.pop("yazilan_kaplama", None)           # D-106: formdan önce yazılmış kaplama sözü son söz değildir (son söz form)
-        if cf.get("oncelik"):
-            ts["oncelik"] = cf["oncelik"]
         if cf.get("dis140"):
             ts["form_dis140"] = True
         else:
@@ -125,8 +121,6 @@ def _form_izi(k: Konusma, t: Talep, metin: str = "") -> None:
         ts.pop("form_kaplama", None); ts.pop("form_kaplama_yazi", None); ts.pop("form_kaplama_once", None)
         ts.pop("yazilan_kaplama", None)
         ts["olcu_formdan"] = True
-        if form.get("oncelik"):
-            ts["oncelik"] = form["oncelik"]
         return
     if not ts.get("olcu_formdan"):
         return
@@ -968,19 +962,6 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
                 k.d["asama"], k.bekleyen_not = "onay_bekliyor", ""
                 t = t.model_copy(update={"niyet": "yeni_talep"})
 
-    # İE-04: askıdaki öncelik sorusunun cevabı ("bütçe", "yaşam alanı", "kısa montaj", "fark etmez"; buton kimliği q:oncelik:<deger>
-    # aynı metne çevrilir). Kısa ve açık cevap taslağa yazılır; LLM'in bu kısa cevaba verdiği içerik yok sayılır. Cevap değilse
-    # soru bir daha sorulmaz (öncelik "yok"), mesaj normal işlenir: "söylenen bilgi tekrar sorulmaz".
-    if k.d.get("son_soru_alani") == "oncelik":
-        cevap = _oncelik_cevabi(metin)
-        k.d["son_soru_alani"] = None
-        k.d["taslak"]["oncelik"] = cevap or "yok"
-        if cevap:
-            k.not_dus("kural", f"öncelik cevabı: {cevap}")
-            t = Talep(niyet="yeni_talep", guven=t.guven, ozet=t.ozet)
-        else:
-            k.not_dus("kural", "öncelik sorusuna cevap yok: öncelik belirtilmedi sayıldı, mesaj normal işlendi")
-
     # İE-08 PR-2b (A4): askıdaki çelik okuma sorusunun cevabı — "1 / 2 / Hiçbiri" (buton q:okuma:<n> aynı metne çevrilir; numaralı
     # metin sorusunda "3" gibi) ya da ölçü sorusunun cevabı ("120x120"). Cevapsa LLM'in bu kısa mesaja verdiği içerik yok sayılır ve
     # seçilen değişiklik aynı projenin yeni revizyonu olarak uygulanır. "Hiçbiri" bir kez "Neyi değiştirelim?" sorusu açar, ikincisi
@@ -1525,13 +1506,13 @@ def _karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, me
         en, boy = sorted([float(ts["dis_olcu"]["en_m"]), float(ts["dis_olcu"]["boy_m"])])
         nx, ny = pano_sayisi(en, 20), pano_sayisi(boy, 10)
     elif ts.get("alan_m2"):
-        # İE-04: aday kaydında uyan aday varsa seçenekler sunulur (öncelik sorusu bir kez); yoksa bugünkü davranış.
+        # İE-04: aday kaydında uyan aday varsa seçenekler sunulur; yoksa bugünkü davranış.
         secenek = _secenekler(k, katalog, ts)
         if secenek is not None:
             return secenek
         # D-172 (bayi deneyimi tur 2, S04 ve S14; Lokman, kart 28 Kasım 2026 21:12:17 UTC "Altısı da olsun"): ±%10 içinde plan yoksa dış
         # ölçü sorulmaz (cevap çıkmaza gidiyordu: aynı soru ya da "hazır yerleşim şablonu yok"). Aynı oda programının en yakın planları
-        # sunulur (öncelik sorusu yok); o da yoksa talep PortatifEv'e iletilir.
+        # sunulur; o da yoksa talep PortatifEv'e iletilir.
         yakin = SC.yakin_adaylar(katalog, ts)
         if yakin:
             secenek = _secenekler(k, katalog, ts, uygun=SC.puanla(yakin, ts, getattr(k, "istek_notu", False)), yakin=True, gerekce_on="tam uyan plan yok, en yakın: ")
@@ -1635,7 +1616,7 @@ def _cok_katli_prefabrik(k: Konusma, katalog: Katalog, ts: dict, metin: str | No
 
 def _celik_dali(k: Konusma, bayi: dict, katalog: Katalog, aday: dict, ts: dict) -> Karar:
     """İE-08 A2/A3 · çelik aday (genel motor). Açık seçenek setinden seçim ya da bayinin metninde çatı seçimi → r01; katalog modelinin
-    çatı varyantları varsa ve çatı seçilmemişse numaralı çatı seti (katalog çatısı, K, L; tek görsel, 3 düğme; öncelik sorusu yok)."""
+    çatı varyantları varsa ve çatı seçilmemişse numaralı çatı seti (katalog çatısı, K, L; tek görsel, 3 düğme)."""
     st = k.d.get("secenek_seti")
     kod = str(aday["kod"]).upper()
     metin = k.d.get("son_metin")
@@ -6557,7 +6538,7 @@ def _cati_adimi(k: Konusma, t: Talep, metin: str | None, katalog: Katalog) -> tu
 
 def _prefabrik_cati_seti(k: Konusma, katalog: Katalog, taban: dict, ts: dict) -> Karar | None:
     """İE-37 (D-83): prefabrik ev alan setinden (ya da kodla) seçildi, çatı yazılmadı → evin çatı seti (evin kendi çatısı ve kayıtlı çatı
-    seçenekleri; tek görsel, numara ve düğme; öncelik sorusu yok). Kartın görseli çatının ön ve sol görünüşü (`cati_gorsel`), adı
+    seçenekleri; tek görsel, numara ve düğme). Kartın görseli çatının ön ve sol görünüşü (`cati_gorsel`), adı
     `cati_adi`. Görünür seçenek yoksa (K-A10 kabul kaydı yok) None: plan evin kendi çatısıyla çizilir (bugünkü yol)."""
     uygun = [taban] + [v for v in (katalog.aday(x) for x in taban.get("varyantlar") or []) if v is not None]
     if len(uygun) < 2:
@@ -10586,21 +10567,6 @@ def _eski_taslak_sor(k: Konusma, t: Talep | None = None, metin: str | None = Non
                            gerekce="eski taslak: yeni mi değişiklik mi (D-01)" + (" · yinelendi" if n > 1 else "")))
 
 
-_ONCELIK_SOZ = {"butce": re.compile(r"\b(butce|ucuz|ekonomik|fiyat|maliyet)\w*"),
-                "yasam": re.compile(r"\b(yasam|salon|genis|ferah|buyuk oda)\w*"),
-                "montaj": re.compile(r"\b(montaj|hizli|cabuk|kisa sure|erken)\w*"),
-                "yok": re.compile(r"\b(fark etmez|farketmez|hepsi|yok|onemli degil|onemsiz|gecin|atla)\w*")}
-
-
-def _oncelik_cevabi(metin: str | None) -> str | None:
-    """Kısa öncelik cevabı: 'butce' | 'yasam' | 'montaj' | 'yok' | None (cevap değil ya da iki öncelik birden)."""
-    q = " " + _sozcuk_norm(metin) + " "
-    if len(q.split()) > 8:
-        return None
-    eslesen = [ad for ad, rx in _ONCELIK_SOZ.items() if rx.search(q)]
-    return eslesen[0] if len(eslesen) == 1 else None
-
-
 def _seti_kapat(k: Konusma, kod: str) -> None:
     """Açık seçenek seti varsa seçimle kapanır (setteki ya da set dışı bir aday kodu)."""
     st = k.d.get("secenek_seti")
@@ -10614,9 +10580,9 @@ def _seti_kapat(k: Konusma, kod: str) -> None:
 
 def _secenekler(k: Konusma, katalog: Katalog, ts: dict, uygun: list[dict] | None = None, tur: str = "alan", referans: dict | None = None,
                 ek_not: str = "", bas: str | None = None, gerekce_on: str = "", yakin: bool = False, ilk: str = "") -> Karar | None:
-    """İE-04: aday kaydından uyan aday varsa seçenek seti. Önce (bir kez) öncelik sorulur; sonra set sunulur. Hiç aday yoksa None
-    (çağıran bugünkü davranışa döner). Set kaydı konuşmadadır; kimlikler s:<set>:<kod>; eski set 'eskidi' olur.
-    İE-08: `uygun` verilirse (çatı seti, tur 'cati_varyanti') sıra hazırdır, puanlanmaz; çelikte öncelik sorusu hiç sorulmaz (Lokman, 12.10.2026).
+    """İE-04: aday kaydından uyan aday varsa seçenek seti. Hiç aday yoksa None (çağıran bugünkü davranışa
+    döner). Sıralama sorusu yoktur (D-286): evler hemen gelir. Set kaydı konuşmadadır; kimlikler s:<set>:<kod>; eski set 'eskidi' olur.
+    İE-08: `uygun` verilirse (çatı seti, tur 'cati_varyanti') sıra hazırdır, puanlanmaz.
     `ek_not` (yalnız çelik): set mesajının sonuna (saklanan değişiklik isteği, yeniden sunum)."""
     hazir = uygun is not None
     uygun = SC.tek_plan(SC.uygun_adaylar(katalog, ts)) if uygun is None else uygun     # İE-25: çatı varyantı plan seçilince
@@ -10625,13 +10591,6 @@ def _secenekler(k: Konusma, katalog: Katalog, ts: dict, uygun: list[dict] | None
     if not hazir and getattr(k, "istek_notu", False) and ((ts.get("veranda") or {}).get("istiyor") is False or SCV.veranda_sozu(k.d.get("son_metin")) == "verandasiz"):
         uygun = [a for a in uygun if not (SC._f(a.get("veranda_m2")) or 0) > 0] or uygun        # "verandasız 2+1 istiyorum": verandasız ev varsa yalnız onlar
     celik_mi = ts.get("yapi_turu") == "celik" or SC.celik_seti_mi(uygun)
-    if ts.get("oncelik") is None and len(uygun) >= 2 and not celik_mi and tur != "cati_varyanti" and not yakin \
-            and not getattr(k, "oncelik_sorulmaz", False):      # İE-50: kayan kartlar açıkken sorulmaz; bayi evleri yan yana görür. İE-37: çatı setinde
-                                                                                                    # öncelik yok; D-172: en yakın planlarda da
-        k.d["taslak"]["oncelik_soruldu"] = True
-        return _soru(k, "oncelik", "Sıralamada ne öne çıksın: bütçe mi, yaşam alanı mı, kısa montaj mı? Fark etmezse \"fark etmez\" yazın.",
-                     butonlar=[{"id": "q:oncelik:butce", "baslik": "Bütçe önce"}, {"id": "q:oncelik:yasam", "baslik": "Yaşam alanı önce"},
-                               {"id": "q:oncelik:montaj", "baslik": "Kısa montaj"}])
     sirali = uygun if hazir else SC.puanla(uygun, ts, getattr(k, "istek_notu", False))
     kaynak_id = getattr(k, "son_mesaj_id", None) or f"{k.gonderen}:{int(time.time())}"   # worker.isle verir: aynı mesaj → aynı set kimliği
     st = SC.set_kaydi(kaynak_id, sirali, ts, tur=tur)
