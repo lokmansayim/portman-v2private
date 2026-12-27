@@ -77,8 +77,9 @@ def yakin_adaylar(katalog, ts: dict, n: int = EN_COK_GORSEL) -> list[dict]:
     return tek_plan(genis)[:n]
 
 
-def puanla(adaylar: list[dict], ts: dict) -> list[dict]:
-    """Sabit ağırlıkla puan; her adayda hesap satırı. Sıralama puana, eşitlikte alan yakınlığına göre."""
+def puanla(adaylar: list[dict], ts: dict, gercek_veranda: bool = False) -> list[dict]:
+    """Sabit ağırlıkla puan; her adayda hesap satırı. Sıralama puana, eşitlikte alan yakınlığına göre. `gercek_veranda` (İE-50): "verandalı"
+    istenince 1,8 m² sundurmalı ev verandalı sayılmaz (canlı, 27 Aralık 2026 02:24: ilk kart sundurmalı evdi)."""
     alan = _f(ts.get("alan_m2"))
     oncelik = ts.get("oncelik")
     veranda_ist = bool((ts.get("veranda") or {}).get("istiyor"))
@@ -107,7 +108,7 @@ def puanla(adaylar: list[dict], ts: dict) -> list[dict]:
             if round(kes) > 0:                                  # BK-09 M3: sıfır kesinti bayiye yazılmaz ("%0 → −0"); puan aynı
                 fs = f"{fark:.0f}" if round(fark) >= 1 else f"{fark:.1f}".replace(".", ",")      # %0,3 → −1 (yuvarlanmış "%0" değil)
                 hesap.append(f"alan farkı %{fs} → −{kes:.0f}")
-        if veranda_ist and not (_f(a.get("veranda_m2")) or 0) > 0:
+        if veranda_ist and (not (_f(a.get("veranda_m2")) or 0) > 0 or (gercek_veranda and acik_alan_adi(a) != "veranda")):
             puan -= W["veranda_yok"]; hesap.append(f"veranda yok → −{W['veranda_yok']:.0f}")
         if oncelik in ONCELIKLER and ikramiye(a):
             puan += W["oncelik_ikramiyesi"]; hesap.append(f"{ONCELIKLER[oncelik]} önceliği → +{W['oncelik_ikramiyesi']:.0f}")

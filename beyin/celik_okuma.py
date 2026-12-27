@@ -295,7 +295,8 @@ def _oda_desenleri(mahaller: list[dict]) -> list[tuple[str, list[str]]]:
     out: list[tuple[str, list[str]]] = []
     for m in mahaller:
         nm = norm(m["ad"])
-        out.append((_kok(nm) + (r"(?!\s*\d)" if not re.search(r"\d$", nm) else r"\b"), [m["ad"]]))
+        # "yatak odası 1 in penceresi", "yatak odası 2nin" (canlı, 27 Aralık 2026 03:39): numaradan sonraki ek odanındır, ayrı söz değildir
+        out.append((_kok(nm) + (r"(?!\s*\d)" if not re.search(r"\d$", nm) else r"(?:\s*(?:nin|nun|in|un|deki|daki|teki|taki|de|da|te|ta))?\b"), [m["ad"]]))
         mm = re.fullmatch(r"(.+?) (\d)", nm)
         if mm:
             govde, no = mm.group(1), mm.group(2)

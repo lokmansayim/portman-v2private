@@ -25,3 +25,7 @@ CREATE TABLE IF NOT EXISTS onay_kapisi (
     UNIQUE (is_emri_no, rev)
 );
 CREATE INDEX IF NOT EXISTS onay_kapisi_acik ON onay_kapisi (durum, bekleyen);
+
+-- "Planlarım"dan açılan eski plandan devam edilir (canlı, 27 Aralık 2026 01:28: istek öteki planı değiştiriyordu): planı üreten konuşmanın
+-- taslağı planla birlikte durur (menu._plan). Eski satırlarda boş kalır; o planlar yalnız görüntülenir.
+ALTER TABLE revizyonlar ADD COLUMN IF NOT EXISTS konusma jsonb;

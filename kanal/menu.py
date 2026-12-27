@@ -22,16 +22,24 @@ PLAN_KIMLIGI = re.compile(r"^p:([^:\s]{1,80}):([0-9]{1,3})$")      # "Planlarım
 MENU_KIMLIGI = re.compile(r"^m:([a-z]{1,20})$")                       # komut listesinin satırı: m:<komut>
 PLAN_EN_COK = 10                                                          # Meta: listede en çok 10 satır
 _ISTEK = r"(?: (?:goster|gosterin|gosterir misin|gosterir misiniz|gormek istiyorum|gorebilir miyim|gorebilir miyiz|goreyim))?"
+_KIMLE = (r"(?:(?:bir |bi )?(?:yetkili|insan|temsilci|musteri temsilcisi|muhendis|canli destek)(?:yle|la|le)?(?: (?:biriyle|birisiyle|biri ile|kisiyle|ile))?|"
+          r"biriyle|birisiyle|sizinle|lokman bey(?: ?le| ile)) (?:telefonda |telefonla )?")
 _SOZ = {
     "menu": r"menu(?:yu)?(?: goster| ac)?|komutlar",
-    "evler": rf"(?:hazir )?evler(?:i|iniz|inizi)?{_ISTEK}|hazir (?:ev )?planlar(?:i|iniz|inizi)?{_ISTEK}|(?:hazir )?ev modelleri{_ISTEK}|album",
+    "evler": rf"(?:hazir )?evler(?:i|iniz|inizi)?{_ISTEK}|hazir (?:ev )?planlar(?:i|iniz|inizi)?{_ISTEK}|(?:hazir )?ev modelleri{_ISTEK}|album"
+             # "katalog atar mısın", "broşür var mı elinizde" (yerel deneme, 27 Aralık 2026): fiyat cümlesi geliyordu
+             r"|(?:(?:abi|hocam|bana|sizde|elinizde|urun|ev|bi|bir) ){0,3}(?:katalog\w*|brosur\w*)(?: (?:var|varmi|mi|at|atar|atin|atabilir|gonder|gonderir|gonderin|gonderebilir|yolla|yollar|goster|misin|misiniz|elinizde|elinde|sizde|pdf|bana|lutfen|alabilir|miyim|miyiz|istiyorum)){0,4}",
     "yeni": r"(?:yeni )?(?:bir )?ev plani istiyorum",
     "form": r"(?:talep )?formu?(?: gonder| gonderin| gonderir misin| gonderir misiniz| doldurmak istiyorum)?",
-    "planlarim": rf"(?:eski |onceki |son )?planlarim(?:i)?{_ISTEK}",
-    "yetkili": r"(?:bir )?yetkili(?:yle| ile)? (?:gorusmek|konusmak) istiyorum|yetkili|(?:biriyle|birisiyle|lokman beyle|lokman bey ile) "
-               r"(?:gorusmek|konusmak) istiyorum|beni aray(?:in|abilir misiniz)",
+    # "deminki plandan bahsediyorum" (canlı, 27 Aralık 2026 03:12: yanlışlıkla kapanan plana yazıyla dönülemiyordu): liste gelir, plan seçilir
+    "planlarim": rf"(?:eski |onceki |son )?planlarim(?:i)?{_ISTEK}|(?:(?:yok|hayir|ya|abi|hocam) ){{0,3}}(?:ben )?(?:deminki|az onceki|biraz onceki|kapanan) plan\w* (?:bahsed|di|don|ac|devam|isti|soyl)\w*(?: \w+)?",
+    # İE-50 (canlı, 27 Aralık 2026 01:34): "yetkili biriyle görüşebilir miyim" anlaşılmıyordu
+    "yetkili": r"yetkili|beni (?:bir |bi )?ara(?:yin|yabilir misiniz|r misiniz|yabilir misin|r misin)|(?:telefonla |telefonda |" + _KIMLE
+               + r")(?:gorus|konus)(?:mek (?:istiyorum|istiyoruz|isterim|mumkun mu)|ebilir miyim|ebilir miyiz|abilir miyim|abilir miyiz|sem|sek|elim|alim)"
+               + r"(?: olur mu| mumkun mu)?(?: lutfen)?",
     "cizim": r"elimde (?:bir )?(?:cizim|cizimim|plan|planim|kroki|krokim) var|cizimim var|krokim var",
 }
+_SOZ["yetkili"] += (r"|(?!.*\bmusteri)(?:\w+ ){0,5}?(?:beni|bizi) (?:\w+ ){0,3}?ara(?:sin|sinlar|sa|yin|yabilir|yacak|r mi|r misin|r misiniz|yabilir misin|yabilir misiniz|manizi|mani)(?: \w+){0,4}")   # "Lokman bey öğleden sonra beni arasa iyi olur"
 _SOZ_RX = {ad: re.compile(rf"(?:{d})") for ad, d in _SOZ.items()}
 
 FORM_DAVETI = "Yeni ev planı için talep formunu doldurun. İsterseniz talebinizi yazın."
@@ -44,6 +52,8 @@ MENU = "Ne yapmak istersiniz? Listeden seçin."
 MENU_SATIRLARI = (("evler", "Hazır evler", "Resimli ev albümü"), ("form", "Talep formu", "Yeni ev planı için"),
                   ("planlarim", "Planlarım", "Son planlarınız"), ("yetkili", "Yetkili", "Lokman Bey'e haber verin"),
                   ("nasil", "Nasıl çalışır?", "Tek sayfalık anlatım"))
+DEVAM = "{no} r{rev:02d} planından devam ediyoruz. Değişikliğinizi yazın ya da planı onaylayın."
+OTEKI_DURUYOR = " Öteki planınız ({no} r{rev:02d}) \"Planlarım\" listesinde duruyor."
 PLANLAR = "Son planlarınız. Açmak istediğinizi seçin."
 PLAN_YOK = "Henüz planınız yok. Yeni plan için oda sayısını ve metrekareyi yazın."
 PLAN_BULUNAMADI = "Bu planı bulamadım. \"Planlarım\" yazarsanız güncel listeyi gönderirim."
@@ -66,7 +76,11 @@ def coz(gelen: dict, settings: dict) -> str | None:
         return "menu"
     komut = re.fullmatch(r"\s*/([A-Za-z]+)[\s.!?]*", str(gelen.get("text") or ""))
     if komut:
-        return komut.group(1).lower() if komut.group(1).lower() in KOMUTLAR else None
+        ad = komut.group(1).lower()
+        if ad in KOMUTLAR:
+            return ad
+        # "/menu", "/hazirevler": listede olmayan ama tanınan söz (canlı, 27 Aralık 2026 03:54: "Anlayamadım. … P6001" geliyordu)
+        return next((a for a, rx in _SOZ_RX.items() if rx.fullmatch(W.sade_soz(ad))), None)
     s = W.sade_soz(gelen.get("text"))
     return next((ad for ad, rx in _SOZ_RX.items() if rx.fullmatch(s)), None)
 
@@ -129,8 +143,34 @@ def _plan(depo, gelen: dict, k) -> list[dict]:
     durum = _durum(p, k)
     metin = f"Planınız: {no} r{int(rev):02d}" + (f", {DURUM[durum]}." if durum in DURUM else ".")
     acik = _acik_plan(p, k)
+    if not acik and _devam_edilir(p, durum, k):
+        metin, acik = _devam(p, k), True
     return W.plan_dosya_satirlari(gelen, p["is_emri"], Path(p["pdf_yolu"]), metin, W.plan_dugmeleri(k) if acik else [],
                                   taslak=acik and W.onay_dugmesi_gerekir(k))
+
+
+def _form_plani_no(k) -> list | None:
+    ie = k.d.get("son_is_emri") or {}
+    return [ie["is_emri_no"], int(ie.get("revizyon") or 1)] if ie.get("is_emri_no") else None
+
+
+def _devam_edilir(p: dict, durum: str, k) -> bool:
+    """İE-50: eski plan konuşmanın planı olabilir mi? Onaylanmamış son sürüm, taslağı kayıtlı; onaylanmış plan çatı ya da özellik adımında
+    beklerken yalnız görüntülenir (o iş yarıda kalmaz)."""
+    import standart_adimi as SA
+    return bool(k.istek_notu and p.get("konusma") and p.get("son_surum") and durum == "zaman_asimi" and not k.d.get("cati_adimi") and not SA.aktif(k.d))
+
+
+def _devam(p: dict, k) -> str:
+    """Konuşma eski planın çizildiği andaki taslağına döner; bayinin sonraki sözü o planı değiştirir."""
+    eski, gecmis = k.d.get("son_is_emri") or {}, k.d.get("gecmis") or []
+    acikti = k.d.get("asama") == "onay_bekliyor" and eski.get("is_emri_no")
+    no, rev = p["is_emri_no"], int(p["rev"])
+    k.sifirla()
+    k.d.update({**p["konusma"], "son_is_emri": p["is_emri"], "proje_id": p["proje_id"], "asama": "onay_bekliyor", "bekleyen_onay": no, "gecmis": gecmis})
+    k.not_dus("kural", f"Planlarım: {no} r{rev:02d} planından devam")
+    k.kaydet()
+    return DEVAM.format(no=no, rev=rev) + (OTEKI_DURUYOR.format(no=eski["is_emri_no"], rev=int(eski.get("revizyon") or 1)) if acikti else "")
 
 
 # ───────────────────────── iş ─────────────────────────
@@ -141,7 +181,8 @@ def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
     if komut == "nasil":
         return W.isle({**gelen, "type": "text", "text": "Nasıl çalışır?", "reply_id": None}, settings, k=k)
     kim = f"{(gelen.get('bayi') or {}).get('ad') or gelen.get('name') or ''} ({W.maske(gelen['sender'])})"
-    sonuc = {"eylem": "cevapla", "gerekce": f"menü: {komut}"}
+    sonuc, yeniden = {"eylem": "cevapla", "gerekce": f"menü: {komut}"}, None
+    k.istek_notu = SA.acik(settings)
     if komut == "menu":
         satirlar = [W.giden_etkilesim(gelen, MENU, 1, liste={"dugme": "Menüyü aç", "bolumler": [{"baslik": "Menü", "satirlar": [
             {"id": f"m:{ad}", "baslik": baslik, "aciklama": aciklama} for ad, baslik, aciklama in MENU_SATIRLARI]}]})]
@@ -165,8 +206,10 @@ def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
     elif komut == "planlarim":
         satirlar = [_planlar(depo, gelen, settings, k)]
     elif komut == "plan":
+        onceki = _form_plani_no(k)
         satirlar = _plan(depo, gelen, k) or [W.giden_metin(gelen, PLAN_BULUNAMADI, 1)]
         sonuc["buton"] = gelen["reply_id"]
+        yeniden = _form_plani_no(k) if _form_plani_no(k) != onceki else None
     else:
         satirlar = [W.giden_metin(gelen, YETKILI, 1)]
         if gelen.get("role") != "patron":
@@ -175,4 +218,4 @@ def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
                          S.patron_bildirim_satiri(gelen, 3, gelen.get("bayi"), None, (k.d.get("son_is_emri") or {}).get("is_emri_no"))]
     for i, s in enumerate(satirlar, 1):
         s["seq"], s["id"] = i, W.satir_id(gelen["id"], i)
-    return {"satirlar": satirlar, "sonuc": sonuc}
+    return {"satirlar": satirlar, "sonuc": sonuc, **({"yeniden_acilan": yeniden} if yeniden else {})}

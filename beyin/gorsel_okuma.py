@@ -2168,8 +2168,10 @@ def bayi_notlari(notlar: list[str], form_gidiyor: bool = False) -> list[str]:
             else:
                 cik.append(_bas_buyuk(n) + ".")
     if standart_var:
-        cik.insert(0, "Çizimde yazmayanları standart aldım" + (": " + ", ".join(standart) if standart else "") + "."
-                   + (" Standartlar formda seçili; değişikliği orada yapabilirsiniz." if form_gidiyor else ""))
+        cik.insert(0, (("Çizimde yazmayanları standart aldım" + (": " + ", ".join(standart) if standart else "") + "."
+                       if standart or form_gidiyor else "")
+                   + (" Standartlar formda seçili; değişikliği orada yapabilirsiniz." if form_gidiyor
+                      else " Plan onaylanınca standartlar formda gelir; değişikliği orada yapabilirsiniz.")).strip())
     return cik
 
 

@@ -497,10 +497,13 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     k.plan_uretimi = bool(pu_ayar.get("acik"))       # İE-14 (D-18): kapalıysa uyan-yok dalı bugünkü davranış
     k.yarim_pano = bool((settings.get("yarim_pano") or {}).get("acik"))   # İE-39 PR-2 (D-90): kapalıysa bugünkü yol
     k.llm_golge = None
+    k.banka_germe = bool((settings.get("banka_germe") or {}).get("acik")) and okuma_modu(settings.get("llm_once_revizyon") or {}) == "acik"
     import standart_adimi as SA                      # İE-50 (D-277): onaydan sonra Standartlar formu, özet, teklif isteği
     k.standart_adimi_acik = SA.acik(settings) and form_kimligi(settings, "standart") is not None      # kapalıysa bugünkü yol
     k.adim_durumu = SA.durum_cevabi(k.d)
     k.standart_yazi = SA.standart_yazisi()           # İE-50: "neler dahil" sorusunun cevabı (formun standartları)
+    import menu as MN
+    k.cizim_yazi = MN.CIZIM_IST if gorsel_acik(settings) else MN.CIZIM_KAPALI      # "elden çizim atsam okuyabiliyor musun"
     k.istek_notu = SA.acik(settings)                 # İE-50: yapılamayan istek akışı durdurmaz, not edilir (Lokman, 26 Aralık 2026 20:34:42)
     import ayarlar as AY
     import onay_kapisi as OK                         # İE-50: "Teklif iste"den sonra plan önce Lokman'a gider
@@ -642,6 +645,8 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         ekle(cizim_ek["on_metin"])
     butonlar = [(b["id"], b["baslik"]) for b in (karar.butonlar or [])] or \
                ([tuple(x) for x in SORU_BUTONLARI[karar.soru_alani]] if karar.eylem == "sor" and karar.soru_alani in SORU_BUTONLARI else [])
+    if not butonlar and k.istek_notu and karar.eylem == "sor" and karar.soru_alani == "oda_programi" and form is None and (etk or {}).get("tur") != "yapi":
+        butonlar = oda_dugmeleri(k.d.get("taslak") or {})      # İE-50: "Kaç oda?" sorusunun cevabı oda düğmesidir, yapı tipi düğmesi değil
     if not katman:
         butonlar = []
     if karar.eylem == "secenek" and karar.secenek_seti and not katman:
@@ -712,6 +717,9 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         if (etk is not None and etk.get("tur") == "yapi" and karar.eylem == "sor" and karar.soru_alani in YAPI_DAVET_SORULARI
                 and fs[0] in YAPI_FORM_METNI):
             metin = YAPI_FORM_METNI[fs[0]]        # İE-20 PR-6: yapı tipi düğmesinden sonra "kaç oda?" yerine formun daveti
+        if k.istek_notu and fs[0] == "yapi_sor":                 # İE-50: aynı iki düğme her soruda yinelenmez (Lokman, 26 Aralık 2026 21:00)
+            k.d["yapi_dugmesi_zamani"] = time.time()
+            k.kaydet()
         ekle_satir(form_satiri(gelen, metin, fs, settings))
         sonuc["form_sunuldu"] = fs[0]
     else:
@@ -1081,8 +1089,20 @@ def form_sunusu(gelen: dict, karar, k, bayi: dict | None, settings: dict, metin:
     if (karar.eylem == "sor" and karar.soru_alani in FORM_SORULARI) or (karar.eylem == "cevapla" and karar.gerekce in FORM_CEVAPLARI
                                                                                    and not (karar.gerekce == "anlaşılmadı" and no and k.d.get("asama") == "onay_bekliyor")):
         taslak = (k.d.get("taslak") if k.d.get("asama") == "topluyor" else None) or None
-        return talep_formu_sunusu(gelen, bayi, taslak, settings)
+        fs = talep_formu_sunusu(gelen, bayi, taslak, settings)
+        if fs and fs[0] == "yapi_sor" and getattr(k, "istek_notu", False) and time.time() - float(k.d.get("yapi_dugmesi_zamani") or 0) < YAPI_DUGMESI_ARASI_SN:
+            return None                                          # düğmeler az önce gitti: soru düz yazıyla
+        return fs
     return None
+
+
+YAPI_DUGMESI_ARASI_SN = 30 * 60
+
+
+def oda_dugmeleri(taslak: dict) -> list[tuple]:
+    """İE-50: "Kaç oda?" sorusunun üç düğmesi. Küçük evde 1+1 de vardır."""
+    kucuk = 0 < float(taslak.get("alan_m2") or 0) <= 60
+    return [(f"q:oda_programi:{o}", o) for o in (("1+1", "2+1", "3+1") if kucuk else ("2+1", "3+1", "4+1"))]
 
 
 def _album_cati_adiminda(k, katalog, kod: str) -> None:

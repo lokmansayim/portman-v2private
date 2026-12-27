@@ -25,6 +25,9 @@ GOC_DIR = Path(__file__).resolve().parent / "goc"
 KIRA_SN = 600                 # worker.STALE_S ile aynı: bu süre ilerlemeyen iş sahipsiz sayılır
 EN_COK_DENEME = 3             # D-03: kirası dolan iş en çok bu kadar kez alınır
 GONDERIM_ZAMAN_ASIMI_SN = 600 # 'gonderiliyor' bu süreden eskiyse 'belirsiz' (feature.php PM_KANAL_STALE ile aynı yaklaşım)
+# Planı üreten konuşmanın planla birlikte saklanan alanları (İE-50, göç 014): bayi eski planı açınca konuşma buradan sürer.
+KONUSMA_ALANLARI = ("taslak", "plan_taslagi", "plan_kaynagi", "revizyon", "uretilen_plan", "uretilen_planlar", "cati_secilen", "yapilamayan", "talebe_yazilan",
+                    "musteri_karti")
 ESKI_TASLAK_SORUSU = "yeni_mi_degisiklik"   # beyin/karar.py ile aynı ad
 ESKI_SORU_SN = 24 * 3600                    # beyin/karar.py ile aynı süre
 HATA_BAYIYE = "Mesajınızı şu an işleyemedim; Lokman Bey'e iletiyorum, en kısa sürede dönüş yapılacak."
@@ -412,11 +415,15 @@ class Depo:
                 gecti = bool(cizim.get("passed"))
                 c.execute("UPDATE revizyonlar SET durum = 'yerini_aldi' WHERE proje_id = %s AND durum = 'onay_bekliyor'", (proje_id,))
                 ekler = {k: v for k, v in (cizim.get("ekler") or {}).items()}          # İE-04: aynı İş Emri'nden görsel, IFC, 3D (yol + özet)
+                konusma = {a: d_yeni[a] for a in KONUSMA_ALANLARI if d_yeni.get(a) is not None}       # İE-50: "Planlarım"dan devam
                 revizyon_id = c.execute(
                     "INSERT INTO revizyonlar (proje_id, rev, is_emri_no, gonderen, bayi_kod, kaynak_mesaj_id, is_emri, pdf_yolu, pdf_sha256, "
-                    "dxf_sha256, dogrulandi, durum, ekler) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                    "dxf_sha256, dogrulandi, durum, ekler, konusma) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
                     (proje_id, rev, sonuc["is_emri_no"], gelen["sender"], bayi_kod, gelen["id"], Jsonb(ie), cizim.get("pdf"),
-                     cizim.get("pdf_sha256"), cizim.get("dxf_sha256"), gecti, "onay_bekliyor" if gecti else "dogrulanmadi", Jsonb(ekler))).fetchone()["id"]
+                     cizim.get("pdf_sha256"), cizim.get("dxf_sha256"), gecti, "onay_bekliyor" if gecti else "dogrulanmadi", Jsonb(ekler), Jsonb(konusma))).fetchone()["id"]
+            if cikti.get("yeniden_acilan"):             # İE-50: bayi eski planı açtı, o plandan devam ediyor (menu._plan)
+                c.execute("UPDATE revizyonlar SET durum = 'onay_bekliyor' WHERE gonderen = %s AND is_emri_no = %s AND rev = %s AND durum = 'zaman_asimi'",
+                          (gelen["sender"], *cikti["yeniden_acilan"]))
             if karar_ozeti.get("onaylanan_is_emri_no"):
                 c.execute("UPDATE revizyonlar SET durum = 'onaylandi', onay_mesaj_id = %s, onaylandi = now() "
                           "WHERE is_emri_no = %s AND rev = %s AND gonderen = %s AND durum = 'onay_bekliyor'",
@@ -621,7 +628,8 @@ class Depo:
     def planin_kaydi(self, gonderen: str, is_emri_no: str, rev: int) -> dict | None:
         """Bayinin kendi planı (İş Emri'yle); başka bayinin planı için None."""
         with self.baglan() as c:
-            return c.execute("SELECT proje_id, rev, is_emri_no, durum, is_emri, pdf_yolu FROM revizyonlar WHERE gonderen = %s AND is_emri_no = %s AND rev = %s "
+            return c.execute("SELECT proje_id, rev, is_emri_no, durum, is_emri, pdf_yolu, konusma, rev = (SELECT max(s.rev) FROM revizyonlar s "
+                             "WHERE s.proje_id = r.proje_id) AS son_surum FROM revizyonlar r WHERE gonderen = %s AND is_emri_no = %s AND rev = %s "
                              "AND dogrulandi AND pdf_yolu IS NOT NULL ORDER BY id DESC LIMIT 1", (gonderen, is_emri_no, rev)).fetchone()
 
     def cikti_yolu(self, gonderen: str, is_emri_no: str, rev: int | None = None) -> str | None:

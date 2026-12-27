@@ -109,7 +109,8 @@ def oku(metin: str | None) -> tuple[dict, str]:
         ham = (ham or "").strip()
         if not ham:
             continue
-        s = CO.norm(ham)
+        # "bütün pencereler beyaz değil antrasit olsun", "iç duvar 60 değil 100 olsun" (canlı, 27 Aralık 2026 03:51): "değil"den önceki değer bırakılır
+        s = re.sub(r"\b(?:(?:trapez|tek kat|sandvi\w+|kiremit\w*|shing\w+) )?(?:desen )?\w+ degil (?=\w)", "", CO.norm(ham))
         c = {} if "?" in ham or _SORU.search(s) or _OLUMSUZ.search(s) else _cumle(s)
         if not c:
             kalan.append(ham)
