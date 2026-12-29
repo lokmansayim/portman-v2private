@@ -89,19 +89,58 @@ def test_grup_basligi_turkce_buyuk_harf():
     assert "ÇELİK KARKAS" in satirlar[0][2] and "DIŞ CEPHE" in satirlar[2][2]
 
 
-def test_cizim_sayfalari(tmp_path):
-    """`cizim`: form, kat planı (dikey), görünüş (yatay), Ek-1; planda TASLAK satırı yok (Motor'un varsayılanı değişmez)."""
+@pytest.fixture(scope="module")
+def kosu(tmp_path_factory):
+    """Ç8801'in Motor koşusu ve onun listesinden form girdisi."""
     import json
 
-    import pymupdf
+    from motor.genel import uret
+    d = tmp_path_factory.mktemp("kosu")
     tanim = tm.KOK / "modeller" / "C8801.json"
-    gorunus = tmp_path / "g.png"
-    pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 40, 20)).save(gorunus)
-    G = {**copy.deepcopy(GIRDI), "cizim": {"tanim": str(tanim), "gorunusler": str(gorunus)}}
-    yol = tm.pdf_yaz(tm.hazirla(G), tmp_path / "f.pdf", tm.form_oku(), "29.12.2026", tmp_path)
+    assert uret.uret(tanim, d, perspektif=False, bayi=False)["passed"]
+    oku = lambda ad: json.loads((d / ad).read_text(encoding="utf-8"))       # noqa: E731
+    satirlar = [("Liste", *tm.motor_satiri(s)) for s in oku("C8801_yukleme.json")["satirlar"] if s["adet"] and not s["kalem"].startswith("Toplam")]
+    return d, {**copy.deepcopy(GIRDI), "alan_m2": oku("C8801_girdi.json")["bina_m2"], "cizim": {"tanim": str(tanim), "gorunusler": "C8801_gorunusler.png"},
+               "liste": [dict(zip(("grup", "kalem", "olcu", "birim", "adet"), s)) for s in satirlar]}
+
+
+def test_cizim_sayfalari(kosu, tmp_path, monkeypatch):
+    """`cizim`: form, kat planı (dikey), görünüş (yatay), Ek-1; planda TASLAK yalnız önizlemede yazar."""
+    import pymupdf
+
+    from motor.genel import bayi_gorseli
+    d, G = kosu
+    yazilan, plan_bayi = [], bayi_gorseli.plan_bayi
+    monkeypatch.setattr(bayi_gorseli, "plan_bayi", lambda *a, **k: (yazilan.append(k["taslak_yaz"]), plan_bayi(*a, **k))[1])
+    yol = tm.pdf_yaz(tm.hazirla(copy.deepcopy(G)), tmp_path / "f.pdf", tm.form_oku(), "29.12.2026", d)
     with pymupdf.open(yol) as doc:
-        assert [s.rect.width > s.rect.height for s in doc] == [False, False, True, False]
-        assert "sayfa 3 / 4" in doc[2].get_text() and len(doc[1].get_images()) == 1
+        assert [s.rect.width > s.rect.height for s in doc][:4] == [False, False, True, False]
+        assert f"sayfa 3 / {doc.page_count}" in doc[2].get_text() and len(doc[1].get_images()) == 1
+    tm.pdf_yaz(tm.hazirla({**copy.deepcopy(G), "urun": ""}, taslak=True), tmp_path / "t.pdf", tm.form_oku(), "29.12.2026", d)
+    assert yazilan == [False, True]
+
+
+def test_cizim_ve_liste_ayni_motor_kosusundan(kosu, tmp_path):
+    """K23 ve D-28 madde 1: koşu geçmemişse, tanım, alan ya da liste o koşununki değilse form durur."""
+    import json
+    import shutil
+    d, G = kosu
+    yaz = lambda g, klasor=d: tm.pdf_yaz(tm.hazirla(copy.deepcopy(g)), tmp_path / "x.pdf", tm.form_oku(), "29.12.2026", klasor)      # noqa: E731
     with pytest.raises(ValueError, match="görünüş dosyası yok"):
-        tm.pdf_yaz(tm.hazirla({**G, "cizim": {"tanim": str(tanim), "gorunusler": "yok.png"}}), tmp_path / "h.pdf", None, None, tmp_path)
-    assert json.loads(tanim.read_text(encoding="utf-8"))["kod"]
+        yaz({**G, "cizim": {**G["cizim"], "gorunusler": "yok.png"}})
+    with pytest.raises(ValueError, match="Ek-1 Motor'un listesi değil"):
+        yaz({**G, "liste": [{**G["liste"][0], "olcu": G["liste"][0]["olcu"].replace(" kg", "0 kg")}, *G["liste"][1:]]})        # yalnız ağırlık
+    with pytest.raises(ValueError, match="alan 1125 m²"):
+        yaz({**G, "alan_m2": 1125})
+    with pytest.raises(ValueError, match="evinin Motor koşusu değil"):
+        yaz({**G, "cizim": {**G["cizim"], "tanim": str(tm.KOK / "modeller" / "C8201.json")}})
+    tanim = json.loads((tm.KOK / "modeller" / "C8801.json").read_text(encoding="utf-8"))
+    (tmp_path / "t.json").write_text(json.dumps({**tanim, "kat_yuksekligi": tanim["kat_yuksekligi"] + 20}, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="bu tanımla"):
+        yaz({**G, "cizim": {**G["cizim"], "tanim": str(tmp_path / "t.json")}})
+    kotu = tmp_path / "kotu"
+    shutil.copytree(d, kotu)
+    v = json.loads((kotu / "validation.json").read_text(encoding="utf-8"))
+    (kotu / "validation.json").write_text(json.dumps({**v, "passed": False, "errors": ["deneme"]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="K23"):
+        yaz(G, kotu)

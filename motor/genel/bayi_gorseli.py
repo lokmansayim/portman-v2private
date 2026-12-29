@@ -124,7 +124,7 @@ def plan_bayi(t: dict, hedef: Path, kod: str, is_emri_no: str | None = None, rev
               yontem: str | None = None, sunum: str | None = None, taslak_yaz: bool = True, dpi: int = 130) -> Path:
     """`<kod>_plan_bayi.png`: ÖN/ARKA/SOL/SAĞ etiketli plan. Başlıkta "TASLAK · rNN [· İş Emri no]"; `revizyon=None` → yalnız "TASLAK"
     (aday kartı: seçimden önce revizyon yoktur — Lokman, 12.10.2026; r01/r02 başlık görselinde numara kalır). `taslak_yaz=False`: onaylı
-    plan teklif formunun sayfasıdır (`araclar/teklif_metraj.py`), TASLAK satırı yazılmaz; `dpi` yalnız çözünürlük."""
+    plan teklif formunun sayfasıdır (`araclar/teklif_metraj.py`), TASLAK satırı yazılmaz. `dpi`: çözünürlük (dar mahal yazısı birkaç cm kayabilir)."""
     from . import cati_genel, ciz_genel, girdi_genel, kural, yapi
     import matplotlib.pyplot as plt
     t = json.loads(json.dumps(t))

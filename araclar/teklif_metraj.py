@@ -24,7 +24,9 @@ Girdi alanları:
   kalin                  {"<04 satırı>": ["<kalın kısım>", …]}: satırın standart dışı kısımları kalın (D-64)
   paketten_cikarilanlar  ["Pencereler", …]: 05'in sonunda kırmızı başlık altında kırmızı (D-234); aynı ad 04'te satırsa form durur
   cizim                  {"tanim": "<Yapı Tanımı>", "gorunusler": "<Motor'un görünüş PNG'si>"}: formdan sonra kat planı sayfası (Motor bu
-                         komutta çizer, TASLAK yazmaz) ve görünüş sayfası; yollar girdi dosyasının klasörüne göre
+                         komutta çizer; TASLAK yalnız önizlemede) ve görünüş sayfası; yollar girdi dosyasının klasörüne göre. Görünüş
+                         PNG'si Motor koşusunun klasöründe durur: koşunun doğrulaması geçmemişse (K23), tanım, alan ya da liste o
+                         koşununkiyle aynı değilse form durur (`motor_kosusu_denetle`)
 Not alanları (okunmaz): sema, aciklama, *_kaynagi.
 """
 from __future__ import annotations
@@ -175,21 +177,56 @@ def ilk_sayfa(D: dict, form: dict, tarih: str) -> str:
     return "".join(k)
 
 
-def cizim_sayfalari(doc, cizim: dict, klasor: Path) -> None:
-    """Kat planı (dikey A4; Motor'un bayi planı, TASLAK satırı yok) ve dört görünüş (yatay A4; Motor'un PNG'si, olduğu gibi)."""
+def motor_satiri(s: dict) -> tuple:
+    """Motor'un liste satırının formdaki yazısı: (kalem, ölçü, birim, adet); çelikte ağırlık ölçünün yanında."""
+    boyut = str(s["boyut"] or "")
+    olcu = [] if boyut in ("", "adet", "metre", "m²") else [boyut]
+    if s.get("kg"):
+        olcu.append(f"{s['kg']:,.2f} kg".translate(str.maketrans(",.", ".,")))
+    return s["kalem"], " · ".join(olcu), boyut if boyut in ("metre", "m²") else "adet", s["adet"]
+
+
+def motor_kosusu_denetle(D: dict, tanim: Path, gorunus: Path) -> dict:
+    """Form, kat planı, görünüş ve Ek-1 aynı evin doğrulaması geçmiş tek Motor koşusundan gelir (K23, D-28 madde 1). Tanımı döner."""
+    from motor.genel import cati_genel, girdi_genel, kural, yapi
+    if not gorunus.is_file():
+        raise ValueError(f"metraj formu: görünüş dosyası yok ({gorunus})")
+    t = json.loads(tanim.read_text(encoding="utf-8"))
+    kod, kosu = t["kod"].replace("Ç", "C").replace("-", ""), gorunus.parent
+    yollar = [kosu / "validation.json", kosu / f"{kod}_girdi.json", kosu / f"{kod}_yukleme.json"]
+    if gorunus.name != f"{kod}_gorunusler.png" or not all(y.is_file() for y in yollar):
+        raise ValueError(f"metraj formu: {kosu} klasörü {t['kod']} evinin Motor koşusu değil")
+    dogrulama, girdi, liste = (json.loads(y.read_text(encoding="utf-8")) for y in yollar)
+    if not dogrulama["passed"]:
+        raise ValueError(f"metraj formu: Motor koşusunun doğrulaması geçmedi, form yazılmaz (K23): {dogrulama['errors']}")
+    kur, y = kural.oku(), yapi.kur(t)
+    c = cati_genel.cati_kur(t["cati"], kur)
+    bugun = json.loads(json.dumps(girdi_genel.girdi(y, c, girdi_genel.metraj(y, c, kur), kur, "")))
+    if {**bugun, "kaynak": ""} != {**girdi, "kaynak": ""}:
+        raise ValueError("metraj formu: görünüşün Motor koşusu bu tanımla (ya da bu kuralla) yapılmamış; Motor'u yeniden koşun")
+    if D["alan_m2"] is not None and abs(D["alan_m2"] - girdi["bina_m2"]) >= 0.5:
+        raise ValueError(f"metraj formu: alan {D['alan_m2']} m², Motor {girdi['bina_m2']} m²")
+    motor = [motor_satiri(s) for s in liste["satirlar"] if s["adet"] and not s["kalem"].startswith("Toplam")]
+    form = [(s["kalem"], s.get("olcu") or "", s.get("birim") or "", s["adet"]) for s in D["liste"]]
+    if form != motor:
+        raise ValueError(f"metraj formu: Ek-1 Motor'un listesi değil; yalnız formda {[s for s in form if s not in motor][:3]}, "
+                         f"yalnız Motor'da {[s for s in motor if s not in form][:3]}")
+    return t
+
+
+def cizim_sayfalari(doc, D: dict, klasor: Path) -> None:
+    """Kat planı (dikey A4; Motor'un bayi planı, TASLAK yalnız önizlemede) ve dört görünüş (yatay A4; Motor'un PNG'si, olduğu gibi)."""
     import tempfile
 
     import pymupdf
 
     from motor.genel.bayi_gorseli import plan_bayi
     from motor.genel.uret import matplotlib_sabitle
+    tanim, gorunus = (klasor / D["cizim"][k] for k in ("tanim", "gorunusler"))
+    t = motor_kosusu_denetle(D, tanim, gorunus)
     matplotlib_sabitle()                         # yazı tipi ortamdan gelmesin: plan sayfası Motor'un kat planı resmiyle aynı yazıyla
-    tanim, gorunus = (klasor / cizim[k] for k in ("tanim", "gorunusler"))
-    if not gorunus.is_file():
-        raise ValueError(f"metraj formu: görünüş dosyası yok ({gorunus})")
-    t = json.loads(tanim.read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as g:
-        plan = plan_bayi(t, Path(g), "plan", taslak_yaz=False, dpi=230)
+        plan = plan_bayi(t, Path(g), "plan", revizyon=None, taslak_yaz=bool(D["eksik"]), dpi=230)
         for yol, (w, h) in ((plan, A4), (gorunus, A4[::-1])):
             doc.new_page(width=w, height=h).insert_image(pymupdf.Rect(KENAR, 28, w - KENAR, h - 34), filename=str(yol), keep_proportion=True)
 
@@ -244,7 +281,7 @@ def pdf_yaz(D: dict, yol: Path, form: dict | None = None, tarih: str | None = No
     if doc.new_page(width=A4[0], height=A4[1]).insert_htmlbox(alan, ilk_sayfa(D, form, tarih), css=css, scale_low=0.5)[0] < 0:
         raise ValueError(f"metraj formu: ilk sayfa yarı ölçekte de sığmadı ({kimlik})")
     if D.get("cizim"):
-        cizim_sayfalari(doc, D["cizim"], klasor or Path.cwd())
+        cizim_sayfalari(doc, D, klasor or Path.cwd())
     with pymupdf.open() as deneme:
         def sigar(h: str) -> bool:
             sayfa = deneme.new_page(width=A4[0], height=A4[1])
