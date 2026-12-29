@@ -20,6 +20,11 @@ Girdi alanları:
   teknik       [[satır adı, değer], …] (04, sırasıyla)
   kapsam_disi  [madde, …] (05); sabit maddeler (`kurallar/teklif/form_celik.json`, D-236) kodca sona eklenir
   liste        [{"grup", "kalem", "olcu", "birim", "adet"}, …] (Ek-1, sırasıyla)
+İsteğe bağlı:
+  kalin                  {"<04 satırı>": ["<kalın kısım>", …]}: satırın standart dışı kısımları kalın (D-64)
+  paketten_cikarilanlar  ["Pencereler", …]: 05'in sonunda kırmızı başlık altında kırmızı (D-234); aynı ad 04'te satırsa form durur
+  cizim                  {"tanim": "<Yapı Tanımı>", "gorunusler": "<Motor'un görünüş PNG'si>"}: formdan sonra kat planı sayfası (Motor bu
+                         komutta çizer, TASLAK yazmaz) ve görünüş sayfası; yollar girdi dosyasının klasörüne göre
 Not alanları (okunmaz): sema, aciklama, *_kaynagi.
 """
 from __future__ import annotations
@@ -34,9 +39,9 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from araclar.teklif_pdf import A4, CSS, KENAR, _bas, _urun, e, form_oku, sayi, satir  # noqa: E402  (aynı görünüş; teklif_pdf.py değişmez)
+from araclar.teklif_pdf import A4, CSS, KENAR, _bas, _urun, e, form_oku, kapsam_disi_denetle, sayi, satir  # noqa: E402  (aynı görünüş; teklif_pdf.py değişmez)
 
-ALANLAR = {"kod", "bilgi", "urun", "alan_m2", "fiyat", "kosullar", "teknik", "kapsam_disi", "liste"}
+ALANLAR = {"kod", "bilgi", "urun", "alan_m2", "fiyat", "kosullar", "teknik", "kapsam_disi", "liste", "kalin", "paketten_cikarilanlar", "cizim"}
 NOT_ALANLARI = {"sema", "aciklama"}
 LISTE_ALANLARI = {"grup", "kalem", "olcu", "birim", "adet"}
 EKSIK_YAZISI = "BELİRTİLECEK"
@@ -60,6 +65,11 @@ def _yalin(m: str) -> str:
 
 def bos_mu(v) -> bool:
     return v is None or (isinstance(v, str) and not v.strip())
+
+
+def buyuk(m) -> str:
+    """Türkçe büyük harf: "Çelik panel" → "ÇELİK PANEL"."""
+    return str(m).replace("i", "İ").replace("ı", "I").upper()
 
 
 def adet_yazisi(x) -> str:
@@ -121,17 +131,25 @@ def hazirla(G: dict, form: dict | None = None, taslak: bool = False) -> dict:
         "teknik": [(str(a), al(f"teknik.{a}", v)) for a, v in teknik],
         "kapsam_disi": kapsam,
         "liste": [s for s in liste if s["adet"] != 0],
+        "kalin": dict(G.get("kalin") or {}), "cikan": [str(c) for c in G.get("paketten_cikarilanlar") or []], "cizim": G.get("cizim"),
     }
+    degerler = {a: str(v or "") for a, v in teknik}
+    olmayan = [f"{a}: {k}" for a, ks in D["kalin"].items() for k in ks if k not in degerler.get(a, "")]
+    if olmayan:
+        raise ValueError(f"metraj formu: kalın kısım 04'te yok {olmayan}")
+    kapsam_disi_denetle([[a, v] for a, v in degerler.items()], D["cikan"])
+    if D["cizim"] is not None and set(D["cizim"]) != {"tanim", "gorunusler"}:
+        raise ValueError("metraj formu: cizim {'tanim', 'gorunusler'} olmalı")
     if eksik and not taslak:
         raise ValueError(f"metraj formu: boş değer {eksik}; değer girdiden verilir, uydurulmaz (önizleme için --taslak)")
     D["eksik"] = eksik
     return D
 
 
-def _deger_satiri(ad: str, v) -> str:
+def _deger_satiri(ad: str, v, kalin=None) -> str:
     if v is None:
         return f"<tr><td style='width:130px' class='kalin'>{e(ad)}</td><td style='width:370px'><span class='eksik'>{EKSIK_YAZISI}</span></td></tr>"
-    return satir(ad, v)
+    return satir(ad, v, kalin)
 
 
 def ilk_sayfa(D: dict, form: dict, tarih: str) -> str:
@@ -147,10 +165,33 @@ def ilk_sayfa(D: dict, form: dict, tarih: str) -> str:
     k.append("<h2>03 &nbsp; ÖDEME</h2><table>")
     k += [_deger_satiri(ad, v) for ad, v in D["kosullar"]] + ["</table>"]
     k.append("<h2>04 &nbsp; PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLERİ</h2><table>")
-    k += [_deger_satiri(ad, v) for ad, v in D["teknik"]] + ["</table>"]
-    k.append("<h2>05 &nbsp; KAPSAM DIŞI İŞLER (ALICIYA AİT)</h2><table>")
-    k += [f"<tr><td>• {e(m)}</td></tr>" for m in D["kapsam_disi"]] + ["</table>"]
+    k += [_deger_satiri(ad, v, D["kalin"].get(ad)) for ad, v in D["teknik"]] + ["</table>"]
+    k.append("<h2>05 &nbsp; KAPSAM DIŞI İŞLER (BAYİ/SAHA SORUMLULUKLARI)</h2><table>")
+    k += [f"<tr><td>• {e(m)}</td></tr>" for m in D["kapsam_disi"]]
+    if D["cikan"]:
+        k.append(f"<tr class='cikan-bas'><td>{e(form['paketten_cikarilanlar']['baslik'])}</td></tr>")
+        k += [f"<tr class='cikan'><td>• {e(m)}</td></tr>" for m in D["cikan"]]
+    k.append("</table>")
     return "".join(k)
+
+
+def cizim_sayfalari(doc, cizim: dict, klasor: Path) -> None:
+    """Kat planı (dikey A4; Motor'un bayi planı, TASLAK satırı yok) ve dört görünüş (yatay A4; Motor'un PNG'si, olduğu gibi)."""
+    import tempfile
+
+    import pymupdf
+
+    from motor.genel.bayi_gorseli import plan_bayi
+    from motor.genel.uret import matplotlib_sabitle
+    matplotlib_sabitle()                         # yazı tipi ortamdan gelmesin: plan sayfası Motor'un kat planı resmiyle aynı yazıyla
+    tanim, gorunus = (klasor / cizim[k] for k in ("tanim", "gorunusler"))
+    if not gorunus.is_file():
+        raise ValueError(f"metraj formu: görünüş dosyası yok ({gorunus})")
+    t = json.loads(tanim.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as g:
+        plan = plan_bayi(t, Path(g), "plan", taslak_yaz=False, dpi=230)
+        for yol, (w, h) in ((plan, A4), (gorunus, A4[::-1])):
+            doc.new_page(width=w, height=h).insert_image(pymupdf.Rect(KENAR, 28, w - KENAR, h - 34), filename=str(yol), keep_proportion=True)
 
 
 def ek_satirlari(D: dict, form: dict) -> tuple[str, str, list[tuple[str, str, str]]]:
@@ -162,7 +203,7 @@ def ek_satirlari(D: dict, form: dict) -> tuple[str, str, list[tuple[str, str, st
     onceki = None
     for s in D["liste"]:
         if s["grup"] != onceki:
-            satirlar.append(("grup", s["grup"], f"<tr class='grup'><td colspan='4'>{e(str(s['grup']).upper())}</td></tr>"))
+            satirlar.append(("grup", s["grup"], f"<tr class='grup'><td colspan='4'>{e(buyuk(s['grup']))}</td></tr>"))
             onceki = s["grup"]
         satirlar.append(("kalem", s["grup"], f"<tr><td{w(0)}>{e(s['kalem'])}</td><td{w(1)} class='nw'>{e(s.get('olcu') or '')}</td>"
                                                 f"<td{w(2)} class='orta'>{e(s.get('birim') or '')}</td>"
@@ -175,7 +216,7 @@ def ek_sayfalari(baslik: str, bas: str, satirlar: list[tuple[str, str, str]], si
     sayfalar, i = [], 0
     while i < len(satirlar):
         ust = baslik if not sayfalar else ""
-        ust_satir = [f"<tr class='grup'><td colspan='4'>{e(str(satirlar[i][1]).upper())} (devam)</td></tr>"] if satirlar[i][0] == "kalem" else []
+        ust_satir = [f"<tr class='grup'><td colspan='4'>{e(buyuk(satirlar[i][1]))} (devam)</td></tr>"] if satirlar[i][0] == "kalem" else []
         j = i + 1
         while j < len(satirlar) and sigar(ust + "<table>" + bas + "".join(ust_satir + [h for _, _, h in satirlar[i:j + 1]]) + "</table>"):
             j += 1
@@ -191,8 +232,8 @@ def dosya_adi(D: dict, form: dict) -> str:
     return ad.replace(".pdf", "_TASLAK.pdf") if D["eksik"] else ad
 
 
-def pdf_yaz(D: dict, yol: Path, form: dict | None = None, tarih: str | None = None) -> Path:
-    """İlk sayfa form (sığmazsa küçülür, yarıdan küçükse durur), arkasında Ek-1 (gerektiği kadar sayfa)."""
+def pdf_yaz(D: dict, yol: Path, form: dict | None = None, tarih: str | None = None, klasor: Path | None = None) -> Path:
+    """İlk sayfa form (sığmazsa küçülür, yarıdan küçükse durur), varsa çizim sayfaları (yolları `klasor`'e göre), sonra Ek-1."""
     import pymupdf
     form = form or form_oku()
     tarih = tarih or dt.date.today().strftime("%d.%m.%Y")
@@ -202,6 +243,8 @@ def pdf_yaz(D: dict, yol: Path, form: dict | None = None, tarih: str | None = No
     doc = pymupdf.open()
     if doc.new_page(width=A4[0], height=A4[1]).insert_htmlbox(alan, ilk_sayfa(D, form, tarih), css=css, scale_low=0.5)[0] < 0:
         raise ValueError(f"metraj formu: ilk sayfa yarı ölçekte de sığmadı ({kimlik})")
+    if D.get("cizim"):
+        cizim_sayfalari(doc, D["cizim"], klasor or Path.cwd())
     with pymupdf.open() as deneme:
         def sigar(h: str) -> bool:
             sayfa = deneme.new_page(width=A4[0], height=A4[1])
@@ -213,7 +256,8 @@ def pdf_yaz(D: dict, yol: Path, form: dict | None = None, tarih: str | None = No
                 raise ValueError(f"metraj formu: Ek-1 sayfası sığmadı ({kimlik})")
     alt_yazi = form["bayi_formu"]["alt_yazi"]
     for i, sayfa in enumerate(doc):
-        sayfa.insert_htmlbox(pymupdf.Rect(KENAR, A4[1] - 26, A4[0] - KENAR, A4[1] - 12),
+        w, h = sayfa.rect.width, sayfa.rect.height
+        sayfa.insert_htmlbox(pymupdf.Rect(KENAR, h - 26, w - KENAR, h - 12),
                              f"<p class='alt'>{e(kimlik)} · {e(alt_yazi)} · sayfa {i + 1} / {doc.page_count}</p>", css=CSS)
     doc.set_metadata({"title": f"{kimlik} {alt_yazi}", "creator": "Portman · araclar/teklif_metraj.py", "producer": "",
                       "creationDate": "", "modDate": ""})
@@ -236,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as h:
         print(h, file=sys.stderr)
         return 1
-    yol = pdf_yaz(D, Path(a.cikti) / dosya_adi(D, form), form, a.tarih)
+    yol = pdf_yaz(D, Path(a.cikti) / dosya_adi(D, form), form, a.tarih, Path(a.girdi).resolve().parent)
     print(yol)
     if D["eksik"]:
         print(f"TASLAK: boş {D['eksik']}", file=sys.stderr)

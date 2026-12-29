@@ -121,9 +121,10 @@ def dar_mahal_yazisi(ax, y: dict, r) -> None:
 
 
 def plan_bayi(t: dict, hedef: Path, kod: str, is_emri_no: str | None = None, revizyon: int | None = 1, set_yolu: Path | None = None,
-              yontem: str | None = None, sunum: str | None = None) -> Path:
+              yontem: str | None = None, sunum: str | None = None, taslak_yaz: bool = True, dpi: int = 130) -> Path:
     """`<kod>_plan_bayi.png`: ÖN/ARKA/SOL/SAĞ etiketli plan. Başlıkta "TASLAK · rNN [· İş Emri no]"; `revizyon=None` → yalnız "TASLAK"
-    (aday kartı: seçimden önce revizyon yoktur — Lokman, 12.10.2026; r01/r02 başlık görselinde numara kalır)."""
+    (aday kartı: seçimden önce revizyon yoktur — Lokman, 12.10.2026; r01/r02 başlık görselinde numara kalır). `taslak_yaz=False`: onaylı
+    plan teklif formunun sayfasıdır (`araclar/teklif_metraj.py`), TASLAK satırı yazılmaz; `dpi` yalnız çözünürlük."""
     from . import cati_genel, ciz_genel, girdi_genel, kural, yapi
     import matplotlib.pyplot as plt
     t = json.loads(json.dumps(t))
@@ -156,7 +157,7 @@ def plan_bayi(t: dict, hedef: Path, kod: str, is_emri_no: str | None = None, rev
     def ciz(dpi: int) -> None:                       # aynı çizim; 5 MB'ı aşarsa yalnız çözünürlük düşer, etiketler ve başlık korunur
         from matplotlib.text import Annotation
         fig, ax = plt.subplots(figsize=(11.0, 9.0), dpi=dpi)
-        ciz_genel.plan_eksen(ax, y, baslik="\n".join(s for s in (baslik, ad, taslak) if s), olcu_zinciri=True, en_kisa_parca=en_kisa,
+        ciz_genel.plan_eksen(ax, y, baslik="\n".join(s for s in (baslik, ad, taslak if taslak_yaz else "") if s), olcu_zinciri=True, en_kisa_parca=en_kisa,
                              mahal_aralik=mahal_aralik, giris_yazi_dy=38.0)       # GİRİŞ yazısı alt zincirin sayısına değmesin (Ç8201)
         # çizilen her şeyin (ölçü sayıları ve okları dahil) dış sınırı; etiket bunun dışına, 10 pt boşlukla
         fig.canvas.draw(); r = fig.canvas.get_renderer(); inv = ax.transData.inverted()
@@ -187,7 +188,7 @@ def plan_bayi(t: dict, hedef: Path, kod: str, is_emri_no: str | None = None, rev
         fig.savefig(yol, bbox_inches="tight", facecolor="white")
         plt.close(fig)
 
-    ciz(130)
+    ciz(dpi)
     if yol.stat().st_size > 5 * 1024 * 1024:            # WhatsApp görsel sınırı: 5 MB
         ciz(90)
     return yol

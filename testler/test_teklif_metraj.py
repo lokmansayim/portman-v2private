@@ -69,3 +69,39 @@ def test_statik_rapor_maddesi_her_formda(tmp_path):
     G = copy.deepcopy(GIRDI)
     G["kapsam_disi"] = ["Statik rapor ücretlidir", "Montaj."]                                        # girdi yazmışsa ikinci kez yazılmaz
     assert tm.hazirla(G)["kapsam_disi"] == ["Statik rapor ücretlidir", "Montaj."]
+
+
+def test_kalin_ve_paketten_cikarilanlar():
+    """D-64 kalın kısım, D-234 kırmızı başlık; çıkarılan kalem 04'te satırsa ya da kalın kısım 04'te yoksa form durur."""
+    G = {**copy.deepcopy(GIRDI), "kalin": {"Çatı": ["11 mm OSB"]}, "paketten_cikarilanlar": ["Pencereler"]}
+    form = tm.form_oku()
+    ilk = tm.ilk_sayfa(tm.hazirla(G), form, "29.12.2026")
+    assert "<b>11 mm OSB</b> + membran" in ilk
+    assert ilk.index(form["paketten_cikarilanlar"]["baslik"]) < ilk.index("<tr class='cikan'><td>• Pencereler") and ilk.count("Pencereler") == 1
+    with pytest.raises(ValueError, match="kapsam dışı kalem 04'te de yazıyor"):
+        tm.hazirla({**G, "teknik": [["Çatı", "11 mm OSB"], ["Pencereler", "PVC"]]})
+    with pytest.raises(ValueError, match="kalın kısım 04'te yok"):
+        tm.hazirla({**G, "kalin": {"Çatı": ["trapez"]}})
+
+
+def test_grup_basligi_turkce_buyuk_harf():
+    _, _, satirlar = tm.ek_satirlari(tm.hazirla(copy.deepcopy(GIRDI)), tm.form_oku())
+    assert "ÇELİK KARKAS" in satirlar[0][2] and "DIŞ CEPHE" in satirlar[2][2]
+
+
+def test_cizim_sayfalari(tmp_path):
+    """`cizim`: form, kat planı (dikey), görünüş (yatay), Ek-1; planda TASLAK satırı yok (Motor'un varsayılanı değişmez)."""
+    import json
+
+    import pymupdf
+    tanim = tm.KOK / "modeller" / "C8801.json"
+    gorunus = tmp_path / "g.png"
+    pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 40, 20)).save(gorunus)
+    G = {**copy.deepcopy(GIRDI), "cizim": {"tanim": str(tanim), "gorunusler": str(gorunus)}}
+    yol = tm.pdf_yaz(tm.hazirla(G), tmp_path / "f.pdf", tm.form_oku(), "29.12.2026", tmp_path)
+    with pymupdf.open(yol) as doc:
+        assert [s.rect.width > s.rect.height for s in doc] == [False, False, True, False]
+        assert "sayfa 3 / 4" in doc[2].get_text() and len(doc[1].get_images()) == 1
+    with pytest.raises(ValueError, match="görünüş dosyası yok"):
+        tm.pdf_yaz(tm.hazirla({**G, "cizim": {"tanim": str(tanim), "gorunusler": "yok.png"}}), tmp_path / "h.pdf", None, None, tmp_path)
+    assert json.loads(tanim.read_text(encoding="utf-8"))["kod"]
