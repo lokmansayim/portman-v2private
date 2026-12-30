@@ -166,6 +166,57 @@ def kenarlari_bul(duzlemler: list[dict], ozel: list[dict] | None = None) -> list
 
 
 # ─────────────────────────────────────────────────────────────── kalkan ──
+def pencere_yazisi(p: dict) -> str:
+    """Üst pencerenin çizimdeki ve listedeki ölçüsü: `etiket` yazılıysa o, yoksa en/tepe."""
+    return p.get("etiket") or f"{float(p['en']):g}/{float(p['tepe']):g}"
+
+
+def kalkan_penceresi(p: dict, kose: list, kalkan_adi: str, taban: float | None = None) -> dict:
+    """Kalkanın içindeki üst pencere (BK-170): alt kenarı düz, iki yanı düşey, üstü kalkanın eğimini izler (yamuk ya da üçgen).
+    `bas`: kalkan çizgisi üzerinde sol uç; `en`; `alt`: alt kotu; `yan`: iki yanın yüksekliği (üçgende 0); `tepe`: ortadaki en yüksek
+    yeri. Çelikte duvar paneli ile alın arasında ayrım yoktur: pencere duvar üstünün (`taban`) altından başlayabilir; o parçası duvarın
+    boşluğudur (`duvar_alan_m2`). Kalkanın dışına taşan pencere yok sayılmaz, durur."""
+    bas, en, alt, yan, tepe = (float(p[x]) for x in ("bas", "en", "alt", "yan", "tepe"))
+    orta = bas + en / 2
+    if not (en > 0 and tepe > 0 and 0 <= yan <= tepe):
+        raise ValueError(f"kalkan penceresi ölçüsü tutarsız: {kalkan_adi} › {p.get('ad')!r} {p!r}")
+    k = [(bas, alt), (bas + en, alt)] + ([(bas + en, alt + yan)] if yan else []) + [(orta, alt + tepe)] + ([(bas, alt + yan)] if yan else [])
+    cg = Polygon(k)
+    kalkan_c = Polygon(kose) if len(kose) >= 3 else Polygon()
+    inen = taban is not None and alt < taban - 0.5
+    alan_c = unary_union([kalkan_c, box(bas, 0.0, bas + en, taban)]) if inen else kalkan_c
+    if kalkan_c.is_empty or not alan_c.buffer(0.5).contains(cg) or not cg.intersects(kalkan_c.buffer(-0.5)):
+        raise ValueError(f"kalkan penceresi kalkanın dışına taşıyor: {kalkan_adi} › {p.get('ad')!r}")
+    return {"ad": p["ad"], "en": en, "kose": k, "alan_m2": cg.area / 1e4, "etiket": pencere_yazisi(p),
+            **({"duvar_alan_m2": cg.intersection(box(bas, 0.0, bas + en, taban)).area / 1e4} if inen else {})}
+
+
+def kalkan_duvari(y: dict, k: dict, a0: float, a1: float) -> dict | None:
+    """Kalkanın (a0–a1 arasında) üstünde durduğu dış duvar; yoksa None."""
+    i = 1 if k["eksen"] == "y" else 0                     # duvarın kalınlık ekseni
+    return next((d for d in y["duvarlar"] if d["sinif"] in ("dis", "ek") and d["yon"] == ("x" if i else "y")
+                 and d["kutu"][i] - 25 <= k["konum"] <= d["kutu"][i + 2] + 25 and d["kutu"][1 - i] <= (a0 + a1) / 2 <= d["kutu"][3 - i]), None)
+
+
+def duvara_inen_pencereler(y: dict, c: dict) -> list[tuple[dict, dict, float, float]]:
+    """Duvar üstünün altından başlayan üst pencereler: (duvar, pencere, a0, a1). Duvarı yoksa ya da duvardan taşıyorsa, o duvarın başka
+    bir açıklığına değiyorsa durur: aynı yer iki kez boşluk sayılırdı."""
+    out = []
+    for k in c["kalkanlar"]:
+        for p in k.get("pencereler", []):
+            if "duvar_alan_m2" not in p:
+                continue
+            a0, a1, alt = p["kose"][0][0], p["kose"][1][0], p["kose"][0][1]
+            d = kalkan_duvari(y, k, a0, a1)
+            j = 0 if k["eksen"] == "y" else 1
+            if d is None or a0 < d["kutu"][j] or a1 > d["kutu"][j + 2]:
+                raise ValueError(f"üst pencere duvara iniyor ama altında duvar yok: {k['ad']} › {p['ad']!r}")
+            if any(a["duvar"] == d["ad"] and min(a["a1"], a1) - max(a["a0"], a0) > 0 and a["z1"] > alt for a in y["acikliklar"]):
+                raise ValueError(f"üst pencere altındaki açıklığa değiyor: {k['ad']} › {p['ad']!r}")
+            out.append((d, p, a0, a1))
+    return out
+
+
 def kalkan(duzlemler: list[dict], k: dict, duvar_ustu: float, adim: float = 1.0) -> dict:
     """Kalkan (alın duvarı) çokgeni ve alanı. `ust`: kalkanın üst çizgisini veren düzlemler; `alt`: önünde duran alçak çatının düzlemleri
     (verilmişse kalkan yalnız onların üstünde kalan kısımdır; verilmemişse duvar üstünden başlar). Çizgi: eksen 'y' ise y = konum."""
@@ -205,8 +256,15 @@ def kalkan(duzlemler: list[dict], k: dict, duvar_ustu: float, adim: float = 1.0)
             ust_c.append((s, zu))
             alt_c.append((s, za))
     kose = ust_c + alt_c[::-1]
-    return {"ad": k["ad"], "eksen": k["eksen"], "konum": c, "ic": k["ic"], "alan_m2": alan / 1e4, "kose": kose,
-            "tepe": max((z for _, z in ust_c), default=None)}
+    cik = {"ad": k["ad"], "eksen": k["eksen"], "konum": c, "ic": k["ic"], "alan_m2": alan / 1e4, "kose": kose,
+           "tepe": max((z for _, z in ust_c), default=None)}
+    if k.get("pencereler"):                           # üst pencere (BK-170); anahtarsız kalkan aynen. Kaplama alanından boşluk düşer
+        cik["pencereler"] = [kalkan_penceresi(p, kose, k["ad"], None if k.get("alt") else duvar_ustu) for p in k["pencereler"]]
+        pc = [Polygon(p["kose"]) for p in cik["pencereler"]]
+        if any(a.intersection(b).area > 1.0 for i, a in enumerate(pc) for b in pc[i + 1:]):      # üst üste gelen alan iki kez düşerdi
+            raise ValueError(f"kalkan pencereleri üst üste geliyor: {k['ad']}")
+        cik["alan_m2"] -= sum(p["alan_m2"] - p.get("duvar_alan_m2", 0.0) for p in cik["pencereler"])
+    return cik
 
 
 # ───────────────────────────────────────────────────────────────── aşık ──

@@ -400,6 +400,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         try:
             bayi = teklif_pdf.bayi_hazirla(json.loads(o.bayi.read_text(encoding="utf-8")), ie, T["secenekler"][0]["fiyat"]["ozet"]["toplam"])
+            bayi["ekler"] = teklif_pdf.ek1_varsayilani(bayi, o.tarih)      # D-292: tek kat prefabrikte malzeme listesi verilmez, form 2 sayfa
         except ValueError as h:
             print(f"DUR: {h}", file=sys.stderr)
             return 1

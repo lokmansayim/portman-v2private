@@ -28,7 +28,8 @@ import ifcopenshell
 import ifcopenshell.api
 import numpy as np
 from ifcopenshell.util.shape_builder import ShapeBuilder
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, box
+from shapely.ops import unary_union
 
 from . import cati_genel, yapi
 from . import kural as kurallar_oku
@@ -56,6 +57,20 @@ RENKLER = {
 
 def _m(v):
     return float(v) * CM
+
+
+def deliksiz(g) -> list[list[tuple[float, float]]]:
+    """Çokgeni deliksiz parçalara böler (kapalı profil delik taşımaz): delikli parça, deliğin ortasından düşey çizgiyle ikiye ayrılır."""
+    cik = []
+    for p in (g.geoms if hasattr(g, "geoms") else [g]):
+        if p.geom_type != "Polygon" or p.area < 0.5:
+            continue
+        if not p.interiors:                              # üst üste gelen köşe (kesim çizgisi tepeden geçince) atılır: ifcopenshell o parçayı çizmiyor
+            cik.append(list(p.simplify(0.01).exterior.coords)[:-1]); continue
+        m = Polygon(p.interiors[0]).centroid.x; x0, y0, x1, y1 = p.bounds
+        for a, b in ((x0 - 1, m), (m, x1 + 1)):
+            cik += deliksiz(p.intersection(Polygon([(a, y0 - 1), (b, y0 - 1), (b, y1 + 1), (a, y1 + 1)])))
+    return cik
 
 
 class Uretici:
@@ -151,6 +166,8 @@ class Uretici:
         y, t = self.y, self.t
         kap = t["yuz_kaplamalari"]
         self.govde = {}
+        inen = cati_genel.duvara_inen_pencereler(y, self.c)
+        self.ust_bosluk = {}                                  # üst pencere → (duvardaki boşluğu, duvarın ortası): doğraması çatıda kurulur
         for d in y["duvarlar"]:
             x0, y0, x1, y1 = d["kutu"]
             pay = {kn: max((kap[f["kaplama"]]["kalinlik"] for f in y["yuzler"] if f["duvar"] == d["ad"] and f["kenar"] == kn), default=0.0) for kn in yapi.KENARLAR}
@@ -180,7 +197,7 @@ class Uretici:
                 geo = self.kutu(gx0, gy0, 0, gx1, gy1, h)
                 hort = h
             self.temsil(e, geo, "korkuluk" if sinif == "korkuluk" else ("cephe" if dis else "ic"))
-            bos = sum(a["alan_m2"] for a in y["acikliklar"] if a["duvar"] == d["ad"])
+            bos = sum(a["alan_m2"] for a in y["acikliklar"] if a["duvar"] == d["ad"]) + sum(p_["duvar_alan_m2"] for d_, p_, _, _ in inen if d_ is d)
             self.pset(e, "Pset_WallCommon", {"IsExternal": dis, "Reference": t["duvar_siniflari"][sinif]["ad"]})
             self.pset(e, "PortatifEv_Duvar", {"Panel": d["ad"], "Sinif": t["duvar_siniflari"][sinif]["ad"], "Profil": t["duvar_siniflari"][sinif]["profil"],
                                                "KarkasBoyu_cm": float(d["boy"]), "KarkasKalinligi_cm": float(d["kalinlik"]), "Yukseklik_cm": float(hort),
@@ -202,6 +219,12 @@ class Uretici:
                 dolgu = self.dograma(a, d, (gx0, gy0, gx1, gy1))
                 if dolgu is not None:
                     api("feature.add_filling", self.f, opening=o, element=dolgu)
+            for d_, p_, _, _ in inen:                         # duvar üstünün altından başlayan üst pencere (BK-170): duvarda da boşluk
+                if d_ is d:
+                    o = self.urun("IfcOpeningElement", f"BOSLUK_{p_['ad']}", "OPENING", kapsa=False)
+                    self.temsil(o, self.prizma_dusey(d["yon"], *((gy0 - 2, gy1 + 2) if d["yon"] == "x" else (gx0 - 2, gx1 + 2)), p_["kose"]))
+                    api("feature.add_feature", self.f, feature=o, element=e)
+                    self.ust_bosluk[id(p_)] = (o, (gy0 + gy1) / 2 if d["yon"] == "x" else (gx0 + gx1) / 2)
 
     def dograma(self, a, d, g):
         gx0, gy0, gx1, gy1 = g
@@ -262,15 +285,30 @@ class Uretici:
                    if b["sinif"] == "veranda" else None)
             if pdz:
                 h = min(pdz["kot"](q) for p in poligonlar for q in p.exterior.coords)
-            self.temsil(s, [self.prizma_xy(list(p.exterior.coords)[:-1], 0, h) for p in poligonlar], "mahal")
+            yuksek = [] if dis else [self.yuksek_tavan(yt, b["net"], h) for yt in t.get("yuksek_tavanlar", []) if yt["mahal"] == b["ad"]]      # BK-170
+            self.temsil(s, [self.prizma_xy(list(p.exterior.coords)[:-1], 0, h) for p in poligonlar] + [x["hacim"] for x in yuksek], "mahal")
             self.qto(s, "Qto_SpaceBaseQuantities", {"NetFloorArea": round(b["alan_m2"], 3), "NetPerimeter": round(b["cevre_m"], 3), "Height": _m(h)})
             self.pset(s, "PortatifEv_Mahal", {"Islev": ", ".join(b.get("islev", [])), "Islak": bool(b.get("islak")), "KarkasYuzleriArasi_m2": round(b["ham_alan_m2"], 3),
                                               "CizimEtiketi_m2": float(b.get("etiket_m2") or 0.0), "IcKose": b["ic_kose"], "DisKose": b["dis_kose"]})
             # tavan (ek yapıda ve çatı panelli açık alanda çatı panelinin altı; çatısız verandada tavan yok: Ç8801, `ortu: pergola`)
             if b["sinif"] != "ek" and not pdz and not yapi.catisiz(b):
                 tv = self.urun("IfcCovering", f"TAVAN_{b['ad']}", "CEILING")
-                self.temsil(tv, [self.prizma_xy(list(p.exterior.coords)[:-1], h - 1.25, h) for p in poligonlar], "tavan")
-                self.qto(tv, "Qto_CoveringBaseQuantities", {"NetArea": round(b["alan_m2"], 3)})
+                duz = [list(p.exterior.coords)[:-1] for p in poligonlar] if not yuksek else deliksiz(b["net"].difference(unary_union([x["kutu"] for x in yuksek])))
+                self.temsil(tv, [self.prizma_xy(q, h - 1.25, h) for q in duz] + [lv for x in yuksek for lv in x["levha"]], "tavan")
+                self.qto(tv, "Qto_CoveringBaseQuantities", {"NetArea": round(b["alan_m2"] + sum(x["fark_m2"] for x in yuksek), 3)})
+
+    def yuksek_tavan(self, yt, net, h):
+        """Yüksek tavan (BK-170): düz tavanın üstündeki üçgen kesitli hacim ve iki eğimli levha; alanı liste hesabıyla aynı."""
+        x0, y0, x1, y1 = yt["kutu"]
+        i = 0 if yt["sirt"] == "y" else 1                    # kesitin ekseni: sırt y boyuncaysa x
+        (a0, a1), (b0, b1) = ((x0, x1), (y0, y1)) if i == 0 else ((y0, y1), (x0, x1))
+        orta, kutu = (a0 + a1) / 2, box(*yt["kutu"])
+        kot = lambda q: h + (a1 - a0) / 2 * yt["egim"] - abs(q[i] - orta) * yt["egim"]
+        ic = net.intersection(kutu)
+        yarim = [box(x0, y0, orta, y1), box(orta, y0, x1, y1)] if i == 0 else [box(x0, y0, x1, orta), box(x0, orta, x1, y1)]
+        levha = [self.levha([(q[0], q[1], kot(q)) for q in cg], 1.25) for yr in yarim for cg in deliksiz(ic.intersection(yr))]
+        return {"kutu": kutu, "levha": levha, "fark_m2": ic.area / 1e4 * (math.hypot(1, yt["egim"]) - 1),
+                "hacim": self.prizma_dusey("x" if i == 0 else "y", b0, b1, [(a0, h), (a1, h), (orta, kot((orta, orta)))])}
 
     def doseme(self):
         for i, h in enumerate(self.y["bolgeler"]["(dış)"]["net"].interiors):
@@ -327,8 +365,33 @@ class Uretici:
             ic_yon = {"kuzey": 1.0, "guney": -1.0, "dogu": 1.0, "bati": -1.0}[k["ic"]]
             a, b = k["konum"], k["konum"] + ic_yon * 3.0
             e = self.urun("IfcPlate", f"KALKAN_{k['ad']}", "SHEET")
-            self.temsil(e, self.prizma_dusey("x" if k["eksen"] == "y" else "y", a, b, pts), "cephe")
+            eks = "x" if k["eksen"] == "y" else "y"
+            if k.get("pencereler"):                      # üst pencere (BK-170): boşluğu kalkandan çıkar, doğraması ayrı ürün
+                for pn in k["pencereler"]:
+                    pol = pol.difference(Polygon(pn["kose"]))
+                self.temsil(e, [self.prizma_dusey(eks, a, b, q) for q in deliksiz(pol)], "cephe")
+                self.ust_pencereler(k, eks, (a + b) / 2)
+            else:
+                self.temsil(e, self.prizma_dusey(eks, a, b, pts), "cephe")
             self.pset(e, "PortatifEv_Kapsam", {"Kalem": "kalkan (alın duvarı) kaplaması: Boardex", "Alan_m2": round(k["alan_m2"], 3)})
+
+    def ust_pencereler(self, k, eks, orta):
+        """Kalkandaki üst pencereler (BK-170): 6 cm kasa, tepede orta kayıt, cam; duvar penceresinin kesitleriyle."""
+        kalkan_orta = orta
+        for pn in k["pencereler"]:
+            bosluk, orta = self.ust_bosluk.get(id(pn), (None, kalkan_orta))      # duvara inen pencere alttaki pencereyle aynı düzlemde
+            dis = Polygon(pn["kose"]); ic = dis.buffer(-6.0, join_style=2)
+            tepe_s = max(pn["kose"], key=lambda q: q[1])[0]
+            zt = max(z for _, z in pn["kose"]); za = min(z for _, z in pn["kose"])
+            e = self.urun("IfcWindow", f"PENCERE_{pn['etiket']}_{pn['ad']}", "WINDOW", OverallWidth=_m(pn["en"]), OverallHeight=_m(zt - za))
+            govde = [self.prizma_dusey(eks, orta - 3.5, orta + 3.5, q) for q in deliksiz(dis.difference(ic))]
+            govde.append(self.prizma_dusey(eks, orta - 3.5, orta + 3.5, [(tepe_s - 3, za + 6), (tepe_s + 3, za + 6), (tepe_s + 3, zt - 7.5), (tepe_s - 3, zt - 7.5)]))
+            cam = self.prizma_dusey(eks, orta - 0.6, orta + 0.6, list(ic.exterior.coords)[:-1])
+            self.temsil(e, govde + [cam], stiller=["pvc"] * len(govde) + ["cam"])
+            if bosluk is not None:
+                api("feature.add_filling", self.f, opening=bosluk, element=e)
+            self.pset(e, "Pset_WindowCommon", {"IsExternal": True})
+            self.pset(e, "PortatifEv_Dograma", {"Olcu": pn["etiket"], "Esik_cm": float(za), "Kapsam": "listede" if self.t.get("kapsam", {}).get("pencere", True) else "alıcıya ait"})
 
     def makaslar(self):
         ct = self.t["cati"]

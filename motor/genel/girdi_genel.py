@@ -22,7 +22,7 @@ import math
 import sys
 from pathlib import Path
 
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from . import cati_genel, tavan_genel, yapi
@@ -138,6 +138,63 @@ def _renk(renk, kur: dict) -> dict:
     return {a: v for a, v in renk.items() if a != "kaynak"}
 
 
+YT_PAY = 5.0          # cm; yüksek tavan kutusunun mahalin net çizgisinden taşabileceği (kaplama payı)
+YT_DUVAR = 25.0       # cm; alının iç yüzü ile kalkan çizgisi arasında en çok bir dış duvar
+YT_UYARISI = ("yüksek tavan: o kısımda makas yerine çatı paneli gelir; karkas kuralı onu bölmez, çelik adedi makas satırında sayılır "
+              "(kesin adet imalat paftasından)")
+
+
+def yuksek_tavan_uygula(odalar: list[dict], tavanlar: list[dict], y: dict, c: dict, yontem: str) -> None:
+    """Yüksek tavan (BK-170; tanımda `yuksek_tavanlar`): mahalin `kutu` kadar kısmında tavan düz değil, sırtı ortada iki yüzlü beşiktir
+    (makas yerine çatı paneli). `sirt`: "x" ya da "y", sırtın uzandığı eksen; `egim`: yüzlerin eğimi. Düz tavana göre artan: iki alın
+    üçgeni duvara, eğimli yüzün farkı tavana. Alının arkasındaki kalkanın üst penceresi o duvarın boşluğudur. Alçıpan çatı panelinin altına
+    vidalanır: tavan omegası o kısma gitmez (`omegasiz_m2`); yöntem A'nın tavan paneline bu düşüm yoktur, durur. Kutunun içindeki baca
+    kutudan düşülür, yüzü eğimli tavana kadar uzar. Odaları yerinde değiştirir."""
+    if any(yt["sirt"] not in ("x", "y") for yt in tavanlar):
+        raise SystemExit("Yüksek tavanın sırtı \"x\" ya da \"y\" olur (sırtın uzandığı eksen).")
+    if tavanlar and yontem != "omega_asik":
+        raise SystemExit("Yüksek tavan yalnız tavan omegası ve aşıklı çatıda hesaplanır; çatı panelli yöntemde tavan paneli düşülmüyor.")
+    kutular = [box(*yt["kutu"]) for yt in tavanlar]
+    if any(a.intersection(b).area > 1.0 for i, a in enumerate(kutular) for b in kutular[i + 1:]):
+        raise SystemExit("Yüksek tavan kutuları üst üste geliyor; alan iki kez sayılırdı.")
+    gorunen: list[int] = []                                                  # yüksek tavanın alnında kalan üst pencereler
+    for yt, kutu in zip(tavanlar, kutular):
+        x0, y0, x1, y1 = yt["kutu"]
+        en, boy = ((x1 - x0), (y1 - y0)) if yt["sirt"] == "y" else ((y1 - y0), (x1 - x0))
+        o = next((o for o in odalar if o["ad"] == yt["mahal"]), None)
+        net = next((b["net"] for b in y["bolgeler"].values() if b["ad"] == yt["mahal"]), None)
+        bacalar = [b["geo"] for b in y["duvarlar"] if b["sinif"] == "baca" and kutu.buffer(YT_PAY).contains(b["geo"])]
+        acik = kutu.difference(unary_union(bacalar)) if bacalar else kutu
+        if o is None or min(en, boy) <= 0 or yt["egim"] <= 0 or not net.buffer(YT_PAY).contains(acik):
+            raise SystemExit(f"Yüksek tavan tanımla uyuşmuyor: {yt.get('mahal')!r} mahali yok ya da kutusu mahalin dışına taşıyor.")
+        orta = (x0 + x1) / 2 if yt["sirt"] == "y" else (y0 + y1) / 2
+        h = y["tanim"]["kat_yuksekligi"]
+        tepe = h + en / 2 * yt["egim"]
+        for i in range(5):                                                   # tavanın sırtı çatının altında kalır (yanlış eğim sessizce alan büyütmesin)
+            s = (y0 + (y1 - y0) * (i + 0.5) / 5) if yt["sirt"] == "y" else (x0 + (x1 - x0) * (i + 0.5) / 5)
+            q = (orta, s) if yt["sirt"] == "y" else (s, orta)
+            ust = [dz["kot"](q) for dz in c["duzlemler"] if dz["cokgen"].buffer(0.5).contains(Point(q))]
+            if not ust or tepe > min(ust) + YT_PAY:
+                raise SystemExit(f"Yüksek tavan çatının üstüne çıkıyor: {yt['mahal']!r}, sırt kotu {tepe:.0f} cm; eğimi ya da kutusu yanlış.")
+        alin = 2 * en * (en / 2 * yt["egim"]) / 2 / 1e4
+        for g in bacalar:                                                    # bacanın düz tavanın üstünde kalan yüzü, ortasındaki tavan yüksekliğiyle
+            alin += g.length * max(0.0, en / 2 - abs((g.centroid.x if yt["sirt"] == "y" else g.centroid.y) - orta)) * yt["egim"] / 1e4
+        o["duvar_brut_m2"] = round(o["duvar_brut_m2"] + alin, 3)
+        o["tavan_m2"] = round(o.get("tavan_m2", o["alan_m2"]) + acik.area / 1e4 * (math.hypot(1, yt["egim"]) - 1), 3)
+        o["omegasiz_m2"] = round(o.get("omegasiz_m2", 0.0) + acik.area / 1e4, 3)
+        (a0, a1), uclar = ((x0, x1), (y0, y1)) if yt["sirt"] == "y" else ((y0, y1), (x0, x1))
+        for k in c["kalkanlar"]:
+            if k["eksen"] == yt["sirt"] and min(abs(k["konum"] - u) for u in uclar) <= YT_DUVAR:
+                kesit = Polygon([(a0, 0), (a1, 0), (a1, h), (orta, tepe), (a0, h)]).buffer(YT_PAY, join_style=2)
+                icte = [p for p in k.get("pencereler", []) if min(p["kose"][1][0], a1) - max(p["kose"][0][0], a0) > YT_PAY]
+                if tasan := [p["ad"] for p in icte if not kesit.contains(Polygon(p["kose"]))]:
+                    raise SystemExit(f"Üst pencere yüksek tavanın alnına sığmıyor: {', '.join(tasan)}; yanı ya da tepesi tavandan taşıyor.")
+                o["bosluk_m2"] += [round(p["alan_m2"], 4) for p in icte]
+                gorunen += [id(p) for p in icte]
+    if any("duvar_alan_m2" in p and id(p) not in gorunen for k in c["kalkanlar"] for p in k.get("pencereler", [])):
+        raise SystemExit("Üst pencere duvar üstünün altına iniyor ama arkasında yüksek tavan yok: düz tavan pencereyi ortadan keserdi.")
+
+
 def metraj(y: dict, c: dict, kur: dict) -> dict:
     celik_a = bool(kur.get("celik_cati_yontemi"))      # yöntem A'nın genel modeldeki düzeltmeleri bu kuralla birlikte gelir (bkz. `girdi`)
     t = y["tanim"]
@@ -160,6 +217,10 @@ def metraj(y: dict, c: dict, kur: dict) -> dict:
     m["kapali_olcu_cm"] = [kx1 - kx0, ky1 - ky0]
     # dış kaplama yüzleri (Boardex): dikme hariç (dikme ve kiriş kaplaması kuraldaki çevreyle)
     dis_yuz = [f for f in F if f["kaplama"].startswith("dis") and f["sinif"] != "kolon"]
+    inen = cati_genel.duvara_inen_pencereler(y, c)       # duvar üstünün altından başlayan üst pencere (BK-170): o parçası duvarın boşluğu
+    for d_, p_, _, _ in inen:
+        i_ = max((i for i, f in enumerate(dis_yuz) if f["duvar"] == d_["ad"] and f["uzun"]), key=lambda i: dis_yuz[i]["brut_m2"])
+        dis_yuz[i_] = dict(dis_yuz[i_], net_m2=dis_yuz[i_]["net_m2"] - p_["duvar_alan_m2"])
     m["dis_yuzler"] = [{"duvar": f["duvar"], "sinif": f["sinif"], "bolge": f["bolge"], "boy_m": round(f["boy"] / 100, 4), "brut_m2": round(f["brut_m2"], 4),
                         "net_m2": round(f["net_m2"], 4), "bosluklar": [b["ad"] for b in f["bosluklar"]]} for f in dis_yuz]
     m["dis_brut_m2"] = sum(f["brut_m2"] for f in dis_yuz)
@@ -172,6 +233,9 @@ def metraj(y: dict, c: dict, kur: dict) -> dict:
             ad = {"pencere": ac.get("etiket") or f"{ac['en']}/{ac['yuk']}", "dis_kapi": "dış kapı", "ic_kapi": "iç kapı", "gecit": "geçit (kapısız)"}[ac["tur"]]
             e = bos.setdefault(ad + f"|{ac['en']}x{ac['yuk']}", {"ad": ad, "adet": 0, "en": ac["en"] / 100, "boy": ac["yuk"] / 100, "tur": ac["tur"]})
             e["adet"] += 1
+    for d_, p_, a0_, a1_ in inen:                       # anahtar duvarla: iki kalkanın aynı adlı penceresi iki boşluktur
+        bos[f"üst|{d_['ad']}|{p_['ad']}"] = {"ad": f"üst pencere {p_['etiket']} (duvardaki parçası)", "adet": 1, "en": (a1_ - a0_) / 100,
+                                  "boy": round(p_["duvar_alan_m2"] / (a1_ - a0_) * 100, 4), "tur": "pencere", "ust_pencere": True}
     m["dis_bosluklar"] = list(bos.values())
     # bina dış duvarının çevresi: dışa (dış, veranda, ek) bakan yüzlerinin toplamı
     m["bina_cevre_m"] = sum(f["boy"] for f in dis_yuz if f["sinif"] == "dis") / 100
@@ -224,6 +288,7 @@ def metraj(y: dict, c: dict, kur: dict) -> dict:
                        "duvar_brut_m2": round(sum(f["brut_m2"] for f in yz) + kiris_m2, 3), "kiris_kaplamasi_m2": round(kiris_m2, 3), "bosluk_m2": bosluk,
                        "ic_kose": b["ic_kose"], "dis_kose": b["dis_kose"], "islev": b.get("islev", []),
                        "cati_paneli_altinda": any(dz.get("ust_yapi") == "cati_paneli" and dz["cokgen"].contains(b["net"].representative_point()) for dz in c["duzlemler"])})
+    yuksek_tavan_uygula(odalar, t.get("yuksek_tavanlar", []), y, c, cati_yontemi(ct, kur))
     m["odalar"] = odalar
     veranda = [b for b in y["bolgeler"].values() if b["sinif"] == "veranda"]
     m["veranda_m2"] = sum(b["alan_m2"] for b in veranda)
@@ -288,6 +353,7 @@ def metraj(y: dict, c: dict, kur: dict) -> dict:
     # yalıtım: yalıtımlı sınıfların duvarları (bina dış duvarı ve iç duvar)
     yal_dis = [f for f in dis_yuz if sinif[f["sinif"]].get("yalitim")]
     yal_bos = sum(a["alan_m2"] for a in y["acikliklar"] if sinif[y["adli"][a["duvar"]]["sinif"]].get("yalitim"))
+    yal_bos += sum(p_["duvar_alan_m2"] for d_, p_, _, _ in inen if sinif[d_["sinif"]].get("yalitim"))
     m["yalitim"] = {"dis_brut_m2": sum(f["brut_m2"] for f in yal_dis), "ic_brut_m2": m["ic_boy_m"] * kat_h, "bosluk_m2": yal_bos}
     # OSB takviyesi (dolap ve TV ünitesi gelen duvarlar; tanımda yazılıysa): her duvarın o odaya bakan yüzünün tamamı
     ot = t.get("osb_takviye")
@@ -421,7 +487,7 @@ def metraj(y: dict, c: dict, kur: dict) -> dict:
     m["dizilim"] = None if kaplama in GENEL_DIZILIMSIZ else _dizilim(c, kur, kaplama)
     # tavan omegası dizilimi (yöntem B): tavan gözlerinde makaslara dik hatlar
     m["tavan_omegasi"], m["tavan_omegasi_uyarisi"] = None, None
-    if cati_yontemi(ct, kur) == "omega_asik":
+    if cati_yontemi(ct, kur) == "omega_asik" and not t.get("yuksek_tavanlar"):      # dizilim yüksek tavanı bilmez (BK-170): alan kuralı
         try:
             m["tavan_omegasi"] = tavan_genel.omega_dizilimi(y, c, kur, {ad: geo for ad, geo in m["veranda_brut_geo"].items() if ad not in m["catisiz_veranda"]})
         except ValueError as e:      # dizilim yalnız `--sablon 2026` ile kullanılır; kurulamaması varsayılan hesabı (alan kuralı) engellemez
@@ -541,6 +607,7 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
     # ek yapının (müştemilat) mahalleri `yapi` ile işaretlenir: listede kalemleri ayrı satırdır (gerçek listedeki gibi)
     odalar = [{**{k: o[k] for k in ("ad", "tur", "cevre_m", "alan_m2", "duvar_brut_m2", "bosluk_m2", "ic_kose", "dis_kose", "islev")},
                **({"kiris_kaplamasi_m2": o["kiris_kaplamasi_m2"]} if o["kiris_kaplamasi_m2"] else {}),
+               **({"tavan_m2": o["tavan_m2"]} if "tavan_m2" in o else {}),          # yüksek tavan (BK-170): eğimli yüzün alanı
                **({"yapi": o["ad"]} if o["sinif"] == "ek" else {})} for o in m["odalar"]]
     veranda = [b for b in y["bolgeler"].values() if b["sinif"] == "veranda"]
     elektrik_odalar = [{"ad": o["ad"], "islev": o["islev"]} for o in odalar] + [{"ad": b["ad"], "islev": list(b.get("islev", ["veranda"]))} for b in veranda]
@@ -569,6 +636,7 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
             if a["tur"] == "pencere":
                 say[a.get("etiket") or f"{a['en']}/{a['yuk']}"] = say.get(a.get("etiket") or f"{a['en']}/{a['yuk']}", 0) + 1
         kp += [{"kalem": ("PVC vasistas" if ad == "60/40" else "PVC pencere"), "boyut": ad, "adet": n, "durum": "model"} for ad, n in say.items()]
+        kp += [{"kalem": "PVC üst pencere (kalkanda)", "boyut": p["etiket"], "adet": 1, "durum": "model"} for k in c["kalkanlar"] for p in k.get("pencereler", [])]   # BK-170
     # çelik. Karkas modeli verilmişse (`celik_modeli`) her grubun profil boyu ve profili (modelde okunan et kalınlığıyla) yazılır; ağırlık oradan
     # (kurallar: `celik.profil_kg_m`). Model varken tanımdaki her çelik grubu modelde olmalı, modeldeki her grup da kullanılmalı: eksik ya da
     # fazla grup hesabı durdurur (sessizce motorun ortalamasına dönülmez).
@@ -657,6 +725,8 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
         makas_adedi = cm["makas"]["adet"] if "makas" in cm else None
         if makas_adedi is None:
             uyari.append("karkas kuralı: makas kurulmadı; çatı çeliği motorun ortalamasıyla (tanımdaki makas yerleri kuralda okunmaz)")
+        elif t.get("yuksek_tavanlar"):
+            uyari.append(YT_UYARISI)
     else:
         makas_adedi = sum(v.get("adet", 0) for v in makas.values()) or None
     dis_prof, dis_pb, dis_mn = model("dis", None if tahmin else gr["dis"]["adet"], sinif["dis"]["profil"])
@@ -809,12 +879,14 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
                                                 f"{tr(mc['ek_cati']['kaplama_eni_m'][0], 2)} m; yüzü kapamayla)"),
                                         "alan_m2": mc["ek_cati"]["kaplama_m2"]}] if mc["ek_cati"] and mc["ek_cati"]["kaplama_eni_m"] else [])}} if ek_adi else {}),
             "bosluklar": [{k: v for k, v in b.items() if k != "tur"} for b in m["dis_bosluklar"]],
-            "dis_osb": False,
+            "dis_osb": "osb" in t["yuz_kaplamalari"]["dis"].get("malzeme", []),      # Boardex'in altında OSB (BK-170; Eren Aykut standardı)
+            **({"dis_osb_kalinlik_mm": kur["levha_kalinligi_mm"]["deger"]["osb"]} if "osb" in t["yuz_kaplamalari"]["dis"].get("malzeme", []) else {}),
             "nem_bariyeri": "nem_bariyeri" in t["yuz_kaplamalari"]["dis"].get("malzeme", []),
             **({"nem_bariyeri_m2": [{"ad": (ek_adi.lower() if x["ad"] == "ek yapı" and ek_adi else x["ad"]), "alan_m2": x["alan_m2"]} for x in m["nem_bariyeri"]]}
                if "nem_bariyeri" in t["yuz_kaplamalari"]["dis"].get("malzeme", []) else {}),
             "yuzler": m["dis_yuzler"],
         },
+        **({"ic_nem_bariyeri": True} if "nem_bariyeri" in t["yuz_kaplamalari"].get("ic", {}).get("malzeme", []) else {}),      # BK-170
         "odalar": odalar,
         "ic_kapi_adedi": len(ic_kapi),
         # sıhhi tesisat ıslak hacim (WC, banyo) başınadır; yeşil alçıpanlı her mahal ıslak hacim değildir (ör. ıslak zeminli müştemilat)
@@ -830,9 +902,9 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
         "veranda_tavan_cevresi_m": ((round(m["veranda_brut_cevre_m"] - cv_cevre, 2) if m["veranda_brut_cevre_m"] - cv_cevre > 1e-6 else None) if cv else
                                     round(m["veranda_brut_cevre_m"], 2)) if veranda else None,
         "elektrik_odalar": elektrik_odalar if all(o["islev"] for o in elektrik_odalar) else None,
-        "tavan_m2": {"beyaz": round(sum(o["alan_m2"] for o in odalar if o["tur"] == "beyaz" and "yapi" not in o), 2),
-                     "yesil": round(sum(o["alan_m2"] for o in odalar if o["tur"] == "yesil" and "yapi" not in o) + veranda_tavani, 2)},
-        **({"tavan_m2_ek": [{"yapi": o["yapi"], "tur": o["tur"], "alan_m2": o["alan_m2"]} for o in odalar if "yapi" in o]} if any("yapi" in o for o in odalar) else {}),
+        "tavan_m2": {"beyaz": round(sum(o.get("tavan_m2", o["alan_m2"]) for o in odalar if o["tur"] == "beyaz" and "yapi" not in o), 2),
+                     "yesil": round(sum(o.get("tavan_m2", o["alan_m2"]) for o in odalar if o["tur"] == "yesil" and "yapi" not in o) + veranda_tavani, 2)},
+        **({"tavan_m2_ek": [{"yapi": o["yapi"], "tur": o["tur"], "alan_m2": o.get("tavan_m2", o["alan_m2"])} for o in odalar if "yapi" in o]} if any("yapi" in o for o in odalar) else {}),
         **({"veranda_m2": {"brut": round(veranda_tavani, 2), "net": round(m["veranda_m2"], 2),
                            "not": ("tavan ve köşebent hesabında brüt (dış ölçüyle) alınır; 0.4'teki gibi" if veranda_tavani == m["veranda_brut_m2"] else
                                    f"tavan: çatı panelli {pv_adi} çatının planıyla, saçağıyla ({tr(mc['panelli_plan_m2'], 2)} m²; Lokman, 10 Ekim 2026); öteki veranda "
@@ -847,10 +919,10 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
         # tavan omegasının alanı: makasların altındaki bütün mahaller (ek yapı dahil) + veranda; çatı paneli altındaki mahal hariç.
         # `tavan_m2` ek yapıyı içermediği için, ek yapı ya da çatı panelli mahal varsa ayrıca yazılır.
         # Çatı panelli veranda ve sundurma da (ek yapı yokken; KT-03) tavan omegasının alanına girmez.
-        **({"tavan_omegasi_m2": round(sum(o["alan_m2"] for o in m["odalar"] if not o["cati_paneli_altinda"]) + m["veranda_brut_m2"] - pv_m2
+        **({"tavan_omegasi_m2": round(sum(o["alan_m2"] - o.get("omegasiz_m2", 0.0) for o in m["odalar"] if not o["cati_paneli_altinda"]) + m["veranda_brut_m2"] - pv_m2
                                       - (cv_m2 if cv else 0.0), 2)}
-           if any(o["cati_paneli_altinda"] or o["sinif"] == "ek" for o in m["odalar"]) or pv else {}),
-        **({"tavan_omegasi_haric": f"çatı panelli {pv_adi}"} if pv else {}),
+           if any(o["cati_paneli_altinda"] or o["sinif"] == "ek" or "omegasiz_m2" in o for o in m["odalar"]) or pv else {}),
+        **({"tavan_omegasi_haric": f"çatı panelli {pv_adi}"} if pv else {"tavan_omegasi_haric": "yüksek tavan"} if t.get("yuksek_tavanlar") else {}),
         # tavan omegası dizilimi (yöntem B; Eylül 2026 projesinin paftasındaki gibi, her gözde ilk hat duvar yüzünde): hatların toplam boyu.
         # Varsayılan hesap alan kuralıdır; dizilim yalnız `yukleme.py --sablon 2026` ile kullanılır (kurallar: `tavan_omegasi_dizilim`, `sablon_2026`)
         **({"tavan_omegasi": {"boy_m": round(m["tavan_omegasi"]["boy_cm"] / 100, 2), "hat": m["tavan_omegasi"]["hat"], "aralik_m": m["tavan_omegasi"]["aralik_cm"] / 100,
@@ -858,7 +930,7 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
            if m.get("tavan_omegasi") else {}),
         **({"elektrik_en_uzak_m": round(m["en_uzak_mesafe_m"], 2)} if m.get("en_uzak_mesafe_m") else {}),
         "cati": {
-            "tip": ct["tip"], "yontem": yontem, "kaplama": kaplama, "egim": max(d["egim"] for d in mc["duzlemler"]),
+            "tip": ct["tip"], "yontem": yontem, "kaplama": kaplama, **({"panel_notu": ct["panel_notu"]} if ct.get("panel_notu") else {}), "egim": max(d["egim"] for d in mc["duzlemler"]),
             "yuzey_m2": round(mc["yuzey_m2"], 2),
             "sacak_kenarlari_m": mc["sacak_kenarlari_m"], "sacak_boyu_toplam_m": round(mc["sacak_m"], 2),
             "cephe_kenarlari_m": mc["cephe_kenarlari_m"], "kose_adedi": mc["kose_adedi"],
@@ -890,10 +962,11 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
             "cati_boyu_m": round(mc.get("cati_boyu_m", 0), 3) or None, "bina_eni_m": round(mc.get("bina_eni_m", 0), 3) or None,
             **({"silte_dusulen_m2": round(mc["silte_dusulen_m2"], 2)} if mc.get("silte_dusulen_m2") else {}),      # çatısız veranda (Ç8801)
             "sacak_alti": "sac" if yontem == "omega_asik" else ct.get("sacak_alti", "boardex"),
-            **({"sacak_alti_eni_m": ct.get("sacak", 30) / 100} if yontem == "panel" else {"sacak_omegasi": "Saçak omegası"}),
+            **({"sacak_alti_eni_m": ct.get("sacak", 30) / 100} if yontem == "panel" else {"sacak_omegasi": ct.get("sacak_omegasi", "Saçak omegası")}),   # 140'lık duvarda geniş omega (BK-170)
             **({"sacak_yuzu_m2": round(mc["sacak_yuzu_m2"], 2)} if yontem == "panel" and ct.get("sacak_yuzu", "boardex") == "boardex" else {}),
         },
         "kapi_pencere": kp,
+        **({"ust_pencere_adet": n_ust} if (n_ust := sum(len(k.get("pencereler", [])) for k in c["kalkanlar"])) else {}),      # BK-170: vidası, mastiği sayılır
         "pencere_dahil": kapsam.get("pencere", True),
         "boya_dahil": kapsam.get("boya", True),
         # boya kalemleri ayrı ayrı yazılmışsa (teknik özelliklerde yalnız dış ve iç cephe boyası alıcıya aitse tavan boyası ve astar listede kalır)
@@ -904,6 +977,9 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
         **({"renk": _renk(t["renk"], kur)} if t.get("renk") else {}),
         "bayi": {"gruplar": {"Sıhhi tesisat": bool(kapsam.get("sihhi_tesisat", True)), "Elektrik": bool(kapsam.get("elektrik", True))},
                  "not": "kapsam: projenin teknik özellikleri ve açıklama notları (alıcıya ait olanlar listeye girmez)"},
+        **({"haric_kalemler": list(kapsam["haric_kalemler"])} if kapsam.get("haric_kalemler") else {}),      # BK-170: grubun yalnız bir kısmı alıcıya ait
+        **({"ek_kalemler": t["ek_kalemler"]} if t.get("ek_kalemler") else {}),                               # BK-170: paftada olup motorun saymadığı parça
+        **({"celik_toplam_kg": t["celik_toplam_kg"]} if t.get("celik_toplam_kg") else {}),                   # BK-170: toplam ağırlığı siparişte yazılı
         "uyarilar": uyari + ([m["tavan_omegasi_uyarisi"]] if m.get("tavan_omegasi_uyarisi") else [])
                     + ([f"karkas kuralı: {u}" for u in m["karkas"]["uyarilar"] + ((m["karkas"]["cati"] or {}).get("uyarilar") or [])]
                        if kural_k else []),

@@ -1,0 +1,1000 @@
+{
+ "sema": "portman.yapi_tanimi/0.5-taslak",
+ "kod": "TK-29",
+ "ad": "Tek kat çelik, 2+1, köşe verandalı, yüksek tavanlı, dış duvar 140 (Aykut Prefabrik)",
+ "aile": "tek_kat_celik",
+ "paket": "proje",
+ "birim": "cm",
+ "kat": "zemin",
+ "kaynak": {
+  "cizim": "Kat planı: 90 m² kampanyalı çelik evin 21 Kasım 2026'da onaylanan planı (r04). Lokman, 30 Aralık 2026 11:22:38 UTC: çelik çizimini daha önce seninle 90 m² kampanyalı binada yapmıştık oradan alabilirsin. Çatı: 30 Aralık 2026 klasöründeki üretilmiş evin makas planı ve üretim dosyaları.",
+  "koordinat": "Köken karkasın güneybatı dış köşesi (yaşam alanının güneybatı köşesi); +x doğu, +y kuzey (paftada kuzey işareti yok; çizimin üstü kuzey alındı). Gövde 919 × 979 karkas; veranda güneydoğu köşede (492 × 175 karkas)."
+ },
+ "kat_yuksekligi": 270,
+ "teknik_ozellikler": {
+  "Bina yüksekliği": "2700 mm",
+  "Dış duvarlar": "140 mm",
+  "İç duvarlar": "80 mm",
+  "Panel türü": "çelik karkas",
+  "Çatı kaplaması": "sandviç panel (4 cm, sacı kalın)",
+  "Çatı kaplama rengi": "antrasit gri",
+  "Tavan": "ters tavan",
+  "Saçak ve alın rengi": "antrasit gri",
+  "Dış kapı": "alıcıya ait",
+  "İç kapılar": "alıcıya ait",
+  "Pencere detay": "alıcıya ait",
+  "Dış cephe boya": "alıcıya ait",
+  "İç cephe boya": "alıcıya ait",
+  "Vitrifiye": "alıcıya ait"
+ },
+ "aciklama_notlari": [
+  "Dış cephe panelleri (dıştan içe): sıva + Boardex + nem bariyeri + 11 mm OSB + 140 mm çelik karkas + 11 mm OSB + nem bariyeri + alçıpan + sıva",
+  "İç cephe panelleri: sıva + alçıpan + nem bariyeri + 11 mm OSB + 80 mm çelik karkas + 11 mm OSB + nem bariyeri + alçıpan + sıva"
+ ],
+ "kapsam": {
+  "dis_kapi": false,
+  "ic_kapi": false,
+  "pencere": false,
+  "boya": false,
+  "vitrifiye": false,
+  "sihhi_tesisat": false,
+  "elektrik": true,
+  "kaynak": "Lokman, 30 Aralık 2026 10:53–10:54 UTC, 'kaba' paketi: vitrifiye, boya grubu, su tesisatı grubu, elektrik armatürleri, iç kapılar, dış kapı ve pencereler çıkar; kablolar, sigortalar ve sigorta kutusu kalır",
+  "haric_kalemler": [
+   "Tijli duy",
+   "Yuvarlak glop",
+   "Ampul",
+   "Tekli anahtar",
+   "Çiftli anahtar",
+   "Tekli priz",
+   "Çiftli priz",
+   "Uydu prizi",
+   "Zil"
+  ],
+  "haric_kaynak": "Lokman, 30 Aralık 2026 10:53:36 UTC: Elektrik armatürleri (kablolar ve sigortalar sigorta kutusu olacak)"
+ },
+ "renk": {
+  "cati": "antrasit gri",
+  "sacak_alin": "antrasit gri",
+  "kaynak": "Rüstem Bey 98 m² çelik (Lokman, 30 Aralık 2026 10:49 UTC: 'özelliklerini Rüstem Bey den alabilirsini')"
+ },
+ "yuz_kaplamalari": {
+  "dis": {
+   "kalinlik": 3.0,
+   "malzeme": [
+    "boardex",
+    "nem_bariyeri",
+    "osb"
+   ],
+   "not": "sıva + Boardex + nem bariyeri + 11 mm OSB (Kandıra 149 m² evinin montaj paftası, 24 Aralık 2026)"
+  },
+  "ic": {
+   "kalinlik": 2.35,
+   "malzeme": [
+    "osb",
+    "nem_bariyeri",
+    "alcipan"
+   ],
+   "not": "OSB 11 mm + nem bariyeri + alçıpan 12,5 mm (Lokman, 30 Aralık 2026 12:38:47 UTC: 'Nem Bariyeri içte de var hesapladın mı?'; kart 12:41:46 UTC: 'Bütün iç yüzler (OSB'li her yer)')"
+  }
+ },
+ "duvar_siniflari": {
+  "dis": {
+   "ad": "bina dış duvarı",
+   "profil": "140x45x1,2",
+   "yalitim": true,
+   "yuz": {
+    "ic": "ic",
+    "dis": "dis",
+    "veranda": "dis"
+   },
+   "not": "Lokman, 30 Aralık 2026 11:25:16 UTC: 'Eren Aykut standartlarında olacak dışlar 140 iç dış OSB ve Nem bariyeri'; et kalınlığı Kandıra 149 m² evinin montaj paftası, 24 Aralık 2026 (zemin kat dış duvar 140 × 45 × 1,2)"
+  },
+  "ic": {
+   "ad": "iç duvar",
+   "profil": "80x45x1,2",
+   "yalitim": true,
+   "yuz": {
+    "ic": "ic"
+   },
+   "not": "80 × 45 × 1,2 (Kandıra 149 m² evinin montaj paftası, 24 Aralık 2026)"
+  },
+  "kolon": {
+   "ad": "veranda dikmesi",
+   "profil": "80x45x1,2",
+   "yalitim": false,
+   "yuz": {
+    "veranda": "dis",
+    "dis": "dis"
+   },
+   "not": "kolonun profili paftada yok (karkas kuralı)"
+  },
+  "baca": {
+   "ad": "baca",
+   "profil": "80x45x0,8",
+   "yalitim": false,
+   "yuz": {
+    "ic": "ic"
+   },
+   "not": "Kandıra 149 m² evinin montaj paftası, 24 Aralık 2026: baca 80 × 45 × 0,8"
+  }
+ },
+ "duvarlar": [
+  {
+   "ad": "W01",
+   "sinif": "dis",
+   "kutu": [
+    0,
+    965,
+    919,
+    979
+   ],
+   "yukseklik": 270,
+   "not": "kuzey (yatak odaları ve banyo)"
+  },
+  {
+   "ad": "W02",
+   "sinif": "dis",
+   "kutu": [
+    0,
+    0,
+    14,
+    965
+   ],
+   "yukseklik": 270,
+   "not": "batı (yaşam alanı ve yatak odası 1)"
+  },
+  {
+   "ad": "W03",
+   "sinif": "dis",
+   "kutu": [
+    905,
+    175,
+    919,
+    965
+   ],
+   "yukseklik": 270,
+   "not": "doğu (mutfak ve yatak odası 2)"
+  },
+  {
+   "ad": "W04",
+   "sinif": "dis",
+   "kutu": [
+    14,
+    0,
+    413,
+    14
+   ],
+   "yukseklik": 270,
+   "not": "güney (yaşam alanı)"
+  },
+  {
+   "ad": "W05",
+   "sinif": "dis",
+   "kutu": [
+    413,
+    0,
+    427,
+    189
+   ],
+   "yukseklik": 270,
+   "not": "yaşam alanının doğu duvarı (verandaya bakar)"
+  },
+  {
+   "ad": "W06",
+   "sinif": "dis",
+   "kutu": [
+    427,
+    175,
+    905,
+    189
+   ],
+   "yukseklik": 270,
+   "not": "verandanın kuzey duvarı (giriş kapısı ve mutfak penceresi)"
+  },
+  {
+   "ad": "W07",
+   "sinif": "ic",
+   "kutu": [
+    416,
+    189,
+    424,
+    289
+   ],
+   "yukseklik": 270,
+   "not": "yaşam alanı ile giriş holü arası; kuzey ucu boşta (giriş holü yaşam alanına açılır); r03 (Lokman 21 Kasım 08:12 UTC: 'soldaki panel aksta değil … sola doğru kayık'): W05 ile aynı aks; r04 (Lokman 08:14:10 UTC: 'kapı hizasına kadar olsun biraz uzun olmuş'): kuzey ucu kapı kanadının açık hâline kadar (183 + 100 = 283)"
+  },
+  {
+   "ad": "W10",
+   "sinif": "ic",
+   "kutu": [
+    14,
+    550.3,
+    415.5,
+    558.3
+   ],
+   "yukseklik": 270,
+   "not": "yatak odası 1 ile yaşam alanı arası"
+  },
+  {
+   "ad": "W11",
+   "sinif": "ic",
+   "kutu": [
+    415.5,
+    550.3,
+    423.5,
+    671.5
+   ],
+   "yukseklik": 270,
+   "not": "hol ile yatak odası 1 arası"
+  },
+  {
+   "ad": "W12",
+   "sinif": "ic",
+   "kutu": [
+    367.8,
+    671.5,
+    554.8,
+    679.5
+   ],
+   "yukseklik": 270,
+   "not": "banyonun güney duvarı (hol ve yatak odası 1)"
+  },
+  {
+   "ad": "W13",
+   "sinif": "ic",
+   "kutu": [
+    367.8,
+    679.5,
+    375.8,
+    965
+   ],
+   "yukseklik": 270,
+   "not": "banyo ile yatak odası 1 arası"
+  },
+  {
+   "ad": "W14",
+   "sinif": "ic",
+   "kutu": [
+    562.8,
+    550.3,
+    905,
+    558.3
+   ],
+   "yukseklik": 270,
+   "not": "yatak odası 2 ile yaşam alanı arası"
+  },
+  {
+   "ad": "W15",
+   "sinif": "ic",
+   "kutu": [
+    554.8,
+    550.3,
+    562.8,
+    965
+   ],
+   "yukseklik": 270,
+   "not": "hol ve banyo ile yatak odası 2 arası"
+  },
+  {
+   "sinif": "kolon",
+   "yukseklik": 240,
+   "kaplama_yuksekligi": 240,
+   "ad": "KLN1",
+   "kutu": [
+    895,
+    0,
+    919,
+    24
+   ],
+   "not": "verandanın güneydoğu köşe dikmesi; paftada çizili değil: açık köşeye dikme (kör kural, KT-12'deki gibi 30 × 30 kaplamalı)"
+  },
+  {
+   "ad": "BACA",
+   "sinif": "baca",
+   "kutu": [
+    14.0,
+    215.0,
+    50.0,
+    251.0
+   ],
+   "yukseklik": 270,
+   "ust_kot": 499.0,
+   "not": "soba bacası 36 × 36 (Kandıra 149 m² evinin montaj paftası, 24 Aralık 2026); yaşam alanında, sol dış duvara dayalı, iki makasın arasında (Hüma Çelik 117 m² evinin onaylı baca yeri gibi); üst kotu çatının en üst kotu + 50 cm (karkas kuralı baca.ust_pay_cm)"
+  },
+  {
+   "ad": "KLN2",
+   "sinif": "kolon",
+   "kutu": [
+    605,
+    0,
+    629,
+    24
+   ],
+   "yukseklik": 240,
+   "kaplama_yuksekligi": 240,
+   "not": "verandanın orta dikmesi: üretilmiş evin paftasındaki yerde (K06, ortası 617), köşe dikmesinin ölçüsünde"
+  }
+ ],
+ "mahaller": [
+  {
+   "ad": "Yatak Odası 1",
+   "nokta": [
+    190,
+    760
+   ],
+   "sinif": "ic",
+   "islev": [
+    "yatak_odasi"
+   ],
+   "etiket_m2": 14.6
+  },
+  {
+   "ad": "Banyo",
+   "nokta": [
+    470,
+    830
+   ],
+   "sinif": "ic",
+   "islev": [
+    "banyo"
+   ],
+   "islak": true,
+   "etiket_m2": 5.0,
+   "not": "çamaşır makinesi yeri banyoda"
+  },
+  {
+   "ad": "Yatak Odası 2",
+   "nokta": [
+    740,
+    760
+   ],
+   "sinif": "ic",
+   "islev": [
+    "yatak_odasi"
+   ],
+   "etiket_m2": 13.6
+  },
+  {
+   "ad": "Yaşam Alanı ve Hol",
+   "nokta": [
+    250,
+    300
+   ],
+   "sinif": "ic",
+   "islev": [
+    "salon",
+    "mutfak",
+    "hol"
+   ],
+   "etiket_m2": 42.6,
+   "not": "etiketler 38,6 (yaşam alanı, açık mutfak dahil) + 1,4 (hol) + 2,6 (giriş holü): aralarında duvar yok; r02: vestiyer duvarları ve açıklık kirişleri kalktı (Lokman 21 Kasım notu)"
+  },
+  {
+   "ad": "Veranda",
+   "poligon": [
+    [
+     427,
+     0
+    ],
+    [
+     919,
+     0
+    ],
+    [
+     919,
+     175
+    ],
+    [
+     427,
+     175
+    ]
+   ],
+   "sinif": "veranda",
+   "islev": [
+    "veranda"
+   ],
+   "etiket_m2": 8.8,
+   "not": "güneyi ve doğusu açık (KRS1, KRS2 kirişleri, KLN1 dikmesi); korkuluk çizili değil"
+  }
+ ],
+ "acikliklar": [
+  {
+   "ad": "P1",
+   "tur": "pencere",
+   "duvar": "W02",
+   "bas": 713.5,
+   "en": 120,
+   "yuk": 120,
+   "alt": 80,
+   "mahal": "Yatak Odası 1",
+   "etiket": "120/120",
+   "not": "çift açılım; r02 (Lokman 21 Kasım notu): etiketin üçüncü sayısı silindi; alt 200 − yükseklik (lento 70)"
+  },
+  {
+   "ad": "P2",
+   "tur": "pencere",
+   "duvar": "W02",
+   "bas": 351.4,
+   "en": 120,
+   "yuk": 120,
+   "alt": 80,
+   "mahal": "Yaşam Alanı ve Hol",
+   "etiket": "120/120",
+   "not": "çift açılım; r03 (Lokman 21 Kasım 08:12:54 UTC: 'o pencereyi 120/120 yap'): 120/180 yerine 120/120, aynı yerde; alt 200 − yükseklik"
+  },
+  {
+   "ad": "P3",
+   "tur": "pencere",
+   "duvar": "W04",
+   "bas": 93.5,
+   "en": 240,
+   "yuk": 180,
+   "alt": 20,
+   "mahal": "Yaşam Alanı ve Hol",
+   "etiket": "240/180",
+   "not": "sitedeki ön görünüşün eni 240 (r01'de 240/180'di; 21 Kasım notu 180/180 yapmıştı)"
+  },
+  {
+   "ad": "P4",
+   "tur": "pencere",
+   "duvar": "W01",
+   "bas": 435.3,
+   "en": 60,
+   "yuk": 40,
+   "alt": 160,
+   "mahal": "Banyo",
+   "etiket": "60/40",
+   "not": "vasistas; alt kot etikette yok: 200 − yükseklik"
+  },
+  {
+   "ad": "P5",
+   "tur": "pencere",
+   "duvar": "W03",
+   "bas": 713.5,
+   "en": 120,
+   "yuk": 120,
+   "alt": 80,
+   "mahal": "Yatak Odası 2",
+   "etiket": "120/120",
+   "not": "çift açılım; r02: üçüncü sayı silindi"
+  },
+  {
+   "ad": "P6",
+   "tur": "pencere",
+   "duvar": "W03",
+   "bas": 350,
+   "en": 120,
+   "yuk": 100,
+   "alt": 100,
+   "mahal": "Yaşam Alanı ve Hol",
+   "etiket": "120/100",
+   "not": "sabit, mutfak tezgâhının üstü; r02: üçüncü sayı silindi; alt 200 − yükseklik"
+  },
+  {
+   "ad": "P7",
+   "tur": "pencere",
+   "duvar": "W06",
+   "bas": 642,
+   "en": 180,
+   "yuk": 180,
+   "alt": 20,
+   "mahal": "Yaşam Alanı ve Hol",
+   "etiket": "180/180",
+   "not": "mutfaktan verandaya; r02 (Lokman 21 Kasım notu): 200/180-20 yerine 180/180; eski pencerenin ortasına (eski 632–832)"
+  },
+  {
+   "ad": "K1",
+   "tur": "dis_kapi",
+   "duvar": "W06",
+   "bas": 443.3,
+   "en": 100,
+   "yuk": 210,
+   "mentese": "bas",
+   "acilim": "ust",
+   "mahal": "Yaşam Alanı ve Hol",
+   "not": "giriş kapısı (verandadan giriş holüne); kanat 100 çizili; kompozit çelik kapı"
+  },
+  {
+   "ad": "K2",
+   "tur": "ic_kapi",
+   "duvar": "W11",
+   "bas": 570,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "bas",
+   "acilim": "sol",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Yatak Odası 1",
+   "not": "holden yatak odası 1'e; kanat 90 çizili"
+  },
+  {
+   "ad": "K3",
+   "tur": "ic_kapi",
+   "duvar": "W15",
+   "bas": 570,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "bas",
+   "acilim": "sag",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Yatak Odası 2",
+   "not": "holden yatak odası 2'ye; kanat 90 çizili"
+  },
+  {
+   "ad": "K4",
+   "tur": "ic_kapi",
+   "duvar": "W12",
+   "bas": 458.3,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "son",
+   "acilim": "ust",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Banyo",
+   "not": "holden banyoya; kanat 80 çizili (463,3–543,3), boşluk ona ortalı"
+  }
+ ],
+ "kirisler": [
+  {
+   "ad": "KRS1",
+   "kutu": [
+    427,
+    0,
+    911,
+    8
+   ],
+   "alt": 240,
+   "ust": 270,
+   "acik": [
+    [
+     427,
+     911
+    ]
+   ],
+   "bolge": "veranda",
+   "not": "verandanın güney kirişi; köşe dikmesinin üstünden geçer"
+  },
+  {
+   "ad": "KRS2",
+   "kutu": [
+    911,
+    0,
+    919,
+    183
+   ],
+   "alt": 240,
+   "ust": 270,
+   "acik": [
+    [
+     0,
+     175
+    ]
+   ],
+   "bolge": "veranda",
+   "not": "verandanın doğu kirişi"
+  }
+ ],
+ "lento": 70,
+ "cati": {
+  "tip": "besik_cumba",
+  "tip_adi": "ikili beşik + veranda çatısı",
+  "tip_kaynak": "üretilmiş evin çatı planı: ana beşik (mahya kuzey–güney), önünde yaşam alanının üstünde alçak ikinci beşik, verandanın üstünde öne akan çatı; sağ ön köşede kırma, iki çatının arasında vadi",
+  "yontem": "omega_asik",
+  "yontem_kaynak": "Rüstem Bey 98 m² (Lokman, 2 Aralık 2026 09:33 UTC: aşık, omega, alın sacı, saçak sacı); üretilmiş evin paftası da aşık + omega",
+  "kaplama": "sandvic_panel",
+  "kaplama_kaynak": "Lokman, 30 Aralık 2026 11:25:22 UTC: 'çatı sandviç panel'; Lokman, 12:08:36 UTC: 'sandviç panel kalın olan var mı CRM sisteminde yoksa m² si şuan 150 tl fazla standart olandan'; 12:10:00 UTC: 'evat yaz hatta ilk sayfada da belirt kalın olan diye'; kart 12:10:20 UTC 'Kalın panel, 615.000 TL (kâr %30)'; 12:35:17 UTC: '4 cm Poliüretan Sandviç Panel Sacı Kalın olan - Antrasit Gri'",
+  "sacak": 30,
+  "topuk": 10,
+  "duvar_ustu": 270,
+  "egim_kaynak": "makas üretim dosyaları: ana ve ön beşik %33; veranda çatısı %22.9",
+  "duzlemler": [
+   {
+    "ad": "batı",
+    "plan": [
+     [
+      -30.0,
+      -30.0
+     ],
+     [
+      213.5,
+      -30.0
+     ],
+     [
+      213.5,
+      153.0
+     ],
+     [
+      459.5,
+      153.0
+     ],
+     [
+      459.5,
+      1009.0
+     ],
+     [
+      -30.0,
+      1009.0
+     ]
+    ],
+    "yukari": [
+     1,
+     0
+    ],
+    "egim": 0.33,
+    "sacak_kotu": 280.0,
+    "sacak": {
+     "x": -30.0
+    },
+    "not": "ana çatının batı yüzü; güneyde ön beşiğin batı yüzüyle aynı düzlem"
+   },
+   {
+    "ad": "doğu",
+    "plan": [
+     [
+      459.5,
+      153.0
+     ],
+     [
+      821.91,
+      153.0
+     ],
+     [
+      949.0,
+      -30.0
+     ],
+     [
+      949.0,
+      1009.0
+     ],
+     [
+      459.5,
+      1009.0
+     ]
+    ],
+    "yukari": [
+     -1,
+     0
+    ],
+    "egim": 0.33,
+    "sacak_kotu": 280.0,
+    "sacak": {
+     "x": 949.0
+    },
+    "not": "ana çatının doğu yüzü; güneydoğuda veranda çatısıyla kırma yapar (M13)"
+   },
+   {
+    "ad": "ön beşik doğu",
+    "plan": [
+     [
+      213.5,
+      -30.0
+     ],
+     [
+      457.0,
+      -30.0
+     ],
+     [
+      309.08,
+      183.0
+     ],
+     [
+      213.5,
+      183.0
+     ]
+    ],
+    "yukari": [
+     -1,
+     0
+    ],
+    "egim": 0.33,
+    "sacak_kotu": 280.0,
+    "sacak": {
+     "x": 457.0
+    },
+    "not": "ön beşiğin doğu yüzü; veranda çatısıyla vadi yapar"
+   },
+   {
+    "ad": "veranda",
+    "plan": [
+     [
+      457.0,
+      -30.0
+     ],
+     [
+      949.0,
+      -30.0
+     ],
+     [
+      801.08,
+      183.0
+     ],
+     [
+      309.08,
+      183.0
+     ]
+    ],
+    "yukari": [
+     0,
+     1
+    ],
+    "egim": 0.22917,
+    "sacak_kotu": 280.0,
+    "sacak": {
+     "y": -30.0
+    },
+    "not": "veranda çatısı; ana çatının güney kalkan duvarına dayanır"
+   }
+  ],
+  "kenar_ozel": [
+   {
+    "duzlem": "veranda",
+    "p": [
+     801.08,
+     183.0
+    ],
+    "q": [
+     309.08,
+     183.0
+    ],
+    "tur": "duvar_dibi",
+    "not": "ana çatının güney kalkan duvarı"
+   },
+   {
+    "duzlem": "ön beşik doğu",
+    "p": [
+     213.5,
+     183.0
+    ],
+    "q": [
+     309.08,
+     183.0
+    ],
+    "tur": "duvar_dibi",
+    "not": "ana çatının güney kalkan duvarı"
+   },
+   {
+    "duzlem": "veranda",
+    "p": [
+     801.08,
+     183.0
+    ],
+    "q": [
+     821.91,
+     153.0
+    ],
+    "tur": "gizli",
+    "not": "kırmanın, ana çatının güney saçağının altında kalan 30 cm'lik kısmı"
+   },
+   {
+    "duzlem": "ön beşik doğu",
+    "p": [
+     213.5,
+     153.0
+    ],
+    "q": [
+     213.5,
+     183.0
+    ],
+    "tur": "gizli",
+    "not": "ön beşiğin mahyasının, ana çatının güney saçağının altında kalan 30 cm'lik kısmı"
+   }
+  ],
+  "kalkanlar": [
+   {
+    "ad": "kuzey kalkanı",
+    "eksen": "y",
+    "konum": 982.0,
+    "aralik": [
+     -30.0,
+     949.0
+    ],
+    "ic": "guney",
+    "ust": [
+     "batı",
+     "doğu"
+    ],
+    "not": "ana çatı; kuzey duvarının üstü"
+   },
+   {
+    "ad": "ön beşik kalkanı",
+    "eksen": "y",
+    "konum": -3.0,
+    "aralik": [
+     -30.0,
+     457.0
+    ],
+    "ic": "kuzey",
+    "ust": [
+     "batı",
+     "ön beşik doğu",
+     "veranda"
+    ],
+    "not": "yaşam alanının güney alnı",
+    "pencereler": [
+     {
+      "ad": "P3Ü",
+      "bas": 93.5,
+      "en": 240.0,
+      "alt": 230.0,
+      "yan": 50.4,
+      "tepe": 90.0,
+      "etiket": "240/90",
+      "not": "sitedeki ön görünüş: altındaki pencereyle ve saçak altıyla arası 30 cm; duvar üstünün (270) altından başlar (Lokman, 30 Aralık 2026 11:39:09, 11:47:44, 11:47:49 UTC)"
+     }
+    ]
+   },
+   {
+    "ad": "güney kalkanı (alçak çatıların üstü)",
+    "eksen": "y",
+    "konum": 183.0,
+    "aralik": [
+     -30.0,
+     949.0
+    ],
+    "ic": "kuzey",
+    "ust": [
+     "batı",
+     "doğu"
+    ],
+    "alt": [
+     "ön beşik doğu",
+     "veranda"
+    ],
+    "not": "ana çatının güney kalkanı; ön beşiğin ve veranda çatısının üstünde kalan kısmı"
+   }
+  ],
+  "makaslar": {
+   "tam": {
+    "x": [
+     -30.0,
+     949.0
+    ],
+    "y": [
+     971.0,
+     850.0,
+     725.0,
+     600.0,
+     558.0
+    ],
+    "kalinlik": 8,
+    "adet": 5,
+    "not": "M01–M05"
+   },
+   "yarim": {
+    "eksen": "x",
+    "x": [
+     213.5,
+     949.0
+    ],
+    "y": [
+     433.0,
+     308.0,
+     183.0
+    ],
+    "kalinlik": 8,
+    "adet": 3,
+    "not": "M06–M08: yaşam alanının üstünde ön beşiğin mahyasına oturur (yüksek tavan)"
+   },
+   "veranda_makaslari": {
+    "eksen": "y",
+    "y": [
+     -30.0,
+     183.0
+    ],
+    "x": [
+     457.0,
+     541.0,
+     666.0,
+     791.0
+    ],
+    "kalinlik": 8,
+    "adet": 4,
+    "not": "M09–M12"
+   },
+   "diger": {
+    "adet": 2,
+    "not": "M13 (kırma boyunca çapraz), M14 (kırma ucunda kısa makas)"
+   }
+  },
+  "sacak_omegasi": "Geniş saçak omegası (180 × 2500)",
+  "panel_notu": "sacı kalın"
+ },
+ "bilinen_sinirlar": [
+  "Çeliğin toplam ağırlığı siparişte yazılı (2.100 kg); satırlara motorun payıyla bölünür."
+ ],
+ "karkas": "kural",
+ "musteri_adi": "Eren Aykut (Aykut Prefabrik)",
+ "celik_toplam_kg": {
+  "kg": 2220.0,
+  "kaynak": "Lokman'ın kartı, 30 Aralık 2026 12:05:23 UTC: '2.220 kg olsun' (önce 10:49:42 UTC: 2100 kg, aksesuarlar hariç)"
+ },
+ "yuksek_tavanlar": [
+  {
+   "mahal": "Yaşam Alanı ve Hol",
+   "kutu": [
+    14,
+    14,
+    413,
+    550
+   ],
+   "sirt": "y",
+   "egim": 0.33,
+   "kaynak": "üretilmiş evin makas paftası: CP01–CP06 çatı panelleri, 242 + 242 cm, sırtı ön beşiğin mahyasında"
+  }
+ ],
+ "ek_kalemler": [
+  {
+   "grup": "Metal aksam",
+   "kalem": "Kutu profil (kiriş) 100 × 100",
+   "boyut": "L 5580",
+   "adet": 2,
+   "kaynak": "üretilmiş evin yükleme listesi ve tavan omega paftası: yüksek tavanın sırtında çift kiriş"
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Kutu profil vidalama aparatı",
+   "boyut": "90 × 90",
+   "adet": 4,
+   "kaynak": "üretilmiş evin yükleme listesi ve tavan omega paftası: yüksek tavanın sırtında çift kiriş"
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca borusu",
+   "boyut": "metre",
+   "adet": 5,
+   "kaynak": "Kandıra 149 m² evinin yükleme listesi, 24 Aralık 2026 (depo grubu); boru boyu bacanın üst kotu kadar"
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca T'si",
+   "boyut": "adet",
+   "adet": 1,
+   "kaynak": "Kandıra 149 m² evinin yükleme listesi, 24 Aralık 2026 (depo grubu); boru boyu bacanın üst kotu kadar"
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca kör tapası",
+   "boyut": "adet",
+   "adet": 1,
+   "kaynak": "Kandıra 149 m² evinin yükleme listesi, 24 Aralık 2026 (depo grubu); boru boyu bacanın üst kotu kadar"
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca maşonu",
+   "boyut": "adet",
+   "adet": 1,
+   "kaynak": "Kandıra 149 m² evinin yükleme listesi, 24 Aralık 2026 (depo grubu); boru boyu bacanın üst kotu kadar"
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca şapkası",
+   "boyut": "40 × 40",
+   "adet": 1,
+   "kaynak": "Kandıra 149 m² evinin yükleme listesi, 24 Aralık 2026 (depo grubu); boru boyu bacanın üst kotu kadar"
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Damlalık",
+   "boyut": "L 2800",
+   "adet": 3,
+   "kaynak": "bayinin yeni kampanyalı evinin (aynı plan ailesi, dış 140, sandviç panel) yükleme listesi, 30 Aralık 2026"
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "Spiral boru (25'lik)",
+   "boyut": "metre",
+   "adet": 290,
+   "kaynak": "bayinin yeni kampanyalı evinin (aynı plan ailesi, dış 140, sandviç panel) yükleme listesi, 30 Aralık 2026"
+  }
+ ]
+}

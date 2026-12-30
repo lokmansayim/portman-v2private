@@ -340,7 +340,9 @@ def ozellikler(t: dict, y: dict, c: dict, kur: dict, bilgi: dict) -> dict:
     olcu = lambda L: ", ".join(f"{n}×{k}" for k, n in sorted(__import__('collections').Counter(f"{int(a['en'])}/{int(a['yuk'])}" for a in L).items()))
     oz["Dış Kapı"] = (f"{len(dis)} adet ({olcu(dis)})" if dis else "...")
     oz["İç Kapılar"] = (f"{len(ic)} adet ({olcu(ic)})" if ic else "...")
-    oz["Pencereler"] = (f"{len(pen)} adet ({olcu(pen)})" if pen else "...")
+    ust = [p for k in c.get("kalkanlar", []) for p in k.get("pencereler", [])]          # kalkandaki üst pencere (BK-170): ölçüsü etiketinden
+    pen_olcu = ", ".join([olcu(pen)] * bool(pen) + [f"{p['etiket']} üst" for p in ust])
+    oz["Pencereler"] = (f"{len(pen) + len(ust)} adet ({pen_olcu})" if pen or ust else "...")
     oz["Vasistaslar"] = (f"{len(vas)} adet ({olcu(vas)})" if vas else "yok")
     for ad in ("Çatı Kaplama Rengi", "Dış Boya Rengi", "İç Boya Rengi", "Köşe ve Söveler"):
         oz[ad] = "..."
@@ -483,7 +485,17 @@ def plan_ciz(sf: Sayfa, y: dict, t: dict, px0: float, py0: float, s: float) -> t
         x0, y0, x1, y1 = d["kutu"]
         ec, lw = ("black", 0.72) if d["sinif"] not in ("kolon", "korkuluk") else (MAVI, 1.0)
         sf.kutu(X(x0), Y(y1), X(x1), Y(y0), fc="white", ec=ec, lw=lw, z=3)
-    # açıklıklar
+    from . import ciz_genel
+    # açıklıklar; üst pencere (BK-170) kesitin üstünde: kesik çizgili kutu
+    ustler = ciz_genel.ust_pencereler(y)
+    for u in ustler:
+        ux0, uy0, ux1, uy1 = u["kutu"]
+        sf.ax.add_patch(MplPolygon([(X(a), sf.y(Y(b))) for a, b in ((ux0, uy0), (ux1, uy0), (ux1, uy1), (ux0, uy1))], closed=True, fc="none", ec=MAVI, lw=0.9,
+                                   ls=(0, (3, 2)), zorder=6))
+        if not u["alti"]:
+            dik = u["kenar"] in ("sol", "sag")
+            sf.yazi(*((X(ux0) - 5.0 if u["kenar"] == "sol" else X(ux1) + 5.0, Y((uy0 + uy1) / 2)) if dik else
+                      (X((ux0 + ux1) / 2), Y(uy0) + 5.0 if u["kenar"] == "alt" else Y(uy1) - 5.0)), u["etiket"], 5.0, ha="center", **({"rot": 90} if dik else {}))
     for ac in y["acikliklar"]:
         d = y["adli"][ac["duvar"]]
         x0, y0, x1, y1 = d["kutu"]
@@ -497,18 +509,20 @@ def plan_ciz(sf: Sayfa, y: dict, t: dict, px0: float, py0: float, s: float) -> t
             etiket = ac.get("etiket") or f"{int(ac['en'])}/{int(ac['yuk'])}"
             if ac["yuk"] <= ((sablon_kurallari().get("vasistas_en_cok_yukseklik_cm") or {}).get("deger") or 60):   # tabloyla aynı anahtar
                 etiket = "V." + etiket
+            ust = [u["etiket"] for u in ustler if u["alti"] == ac["ad"]]
+            etiket, ara = " + ".join([etiket] + ust), 7.0 if ust else 5.0      # yazı kesik çizginin dışında başlar
             n = 2 if ac["en"] >= 100 else 1
             dis = _dis_taraf(y, d)
             if d["yon"] == "x":
                 ym = (gy0 + gy1) / 2; w = (gx1 - gx0) / n
                 for i in range(n):
                     sf.kutu(X(gx0 + i * w) + 1.0, Y(ym) - 1.0, X(gx0 + (i + 1) * w) - 1.0, Y(ym) + 1.0, fc="white", ec=TURUNCU, lw=0.72, z=5)
-                sf.yazi(X((gx0 + gx1) / 2), Y(gy0) + 5.0 if dis[1] < 0 else Y(gy1) - 5.0, etiket, 5.0, ha="center")
+                sf.yazi(X((gx0 + gx1) / 2), Y(gy0) + ara if dis[1] < 0 else Y(gy1) - ara, etiket, 5.0, ha="center")
             else:
                 xm = (gx0 + gx1) / 2; w = (gy1 - gy0) / n
                 for i in range(n):
                     sf.kutu(X(xm) - 1.0, Y(gy0 + (i + 1) * w) + 1.0, X(xm) + 1.0, Y(gy0 + i * w) - 1.0, fc="white", ec=TURUNCU, lw=0.72, z=5)
-                sf.yazi(X(gx0) - 5.0 if dis[0] < 0 else X(gx1) + 5.0, Y((gy0 + gy1) / 2), etiket, 5.0, ha="center", rot=90)
+                sf.yazi(X(gx0) - ara if dis[0] < 0 else X(gx1) + ara, Y((gy0 + gy1) / 2), etiket, 5.0, ha="center", rot=90)
         elif ac["tur"] in ("ic_kapi", "dis_kapi"):
             n = _mahal_tarafi(y, d, ac.get("mahal") or ac.get("not"))
             if n is None:                                    # mahal bilinmiyorsa: dış kapı içeri açılır
@@ -563,7 +577,6 @@ def plan_ciz(sf: Sayfa, y: dict, t: dict, px0: float, py0: float, s: float) -> t
                 sf.cizgi(X(sabit), Y(lo), X(sabit), Y(hi), KIRMIZI, 0.9, ls=(0, (4, 3)), z=4)
     # ölçü zincirleri: genel ölçü dışta (dış yüzden dış yüze); o cepheye ulaşan duvarlar içte (dış duvarda dış yüz, iç duvarda aks).
     # Noktalar mühendis planıyla aynı (`ciz_genel.zincirler`); parçalar tam sayıya yuvarlanır, toplam genel ölçüyle aynı kalır (tam_bol).
-    from . import ciz_genel
     zin = ciz_genel.zincirler(y)
     esle = {"arka": "ust", "on": "alt", "sol": "sol", "sag": "sag"}
     ic_, dis_ = 16.0, 32.0
@@ -631,6 +644,17 @@ def tas_serit(sf: Sayfa, P, u0: float, u1: float):
         r = SUBASMAN * (0.34 if i % 2 else 0.42); zc = -SUBASMAN / 2 + (SUBASMAN * 0.08 if i % 3 == 0 else -SUBASMAN * 0.06)
         altigen = [P(uc + r * math.cos(math.radians(60 * k_ + 15 * (i % 4))), zc + r * math.sin(math.radians(60 * k_ + 15 * (i % 4)))) for k_ in range(6)]
         sf.cokgen(altigen, fc="none", ec=GRI, lw=0.5, z=4)
+
+
+def ust_pencere_gorunus(sf: Sayfa, P, pts):
+    """Kalkandaki üst pencere (BK-170; yamuk ya da üçgen): çerçevesi `pencere_gorunus` gibi iki çizgi, tepede orta kayıt. Sabit camdır."""
+    for ic, lw in ((0.0, 1.2), (3.0, 0.6), (6.0, 0.9)):
+        g = SPolygon(pts).buffer(-ic, join_style=2) if ic else SPolygon(pts)
+        if not g.is_empty and g.geom_type == "Polygon":
+            sf.cokgen([P(u, z) for u, z in list(g.exterior.coords)[:-1]], fc="white", ec="black", lw=lw, z=5)
+    ut, zt = max(pts, key=lambda p: p[1]); za = min(z for _, z in pts)
+    (xa, ya), (xb, yb) = P(ut, za + 6), P(ut, zt - 6)
+    sf.cizgi(xa, ya, xb, yb, "black", 0.9, z=6)
 
 
 def pencere_gorunus(sf: Sayfa, P, u0, u1, z0, z1, en, acilis=None):
@@ -717,7 +741,9 @@ def gorunus_ciz(sf: Sayfa, P, S: list[dict], taraf: str, renk: str, u_kaydir: fl
             i = j
             continue
         pts = k2(s)
-        if s["tur"] == "pencere":
+        if s.get("ust_pencere"):
+            ust_pencere_gorunus(sf, P, pts)
+        elif s["tur"] == "pencere":
             us = [u for u, _ in pts]; zs = [z for _, z in pts]
             pencere_gorunus(sf, P, min(us), max(us), min(zs), max(zs), s.get("en", 0), s.get("acilis"))
         elif s["tur"] == "kapi":
