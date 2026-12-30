@@ -1,0 +1,70 @@
+{
+ "sema": "portman.teklif_formu_hedef/1",
+ "aciklama": "D-290 · Eren Aykut 90 m² tek kat çelik ev, yüksek tavan (TK-29 r15): kaba paket, sacı kalın sandviç panel, iç yüzlerde de nem bariyeri, 625.000 TL. Beklenen değerler onaylı PDF'ten ve onaylı fiyatlı listeden okundu.",
+ "karar": "D-290",
+ "onay": {
+  "zaman": "2026-12-30T12:44:21Z",
+  "soz": "Onaylıyorum",
+  "soru": "Eren Aykut 90 m² evin 625.000 TL'lik formunu onaylıyor musunuz?",
+  "bicim": "karttan seçim (r14, 5 sayfa); r15 onun ilk 3 sayfası: Lokman, 12:45:44 UTC, 'malzeme listesini vermeyelim … ilk 3 sayfayı verelim Tek Kat Çelik Yapılarda' (D-291)",
+  "onceki": "30 Aralık 2026 UTC: kat planı kart 11:35:47; çatı, dört görünüş ve 240'lık ön pencere kart 11:59:33; çelik 2.220 kg kart 12:05:23; kalın panel ve 615.000 TL kart 12:10:20; nem bariyeri bütün iç yüzlerde kart 12:41:46; 'fiyatı 625.000 TL yap' 12:41:55"
+ },
+ "set": {
+  "yer": "Teklif_Calisma/TK-29/r15/ (proje dosyaları; depo dışı)",
+  "izler": {
+   "testler/teklif_formu/TK29_r15/crm_20261230-061606.json": "07946e96776eee14fb3d016131e198a9844eda79b86392e71d3c93843b39ae1c",
+   "testler/teklif_formu/TK29_r15/TK29_r15.json": "e2d2b99324cb2a9c656b7ccf4ac409057d22513097a5af910dc8e5b08bcb3085",
+   "testler/teklif_formu/TK29_r15/teklif/girdi.json": "e1a2499cf854fc919684b2fdb3792dfc7c1543ffd03f79d91e10cc980aeb224a",
+   "testler/teklif_formu/TK29_r15/proje_fiyat.json": "d67e1b3f565e4b8aed9e2bd7bf26125304df499598aeb0294eb31519eb2fccd7"
+  }
+ },
+ "girdi": {
+  "crm": "testler/teklif_formu/TK29_r15/crm_20261230-061606.json",
+  "istisna": "kurallar/fiyat/istisna/2026-12_bayi_listesi.json",
+  "tarih": "30.12.2026",
+  "tanim": "testler/teklif_formu/TK29_r15/TK29_r15.json",
+  "form_girdisi": "testler/teklif_formu/TK29_r15/teklif/girdi.json",
+  "proje_fiyat": "testler/teklif_formu/TK29_r15/proje_fiyat.json"
+ },
+ "beklenen": {
+  "form_pdf": {
+   "ad": "TK29_r15_teklif_formu.pdf",
+   "sha256": "434771b16ba83de8784d9da9863c773d99a94a3e635583864ec1dc326a3eaa2b"
+  },
+  "tutar": 625000.0,
+  "maliyet": 482114.99,
+  "satir": 79,
+  "gruplar": {
+   "Çelik panel": 135420.01,
+   "Metal aksam": 41215.5,
+   "Dış cephe kaplama": 62520.0,
+   "İç cephe kaplama": 91559.0,
+   "Çatı kaplamaları": 104615.73,
+   "Dere": 8019.0,
+   "Elektrik": 19948.15,
+   "Vida": 17797.6,
+   "Boya": 1020.0
+  },
+  "celik_kg": 2220.0,
+  "sayfa": 3,
+  "sayfa_metni": [
+   "PORTATİF EV www.portatifev.com Tarih: 30.12.2026 TEKLİF VE SATIŞ ONAY FORMU TK-29 r15 01 BAYİ / FİRMA BİLGİLERİ Bayi Aykut Prefabrik - Eren Aykut Müşteri / proje 90 m² tek kat çelik ev, yüksek tavan İletişim (GSM) Adres 02 ÜRÜN DETAYI No Ürün Tanımı Alan Mkt Birim Fiyatı Tutar Kdv Toplam 1 Tek Kat Hafif Çelik Yapı 91 m² 1 625.000,00 TL 625.000,00 TL %0 625.000,00 TL Soba Bacası (36 × 36 cm, Boardex kaplı; boru ve şapka dahil) Gen. Toplam 625.000,00 TL Fiyat; 04'teki teknik özelliklerle paketin toplam satış fiyatıdır, teslim ve ödeme koşulları 03'tedir. Alan, yapının brüt alanıdır. 03 ÖDEME Teslim süresi 10 gün Teslim şekli Fabrika Teslim Ödeme şekli Nakit: sözleşme anında 312.500 TL, sevkiyat gününde 312.500 TL 04 PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLERİ Kat Yüksekliği 2700 mm, yaşam alanında yüksek tavan Yapı Çeliği Yüksek mukavemetli galvanizli sacdan imal edilmiş, özel büküm roll-form taşıyıcı çelik profiller. Dış Cephe Panelleri Kalınlık 187 mm, dıştan içe (Boardex + Nem Bariyeri + 11 mm OSB + 140 mm Çelik Karkas + 11 mm OSB + Nem Bariyeri + Alçıpan) İç Cephe Panelleri Kalınlık 127 mm (Alçıpan + Nem Bariyeri + 11 mm OSB + 80 mm Çelik Karkas + 11 mm OSB + Nem Bariyeri + Alçıpan) Duvar İzolasyonu Knauf Mineral PLUS IPB037 Çatı İkili Beşik + Veranda - 4 cm Poliüretan Sandviç Panel Sacı Kalın olan - Antrasit Gri Çatı İzolasyonu Knauf Earthwool (80 mm) Elektrik Tesisatı Öznur marka Antigron kablo, Siemens sigorta, sigorta kutusu, spiral boru ve buat Yağmur İniş Sistemi Metal yağmur oluğu ve metal inişleri Saçaklar Saçak sacı ve alın sacı - Antrasit Gri 05 KAPSAM DIŞI İŞLER (BAYİ/SAHA SORUMLULUKLARI) • Zemin betonu, hafriyat ve çevre düzenlemesi işleri. • Şap atılması ve ıslak/kuru zemin kaplamaları (parke, fayans, seramik). • Ürünlerin şantiye alanına nakliyesi, nakliye sigortası ve araçtan indirilmesi (vinç/forklift vb.). • Montaj, kurulum ve saha işçilikleri. • Mutfak Dolabı • Statik rapor ücretlidir. TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR • Pencereler • Dış Kapı • İç Kapılar • Boya Grubu • Vitrifiye • Su Tesisatı Grubu • Elektrik Armatürleri (duy, glop, ampul, anahtar, priz, zil) TK-29 r15 · teklif ve satış onay formu · sayfa 1 / 3",
+   "TK-29 r15 · teklif ve satış onay formu · sayfa 2 / 3",
+   "TK-29 r15 · teklif ve satış onay formu · sayfa 3 / 3"
+  ],
+  "plan": {
+   "boyut": [
+    1667,
+    1731
+   ],
+   "piksel_sha256": "e6b3117d2838dd4326137ba458efa0f81bc867fcf7500cc9fa2e4376cff41b60"
+  },
+  "gorunus": {
+   "boyut": [
+    2380,
+    1330
+   ],
+   "piksel_sha256": "42a2ab2595020814a638b9f3e468392ff3f1999f7f58cc21e77fd2f0ff98aecc"
+  }
+ }
+}

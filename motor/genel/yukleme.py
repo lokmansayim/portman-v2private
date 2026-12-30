@@ -497,6 +497,11 @@ def _hesapla(g: dict, k: dict) -> dict:
              not_="ek yapının kalemleri ayrı satırda (gerçek listedeki gibi)")
     ic_net = ozet["beyaz"][0] + ozet["yesil"][0]
     zo = deg(k, "zayiat", "osb")
+    if g.get("ic_nem_bariyeri"):                           # BK-170 (Lokman, 30 Aralık 2026 12:41:46 UTC, kart: "Bütün iç yüzler (OSB'li her yer)")
+        nk = deg(k, "nem_bariyeri_dis_cephe")
+        for ad, alan in (("iç yüzler", ic_net), *((f"iç yüzler, {yp.lower()}", enet) for yp, enet in ek_net.items())):
+            ekle("İç cephe kaplama", f"Nem bariyeri ({ad})", "m²", tavan(alan * (1 + nk["zayiat"])), alan,
+                 formul=f"bütün iç yüzler (beyaz + yeşil net); × {tr(1 + nk['zayiat'])}", durum="lokman", not_="fire oranı dış cephenin nem bariyerindeki gibi")
     if g.get("ic_osb_tum_duvarlar"):
         # kalınlık girdide yazıyorsa (genel model: kuraldaki 11 mm) o; yazmıyorsa 2025 listelerindeki ad
         osb_adi = f"İç duvar OSB {g['ic_osb_kalinlik_mm']} mm" if g.get("ic_osb_kalinlik_mm") else "İç duvar OSB 9 mm"

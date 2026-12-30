@@ -155,14 +155,36 @@ def test_satir_kg_kapaliysa_listede_agirlik_yok(kosu, tmp_path):
     agirlik = re.compile(r"[\d.]+,\d\d kg")                                       # çelik satırının ağırlığı; "kova 17,5 kg" ölçüdür, kalır
     kgsiz = [{**s, "olcu": " · ".join(o for o in s["olcu"].split(" · ") if not agirlik.fullmatch(o))} for s in G["liste"]]
     assert any(a != b for a, b in zip(G["liste"], kgsiz))
-    with pymupdf.open(tm.pdf_yaz(tm.hazirla({**copy.deepcopy(G), "satir_kg": False, "liste": kgsiz}), tmp_path / "k.pdf", tm.form_oku(), "30.12.2026", d)) as doc:
+    with pymupdf.open(tm.pdf_yaz(tm.hazirla({**copy.deepcopy(G), "satir_kg": False, "liste": kgsiz}), tmp_path / "k.pdf", tm.form_oku(), "29.12.2026", d)) as doc:
         ek = "".join(p.get_text() for p in list(doc)[3:])
         assert not agirlik.search(ek) and "kova 17,5 kg" in ek
     for g in ({**G, "liste": kgsiz}, {**G, "satir_kg": False}):
         with pytest.raises(ValueError, match="Ek-1 Motor'un listesi değil"):
-            tm.pdf_yaz(tm.hazirla(copy.deepcopy(g)), tmp_path / "x.pdf", tm.form_oku(), "30.12.2026", d)
+            tm.pdf_yaz(tm.hazirla(copy.deepcopy(g)), tmp_path / "x.pdf", tm.form_oku(), "29.12.2026", d)
     with pytest.raises(ValueError, match="satir_kg"):
         tm.hazirla({**copy.deepcopy(G), "satir_kg": "yok"})
+
+
+def test_tek_kat_celikte_malzeme_listesi_verilmez(kosu, tmp_path):
+    """D-291: tek kat çelikte bayiye ilk 3 sayfa (form, kat planı, görünüşler). Eski tarihli form ve öteki yapılar Ek-1'le; liste yine Motor'unki."""
+    import json
+
+    import pymupdf
+    d, G = kosu
+    kural = json.loads(tm.CELIK_FORM_YOLU.read_text(encoding="utf-8"))["ek1_verilmez"]
+    assert (kural["urun_basi"], kural["baslangic"], kural["karar"]) == ("Tek Kat", "2026-12-30", "D-291") and "malzeme listesini vermeyelim" in kural["kaynak"]
+
+    def metinler(urun, tarih):
+        with pymupdf.open(tm.pdf_yaz(tm.hazirla({**copy.deepcopy(G), "urun": urun}), tmp_path / "e.pdf", tm.form_oku(), tarih, d)) as doc:
+            return [" ".join(p.get_text(flags=pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES).split()) for p in doc]
+    yeni = metinler("Tek Kat Hafif Çelik Yapı", "30.12.2026")
+    assert len(yeni) == 3 and yeni[0].endswith("sayfa 1 / 3") and not any("Ek-1" in m or "MALZEME LİSTESİ" in m for m in yeni)
+    assert " ".join(kural["fiyat_aciklamasi"].split()) in yeni[0]
+    for urun, tarih in (("Tek Kat Hafif Çelik Yapı", "29.12.2026"), ("Çift Kat Hafif Çelik Yapı", "30.12.2026")):
+        eski = metinler(urun, tarih)
+        assert len(eski) > 3 and "Ek-1'deki malzeme listesiyle" in eski[0] and any("MALZEME LİSTESİ" in m for m in eski[3:])
+    with pytest.raises(ValueError, match="Ek-1 Motor'un listesi değil"):
+        tm.pdf_yaz(tm.hazirla({**copy.deepcopy(G), "liste": G["liste"][1:]}), tmp_path / "x.pdf", tm.form_oku(), "30.12.2026", d)
 
 
 def test_urun_ek_satiri_02de_yazar_04te_yinelenmez():

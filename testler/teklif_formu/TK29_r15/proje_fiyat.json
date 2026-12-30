@@ -1,0 +1,183 @@
+{
+ "dayanak": "Eren Aykut 90 m² yüksek tavanlı çelik (TK-29), TASLAK. Emsal Rüstem Bey 98 m² (TK-15). Çelik hattının eşlemesinde kaydı olmayan satırlar CRM 30.12.2026 06:16 görüntüsünün fiyatıyla; çelik toplamı tanımdaki celik_toplam_kg.",
+ "kaynak": {
+  "kisa": "Eren Aykut 90 m² (TK-29) proje fiyatı TASLAK: CRM 30.12.2026",
+  "tarih": "2026-12-30"
+ },
+ "fiyatlar": [
+  {
+   "anahtar": "Dış cephe duvar panelleri | 140 × 45 × 1,2",
+   "fiyat": 5902.25,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 1064.34 kg ÷ 11 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Baca karkası | 80 × 45 × 0,8",
+   "fiyat": 758.69,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 49.75 kg ÷ 4 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Kirişler (kiriş paneli) | 80 × 45 × 1,2",
+   "fiyat": 1194.68,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 39.17 kg ÷ 2 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Çatı makas panelleri (1,2 mm) | 80 × 45 × 1,2",
+   "fiyat": 4798.87,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 236.01 kg ÷ 3 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "İç duvar OSB 11 mm | 1220 × 2440",
+   "fiyat": 645,
+   "kdv": 0.2,
+   "not": "CRM HM41 Osb TAM 11 × 1220 × 2440"
+  },
+  {
+   "anahtar": "Özel mahya (geniş) | L 2800",
+   "fiyat": 362,
+   "kdv": 0.2,
+   "not": "VARSAYIM: CRM'de geniş mahya yok; MA68 antrasit mahya sacı L 2800 fiyatı"
+  },
+  {
+   "anahtar": "Aşık | L 4200",
+   "fiyat": 230,
+   "kdv": 0.2,
+   "not": "CRM MA66 aşık"
+  },
+  {
+   "anahtar": "Alın sacı (30'luk) | 300 × 2500",
+   "fiyat": 377,
+   "kdv": 0.2,
+   "not": "CRM MA56 antrasit alın sacı L 2500"
+  },
+  {
+   "anahtar": "Baş makas Z'si | L 2800",
+   "fiyat": 73,
+   "kdv": 0.2,
+   "not": "CRM MA60 baş makas Z'si"
+  },
+  {
+   "anahtar": "Tavan omegası (60'lık) | L 3750",
+   "fiyat": 232,
+   "kdv": 0.2,
+   "not": "CRM MA44 60'lük duvar omegası (tavan) L 3750"
+  },
+  {
+   "anahtar": "Saçak sacı (30'luk) | L 2500",
+   "fiyat": 385,
+   "kdv": 0.2,
+   "not": "CRM MA50 antrasit saçak sacı L 2500"
+  },
+  {
+   "anahtar": "Sandviç panel kapaması | L 2500",
+   "fiyat": 89.29,
+   "kdv": 0.2,
+   "not": "CRM MA75 L 2800 uç kapaması, boyla orantılı (prefabrik hattındaki eşleme)"
+  },
+  {
+   "anahtar": "Trapez vida (5,5 × 110; sandviç panel) | adet",
+   "fiyat": 4.25,
+   "kdv": 0.2,
+   "not": "CRM V13 5,5 × 110 sandviç panel vidası"
+  },
+  {
+   "anahtar": "Sandviç panel (sacı kalın) | L 5210 · 100 cm kapatır",
+   "fiyat": 3516.75,
+   "kdv": 0.2,
+   "not": "CRM CG2 sandviç panel (antrasit) 525 TL m² fiyatı + kalın panel farkı 150 TL (CRM'de kalın panel yok; Lokman 30 Aralık 2026 12:08:36 UTC: \"m² si şuan 150 tl fazla standart olandan\") × 5.21 m (D-67)"
+  },
+  {
+   "anahtar": "Sandviç panel (sacı kalın) | L 2620 · 100 cm kapatır",
+   "fiyat": 1768.5,
+   "kdv": 0.2,
+   "not": "CRM CG2 sandviç panel (antrasit) 525 TL m² fiyatı + kalın panel farkı 150 TL (CRM'de kalın panel yok; Lokman 30 Aralık 2026 12:08:36 UTC: \"m² si şuan 150 tl fazla standart olandan\") × 2.62 m (D-67)"
+  },
+  {
+   "anahtar": "Sandviç panel (sacı kalın) | L 2240 · 100 cm kapatır",
+   "fiyat": 1512.0,
+   "kdv": 0.2,
+   "not": "CRM CG2 sandviç panel (antrasit) 525 TL m² fiyatı + kalın panel farkı 150 TL (CRM'de kalın panel yok; Lokman 30 Aralık 2026 12:08:36 UTC: \"m² si şuan 150 tl fazla standart olandan\") × 2.24 m (D-67)"
+  },
+  {
+   "anahtar": "Dış duvar OSB 11 mm | 1220 × 2440",
+   "fiyat": 645,
+   "kdv": 0.2,
+   "not": "CRM HM41 Osb TAM 11 × 1220 × 2440"
+  },
+  {
+   "anahtar": "Nem bariyeri (bina dış cephesi) | m²",
+   "fiyat": 50,
+   "kdv": 0.2,
+   "not": "CRM HM49 nem bariyeri, m² fiyatı (26.12.2026'dan beri)"
+  },
+  {
+   "anahtar": "Nem bariyeri (iç yüzler) | m²",
+   "fiyat": 50,
+   "kdv": 0.2,
+   "not": "CRM HM49 nem bariyeri, m² fiyatı (26.12.2026'dan beri)"
+  },
+  {
+   "anahtar": "Geniş saçak omegası (180 × 2500) | L 2500",
+   "fiyat": 300,
+   "kdv": 0.2,
+   "not": "CRM MA46 180'lük saçak omegası L 2500"
+  },
+  {
+   "anahtar": "Baca borusu | metre",
+   "fiyat": 220,
+   "kdv": 0.2,
+   "not": "CRM DG15"
+  },
+  {
+   "anahtar": "Baca T'si | adet",
+   "fiyat": 350,
+   "kdv": 0.2,
+   "not": "CRM DG16"
+  },
+  {
+   "anahtar": "Baca kör tapası | adet",
+   "fiyat": 100,
+   "kdv": 0.2,
+   "not": "CRM DG17"
+  },
+  {
+   "anahtar": "Baca maşonu | adet",
+   "fiyat": 60,
+   "kdv": 0.2,
+   "not": "CRM DG18"
+  },
+  {
+   "anahtar": "Baca şapkası | 40 × 40",
+   "fiyat": 4150,
+   "kdv": 0.2,
+   "not": "CRM DG19"
+  },
+  {
+   "anahtar": "Damlalık | L 2800",
+   "fiyat": 142,
+   "kdv": 0.2,
+   "not": "CRM MA76 antrasit damlalık L 2800"
+  },
+  {
+   "anahtar": "Spiral boru (25'lik) | metre",
+   "fiyat": 7.5,
+   "kdv": 0.2,
+   "not": "CRM E79 spiral boru 25'lik"
+  },
+  {
+   "anahtar": "Kutu profil vidalama aparatı | 90 × 90",
+   "fiyat": 18.5,
+   "kdv": 0.2,
+   "not": "CRM MA14 kutu profil vidalama aparatı"
+  },
+  {
+   "anahtar": "Kutu profil (kiriş) 100 × 100 | L 5580",
+   "fiyat": 2892.25,
+   "kdv": 0.2,
+   "not": "Lokman'ın Kasım listesi, Aralık'ta da geçer (D-194): SHS100x4 L 6000 = 2.892,25 TL; boy kuralı D-119 (5580 → 6000)"
+  }
+ ]
+}

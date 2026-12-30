@@ -5,6 +5,7 @@
 Düzen Türkçe bayi formunun düzenidir (`araclar/teklif_pdf.py`, `kurallar/teklif/form.json`; M-14'e dokunmaz): başlık, 01 Bayi / firma
 bilgileri, 02 Ürün detayı (tek satır, toplam fiyat), 03 Ödeme, 04 Paket içeriği ve teknik özellikleri, 05 Kapsam dışı işler; arkasında
 Ek-1 malzeme listesi: kalem, ölçü, birim, adet. Ek-1'de fiyat sütunu yoktur; fiyat yalnız 02'deki toplamdır. Adedi 0 olan satır yazılmaz.
+Tek kat çelikte Ek-1 bayiye verilmez (30 Aralık 2026 tarihli formdan başlayarak; `form_celik.json › ek1_verilmez`, D-291): form çizimlerle biter.
 
 Bütün proje değerleri girdiden gelir; girdi proje klasöründe durur, depoya girmez. Kod ölçü, adet ya da fiyat hesaplamaz. Boş zorunlu
 alan durur (ValueError): form uydurmaz. `--taslak` verilirse boş değer kırmızı "BELİRTİLECEK" yazılır ve başlığa " · TASLAK" eklenir;
@@ -62,6 +63,13 @@ FIYAT_ACIKLAMASI = ("Fiyat; 04'teki teknik özellikler ve Ek-1'deki malzeme list
 def sabit_kapsam_disi() -> list[str]:
     """Her çelik formun 05 bölümünde çıkan sabit maddeler (D-236); metin kural dosyasından."""
     return [str(m["madde"]) for m in json.loads(CELIK_FORM_YOLU.read_text(encoding="utf-8"))["sabit_kapsam_disi"]]
+
+
+def ek1_kurali(urun, tarih: str) -> dict | None:
+    """Bu formda Ek-1 (malzeme listesi) bayiye verilmiyorsa kural satırı, veriliyorsa None (D-291). `tarih`: formun tarihi, GG.AA.YYYY."""
+    k = json.loads(CELIK_FORM_YOLU.read_text(encoding="utf-8"))["ek1_verilmez"]
+    gun = dt.datetime.strptime(tarih, "%d.%m.%Y").date()
+    return k if _yalin(urun or "").startswith(_yalin(k["urun_basi"])) and gun >= dt.date.fromisoformat(k["baslangic"]) else None
 
 
 def _yalin(m: str) -> str:
@@ -164,6 +172,7 @@ def _deger_satiri(ad: str, v, kalin=None) -> str:
 
 
 def ilk_sayfa(D: dict, form: dict, tarih: str) -> str:
+    kural = ek1_kurali(D["urun"], tarih)
     ek = " · TASLAK" if D["eksik"] else ""
     k = [_bas(form, tarih, str(D["kod"] or "TASLAK"), ek), "<h2>01 &nbsp; BAYİ / FİRMA BİLGİLERİ</h2><table>"]
     k += [_deger_satiri(ad, v) for ad, v in D["bilgi"]] + ["</table>"]
@@ -172,7 +181,7 @@ def ilk_sayfa(D: dict, form: dict, tarih: str) -> str:
     else:
         toplam = round(D["tutar"] * (1 + D["kdv_orani"]), 2)
         k.append(_urun(D["urun"] or EKSIK_YAZISI, D["alan_m2"], D["tutar"], f"%{sayi(D['kdv_orani'] * 100)}", toplam, D["urun_ek"]))
-    k.append(f"<p class='soluk'>{e(FIYAT_ACIKLAMASI)}</p>")
+    k.append(f"<p class='soluk'>{e(kural['fiyat_aciklamasi'] if kural else FIYAT_ACIKLAMASI)}</p>")
     k.append("<h2>03 &nbsp; ÖDEME</h2><table>")
     k += [_deger_satiri(ad, v) for ad, v in D["kosullar"]] + ["</table>"]
     k.append("<h2>04 &nbsp; PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLERİ</h2><table>")
@@ -279,7 +288,7 @@ def dosya_adi(D: dict, form: dict) -> str:
 
 
 def pdf_yaz(D: dict, yol: Path, form: dict | None = None, tarih: str | None = None, klasor: Path | None = None) -> Path:
-    """İlk sayfa form (sığmazsa küçülür, yarıdan küçükse durur), varsa çizim sayfaları (yolları `klasor`'e göre), sonra Ek-1."""
+    """İlk sayfa form (sığmazsa küçülür, yarıdan küçükse durur), varsa çizim sayfaları (yolları `klasor`'e göre), sonra Ek-1 (`ek1_kurali` yoksa)."""
     import pymupdf
     form = form or form_oku()
     tarih = tarih or dt.date.today().strftime("%d.%m.%Y")
@@ -297,7 +306,7 @@ def pdf_yaz(D: dict, yol: Path, form: dict | None = None, tarih: str | None = No
             sonuc = sayfa.insert_htmlbox(alan, h, css=css, scale_low=1)[0] >= 0
             deneme.delete_page(-1)
             return sonuc
-        for h in ek_sayfalari(*ek_satirlari(D, form), sigar):
+        for h in [] if ek1_kurali(D["urun"], tarih) else ek_sayfalari(*ek_satirlari(D, form), sigar):
             if doc.new_page(width=A4[0], height=A4[1]).insert_htmlbox(alan, h, css=css, scale_low=1)[0] < 0:
                 raise ValueError(f"metraj formu: Ek-1 sayfası sığmadı ({kimlik})")
     alt_yazi = form["bayi_formu"]["alt_yazi"]

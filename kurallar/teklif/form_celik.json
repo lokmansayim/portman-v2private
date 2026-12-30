@@ -10,5 +10,16 @@
    "kod": "araclar/teklif_metraj.py › hazirla",
    "test": "testler/test_teklif_metraj.py › test_statik_rapor_maddesi_her_formda"
   }
- ]
+ ],
+ "ek1_verilmez": {
+  "aciklama": "Bayiye malzeme listesi (Ek-1) verilmez: form ilk sayfa, kat planı ve görünüşlerden oluşur. Ürün tanımı `urun_basi` ile başlayan ve tarihi `baslangic` ya da sonrası olan form için; eski formlar aynen. Listenin Motor'un listesiyle aynı olduğu yine denetlenir.",
+  "urun_basi": "Tek Kat",
+  "baslangic": "2026-12-30",
+  "fiyat_aciklamasi": "Fiyat; 04'teki teknik özelliklerle paketin toplam satış fiyatıdır, teslim ve ödeme koşulları 03'tedir. Alan, yapının brüt alanıdır.",
+  "kaynak": "Lokman, 30 Aralık 2026 12:45:44 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPP6fbQ3zokPYikWqYHJodRxq): \"Bayiye diyorum malzeme listesini vermeyelim sağdan soldan fiyat almasınlar almasada aklına gelmisin ilk 3 sayfayı verelim Tek Kat Çelik Yapılarda\"",
+  "durum": "Lokman'ın sözü",
+  "karar": "D-291",
+  "kod": "araclar/teklif_metraj.py › ek1_kurali",
+  "test": "testler/test_teklif_metraj.py › test_tek_kat_celikte_malzeme_listesi_verilmez"
+ }
 }

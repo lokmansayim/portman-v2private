@@ -886,6 +886,7 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
                if "nem_bariyeri" in t["yuz_kaplamalari"]["dis"].get("malzeme", []) else {}),
             "yuzler": m["dis_yuzler"],
         },
+        **({"ic_nem_bariyeri": True} if "nem_bariyeri" in t["yuz_kaplamalari"].get("ic", {}).get("malzeme", []) else {}),      # BK-170
         "odalar": odalar,
         "ic_kapi_adedi": len(ic_kapi),
         # sıhhi tesisat ıslak hacim (WC, banyo) başınadır; yeşil alçıpanlı her mahal ıslak hacim değildir (ör. ıslak zeminli müştemilat)

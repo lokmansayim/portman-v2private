@@ -7,6 +7,7 @@ kalkanın aynı kaldığı). Girdi havuzdaki KT-05: cumbasının alnında üçge
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -361,6 +362,17 @@ def test_duvara_inen_ust_pencere_iki_yuzden_de_dusulur():
     assert [(b["ad"], round(b["en"] * b["boy"], 3)) for b in ek] == [("üst pencere 180/86 (duvardaki parçası)", round(1.80 * 0.45, 3))]
     o0, o1 = (next(o for o in m["odalar"] if o["ad"] == "Salon - Mutfak") for m in (m0, m1))
     assert o1["bosluk_m2"] == o0["bosluk_m2"] + [pytest.approx(p["alan_m2"], abs=1e-4)]       # içeride tek boşluk: pencerenin tamamı
+
+
+def test_icteki_nem_bariyeri_butun_ic_yuzleri_kaplar():
+    """Lokman, 30 Aralık 2026 12:38:47 UTC: "Nem Bariyeri içte de var"; kart 12:41:46: "Bütün iç yüzler (OSB'li her yer)"."""
+    t = _inen()
+    t["yuz_kaplamalari"]["ic"]["malzeme"] = [*t["yuz_kaplamalari"]["ic"].get("malzeme", []), "nem_bariyeri"]
+    a, b = _liste(_inen()), _liste(t)
+    (ad, satir), = [(k, s) for k, s in b.items() if k not in a]
+    alcipan = sum(s["olcu"] for k, s in b.items() if k[0].startswith("Duvar alçıpan"))
+    assert ad[0] == "Nem bariyeri (iç yüzler)" and satir["birim"] == "m²" and satir["olcu"] == pytest.approx(alcipan, abs=0.02)
+    assert satir["adet"] == math.ceil(satir["olcu"] * 1.08) and {k: s for k, s in b.items() if k != ad} == a
 
 
 @pytest.mark.parametrize("degis, soz", [

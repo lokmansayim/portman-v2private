@@ -157,3 +157,31 @@ def test_iki_sayfalik_form(tmp_path):
         assert _metin(d[2]).startswith("EK-1 · MALZEME LİSTESİ") and "Ek-1'deki malzeme listesiyle" in _metin(d[0])
     with pytest.raises(ValueError, match="malzeme_listesi true ya da false"):
         TP.bayi_hazirla(dict(GIRDI, malzeme_listesi="hayır"), json.loads(IE.read_text(encoding="utf-8")), 100)
+
+
+def test_tek_kat_prefabrikte_iki_sayfa(tmp_path):
+    """D-292 · Lokman, 30 Aralık 2026 12:46:35 UTC: "Tek Kat Prefabrik'tede ilk 2 Sayfa" (12:45:44: "malzeme listesini vermeyelim sağdan
+    soldan fiyat almasınlar"). 30 Aralık 2026 tarihli formdan başlayarak girdi bir şey yazmasa da form 2 sayfadır: teklif ve ön onay
+    paftası. Önceki tarihli form aynen; girdi listeyi açıkça isterse liste basılır. Kaynak `form.json › ek1_verilmez`."""
+    yalin = {k: v for k, v in GIRDI.items() if k != "on_onay_paftasi"}
+
+    def form(ad: str, girdi: dict, tarih: str) -> tuple[list[str], dict]:
+        g = _yaz(tmp_path / f"{ad}.json", girdi)
+        assert TK.main([str(IE), str(tmp_path / ad), "--tavan", "ters", "--tarih", tarih, "--bayi", str(g), *DEFTER]) == 0
+        with pymupdf.open(tmp_path / ad / "TK01_teklif_formu.pdf") as d:
+            return [_metin(s) for s in d], json.loads((tmp_path / ad / "TK01_teklif.json").read_text(encoding="utf-8"))["bayi_formu"]
+
+    yeni, b = form("yeni", yalin, "30.12.2026")
+    assert len(yeni) == 2 and yeni[1].startswith("TK-01 · teklif ve satış onay formu · sayfa 2")
+    assert not any(y in s for s in yeni for y in ("EK-1", "Ek-1")) and (b["ekler"]["malzeme_listesi"], b["ekler"]["on_onay_paftasi"]) == (False, True)
+    eski, b = form("eski", yalin, "29.12.2026")
+    assert eski[1].startswith("EK-1 · MALZEME LİSTESİ") and "malzeme_listesi" not in b["ekler"]
+    listeli, _ = form("listeli", dict(yalin, malzeme_listesi=True), "30.12.2026")
+    assert listeli[2].startswith("EK-1 · MALZEME LİSTESİ") and "Ek-1'deki malzeme listesiyle" in listeli[0]
+
+
+def test_ek1_kurali_yalniz_tek_kat():
+    """D-292 yalnız "Tek Kat …" ürününde ve başlangıç gününden sonra; tarih verilmezse bugün."""
+    assert TP.ek1_kurali("Tek Kat Prefabrik Yapı", "30.12.2026")["karar"] == "D-292"
+    assert TP.ek1_kurali("Tek Kat Prefabrik Yapı", "29.12.2026") is None and TP.ek1_kurali("Çift Kat Prefabrik Yapı", "30.12.2026") is None
+    assert TP.ek1_kurali("Tek Kat Prefabrik Yapı", None) is not None
