@@ -8,6 +8,7 @@ import copy
 import json
 from pathlib import Path
 
+import ifcopenshell
 import pytest
 
 from motor import cati_prefabrik as CP
@@ -69,13 +70,35 @@ def test_liste_yazilir_ve_makas_satirlari(ad):
 
 
 @pytest.mark.parametrize("ad", EVLER)
-def test_3b_makaslar_listeyle_ayni(ad):
-    """3B modelin makasları listenin planından; yeni makas uç duvarın saçağından ilk ana makasa."""
+def test_3b_makaslar_listenin_yerinde(ad):
+    """3B modelin her makasının iki ucu listenin planındadır: ana makas gövdeyi mahyaya dik geçer, kısa makas kendi uç duvarından o uçtaki
+    ilk ana makasa, çapraz makas köşeden ilk ana makasa. Yeni makas onaylı pencerenin duvarında."""
     ie, h = _oku(VERI / ad), H["evler"][ad]
-    r = I._kirma_girdisi(G.kur(copy.deepcopy(ie)), ie)
-    assert {t: sum(1 for m in r["makaslar"] if m["rol"] == t) for t in ("ana", "kisa", "capraz")} == h["makas"]
-    (yer,), = h["pencere_ortasi_cm"].values()
-    assert [m for m in r["makaslar"] if m["rol"] == "kisa" and yer in (m["alt"][0][0], m["alt"][0][1])]
+    plan = G.kur(copy.deepcopy(ie))
+    r = I._kirma_girdisi(plan, ie)
+    assert r["uyari"] == []
+    k = G.govde_kutusu(plan)
+    i = 1 if "ön" in h["kisa_y_cm"] else 0                     # mahyanın ekseni: 134 m² x, 100 m² y
+    (m0, m1), (n0, n1) = (k[i], k[i + 2]), (k[1 - i], k[3 - i])
+    P = (lambda m, n: (n, m)) if i else (lambda m, n: (m, n))
+    ax = h["ana_x_cm"]
+    bek = [("ana", P(x, n0), P(x, n1)) for x in ax]
+    for (kenar, ilk), y in zip(((m0, ax[0]), (m1, ax[-1])), h["kisa_y_cm"].values()):
+        bek += [("kisa", P(kenar, v), P(ilk, v)) for v in y]
+        bek += [("capraz", P(kenar, n0), P(ilk, y[0])), ("capraz", P(kenar, n1), P(ilk, y[-1]))]
+    yuv = lambda p: tuple(round(float(v), 2) for v in p)  # noqa: E731
+    cikan = [(m["rol"], yuv(m["alt"][0]), yuv(m["alt"][1])) for m in r["makaslar"]]
+    assert sorted(cikan) == sorted((t, yuv(a), yuv(b)) for t, a, b in bek)
+    assert ("kisa", *map(tuple, h["yeni_makas_3b_cm"])) in cikan
+
+
+def test_100m2_3b_dosyasinda_21_makas(tmp_path):
+    """100 m² evin IFC'si (mahya y boyunca): listedeki 21 makas, uyarı yok."""
+    yol = tmp_path / "ev.ifc"
+    oz = I.uret(_oku(VERI / "D289_TK28_100m2_is_emri.json"), yol)
+    assert oz["cati"]["makas"] == 21 and "uyari" not in oz["cati"]
+    f = ifcopenshell.open(str(yol))
+    assert len([a for a in f.by_type("IfcElementAssembly") if a.PredefinedType == "TRUSS"]) == 21
 
 
 @pytest.mark.parametrize("ad", EVLER)
@@ -113,6 +136,29 @@ def test_baska_genislikteki_panoya_makas_eklenmez(monkeypatch):
     ie = _oku(VERI / EVLER[0])
     monkeypatch.setitem(CP.GENIS_PENCERE_MAKASI, "pencere_panosu_pano", 3)
     with pytest.raises(PL.ListeYazilmaz, match="1,5 panodan geniş"):
+        _kisa(ie)
+
+
+def test_genis_kapiya_makas_eklenmez():
+    """Panodan geniş kapı kapsam dışı: eskiz yalnız pencere için onaylı."""
+    ie = _oku(VERI / EVLER[0])
+    plan = G.kur(copy.deepcopy(ie))
+    for d in plan.duvarlar:
+        for p in d.panolar:
+            if p.acilim is not None and p.acilim.olcu == "180x180":
+                p.acilim.tur = "dis_kapi"
+    with pytest.raises(PL.ListeYazilmaz, match="1,5 panodan geniş"):
+        PL._iki_uclu_kirma_catilari(plan, ie)
+
+
+@pytest.mark.parametrize("ad", EVLER)
+def test_anahtar_etkisiz_kalmaz(ad):
+    """180/180 çıkarılıp anahtar bırakılırsa liste durur; sessizce yok sayılmaz (K21)."""
+    ie = _oku(VERI / ad)
+    for a in ie["acikliklar"]:
+        if a["olcu"] == "180x180":
+            a["olcu"] = "120x180"
+    with pytest.raises(PL.ListeYazilmaz, match="251 cm'lik pencere panosu yok"):
         _kisa(ie)
 
 

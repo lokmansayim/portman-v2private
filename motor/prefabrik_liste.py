@@ -1452,6 +1452,9 @@ def _iki_uclu_kirma_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
         while y_ < y_hi:
             izgara.add(round(y_, 2)); y_ += MOD_CM
         kisa_y = sorted(v for v in izgara if y_lo + MOD_CM / 2 < v < y_hi - MOD_CM / 2)   # kırma noktasına yarım panodan yakın eklemde ayrı makas yok
+        if set(orta) - set(kisa_y):                                     # eskizde yok: panonun ortası kırma noktasına yarım panodan yakın (K21)
+            raise ListeYazilmaz(f"iki uçlu kırma: {ad_} uçta 251'lik pencere panosunun ortası kırma noktasına yarım panodan yakın; makas yeri "
+                                "eskizde yok (D-289), liste yazılmaz")
         bant = abs(xf - kenar_x)
         if par is not None:                                             # D-260: kısa makas yalnız ızgarada; kırma noktasında ayrı makas yok
             kisa_y = [v for v in J if y_lo - MOD_CM / 2 < v < y_hi + MOD_CM / 2]
@@ -1473,6 +1476,8 @@ def _iki_uclu_kirma_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
                       "kisa_boy_cm": round(bant + s, 2), "capraz_boy_cm": [round(v, 2) for v in capraz], "cati_paneli": panel,
                       **({"ilk_ana_duvarda_cm": duvarda[k_uc]} if k_uc in duvarda else {}),
                       **({"pencere_ortasi_cm": [v for v in kisa_y if v in orta]} if any(v in orta for v in kisa_y) else {})})
+    if genis_pencere and not any(u.get("pencere_ortasi_cm") for u in uclar):   # yazılan anahtar sessizce etkisiz kalmaz (K21)
+        raise ListeYazilmaz("cati.genis_pencere_makasi yazılı ama kısa kenarda 251 cm'lik pencere panosu yok; anahtarı kaldırın (D-289)")
     uc_ = Counter((round(v[0], 1), round(v[1], 1)) for e in kn["sacak"] for v in (e["p"], e["q"]))   # dere dört saçakta kesintisiz: serbest uç yok
     out = [{"ad": "ana çatı", "tip": "kirma", "aciklik_cm": aciklik_, "boy_cm": boy_, "egim_yuzde": eg, "sacak_cm": s, "kalkan": 0,
             "mahya_boy_cm": round(mh["plan_boy"], 2),
