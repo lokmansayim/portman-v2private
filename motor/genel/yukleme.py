@@ -155,6 +155,8 @@ def panel_notu_yaz(S: list[dict], notu: str) -> None:
         raise SystemExit(f"Panel notu ({notu!r}) yalnız panel kaplamalı çatıya yazılır; listede çatı paneli yok.")
     for s in paneller:
         s["kalem"] += f" ({notu})"
+        if s.get("liste_adi"):                          # Excel ve yazı listesi renkli adı basar ("Antrasit gri sandviç panel")
+            s["liste_adi"] += f" ({notu})"
 
 
 def haric_kalemler(S: list[dict], adlar: list[str]) -> None:

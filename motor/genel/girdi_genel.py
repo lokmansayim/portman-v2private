@@ -233,8 +233,8 @@ def metraj(y: dict, c: dict, kur: dict) -> dict:
             ad = {"pencere": ac.get("etiket") or f"{ac['en']}/{ac['yuk']}", "dis_kapi": "dış kapı", "ic_kapi": "iç kapı", "gecit": "geçit (kapısız)"}[ac["tur"]]
             e = bos.setdefault(ad + f"|{ac['en']}x{ac['yuk']}", {"ad": ad, "adet": 0, "en": ac["en"] / 100, "boy": ac["yuk"] / 100, "tur": ac["tur"]})
             e["adet"] += 1
-    for _, p_, a0_, a1_ in inen:
-        bos[f"üst|{p_['ad']}"] = {"ad": f"üst pencere {p_['etiket']} (duvardaki parçası)", "adet": 1, "en": (a1_ - a0_) / 100,
+    for d_, p_, a0_, a1_ in inen:                       # anahtar duvarla: iki kalkanın aynı adlı penceresi iki boşluktur
+        bos[f"üst|{d_['ad']}|{p_['ad']}"] = {"ad": f"üst pencere {p_['etiket']} (duvardaki parçası)", "adet": 1, "en": (a1_ - a0_) / 100,
                                   "boy": round(p_["duvar_alan_m2"] / (a1_ - a0_) * 100, 4), "tur": "pencere", "ust_pencere": True}
     m["dis_bosluklar"] = list(bos.values())
     # bina dış duvarının çevresi: dışa (dış, veranda, ek) bakan yüzlerinin toplamı

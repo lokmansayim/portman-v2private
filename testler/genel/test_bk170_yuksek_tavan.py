@@ -469,7 +469,20 @@ def test_panel_notu_yalniz_panel_satirinin_adini_degistirir():
     a, b = (list(_liste(x).values()) for x in (_tanim(), t))
     fark = [(x["kalem"], y["kalem"]) for x, y in zip(a, b, strict=True) if x != y]                     # vida ve kapama satırları aynı
     assert set(fark) in ({("Sandviç panel", "Sandviç panel (sacı kalın)")}, {("Tek kat panel", "Tek kat panel (sacı kalın)")})
-    assert all({**x, "kalem": ""} == {**y, "kalem": ""} for x, y in zip(a, b, strict=True))
+    assert all({**x, "kalem": "", "liste_adi": ""} == {**y, "kalem": "", "liste_adi": ""} for x, y in zip(a, b, strict=True))
+    adlar = [(x["liste_adi"], y["liste_adi"]) for x, y in zip(a, b, strict=True) if x["kalem"] != y["kalem"]]   # Excel'in bastığı renkli ad
+    assert adlar and all(y == f"{x} (sacı kalın)" for x, y in adlar)
     t["cati"]["kaplama"] = "osb_kiremit"
     with pytest.raises(SystemExit, match="yalnız panel kaplamalı"):
         _liste(t)
+
+
+def test_iki_duvarda_ayni_adli_ust_pencere_iki_bosluktur(monkeypatch):
+    """Ön ve arka kalkanın üst pencereleri aynı adı taşıyabilir: boşluk listesinde ikisi de durur, alanları duvarlardan ayrı düşülür."""
+    kur, y = kural.oku(), yapi.kur(_inen())
+    c = cati_genel.cati_kur(y["tanim"]["cati"], kur)
+    (d, q, a0, a1), = cati_genel.duvara_inen_pencereler(y, c)
+    d2 = next(w for w in y["duvarlar"] if w["sinif"] == "dis" and w["ad"] != d["ad"])
+    monkeypatch.setattr(cati_genel, "duvara_inen_pencereler", lambda *_: [(d, q, a0, a1), (d2, q, a0, a1)])
+    ust = [b for b in girdi_genel.metraj(y, c, kur)["dis_bosluklar"] if b.get("ust_pencere")]
+    assert len(ust) == 2 and sum(b["en"] * b["boy"] for b in ust) == pytest.approx(2 * q["duvar_alan_m2"], abs=1e-3)
