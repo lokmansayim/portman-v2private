@@ -1,0 +1,270 @@
+{
+ "is_emri_no": "PM-TK28-93M2-A",
+ "revizyon": 5,
+ "talep": {
+  "bayi": {
+   "kod": "TK28",
+   "ad": "Romanya"
+  },
+  "musteri_adi": "2+1 Tek Kat Prefabrik",
+  "metin": "Romanya 100 m² tek kat 2+1 ev; dış duvar 16 cm, iç duvar 10 cm"
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 16,
+   "ic": 10
+  },
+  "olcu_kaynagi": "serbest",
+  "grid": {
+   "x_pano": 7,
+   "y_pano": 8
+  },
+  "kisa_kenar": "x",
+  "giris_cephesi": "sol",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "on-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": true,
+   "kapi": "mantik",
+   "kapi_yeri": "ortada",
+   "pencere": "oda_ortasi",
+   "kose": "oda",
+   "dis_pano_dayanagi": []
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     16,
+     8,
+     518,
+     384.5
+    ],
+    [
+     78.75,
+     384.5,
+     518,
+     572.75
+    ],
+    [
+     518,
+     321.75,
+     706.25,
+     572.75
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_cm": [
+    [
+     518,
+     8,
+     894.5,
+     321.75
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 1",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     16,
+     572.75,
+     392.5,
+     1012
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     392.5,
+     572.75,
+     706.25,
+     1012
+    ],
+    [
+     706.25,
+     698.25,
+     894.5,
+     1012
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     706.25,
+     510,
+     894.5,
+     698.25
+    ]
+   ]
+  },
+  {
+   "ad": "WC",
+   "tur": "wc",
+   "konum_cm": [
+    [
+     706.25,
+     321.75,
+     894.5,
+     510
+    ]
+   ]
+  },
+  {
+   "ad": "GİRİŞ",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     16,
+     384.5,
+     78.75,
+     572.75
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "SALON",
+   "duvar": "on"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "MUTFAK",
+   "duvar": "on",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "YATAK ODASI 1",
+   "duvar": "arka",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "YATAK ODASI 2",
+   "duvar": "arka",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "BANYO",
+   "duvar": "sag"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "WC",
+   "duvar": "sag"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "GİRİŞ",
+    "SALON"
+   ],
+   "mentese": "sol"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "YATAK ODASI 1"
+   ],
+   "duvar_ucu": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "YATAK ODASI 2"
+   ],
+   "duvar_ucu": "sol"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "MUTFAK"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "SALON",
+    "WC"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "YATAK ODASI 2",
+    "BANYO"
+   ],
+   "duvar": "arka",
+   "pano": 0
+  }
+ ],
+ "verandalar": [],
+ "cati": {
+  "tip": "kirma",
+  "egim_yuzde": 33,
+  "sacak_cm": 50,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "x",
+  "genis_pencere_makasi": "ortada"
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "plan_olcusu": "en_boy",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ]
+ },
+ "varsayimlar": [
+  "Kat planı ve çatı: Lokman'ın 29 Aralık 2026'da onayladığı r05 İş Emri, aynen. Eklenen tek anahtar `cati.genis_pencere_makasi` (D-289; Lokman kartı 30 Aralık 2026 10:02:03 UTC)."
+ ],
+ "eksikler": []
+}

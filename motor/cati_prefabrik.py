@@ -31,6 +31,7 @@ Tipler:
   Tek uçlu kırma (İE-29, AP-27): `kalkan_ucu` sol | sag (mahya x boyunca) ya da on | arka (mahya y boyunca) → o uçta kalkan (beşikteki
   gibi, dış duvarın dış yüzünde; saçak o uçta da), öteki uçta kırma yüzü; eşit eğim, kırma çizgileri 45° (`_tek_uclu_kirma`). Mahya
   kısa kenar boyunca da olur (AP-27 773 × 1000, mahya 773 boyunca). `kirma_egimleri` ile birlikte yazılmaz.
+  `genis_pencere_makasi: "ortada"` (BK-169, D-289): çatı aynı; kısa kenardaki 251'lik pencere panosunun ortasında kısa makas (liste, 3B).
   Kenar yöntemi (BK-64, D-139, PC-50; Lokman 20 Kasım 2026): `yontem: "kenar"` → ayak izi gövde + ana çatının örttüğü veranda
   (`cati_serit.cati_izi`), dik açılı her biçim (girintili gövde dahil); her saçak kenarı aynı eğimle bir yüz, yüzler düz iskeletle
   (`cati_iskelet`). Anahtarsız İş Emri bugünkü yoldan gider.
@@ -47,7 +48,7 @@ TIP_ADI = {"besik_cumba": "beşik + cumba", "kirma": "kırma"}
 UST_PAY_CM = 14.0                  # ifc_uret: sac düzlemin 10 cm üstünde, 4 cm (pano Motor'unun beşik IFC'siyle aynı)
 CEPHE_YAN = {"on": "G", "arka": "K", "sol": "B", "sag": "D"}
 ALANLAR = {"tip", "egim_yuzde", "sacak_cm", "topuk_cm", "makas_ekseni", "makas_yonu", "makas_yeri"}   # her tipte; tanınmayan alan yok sayılmaz
-TIP_ALANI = {"besik_cumba": {"cumbalar", "veranda_panelleri"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem", "cumbalar", "parapet"}}
+TIP_ALANI = {"besik_cumba": {"cumbalar", "veranda_panelleri"}, "kirma": {"kirma_egimleri", "kalkan_ucu", "yontem", "cumbalar", "parapet", "genis_pencere_makasi"}}
 YONTEMLER = ("kenar",)            # BK-64 (D-139): `cati.yontem: kenar` → yüzler gövdenin saçak kenarlarından (düz iskelet, `cati_iskelet`)
 KALKAN_UCLARI = {"x": ("sol", "sag"), "y": ("on", "arka")}       # İE-29: tek uçlu kırmada kalkanlı uç (mahya yönüne göre)
 CUMBA_ALANLARI = {"cephe", "bas_cm", "bit_cm", "cikinti_cm", "egim_yuzde", "ana_makas", "yavru_makaslari_cm", "makas_yerleri_cm"}
@@ -62,6 +63,9 @@ PARAPET = _PARAPET_KURALI["deger"]
 PARAPET_LISTE = _PARAPET_KURALI["liste"]["deger"]              # liste satırlarının sayıları (D-260, liste)
 PARAPET_DERE = _PARAPET_KURALI["ozel_bukum_dere"]["deger"]      # özel büküm derenin kesiti (M-25)
 PARAPET_ALANLARI = {"yukseklik_cm"}
+# BK-169 (D-289): kısa kenardaki geniş pencere panosunun ortasında kısa makas; sayılar kural satırından
+GENIS_PENCERE_MAKASI = json.loads((Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik" / "kisa_makas_genis_pencere.json")
+                                  .read_text(encoding="utf-8"))["deger"]
 
 
 class PrefabrikCatiHatasi(G.IsEmriHatasi):
@@ -97,6 +101,23 @@ def parapet(ie: dict) -> dict | None:
         raise PrefabrikCatiHatasi("parapet kural satırı: makas ucu + dere boşluğu + kalınlık çıkmaya eşit değil")
     return {"cikma": PARAPET["cikma_cm"], "kalinlik": PARAPET["kalinlik_cm"], "tavan_paneli": PARAPET["tavan_paneli_cm"],
             "alt": PARAPET["tavan_paneli_cm"], "yukseklik": float(h), "ust": PARAPET["tavan_paneli_cm"] + float(h)}
+
+
+def genis_pencere_makasi(ie: dict) -> bool:
+    """BK-169 (D-289; Lokman kartı 30 Aralık 2026 10:02:03 UTC "Evet, yalnız bu iki evde"): `cati.genis_pencere_makasi: "ortada"` → iki uçlu
+    kırmanın kısa kenarındaki 251 cm'lik pencere panosunun ortasında kısa makas (`prefabrik_liste._iki_uclu_kirma_catilari`). Tanınmayan
+    değer ve makas planı başka kuraldan gelen kırma hatadır (K21)."""
+    c = ie.get("cati") or {}
+    d = c.get("genis_pencere_makasi")
+    if d is None:
+        return False
+    if d != GENIS_PENCERE_MAKASI["yer"]:
+        raise PrefabrikCatiHatasi(f"cati.genis_pencere_makasi yalnız \"{GENIS_PENCERE_MAKASI['yer']}\" olur: {d!r} (D-289)")
+    yasak = sorted(a for a in ("cumbalar", "kalkan_ucu", "yontem", "parapet") if c.get(a) is not None)
+    if c.get("tip") != "kirma" or yasak:
+        raise PrefabrikCatiHatasi("cati.genis_pencere_makasi yalnız iki uçlu kırma çatıda yazılır"
+                                  + (f" ({', '.join(yasak)} ile birlikte olmaz)" if yasak else "") + "; D-289")
+    return True
 
 
 def ana_geri_cm(c: dict, plan: G.Plan | None) -> float | None:

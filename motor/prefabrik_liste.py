@@ -1315,7 +1315,8 @@ def _iki_uclu_kirma_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
     Uç bandı 1,5 panodan genişse ilk ana makas mahyanın ucuyla uç arasındaki en yakın duvarın üstünde (D-114; Lokman 16 Kasım 2026: 87 m²'de
     ön uç 330'daki duvar); duvar da yoksa uç duvarın dış yüzünden 125,5 içeride bir ana makas daha (D-166; 67 m² 2+1, arka uç). Paftanın
     dışında kalanda liste yazılmaz (geometri hakemi, 6 Kasım): girintili gövde; taşan veranda (verandanın çatısı kırmayla kıyaslanmadı); iki
-    ana makasın arası 125,5'ten geniş (saçak duvarında geniş pano); iki kısa makasın arası 1,5 panodan (188,25) geniş."""
+    ana makasın arası 125,5'ten geniş (saçak duvarında geniş pano); iki kısa makasın arası 1,5 panodan (188,25) geniş. Yalnız
+    `cati.genis_pencere_makasi: "ortada"` yazan evde uç duvardaki 251'lik pencere panosunun ortası da kısa makas yeridir (D-289)."""
     from . import cati_prefabrik as CP
     from . import geometry as G
     from .genel import cati_genel
@@ -1327,6 +1328,7 @@ def _iki_uclu_kirma_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
         raise ListeYazilmaz("iki uçlu kırma: taşan veranda; verandanın çatısı kırmayla kıyaslanmadı (AP-01'de yok), liste yazılmaz")
     try:
         par = CP.parapet(ie)                                            # BK-152 (D-260): parapetli kırma; anahtarsız İş Emri aynen
+        genis_pencere = CP.genis_pencere_makasi(ie)                     # BK-169 (D-289): anahtarsız İş Emri aynen
         t = CP.cati(plan, ie, parapetli=par is not None)
     except CP.PrefabrikCatiHatasi as e:
         raise ListeYazilmaz(f"iki uçlu kırma çatı kurulmadı: {e}") from None
@@ -1437,6 +1439,12 @@ def _iki_uclu_kirma_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
         if not J:
             raise ListeYazilmaz(f"iki uçlu kırma: {ad_} uç duvarında pano eklemi yok; liste yazılmaz")
         izgara = set(J)
+        orta = []
+        if genis_pencere:                                               # D-289: 251'lik pencere panosunun ortası (içinde pano eki yok)
+            n_ = CP.GENIS_PENCERE_MAKASI["pencere_panosu_pano"]
+            orta = [round((p.a0 + p.a1) / 2, 2) for d in uc_d for p in d.panolar
+                    if p.acilim is not None and p.acilim.tur == "pencere" and abs(p.a1 - p.a0 - n_ * MOD_CM) < 1e-3]
+            izgara |= set(orta)
         y_ = J[0] - MOD_CM
         while y_ > y_lo:                                                # duvarsız açık kısımda (veranda) eklem 125,5 arayla sürer
             izgara.add(round(y_, 2)); y_ -= MOD_CM
@@ -1463,7 +1471,8 @@ def _iki_uclu_kirma_catilari(plan, ie: dict) -> tuple[list[dict], dict]:
             continue
         uclar.append({"uc": ad_, "bant_cm": round(bant, 2), "kisa": len(kisa_y) + 2, "kisa_y_cm": [round(y_lo, 2), *kisa_y, round(y_hi, 2)],
                       "kisa_boy_cm": round(bant + s, 2), "capraz_boy_cm": [round(v, 2) for v in capraz], "cati_paneli": panel,
-                      **({"ilk_ana_duvarda_cm": duvarda[k_uc]} if k_uc in duvarda else {})})
+                      **({"ilk_ana_duvarda_cm": duvarda[k_uc]} if k_uc in duvarda else {}),
+                      **({"pencere_ortasi_cm": [v for v in kisa_y if v in orta]} if any(v in orta for v in kisa_y) else {})})
     uc_ = Counter((round(v[0], 1), round(v[1], 1)) for e in kn["sacak"] for v in (e["p"], e["q"]))   # dere dört saçakta kesintisiz: serbest uç yok
     out = [{"ad": "ana çatı", "tip": "kirma", "aciklik_cm": aciklik_, "boy_cm": boy_, "egim_yuzde": eg, "sacak_cm": s, "kalkan": 0,
             "mahya_boy_cm": round(mh["plan_boy"], 2),
@@ -2602,7 +2611,8 @@ def liste(N: dict, kurallar: dict | None = None, pafta: dict | None = None) -> d
             for u in km["uclar"]:
                 ekle("1005", f"Makas (kısa, {u['uc']} uç) · {ad}", f"L {round(u['kisa_boy_cm'] * 10)}", u["kisa"], "Kural (İE-33, pafta)",
                      f"uç duvarın pano eklemlerinde ve kırma hattının ilk ana makası kestiği iki noktada ({', '.join(sy(y) for y in u['kisa_y_cm'])}) "
-                     f"= {u['kisa']}; uç duvardan ilk ana makasa {od(u['bant_cm'])} cm + saçak", kay_)
+                     + (f"(251'lik pencere panosunun ortasında: {', '.join(sy(y) for y in u['pencere_ortasi_cm'])}; D-289) " if u.get("pencere_ortasi_cm") else "")
+                     + f"= {u['kisa']}; uç duvardan ilk ana makasa {od(u['bant_cm'])} cm + saçak", kay_)
             for u in km["uclar"]:
                 for b_, n_ in sorted(Counter(round(v * 10) for v in u["capraz_boy_cm"]).items()):
                     ekle("1005", f"Makas (çapraz, kırma, {u['uc']} uç) · {ad}", f"L {b_}", n_, "Kural (İE-33, pafta)",
