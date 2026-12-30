@@ -48,6 +48,32 @@ def sade(v: float) -> str:
     return tr(v).replace(",0", "")
 
 
+UST_PAY = 7.0                                            # üst pencerenin kesik çizgisi duvarın iki yüzünden bu kadar (cm) dışarıda
+
+
+def ust_pencereler(y: dict) -> list[dict]:
+    """Kat planında üst pencere (BK-170; tanımda `cati.kalkanlar[].pencereler`): plan kesiti alttaki pencereden geçer, üstteki kesitin
+    üstünde kalır; duvardaki yerinde kesik çizgili kutuyla gösterilir. `kutu` kesik çizginin sınırı, `kenar` duvarın dış yüzü,
+    `alti` altındaki pencerenin adı (varsa etiketi onunla birlikte yazılır)."""
+    out = []
+    for k in (y["tanim"].get("cati") or {}).get("kalkanlar", []):
+        for p in k.get("pencereler", []):
+            a0, a1, yatay = p["bas"], p["bas"] + p["en"], k["eksen"] == "y"
+            i = 1 if yatay else 0                         # duvarın kalınlık ekseni
+            d = cati_genel.kalkan_duvari(y, k, a0, a1)
+            c0, c1 = (d["kutu"][i], d["kutu"][i + 2]) if d else (k["konum"], k["konum"])
+            alti = next((a for a in y["acikliklar"] if d and a["tur"] == "pencere" and a["duvar"] == d["ad"] and min(a["a1"], a1) - max(a["a0"], a0) > 0), None)
+            out.append({"ad": p["ad"], "etiket": f"ÜST {cati_genel.pencere_yazisi(p)}", "alti": alti["ad"] if alti else None,
+                        "kenar": {"kuzey": "alt", "guney": "ust", "dogu": "sol", "bati": "sag"}[k["ic"]],
+                        "kutu": (a0, c0 - UST_PAY, a1, c1 + UST_PAY) if yatay else (c0 - UST_PAY, a0, c1 + UST_PAY, a1)})
+    return out
+
+
+def pencere_etiketi(a: dict, ustler: list[dict]) -> str:
+    """Planda pencerenin yazısı: en/yükseklik; üstünde üst pencere varsa "180/180 + ÜST 180/79"."""
+    return " + ".join([a.get("etiket") or f"{a['en']}/{a['yuk']}"] + [u["etiket"] for u in ustler if u["alti"] == a["ad"]])
+
+
 def olcu(ax, p1, p2, metin, kaydir=0.0, yatay=True, fs=7.5):
     (x1, y1), (x2, y2) = p1, p2
     ok = ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="<->", color="#444", lw=0.7, shrinkA=0, shrinkB=0))
@@ -259,16 +285,26 @@ def plan_eksen(ax, y: dict, baslik: str | None = None, bilgi: list[str] | None =
     hat = dis_hat(y)
     bx0, by0 = min(p[0] for h in hat for p in h), min(p[1] for h in hat for p in h)
     bx1, by1 = max(p[0] for h in hat for p in h), max(p[1] for h in hat for p in h)
+    ustler = ust_pencereler(y)
+    for u in ustler:
+        x1, y1, x2, y2 = u["kutu"]
+        ax.add_patch(MplPolygon([(x1, y1), (x2, y1), (x2, y2), (x1, y2)], closed=True, fc="none", ec=CERCEVE, lw=1.0, ls=(0, (4, 2.5)), zorder=9))
+        if not u["alti"]:
+            dik, once = u["kenar"] in ("sol", "sag"), u["kenar"] in ("alt", "sol")
+            ax.text(*((x1 - 4 if once else x2 + 4, (y1 + y2) / 2) if dik else ((x1 + x2) / 2, y1 - 4 if once else y2 + 4)), u["etiket"], fontsize=7.2, color="#1f5f93",
+                    zorder=8, **(dict(ha="right" if once else "left", va="center", rotation=90) if dik else dict(ha="center", va="top" if once else "bottom")))
     for a in y["acikliklar"]:
         k = aciklik_kutusu(y, a)
         x1, y1, x2, y2 = k.bounds
         d = y["adli"][a["duvar"]]
         if a["tur"] == "pencere":
             ax.add_patch(MplPolygon([(x1, y1), (x2, y1), (x2, y2), (x1, y2)], closed=True, fc=CAM, ec=CERCEVE, lw=1.0, zorder=4))
-            et = a.get("etiket") or f"{a['en']}/{a['yuk']}"
+            et = pencere_etiketi(a, ustler)
             # etiket: duvarın dışa bakan yanına
             yuz = next((f for f in y["yuzler"] if f["duvar"] == d["ad"] and f["uzun"] and f["bolge_sinifi"] in ("dis", "veranda")), None)
             kn = yuz["kenar"] if yuz else ("alt" if d["yon"] == "x" else "sol")
+            if any(u["alti"] == a["ad"] for u in ustler):            # yazı kesik çizginin dışında başlar
+                x1, y1, x2, y2 = x1 - 3, y1 - 3, x2 + 3, y2 + 3
             if kn == "alt":
                 ax.text((x1 + x2) / 2, y1 - 9, et, ha="center", va="top", fontsize=7.2, color="#1f5f93", zorder=8)
             elif kn == "ust":

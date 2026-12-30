@@ -164,8 +164,14 @@ def _makas_dizisi(aile: dict, f: _Donusum, ad: str, ikincil: bool = False) -> No
         aile["adet"] = len(aile[k])
 
 
+# BK-170: ev uzayınca eskiyen, germenin taşımadığı kayıtlar (yüksek tavanın kutusu, siparişteki çelik ağırlığı, paftadan yazılan parça)
+OLCUYE_BAGLI = ("yuksek_tavanlar", "celik_toplam_kg", "ek_kalemler")
+
+
 def _donustur(t: dict, f: _Donusum, y: dict, ikincil: bool = False) -> dict:
     """Tanımdaki eksen koordinatlarını dönüştürür (kopya). Kesiti kesen duvar ve kiriş uzar (küçültmede kısalır)."""
+    if olculu := [k for k in OLCUYE_BAGLI if t.get(k)]:
+        raise GermeHatasi(f"tanımda ölçüye bağlı {', '.join(olculu)} yazılı; otomatik uzatılamaz")
     t2 = copy.deepcopy(t)
     i = f.i
     for d in t2["duvarlar"]:
@@ -210,7 +216,10 @@ def _donustur(t: dict, f: _Donusum, y: dict, ikincil: bool = False) -> dict:
         if k.get("eksen") == f.eksen:
             k["konum"] = f(k["konum"], k.get("ad") or "kalkan")
         else:
+            eski = k["aralik"]
             k["aralik"] = [f(v, k.get("ad") or "kalkan") for v in k["aralik"]]
+            if k.get("pencereler") and list(eski) != k["aralik"]:      # üst pencere (BK-170) kalkanın eğimine bağlıdır; germe onu taşımaz
+                raise GermeHatasi(f"{k.get('ad') or 'kalkan'} üst pencereli; otomatik uzatılamaz")
     for ad, aile in (c.get("makaslar") or {}).items():
         if isinstance(aile, dict):
             _makas_dizisi(aile, f, ad, ikincil)

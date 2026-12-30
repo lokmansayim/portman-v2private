@@ -13,6 +13,7 @@ import math
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
 
+from .cati_genel import kalkan_duvari
 from .yapi import NORMAL, _kenar, _yukseklik
 
 DIS_SINIFLAR = ("dis", "veranda")
@@ -117,6 +118,15 @@ def sahne_kur(y: dict, c: dict) -> list[dict]:
         if nn[0] * hedef[0] + nn[1] * hedef[1] < 0:
             kose = kose[::-1]
         ekle(kose, "kalkan", k["ad"], 0)
+        inen = next((pn for pn in k.get("pencereler", []) if "duvar_alan_m2" in pn), None)
+        if inen:                                         # duvara inen üst pencere (BK-170): duvar ile alın tek yüz, arada çizgi yok
+            d = kalkan_duvari(y, k, inen["kose"][0][0], inen["kose"][1][0])
+            S.insert(max(i for i, x in enumerate(S) if x["tur"] == "duvar" and x["ad"] == d["ad"]) + 1, S.pop())
+        for pn in k.get("pencereler", []):               # üst pencere (BK-170): yüzün 0,4 cm önünde, duvar penceresi gibi
+            s2 = k["konum"] + 0.4 * (dis_yon)
+            pk = [((s, s2, z) if k["eksen"] == "y" else (s2, s, z)) for s, z in pn["kose"]]
+            nn = normal(pk)
+            ekle(pk[::-1] if nn[0] * hedef[0] + nn[1] * hedef[1] < 0 else pk, "pencere", pn["ad"], 2, en=pn["en"], ust_pencere=True)
 
     # ── çatı: üst yüz ve serbest kenarlarda alın bandı ───────────────────────
     ct = t["cati"]

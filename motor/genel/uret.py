@@ -227,6 +227,8 @@ def uret(tanim_yolu: Path, hedef: Path, is_emri_no: str | None = None, revizyon:
                             makas_paftasi = makas_pafta.ciz(t, hedef, kod, yontem=yontem)
                     except (Exception, SystemExit) as e:
                         hatalar.append(f"makas yerleşim paftası: {type(e).__name__}: {str(e)[:200]}")
+                if t.get("yuksek_tavanlar") or any(k.get("pencereler") for k in (t.get("cati") or {}).get("kalkanlar", [])):      # BK-170
+                    uyarilar.append("duvar panelleri ve makas paftası üst pencereyi ve yüksek tavanı göstermez; kesin karkas imalat paftasından")
         # 3) yükleme listesi (girdi + liste)
         girdi = hedef / f"{kod}_girdi.json"; liste = hedef / f"{kod}_yukleme.json"
         if _main(girdi_genel, [tanim_yolu, "--dosya", girdi, "--uzerine-yaz", "--kaynak", kaynak or f"Yapı Tanımı 0.5 ({tanim_yolu.name})"] + ek, gunluk):
