@@ -23,6 +23,7 @@ Girdi alanları:
 İsteğe bağlı:
   kalin                  {"<04 satırı>": ["<kalın kısım>", …]}: satırın standart dışı kısımları kalın (D-64)
   paketten_cikarilanlar  ["Pencereler", …]: 05'in sonunda kırmızı başlık altında kırmızı (D-234); aynı ad 04'te satırsa form durur
+  satir_kg               false: Ek-1'in çelik satırlarında ağırlık yazılmaz (BK-170; Lokman, 30 Aralık 2026 12:28:13 UTC); yazılmazsa ağırlık ölçünün yanında
   cizim                  {"tanim": "<Yapı Tanımı>", "gorunusler": "<Motor'un görünüş PNG'si>"}: formdan sonra kat planı sayfası (Motor bu
                          komutta çizer; TASLAK yalnız önizlemede) ve görünüş sayfası; yollar girdi dosyasının klasörüne göre. Görünüş
                          PNG'si Motor koşusunun klasöründe durur: koşunun doğrulaması geçmemişse (K23), tanım, alan ya da liste o
@@ -43,7 +44,7 @@ if str(KOK) not in sys.path:
 
 from araclar.teklif_pdf import A4, CSS, KENAR, _bas, _urun, e, form_oku, kapsam_disi_denetle, sayi, satir  # noqa: E402  (aynı görünüş; teklif_pdf.py değişmez)
 
-ALANLAR = {"kod", "bilgi", "urun", "alan_m2", "fiyat", "kosullar", "teknik", "kapsam_disi", "liste", "kalin", "paketten_cikarilanlar", "cizim"}
+ALANLAR = {"kod", "bilgi", "urun", "alan_m2", "fiyat", "kosullar", "teknik", "kapsam_disi", "liste", "kalin", "paketten_cikarilanlar", "satir_kg", "cizim"}
 NOT_ALANLARI = {"sema", "aciklama"}
 LISTE_ALANLARI = {"grup", "kalem", "olcu", "birim", "adet"}
 EKSIK_YAZISI = "BELİRTİLECEK"
@@ -134,7 +135,10 @@ def hazirla(G: dict, form: dict | None = None, taslak: bool = False) -> dict:
         "kapsam_disi": kapsam,
         "liste": [s for s in liste if s["adet"] != 0],
         "kalin": dict(G.get("kalin") or {}), "cikan": [str(c) for c in G.get("paketten_cikarilanlar") or []], "cizim": G.get("cizim"),
+        "satir_kg": G.get("satir_kg", True),
     }
+    if not isinstance(D["satir_kg"], bool):
+        raise ValueError(f"metraj formu: satir_kg true ya da false olmalı ({D['satir_kg']!r})")
     degerler = {a: str(v or "") for a, v in teknik}
     olmayan = [f"{a}: {k}" for a, ks in D["kalin"].items() for k in ks if k not in degerler.get(a, "")]
     if olmayan:
@@ -177,11 +181,11 @@ def ilk_sayfa(D: dict, form: dict, tarih: str) -> str:
     return "".join(k)
 
 
-def motor_satiri(s: dict) -> tuple:
-    """Motor'un liste satırının formdaki yazısı: (kalem, ölçü, birim, adet); çelikte ağırlık ölçünün yanında."""
+def motor_satiri(s: dict, kg: bool = True) -> tuple:
+    """Motor'un liste satırının formdaki yazısı: (kalem, ölçü, birim, adet); çelikte ağırlık ölçünün yanında (`kg` kapalıysa yazılmaz)."""
     boyut = str(s["boyut"] or "")
     olcu = [] if boyut in ("", "adet", "metre", "m²") else [boyut]
-    if s.get("kg"):
+    if kg and s.get("kg"):
         olcu.append(f"{s['kg']:,.2f} kg".translate(str.maketrans(",.", ".,")))
     return s["kalem"], " · ".join(olcu), boyut if boyut in ("metre", "m²") else "adet", s["adet"]
 
@@ -206,7 +210,7 @@ def motor_kosusu_denetle(D: dict, tanim: Path, gorunus: Path) -> dict:
         raise ValueError("metraj formu: görünüşün Motor koşusu bu tanımla (ya da bu kuralla) yapılmamış; Motor'u yeniden koşun")
     if D["alan_m2"] is not None and abs(D["alan_m2"] - girdi["bina_m2"]) >= 0.5:
         raise ValueError(f"metraj formu: alan {D['alan_m2']} m², Motor {girdi['bina_m2']} m²")
-    motor = [motor_satiri(s) for s in liste["satirlar"] if s["adet"] and not s["kalem"].startswith("Toplam")]
+    motor = [motor_satiri(s, D["satir_kg"]) for s in liste["satirlar"] if s["adet"] and not s["kalem"].startswith("Toplam")]
     form = [(s["kalem"], s.get("olcu") or "", s.get("birim") or "", s["adet"]) for s in D["liste"]]
     if form != motor:
         raise ValueError(f"metraj formu: Ek-1 Motor'un listesi değil; yalnız formda {[s for s in form if s not in motor][:3]}, "

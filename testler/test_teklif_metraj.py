@@ -144,3 +144,22 @@ def test_cizim_ve_liste_ayni_motor_kosusundan(kosu, tmp_path):
     (kotu / "validation.json").write_text(json.dumps({**v, "passed": False, "errors": ["deneme"]}), encoding="utf-8")
     with pytest.raises(ValueError, match="K23"):
         yaz(G, kotu)
+
+
+def test_satir_kg_kapaliysa_listede_agirlik_yok(kosu, tmp_path):
+    """BK-170: `satir_kg: false` Ek-1'in çelik satırlarından ağırlığı kaldırır; kalem, birim ve adet yine Motor'unki. Yazılmazsa ağırlık yazar."""
+    import re
+
+    import pymupdf
+    d, G = kosu
+    agirlik = re.compile(r"[\d.]+,\d\d kg")                                       # çelik satırının ağırlığı; "kova 17,5 kg" ölçüdür, kalır
+    kgsiz = [{**s, "olcu": " · ".join(o for o in s["olcu"].split(" · ") if not agirlik.fullmatch(o))} for s in G["liste"]]
+    assert any(a != b for a, b in zip(G["liste"], kgsiz))
+    with pymupdf.open(tm.pdf_yaz(tm.hazirla({**copy.deepcopy(G), "satir_kg": False, "liste": kgsiz}), tmp_path / "k.pdf", tm.form_oku(), "30.12.2026", d)) as doc:
+        ek = "".join(p.get_text() for p in list(doc)[3:])
+        assert not agirlik.search(ek) and "kova 17,5 kg" in ek
+    for g in ({**G, "liste": kgsiz}, {**G, "satir_kg": False}):
+        with pytest.raises(ValueError, match="Ek-1 Motor'un listesi değil"):
+            tm.pdf_yaz(tm.hazirla(copy.deepcopy(g)), tmp_path / "x.pdf", tm.form_oku(), "30.12.2026", d)
+    with pytest.raises(ValueError, match="satir_kg"):
+        tm.hazirla({**copy.deepcopy(G), "satir_kg": "yok"})
