@@ -451,12 +451,13 @@ def test_ust_pencere_vidada_ve_mastikte_bir_kez_sayilir():
     assert (say(_tanim(YAMUK)) - say(_tanim()), say(_inen()) - say(_tanim())) == (1, 1)
 
 
-def test_panel_notu_satirin_olcusunde_yazar():
-    def panel(t):
-        return [(s["boyut"], s["adet"]) for s in _liste(t).values() if s["kalem"] in ("Sandviç panel", "Tek kat panel")]
+def test_panel_notu_yalniz_panel_satirinin_adini_degistirir():
     t = _tanim()
-    t["cati"]["panel_notu"] = "kalın panel"
-    assert panel(_tanim()) and panel(t) == [(f"{b} · kalın panel", n) for b, n in panel(_tanim())]
+    t["cati"]["panel_notu"] = "sacı kalın"
+    a, b = (list(_liste(x).values()) for x in (_tanim(), t))
+    fark = [(x["kalem"], y["kalem"]) for x, y in zip(a, b, strict=True) if x != y]                     # vida ve kapama satırları aynı
+    assert set(fark) in ({("Sandviç panel", "Sandviç panel (sacı kalın)")}, {("Tek kat panel", "Tek kat panel (sacı kalın)")})
+    assert all({**x, "kalem": ""} == {**y, "kalem": ""} for x, y in zip(a, b, strict=True))
     t["cati"]["kaplama"] = "osb_kiremit"
     with pytest.raises(SystemExit, match="yalnız panel kaplamalı"):
         _liste(t)

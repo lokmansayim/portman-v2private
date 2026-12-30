@@ -23,6 +23,7 @@ Girdi alanları:
 İsteğe bağlı:
   kalin                  {"<04 satırı>": ["<kalın kısım>", …]}: satırın standart dışı kısımları kalın (D-64)
   paketten_cikarilanlar  ["Pencereler", …]: 05'in sonunda kırmızı başlık altında kırmızı (D-234); aynı ad 04'te satırsa form durur
+  urun_ek_satirlari      ["Soba Bacası (…)", …]: 02'de ürünün altında, 04'te satırı olmayan ek (bayi formundaki gibi, D-77); aynı ad 04'te satırsa form durur
   satir_kg               false: Ek-1'in çelik satırlarında ağırlık yazılmaz (BK-170; Lokman, 30 Aralık 2026 12:28:13 UTC); yazılmazsa ağırlık ölçünün yanında
   cizim                  {"tanim": "<Yapı Tanımı>", "gorunusler": "<Motor'un görünüş PNG'si>"}: formdan sonra kat planı sayfası (Motor bu
                          komutta çizer; TASLAK yalnız önizlemede) ve görünüş sayfası; yollar girdi dosyasının klasörüne göre. Görünüş
@@ -44,7 +45,8 @@ if str(KOK) not in sys.path:
 
 from araclar.teklif_pdf import A4, CSS, KENAR, _bas, _urun, e, form_oku, kapsam_disi_denetle, sayi, satir  # noqa: E402  (aynı görünüş; teklif_pdf.py değişmez)
 
-ALANLAR = {"kod", "bilgi", "urun", "alan_m2", "fiyat", "kosullar", "teknik", "kapsam_disi", "liste", "kalin", "paketten_cikarilanlar", "satir_kg", "cizim"}
+ALANLAR = {"kod", "bilgi", "urun", "alan_m2", "fiyat", "kosullar", "teknik", "kapsam_disi", "liste", "kalin", "paketten_cikarilanlar", "satir_kg", "urun_ek_satirlari",
+           "cizim"}
 NOT_ALANLARI = {"sema", "aciklama"}
 LISTE_ALANLARI = {"grup", "kalem", "olcu", "birim", "adet"}
 EKSIK_YAZISI = "BELİRTİLECEK"
@@ -135,7 +137,7 @@ def hazirla(G: dict, form: dict | None = None, taslak: bool = False) -> dict:
         "kapsam_disi": kapsam,
         "liste": [s for s in liste if s["adet"] != 0],
         "kalin": dict(G.get("kalin") or {}), "cikan": [str(c) for c in G.get("paketten_cikarilanlar") or []], "cizim": G.get("cizim"),
-        "satir_kg": G.get("satir_kg", True),
+        "satir_kg": G.get("satir_kg", True), "urun_ek": [str(x) for x in G.get("urun_ek_satirlari") or []],
     }
     if not isinstance(D["satir_kg"], bool):
         raise ValueError(f"metraj formu: satir_kg true ya da false olmalı ({D['satir_kg']!r})")
@@ -144,6 +146,9 @@ def hazirla(G: dict, form: dict | None = None, taslak: bool = False) -> dict:
     if olmayan:
         raise ValueError(f"metraj formu: kalın kısım 04'te yok {olmayan}")
     kapsam_disi_denetle([[a, v] for a, v in degerler.items()], D["cikan"])
+    iki_kez = [x for x in D["urun_ek"] if bos_mu(x) or any(_yalin(x).startswith(_yalin(a)) for a in degerler)]
+    if iki_kez:
+        raise ValueError(f"metraj formu: 02'nin ek satırı boş ya da 04'te de yazıyor {iki_kez}; bir yere yazılır")
     if D["cizim"] is not None and set(D["cizim"]) != {"tanim", "gorunusler"}:
         raise ValueError("metraj formu: cizim {'tanim', 'gorunusler'} olmalı")
     if eksik and not taslak:
@@ -166,7 +171,7 @@ def ilk_sayfa(D: dict, form: dict, tarih: str) -> str:
         k.append(f"<h2>02 &nbsp; ÜRÜN DETAYI</h2><p class='eksik'>{EKSIK_YAZISI}</p>")
     else:
         toplam = round(D["tutar"] * (1 + D["kdv_orani"]), 2)
-        k.append(_urun(D["urun"] or EKSIK_YAZISI, D["alan_m2"], D["tutar"], f"%{sayi(D['kdv_orani'] * 100)}", toplam))
+        k.append(_urun(D["urun"] or EKSIK_YAZISI, D["alan_m2"], D["tutar"], f"%{sayi(D['kdv_orani'] * 100)}", toplam, D["urun_ek"]))
     k.append(f"<p class='soluk'>{e(FIYAT_ACIKLAMASI)}</p>")
     k.append("<h2>03 &nbsp; ÖDEME</h2><table>")
     k += [_deger_satiri(ad, v) for ad, v in D["kosullar"]] + ["</table>"]

@@ -147,6 +147,16 @@ def celik_toplami_uygula(S: list[dict], toplam: dict) -> None:
                **{"not": f"motorun hesabı {tr(hesap, 0)} kg"})
 
 
+def panel_notu_yaz(S: list[dict], notu: str) -> None:
+    """Standart dışı çatı paneli (BK-170; tanımda `cati.panel_notu`, ör. "sacı kalın") satırın adında yazar. En sonda koşar: vida ve kapama
+    hesabı satırı adıyla bulur. Panel satırı yoksa durur (yazı sessizce düşmesin)."""
+    paneller = [s for s in S if s["kalem"] in ("Sandviç panel", "Tek kat panel")]
+    if not paneller:
+        raise SystemExit(f"Panel notu ({notu!r}) yalnız panel kaplamalı çatıya yazılır; listede çatı paneli yok.")
+    for s in paneller:
+        s["kalem"] += f" ({notu})"
+
+
 def haric_kalemler(S: list[dict], adlar: list[str]) -> None:
     """Listeden tek tek çıkan kalemler (BK-170; tanımda `kapsam.haric_kalemler`): grubun yalnız bir kısmı alıcıya aitse. Öteki satırların
     hesabı değişmez. Listede olmayan ad durdurur (yazım hatası sessizce geçmez); çelik satırı da: grubun toplamı bozulurdu."""
@@ -621,11 +631,8 @@ def _hesapla(g: dict, k: dict) -> dict:
         return (tavan(c["yuzey_m2"] * (1 + zc) / (c["panel_boyu_m"] * kapatma)), f"çatı yüzeyi × 1,10 ÷ ({parca} boyu × {tr(kapatma)})", "uydurma",
                 ("çatı planı girdide yok; açılım yapılamadı. " if kirma else "") + "gerçek adet yerleşimden bulunur")
 
-    if c.get("panel_notu") and kaplama not in PANEL_KAPLAMALARI:      # sessizce düşmesin
-        raise SystemExit(f"Panel notu ({c['panel_notu']!r}) yalnız panel kaplamalı çatıya yazılır; kaplama {kaplama!r}.")
     if kaplama in ("sandvic_panel", "tek_kat_panel"):
         sandvic = kaplama == "sandvic_panel"
-        pn = f" · {c['panel_notu']}" if c.get("panel_notu") else ""      # BK-170: standart dışı panel (ör. "kalın panel") satırın ölçüsünde yazar
         kap = kapatma_genisligi(k, c, kaplama)             # ürüne göre değişir (Lokman, 4 Ekim 15:18); girdide yazıyorsa o
         ad = "Sandviç panel" if sandvic else "Tek kat panel"
         if c.get("dizilim"):   # genel model (çok düzlemli çatı): dizilim yüz yüz yapılmıştır; her panel boyu ayrı satır
@@ -634,7 +641,7 @@ def _hesapla(g: dict, k: dict) -> dict:
                 raise SystemExit(f"Girdideki kaplama dizilimi {tr(dg['kapatma_m'])} m kapatma genişliğiyle üretilmiş; {ad.lower()} {tr(kap)} m kapatır. "
                                  "Girdi o kaplamayla yeniden üretilmeli (tanımda `cati.kaplama`).")
             for i, sat in enumerate(dg["satirlar"]):
-                ekle("Çatı kaplamaları", ad, f"L {round(sat['boy_m'] * 1000)} · {round(kap * 100)} cm kapatır{pn}", sat["adet"], c["yuzey_m2"] if i == 0 else None,
+                ekle("Çatı kaplamaları", ad, f"L {round(sat['boy_m'] * 1000)} · {round(kap * 100)} cm kapatır", sat["adet"], c["yuzey_m2"] if i == 0 else None,
                      formul="çatı açılımı: her yüz şerit şerit dizilir; panel boyları tam boy şeritlerin boyu; çapraz kesilen parçalar eşlenir",
                      durum="varsayim" if len(dg["satirlar"]) > 1 else k["kirma_cati_dizilim"]["durum"],
                      not_=(f"toplam {dg['adet']} panel ({tr(dg['panel_m2'], 1)} m²; çatı yüzeyi {tr(c['yuzey_m2'], 1)} m²): {dg['tam_boy']} şerit tam boy, {dg['karma']} köşesi kesilen, "
@@ -650,7 +657,7 @@ def _hesapla(g: dict, k: dict) -> dict:
                                      for u in dg.get("uzatma") or [] if "neden" in u)) if i == 0 else None)
         elif c.get("yuzey_m2") and c.get("panel_boyu_m"):
             n_, f_, d_, not__ = kaplama_adedi(kap, "panel")
-            ekle("Çatı kaplamaları", ad, f"L {round(panel_boyu() * 1000)} · {round(kap * 100)} cm kapatır{pn}", n_, c["yuzey_m2"],
+            ekle("Çatı kaplamaları", ad, f"L {round(panel_boyu() * 1000)} · {round(kap * 100)} cm kapatır", n_, c["yuzey_m2"],
                  formul=f_ + boy_formulu(), durum=d_, not_=not__)
         ekle("Çatı kaplamaları", "Metal kiremit mahyası", "L 2800", tavan(c["mahya_hatti_m"] / (pm - bm)), c["mahya_hatti_m"], birim="m", formul=mahya_formul, durum=mahya_durum, not_=mahya_notu)
         # Sac panel kapaması (2025 listelerinden). Tek kat panelde listeden çıktı (Lokman, 4 Ekim 2026 16:18: damlalıkla aynı gerekçe);
@@ -1347,6 +1354,8 @@ def _hesapla(g: dict, k: dict) -> dict:
         ekle(x["grup"], x["kalem"], x["boyut"], x["adet"], birim="", formul=f"tanımda yazılı: {x['kaynak']}", durum="liste")
     S[:] = [s for s in S if s["grup"] not in kapali]
     haric_kalemler(S, g.get("haric_kalemler") or [])
+    if g["cati"].get("panel_notu"):
+        panel_notu_yaz(S, g["cati"]["panel_notu"])
     S.sort(key=lambda s: GRUP_SIRASI.index(s["grup"]))
     kaplama_adi = KAPLAMA_ADI.get(kaplama, kaplama) + (" (baz paket)" if kaplama == deg(k, "baz_paket_cati_kaplamasi") else "")
     return {"yontem": yontem, "yontem_adi": YONTEM_ADI[yontem], "cati_kaplamasi": kaplama_adi, "cati_kaplamasi_anahtar": kaplama, "kapali_gruplar": kapali,

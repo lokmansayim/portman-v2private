@@ -163,3 +163,13 @@ def test_satir_kg_kapaliysa_listede_agirlik_yok(kosu, tmp_path):
             tm.pdf_yaz(tm.hazirla(copy.deepcopy(g)), tmp_path / "x.pdf", tm.form_oku(), "30.12.2026", d)
     with pytest.raises(ValueError, match="satir_kg"):
         tm.hazirla({**copy.deepcopy(G), "satir_kg": "yok"})
+
+
+def test_urun_ek_satiri_02de_yazar_04te_yinelenmez():
+    """BK-170 (Lokman, 30 Aralık 2026 12:35:41 UTC: "Soba Bacasını Ürün Detayına yaz"): ek satır ürünün altında, genel toplamdan önce."""
+    form, ek = tm.form_oku(), "Soba Bacası (36 × 36 cm)"
+    sayfa = tm.ilk_sayfa(tm.hazirla({**copy.deepcopy(GIRDI), "urun_ek_satirlari": [ek]}), form, "30.12.2026")
+    assert sayfa.index("ÜRÜN DETAYI") < sayfa.index(ek) < sayfa.index("Gen. Toplam") and sayfa.count(ek) == 1
+    assert ek not in tm.ilk_sayfa(tm.hazirla(copy.deepcopy(GIRDI)), form, "30.12.2026")
+    with pytest.raises(ValueError, match="04'te de yazıyor"):
+        tm.hazirla({**copy.deepcopy(GIRDI), "urun_ek_satirlari": [GIRDI["teknik"][0][0] + " (ek)"]})
