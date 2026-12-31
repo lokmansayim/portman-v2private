@@ -29,7 +29,9 @@ Girdi alanları:
   cizim                  {"tanim": "<Yapı Tanımı>", "gorunusler": "<Motor'un görünüş PNG'si>"}: formdan sonra kat planı sayfası (Motor bu
                          komutta çizer; TASLAK yalnız önizlemede) ve görünüş sayfası; yollar girdi dosyasının klasörüne göre. Görünüş
                          PNG'si Motor koşusunun klasöründe durur: koşunun doğrulaması geçmemişse (K23), tanım, alan ya da liste o
-                         koşununkiyle aynı değilse form durur (`motor_kosusu_denetle`)
+                         koşununkiyle aynı değilse form durur (`motor_kosusu_denetle`). İsteğe bağlı üçüncü anahtar `"perspektif": true`: görünüş
+                         sayfasının yerine aynı koşunun IFC'sinden gölgeli perspektif, çatı planı ve dört görünüş tek sayfada
+                         (`motor/genel/perspektif_golgeli.py`; Lokman, 31 Aralık 2026 12:41:35, 12:43:27 UTC)
 Not alanları (okunmaz): sema, aciklama, *_kaynagi.
 """
 from __future__ import annotations
@@ -157,8 +159,8 @@ def hazirla(G: dict, form: dict | None = None, taslak: bool = False) -> dict:
     iki_kez = [x for x in D["urun_ek"] if bos_mu(x) or any(_yalin(x).startswith(_yalin(a)) for a in degerler)]
     if iki_kez:
         raise ValueError(f"metraj formu: 02'nin ek satırı boş ya da 04'te de yazıyor {iki_kez}; bir yere yazılır")
-    if D["cizim"] is not None and set(D["cizim"]) != {"tanim", "gorunusler"}:
-        raise ValueError("metraj formu: cizim {'tanim', 'gorunusler'} olmalı")
+    if D["cizim"] is not None and (set(D["cizim"]) - {"perspektif"} != {"tanim", "gorunusler"} or not isinstance(D["cizim"].get("perspektif", False), bool)):
+        raise ValueError("metraj formu: cizim {'tanim', 'gorunusler'} olmalı; isteğe bağlı 'perspektif' true ya da false")
     if eksik and not taslak:
         raise ValueError(f"metraj formu: boş değer {eksik}; değer girdiden verilir, uydurulmaz (önizleme için --taslak)")
     D["eksik"] = eksik
@@ -233,7 +235,8 @@ def motor_kosusu_denetle(D: dict, tanim: Path, gorunus: Path) -> dict:
 
 
 def cizim_sayfalari(doc, D: dict, klasor: Path) -> None:
-    """Kat planı (dikey A4; Motor'un bayi planı, TASLAK yalnız önizlemede) ve dört görünüş (yatay A4; Motor'un PNG'si, olduğu gibi)."""
+    """Kat planı (dikey A4; Motor'un bayi planı, TASLAK yalnız önizlemede) ve dört görünüş (yatay A4; Motor'un PNG'si, olduğu gibi;
+    `cizim.perspektif` ile aynı koşunun perspektifi, çatı planı ve görünüşleri tek sayfada)."""
     import tempfile
 
     import pymupdf
@@ -245,6 +248,12 @@ def cizim_sayfalari(doc, D: dict, klasor: Path) -> None:
     matplotlib_sabitle()                         # yazı tipi ortamdan gelmesin: plan sayfası Motor'un kat planı resmiyle aynı yazıyla
     with tempfile.TemporaryDirectory() as g:
         plan = plan_bayi(t, Path(g), "plan", revizyon=None, taslak_yaz=bool(D["eksik"]), dpi=230)
+        if D["cizim"].get("perspektif"):
+            from motor.genel.perspektif_golgeli import sayfa
+            ifc = gorunus.parent / f"{t['kod'].replace('Ç', 'C').replace('-', '')}.ifc"
+            if not ifc.is_file():
+                raise ValueError(f"metraj formu: Motor koşusunda {ifc.name} yok, perspektif çizilemez")
+            gorunus = sayfa(t, ifc, Path(g) / "sayfa3.png")
         for yol, (w, h) in ((plan, A4), (gorunus, A4[::-1])):
             doc.new_page(width=w, height=h).insert_image(pymupdf.Rect(KENAR, 28, w - KENAR, h - 34), filename=str(yol), keep_proportion=True)
 

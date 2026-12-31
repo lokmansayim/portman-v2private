@@ -120,6 +120,30 @@ def test_cizim_sayfalari(kosu, tmp_path, monkeypatch):
     assert yazilan == [False, True]
 
 
+def test_perspektif_sayfasi(kosu, tmp_path, monkeypatch):
+    """`cizim.perspektif`: 3. sayfa aynı koşunun IFC'sinden (perspektif, çatı planı, dört görünüş); anahtar yazılmazsa Motor'un görünüş PNG'si olduğu gibi (BK-171)."""
+    import shutil
+
+    import pymupdf
+
+    from motor.genel import perspektif_golgeli as pg
+    d, G = kosu
+    sayfa, cagri = pg.sayfa, []
+    monkeypatch.setattr(pg, "sayfa", lambda t, ifc, yol, **k: (cagri.append(ifc.name), sayfa(t, ifc, yol, dpi=50, en=300, kat=1, gok=6, gunes=1))[1])
+    form = lambda cizim, ad, klasor=d: tm.pdf_yaz(tm.hazirla({**copy.deepcopy(G), "cizim": cizim}), tmp_path / ad, tm.form_oku(), "29.12.2026", klasor)      # noqa: E731
+    with pymupdf.open(form({**G["cizim"], "perspektif": True}, "p.pdf")) as doc:
+        assert cagri == ["C8801.ifc"] and doc[2].rect.width > doc[2].rect.height and len(doc[2].get_images()) == 1
+        assert doc[2].get_images()[0][2:4] == (800, 554)
+    form({**G["cizim"], "perspektif": False}, "g.pdf")
+    assert len(cagri) == 1
+    with pytest.raises(ValueError, match="perspektif"):
+        tm.hazirla({**copy.deepcopy(G), "cizim": {**G["cizim"], "perspektif": "evet"}})
+    kopya = tmp_path / "kosu"
+    shutil.copytree(d, kopya); (kopya / "C8801.ifc").unlink()
+    with pytest.raises(ValueError, match="C8801.ifc yok"):
+        form({**G["cizim"], "perspektif": True}, "y.pdf", kopya)
+
+
 def test_cizim_ve_liste_ayni_motor_kosusundan(kosu, tmp_path):
     """K23 ve D-28 madde 1: koşu geçmemişse, tanım, alan ya da liste o koşununki değilse form durur."""
     import json
