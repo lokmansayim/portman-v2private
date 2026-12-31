@@ -31,7 +31,7 @@
   "kod": "araclar/teklif_metraj.py › perspektif_kurali; motor/genel/perspektif_golgeli.py › sayfa",
   "test": "testler/test_teklif_metraj.py › test_perspektif_sayfasi_kurali; testler/test_teklif_formu_tk30_r10.py",
   "gosterim": {
-   "aciklama": "Yalnız resim: listeye, ölçüye ve IFC'ye girmez. Açılar derece (yer 0 doğu, 90 kuzey, 270 güney; ön cephe güneyde), güneş yönü x doğu, y kuzey, z yukarı; uzunluklar cm. Hadve sayıları `kurallar/yerlesim/prefabrik.json`'un 3B gösterim sayılarıdır.",
+   "aciklama": "Yalnız resim: listeye, ölçüye ve IFC'ye girmez. Açılar derece (yer 0 doğu, 90 kuzey, 270 güney; ön cephe güneyde), güneş yönü x doğu, y kuzey, z yukarı; uzunluklar cm. Hadve sayıları `kurallar/yerlesim/prefabrik.json`'un 3B gösterim sayılarıdır (tek kat panelinki trapez sacta da); null: hadvesiz kaplama (kiremit, shingle), yüzey düz çizilir.",
    "bakis": {
     "yer": 308,
     "yukseklik": 27,
@@ -49,12 +49,26 @@
      "tepe": 4.2,
      "taban": 7.4
     },
+    "tek_kat_panel": {
+     "aralik": 20,
+     "yukseklik": 2.7,
+     "tepe": 4.2,
+     "taban": 7.4
+    },
     "trapez_sac": {
      "aralik": 20,
      "yukseklik": 2.7,
      "tepe": 4.2,
      "taban": 7.4
-    }
+    },
+    "osb_trapez": {
+     "aralik": 20,
+     "yukseklik": 2.7,
+     "tepe": 4.2,
+     "taban": 7.4
+    },
+    "osb_kiremit": null,
+    "osb_shingle": null
    },
    "mahya_kanadi": 16,
    "vadi_kanadi": 9

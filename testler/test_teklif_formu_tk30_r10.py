@@ -13,7 +13,6 @@ import io
 import json
 import shutil
 import sys
-import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -59,7 +58,7 @@ def C(tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(pg, "sayfa", functools.partial(pg.sayfa, **KUCUK))
         assert teklif_metraj.main([str(girdi), str(d / "form"), "--tarih", G["tarih"]]) == 0
-    return {"form": oku(G["form_girdisi"]), "pdf": next((d / "form").glob("*.pdf")), "tanim": tanim, "ifc": d / "motor" / "TK30.ifc",
+    return {"form": oku(G["form_girdisi"]), "pdf": next((d / "form").glob("*.pdf")), "tanim": tanim,
             "liste": json.loads((d / "motor" / "TK30_yukleme.json").read_text(encoding="utf-8"))}
 
 
@@ -116,10 +115,10 @@ def test_ucuncu_sayfa_bozulmayi_yakalar(C, tmp_path, bozuk):
         t["teknik_ozellikler"].pop("Pencere rengi")
     else:
         t["cati"]["kaplama"] = "osb_kiremit"
-    ort, pay = fark(pg.sayfa(t, C["ifc"], tmp_path / "s.png", **{**KUCUK, **ek}), SAYFA3)
+    ort, pay = fark(pg.sayfa(t, tmp_path / "s.png", **{**KUCUK, **ek}), SAYFA3)
     assert ort >= ORTALAMA_FARK or pay >= FARKLI_PIKSEL, (ort, pay)
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as g:
-        print(pg.sayfa(motor_kos(Path(g)), Path(g) / "motor" / "TK30.ifc", Path(sys.argv[1]), **KUCUK))
+    uret.matplotlib_sabitle()
+    print(pg.sayfa(json.loads((KLASOR / "TK30_r10.json").read_text(encoding="utf-8")), Path(sys.argv[1]), **KUCUK))

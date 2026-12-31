@@ -256,10 +256,7 @@ def cizim_sayfalari(doc, D: dict, klasor: Path, tarih: str) -> None:
         plan = plan_bayi(t, Path(g), "plan", revizyon=None, taslak_yaz=bool(D["eksik"]), dpi=230)
         if perspektif_kurali(D["cizim"], tarih):
             from motor.genel.perspektif_golgeli import sayfa
-            ifc = gorunus.parent / f"{t['kod'].replace('Ç', 'C').replace('-', '')}.ifc"
-            if not ifc.is_file():
-                raise ValueError(f"metraj formu: Motor koşusunda {ifc.name} yok, perspektif çizilemez")
-            gorunus = sayfa(t, ifc, Path(g) / "sayfa3.png")
+            gorunus = sayfa(t, Path(g) / "sayfa3.png")
         for yol, (w, h) in ((plan, A4), (gorunus, A4[::-1])):
             doc.new_page(width=w, height=h).insert_image(pymupdf.Rect(KENAR, 28, w - KENAR, h - 34), filename=str(yol), keep_proportion=True)
 

@@ -686,7 +686,7 @@ def _serit(ee: str, a0: float, a1: float, bb) -> Polygon:
     return box(a0, bb[1] - 1, a1, bb[3] + 1) if ee == "x" else box(bb[0] - 1, a0, bb[2] + 1, a1)
 
 
-def ara_panelleri(c: dict, k: dict, mk: dict, uyari: list[str]) -> list[dict]:
+def ara_panelleri(c: dict, k: dict, mk: dict, uyari: list[str], makas_arasi: bool = False) -> list[dict]:
     """Kırma ucunun ara panelleri (İE-16 PR-6b; Lokman, 27 Ekim 2026, B1: "özel çatıların makas aralarında tam çatı panelinin altına
     gelecek şekilde ara panel kullanırız"). Beşik ailenin her kırma ucunda makasların arası panelle örtülür, planda:
     kırma yüzünün ana makas aralıklarındaki parçaları (`kirma_yuzu`; makaslar kırma yüzünün altından kırpılarak geçer), uç şeridinde
@@ -694,7 +694,11 @@ def ara_panelleri(c: dict, k: dict, mk: dict, uyari: list[str]) -> list[dict]:
     köşe üçgenleri (`kose`; kırma çizgisiyle ilk ana makas arası). Parçanın açılımı panelin ölçüsüdür; üyeler çatı üstü panelinin
     ızgarasıyla (`izgara_uyeleri`, `profil_araligi_cm`). Kısa kenarı makas kalınlığından dar ya da 100 cm²'den küçük parça panel olmaz,
     uyarı yazar. Tek eğimli ailenin kırma üçgeni (yalnız kısa makas; ÇP-06, ÇP-13) ve vadi bu kuralda yok. Kuralda `ara_paneli` yoksa
-    (eski kural kopyaları) boş."""
+    (eski kural kopyaları) boş.
+
+    `makas_arasi` (tanımda `cati.ara_paneli: "makas_arasi"`; BK-171): aşıklı ve omegalı çatıda prefabriğin sayımı (D-66, AP-01 paftası): yalnız
+    kırma yüzünde, iki ana makasın arasındaki, ortası mahya ucunun dışında kalan göz. Uç şeridi, köşe üçgenleri ve mahya ucundaki yarım göz
+    panel olmaz; kaç parçanın kurulmadığını uyarı yazar."""
     ap = k.get("ara_paneli", {}).get("deger")
     if not ap:
         return []
@@ -719,6 +723,7 @@ def ara_panelleri(c: dict, k: dict, mk: dict, uyari: list[str]) -> list[dict]:
                     "plan": [[round(x, 2), round(y_, 2)] for x, y_ in g.exterior.coords[:-1]],
                     "uyeler_m": {a: round(v, 4) for a, v in u.items()}, "profil_boyu_m": round(sum(u.values()), 4)})
     seritler = kirma_seritleri(adli, aile, mk["aileler"])
+    konum = {x["aile"]: sorted(x["konumlar"]) for x in mk["aileler"]}
     for f in aile:
         if f["tur"] != "besik" or not f["kirma_yuzu"]:
             continue
@@ -735,9 +740,20 @@ def ara_panelleri(c: dict, k: dict, mk: dict, uyari: list[str]) -> list[dict]:
             icte = sr["icte"]
             # kırma yüzü, ana makas aralıklarında; tepesi (son makastan öte) de bir parça
             sinir = icte + [hb[ie + 2]] if i == 0 else [hb[ie]] + icte
+            tepe = hb[ie + 2] if i == 0 else hb[ie]                       # mahyanın ucu
             for a0, a1 in zip(sinir, sinir[1:]):
+                if makas_arasi and tepe in (a0, a1):                       # mahya ucunun gözü: ortası (öteki ana makasla) kırma yüzünde değilse panel yok
+                    son = a0 if i == 0 else a1
+                    ote = min((v for v in konum[ad] if v > tepe - EPS), default=None) if i == 0 else max((v for v in konum[ad] if v < tepe + EPS), default=None)
+                    if ote is None or ((son + ote) / 2 < tepe) != (i == 0):
+                        uyari.append(f"ara panel: {ad} ailesinin {H} kırma yüzünde mahya ucundaki {abs(tepe - son):.1f} cm'lik parça iki ana makasın "
+                                     "arasında değil; panel kurulmadı (prefabrikteki gibi)")
+                        continue
                 for g in _parcalar(hp.intersection(_serit(ee, a0, a1, bb))):
                     ekle(ad, H, "kirma_yuzu", g)
+            if makas_arasi:
+                uyari.append(f"ara panel: {ad} ailesinin {H} ucunda uç şeridi ve köşe üçgenleri panelsiz (prefabrikteki gibi)")
+                continue
             s0, s1 = sr["serit"]                                           # uç şeridi: saçaktan ilk ana makasa
             kisa = sorted(x["konum"] for x in mk["makaslar"] if x["tur"] == "kisa" and x["aile"] == H)
             kes = [hb[ix]] + [v for v in kisa if hb[ix] < v < hb[ix + 2]] + [hb[ix + 2]]
@@ -879,14 +895,13 @@ def kur(t: dict, y: dict, k: dict, yontem: str | None = None) -> dict:
                              + (f" ({x['konum']:g})" if x.get("konum") is not None else "")
                              + f" tek açıklığı ölçülemedi (desteği bulunamadı); açıklığı {x['acik_cm']:g} cm, sınır "
                              f"{me['tek_aciklik_en_cok_cm']:g}; {me['ince']} sayıldı")
+    ara = t["cati"].get("ara_paneli")
+    if ara is not None and (ara != "makas_arasi" or yontem == "panel" or "ara_paneli" not in k):
+        raise SystemExit("`cati.ara_paneli` yalnız \"makas_arasi\" olur; aşık ve omega yöntemi (`cati.yontem: omega_asik`) ve `ara_paneli` satırı olan karkas kuralı ister.")
     out = {"makaslar": mk["makaslar"], "aileler": mk["aileler"], "baglanmayan_kirma_yuzleri": mk["baglanmayan_kirma_yuzleri"],
            "cati_panelleri": cati_panelleri(c, y, k)}
     if "ara_paneli" in k:                  # İE-16 PR-6b: kırma ucunun ara panelleri; anahtarı olmayan kural kopyasında kayıt aynı
-        out["ara_panelleri"] = ara_panelleri(c, k, mk, uyari)
-        if t["cati"].get("ara_paneli"):    # aşık ve omegalı çatı (BK-171): prefabrikteki gibi yalnız kırma yüzünün altındakiler kalır (AP-01, uç başına 3; D-66)
-            if yontem == "panel" or t["cati"]["ara_paneli"] != "kirma_yuzu":
-                raise SystemExit("`cati.ara_paneli` yalnız \"kirma_yuzu\" olur ve aşık omega yöntemi ister (`cati.yontem: omega_asik`).")
-            out["ara_panelleri"] = [x for x in out["ara_panelleri"] if x["bolge"] == "kirma_yuzu"]
+        out["ara_panelleri"] = ara_panelleri(c, k, mk, uyari, makas_arasi=ara is not None)
     if yontem == "panel":
         out["ust_panelleri"] = ust_panelleri(c, k, uyari)
         out["tavan_panelleri"] = tavan_panelleri(c, y, k, mk, uyari)

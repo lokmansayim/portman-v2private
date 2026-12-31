@@ -499,6 +499,8 @@ def metraj(y: dict, c: dict, kur: dict) -> dict:
     # karkas kuralı (İE-16 PR-3a; yalnız tanım isterse: `karkas: kural`): duvar panelleri, kolon ve kiriş kuraldan bölünür ve kurulur; profil
     # boyları `celik_modeli` biçiminde. Kuralın kapsamadığı gruplar (makas, çatı paneli, baca) motorun ortalamasıyla kalır.
     m["karkas"] = None
+    if t["cati"].get("ara_paneli") is not None and t.get("karkas") != "kural":
+        raise SystemExit("`cati.ara_paneli` karkas kuralı ister (tanımda `karkas: kural`).")
     if t.get("karkas") is not None:
         if t["karkas"] != "kural":
             raise SystemExit(f"Tanımdaki `karkas` yalnız \"kural\" olabilir; tanımda: {t['karkas']!r}.")
@@ -794,7 +796,8 @@ def girdi(y: dict, c: dict, m: dict, kur: dict, kaynak: str) -> dict:
     if kural_k and "ara_paneli" in cm:               # kırma ucunun ara panelleri (karkas kuralı `ara_paneli`, İE-16 PR-6b): ayrı satır
         prof, pbx, mn = model("ara_paneli", None, None)
         ek_satirlar.append({"ad": "Ara paneller (kırma ucu)", "profil": prof, "panel_adedi": cm["ara_paneli"]["adet"],
-                            "not": "kırma ucunda makasların arası (Lokman, 27 Ekim 2026: \"özel çatıların makas aralarında … ara panel\"); "
+                            "not": ("kırma yüzünde iki ana makasın arası, prefabrikteki gibi (D-66); " if t["cati"].get("ara_paneli") else
+                                    "kırma ucunda makasların arası (Lokman, 27 Ekim 2026: \"özel çatıların makas aralarında … ara panel\"); ") +
                                    "adet ve profil boyu karkas kuralından" + mn, **pbx})
     kayip = sorted({k.get("celik_grubu") for k in t.get("kirisler", []) if k.get("celik_grubu", "kiris") != "kiris"}
                    - {es["grup"] for es in (t.get("celik_modeli") or {}).get("ek_satirlar", [])})

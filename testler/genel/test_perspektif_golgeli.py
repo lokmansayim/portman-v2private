@@ -36,7 +36,7 @@ def test_gunes_goren_cephe_aydinlik_ve_catida_hadve(tmp_path):
     a = _resim(tmp_path / "a.png", en=520)
     duvar = a[(a[..., 0] > a[..., 2] + 6) & (a.sum(-1) < 740)].sum(-1)         # duvar tonları
     assert duvar.max() - duvar.min() > 60                                      # ön cephe güneşte, yan cephe gölgede
-    duz = _resim(tmp_path / "d.png", en=520, t={"cati": {"kaplama": "bilinmeyen"}})
+    duz = _resim(tmp_path / "d.png", en=520, t={"cati": {"kaplama": "osb_kiremit"}})
     fark = np.abs(a - duz).sum(-1) > 12
     cati = (duz[..., 2] > duz[..., 0]) & (duz.sum(-1) < 400)
     assert fark[cati].mean() > 0.10 and not fark[~cati].any()                  # hadve yalnız çatı yüzünde; duvar, zemin ve gölge aynı
@@ -65,3 +65,13 @@ def test_yatik_bakista_yuzey_kenar_cizgisine_donmez():
     assert pg._kenar(it, nokta, nrm, tur, 2).sum() == 0
     nokta2 = nokta.copy(); nokta2[2:, :, 2] = 0.5                                              # basamak: çizgi var
     assert pg._kenar(it, nokta2, nrm, tur, 2).sum() > 0
+
+
+def test_kaplamanin_hadvesi_kuraldan(tmp_path):
+    """Her kaplamanın satırı var (`perspektif_sayfasi.gosterim.hadve`); yazmayan tanım kitabın standardıdır (tek kat panel, hadveli), bilinmeyen durur."""
+    from motor.genel import yukleme
+    assert set(pg.G["hadve"]) == set(yukleme.KAPLAMA_ADI)
+    assert {k for k, v in pg.G["hadve"].items() if v is None} == {"osb_kiremit", "osb_shingle"}
+    assert pg.kaplama({"cati": {}}) == "tek_kat_panel" and pg.HADVE["tek_kat_panel"] == pg.HADVE["trapez_sac"] != pg.HADVE["sandvic_panel"]
+    with pytest.raises(ValueError, match="bilinmeyen"):
+        _resim(tmp_path / "b.png", t={"cati": {"kaplama": "bilinmeyen"}})

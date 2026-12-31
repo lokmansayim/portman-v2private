@@ -21,7 +21,7 @@ KOK = Path(__file__).resolve().parents[2]
 IC = ("IfcSpace", "IfcOpeningElement")
 G = json.loads((KOK / "kurallar" / "teklif" / "form_celik.json").read_text(encoding="utf-8"))["perspektif_sayfasi"]["gosterim"]      # D-293; yalnız resim
 GUNES_YONU = tuple(G["gunes_yonu"])            # güneşe doğru: ön cephe ve çatının ön yüzleri aydınlık
-HADVE = {ad: tuple(h[k] / 100 for k in ("aralik", "yukseklik", "tepe", "taban")) for ad, h in G["hadve"].items()}                    # m
+HADVE = {ad: tuple(h[k] / 100 for k in ("aralik", "yukseklik", "tepe", "taban")) for ad, h in G["hadve"].items() if h}               # m
 MAHYA_KANAT, VADI_KANAT = G["mahya_kanadi"] / 100, G["vadi_kanadi"] / 100                                                            # mahya/kırma sacının ve vadinin yarı eni (m)
 
 
@@ -31,6 +31,12 @@ def _lin(renk):
 
 def _hex(h: str):
     return tuple(int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def kaplama(t: dict) -> str:
+    """Çatının kaplaması; tanım yazmıyorsa kitabın standardı (`baz_paket_cati_kaplamasi`)."""
+    from . import kural
+    return (t.get("cati") or {}).get("kaplama") or kural.oku()["baz_paket_cati_kaplamasi"]["deger"]
 
 
 def pencere_rengi(t: dict):
@@ -213,7 +219,10 @@ def ciz(sekiller, t: dict, c: dict, yol: Path, az: float = G["bakis"]["yer"], el
 def _cati_yuzu(nokta, nrm, renk, cati, c: dict, t: dict):
     """Çatı piksellerine kaplama hadvesi, mahya/kırma sacı ve vadi çizgisi: (renk, ışık normali, koyuluk çarpanı)."""
     nrm_i, koyu = nrm.copy(), np.ones(nrm.shape[:2], np.float32)
-    ara, yuk, tepe, taban = HADVE.get(str((t.get("cati") or {}).get("kaplama")), (None,) * 4)
+    kap = kaplama(t)
+    if kap not in G["hadve"]:
+        raise ValueError(f"perspektif: {kap!r} çatı kaplamasının hadvesi `perspektif_sayfasi.gosterim.hadve`'de yazılı değil")
+    ara, yuk, tepe, taban = HADVE.get(kap, (None,) * 4)
     ust = cati & (nrm[..., 2] > 0.3)
     g0 = _eksen(GUNES_YONU)[0].astype(np.float32)
     XY = nokta[..., :2]
@@ -289,20 +298,23 @@ def _kenar(it, nokta, nrm, tur, kat: int):
     return k.astype(np.float32)
 
 
-def sayfa(t: dict, ifc: Path, yol: Path, baslik: str | None = None, dpi: int = 200, **bakis) -> Path:
-    """Teklif formunun 3. sayfası (yatay A4): üstte gölgeli perspektif ve çatı planı, altta dört görünüş. Geometri aynı Motor koşusunun
-    IFC'sinden, çatı planı ve görünüşler `ciz_genel`'in kendi çizicilerinden; ölçü ve parça eklenmez."""
+def sayfa(t: dict, yol: Path, baslik: str | None = None, dpi: int = 200, **bakis) -> Path:
+    """Teklif formunun 3. sayfası (yatay A4): üstte gölgeli perspektif ve çatı planı, altta dört görünüş. Üçü de aynı tanımdan:
+    perspektif tanımın o anda yazılan IFC'sinden (koşu klasöründeki eski olabilir), çatı planı ve görünüşler `ciz_genel`'in kendi
+    çizicilerinden; ölçü ve parça eklenmez."""
     import tempfile
 
     import matplotlib.pyplot as plt
     from PIL import Image
 
-    from . import cati_genel, ciz_genel, kural, sahne, yapi
+    from . import cati_genel, ciz_genel, ifc_genel, kural, sahne, yapi
     from .perspektif import ucgenle
     y, c = yapi.kur(t), cati_genel.cati_kur(t["cati"], kural.oku())
     S = sahne.sahne_kur(y, c)
     fig = plt.figure(figsize=(16.0, 11.08), dpi=dpi)
     with tempfile.TemporaryDirectory() as g:
+        ifc = Path(g) / "ev.ifc"
+        ifc_genel.Uretici(t, kural.oku(), t["kod"]).calistir(ifc)
         resim = Image.open(ciz(ucgenle(ifc)[1], t, c, Path(g) / "p.png", **bakis)).convert("RGB")
         resim.load()
     ax = fig.add_axes([0.0, 0.335, 0.645, 0.60])
