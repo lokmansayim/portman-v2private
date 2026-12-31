@@ -29,9 +29,9 @@ Girdi alanları:
   cizim                  {"tanim": "<Yapı Tanımı>", "gorunusler": "<Motor'un görünüş PNG'si>"}: formdan sonra kat planı sayfası (Motor bu
                          komutta çizer; TASLAK yalnız önizlemede) ve görünüş sayfası; yollar girdi dosyasının klasörüne göre. Görünüş
                          PNG'si Motor koşusunun klasöründe durur: koşunun doğrulaması geçmemişse (K23), tanım, alan ya da liste o
-                         koşununkiyle aynı değilse form durur (`motor_kosusu_denetle`). İsteğe bağlı üçüncü anahtar `"perspektif": true`: görünüş
-                         sayfasının yerine aynı koşunun IFC'sinden gölgeli perspektif, çatı planı ve dört görünüş tek sayfada
-                         (`motor/genel/perspektif_golgeli.py`; Lokman, 31 Aralık 2026 12:41:35, 12:43:27 UTC)
+                         koşununkiyle aynı değilse form durur (`motor_kosusu_denetle`). 31 Aralık 2026 ve sonrası tarihli formda 3. sayfa
+                         aynı koşunun IFC'sinden gölgeli perspektif, çatı planı ve dört görünüştür (D-293; `perspektif_kurali`);
+                         `"perspektif": true | false` yalnız Lokman o ev için başka isterse yazılır
 Not alanları (okunmaz): sema, aciklama, *_kaynagi.
 """
 from __future__ import annotations
@@ -72,6 +72,12 @@ def ek1_kurali(urun, tarih: str) -> dict | None:
     k = json.loads(CELIK_FORM_YOLU.read_text(encoding="utf-8"))["ek1_verilmez"]
     gun = dt.datetime.strptime(tarih, "%d.%m.%Y").date()
     return k if _yalin(urun or "").startswith(_yalin(k["urun_basi"])) and gun >= dt.date.fromisoformat(k["baslangic"]) else None
+
+
+def perspektif_kurali(cizim: dict, tarih: str) -> bool:
+    """3. sayfa perspektifli mi (D-293): girdi yazmışsa o, yoksa formun tarihi kuralın başlangıcında ya da sonrasındaysa evet. `tarih`: GG.AA.YYYY."""
+    k = json.loads(CELIK_FORM_YOLU.read_text(encoding="utf-8"))["perspektif_sayfasi"]
+    return cizim.get("perspektif", dt.datetime.strptime(tarih, "%d.%m.%Y").date() >= dt.date.fromisoformat(k["baslangic"]))
 
 
 def _yalin(m: str) -> str:
@@ -234,9 +240,9 @@ def motor_kosusu_denetle(D: dict, tanim: Path, gorunus: Path) -> dict:
     return t
 
 
-def cizim_sayfalari(doc, D: dict, klasor: Path) -> None:
+def cizim_sayfalari(doc, D: dict, klasor: Path, tarih: str) -> None:
     """Kat planı (dikey A4; Motor'un bayi planı, TASLAK yalnız önizlemede) ve dört görünüş (yatay A4; Motor'un PNG'si, olduğu gibi;
-    `cizim.perspektif` ile aynı koşunun perspektifi, çatı planı ve görünüşleri tek sayfada)."""
+    D-293'ten beri aynı koşunun perspektifi, çatı planı ve görünüşleri tek sayfada)."""
     import tempfile
 
     import pymupdf
@@ -248,7 +254,7 @@ def cizim_sayfalari(doc, D: dict, klasor: Path) -> None:
     matplotlib_sabitle()                         # yazı tipi ortamdan gelmesin: plan sayfası Motor'un kat planı resmiyle aynı yazıyla
     with tempfile.TemporaryDirectory() as g:
         plan = plan_bayi(t, Path(g), "plan", revizyon=None, taslak_yaz=bool(D["eksik"]), dpi=230)
-        if D["cizim"].get("perspektif"):
+        if perspektif_kurali(D["cizim"], tarih):
             from motor.genel.perspektif_golgeli import sayfa
             ifc = gorunus.parent / f"{t['kod'].replace('Ç', 'C').replace('-', '')}.ifc"
             if not ifc.is_file():
@@ -308,7 +314,7 @@ def pdf_yaz(D: dict, yol: Path, form: dict | None = None, tarih: str | None = No
     if doc.new_page(width=A4[0], height=A4[1]).insert_htmlbox(alan, ilk_sayfa(D, form, tarih), css=css, scale_low=0.5)[0] < 0:
         raise ValueError(f"metraj formu: ilk sayfa yarı ölçekte de sığmadı ({kimlik})")
     if D.get("cizim"):
-        cizim_sayfalari(doc, D, klasor or Path.cwd())
+        cizim_sayfalari(doc, D, klasor or Path.cwd(), tarih)
     with pymupdf.open() as deneme:
         def sigar(h: str) -> bool:
             sayfa = deneme.new_page(width=A4[0], height=A4[1])

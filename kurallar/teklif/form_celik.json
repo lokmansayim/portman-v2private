@@ -21,5 +21,43 @@
   "karar": "D-291",
   "kod": "araclar/teklif_metraj.py › ek1_kurali",
   "test": "testler/test_teklif_metraj.py › test_tek_kat_celikte_malzeme_listesi_verilmez"
+ },
+ "perspektif_sayfasi": {
+  "aciklama": "Çelik formun 3. sayfası (yatay A4): solda evin gölgeli perspektifi, sağda çatı planı, altta dört görünüş. Tarihi `baslangic` ya da sonrası olan ve çizim sayfaları olan her çelik formda kendiliğinden; eski formlar aynen. Girdinin `cizim.perspektif` alanı yalnız Lokman o ev için başka isterse yazılır (true ya da false).",
+  "baslangic": "2026-12-31",
+  "kaynak": "Lokman, 31 Aralık 2026 UTC (mesaj öneki cmsg_01UAFvcnfVuTR1wfFux5fQPP): 12:41:35 \"istersen 3. sayfayada kırdığın çatıyıda koy kırmada belli olsun çelik binalarda ne diyosun\"; 12:43:27 \"evet zaten üstten görünsün yada kaliteli bir perspektif mi çıkarsan çelik prefabrik'e göre daha kalitedir\"; 12:54:49 (…11EfnNQNamqFpt6TfKVXKE) \"supersin bu formatı kural haline gedir kodlar calude.md github ne varsa yaz\"",
+  "durum": "Lokman'ın sözü (sayfanın düzeni); `gosterim` sayıları onaylanan sayfadaki gibi, oturumun seçimi",
+  "karar": "D-293",
+  "kod": "araclar/teklif_metraj.py › perspektif_kurali; motor/genel/perspektif_golgeli.py › sayfa",
+  "test": "testler/test_teklif_metraj.py › test_perspektif_sayfasi_kurali; testler/test_teklif_formu_tk30_r10.py",
+  "gosterim": {
+   "aciklama": "Yalnız resim: listeye, ölçüye ve IFC'ye girmez. Açılar derece (yer 0 doğu, 90 kuzey, 270 güney; ön cephe güneyde), güneş yönü x doğu, y kuzey, z yukarı; uzunluklar cm. Hadve sayıları `kurallar/yerlesim/prefabrik.json`'un 3B gösterim sayılarıdır.",
+   "bakis": {
+    "yer": 308,
+    "yukseklik": 27,
+    "mercek": 20
+   },
+   "gunes_yonu": [
+    -0.5,
+    -0.62,
+    0.78
+   ],
+   "hadve": {
+    "sandvic_panel": {
+     "aralik": 25,
+     "yukseklik": 3.5,
+     "tepe": 4.2,
+     "taban": 7.4
+    },
+    "trapez_sac": {
+     "aralik": 20,
+     "yukseklik": 2.7,
+     "tepe": 4.2,
+     "taban": 7.4
+    }
+   },
+   "mahya_kanadi": 16,
+   "vadi_kanadi": 9
+  }
  }
 }

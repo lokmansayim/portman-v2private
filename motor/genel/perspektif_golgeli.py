@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gölgeli perspektif: evin IFC'sindeki geometriyi güneş ve gök ışığıyla, beyaz sayfada çizer (teklif formunun 3. sayfası).
+"""Gölgeli perspektif: evin IFC'sindeki geometriyi güneş ve gök ışığıyla, beyaz sayfada çizer (çelik teklif formunun 3. sayfası, D-293).
 
 `perspektif.py` ile aynı geometri (`ucgenle`), ayrı çizici: yalnız numpy; ekran kartı, OpenGL ve VTK istemez, her makinede aynı sonucu verir.
 Işık: güneş (yumuşak gölge) + gök kubbesi (saçak altı ve köşe koyulukları); her ışık yönü için gölge haritası çıkarılır.
@@ -19,9 +19,10 @@ import numpy as np
 
 KOK = Path(__file__).resolve().parents[2]
 IC = ("IfcSpace", "IfcOpeningElement")
-GUNES_YONU = (-0.50, -0.62, 0.78)              # güneşe doğru (x doğu, y kuzey, z yukarı): ön cephe ve çatının ön yüzleri aydınlık
-HADVE = {"sandvic_panel": (0.25, 0.035, 0.042, 0.074), "trapez_sac": (0.20, 0.027, 0.042, 0.074)}   # aralık, yükseklik, tepe, taban (m; yerlesim/prefabrik.json, yalnız gösterim)
-MAHYA_KANAT, VADI_KANAT = 0.16, 0.09           # mahya/kırma sacının ve vadinin yarı eni (m; yalnız gösterim)
+G = json.loads((KOK / "kurallar" / "teklif" / "form_celik.json").read_text(encoding="utf-8"))["perspektif_sayfasi"]["gosterim"]      # D-293; yalnız resim
+GUNES_YONU = tuple(G["gunes_yonu"])            # güneşe doğru: ön cephe ve çatının ön yüzleri aydınlık
+HADVE = {ad: tuple(h[k] / 100 for k in ("aralik", "yukseklik", "tepe", "taban")) for ad, h in G["hadve"].items()}                    # m
+MAHYA_KANAT, VADI_KANAT = G["mahya_kanadi"] / 100, G["vadi_kanadi"] / 100                                                            # mahya/kırma sacının ve vadinin yarı eni (m)
 
 
 def _lin(renk):
@@ -105,8 +106,8 @@ def _kure(n: int, z0: float = 0.04):
     return np.stack([r * np.cos(a), r * np.sin(a), z], 1)
 
 
-def ciz(sekiller, t: dict, c: dict, yol: Path, az: float = 308.0, el: float = 27.0, en: int = 1700, oran: float = 1.62, kat: int = 2, gok: int = 90,
-        gunes: int = 16, bakis_acisi: float = 20.0) -> Path:
+def ciz(sekiller, t: dict, c: dict, yol: Path, az: float = G["bakis"]["yer"], el: float = G["bakis"]["yukseklik"], en: int = 1700, oran: float = 1.62, kat: int = 2, gok: int = 90,
+        gunes: int = 16, bakis_acisi: float = G["bakis"]["mercek"]) -> Path:
     """`az`: kameranın yeri (0° doğu, 90° kuzey, 270° güney; ön cephe güneyde), `el`: yukarıdan bakış açısı, `kat`: kenar yumuşatma katı."""
     from PIL import Image
     U = ucgenler(sekiller, t)
@@ -166,11 +167,11 @@ def ciz(sekiller, t: dict, c: dict, yol: Path, az: float = 308.0, el: float = 27
     gunesler = [g0 + gs * r_ * math.cos(a_) + gu * r_ * math.sin(a_)
                 for i in range(gunes) for r_, a_ in [(0.035 * math.sqrt((i + 0.5) / gunes), i * math.pi * (3 - math.sqrt(5)))]]
     kubbe = list(_kure(gok))
-    G = np.zeros(len(Q), np.float32)
+    gun = np.zeros(len(Q), np.float32)
     havuz = ThreadPoolExecutor(min(4, os.cpu_count() or 1))                                        # yönler sırayla toplanır: sonuç işlemci sayısına bağlı değil
     for v in havuz.map(gorunur, gunesler):
-        G += v
-    G *= np.clip(NI @ g0.astype(np.float32), 0, None) / gunes
+        gun += v
+    gun *= np.clip(NI @ g0.astype(np.float32), 0, None) / gunes
     S, top = np.zeros(len(Q), np.float32), 0.0
     for yon, v in zip(kubbe, havuz.map(gorunur, kubbe)):
         agirlik = 0.55 + 0.45 * yon[2]
@@ -180,7 +181,7 @@ def ciz(sekiller, t: dict, c: dict, yol: Path, az: float = 308.0, el: float = 27
     S /= top
     yansi = 0.5 * (1 - NQ[:, 2]) * 0.30                                                          # yerden yansıyan ışık (düşey yüzler ve saçak altı)
     isik = np.ones(tur.shape + (3,), np.float32)
-    isik[ilgi] = G[:, None] * np.float32([1.00, 0.95, 0.86]) * 0.92 + (S[:, None] * 0.70 + yansi[:, None] * (0.4 + 0.6 * S[:, None])) * np.float32([0.94, 0.98, 1.06])
+    isik[ilgi] = gun[:, None] * np.float32([1.00, 0.95, 0.86]) * 0.92 + (S[:, None] * 0.70 + yansi[:, None] * (0.4 + 0.6 * S[:, None])) * np.float32([0.94, 0.98, 1.06])
     goruntu = renk * isik * koyu[..., None]
     # cam: gök yansıması (yukarıya doğru açılır) + hafif parlama
     cam = tur == 2

@@ -171,3 +171,21 @@ def test_makas_paftasi_ara_panelleri_cizer(tmp_path, monkeypatch):
     (tmp_path / "eski").mkdir()
     r0 = makas_pafta.ciz(t, tmp_path / "eski", "CP19", kural_k=ONCEKI)
     assert "ara_paneli" not in r0
+
+
+def test_yalniz_kirma_yuzu_istenirse():
+    """`cati.ara_paneli: "kirma_yuzu"` (BK-171): aşıklı çatıda yalnız kırma yüzünün ara panelleri kalır; dört omuz Lüksban 115 m² evde uç başına 3,
+    AP-01'in gerçek paftasındaki gibi (D-66). Makas aynı; panel yönteminde ve başka değerde durur."""
+    t = json.loads((KOK / "testler" / "teklif_formu" / "TK30_r10" / "TK30_r10.json").read_text(encoding="utf-8"))
+    y = yapi.kur(t)
+    hepsi = makas.kur(t, y, KURAL, "omega_asik")
+    t["cati"]["ara_paneli"] = "kirma_yuzu"
+    az = makas.kur(t, y, KURAL, "omega_asik")
+    assert (len(hepsi["ara_panelleri"]), len(az["ara_panelleri"])) == (24, 6)
+    assert az["ara_panelleri"] == [x for x in hepsi["ara_panelleri"] if x["bolge"] == "kirma_yuzu"]
+    assert {a: v for a, v in az.items() if a != "ara_panelleri"} == {a: v for a, v in hepsi.items() if a != "ara_panelleri"}
+    with pytest.raises(SystemExit, match="kirma_yuzu"):
+        makas.kur(t, y, KURAL, "panel")
+    t["cati"]["ara_paneli"] = "yok"
+    with pytest.raises(SystemExit, match="kirma_yuzu"):
+        makas.kur(t, y, KURAL, "omega_asik")

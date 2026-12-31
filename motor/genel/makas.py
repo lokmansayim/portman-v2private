@@ -883,6 +883,10 @@ def kur(t: dict, y: dict, k: dict, yontem: str | None = None) -> dict:
            "cati_panelleri": cati_panelleri(c, y, k)}
     if "ara_paneli" in k:                  # İE-16 PR-6b: kırma ucunun ara panelleri; anahtarı olmayan kural kopyasında kayıt aynı
         out["ara_panelleri"] = ara_panelleri(c, k, mk, uyari)
+        if t["cati"].get("ara_paneli"):    # aşık ve omegalı çatı (BK-171): prefabrikteki gibi yalnız kırma yüzünün altındakiler kalır (AP-01, uç başına 3; D-66)
+            if yontem == "panel" or t["cati"]["ara_paneli"] != "kirma_yuzu":
+                raise SystemExit("`cati.ara_paneli` yalnız \"kirma_yuzu\" olur ve aşık omega yöntemi ister (`cati.yontem: omega_asik`).")
+            out["ara_panelleri"] = [x for x in out["ara_panelleri"] if x["bolge"] == "kirma_yuzu"]
     if yontem == "panel":
         out["ust_panelleri"] = ust_panelleri(c, k, uyari)
         out["tavan_panelleri"] = tavan_panelleri(c, y, k, mk, uyari)

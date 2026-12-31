@@ -121,7 +121,7 @@ def test_cizim_sayfalari(kosu, tmp_path, monkeypatch):
 
 
 def test_perspektif_sayfasi(kosu, tmp_path, monkeypatch):
-    """`cizim.perspektif`: 3. sayfa aynı koşunun IFC'sinden (perspektif, çatı planı, dört görünüş); anahtar yazılmazsa Motor'un görünüş PNG'si olduğu gibi (BK-171)."""
+    """`cizim.perspektif`: 3. sayfa aynı koşunun IFC'sinden (perspektif, çatı planı, dört görünüş); kuraldan önceki tarihte Motor'un görünüş PNG'si olduğu gibi (BK-171)."""
     import shutil
 
     import pymupdf
@@ -134,7 +134,7 @@ def test_perspektif_sayfasi(kosu, tmp_path, monkeypatch):
     with pymupdf.open(form({**G["cizim"], "perspektif": True}, "p.pdf")) as doc:
         assert cagri == ["C8801.ifc"] and doc[2].rect.width > doc[2].rect.height and len(doc[2].get_images()) == 1
         assert doc[2].get_images()[0][2:4] == (800, 554)
-    form({**G["cizim"], "perspektif": False}, "g.pdf")
+    form(G["cizim"], "g.pdf")                                                                                     # 29 Aralık: kuraldan önce
     assert len(cagri) == 1
     with pytest.raises(ValueError, match="perspektif"):
         tm.hazirla({**copy.deepcopy(G), "cizim": {**G["cizim"], "perspektif": "evet"}})
@@ -142,6 +142,14 @@ def test_perspektif_sayfasi(kosu, tmp_path, monkeypatch):
     shutil.copytree(d, kopya); (kopya / "C8801.ifc").unlink()
     with pytest.raises(ValueError, match="C8801.ifc yok"):
         form({**G["cizim"], "perspektif": True}, "y.pdf", kopya)
+
+
+@pytest.mark.parametrize("tarih, cizim, beklenen", [
+    ("30.12.2026", {}, False), ("31.12.2026", {}, True), ("02.01.2027", {}, True),                                    # kural tarihle başlar, girdiye yazılmaz
+    ("02.01.2027", {"perspektif": False}, False), ("30.12.2026", {"perspektif": True}, True)])                         # Lokman o ev için başka isterse
+def test_perspektif_sayfasi_kurali(tarih, cizim, beklenen):
+    """D-293 (Lokman, 31 Aralık 2026 12:54:49 UTC: "bu formatı kural haline gedir"): çelik formun 3. sayfası perspektif, çatı planı ve dört görünüş."""
+    assert tm.perspektif_kurali(cizim, tarih) is beklenen
 
 
 def test_cizim_ve_liste_ayni_motor_kosusundan(kosu, tmp_path):
