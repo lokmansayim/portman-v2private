@@ -1,0 +1,24 @@
+{
+  "sema": "portman.prefabrik_kisa_makas_genis_pencere/1",
+  "kural": "D-289",
+  "is": "BK-169",
+  "durum": "onaylı, yalnız iki evde",
+  "anahtar": "İş Emri `cati.genis_pencere_makasi: \"ortada\"`. Anahtarı yazmayan evin listesi, 3B modeli ve çizimi aynen.",
+  "tanim": "İki uçlu kırma çatının kısa kenarındaki dış duvarda iki pano genişliğinde (251 cm) pencere panosu varsa panonun tam ortasına bir kısa makas gelir. Öteki makasların yeri değişmez. Başka genişlikteki pencere panosuna makas eklenmez; iki kısa makasın arası 1,5 panoyu (188,25 cm) aşarsa liste yazılmaz. Anahtar yazılı olup kısa kenarda 251 cm'lik pencere panosu yoksa da liste yazılmaz.",
+  "soz": [
+    "Lokman, 30 Aralık 2026 05:21 UTC (karar kartı \"Kırma çatıda kısa kenardaki 180/180 pencere için Motor'a bakım işi açayım mı?\"): \"Evet, bakım işini aç\"",
+    "Lokman, 30 Aralık 2026 10:02:03 UTC (eskiz gösterildi; karar kartı \"Romanya evlerinde kısa makas eskizdeki gibi pencerenin ortasına gelsin mi?\"): \"Evet, yalnız bu iki evde\". Seçeneğin metni: \"Kodu taslak PR olarak yazarım; iki evin listesi 180/180 pencereyle çıkar. Başka hiçbir evin listesi değişmez.\""
+  ],
+  "deger": {"pencere_panosu_pano": 2, "yer": "ortada"},
+  "anahtari_yazabilen_evler": {
+    "TK-27": "Romanya 134 m² (salonun kısa kenar duvarı, makas 392,5 cm)",
+    "TK-28": "Romanya 100 m² (salonun kısa kenar duvarı, makas 267 cm)"
+  },
+  "onayli_ornekler": {
+    "is_emri/adaylar/PA24.json": "77 m² 2+1 ev, montaj paftası AP-27: 180/210 pencere, pano 135,5–386,5, kısa makas 261 cm",
+    "araclar/paket/girdi/TK22_r02_rehber.json": "46 m² ofis (D-260): 200/150 pencere, pano 135,5–386,5, kısa makas 261 cm"
+  },
+  "kapsam_disi": "Parapetli kırma (D-260: kısa makaslar zaten 125,5 cm arayla), tek uçlu kırma (AP-27'nin kendi makas planı), kenar yöntemli kırma ve cumbalı kırma: anahtar orada hatadır. Panodan geniş kapı.",
+  "kod": "motor/cati_prefabrik.py › genis_pencere_makasi; motor/prefabrik_liste.py › _iki_uclu_kirma_catilari; motor/ifc_uret.py › _kirma_girdisi (3B model yeri listeden okur; mahya y boyunca olan evde makaslar da döner)",
+  "test": "testler/motor/test_d289_kisa_makas_genis_pencere.py"
+}

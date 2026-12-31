@@ -653,6 +653,9 @@ def kur(is_emri: dict) -> Plan:
     if (is_emri.get("cati") or {}).get("makas_yeri") is not None:   # BK-163 (D-273): tanınmayan değer sessizce yok sayılmaz (K21)
         from . import makas_yeri
         makas_yeri.anahtar(is_emri)
+    if (is_emri.get("cati") or {}).get("genis_pencere_makasi") is not None:   # BK-169 (D-289): beşikte de sessizce yok sayılmaz (K21)
+        from . import cati_prefabrik
+        cati_prefabrik.genis_pencere_makasi(is_emri)
     try:
         return _kur(is_emri)
     except BaseException:

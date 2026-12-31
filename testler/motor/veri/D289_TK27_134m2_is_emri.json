@@ -1,0 +1,332 @@
+{
+ "is_emri_no": "PM-TK27-ROMANYA-134",
+ "revizyon": 4,
+ "talep": {
+  "bayi": {
+   "kod": "TK27",
+   "ad": "Lokman"
+  },
+  "musteri_adi": "Romanya 134 m²",
+  "metin": "Romanya 134 m² tek kat 3+1 ev; dış duvar 16 cm, iç duvar 10 cm"
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 280,
+  "lento_cm": 80,
+  "duvar_kalinligi_cm": {
+   "dis": 16,
+   "ic": 10
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 1271.0,
+   "y": 1036.0
+  },
+  "referans_model": "TK-27",
+  "grid": {
+   "x_pano": 10,
+   "y_pano": 8
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "cevre_aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "tam_izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kapi_yeri": "ortada",
+   "kose": "oda",
+   "son_pano": "son_aks",
+   "tek_ozel_pano": "dizilim_sonu"
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": []
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "EBV BANYO",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     8.0,
+     16.0,
+     321.75,
+     267.0
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     321.75,
+     16.0,
+     635.5,
+     267.0
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 1",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     8.0,
+     267.0,
+     447.25,
+     643.5
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     635.5,
+     16.0,
+     949.25,
+     518.0
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 3",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     8.0,
+     643.5,
+     447.25,
+     1020.0
+    ]
+   ]
+  },
+  {
+   "ad": "MUTFAK",
+   "tur": "mutfak",
+   "konum_cm": [
+    [
+     949.25,
+     16.0,
+     1263.0,
+     518.0
+    ]
+   ]
+  },
+  {
+   "ad": "SALON",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     635.5,
+     518.0,
+     1263.0,
+     1020.0
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "tur": "hol",
+   "konum_cm": [
+    [
+     447.25,
+     267.0,
+     635.5,
+     831.75
+    ]
+   ]
+  },
+  {
+   "ad": "ANTRE",
+   "tur": "hol",
+   "konum_cm": [
+    [
+     447.25,
+     831.75,
+     635.5,
+     1020.0
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [
+  [
+   "HOL",
+   "SALON"
+  ],
+  [
+   "HOL",
+   "ANTRE"
+  ],
+  [
+   "SALON",
+   "MUTFAK"
+  ]
+ ],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "YATAK ODASI 3",
+   "duvar": "on",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON",
+   "duvar": "on",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON",
+   "duvar": "on",
+   "pano": 3
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "YATAK ODASI 1",
+   "duvar": "sol",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "MUTFAK",
+   "duvar": "sag",
+   "pano": 2
+  },
+  {
+   "tur": "pencere",
+   "olcu": "180x180",
+   "mahal": "SALON",
+   "duvar": "sag",
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "SALON",
+   "duvar": "sag",
+   "pano": 3
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "EBV BANYO",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "BANYO",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "YATAK ODASI 2",
+   "duvar": "arka"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x100",
+   "mahal": "MUTFAK",
+   "duvar": "arka"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "__DIS__",
+    "ANTRE"
+   ],
+   "duvar": "on"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 1"
+   ],
+   "duvar_ucu": "arka",
+   "mentese": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 2"
+   ],
+   "duvar_ucu": "arka"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "YATAK ODASI 3"
+   ],
+   "duvar_ucu": "arka",
+   "mentese": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "HOL",
+    "BANYO"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "YATAK ODASI 1",
+    "EBV BANYO"
+   ],
+   "duvar_ucu": "sol"
+  }
+ ],
+ "verandalar": [],
+ "cati": {
+  "tip": "kirma",
+  "egim_yuzde": 33,
+  "sacak_cm": 50,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y",
+  "genis_pencere_makasi": "ortada"
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "plan_olcusu": "en_boy",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ]
+ },
+ "varsayimlar": [
+  "Kat planı ve çatı: Lokman'ın 29 Aralık 2026'da onayladığı r04 İş Emri, aynen. Eklenen tek anahtar `cati.genis_pencere_makasi` (D-289; Lokman kartı 30 Aralık 2026 10:02:03 UTC)."
+ ],
+ "eksikler": []
+}
