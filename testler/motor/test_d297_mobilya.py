@@ -37,6 +37,9 @@ def cizim(tmp_path_factory):
     return {"mobilyali": _ciz(_ie(EV), k / "a"), "yalin": _ciz(_ie(MUTFAKLI), k / "b"), "klasor": k}
 
 
+BANYODA = ("BANYO", [337, 762])                              # 85 m² katalog evinin banyosunda boş yer
+
+
 def _olcu(doc, tasinir: bool = True) -> list:
     """Dosyadaki eşyalar, çiziliş sırasıyla: [ad, kutu, sırtın ortası, önün ortası]."""
     out = []
@@ -122,18 +125,37 @@ def test_oda_yazisi_esyaya_ve_kapi_yayina_degmez(cizim, oda):
         assert all(k.distance(box(*e[1])) >= M["yazi_payi_cm"] - 0.01 for e in _olcu(doc)), y
 
 
+def _nota_deger_yok(doc, plan) -> None:
+    """Not bir kez, planın altında, planın eninden taşmaz; çizimdeki başka hiçbir yazıya, ölçüye ve çizgiye değmez."""
+    (t,) = [t for t in doc.modelspace().query("TEXT") if t.dxf.text == M["not"]]
+    harf = box(*dxf_out.Cizici._yazi_kutusu(t.dxf.text, t.dxf.align_point, t.dxf.height, 0.0))
+    assert harf.bounds[0] > 0 and harf.bounds[2] < plan.W and harf.bounds[3] < 0
+    for e in doc.modelspace():
+        if e.dxf.handle != t.dxf.handle:
+            for g in (e.get_geometry_block() if e.dxftype() == "DIMENSION" else [e]):
+                b = ebbox.extents([g])
+                assert not b.has_data or not box(b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y).intersects(harf), (e.dxftype(), e.dxf.layer)
+
+
+def _komodinli(yol: str, mahal: str, yer: list, **cikti) -> dict:
+    ie = json.loads((KOK / yol).read_text(encoding="utf-8"))
+    ie["cikti"] = {**(ie.get("cikti") or {}), "plan_olcusu": "en_boy", "mobilya": [{"tur": "komodin", "mahal": mahal, "yer_cm": yer, "bakar": "on"}], **cikti}
+    return ie
+
+
+@pytest.mark.parametrize("cikti", [{}, {"oda_olcu_zinciri": ["on", "sol"]}])
+def test_not_ikinci_toplam_olcunun_altinda(tmp_path, cikti):
+    """Yanında kubbe ya da veranda olan evde altta iki toplam ölçü vardır: not en alttakinin altındadır (geometri hakemi, 2 Ocak 2027)."""
+    ie = _komodinli("is_emri/adaylar/PA20.json", "YATAK ODASI 2", [20, 200], **cikti)
+    _nota_deger_yok(_ciz(ie, tmp_path), G.kur(ie))
+
+
 def test_not_yazisi(cizim):
     """ "Mobilya yerleşimi örnektir": A4'te bir kez, planın altında ve ortasında; başka hiçbir yazıya ve çizgiye değmez. Mobilyasız çizimde yok."""
     plan = G.kur(_ie(EV))
     (t,) = [t for t in cizim["mobilyali"].modelspace().query("TEXT") if t.dxf.text == M["not"]]
     assert M["not"] == "Mobilya yerleşimi örnektir" and t.dxf.layer == DEGER["katman"] and t.dxf.align_point.x == plan.W / 2 and t.dxf.align_point.y < -90
-    harf = box(*dxf_out.Cizici._yazi_kutusu(t.dxf.text, t.dxf.align_point, t.dxf.height, 0.0))
-    assert harf.bounds[0] > 0 and harf.bounds[2] < plan.W                          # planın eninden taşmaz
-    for e in cizim["mobilyali"].modelspace():
-        if e.dxf.handle != t.dxf.handle:
-            for g in (e.get_geometry_block() if e.dxftype() == "DIMENSION" else [e]):
-                b = ebbox.extents([g])
-                assert not b.has_data or not box(b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y).intersects(harf), (e.dxftype(), e.dxf.layer)
+    _nota_deger_yok(cizim["mobilyali"], plan)
     assert not [t for t in cizim["yalin"].modelspace().query("TEXT") if t.dxf.text == M["not"]]
 
 
@@ -172,6 +194,46 @@ def test_bayi_gorseli(tmp_path, monkeypatch, ev, notlar):
     monkeypatch.undo(); plt.close(fig)
 
 
+# geçerli iki diziliş: kapının yayı engel sayılmayınca plan görselinde "YATAK ODASI 2" yazısı yaya 354 ve 171 cm² biniyordu (geometri hakemi, 2 Ocak 2027)
+DIZILIS = [[("sehpa", [230, 75], "sag"), ("koltuk", [15, 100], "on")], [("sehpa", [215, 85], "arka"), ("sehpa", [75, 100], "sag")]]
+
+
+@pytest.mark.parametrize("dizilis", DIZILIS)
+def test_gorselde_yazi_kapi_yayina_binmez(tmp_path, monkeypatch, dizilis):
+    import matplotlib.pyplot as plt
+    ie = _ie(EV); ie["cikti"]["mobilya"] = [{"tur": t, "mahal": Y2, "yer_cm": y, "bakar": b} for t, y, b in dizilis]
+    tut = {}
+    monkeypatch.setattr(BG.plt, "close", lambda f: tut.setdefault("fig", f))
+    BG.plan_gorseli(ie, tmp_path / "p.png")
+    fig = tut["fig"]; ax = fig.axes[0]; rnd = fig.canvas.get_renderer(); ters = ax.transData.inverted(); plan = G.kur(ie)
+    for y in (Y2, "7,6 m²"):
+        b = next(t for t in ax.texts if t.get_text() == y).get_window_extent(rnd)
+        (x0, y0), (x1, y1) = ters.transform([(b.x0, b.y0), (b.x1, b.y1)])
+        assert all(box(x0, y0, x1, y1).intersection(k).area < 1e-6 for k in TF.yazi_engelleri(plan, Y2)), y
+    monkeypatch.undo(); plt.close(fig)
+
+
+def test_yalniz_banyoda_esya_varsa_da_not_yazilir(tmp_path, monkeypatch):
+    import matplotlib.pyplot as plt
+    ie = _komodinli("is_emri/P8501_r02.json", *BANYODA, tefris=["banyo"])
+    assert {e["mahal"] for e in TF.yerlestir(G.kur(ie)) if e["tur"] in TF.TASINIR} <= TF.banyolar(TF.yerlestir(G.kur(ie)))
+    tut = {}
+    monkeypatch.setattr(BG.plt, "close", lambda f: tut.setdefault("fig", f))
+    BG.plan_gorseli(ie, tmp_path / "p.png")
+    assert [t.get_text() for t in tut["fig"].axes[0].texts].count(M["not"]) == 1
+    monkeypatch.undo(); plt.close(tut["fig"])
+
+
+def test_yer_kalmayan_odada_uyari(tmp_path):
+    """Oda yazısına boş yer kalmadıysa Motor sessiz kalmaz: çizim raporunda uyarı var (K16)."""
+    ie = _ie(EV)
+    ie["cikti"]["mobilya"] = [_esya(tur=t, mahal=Y2, yer_cm=y, bakar=b) for t, y, b in (
+        ("tek_yatak", [10, 53], "on"), ("komodin", [167, 10], "arka"), ("sehpa", [101, 100], "on"), ("sehpa", [175, 100], "on"),
+        ("komodin", [107.5, 211], "on"), ("komodin", [147.5, 171], "on"), ("gardirop", [273.75, 10], "sol"))]
+    r = dxf_out.uret(ie, tmp_path, ad_govde="cizim")
+    assert r["validation_passed"] and [u for u in r["warnings"] if u.startswith(f"{Y2}: adı ve m²'si için eşyaların arasında boş yer yok")]
+
+
 def _tasi(dx, dy=0.0):
     return lambda e: e.translate(dx, dy, 0)
 
@@ -181,12 +243,14 @@ def _sil(e):
 
 
 @pytest.mark.parametrize("ad, islem, hata", [
-    ("KOLTUK", _tasi(-1), "KOLTUK dosyada İş Emri'ndeki yerinde, boyunda ve yönünde değil"),
+    ("KOLTUK", _tasi(-1), "KOLTUK dosyada İş Emri'ndeki yerinde, yönünde ve katalogdaki biçiminde değil"),
     ("KOLTUK", _tasi(-1), "İş Emri'nde olmayan 1 taşınabilir eşya çizilmiş"),
     ("TV_UNITESI", _cevir, "TV_UNITESI dosyada"),
     ("CIFT_YATAK", _cevir, "CIFT_YATAK dosyada"),
     ("SEHPA", lambda e: setattr(e.dxf, "yscale", 0.5), "SEHPA dosyada"),
     ("KOMODIN", _sil, "KOMODIN dosyada"),
+    ("KOLTUK", lambda e: setattr(e.dxf, "xscale", -1.0), "KOLTUK dosyada"),
+    ("KOLTUK", lambda e: [e.doc.blocks[e.dxf.name].delete_entity(q) for q in list(e.doc.blocks[e.dxf.name])[:6]], "KOLTUK dosyada"),
     ("GARDIROP", lambda e: e.doc.modelspace().add_entity(e.copy()), "İş Emri'nde olmayan 1 taşınabilir eşya"),
 ])
 def test_denetim_bozuk_cizimi_yakalar(cizim, ad, islem, hata):
@@ -202,6 +266,10 @@ def test_denetim_notu_arar(cizim):
     plan = G.kur(_ie(EV)); doc = ezdxf.readfile(cizim["klasor"] / "a" / "cizim.dxf")
     (t,) = [t for t in doc.modelspace().query("TEXT") if t.dxf.text == M["not"]]
     _sil(t)
+    doc2 = ezdxf.readfile(cizim["klasor"] / "a" / "cizim.dxf")
+    (t2,) = [t for t in doc2.modelspace().query("TEXT") if t.dxf.text == M["not"]]
+    t2.translate(0, 27, 0)
+    assert '"Mobilya yerleşimi örnektir" yazısı bir ölçünün üstünde' in " ".join(TF.denetle(doc2, plan, plan.W + 150.0))
     assert '"Mobilya yerleşimi örnektir" yazısı planın altında 0 kez, beklenen 1' in " ".join(TF.denetle(doc, plan, plan.W + 150.0))
 
 
@@ -240,6 +308,7 @@ def test_salon_oda_adi_degil_ve_olcu_kipi():
     (0, {"yer_cm": [640, 469]}, "YEMEK_MASASI odanın dışına taşıyor"),
     (0, {"yer_cm": [638, 480]}, "YEMEK_MASASI tezgâhın önündeki 90 cm geçişe geliyor"),
     (1, {"yer_cm": [733, 480]}, "TV_UNITESI pencerenin önüne geliyor"),
+    (1, {"yer_cm": [574.75, 264], "bakar": "arka"}, "TV_UNITESI pencerenin önüne geliyor"),          # duvara dayalı değil, açılmayan yarının önünde
     (1, {"yer_cm": [733, 330]}, "YEMEK_MASASI ile TV_UNITESI çakışıyor"),
     (3, {"yer_cm": [560, 272]}, "KOLTUK pencerenin açılan kanadının önüne geliyor"),
     (2, {"yer_cm": [400, 326]}, "KOLTUK kapının önüne geliyor"),
@@ -262,6 +331,16 @@ def test_masa_alcak_pencerenin_kanadina_gelmez():
     ie = _ie(EV)
     next(a for a in ie["acikliklar"] if a.get("mahal") == ODA and a.get("duvar") == "sag")["olcu"] = "120x180"
     with pytest.raises(G.IsEmriHatasi, match="YEMEK_MASASI pencerenin açılan kanadının önüne geliyor"):
+        TF.yerlestir(G.kur(ie))
+
+
+def test_kubbenin_onu():
+    """Kubbe kapı değildir: önünde sehpa durabilir; televizyon ünitesi kubbenin pencerelerini kapatmaz (geometri hakemi, 2 Ocak 2027)."""
+    ie = _komodinli("is_emri/adaylar/PA16.json", "SALON", [620, 180]); e = ie["cikti"]["mobilya"][0]
+    e["tur"] = "sehpa"
+    assert TF.yerlestir(G.kur(ie))[0]["kutu"] == [620, 180, 690, 250]
+    e["tur"] = "televizyon"
+    with pytest.raises(G.IsEmriHatasi, match="TV_UNITESI kubbenin önüne geliyor"):
         TF.yerlestir(G.kur(ie))
 
 
