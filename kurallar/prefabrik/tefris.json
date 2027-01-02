@@ -12,7 +12,8 @@
     "Lokman, 2 Ocak 2027 08:47:18 UTC (eskizde tezgâhın sağındaki 121 cm): \"bu boşluk niye var buraya ne koyabilir\"; kart 08:50:22 UTC (üç seçenekli eskizle): \"Tezgâh uzasın, iki makine\"",
     "Lokman, 2 Ocak 2027 08:56:31 UTC: \"pencereyi kaldır kör cephelerde genelde pencere olmaz\"",
     "Lokman, 2 Ocak 2027 08:58:58 UTC (kart: \"Onaylayın: mutfak, arka cephede pencere olmadan böyle kalsın mı?\"; Motor'un çizimiyle): \"Evet, mutfak böyle kalsın\"",
-    "Lokman, 2 Ocak 2027 07:54:35 UTC: \"… koltuklarda öyle pencerelerin açılış yönüne göre koyuluyor\"; kart 09:11:13 UTC (\"Seçin: salonun eşyaları hangi resimdeki gibi dursun?\"; iki resimli eskizle): \"2. resim: kanadın önü boş\""
+    "Lokman, 2 Ocak 2027 07:54:35 UTC: \"… koltuklarda öyle pencerelerin açılış yönüne göre koyuluyor\"; kart 09:11:13 UTC (\"Seçin: salonun eşyaları hangi resimdeki gibi dursun?\"; iki resimli eskizle): \"2. resim: kanadın önü boş\"",
+    "Lokman, 2 Ocak 2027 09:19:10 UTC (salonun Motor çizimiyle): \"tamam böyle kalsında aslında bu iş göreceli ne demeliyim bilemedim bayinin müşterisi kendisi istediği gibi dizebilir\""
   ],
   "deger": {
     "odalar": ["banyo", "mutfak", "salon"],
