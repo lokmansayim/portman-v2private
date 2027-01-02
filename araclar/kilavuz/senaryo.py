@@ -248,10 +248,13 @@ def _planlarim(s: Sohbet) -> dict:
     """"Planlarım" listesi üç kayıtla: bu sohbetin planı, bayinin çizdirdiği plan, onaylanmamış eski plan."""
     import menu as MN
     from beyin import gorsel_okuma as GO
-    ie = s.k.d["son_is_emri"]
-    def plan(no: int, kaynak: str) -> dict:
+
+    def plan(no: int, kaynak: str, ie: dict) -> dict:
         return {**ie, "is_emri_no": f"PM-B01-20270102-{no:05d}", "revizyon": 1, "talep": {"kaynak": kaynak}}
+    okuma = GO.CizimOkumasi.model_validate(json.loads(OKUMA.read_text(encoding="utf-8")))
+    cizim = GO.is_emri_prefabrik(GO.denetle(okuma)["kanonik"], okuma)[0]
+    hazir = json.loads(s.kat.sablon_yolu("PA54").read_text(encoding="utf-8"))
     kayit = [{"is_emri_no": x["is_emri_no"], "rev": int(x.get("revizyon") or 1), "durum": du, "is_emri": x, "pdf_yolu": __file__}
-             for x, du in ((ie, "onay_bekliyor"), (plan(2, GO.KAYNAK), "onaylandi"), (plan(1, "PA54"), "zaman_asimi"))]
+             for x, du in ((s.k.d["son_is_emri"], "onay_bekliyor"), (plan(2, GO.KAYNAK, cizim), "onaylandi"), (plan(1, "PA54", hazir), "zaman_asimi"))]
     g = {"id": "wamid.PLANLAR", "sender": BAYI["numara"], "role": "bayi", "bayi": BAYI, "type": "text", "text": "/planlarim", "name": ""}
     return mesaj_ozeti(MN.isle(_Planlar(kayit), g, s.k, s.ayar, "planlarim")["satirlar"][0])
