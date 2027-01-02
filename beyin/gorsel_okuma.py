@@ -90,7 +90,7 @@ Kurallar:
   kenarda üst dış yüzünden, cm; zincirden ya da çizimdeki yerinden).
 - `kubbeler`: dış duvardan dışarı taşan, iki yanı eğik (45°) pencereli çıkma; bayi yanına "kubbe" yazabilir. Odası, çizimin hangi
   kenarında ve ortasının kenar boyunca yeri (`konum_cm`, pencere gibi). Kubbenin pencerelerini `pencereler`e, taşmasını `dis_olcu`ye ve
-  `verandalar`a yazma.
+  `verandalar`a yazma. Kubbenin ölçüsü standarttır: yazdığın kubbeyi ve ölçüsünü `emin_olunamayanlar`a yazma.
 - `verandalar`: gövdenin dışındaki açık veranda: gövdenin hangi kenarında, kenar boyunca nerede başlayıp bittiği (üst/alt kenarda gövdenin
   sol dış yüzünden, sol/sağ kenarda üst dış yüzünden, cm) ve derinliği.
 - `cati`: görünüş varsa çatı tipi; giriş cephesinin görünüşünde üçgen alın görünüyorsa mahya girişten arkaya ("giristen_arkaya"),
@@ -815,6 +815,16 @@ _STANDART = re.compile(r"yap[ıi] t[üu]r|yap[ıi] tip|prefabrik ?/ ?[çc]elik|k
 _STANDART_DISI = re.compile(r"pencere|kap[ıi]|oda|banyo|mutfak|salon|hol|veranda|zincir|toplamda|toplam [öo]l[çc]|duvar[ıi]n yeri|s[ıi]n[ıi]r", re.I)
 
 
+# BK-173 (D-299): okuyucu kubbeyi `kubbeler`e yazdıysa kubbeyi ya da ölçüsünü ayrıca sorması bayiye gitmez; kubbe standart ölçüyle çizilir,
+# okuma mesajında ve notta yazar. Kubbe okunmadıysa, ya da soru yerini, verandayı, çatıyı, kapıyı da soruyorsa aynen sorulur.
+_KUBBE = re.compile(r"kubbe|cumba|erker", re.I)
+_KUBBE_DISI = re.compile(r"hangi|nerede|\byeri|konum|veranda|[çc]at[ıi]|kap[ıi]|zincir|toplam|ka[çc] tane|adet", re.I)
+
+
+def kubbe_sorusu(s: str) -> bool:
+    return bool(_KUBBE.search(s)) and not _KUBBE_DISI.search(s)
+
+
 def standart_sorusu(s: str) -> bool:
     return bool(_STANDART.search(s)) and not _STANDART_DISI.search(s)
 
@@ -1014,6 +1024,8 @@ def _denetle(okuma: dict, ayar: dict | None = None, bk14: bool | None = None) ->
         sonuc["cizilemez"].append(f"{o.kat_sayisi} katlı plan (bugün yalnız tek katı otomatik çizebiliyorum)")
     standart, pencere_olcusu, kapi_genisligi, cizilmemis, model_sorulari = [], [], [], [], []
     for s in o.emin_olunamayanlar:
+        if o.kubbeler and kubbe_sorusu(str(s)):
+            continue
         (standart if standart_sorusu(str(s)) else pencere_olcusu if pencere_olcu_sorusu(str(s))
          else kapi_genisligi if kapi_genislik_sorusu(str(s)) else cizilmemis if cizilmemis_sorusu(str(s), yap)
          else model_sorulari).append(numara.maskele(str(s))[:160])

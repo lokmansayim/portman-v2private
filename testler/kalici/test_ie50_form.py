@@ -13,7 +13,8 @@ HAVUZ = ("PA01", "PA03", "PA06", "PA07", "PA38", "PA39")
 
 
 def acik(tmp_path) -> dict:
-    return {**pf_ayar(tmp_path), "standart_adimi": {"acik": True}, "kayan_kart": {"acik": True}}
+    s = pf_ayar(tmp_path)                                       # altı adımlı akış Standartlar formu yayındayken açılır (`adim.acik`)
+    return {**s, "talep_formu": {**s["talep_formu"], "standart_flow_id": "4444444444"}, "standart_adimi": {"acik": True}, "kayan_kart": {"acik": True}}
 
 
 def form_yolla(depo, wa, tmp_path, s, **alanlar) -> dict:

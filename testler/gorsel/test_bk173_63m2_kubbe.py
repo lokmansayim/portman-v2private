@@ -107,6 +107,15 @@ def test_kubbenin_camlari_ikinci_kez_cizilmez(den):
     assert g.okuma_imzasi(o) == g.okuma_imzasi(_okuma())
 
 
+def test_okunan_kubbe_ayrica_sorulmaz():
+    """Kubbe kalıba yazıldıysa "cumba taşıyor, doğru mu" sorusu bayiye gitmez (28 Kasım okumasında vardı); kubbe okunmadıysa sorulur."""
+    soru = "Sağ cephedeki 3 pencereli cumba duvardan 58.61 cm dışarı taşıyor (y 512–763 cm). Doğru mu?"
+    assert g.denetle(_okuma(emin_olunamayanlar=[soru]))["sorular"] == []
+    assert g.denetle(_okuma(emin_olunamayanlar=[soru], kubbeler=[]))["sorular"] == [soru]
+    yer = "Kubbe hangi duvarda, emin olamadım"
+    assert g.denetle(_okuma(emin_olunamayanlar=[yer]))["sorular"] == [yer]
+
+
 def test_kubbesiz_okuma_bugunku_gibi():
     """Kubbe okunmadıysa İş Emri'ne ve kanonik okumaya anahtar girmez; imza aynı uzunlukta."""
     o = _okuma()
