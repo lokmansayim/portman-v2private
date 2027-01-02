@@ -748,7 +748,7 @@ def _kur(is_emri: dict) -> Plan:
             raise IsEmriHatasi(f"cikti.oda_olcu_zinciri {' | '.join(ODA_OLCU_ZINCIRI['cepheler'])} adlarının listesi olur: {_oz}")
         if (is_emri.get("cikti") or {}).get("plan_olcusu") != ODA_OLCU_ZINCIRI["plan_olcusu"]:
             raise IsEmriHatasi("cikti.oda_olcu_zinciri yalnız cikti.plan_olcusu: en_boy ile onaylı (kurallar/prefabrik/oda_olcu_zinciri.json)")
-    if (is_emri.get("cikti") or {}).get("tefris") is not None:   # İE-54 (D-295): kat planında tefriş; yalnız onaylı odalar (K21)
+    if any((is_emri.get("cikti") or {}).get(k) is not None for k in ("tefris", "mutfak")):   # İE-54 (D-295, D-296): tefriş; yalnız onaylı odalar (K21)
         from . import tefris as _TF
         _TF.istenen(is_emri)
     if int(yapi.get("kat_sayisi", 1)) != 1:

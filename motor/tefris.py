@@ -33,18 +33,20 @@ _KURAL_YOK = "kural yok (kurallar/prefabrik/tefris.json)"
 
 def istenen(is_emri: dict) -> list:
     """`cikti.tefris` listesi; yazılmamışsa boş. Yanlış yazım açık hata (K21)."""
-    t = (is_emri.get("cikti") or {}).get("tefris")
-    if t is None:
+    t, mutfak = ((is_emri.get("cikti") or {}).get(k) for k in ("tefris", "mutfak"))
+    if t is None and mutfak is None:
         return []
+    if t is None:
+        raise G.IsEmriHatasi("cikti.mutfak yalnız cikti.tefris listesinde mutfak varken yazılır")
     if not isinstance(t, list) or not t or len(set(map(str, t))) != len(t) or any(o not in KURAL["odalar"] for o in t):
         raise G.IsEmriHatasi(f"cikti.tefris {' | '.join(KURAL['odalar'])} adlarının listesi olur: {t}")
     if (is_emri.get("cikti") or {}).get("plan_olcusu") != KURAL["plan_olcusu"]:
         raise G.IsEmriHatasi(f"cikti.tefris yalnız cikti.plan_olcusu: {KURAL['plan_olcusu']} ile onaylı (kurallar/prefabrik/tefris.json)")
-    mutfak = (is_emri.get("cikti") or {}).get("mutfak")
     if ("mutfak" in t) != (mutfak is not None):
         raise G.IsEmriHatasi("cikti.tefris'te mutfak ile cikti.mutfak birlikte yazılır (mutfağın odasını ve duvarını İş Emri söyler)")
     if mutfak is not None:
-        if (not isinstance(mutfak, dict) or set(mutfak) != {"mahal", "duvar", "buzdolabi"} or mutfak["duvar"] not in _DUVAR_IC
+        if (not isinstance(mutfak, dict) or set(mutfak) != {"mahal", "duvar", "buzdolabi"} or not all(isinstance(v, str) for v in mutfak.values())
+                or mutfak["duvar"] not in _DUVAR_IC
                 or mutfak["buzdolabi"] not in _DUVAR_UCLARI[mutfak["duvar"]]):
             raise G.IsEmriHatasi("cikti.mutfak {mahal, duvar: on | arka | sol | sag, buzdolabi: duvarın bir ucu (on ve arka duvarda sol | sag, "
                                  f"yan duvarda on | arka)}} olur: {mutfak}")
@@ -209,6 +211,12 @@ def kapi_onleri(plan, ad: str) -> list:
     return out
 
 
+def yan_pencere_onleri(plan, ad: str, ic: str) -> list:
+    """Odanın öteki duvarlarındaki pencereler (1 cm payla): buzdolabı ve tezgâh yan duvardaki pencereyi kapatmaz."""
+    return [box(*p.bosluk_dortgeni(a)).buffer(1.0) for p in plan.panolar for a in p.aciklar
+            if a.tur == "pencere" and a.mahal == ad and a.disari_normal != _TERS[ic]]
+
+
 def _tezgah_penceresi(plan, ad: str, ic: str) -> list:
     """Mutfak duvarındaki pencereler. Onaylı örnekte o duvar kör cephedir (Lokman, 2 Ocak 2027 08:56:31 UTC)."""
     return [a for p in plan.panolar for a in p.aciklar if a.tur == "pencere" and a.mahal == ad and a.disari_normal == _TERS[ic]]
@@ -242,8 +250,7 @@ def _mutfak(plan) -> list:
     for e in out[:4]:
         e["ayna"] = not _yani_uca_bakar(e, -1, bas, dikey)                     # blokta u < 0 yanı buzdolabının yanındadır (evyenin gözü ocağa yakın)
     engel = [("kapının önüne", k) for k in kapi_onleri(plan, ad)] + [
-        ("yan duvardaki pencerenin önüne", box(*p.bosluk_dortgeni(a)).buffer(1.0)) for p in plan.panolar for a in p.aciklar
-        if a.tur == "pencere" and a.mahal == ad and a.disari_normal != _TERS[ic]]
+        ("yan duvardaki pencerenin önüne", k) for k in yan_pencere_onleri(plan, ad, ic)]
     for e in out[:2]:
         for ne, k in engel:
             if k.intersection(box(*e["kutu"])).area > 1e-6:
@@ -292,7 +299,11 @@ def denetle(doc, plan, limit: float) -> list:
     for e in doc.modelspace().query(f'INSERT[layer=="{KURAL["katman"]}"]'):
         b = ebbox.extents(e.virtual_entities())
         if b.extmin.x <= limit:
-            dosyada.append((e.dxf.name.removeprefix("TEFRIS_"), box(b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y), e.matrix44()))
+            t = e.dxf.name.removeprefix("TEFRIS_")
+            if t not in ters:
+                hatalar.append(f"Tefriş: tanınmayan eşya {e.dxf.name}")
+                continue
+            dosyada.append((t, box(b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y), e.matrix44()))
     mutfakta = [(ters[t], k, M) for t, k, M in dosyada if ters[t] in ODA_ESYASI["mutfak"]]
     if "mutfak" in isten:
         hatalar += _mutfak_denetle(doc, plan, mutfakta, limit)
@@ -350,7 +361,7 @@ def denetle(doc, plan, limit: float) -> list:
 def _mutfak_denetle(doc, plan, odada: list, limit: float) -> list:
     """Dosyadaki mutfak: altı eşya birer tane ve kendi boyunda; buzdolabı duvarın yazılan ucunda, tezgâh 5 cm arayla öteki uca kadar; sırtları
     duvarda; ocak, evye ve makineler tezgâhın üstünde, sırayla ve birbirine girmeden; çamaşır makinesi uçta, bulaşık yanında; evyenin gözü
-    ocağın yanında; duvarda pencere yok; kapı önü boş; makine adları kendi kutusunda. Ölçü dosyadan: u = buzdolabının ucundan
+    ocağın yanında; duvarda pencere yok; kapı önü ve yan duvardaki pencerenin önü boş; makine adları kendi kutusunda. Ölçü dosyadan: u = buzdolabının ucundan
     duvar boyunca uzaklık, v = duvardan uzaklık."""
     istek = plan.is_emri["cikti"]["mutfak"]
     ad, pay, hatalar = istek["mahal"], KURAL["duvara_dayanma_cm"], []
@@ -381,19 +392,25 @@ def _mutfak_denetle(doc, plan, odada: list, limit: float) -> list:
         yaz("BUZDOLABI duvarın yazılan ucunda değil")
     if abs(U["tezgah"][0] - U["buzdolabi"][1] - MUTFAK["buzdolabi_tezgah_arasi_cm"]) > pay or abs(U["tezgah"][1] - toplam) > pay:
         yaz("TEZGAH buzdolabından öteki duvara kadar değil")
+    for t in ("ocak", "evye"):                                                 # katalogdaki yeri: tezgâhın buzdolabı ucundan
+        fark = abs(U[t][0] - U["tezgah"][0] - MUTFAK[t + "_basi_cm"])
+        if fark > pay:
+            yaz(f"{ADLAR[t]} tezgâhın ucundan {MUTFAK[t + '_basi_cm']:g} cm'de değil ({fark:.2f} cm kaçık)")
     sira = ["ocak", "evye", "bulasik", "camasir"]
     if U["ocak"][0] < U["tezgah"][0] - pay or any(U[b][0] < U[a][1] - pay for a, b in zip(sira, sira[1:])):
         yaz("tezgâhın üstünde ocak, evye, bulaşık ve çamaşır makinesi sırayla değil ya da birbirine giriyor")
     if abs(U["camasir"][1] - toplam) > pay or abs(U["bulasik"][1] - U["camasir"][0]) > pay:
         yaz("makineler tezgâhın ucunda yan yana değil")
     M = {t: m for t, _, m in odada}
-    goz = uv(tuple(M["evye"].transform((-BLOKLAR["evye"]["en_cm"] / 2, 0.0, 0.0)))[:2])[0]      # evyenin gözü blokta u < 0 yanında
-    if abs(goz - U["evye"][0]) > pay:
-        yaz("EVYE gözü ocağın yanında değil")
+    for t in ("buzdolabi", "ocak", "evye"):                                    # blokta u < 0 yanı buzdolabının ucuna bakar (evyenin gözü ocağa yakın)
+        if abs(uv(tuple(M[t].transform((-BLOKLAR[t]["en_cm"] / 2, 0.0, 0.0)))[:2])[0] - U[t][0]) > pay:
+            yaz(f"{ADLAR[t]} aynalı" + (": gözü ocağın yanında değil" if t == "evye" else ""))
     if _tezgah_penceresi(plan, ad, ic):
         yaz(f"{istek['duvar']} duvarda pencere var, onaylı örnekte mutfak penceresiz duvarda")
     if any(k.intersection(K[t]).area > 1e-6 for k in kapi_onleri(plan, ad) for t in ("buzdolabi", "tezgah")):
         yaz("mutfak kapının önünü kapatıyor")
+    if any(k.intersection(K[t]).area > 1e-6 for k in yan_pencere_onleri(plan, ad, ic) for t in ("buzdolabi", "tezgah")):
+        yaz("mutfak yan duvardaki pencerenin önünü kapatıyor")
     for t, (kisa, _) in MUTFAK["yazi"].items():
         yazilar = [e for e in doc.modelspace().query(f'TEXT[layer=="{KURAL["katman"]}"]') if e.dxf.text == kisa and e.dxf.align_point.x <= limit]
         if len(yazilar) != 1 or not K[t].contains(box(*(c + d for c, d in zip((yazilar[0].dxf.align_point.x, yazilar[0].dxf.align_point.y) * 2, (-5, -5, 5, 5))))):

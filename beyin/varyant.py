@@ -75,6 +75,12 @@ def ayna(is_emri: dict, eksen: str) -> dict:
         if i in ters_donen:
             ac["pano"] = ters_donen[i] - 1 - ac["pano"]
 
+    # 3b) tefriş (İE-54, D-296): mutfağın duvarı ve buzdolabının ucu da yön adı taşır; aynada çevrilir
+    mutfak = (ie.get("cikti") or {}).get("mutfak")
+    if isinstance(mutfak, dict):
+        for k in ("duvar", "buzdolabi"):
+            mutfak[k] = (DUVAR_X if eksen == "x" else DUVAR_Y).get(mutfak.get(k), mutfak.get(k))
+
     # 4) açık sınırlar (mahal çiftleri) — yön bilgisi taşıyorsa çevir
     for s in ie.get("acik_sinirlar", []):
         if isinstance(s, dict) and "duvar" in s:

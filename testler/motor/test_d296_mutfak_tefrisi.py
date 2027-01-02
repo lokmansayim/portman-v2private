@@ -165,7 +165,11 @@ def _tasi(dx, dy=0.0):
     ("TEZGAH", _tasi(-4), "TEZGAH buzdolabından öteki duvara kadar değil"),
     ("TEZGAH", _tasi(0, -6), "TEZGAH sırtı arka duvarda değil"),
     ("OCAK", _tasi(40), "sırayla değil ya da birbirine giriyor"),
-    ("EVYE", _aynala, "EVYE gözü ocağın yanında değil"),
+    ("EVYE", _aynala, "EVYE aynalı: gözü ocağın yanında değil"),
+    ("OCAK", _aynala, "OCAK aynalı"),
+    ("BUZDOLABI", _aynala, "BUZDOLABI aynalı"),
+    ("OCAK", _tasi(10), "OCAK tezgâhın ucundan 15 cm'de değil (10.00 cm kaçık)"),
+    ("EVYE", _tasi(-20), "EVYE tezgâhın ucundan 100 cm'de değil (20.00 cm kaçık)"),
     ("EVYE", _tasi(60), "sırayla değil ya da birbirine giriyor"),
     ("CAMASIR_MAKINESI", _tasi(5), "odanın dışına taşıyor"),
     ("BULASIK_MAKINESI", _tasi(-5), "makineler tezgâhın ucunda yan yana değil"),
@@ -182,6 +186,20 @@ def test_denetim_bozuk_mutfagi_yakalar(cizim, ad, islem, hata):
     assert hata in " ".join(TF.denetle(doc, plan, limit))
 
 
+def test_denetim_plani_da_okur(cizim):
+    """Dosya aynı, plan farklıysa denetim susmaz: yan duvarda tezgâhın önüne gelen pencere ve arka duvarda pencere."""
+    for ek, hata in (({"duvar": "sag", "pano": 3, "olcu": "120x120"}, "yan duvardaki pencerenin önünü"), ({}, "arka duvarda pencere var")):
+        ie = _ie(EV); ie["acikliklar"].append({**PENCERE, **ek}); plan = G.kur(ie)
+        assert hata in " ".join(TF.denetle(cizim["mutfakli"], plan, plan.W + 150.0))
+
+
+def test_denetim_taninmayan_esyayi_bildirir(cizim):
+    doc = ezdxf.readfile(cizim["klasor"] / "a" / "cizim.dxf"); plan = G.kur(_ie(EV))
+    doc.blocks.new("TEFRIS_MASA").add_line((0, 0), (50, 50))
+    doc.modelspace().add_blockref("TEFRIS_MASA", (500, 500), dxfattribs={"layer": DEGER["katman"]})
+    assert "tanınmayan eşya TEFRIS_MASA" in " ".join(TF.denetle(doc, plan, plan.W + 150.0))
+
+
 def test_denetim_makine_adini_arar(cizim):
     doc = ezdxf.readfile(cizim["klasor"] / "a" / "cizim.dxf"); plan = G.kur(_ie(EV))
     (y,) = [e for e in doc.modelspace().query("TEXT") if e.dxf.layer == DEGER["katman"] and e.dxf.text == "BM"]
@@ -190,7 +208,8 @@ def test_denetim_makine_adini_arar(cizim):
 
 
 @pytest.mark.parametrize("deger", [None, {}, {"mahal": ODA, "duvar": "arka"}, {"mahal": ODA, "duvar": "kuzey", "buzdolabi": "sol"},
-                                   {"mahal": ODA, "duvar": "arka", "buzdolabi": "on"}, {"mahal": ODA, "duvar": "arka", "buzdolabi": "sol", "renk": "gri"}])
+                                   {"mahal": ODA, "duvar": "arka", "buzdolabi": "on"}, {"mahal": ODA, "duvar": "arka", "buzdolabi": "sol", "renk": "gri"},
+                                   {"mahal": [ODA], "duvar": ["arka"], "buzdolabi": "sol"}])
 def test_yanlis_yazim_acik_hata(deger):
     """K21: mutfağın odasını ve duvarını İş Emri söyler; eksik ya da yanlış yazım sessizce yutulmaz."""
     ie = _ie(EV)
@@ -203,8 +222,12 @@ def test_yanlis_yazim_acik_hata(deger):
 
 
 def test_mutfak_anahtari_tek_basina_acik_hata():
+    """`cikti.mutfak` yazılıp `cikti.tefris` yazılmazsa ya da listede mutfak yoksa sessizce düşmez (geometri hakemi, 2 Ocak 2027)."""
     ie = _ie(EV); ie["cikti"]["tefris"] = ["banyo"]
     with pytest.raises(G.IsEmriHatasi, match="birlikte yazılır"):
+        G.kur(ie)
+    del ie["cikti"]["tefris"]
+    with pytest.raises(G.IsEmriHatasi, match="cikti.mutfak yalnız"):
         G.kur(ie)
 
 
@@ -216,6 +239,7 @@ def test_mutfak_anahtari_tek_basina_acik_hata():
     (lambda ie: ie["cikti"]["mutfak"].update(duvar="sag", buzdolabi="arka"), "en çok 361.25 cm"),                       # duvar onaylı örnekten uzun
     (lambda ie: ie["cikti"]["mutfak"].update(mahal="YATAK ODASI 1"), "sığmıyor"),                                       # duvar kısa
     (lambda ie: ie["acikliklar"].append(dict(PENCERE)), "arka duvarda pencere var"),                                    # kör cephe değil
+    (lambda ie: ie["acikliklar"].append({**PENCERE, "duvar": "sag", "pano": 3, "olcu": "120x120"}), "TEZGAH yan duvardaki pencerenin önüne geliyor"),
 ])
 def test_kurali_olmayan_mutfak_acik_hata(tmp_path, boz, hata):
     """K21: onaylı örneğe uymayan duvar ya da pencerede Motor yer uydurmaz; dosya yazmadan durur (K23)."""
@@ -223,3 +247,26 @@ def test_kurali_olmayan_mutfak_acik_hata(tmp_path, boz, hata):
     with pytest.raises(G.IsEmriHatasi, match=hata):
         dxf_out.uret(ie, tmp_path, ad_govde="cizim")
     assert not list(tmp_path.glob("*.pdf")) and not list(tmp_path.glob("*.dxf"))
+
+
+def test_kapinin_onune_gelen_mutfak_acik_hata(monkeypatch):
+    """Onaylı evde kapı uzaktadır; kapı önü karesi tezgâha uzatılırsa Motor durur, denetim de söyler."""
+    plan = G.kur(_ie(EV))
+    monkeypatch.setattr(TF, "kapi_onleri", lambda plan, ad: [box(600, 600, 700, 700)])
+    with pytest.raises(G.IsEmriHatasi, match="TEZGAH kapının önüne geliyor"):
+        TF.yerlestir(plan)
+
+
+@pytest.mark.parametrize("eksen, yer", [("x", {"mahal": ODA, "duvar": "arka", "buzdolabi": "sag"}), ("y", {"mahal": ODA, "duvar": "on", "buzdolabi": "sol"})])
+def test_simetride_mutfak_da_doner(eksen, yer):
+    """Simetri varyantı mutfağın duvarını ve buzdolabının ucunu çevirir; x aynasında altı eşya planla birlikte aynalanır (geometri hakemi)."""
+    from beyin import varyant
+    ie = json.loads((KOK / "is_emri" / "P6001_2plus1_6x6.json").read_text(encoding="utf-8"))
+    ie["cikti"] = {**(ie.get("cikti") or {}), "plan_olcusu": "en_boy", "tefris": ["mutfak"], "mutfak": {"mahal": ODA, "duvar": "arka", "buzdolabi": "sol"}}
+    a = varyant.ayna(ie, eksen)
+    assert a["cikti"]["mutfak"] == yer and ie["cikti"]["mutfak"]["buzdolabi"] == "sol"
+    if eksen == "x":
+        p0, p1 = G.kur(ie), G.kur(a)
+        o = {e["tur"]: e["kutu"] for e in TF.yerlestir(p0)}; y = {e["tur"]: e["kutu"] for e in TF.yerlestir(p1)}
+        for t in TF.ODA_ESYASI["mutfak"]:
+            assert [round(p0.W - v, 3) for v in (o[t][2], o[t][0])] == [round(v, 3) for v in (y[t][0], y[t][2])], t
