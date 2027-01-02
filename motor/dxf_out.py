@@ -181,7 +181,7 @@ class Cizici:
         if (plan.is_emri.get("cati") or {}).get("parapet") is not None:             # BK-152 (D-260): katman yalnız parapetli planda
             doc.layers.add("ON_PARAPET", color=7, linetype="Continuous")
         self.tefris = []                                    # İE-54 (D-295): mobilya yalnız `cikti.tefris` yazan planda (katman da)
-        if (plan.is_emri.get("cikti") or {}).get("tefris") is not None:
+        if TF.var_mi(plan.is_emri):
             self.tefris = TF.yerlestir(plan)
             doc.layers.add(TF.KURAL["katman"], color=TF.KURAL["cad_rengi"], linetype="Continuous")
         doc.styles.add("PORTMAN", font=FONT)
@@ -488,6 +488,12 @@ class Cizici:
         return {"alt": max([0.0] + [-r[1] for r in rs]), "ust": max([0.0] + [r[3] - H for r in rs]),
                 "sol": max([0.0] + [-r[0] for r in rs]), "sag": max([0.0] + [r[2] - W for r in rs])}
 
+    def _alt_toplamlar(self, oda_zinciri=()) -> list:
+        """Planın altındaki toplam ölçülerin gövdenin ön yüzünden uzaklığı (cm): binanın eni; yanda veranda ya da kubbe varsa genel en."""
+        py = self.paylar()
+        ilk = G.ODA_OLCU_ZINCIRI["on"]["toplam_cm"] if "on" in oda_zinciri else 85
+        return [ilk + py["alt"]] + ([130 + py["alt"]] if py["sol"] or py["sag"] else [])
+
     def ciz_plan(self, ox: float, oy: float, rol: str, baslik: str, altbaslik: str):
         plan, msp = self.plan, self.msp
         W, H = plan.W, plan.H
@@ -691,12 +697,13 @@ class Cizici:
         if oda_zinciri:
             self._oda_olcu_zinciri(oda_zinciri, ox, oy)
         oz = G.ODA_OLCU_ZINCIRI
-        self.dim((ox, oy), (W + ox, oy), (0, -(oz["on"]["toplam_cm"] if "on" in oda_zinciri else 85) - alt + oy), 0)
+        alt_toplam = self._alt_toplamlar(oda_zinciri)
+        self.dim((ox, oy), (W + ox, oy), (0, -alt_toplam[0] + oy), 0)
         self.dim((ox, oy), (ox, H + oy), (-(oz["sol"]["toplam_cm"] if "sol" in oda_zinciri else 115) - sol + ox, 0), 90)
         if alt or ust:                                      # BK-14: verandalarla genel derinlik
             self.dim((ox, -alt + oy), (ox, H + ust + oy), (-160 - sol + ox, 0), 90)
         if sol or sag:
-            self.dim((-sol + ox, oy), (W + sag + ox, oy), (0, -130 - alt + oy), 0)
+            self.dim((-sol + ox, oy), (W + sag + ox, oy), (0, -alt_toplam[1] + oy), 0)
         if not montaj:
             if G.ana_akslar("x") is not None:               # İE-11
                 xs = [v for v in G.ana_akslar("x") if ("x", v) not in gizli_aks]
@@ -808,6 +815,7 @@ class Cizici:
                         sert.extend(self._pencere_yazilari(g))
         tefrisli = TF.banyolar(self.tefris) if aks else set()   # tek satır yazı yalnız banyoda; mutfağın odasında yazı iki satır (D-296)
         kanatlar = [(k[0] + ox, k[1] + oy, k[2] + ox, k[3] + oy) for t_ad in sorted(tefrisli) for k in (p.bounds for p in TF.kapi_supurmeleri(self.plan, t_ad))]
+        mobilyali = {e["mahal"] for e in self.tefris if e["tur"] in TF.TASINIR} if aks else set()
         for ad, m, poly, cx, cy, h, rot in yerlesecek:
             alan = f"{m.alan_m2:.2f}".replace(".", ",") + " m²"
             yan = ad in tefrisli                                # İE-54 (D-295): mobilyalı odada ad ve m² yan yana, tek satır (eskizdeki gibi)
@@ -817,13 +825,18 @@ class Cizici:
             sinir = (x0 + ox - 200, y0 + oy - 50, x1 + ox + 200, y1 + oy + 50)
             s_yakin = [k for k in sert + (kanatlar if yan else []) if self._kesisir(k, sinir)]
             y_yakin = [k for k in yumusak if self._kesisir(k, sinir)]
+            if ad in mobilyali:                                 # D-297: yazı eşyaya değmez; kapının yayına da değmez (yay 10 cm'lik dilimleriyle engeldir, kutusuyla değil: yer dar)
+                n = TF.MOBILYA["yazi_payi_cm"]
+                s_yakin += [(k[0] - n + ox, k[1] - n + oy, k[2] + n + ox, k[3] + n + oy) for k in (e["kutu"] for e in self.tefris if e["mahal"] == ad and e["tur"] in TF.TASINIR)]
+                s_yakin += [(a + ox, b + oy, c + ox, d + oy) for S in TF.yazi_engelleri(self.plan, ad) for a, b, c, d in TF.dilimler(S, 10.0)]
             adim = self.ETIKET_ADIM_CM
             adaylar = sorted(((x0 + i * adim, y0 + j * adim) for i in range(int((x1 - x0) / adim) + 1) for j in range(int((y1 - y0) / adim) + 1)),
                              key=lambda p: ((p[0] - cx) ** 2 + (p[1] - cy) ** 2, p))
             adaylar.insert(0, (cx, cy))
             ic = prep(ic)
             en_iyi = None
-            for hh in sorted({max(14.0, h * f) for f in (1.0, 0.9, 0.8, 0.7, 0.0)}, reverse=True):
+            boylar = [(yan, hh) for hh in sorted({max(14.0, h * f) for f in (1.0, 0.9, 0.8, 0.7, 0.0)}, reverse=True)]
+            for yan, hh in boylar + ([(True, 14.0)] if ad in mobilyali else []):       # D-297: iki satır eşyaların arasına sığmazsa tek satır
                 grup0 = self._etiket_grubu(ad, alan, nis, 0.0, 0.0, hh, rot, yan)  # yazı enleri bir kez; adaylarda kaydırılır
                 for px, py_ in adaylar:
                     kutular = [(k[0] + px + ox, k[1] + py_ + oy, k[2] + px + ox, k[3] + py_ + oy) for k in grup0]
@@ -831,13 +844,15 @@ class Cizici:
                             sum(self._ortusme(k, o) for k in kutular[:2] for o in y_yakin) + sum(self._ortusme(k, o) for k in kutular[2:] for o in s_yakin + y_yakin))
                     if en_iyi is not None and puan >= en_iyi[0]: continue
                     if not all(ic.contains(box(k[0] - ox, k[1] - oy, k[2] - ox, k[3] - oy)) for k in kutular[:2]): continue
-                    en_iyi = (puan, px, py_, hh)
+                    en_iyi = (puan, px, py_, hh, yan)
                     if puan == (0, 0): break
                 if en_iyi and en_iyi[0][0] == 0: break
             if en_iyi is None:                                  # hiçbir aday mahale sığmadı: ortada en küçük boyla, uyarıyla (K16; hakem, 29 Ekim)
                 u = f"{ad}: adı ve m²'si mahalin içine sığmadı; ortasına 14 boyla yazıldı, duvara taşabilir"
                 if u not in self.plan.uyarilar: self.plan.uyarilar.append(u)
-            px, py_, hh = (en_iyi[1], en_iyi[2], en_iyi[3]) if en_iyi else (cx, cy, 14.0)
+            if ad in mobilyali and en_iyi and en_iyi[0][0] > 0:  # K16: yer kalmadıysa sessiz kalınmaz
+                self.plan.uyarilar.append(f"{ad}: adı ve m²'si için eşyaların arasında boş yer yok; en az binen yere yazıldı")
+            px, py_, hh, yan = en_iyi[1:] if en_iyi else (cx, cy, 14.0, yan)
             (ax, ay), (mx, my), np_ = self._etiket_yerleri(px, py_, hh, rot) if not yan else self._etiket_yan_yana(ad, alan, px, py_, hh, rot)
             self.text(ad, (ax + ox, ay + oy), hh, "ODA_ADLARI", rot=rot)
             self.text(alan, (mx + ox, my + oy), min(20, hh), "ODA_ADLARI", rot=rot)
@@ -1208,6 +1223,9 @@ class Cizici:
                                   dxfattribs={"layer": TF.KURAL["katman"], "rotation": e["rot"], "xscale": -1.0 if e["ayna"] else 1.0})
         for _e, kisa, _acik, (x, y) in TF.makine_yazilari(self.tefris):       # İE-54 (D-296): tezgâhın altındaki iki makinenin kısa adı
             self.text(kisa, (x + ox, y + oy), TF.MUTFAK["yazi_boyu_cm"], TF.KURAL["katman"])
+        if any(e["tur"] in TF.TASINIR for e in self.tefris):                  # D-297 (kart 2 Ocak 2027 09:25:24 UTC): planın altında, toplam ölçünün altında
+            en_alt = max(self._alt_toplamlar((self.plan.is_emri.get("cikti") or {}).get("oda_olcu_zinciri") or []))
+            self.text(TF.MOBILYA["not"], (self.plan.W / 2 + ox, -TF.MOBILYA["not_olcu_alti_cm"] - en_alt + oy), TF.MOBILYA["not_boyu_cm"], TF.KURAL["katman"])
 
     def _oda_olcu_zinciri(self, cepheler: list, ox: float, oy: float) -> None:
         """BK-145 (D-252; Lokman, 17 Aralık 2026 22:38:01 UTC: "gerçek mimari çizimlerdeki gibi oda ölçülerini dıştan verebilirsin"; 22:40:42

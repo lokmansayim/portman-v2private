@@ -1,9 +1,9 @@
 {
   "sema": "portman.prefabrik_tefris/1",
-  "kural": "D-295 (banyo), D-296 (mutfak)",
+  "kural": "D-295 (banyo), D-296 (mutfak), D-297 (taşınabilir eşya)",
   "is": "İE-54",
   "durum": "onaylı",
-  "tanim": "Bayiye giden kat planında tefriş (mobilya): banyo ve mutfak. BANYO: İş Emri `cikti.tefris: [\"banyo\"]` yazarsa Motor banyoya üç eşya çizer: klozet, duş, lavabo. Klozet vasistasın duvarına dayanır ve ortası vasistasın ortasındadır. Duş klozetin yanında, aynı duvarın köşesindedir. Lavabo duşun dayandığı yan duvarda, duş ile karşı duvar arasındaki boşluğun ortasındadır. Banyonun kapısı banyoya açılan iç kapıdır; kanadı açılırken hiçbir eşyaya değmez. MUTFAK: İş Emri `cikti.tefris` listesine \"mutfak\" ve `cikti.mutfak: {mahal, duvar, buzdolabi}` yazarsa Motor o duvara altı eşya çizer: buzdolabı duvarın yazılan ucunda, 5 cm arayla tezgâh öteki duvara kadar, tezgâhın üstünde ocak ve evye, tezgâhın ucunda çamaşır makinesi, yanında bulaşık makinesi. Mutfağın duvarı penceresizdir (kör cephe); Motor pencere eklemez. Kapıların önünde boşluğun eni kadar derin kare boş kalır; buzdolabı ve tezgâh yan duvardaki pencerenin önüne gelmez. Duvar, kapı, pencere, yükleme listesi ve teklif değişmez. Anahtarı yazmayan İş Emri'nin çizimi aynen kalır.",
+  "tanim": "Bayiye giden kat planında tefriş (mobilya): banyo, mutfak ve taşınabilir eşya. BANYO: İş Emri `cikti.tefris: [\"banyo\"]` yazarsa Motor banyoya üç eşya çizer: klozet, duş, lavabo. Klozet vasistasın duvarına dayanır ve ortası vasistasın ortasındadır. Duş klozetin yanında, aynı duvarın köşesindedir. Lavabo duşun dayandığı yan duvarda, duş ile karşı duvar arasındaki boşluğun ortasındadır. Banyonun kapısı banyoya açılan iç kapıdır; kanadı açılırken hiçbir eşyaya değmez. MUTFAK: İş Emri `cikti.tefris` listesine \"mutfak\" ve `cikti.mutfak: {mahal, duvar, buzdolabi}` yazarsa Motor o duvara altı eşya çizer: buzdolabı duvarın yazılan ucunda, 5 cm arayla tezgâh öteki duvara kadar, tezgâhın üstünde ocak ve evye, tezgâhın ucunda çamaşır makinesi, yanında bulaşık makinesi. Mutfağın duvarı penceresizdir (kör cephe); Motor pencere eklemez. Kapıların önünde boşluğun eni kadar derin kare boş kalır; buzdolabı ve tezgâh yan duvardaki pencerenin önüne gelmez. TAŞINABİLİR EŞYA (koltuk, sehpa, yemek masası, televizyon ünitesi, yatak, komodin, gardırop): dizilişi kural değil örnektir. İş Emri `cikti.mobilya: [{tur, mahal, yer_cm, bakar}]` eşyanın yerini (sol alt köşe, plan cm) ve baktığı yanı yazar; Motor eşyayı katalogdaki boyuyla oraya çizer ve planın altına \"Mobilya yerleşimi örnektir\" yazar. Motor yer seçmez ve düzeltmez, yalnız denetler: eşya odanın içindedir; başka eşyaya girmez; kapıların önü, pencerenin odaya açılan kanadının önü ve tezgâhın önündeki 90 cm boş kalır; televizyon ünitesi ve gardırop pencerenin ve kubbenin önüne gelmez (önü: açıklığın eni kadar derin kare). Masa, yerden 80 cm ve yukarıda başlayan pencerenin önünde durabilir. Uymayan yer açık hatadır. Duvar, kapı, pencere, yükleme listesi ve teklif değişmez. Anahtarı yazmayan İş Emri'nin çizimi aynen kalır.",
   "soz": [
     "Lokman, 2 Ocak 2027 07:54:35 UTC: \"… bayi iç planda tefrişatta istiyor … duş teknesi veya klozet yan yana gelecek ise vasistas penceresi Klozetin üstüne koyuluyor gibi …\"",
     "Lokman, 2 Ocak 2027 08:11:42 UTC (kart: \"Onaylayın: 60 m² katalog evinde önce yalnız banyo mobilyasını çizdireyim mi?\"; eskizle): \"Evet, önce yalnız banyo\"",
@@ -11,7 +11,10 @@
     "Lokman, 2 Ocak 2027 08:46:09 UTC: \"her tezgah arasına pencere koyulur diye bir kural yok bu durum opsiyonel\"",
     "Lokman, 2 Ocak 2027 08:47:18 UTC (eskizde tezgâhın sağındaki 121 cm): \"bu boşluk niye var buraya ne koyabilir\"; kart 08:50:22 UTC (üç seçenekli eskizle): \"Tezgâh uzasın, iki makine\"",
     "Lokman, 2 Ocak 2027 08:56:31 UTC: \"pencereyi kaldır kör cephelerde genelde pencere olmaz\"",
-    "Lokman, 2 Ocak 2027 08:58:58 UTC (kart: \"Onaylayın: mutfak, arka cephede pencere olmadan böyle kalsın mı?\"; Motor'un çizimiyle): \"Evet, mutfak böyle kalsın\""
+    "Lokman, 2 Ocak 2027 08:58:58 UTC (kart: \"Onaylayın: mutfak, arka cephede pencere olmadan böyle kalsın mı?\"; Motor'un çizimiyle): \"Evet, mutfak böyle kalsın\"",
+    "Lokman, 2 Ocak 2027 07:54:35 UTC: \"… koltuklarda öyle pencerelerin açılış yönüne göre koyuluyor\"; kart 09:11:13 UTC (\"Seçin: salonun eşyaları hangi resimdeki gibi dursun?\"; iki resimli eskizle): \"2. resim: kanadın önü boş\"",
+    "Lokman, 2 Ocak 2027 09:19:10 UTC (salonun Motor çizimiyle): \"tamam böyle kalsında aslında bu iş göreceli ne demeliyim bilemedim bayinin müşterisi kendisi istediği gibi dizebilir\"",
+    "Lokman, 2 Ocak 2027 09:25:24 UTC (kart: \"Seçin: taşınabilir eşya (koltuk, masa, yatak) çizimde nasıl dursun?\"): \"Çizilsin, 'örnektir' yazılsın\""
   ],
   "deger": {
     "odalar": ["banyo", "mutfak"],
@@ -31,17 +34,26 @@
       "yazi": {"bulasik": ["BM", "Bulaşık\nmakinesi"], "camasir": ["ÇM", "Çamaşır\nmakinesi"]},
       "yazi_boyu_cm": 14
     },
-    "aciklama": "klozet_vasistas_kacma_cm: klozetin ortası ile vasistasın ortası arasındaki en büyük fark. duvara_dayanma_cm: eşyanın sırtı ile duvar yüzü arasındaki en büyük fark. Ön onay çiziminde yalnız `plan_olcusu: en_boy` ile (pano ölçüsü yazıları eşyaya binmesin). mutfak: buzdolabi_tezgah_arasi_cm, ocak_basi_cm ve evye_basi_cm (tezgâhın buzdolabı ucundan) katalogdaki mobilyalı 60 m² planın ölçüleri; tezgah_en_cok_cm onaylı örnekteki tezgâhın boyu (uzun duvarda tezgâhın nerede biteceği sorulmadı); makine_cm iki makinenin eni ve derinliği; yazi: ön onay çizimindeki kısa ad ve plan görselindeki açık ad."
+    "mobilya": {
+      "not": "Mobilya yerleşimi örnektir",
+      "not_boyu_cm": 14,
+      "not_olcu_alti_cm": 27,
+      "tezgah_onu_cm": 90,
+      "masa_pencere_esigi_cm": 80,
+      "yazi_payi_cm": 10
+    },
+    "aciklama": "klozet_vasistas_kacma_cm: klozetin ortası ile vasistasın ortası arasındaki en büyük fark. duvara_dayanma_cm: eşyanın sırtı ile duvar yüzü arasındaki en büyük fark. Ön onay çiziminde yalnız `plan_olcusu: en_boy` ile (pano ölçüsü yazıları eşyaya binmesin). mutfak: buzdolabi_tezgah_arasi_cm, ocak_basi_cm ve evye_basi_cm (tezgâhın buzdolabı ucundan) katalogdaki mobilyalı 60 m² planın ölçüleri; tezgah_en_cok_cm onaylı örnekteki tezgâhın boyu (uzun duvarda tezgâhın nerede biteceği sorulmadı); makine_cm iki makinenin eni ve derinliği; yazi: ön onay çizimindeki kısa ad ve plan görselindeki açık ad. mobilya: not planın altındaki yazı; not_olcu_alti_cm yazının en alttaki toplam ölçü çizgisinden uzaklığı, not_boyu_cm boyu; tezgah_onu_cm tezgâhın önünde boş kalan geçiş (onaylı örnekte 94 cm; en az 90 cm'yi, giriş kapısının boşluğunu, Claude yazdı); masa_pencere_esigi_cm masanın önünde durabileceği pencerenin en alçak başlangıcı; yazi_payi_cm oda yazısı ile eşya arası."
   },
   "hakem": {
     "neyle": "Lokman'ın onayladığı eskiz (Tefrisat/ilk_adim_ESKIZ/60m2_banyo_ilk_adim_ESKIZ.png) ve ondan dondurulan hedef: testler/motor/veri/D295_tefris_beklenen.json (girdi testler/motor/veri/D295_P6001_tefris.json). Eşyanın biçimi katalogdaki mobilyalı 60 m² plandan (tefris_bloklari.json).",
-    "olcuyle": "Üç eşyanın yeri ve yönü hedefle aynı (fark 0); klozetin ortası vasistasın ortasında (en çok 0,1 cm); kapı kanadı eşyaya değmez (0 cm²); eşyalar birbirine ve duvara girmez (0 cm²); anahtarsız İş Emri'nin çizimi, yükleme listesi ve görseli aynı. Mutfak: seçilen eskiz (Tefrisat/2_adim_mutfak_ESKIZ/60m2_mutfak_bosluk_secenekleri.png, 1 numara) ve ondan dondurulan testler/motor/veri/D296_mutfak_beklenen.json; altı eşyanın yeri ve yönü hedefle aynı (fark 0), kapı önü boş (0 cm²), duvar, kapı, pencere ve malzeme sayımı mutfaksız çizimle aynı."
+    "olcuyle": "Üç eşyanın yeri ve yönü hedefle aynı (fark 0); klozetin ortası vasistasın ortasında (en çok 0,1 cm); kapı kanadı eşyaya değmez (0 cm²); eşyalar birbirine ve duvara girmez (0 cm²); anahtarsız İş Emri'nin çizimi, yükleme listesi ve görseli aynı. Mutfak: seçilen eskiz (Tefrisat/2_adim_mutfak_ESKIZ/60m2_mutfak_bosluk_secenekleri.png, 1 numara) ve ondan dondurulan testler/motor/veri/D296_mutfak_beklenen.json; altı eşyanın yeri ve yönü hedefle aynı (fark 0), kapı önü boş (0 cm²), duvar, kapı, pencere ve malzeme sayımı mutfaksız çizimle aynı. Salon: seçilen eskiz (Tefrisat/3_adim_salon_ESKIZ/60m2_salon_eskiz.png, 2 numara) ve ondan dondurulan testler/motor/veri/D297_mobilya_beklenen.json (salon). Yatak odaları: katalogdaki mobilyalı 60 m² plan, aynı hedef dosyası. On eşyanın yeri ve yönü hedefle aynı (fark 0), açılan kanadın ve kapının önü boş (0 cm²; yerden 80 cm ve yukarıda başlayan pencerenin önündeki masa dışında), malzeme sayımı mobilyasız çizimle aynı."
   },
   "tasiyan_evler": {
     "testler/motor/veri/D295_P6001_tefris.json": "60 m² katalog evi (P6001 r03'ün planı): klozet x 10–80, duş 80 × 80 sol üst köşede, lavabo arka duvarda",
-    "testler/motor/veri/D296_P6001_mutfak.json": "aynı ev, banyo ve mutfak: yaşam alanının arka duvarında buzdolabı solda, tezgâh 361,25 cm, sağ uçta bulaşık ve çamaşır makinesi"
+    "testler/motor/veri/D296_P6001_mutfak.json": "aynı ev, banyo ve mutfak: yaşam alanının arka duvarında buzdolabı solda, tezgâh 361,25 cm, sağ uçta bulaşık ve çamaşır makinesi",
+    "testler/motor/veri/D297_P6001_mobilya.json": "aynı ev, bütün odalar: banyo, mutfak, salonda beş ve iki yatak odasında beş taşınabilir eşya"
   },
-  "kapsam_disi": "Salon, yatak odası ve veranda mobilyası. Duvarında penceresi olan mutfak, köşeyi dönen tezgâh, 361,25 cm'den uzun tezgâh, ocak, evye ve iki makinenin sığmadığı duvar: kural yok, Motor açık hata verir. Mobilyaya göre pencere yeri (pencere bu adımda yerinde kalır). Dikdörtgen olmayan banyo, penceresi olmayan ya da birden çok penceresi olan banyo, duşun sığmadığı ya da iki köşeye de sığdığı banyo, lavabonun sığmadığı banyo, kapısı dışarı açılan banyo: kural yok, Motor açık hata verir. Eşyanın önündeki kullanım boşluğu (ölçü verilmedi). Montaj planı, net alan planı, çelik evler.",
+  "kapsam_disi": "Veranda mobilyası. Taşınabilir eşyanın yerini Motor'un seçmesi (yer İş Emri'nden gelir). Simetri varyantında pencere kanadının önüne gelen eşya: Motor açık hata verir. Duvarında penceresi olan mutfak, köşeyi dönen tezgâh, 361,25 cm'den uzun tezgâh, ocak, evye ve iki makinenin sığmadığı duvar: kural yok, Motor açık hata verir. Mobilyaya göre pencere yeri (pencere bu adımda yerinde kalır). Dikdörtgen olmayan banyo, penceresi olmayan ya da birden çok penceresi olan banyo, duşun sığmadığı ya da iki köşeye de sığdığı banyo, lavabonun sığmadığı banyo, kapısı dışarı açılan banyo: kural yok, Motor açık hata verir. Eşyanın önündeki kullanım boşluğu (ölçü verilmedi). Montaj planı, net alan planı, çelik evler.",
   "kod": "motor/tefris.py; motor/dxf_out.py › Cizici._tefris; motor/bayi_gorseli.py › plan_gorseli; motor/validate.py › dogrula; araclar/tefris_bloklari.py",
-  "test": "testler/motor/test_d295_tefris.py; testler/motor/test_d296_mutfak_tefrisi.py"
+  "test": "testler/motor/test_d295_tefris.py; testler/motor/test_d296_mutfak_tefrisi.py; testler/motor/test_d297_mobilya.py"
 }

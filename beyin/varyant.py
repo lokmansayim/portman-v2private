@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from motor import geometry as G  # noqa: E402
+from motor import geometry as G, tefris as TF  # noqa: E402
 
 DUVAR_X = {"sol": "sag", "sag": "sol"}
 DUVAR_Y = {"on": "arka", "arka": "on"}
@@ -80,6 +80,15 @@ def ayna(is_emri: dict, eksen: str) -> dict:
     if isinstance(mutfak, dict):
         for k in ("duvar", "buzdolabi"):
             mutfak[k] = (DUVAR_X if eksen == "x" else DUVAR_Y).get(mutfak.get(k), mutfak.get(k))
+
+    # 3c) taşınabilir eşya (İE-54, D-297; cm): yeri planın ölçüsüyle, baktığı yan adıyla çevrilir. Çevrilen yer pencere kanadının önüne
+    # gelirse Motor açık hata verir (kanat dışarıdan bakınca hep solda açılır, simetride yan değiştirmez)
+    if (ie.get("cikti") or {}).get("mobilya"):
+        govde = G.kur(is_emri)
+        for e in ie["cikti"]["mobilya"]:
+            x0, y0, x1, y1 = TF.mobilya_kutusu(e)
+            e["yer_cm"] = [round(govde.W - x1, 2), y0] if eksen == "x" else [x0, round(govde.H - y1, 2)]
+            e["bakar"] = (DUVAR_X if eksen == "x" else DUVAR_Y).get(e["bakar"], e["bakar"])
 
     # 4) açık sınırlar (mahal çiftleri) — yön bilgisi taşıyorsa çevir
     for s in ie.get("acik_sinirlar", []):

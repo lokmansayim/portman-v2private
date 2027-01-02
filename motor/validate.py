@@ -208,8 +208,8 @@ def dogrula(doc, plan: G.Plan, is_emri: dict) -> dict:
         n_kubbe = sum(1 for e in msp.query('LWPOLYLINE[layer=="KUBBE"]') if e.closed and min(p[0] for p in e.get_points("xy")) <= limit)
         if n_kubbe != 10 * len(plan.kubbeler):
             hatalar.append(f"Kubbe çizimi eksik: dosyada {n_kubbe} parça / beklenen {10 * len(plan.kubbeler)}")
-    if (is_emri.get("cikti") or {}).get("tefris") is not None:   # İE-54 (D-295): mobilya dosyadan ölçülür
-        from . import tefris as TF
+    from . import tefris as TF
+    if TF.var_mi(is_emri):                                # İE-54 (D-295): mobilya dosyadan ölçülür
         hatalar += TF.denetle(doc, plan, limit)
     # altın beklentiler (varsa)
     altin = is_emri.get("altin_beklenti")
