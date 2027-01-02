@@ -31,15 +31,18 @@ def _dugmeyle(depo, s) -> list[tuple[str, str]]:
     return [(x["kind"], _govde(x)) for x in bayiye(depo)]
 
 
+KILAVUZ = {"url": "https://portman.ornek.invalid/rehber/x/"}
+
+
 def test_yaziyla_nasil_calisir_dugmenin_cevabi_llmsiz(depo, wa, tmp_path):
-    s = ayar(tmp_path)
+    s = {**ayar(tmp_path), "kilavuz": KILAVUZ}
     assert depo.mesaj_kaydet(mesaj("Nasıl çalışır?", None, bayi=BAYI_KART))        # kayıtlı LLM çıkarımı yok: LLM çağrılsa hata kaydı düşerdi
     [r] = isle_hepsi(depo, s)
     j = tek(depo, "SELECT cikarim, sonuc FROM isler ORDER BY id DESC LIMIT 1")
     assert j["cikarim"] == {"talep": None, "meta": {"backend": "kural", "kural": "nasil_calisir"}}
     assert j["sonuc"]["gerekce"] == "şablon cevabı: nasıl çalışır", r
     yazili = [(x["kind"], _govde(x)) for x in bayiye(depo)]
-    assert [k for k, _ in yazili] == ["document", "interactive"]
+    assert [k for k, _ in yazili] == ["interactive", "interactive"] and yazili[0][1] == W.KILAVUZ_METNI      # kılavuzun düğmesi, sonra form
     satir, _ = form_satiri(depo, wa)
     assert satir["body"].startswith("Talebinizi bu sohbete yazabilir ya da formu doldurabilirsiniz")
     assert depo.konusma_oku(NUMARA_A)[0] in (None, {}) or not (depo.konusma_oku(NUMARA_A)[0] or {}).get("taslak")   # konuşma değişmedi
@@ -52,7 +55,7 @@ def test_yaziyla_nasil_calisir_yeni_form_acikken_yapi_dugmeleri(depo, wa, tmp_pa
     assert depo.mesaj_kaydet(mesaj("nasıl çalışıyor", None, bayi=BAYI_KART))
     isle_hepsi(depo, s)
     assert son_sonuc(depo)["gerekce"] == "şablon cevabı: nasıl çalışır"
-    assert [x["kind"] for x in bayiye(depo)] == ["document", "interactive"]
+    assert [x["kind"] for x in bayiye(depo)] == ["interactive"]                   # kılavuzun adresi ayarda yok: yalnız talep yolu
     x = dugmeli(depo)
     assert [b["reply"]["title"] for b in x["satir"]["interactive"]["action"]["buttons"]] == ["Prefabrik", "Çelik"]
     assert x["satir"]["body"].endswith(W.YAPI_SORUSU)

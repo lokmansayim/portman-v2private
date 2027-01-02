@@ -227,15 +227,15 @@ def test_patron_onaylar_kart_acilir_karsilama_gider(app, acik, depo, llmsiz):
     assert (k["alici"], k["kaynak"], k["sira"]) == (NUMARA_X, "sistem", 201)
     assert k["satir"]["sablon_anahtari"] == "sablon_bayi_karsilama" and k["satir"]["sablon"]["govde"] == ["Ahmet Yılmaz"]
     assert k["satir"]["sablon"]["dugmeler"] == [{"sub_type": "quick_reply", "index": 0, "payload": S.BILGI_NASIL}]
-    # kart açıldı: bayinin sonraki mesajı (mod kayıtlı) sahiplenilir; "Nasıl çalışır?" düğmesi bugünkü PDF yolundan
+    # kart açıldı: bayinin sonraki mesajı (mod kayıtlı) sahiplenilir; "Nasıl çalışır?" düğmesi kılavuzun bağlantısını getirir (D-288)
     assert yaz(app, NUMARA_X, "P6001 olsun") == {"sahiplenildi": 1}
     g = dugme(NUMARA_X, S.BILGI_NASIL, "Nasıl çalışır?")
     assert post(app, yuk([g]))[0] == 200
     with depo.baglan() as c:                                         # ilk talep bu testin konusu değil: yalnız düğmenin işi işlenir
         c.execute("UPDATE isler SET durum = 'bitti' WHERE mesaj_id IN (SELECT id FROM mesajlar WHERE metin = 'P6001 olsun')")
-    [r] = isle_hepsi(depo)
+    [r] = isle_hepsi(depo, {**AYAR, "mesaj_katmani": True, "kilavuz": {"url": "https://portman.ornek.invalid/rehber/x/"}})
     assert r["gerekce"] == "şablon cevabı: nasıl çalışır"
-    assert tek(depo, "SELECT satir->>'filename' AS f FROM giden WHERE mesaj_id = %s AND kind = 'document'", g["id"])["f"] == "Portman_Nasil_calisir.pdf"
+    assert tek(depo, "SELECT govde FROM giden WHERE mesaj_id = %s ORDER BY sira LIMIT 1", g["id"])["govde"] == W.KILAVUZ_METNI
 
 
 def test_patron_modunda_onay_notu(app, acik, depo):
@@ -525,7 +525,7 @@ def test_konusma_dokumu_onay_ve_red(app, acik, depo, llmsiz, tmp_path):
         ("Bayi A", "Portman", "", "[Nasıl çalışır?]"),
     ]
     assert d[:len(beklenen)] == beklenen
-    assert d[len(beklenen)][2].startswith("(PDF Portman_Nasil_calisir.pdf)") and d[len(beklenen) + 1][2] == W.NASIL_TALEP
+    assert d[len(beklenen)][2] == W.NASIL_TALEP
     # red yolu: ikinci numara
     talep_sonu(app, NUMARA_Z, "Ayşe Kaya", "Kaya İnşaat")
     _gonder(depo)

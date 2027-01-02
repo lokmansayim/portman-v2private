@@ -2,7 +2,7 @@
 
 M4: hiç yazmamış aktif bayi kartına "Karşılama" (başlangıç kaydı: pencere açmaz, konuşmada gelen mesaj gibi görünmez, gönderici yalnız
 panel şablonunu gönderir); her aktif bayi kartına "Bilgi hazır"; test/Patron/mühendis kartı ve pasif kart kapalı. Bayinin "Nasıl
-çalışır?" düğmesi → tek sayfa PDF (LLM'siz); "Bilgiyi gönder" → sabit cevap + Patron'a metin ve şablon. M5: LLM bağlamında ad ve hitap,
+çalışır?" düğmesi → kılavuzun bağlantı düğmesi (LLM'siz); "Bilgiyi gönder" → sabit cevap + Patron'a metin ve şablon. M5: LLM bağlamında ad ve hitap,
 numara yok; selam hitapla. Gerçek Postgres, sahte Graph API; ağ, LLM ve WhatsApp yok.
 """
 from __future__ import annotations
@@ -107,23 +107,18 @@ def _dugme(reply_id: str) -> dict:
     return g
 
 
-def test_nasil_calisir_dugmesi_tek_sayfa_pdf_llmsiz(depo):
-    import fitz
+def test_nasil_calisir_dugmesi_kilavuz_llmsiz(depo):
+    """D-288: PDF yerine "Portman Kullanım Kılavuzu"nun bağlantı düğmesi, ardından talep metni; konuşma değişmez, Patron'a mesaj gitmez."""
     g = _dugme(S.BILGI_NASIL)
-    assert depo.mesaj_kaydet(g); [r] = isle_hepsi(depo)
+    assert depo.mesaj_kaydet(g); [r] = isle_hepsi(depo, {**AYAR, "mesaj_katmani": True, "kilavuz": {"url": "https://portman.ornek.invalid/rehber/x/"}})
     assert r["gerekce"] == "şablon cevabı: nasıl çalışır"
     rows = sorgu(depo, "SELECT kind, alici, dosya, satir FROM giden WHERE mesaj_id = %s ORDER BY sira", g["id"])
-    assert [x["kind"] for x in rows] == ["document", "text"] and all(x["alici"] == NUMARA_A for x in rows)
-    pdf = rows[0]
-    assert "/projects/bilgi/" in pdf["dosya"] and pdf["satir"]["filename"] == "Portman_Nasil_calisir.pdf"
-    d = fitz.open(pdf["dosya"])
-    assert d.page_count == 1 and "Nasıl çalışır" in d[0].get_text() and "Ç8801" in d[0].get_text()
+    assert [x["kind"] for x in rows] == ["interactive", "text"] and all(x["alici"] == NUMARA_A and not x["dosya"] for x in rows)
+    i = rows[0]["satir"]["interactive"]
+    assert i["type"] == "cta_url" and i["action"]["parameters"] == {"display_text": "Kılavuzu aç", "url": "https://portman.ornek.invalid/rehber/x/"}
     assert not sorgu(depo, "SELECT 1 FROM giden WHERE alici = 'PATRON'")
     d0, _ = depo.konusma_oku(NUMARA_A)
     assert (d0 or {}).get("asama") in (None, "bos") and not (d0 or {}).get("gecmis")     # konuşma durumu değişmedi
-    # aynı metin → aynı dosya (yeniden yazılmaz)
-    yol, sha = W.nasil_calisir_pdf()
-    assert str(yol) == pdf["dosya"] and sha == pdf["satir"]["sha256"]
 
 
 def test_bilgiyi_gonder_dugmesi_sabit_cevap_patrona_metin_ve_sablon(depo):

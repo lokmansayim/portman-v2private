@@ -163,7 +163,7 @@ def test_f1_selam_anlasilmadi_ve_nasil_calisir(depo, wa, tmp_path):
     assert depo.mesaj_kaydet(g)
     isle_hepsi(depo, s)
     kinds = [x["kind"] for x in bayiye(depo)]
-    assert kinds == ["document", "interactive"]
+    assert kinds == ["interactive"]                                              # PDF kalktı (D-288); kılavuzun adresi bu ayarda yok
     satir, _ = form_satiri(depo, wa)
     assert satir["body"].startswith("Talebinizi bu sohbete yazabilir ya da formu doldurabilirsiniz")
 
