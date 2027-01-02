@@ -44,7 +44,8 @@ _PLAN_HAZIR = re.compile(r"\s*Ön onay planınız hazır[^.]*\.")
 _PLAN_DURUYOR = re.compile(r"\s*Planınız \([^)]*\) (?:değişmedi|duruyor)((?:; [^.]*)?)\.(?: Onaylayabilir ya da başka bir değişiklik yazabilirsiniz\.)?"
                            r"(?: Değişikliği oda ve ölçüyle yazın \(örn\. [^)]*\)\.)?")
 _CATI_DEGISTI = re.compile(r"Çatı: (.+?) \([^)]*\)\. Plan aynı")
-_DURUYOR = re.compile(r"\s*(?:Açık planınız duruyor|Yukarıdaki evler duruyor|Evler yukarıda duruyor)\.")
+_DURUYOR = re.compile(r"\s*(?:Açık planınız duruyor|Yukarıdaki evler duruyor|Evler yukarıda duruyor|Onayladığınız plan \([^)]*\) için teklifi PortatifEv hazırlıyor"
+                       r"\. Teklif bu sohbete gönderilir)\.")
 _KOD_YAZIN = re.compile(r" ya da kodunu yazın \([^)]*\)")
 _ONAY_DUSTU = re.compile(r"\s*Bu değişiklik r\d+ onayınızı geçersiz kıldı\. r\d+ için yeniden onay gerekir\.")
 _ONAY_CEVABI = re.compile(r"(?:Çatı: [^.]*?\. Plan r\d+ aynen kalır\. )?Onayınız kaydedildi \([^)]*\)\.")
@@ -642,7 +643,7 @@ def _yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool, niyet: 
     if karar_.eylem == "secenek" and karar_.secenek_seti:
         a = adim_no(k.d)
         return {"baslik": baslik({"evler": 2, "cati": 4}[a])} if a in ("evler", "cati") else {}
-    if g == "onay soruldu":      # "tamam", "güzel": onay sayılmaz, adımın düğmesi gelir
+    if g in ("onay soruldu", "teklif bekleniyor"):      # "tamam", "güzel": onay sayılmaz, adımın düğmesi ya da cümlesi gelir
         return durakla(karar_, k, katalog)
     if hazir:
         return {}
@@ -667,7 +668,7 @@ def _yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool, niyet: 
         return durakla(karar_, k, katalog, " ".join(x for x in (once, zaten, sonra) if x))
     if karar_.eylem == "sor" and karar_.soru_alani in ("oda_programi", "dis_olcu", "model_veya_olcu"):
         return {"baslik": baslik(1)}
-    if karar_.eylem == "cevapla" and not _ONAY_CEVABI.search(karar_.mesaj or "") and adim_no(k.d) in ("evler", "okuma", "plan", "cati", "ozellik", "ozet") and len(karar_.mesaj or "") < 800 \
+    if karar_.eylem == "cevapla" and not _ONAY_CEVABI.search(karar_.mesaj or "") and adim_no(k.d) in ("evler", "okuma", "plan", "cati", "ozellik", "ozet", "teklif") and len(karar_.mesaj or "") < 800 \
             and all(str(b.get("id") or "").startswith(("o:", "r:")) for b in karar_.butonlar or []):
         return durakla(karar_, k, katalog, _DURUYOR.sub("", karar_.mesaj or ""))          # her cevap bulunulan adımla biter
     return {}
