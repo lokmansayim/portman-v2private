@@ -627,7 +627,8 @@ class Cizici:
                 X0, Y0, X1, Y1 = VR.teras_paneli(v, plan.is_emri)["kutu"]
                 msp.add_lwpolyline([(X0 + ox, Y0 + oy), (X1 + ox, Y0 + oy), (X1 + ox, Y1 + oy), (X0 + ox, Y1 + oy)], close=True,
                                    dxfattribs={"layer": "VERANDA_PANEL"})
-        for (x0, y0, x1, y1) in self._merge_lines(plan.acik_sinir_cizgileri):
+        # D-298: kirişsiz duvarsız sınıra çizgi de gelmez (geçiş bomboş; Lokman, 2 Ocak 2027 10:18 UTC "buraya profil koymana gerek yok")
+        for (x0, y0, x1, y1) in self._merge_lines([c for c in plan.acik_sinir_cizgileri if c not in plan.kirissiz_sinirlar]):
             msp.add_line((x0 + ox, y0 + oy), (x1 + ox, y1 + oy), dxfattribs={"layer": "ACIK_SINIR"})
         if not montaj:
             self._kiris_profilleri(ox, oy)
