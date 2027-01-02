@@ -12,6 +12,11 @@ Ortak kurallar yukarıdaki `AGENTS.md`'den gelir; burada yalnız Claude'a özgü
 4. **Üretim kuralı (D-28, `AGENTS.md`).** Bayiye, mühendise ya da Lokman'a gidecek bir çıktıyı (çizim, liste, rehber, teklif) yalnız `main`'e girmiş kodla üret. Oturumun kendi betiğiyle, proje dosyalarındaki bir araçla ya da elle düzeltilmiş çıktı teslim edilmez; eksik varsa önce kod düzeltilir. Hedef örnek ve kıyas testi yoksa o çıktı için "çalışıyor" yazılmaz.
 5. **Lokman'a anlatım.** Her adımda ne yapıldığı iki cümleyle Türkçe söylenir; onayı gereken yerde tek soru sorulur; beklemeye düşülmez, kendi başına devam edilir. Rapor, bayi mesajı, bayi rehberi ve montaj rehberi Sade Teknik Türkçe ile yazılır; Lokman'a rapor beş satırlık şablonla gider (D-70, `.claude/rules/yazim.md`; dosya her oturumda yüklenir).
 
+## Bayiye giden teklif formunun sayfaları
+
+- **Tek kat çelik (D-291, D-293; Lokman, 30 ve 31 Aralık 2026):** 3 sayfa. 1: teklif. 2: kat planı. 3 (yatay): gölgeli perspektif, çatı planı ve dört görünüş. 3. sayfa kendiliğinden gelir, girdiye bir şey yazılmaz. Komut `python araclar/teklif_metraj.py <girdi> <çıktı> --tarih <GG.AA.YYYY>`; kural `kurallar/teklif/form_celik.json › perspektif_sayfasi`; hedef `testler/teklif_formu/TK30_r10/` (D-294).
+- **Tek kat prefabrik (D-292, M-14):** 2 sayfa: teklif ve ön onay paftası (`araclar/teklif.py --bayi`).
+
 ## Lokman'la çalışma düzeni
 
 Notion › "Claude ile Çalışma Düzeni · Devir Notu ve Tarama Kaydı" (30 Ekim 2026), çalışma kuralları, birebir:
