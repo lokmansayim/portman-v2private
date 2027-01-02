@@ -121,7 +121,7 @@ def _satir(p: dict, katalog, k) -> dict:
     from beyin import numara
     musteri = numara.maskele(" ".join(str((ie.get("talep") or {}).get("musteri_adi") or "").split()))[:28]
     kisa = no if len(no) <= 24 else no.removeprefix("PM-")
-    if getattr(k, "adimli", False):                    # D-297: satırın adı evin adıdır ("PA-06 r02" / "onay bekliyor · Ayşe Kaya · 2+1 · 87 m²")
+    if getattr(k, "adimli", False):                    # D-301: satırın adı evin adıdır ("PA-06 r02" / "onay bekliyor · Ayşe Kaya · 2+1 · 87 m²")
         import adim as AD
         return {"id": f"p:{no}:{p['rev']}", "baslik": AD.plan_adi(ie, katalog)[:24],
                 "aciklama": " · ".join(x for x in (DURUM.get(_durum(p, k)), musteri, _plan_ozeti(ie, katalog)) if x)}
@@ -156,7 +156,7 @@ def _plan(depo, gelen: dict, k, settings: dict) -> list[dict]:
 
 
 def _plan_adimiyla(depo, gelen: dict, k, settings: dict, p: dict, durum: str) -> list[dict]:
-    """D-297 (onaylı akış r04, "Plan kaybolmaz"): seçilen plan kaldığı adımdan sürer. Plan onay bekliyorsa Adım 3, özet bekliyorsa Adım 5 gelir;
+    """D-301 (onaylı akış r04, "Plan kaybolmaz"): seçilen plan kaldığı adımdan sürer. Plan onay bekliyorsa Adım 3, özet bekliyorsa Adım 5 gelir;
     öteki adımda planın ardından o adımın düğmeleri ya da formu. Kapanmış plan yalnız görüntülenir."""
     import adim as AD
     import standart_adimi as SA
@@ -209,7 +209,7 @@ def _devam(p: dict, k) -> str:
 # ───────────────────────── iş ─────────────────────────
 def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
     """Menü isteğinin cevabı ({"satirlar", "sonuc"}). Konuşmanın durumunu yalnız "yeni" değiştirir (açık taslak kapanır)."""
-    import adim as AD                                 # D-297: altı adımlı akış açıksa metinler onun
+    import adim as AD                                 # D-301: altı adımlı akış açıksa metinler onun
     import standart_adimi as SA
     from beyin.karar import ORNEK_METNI
     adimli = AD.acik(settings)

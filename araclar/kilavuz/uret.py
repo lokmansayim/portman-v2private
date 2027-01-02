@@ -1,4 +1,4 @@
-"""BK-92 (D-169), D-297 · "Portman Kullanım Kılavuzu" (etkileşimli ekran): python -m araclar.kilavuz <çıktı.html>
+"""BK-92 (D-169), D-301 · "Portman Kullanım Kılavuzu" (etkileşimli ekran): python -m araclar.kilavuz <çıktı.html>
 
 `kilavuz.json` (açıklama, ipucu, bayinin yazdıkları) + `senaryo.uret` (Portman'ın mesajları, düğmeleri, kartları, listeleri, PDF adları ve
 resimleri; main'deki akış koduyla, D-28) + `kanal/formlar` (form ekranları) + `sablon.html` → tek dosya HTML. Resimler JPEG olarak gömülür (Portman'ın /rehber/ CSP'si: img-src data:), yazı tipi

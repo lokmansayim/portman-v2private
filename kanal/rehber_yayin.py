@@ -13,7 +13,7 @@ Denetim (biri düşerse yayın yok):
 - telefon numarasına benzeyen dizge yok (`beyin/numara.py`'nin deseni; gömülü görseller ve ondalık sayılar denetimden önce çıkarılır,
   çünkü base64 ve 0.8791666… ya da 0,8791666… gibi uzun ondalıklar numara sanılır).
 BK-92 (D-169): aynı yoldan Portman'ın WhatsApp kullanma kılavuzu da yayımlanır (`python -m araclar.kilavuz`, main'deki koddan). Kılavuz
-`<meta name="portman-belge" content="whatsapp-kilavuzu">` imini taşır; rehber imleri yerine başlığı "Portman Kullanım Kılavuzu" (D-297) ve
+`<meta name="portman-belge" content="whatsapp-kilavuzu">` imini taşır; rehber imleri yerine başlığı "Portman Kullanım Kılavuzu" (D-301) ve
 telefon ayarı aranır; dış adres, yer tutucu ve telefon denetimi aynıdır.
 Ayar yok: her yayın Lokman'ın kendi komutudur; bağlantıyı bayiye Lokman panelden yollar.
 

@@ -2,7 +2,7 @@
 
 Hedef örnek `testler/bayi_metinleri/hedef.json`; değişiklik yalnız Lokman'ın onayıyla (D-02, D-28). LLM'siz, Postgres'siz. Ayrıca:
 metinlerdeki örnek talepler canlının kabul kümesiyle seçenek setine gider (eski "7x4 m" örneği yönlendirmeye düşüyordu). "Nasıl çalışır?"
-PDF'i (D-84) 2 Ocak 2027'de kalktı (D-297); yerine gelen kılavuzun kıyası `testler/test_kilavuz.py`'de.
+PDF'i (D-84) 2 Ocak 2027'de kalktı (D-301); yerine gelen kılavuzun kıyası `testler/test_kilavuz.py`'de.
 """
 from __future__ import annotations
 

@@ -108,7 +108,7 @@ def _dugme(reply_id: str) -> dict:
 
 
 def test_nasil_calisir_dugmesi_kilavuz_llmsiz(depo):
-    """D-297: PDF yerine "Portman Kullanım Kılavuzu"nun bağlantı düğmesi, ardından talep metni; konuşma değişmez, Patron'a mesaj gitmez."""
+    """D-301: PDF yerine "Portman Kullanım Kılavuzu"nun bağlantı düğmesi, ardından talep metni; konuşma değişmez, Patron'a mesaj gitmez."""
     g = _dugme(S.BILGI_NASIL)
     assert depo.mesaj_kaydet(g); [r] = isle_hepsi(depo, {**AYAR, "mesaj_katmani": True, "kilavuz": {"url": "https://portman.ornek.invalid/rehber/x/"}})
     assert r["gerekce"] == "şablon cevabı: nasıl çalışır"

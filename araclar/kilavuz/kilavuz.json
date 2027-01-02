@@ -1,5 +1,5 @@
 {
- "aciklama": "BK-92 (D-169), D-297 · \"Portman Kullanım Kılavuzu\"nun metni. Yandaki anlatım, ipucu ve bayinin yazdıkları burada; Portman'ın her mesajı, düğmesi, kartı, listesi, resmi ve PDF adı 'kaynak' anahtarıyla `senaryo.py`'nin main'deki akış koduyla yürüttüğü sohbetten, form ekranları `kanal/formlar`'daki formdan gelir (D-28). 'ilk_paragraf': mesajın yalnız ilk paragrafı gösterilir; 'ornek': Portman'ın üretmediği örnek dosya adı. Saatler örnektir. Onay: Lokman, 2 Ocak 2027 08:14:04 UTC kartı \"Evet, taslaktaki gibi\"; 08:15:33 UTC \"… 'Yeni bayi akışı taslağı' adını 'Portman Kullanım Klavuzu' olarak değiştir ve bu akışı paylaş\".",
+ "aciklama": "BK-92 (D-169), D-301 · \"Portman Kullanım Kılavuzu\"nun metni. Yandaki anlatım, ipucu ve bayinin yazdıkları burada; Portman'ın her mesajı, düğmesi, kartı, listesi, resmi ve PDF adı 'kaynak' anahtarıyla `senaryo.py`'nin main'deki akış koduyla yürüttüğü sohbetten, form ekranları `kanal/formlar`'daki formdan gelir (D-28). 'ilk_paragraf': mesajın yalnız ilk paragrafı gösterilir; 'ornek': Portman'ın üretmediği örnek dosya adı. Saatler örnektir. Onay: Lokman, 2 Ocak 2027 08:14:04 UTC kartı \"Evet, taslaktaki gibi\"; 08:15:33 UTC \"… 'Yeni bayi akışı taslağı' adını 'Portman Kullanım Klavuzu' olarak değiştir ve bu akışı paylaş\".",
  "yol": [
   "Talep formu",
   "Ev",

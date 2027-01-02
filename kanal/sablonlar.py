@@ -53,7 +53,7 @@ BAYI_BILGI_HAZIR = {
 }
 MUHENDIS_YUK_ONEKI = "muh:"                 # mühendisin düğmeleri: muh:<gonder|patron|duzeltme>:<is_emri_no>:<rev>
 MUHENDIS_ISLEMLERI = ("gonder", "patron", "duzeltme")
-BILGI_NASIL = "bilgi:nasil"                 # karşılama şablonunun düğmesi → kılavuzun bağlantısı (LLM'siz; D-297)
+BILGI_NASIL = "bilgi:nasil"                 # karşılama şablonunun düğmesi → kılavuzun bağlantısı (LLM'siz; D-301)
 BILGI_HAZIR = "bilgi:hazir"                 # bilgi hazır şablonunun düğmesi → sabit cevap + Patron'a bildirim (LLM'siz)
 BAYI_BILGI_CEVABI = "Teşekkürler, bilgiyi bu sohbetten iletiyoruz."
 DOSYA_YUK_ONEKI = "dosya:"                  # bayinin hızlı yanıt düğmesi: payload "dosya:<is_emri_no>"

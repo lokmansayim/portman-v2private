@@ -22,7 +22,7 @@ import talep_formu as TF
 
 TEKLIF_ISTENDI = "teklif istendi"                                    # zaten onaylı revizyonda "Teklif iste" (yeni onay kaydı yok)
 FORM_METNI = ("*Adım 5 / 6 · Özellikler ve özet*\nStandartlar formda seçili gelir. Değişiklik varsa seçin ve gönderin. "
-              "Sonra özetinizi göstereceğim.")                        # D-297: başlıklar `adim.BASLIKLAR` ile aynı (test denetler)
+              "Sonra özetinizi göstereceğim.")                        # D-301: başlıklar `adim.BASLIKLAR` ile aynı (test denetler)
 OZET_BASI = "*Adım 5 / 6 · Özet*"
 TEKLIF_BASI = "*Adım 6 / 6 · Kontrol ve teklif*"
 YENIDEN_METNI = "Özellikleri formda seçin. Form standartlarla açılır."

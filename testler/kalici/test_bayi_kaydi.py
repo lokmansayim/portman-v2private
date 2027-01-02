@@ -227,7 +227,7 @@ def test_patron_onaylar_kart_acilir_karsilama_gider(app, acik, depo, llmsiz):
     assert (k["alici"], k["kaynak"], k["sira"]) == (NUMARA_X, "sistem", 201)
     assert k["satir"]["sablon_anahtari"] == "sablon_bayi_karsilama" and k["satir"]["sablon"]["govde"] == ["Ahmet Yılmaz"]
     assert k["satir"]["sablon"]["dugmeler"] == [{"sub_type": "quick_reply", "index": 0, "payload": S.BILGI_NASIL}]
-    # kart açıldı: bayinin sonraki mesajı (mod kayıtlı) sahiplenilir; "Nasıl çalışır?" düğmesi kılavuzun bağlantısını getirir (D-297)
+    # kart açıldı: bayinin sonraki mesajı (mod kayıtlı) sahiplenilir; "Nasıl çalışır?" düğmesi kılavuzun bağlantısını getirir (D-301)
     assert yaz(app, NUMARA_X, "P6001 olsun") == {"sahiplenildi": 1}
     g = dugme(NUMARA_X, S.BILGI_NASIL, "Nasıl çalışır?")
     assert post(app, yuk([g]))[0] == 200

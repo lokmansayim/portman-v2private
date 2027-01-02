@@ -237,7 +237,7 @@ def karar_ver(talep: Talep, k: Konusma, bayi: dict | None, katalog: Katalog, met
 
 # ── İE-50 · yapılamayan istek akışı durdurmaz (Lokman, 26 Aralık 2026 20:34:42: "bayi yine en sona kadar gitsin") ─────────────────────────
 # `k.istek_notu` (kanal/worker; standart adımı açıkken) kapalıysa bugünkü yol: yapılamayan istek insana devredilir.
-YAPAMIYORUM = "Bunu kendim yapamıyorum. Lokman Bey'e not yazdım; son kontrolde görür."        # onaylı akış (2 Ocak 2027 08:14:04 kartı, D-297)
+YAPAMIYORUM = "Bunu kendim yapamıyorum. Lokman Bey'e not yazdım; son kontrolde görür."        # onaylı akış (2 Ocak 2027 08:14:04 kartı, D-301)
 ISTEK_NOTU = "Bunu kendim yapamıyorum: {}. Lokman Bey'e not yazdım; son kontrolde görür."
 ISTEK_NOTU_COK = "Bunları kendim yapamıyorum: {}. Lokman Bey'e not yazdım; son kontrolde görür."
 ISTEK_NOTUMDA = "Bu isteğiniz notta duruyor: {}. Lokman Bey son kontrolde görür."

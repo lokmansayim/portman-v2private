@@ -114,7 +114,7 @@ def coz(gelen: dict, d: dict | None, giden_bul=None) -> dict:
         st = SA.aktif(d)
         if tur == "g" and a == f"{guncel[0]}-r{guncel[1]:02d}" and AD.SECIM.match(b) and SA.prefabrik_mi(d) \
                 and (b != "cati" and (b != "ozellik" or st is None)) and d.get("asama") in ("onay_bekliyor", "revizyon", "onaylandi"):
-            return {"gecerli": True, "tur": "adim", "secim": b, "kimlik": kimlik, "metin": "değişiklik listesi",      # D-297: "Neyi değiştirelim?"
+            return {"gecerli": True, "tur": "adim", "secim": b, "kimlik": kimlik, "metin": "değişiklik listesi",      # D-301: "Neyi değiştirelim?"
                     "talep": _talep("diger", f"listeden seçim: {b}"), "not": f"liste seçimi: {b}"}
         eski = (a != f"{guncel[0]}-r{guncel[1]:02d}") if tur == "g" else (a, b) != (guncel[0], str(guncel[1]))
         if st is None or eski or (tur != "g" and st.get("durum") == "form") or (tur == "g" and b not in ADIMLAR):
