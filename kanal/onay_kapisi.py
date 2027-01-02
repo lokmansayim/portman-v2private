@@ -6,7 +6,9 @@ bırakırız"; 20:34:42 UTC: "bayi yine en sona kadar gitsin seçeneleri kartlar
      ev, çatı, standart dışı seçimler ve botun yapamadığı istekler, [Doğru] [Düzelt] [Mühendise gönder].
   2. Doğru: bayiye planın onaylandığı yazılır; teklif Lokman'da. Plan bu arada düzeltildiyse bayiye yeni çizim ve PDF de gider.
   3. Düzelt: Lokman'ın bir sonraki yazısı, bayi yazmış gibi aynı koddan geçer (`worker.isle`). Yeni plan bayiye değil yine Lokman'a gelir. Soru
-     doğarsa ya da çizilemezse Lokman'a yazılır; bayinin konuşması değişmez (`onay_kapisi.konusma` deneme kopyası).
+     doğarsa ya da çizilemezse Lokman'a yazılır (`onay_kapisi.konusma` deneme kopyası).
+     Kontroldeki plan kapının kaydındadır (`plan_durumu`): bayi bu arada başka eve geçebilir, düzeltilen plan "Doğru"ya kadar ona görünmez.
+     Bayi aynı planı değiştirir ya da talebi kapatırsa kontrol kapanır; kontroldeyken yazdığı not Lokman'a gider (`konusma_kancasi`).
   4. Mühendise gönder: aynı mesaj ve PDF aktif mühendis kartına; [Uygun] [Not yaz]. Cevabı Lokman'a döner, karar yine onundur.
 Lokman'ın 24 saat penceresi kapalıysa onaylı Patron şablonu gider; düğmeli mesaj Lokman yazınca kendiliğinden yeniden gelir (`gitmeyenler`).
 Ayar: `standart_adimi.onay_kapisi` (adım açıkken varsayılan açık). Kapalıyken "Teklif iste" bugünkü gibi yalnız bildirim yazar.
@@ -23,6 +25,8 @@ import sablonlar as S
 import worker as W
 from depo import Depo
 
+from beyin.konusma import BellekKonusma
+
 YUK_ONEKI = "kapi:"                    # kapi:<islem>:<is_emri_no>:<rev>
 PATRON_ISLEMLERI, MUHENDIS_ISLEMLERI = ("dogru", "duzelt", "muhendis"), ("uygun", "not")
 ACIK = ("lokmanda", "muhendiste")      # Lokman'ın kararı bekleniyor
@@ -36,7 +40,7 @@ KAPANDI = "Bayi bu arada planı değiştirdi ya da talebi kapattı ({e}). İşle
 KART_YOK = "Aktif mühendis kartı yok. Önce panelden mühendis kartını girin."
 KARAR_VAR = {"onaylandi": "{e} için kararınız kayıtlı: doğru.", "duzeltildi": "{e} düzeltildi; son çizimin düğmelerini kullanın.",
              "degisti": KAPANDI}
-_VAZGEC = re.compile(r"^(vazgec\w*|iptal|bosver|kalsin|gerek yok)\b")
+_VAZGEC = re.compile(r"vazgec\w*|iptal|bosver\w*|kalsin|gerek yok")      # mesajın tamamı: "kalsın ama mutfak penceresi 120x120 olsun" düzeltmedir
 
 
 def acik(settings: dict | None) -> bool:
@@ -150,8 +154,13 @@ def plan_bilgisi(d: dict, katalog) -> str:
     sd, degisiklik = SA.standart_disi(ie, st.get("bo") or {}), SA._plan_degisikligi(ie)
     p = [f"Ev: {ev}"] + ([f"Çatı: {cati}"] if cati else []) + ([f"Plan değişikliği: {AD.degisiklik_yazisi(degisiklik)}"] if degisiklik else [])
     p.append(f"Standart dışı: {', '.join(sd)}" if sd else "Özellikler: standart")
-    notlar = [str(x.get("metin") or "") for x in d.get("yapilamayan") or []]
+    notlar = notlari(d)
     return "\n".join(p + ([f"Botun yapamadığı istek: {'; '.join(notlar)}"] if notlar else []))
+
+
+def notlari(d: dict | None) -> list[str]:
+    """Botun yapamadığı istekler ve bayinin notları; numara maskeli (Lokman'ın ve mühendisin mesajına gider)."""
+    return [W.maske_numaralar(str(x.get("metin") or "")) for x in (d or {}).get("yapilamayan") or []]
 
 
 def _bayinin_cizimi(depo: Depo, d: dict) -> dict | None:
@@ -177,7 +186,7 @@ def teklif_kancasi(depo: Depo, gelen: dict, k, cikti: dict, settings: dict, kata
         return
     no, rev = W._form_plani(k.d)
     kayit = {"is_emri_no": no, "rev": rev, "bayi": gelen["sender"], "bayi_kod": (gelen.get("bayi") or {}).get("kod"), "bayi_rev": rev,
-             "cipa_mesaj_id": gelen["id"], "ozet": plan_bilgisi(k.d, katalog)}
+             "cipa_mesaj_id": gelen["id"], "ozet": plan_bilgisi(k.d, katalog), "plan_durumu": copy.deepcopy(k.d)}
     r = _satir(gelen, f"{_kod(kayit)} kodlu bayi teklif istiyor.\n{kayit['ozet']}\n\n{SORU_SONU}", "PATRON", _patron_dugmeleri(no, rev),
                _gorsel(depo, k, no, rev, hazirlik, gelen["id"]), no, rev)
     _numarala(cikti["satirlar"], [r, _patron_sablonu(gelen["id"], kayit)], gelen["id"])
@@ -215,15 +224,48 @@ def bayi_adina(depo: Depo, gelen: dict, kapi: dict) -> dict:
     return {**gelen, "sender": kapi["bayi"], "role": "bayi", "bayi": depo.gelen_bayisi(kapi["bayi"]) or {"kod": kapi.get("bayi_kod")}}
 
 
-def _surer(kapi: dict, d: dict | None) -> bool:
-    """Bayi hâlâ bu planın teklifini mi bekliyor (plan değişmedi, talep kapanmadı)?"""
+def _ayni_talep(kapi: dict, d: dict | None) -> bool:
+    """Konuşma kapıdaki planın talebinde mi? Başka eve geçen bayinin konuşması başka projededir."""
+    p, d = kapi["plan_durumu"], d or {}
+    return bool(d.get("proje_id") and d["proje_id"] == p.get("proje_id"))
+
+
+def _bayide(kapi: dict, d: dict | None) -> bool:
+    """Bayinin konuşması bu planın teklifini mi bekliyor (bayinin gördüğü revizyonda)?"""
     st = (d or {}).get("standart_adimi") or {}
-    return st.get("durum") == "teklif" and (st.get("no"), st.get("rev")) == (kapi["is_emri_no"], kapi["rev"]) == W._form_plani(d)
+    return st.get("durum") == "teklif" and [st.get("no"), st.get("rev")] == list(W._form_plani(d)) == list(kapi["plan_durumu"]["onaylanan"])
 
 
-def deneme_konusmasi(kapi: dict, d: dict) -> dict:
+def _surer(kapi: dict, d: dict | None) -> bool:
+    """Teklif isteği geçerli mi? Bayi aynı planı değiştirdiyse hayır; başka eve geçtiyse istek durur."""
+    return _bayide(kapi, d) or not _ayni_talep(kapi, d)
+
+
+def konusma_kancasi(depo: Depo, gelen: dict, d0: dict | None, k, cikti: dict, settings: dict, katalog) -> None:
+    """kalici.bir_is, bayinin kendi mesajı (yerinde): kontroldeki planını değiştirdiyse ya da talebini kapattıysa kontrol kapanır. Teklif
+    istedikten sonra yazdığı not Lokman'a ayrıca gider; kontrol sürüyorsa düğmeleriyle."""
+    if ((d0 or {}).get("standart_adimi") or {}).get("durum") != "teklif" or not acik(settings):
+        return
+    kapi = next((x for x in depo.acik_kapilar(gelen["sender"]) if _ayni_talep(x, d0)), None)
+    if kapi is not None and ((cikti.get("sonuc") or {}).get("gerekce") == "iptal" or not _surer(kapi, k.d)):
+        return _kapat(cikti, kapi, "degisti")
+    yeni = [x for x in notlari(k.d) if x not in notlari(d0)] if W._form_plani(k.d) == W._form_plani(d0) else []
+    if not yeni:
+        return
+    no, rev = (kapi["is_emri_no"], int(kapi["rev"])) if kapi else W._form_plani(k.d)
+    kayit = kapi or {"is_emri_no": no, "bayi": gelen["sender"], "bayi_kod": (gelen.get("bayi") or {}).get("kod")}
+    metin = f"{_kod(kayit)} kodlu bayi teklif isteğinden sonra not yazdı ({etiket(no, rev)}): \"{'; '.join(yeni)}\""
+    r = _satir(gelen, metin + (f"\n\n{SORU_SONU}" if kapi else ""), "PATRON", _patron_dugmeleri(no, rev) if kapi else None, None, no, rev)
+    _numarala(cikti["satirlar"], [r, _patron_sablonu(gelen["id"], kayit)], gelen["id"])
+    if kapi:
+        plan = {**kapi["plan_durumu"], "yapilamayan": [*(kapi["plan_durumu"].get("yapilamayan") or []),
+                                                       *[x for x in k.d["yapilamayan"] if x not in (d0.get("yapilamayan") or [])]]}
+        cikti.setdefault("kapi_guncelle", []).append((kapi["id"], {"satir_id": r["id"], "plan_durumu": plan, "ozet": plan_bilgisi(plan, katalog)}, ACIK))
+
+
+def deneme_konusmasi(kapi: dict) -> dict:
     """Düzeltmenin yürüdüğü kopya: plan "Neyi değiştirelim?" cevabını bekler. Lokman'ın düzeltmesi bayinin revizyon hakkına takılmaz."""
-    x = copy.deepcopy(kapi.get("konusma") or {**d, "asama": "revizyon", "son_soru_alani": "revizyon_ne"})
+    x = copy.deepcopy(kapi.get("konusma") or {**kapi["plan_durumu"], "asama": "revizyon", "son_soru_alani": "revizyon_ne"})
     x.update(revizyon=0, soru_sayisi=0)
     return x
 
@@ -233,11 +275,11 @@ def _bos_cikti(gerekce: str = "") -> dict:
 
 
 def vazgecti(gelen: dict) -> bool:
-    return bool(_VAZGEC.search(W.sade_soz(gelen.get("text"))))
+    return bool(_VAZGEC.fullmatch(W.sade_soz(gelen.get("text"))))
 
 
 def _kapat(cikti: dict, kapi: dict, durum: str, **alan) -> None:
-    cikti["kapi_guncelle"].append((kapi["id"], {"durum": durum, "karar_zamani": Depo.SIMDI, "bekleyen": None, "konusma": None, **alan}, ACIK))
+    cikti.setdefault("kapi_guncelle", []).append((kapi["id"], {"durum": durum, "karar_zamani": Depo.SIMDI, "bekleyen": None, "konusma": None, **alan}, ACIK))
 
 
 def isle(depo: Depo, gelen: dict, k, bulunan: dict, settings: dict, katalog=None) -> dict:
@@ -291,23 +333,27 @@ def sonuc_metni(d: dict, katalog, duzeltildi: bool) -> str:
 
 
 def _dogru(depo: Depo, k, kapi: dict, c: dict, katalog) -> None:
-    """Bayiye onay. Plan kontrolde düzeltildiyse yeni çizim ve PDF de gider; bayinin penceresi kapandıysa onaylı "bilgi hazır" şablonu."""
+    """Bayiye onay. Plan kontrolde düzeltildiyse yeni çizim ve PDF de gider ve bayinin konuşması o plana geçer; bayi başka eve geçtiyse
+    konuşması değişmez, yalnız sonuç yazılır. Bayinin penceresi kapandıysa onaylı "bilgi hazır" şablonu."""
+    import adim as AD
     no, rev = kapi["is_emri_no"], int(kapi["rev"])
-    e, st = etiket(no, rev), k.d["standart_adimi"]
-    for a in ("kontrolde", "gizli"):
-        st.pop(a, None)
-    k.d["onaylanan"] = [no, rev]
-    k.not_dus("kural", f"onay kapısı: Lokman planı doğruladı ({e})")
+    e, duzeltildi = etiket(no, rev), bool(kapi["duzeltme"])
+    pk = BellekKonusma(kapi["bayi"], kapi["plan_durumu"])
+    if _bayide(kapi, k.d):
+        if duzeltildi:
+            k.d = {**pk.d, "gecmis": k.d.get("gecmis") or []}
+        k.d["standart_adimi"].pop("kontrolde", None)
+        k.d["onaylanan"] = [no, rev]
+        k.not_dus("kural", f"onay kapısı: Lokman planı doğruladı ({e})")
     cipa = {"id": kapi["cipa_mesaj_id"], "sender": kapi["bayi"]}
-    duzeltildi = rev != int(kapi["bayi_rev"])
-    satirlar = [W.giden_metin(cipa, sonuc_metni(k.d, katalog, duzeltildi), 0)]
+    satirlar = [W.giden_metin(cipa, sonuc_metni(pk.d, katalog, duzeltildi), 0)]
     if duzeltildi:
-        dosya = W.plan_dosyalari(k, None)
+        dosya = W.plan_dosyalari(pk, None)
         if dosya and dosya["gorsel"]:
             g = dosya["gorsel"]
             satirlar.append(W.giden_gorsel(cipa, Path(g["file"]), g["filename"], e, 0, g["sha256"], no, rev))
         if dosya:
-            satirlar.append(W.giden_belge(cipa, dosya["pdf"], AD.pdf_adi(k.d["son_is_emri"], katalog), e, 0, no, rev, W._sha(dosya["pdf"])))
+            satirlar.append(W.giden_belge(cipa, dosya["pdf"], AD.pdf_adi(pk.d["son_is_emri"], katalog), e, 0, no, rev, W._sha(dosya["pdf"])))
     sablon = S.bayi_bilgi_hazir_satiri(cipa["id"], 0, kapi["bayi"], depo.gelen_bayisi(kapi["bayi"]), kaynak="sistem")
     sablon["pencere_kapaliysa"] = True
     c["cipa_satirlari"].append({"mesaj_id": cipa["id"], "satirlar": [{**s, "kaynak": "sistem"} for s in [satirlar[0], sablon, *satirlar[1:]]]})
@@ -368,8 +414,8 @@ def _lokmana(metin: str) -> str:
 
 
 def duzeltme_ciktisi(depo: Depo, gelen: dict, kapi: dict, k, ks, cikti: dict, katalog, hazirlik: Path) -> dict:
-    """`worker.isle` düzeltmeyi deneme kopyasında (`ks`) işledi. Yeni çizim çıktıysa konuşmaya yazılır (`k.d`), Lokman'a yeni kontrol mesajı
-    gider. Soru doğduysa ya da çizilemediyse konuşma aynı kalır, cevap Lokman'a yazılır. Bayiye bu işte hiçbir satır gitmez."""
+    """`worker.isle` düzeltmeyi deneme kopyasında (`ks`) işledi. Yeni çizim çıktıysa kapının yeni kaydına yazılır, Lokman'a yeni kontrol
+    mesajı gider. Soru doğduysa ya da çizilemediyse cevap Lokman'a yazılır. Bayinin konuşması (`k`) bu işte değişmez, ona satır gitmez."""
     sonuc, no0, rev0 = cikti["sonuc"], kapi["is_emri_no"], int(kapi["rev"])
     c = {**cikti, "satirlar": [], "kapi_guncelle": [], "cipa_satirlari": []}
     for a in ("teklif_istendi", "konum", "acik_is_kapanisi"):
@@ -386,18 +432,18 @@ def duzeltme_ciktisi(depo: Depo, gelen: dict, kapi: dict, k, ks, cikti: dict, ka
         c["sonuc"] = {"eylem": "onay_kapisi", "gerekce": "onay kapısı: bayi planı değiştirdi", "kapi": "duzeltme"}
         return ekle(_satir(gelen, KAPANDI.format(e=etiket(no0, rev0)), "PATRON"))
     if sonuc.get("eylem") == "is_emri" and (sonuc.get("cizim") or {}).get("passed"):
-        d0, no, rev = k.d, str(sonuc["is_emri_no"]), int(sonuc["revizyon"])
-        k.d = ks.d
-        k.d.update(asama="onaylandi", son_soru_alani=None, revizyon=d0.get("revizyon") or 0, onaylanan=[no0, int(kapi["bayi_rev"])],
-                   standart_adimi={**d0["standart_adimi"], "no": no, "rev": rev, "durum": "teklif", "kontrolde": True, "gizli": True})
-        k.not_dus("kural", f"onay kapısı: Lokman düzeltti ({etiket(no, rev)})")
-        ozet = plan_bilgisi(k.d, katalog)
+        p0, no, rev = kapi["plan_durumu"], str(sonuc["is_emri_no"]), int(sonuc["revizyon"])
+        ks.d.update(asama="onaylandi", son_soru_alani=None, revizyon=p0.get("revizyon") or 0, onaylanan=p0["onaylanan"],       # bayinin gördüğü
+                    standart_adimi={**p0["standart_adimi"], "no": no, "rev": rev, "durum": "teklif", "kontrolde": True})
+        ks.not_dus("kural", f"onay kapısı: Lokman düzeltti ({etiket(no, rev)})")
+        ozet = plan_bilgisi(ks.d, katalog)
         r = _satir(gelen, f"Düzelttim. Yeni plan bayiye gitmedi.\n{ozet}\n\n{SORU_SONU}", "PATRON", _patron_dugmeleri(no, rev),
-                   _gorsel(depo, k, no, rev, hazirlik, gelen["id"]), no, rev)
+                   _gorsel(depo, ks, no, rev, hazirlik, gelen["id"]), no, rev)
         ekle(r)
         _kapat(c, kapi, "duzeltildi")
         c["onay_kapisi"] = {a: kapi[a] for a in ("bayi", "bayi_kod", "bayi_rev", "cipa_mesaj_id")}
-        c["onay_kapisi"].update(is_emri_no=no, rev=rev, ozet=ozet, satir_id=r["id"])
+        c["onay_kapisi"].update(is_emri_no=no, rev=rev, ozet=ozet, satir_id=r["id"], duzeltme=True, plan_durumu=ks.d)
+        c["plan_konusmasi"] = ks.d
         return c
     # çizim yok: soru ya da yapılamayan istek
     ilk = next((s for s in cikti.get("satirlar") or [] if s.get("to") == gelen["sender"] and s.get("body")), None)
@@ -417,8 +463,10 @@ def duzeltme_ciktisi(depo: Depo, gelen: dict, kapi: dict, k, ks, cikti: dict, ka
 
 # ───────────────────────── pencere kapalıyken gitmeyen kontrol mesajı ─────────────────────────
 def gitmeyenler(depo: Depo, gelen: dict, cikti: dict) -> None:
-    """Lokman yazdı (24 saat penceresi açıldı): pencere kapalı olduğu için gitmeyen kontrol mesajları bu işle yeniden gider (yerinde)."""
-    for kapi in depo.gitmeyen_kapilar():
+    """Lokman yazdı (24 saat penceresi açıldı): pencere kapalı olduğu için gitmeyen kontrol mesajları bu işle yeniden gider (yerinde).
+    Bu işin kendisinin karar verdiği plan atlanır."""
+    islenen = {kid for kid, *_ in cikti.get("kapi_guncelle") or []}
+    for kapi in [x for x in depo.gitmeyen_kapilar() if x["id"] not in islenen]:
         r = {**kapi["satir"], "inbound_id": gelen["id"], "to": "PATRON", "tur": "bildirim"}
         r.pop("yedek", None)
         _numarala(cikti["satirlar"], [r], gelen["id"])

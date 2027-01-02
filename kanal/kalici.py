@@ -220,7 +220,7 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
         k.not_dus("kural", f"D-19: açık iş ({kapanis['ne']}) bayinin son mesajından {kapanis['saat']} saat sonra kapandı; yeni talep")
         d = _kopya(k.d)
     duzeltme = bool(kapi) and kapi_isi["tur"] == "not" and not OK.vazgecti(gelen)
-    ks = BellekKonusma(gelen["sender"], OK.deneme_konusmasi(kapi, d)) if duzeltme else k       # Lokman'ın düzeltmesi konuşmanın kopyasında yürür
+    ks = BellekKonusma(gelen["sender"], OK.deneme_konusmasi(kapi)) if duzeltme else k       # Lokman'ın düzeltmesi konuşmanın kopyasında yürür
     if kapi_isi is None and AD.ilk_temas(depo, gelen, settings):       # Lokman, 2 Ocak 2027 08:15:33 UTC: kılavuz ilk kez yazan bayiye, cevaptan önce
         depo.ara_satir_yaz(j["id"], sahip, gelen["id"], W.kilavuz_satiri(gelen, settings, depo.KILAVUZ_SIRA))
     yazili = gelen.get("type") in W.GELEN_YAZILI and (bool((gelen.get("text") or "").strip()) or bool(gelen.get("reply_id")))
@@ -326,7 +326,9 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
             elif gerekce == "teklif istendi":                   # İE-50 (standart_adimi.TEKLIF_ISTENDI): konum formdan ve özetten sonra istenir
                 KO.istek_kancasi(gelen, k, cikti, settings)
             OK.teklif_kancasi(depo, gelen, k, cikti, settings, katalog, hazirlik)      # İE-50: "Teklif iste" → plan önce Lokman'a
-            MH.plan_degisti_kancasi(depo, gelen, d, cikti)      # BK-10: onaydan sonra yeni revizyon → önceki kontroller kapanır (aynı işlemde)
+            if not duzeltme:
+                OK.konusma_kancasi(depo, gelen, d, k, cikti, settings, katalog)      # İE-50: kontroldeki plan değişti, kapandı ya da not geldi
+                MH.plan_degisti_kancasi(depo, gelen, d, cikti)      # BK-10: onaydan sonra yeni revizyon → önceki kontroller kapanır (aynı işlemde)
     except Exception:
         hata = traceback.format_exc()[-2500:]
         k = BellekKonusma(gelen["sender"], d)       # yarım kalan durum değişikliği yazılmaz

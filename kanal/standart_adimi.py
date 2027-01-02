@@ -255,7 +255,10 @@ def teklif_bildirimi(d: dict, katalog, bayi_kodu: str) -> str:
     """Patron'a "teklif istiyor" bildirimi (sade: kod, revizyon, ev, çatı, standart dışı)."""
     ev, cati = _ev_ve_cati(d, katalog)
     sd = standart_disi(d.get("son_is_emri") or {}, (d.get("standart_adimi") or {}).get("bo") or {})
+    import onay_kapisi as OK
     ozellik = "Standart dışı: " + ", ".join(x.removeprefix("çatı kaplaması ") for x in sd) + "." if sd else "Özellikler standart."
+    if (notlar := OK.notlari(d)):                             # bayiye "Lokman Bey'e not yazdım" denmişti
+        ozellik += f" Botun yapamadığı istek: {'; '.join(notlar)}."
     return (f"Portman: {bayi_kodu} kodlu bayi teklif istiyor ({etiket(d)}). Ev {ev.split(',')[0]}"
             + (f", çatı {cati.split(',')[0]}" if cati else "") + f". {ozellik} Teklif sizde.")
 

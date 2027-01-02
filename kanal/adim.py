@@ -15,6 +15,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import time
 
 import standart_adimi as SA
 import talep_formu as TF
@@ -33,6 +34,7 @@ CIZIM_ISTE = "Yeni çizimin fotoğrafını ya da PDF'ini gönderin. Okuyup plan�
 NOT_ISTE = "Notunuzu tek mesajla yazın. Lokman Bey son kontrolde görür."
 NOT_YAZILDI = "Notunuzu yazdım. Lokman Bey son kontrolde görür."
 NOT_BIRAKILDI = "Not yazmadım."
+BEKLEME_SN = 3600                      # "Notunuzu yazın" ya da "Ölçüyü yazın"dan sonra bu süre içinde yazılan ilk mesaj cevaptır
 ANLAMADIM = "Bunu anlayamadım."
 ESKI_DUGME = "Bu düğme eski bir mesaja ait."
 OZELLIK_AYNI = "Seçimlerinizi kaydettim. Plan değişmedi."
@@ -54,7 +56,9 @@ ONCELIK_OLCU = ("120x120", "160x120", "120x160", "160x180", "180x180")
 
 
 def acik(settings: dict | None) -> bool:
-    return SA.acik(settings or {}) and bool((settings or {}).get("mesaj_katmani"))
+    """Standartlar formu yayında değilse akış açılmaz: Adım 5'in formu gidemezdi (`worker.isle` ile aynı koşul)."""
+    import worker as W
+    return SA.acik(settings or {}) and W.form_kimligi(settings or {}, "standart") is not None
 
 
 def baslik(n: int, ad: str | None = None) -> str:
@@ -494,14 +498,14 @@ def not_yaz(k, metin: str) -> None:
 def _sor(k, ne: str, metin: str, **ek) -> tuple:
     from beyin import karar as KR
     no, rev = SA._plan(k.d)
-    k.d["adim_bekler"] = {"ne": ne, "no": no, "rev": rev, **ek}
+    k.d["adim_bekler"] = {"ne": ne, "no": no, "rev": rev, "zaman": int(time.time()), **ek}
     return KR._bitir(k, KR.Karar(eylem="cevapla", gerekce=f"adım: {ne} bekleniyor", mesaj=metin)), {}
 
 
 def bekleyen(d: dict | None) -> dict | None:
-    """Bayinin yazısı beklenen soru ("not" | "olcu"); plan değiştiyse None."""
+    """Bayinin yazısı beklenen soru ("not" | "olcu"); plan değiştiyse ya da süre geçtiyse None."""
     b = (d or {}).get("adim_bekler")
-    return b if isinstance(b, dict) and (b.get("no"), b.get("rev")) == SA._plan(d) else None
+    return b if isinstance(b, dict) and (b.get("no"), b.get("rev")) == SA._plan(d) and time.time() - int(b.get("zaman") or 0) <= BEKLEME_SN else None
 
 
 def yalniz_isaret(metin: str | None) -> bool:
@@ -533,7 +537,7 @@ def ilk_temas(depo, gelen: dict, settings: dict) -> bool:
 def _vazgecti(metin: str) -> bool:
     from beyin import karar as KR
     import worker as W
-    return KR._iptal_sozu(metin) or bool(re.match(r"vazgec|gerek yok|bosver", W.sade_soz(metin)))
+    return KR._iptal_sozu(metin) or bool(re.fullmatch(r"vazgec\w*|gerek yok|bosver\w*", W.sade_soz(metin)))      # "gerek yok mutfak penceresine" nottur
 
 
 def _yazi(k, katalog, bayi, metin: str, b: dict) -> tuple:

@@ -9750,6 +9750,9 @@ def _olcu_cevabini_yaz(k: Konusma, metin: str | None) -> str | None:
     oda = oda or sozde[0]
     bekleyen = [p for p in ts.get("pencereler") or [] if not p.get("olcu") and p.get("pencere_sira") is None and p.get("islem") in (None, "degistir")]
     bekleyen_v = [v for v in ts.get("varyantlar") or [] if v.get("tur") == "pencere_degistir" and not ((v.get("parametreler") or {}).get("yeni") or _olcu_bul(v.get("aciklama") or ""))]
+    # Yalnız sorulan odanın isteği cevaplandı: başka odanın ölçüsüz isteği durur, ölçüsü sırada sorulur
+    bekleyen = [p for p in bekleyen if oda in (_mahal_bul(k, ie, p.get("mahal")) or [oda])]
+    bekleyen_v = [v for v in bekleyen_v if oda in (_mahal_bul(k, ie, (v.get("parametreler") or {}).get("mahal")) or _pencereli_odalar(k, ie, v.get("aciklama")) or [oda])]
     if not bekleyen and not bekleyen_v:
         return None
     ts["pencereler"] = [p for p in ts.get("pencereler") or [] if not any(p is b for b in bekleyen)] + [{"mahal": oda, "olcu": olculer[0], "islem": "degistir", "duvar": next((b.get("duvar") for b in bekleyen if b.get("duvar")), None)}]

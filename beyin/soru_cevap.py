@@ -304,6 +304,8 @@ def pencereli_oda(metin: str | None) -> bool:
 def konular(metin: str | None) -> list[str]:
     s = CO.norm(metin)
     out = [ad for ad, rx in _KONU if rx.search(s)]
+    if "gecikme" in out and (_YER.search(s) or _GIRIS_YERI.search(s)) and not re.search(r"\b(?:teklif|fiyat|siparis|cevap|donus|bekli)", s):
+        out.remove("gecikme")                                      # "planda mutfak nerede": odanın yeri, gecikme değil
     if "gecikme" in out:
         return ["gecikme"]                                        # "teklif ne durumda": plan sorusu değil
     if "kaplama" in out:

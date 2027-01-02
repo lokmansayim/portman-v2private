@@ -69,6 +69,25 @@ def test_cizimle_giden_form_cevaplandiysa_ozet(depo, wa, tmp_path, hizli_motor):
     assert "None" not in ozet["body"] and "Çatı: " in ozet["body"]
 
 
+def test_cizimden_gelen_eski_plandan_devam(depo, wa, tmp_path, hizli_motor):
+    """"Planlarım"dan açılan plan bayinin çizimindense çizimin kaydı da döner: özellikler yeniden sorulmaz."""
+    s = {**cizim_ayar(tmp_path), **ACMA, "menu": {"acik": True}}
+    token, iz = cizim_ve_form(depo, tmp_path, s)
+    standart_gonder(depo, token, kaplama="sandvic")
+    isle_hepsi(depo, s)
+    assert depo.mesaj_kaydet(dugme(f"c:{iz}:d"))
+    isle_hepsi(depo, s)
+    no = rev(depo)["is_emri_no"]
+    _pf_kabul(depo, ("PA04",))
+    yaz(depo, "yeni talep: PA-04 olsun", talep(ozet="PA-04", katalog_kodu="PA-04", yapi_turu="prefabrik"), s)
+    assert rev(depo)["is_emri_no"] != no and not (durum(depo).get("cizim_okuma") or {}).get("standart")
+    bas(depo, f"p:{no}:1", s)
+    assert durum(depo)["son_is_emri"]["is_emri_no"] == no and durum(depo)["cizim_okuma"]["durum"] == "cizildi"
+    kalici.gonder(depo, wa)
+    r, g = bas(depo, f"o:{no}:1", s)
+    assert r["gerekce"] == "plan onaylandı" and "Standart dışı: çatı kaplaması sandviç panel" in bayi(depo, g)[0]["body"], r
+
+
 def test_cizimle_giden_form_cevaplanmadiysa_yeniden_gider(depo, wa, tmp_path, hizli_motor):
     """Bayi çizimle gelen formu doldurmadan planı onayladı: form onaydan sonra yeniden gelir; ilk giden formun cevabı da geçer."""
     s = {**cizim_ayar(tmp_path), **ACMA}
