@@ -44,6 +44,7 @@ _PLAN_HAZIR = re.compile(r"\s*Ön onay planınız hazır[^.]*\.")
 _PLAN_DURUYOR = re.compile(r"\s*Planınız \([^)]*\) (?:değişmedi|duruyor)((?:; [^.]*)?)\.(?: Onaylayabilir ya da başka bir değişiklik yazabilirsiniz\.)?"
                            r"(?: Değişikliği oda ve ölçüyle yazın \(örn\. [^)]*\)\.)?")
 _CATI_DEGISTI = re.compile(r"Çatı: (.+?) \([^)]*\)\. Plan aynı")
+_DURUYOR = re.compile(r"\s*(?:Açık planınız duruyor|Yukarıdaki evler duruyor|Evler yukarıda duruyor)\.")
 _KOD_YAZIN = re.compile(r" ya da kodunu yazın \([^)]*\)")
 _ONAY_DUSTU = re.compile(r"\s*Bu değişiklik r\d+ onayınızı geçersiz kıldı\. r\d+ için yeniden onay gerekir\.")
 _ONAY_CEVABI = re.compile(r"(?:Çatı: [^.]*?\. Plan r\d+ aynen kalır\. )?Onayınız kaydedildi \([^)]*\)\.")
@@ -98,6 +99,11 @@ def plan_adi(ie: dict, katalog, rev: bool = True) -> str:
     return f"{ad} r{int(ie.get('revizyon') or 1):02d}" if rev else ad
 
 
+def pdf_adi(ie: dict, katalog) -> str:
+    """Bayiye giden plan PDF'inin adı: "PA-06 r01.pdf". Talep numarası mesajın altındaki satırda ve PDF'in içindedir."""
+    return f"{plan_adi(ie, katalog)}.pdf"
+
+
 def degisiklik_yazisi(metin: str) -> str:
     """Değişiklik notu bayinin diliyle: "MUTFAK 120x100 sol penceresi 120x120" → "mutfak penceresi (sol) 120x120"."""
     oda = r"([A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ0-9 .+/]*?)"
@@ -137,6 +143,9 @@ def plan_metni(mesaj: str, ie: dict, katalog, ozet: str = "", son: bool = True) 
         for cumle in (f"{bas0}. " if bas0 else "", f"{bas0}." if bas0 else "", f"Değişiklik: {deg}. " if deg else "", f"Değişiklik: {deg}." if deg else ""):
             if cumle and cumle in kalan:
                 kalan = kalan.replace(cumle, "", 1)
+    if deg and int(ie.get("revizyon") or 1) == 1:                  # Talep formunun seçimleri özette yazar; yeni planda "değişiklik" değildir
+        sd = set(SA.standart_disi(ie, ie.get("bina_ozellikleri") or {}))
+        deg = ", ".join(x for x in deg.split(", ") if x not in sd)
     kalan = " ".join(x for x in re.split(r"[ \t]+", kalan.strip()) if x)
     ilk = bas + ((". " if bas else "") + f"Değişiklik: {degisiklik_yazisi(deg)}" if deg and not cati else "")
     if cati and kalan.startswith("Çatı: "):
@@ -301,7 +310,9 @@ def olcu_onerileri(ie: dict, p: dict) -> list[str]:
         simdi = alan(p["olcu"])
     except ValueError:
         return []
-    sira = sorted((o for o in PENCERE_OLCULERI if o != p["olcu"]),
+    dar = lambda o: _en_yuk(o)[1] >= 2 * _en_yuk(o)[0]             # boydan pencere (80x180): yalnız bugünkü pencere de uzunsa önerilir
+    uzun = 2 * _en_yuk(p["olcu"])[1] >= 3 * _en_yuk(p["olcu"])[0]
+    sira = sorted((o for o in PENCERE_OLCULERI if o != p["olcu"] and (uzun or not dar(o))),
                   key=lambda o: (alan(o) <= simdi, abs(alan(o) - simdi), ONCELIK_OLCU.index(o) if o in ONCELIK_OLCU else 9))
     out = []
     for o in sira:
@@ -506,6 +517,18 @@ def llmsiz(gelen: dict, d: dict | None, settings: dict) -> dict | None:
     return {"talep": {"niyet": "diger", "guven": "yuksek", "ozet": "adımın cevabı"}, "meta": {"backend": "kural", "kural": "adım"}}
 
 
+def ilk_temas(depo, gelen: dict, settings: dict) -> bool:
+    """Kılavuz bu mesajda gider mi: akış açık, kılavuzun adresi ayarda, gönderen kayıtlı bayi, kılavuz ona hiç gitmedi. "Nasıl çalışır?" diyen
+    bayi kılavuzu zaten cevabında alır."""
+    import menu as MN
+    import sablonlar as S
+    import worker as W
+    if not acik(settings) or not gelen.get("bayi") or gelen.get("role") == "muhendis" or gelen.get("reply_id") == S.BILGI_NASIL \
+            or W.nasil_calisir_mesaji(gelen) or MN.coz(gelen, settings) == "nasil" or W.kilavuz_satiri(gelen, settings) is None:
+        return False
+    return not depo.baglanti_gitti(gelen["sender"], W.KILAVUZ_DUGMESI)
+
+
 def _vazgecti(metin: str) -> bool:
     from beyin import karar as KR
     import worker as W
@@ -592,11 +615,12 @@ def onay_eki(mesaj: str) -> str:
     return " ".join(x for x in ((mesaj or "")[:m.start()].strip(), (mesaj or "")[m.end():].strip()) if x) if m else (mesaj or "").strip()
 
 
-def yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool = False) -> dict:
+def yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool = False, niyet: str = "") -> dict:
     """Bugünkü kararın bayiye giden metnini akışın metnine çevirir (yerinde; konuşmanın kaydı da). Dönen: {"baslik": …, "form_gider": …}.
-    `hazir`: metni bu akışın kendisi yazdı (liste, özet, adım cevabı); `ozette`: planla birlikte özet gidiyor."""
+    `hazir`: metni bu akışın kendisi yazdı (liste, özet, adım cevabı); `ozette`: planla birlikte özet gidiyor;
+    `niyet`: LLM'in okuduğu niyet."""
     eski = karar_.mesaj
-    ek = _yaz(k, karar_, katalog, soz, hazir, ozette)
+    ek = _yaz(k, karar_, katalog, soz, hazir, ozette, niyet)
     if karar_.mesaj != eski:
         for n in reversed(k.d.get("gecmis") or []):                # konuşmanın kaydı bayinin okuduğu metindir (LLM bağlamı)
             if n.get("yon") == "giden":
@@ -607,7 +631,7 @@ def yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool = False) 
     return ek
 
 
-def _yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool) -> dict:
+def _yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool, niyet: str) -> dict:
     from beyin import karar as KR
     g = karar_.gerekce or ""
     if karar_.eylem == "is_emri":
@@ -622,7 +646,9 @@ def _yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool) -> dict
         return durakla(karar_, k, katalog)
     if hazir:
         return {}
-    if g in OKUNAMADI:
+    if g == "standart formu: plan öncesi kaydedildi" and adim_no(k.d) == "okuma":      # form okumadan sonra geldi: sıradaki iş okumanın cevabı
+        return durakla(karar_, k, katalog, "Seçimlerinizi kaydettim.")
+    if g in OKUNAMADI or (niyet == "revizyon" and g == "soru: Lokman'a iletildi"):        # "girişi ferahlatsak mı": soru değil, istek
         k.patrona_soru = None                                      # ayrı haber yok: not son kontrolde Lokman'a gider
         uzun = len(re.findall(r"[^\W\d_]{2,}", soz or "")) >= 3
         if uzun and adim_no(k.d) in ("plan", "cati", "ozellik", "ozet"):
@@ -641,6 +667,9 @@ def _yaz(k, karar_, katalog, soz: str | None, hazir: bool, ozette: bool) -> dict
         return durakla(karar_, k, katalog, " ".join(x for x in (once, zaten, sonra) if x))
     if karar_.eylem == "sor" and karar_.soru_alani in ("oda_programi", "dis_olcu", "model_veya_olcu"):
         return {"baslik": baslik(1)}
+    if karar_.eylem == "cevapla" and not _ONAY_CEVABI.search(karar_.mesaj or "") and adim_no(k.d) in ("evler", "okuma", "plan", "cati", "ozellik", "ozet") and len(karar_.mesaj or "") < 800 \
+            and all(str(b.get("id") or "").startswith(("o:", "r:")) for b in karar_.butonlar or []):
+        return durakla(karar_, k, katalog, _DURUYOR.sub("", karar_.mesaj or ""))          # her cevap bulunulan adımla biter
     return {}
 
 

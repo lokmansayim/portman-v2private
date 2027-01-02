@@ -124,6 +124,8 @@ def _karar_ozeti(d_eski: dict | None, k: BellekKonusma, cikti: dict) -> dict:
     kural = [str(g.get("metin") or "") for g in k.yeni_notlar if g.get("yon") == "kural"]
     onay = (cikti.get("sonuc") or {}).get("gerekce") == "plan onaylandı"
     ie = (d_eski or {}).get("son_is_emri") or {}
+    if (ko := cikti.get("kapi_onayi")):               # İE-50: Lokman "Doğru" dedi; kontrolde düzeltilen revizyon onaylanır
+        onay, ie = True, {"is_emri_no": ko["is_emri_no"], "revizyon": ko["rev"]}
     return {"sifirlandi": k.sifirlandi,
             "d01_cevap": any(n.startswith("eski taslak sorusunun cevabı") for n in kural),
             "pencere_cevap": any(n.startswith("pencere_islem cevabı") for n in kural),
@@ -201,15 +203,26 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
         return None
     j, gelen = alinan["is"], alinan["gelen"]
     t0 = time.time()
+    import adim as AD                                 # D-288; burada: `kalici.py goc` ve eski paket düzenleri (Kapı M) bu modüllersiz çalışır
+    import onay_kapisi as OK
+    kapi_isi = OK.bul(depo, gelen) if OK.acik(settings) else None      # Lokman'ın ya da mühendisin son kontrol cevabı
+    kapi = (kapi_isi or {}).get("kapi")
+    patron_yazdi = gelen.get("role") == "patron"
+    if kapi and kapi_isi["tur"] != "muhendis":        # karar bayinin konuşmasında işlenir, bayinin çizim isteğiyle aynı koddan geçer
+        gelen = OK.bayi_adina(depo, gelen, kapi)
     d, surum = depo.konusma_oku(gelen["sender"])
     k = BellekKonusma(gelen["sender"], d)
     d_eski = _kopya(d)
-    kapanis = acik_is_kapanisi(depo, gelen, d)       # D-19 (b): düğme ve LLM okuması kapanmış konuşmayla değil, yeni talep olarak
+    kapanis = None if kapi_isi else acik_is_kapanisi(depo, gelen, d)       # D-19 (b): düğme ve LLM okuması kapanmış konuşmayla değil, yeni talep olarak
     if kapanis:
         k = BellekKonusma(gelen["sender"], None)
         k.sifirlandi = True
         k.not_dus("kural", f"D-19: açık iş ({kapanis['ne']}) bayinin son mesajından {kapanis['saat']} saat sonra kapandı; yeni talep")
         d = _kopya(k.d)
+    duzeltme = bool(kapi) and kapi_isi["tur"] == "not" and not OK.vazgecti(gelen)
+    ks = BellekKonusma(gelen["sender"], OK.deneme_konusmasi(kapi, d)) if duzeltme else k       # Lokman'ın düzeltmesi konuşmanın kopyasında yürür
+    if kapi_isi is None and AD.ilk_temas(depo, gelen, settings):       # Lokman, 2 Ocak 2027 08:15:33 UTC: kılavuz ilk kez yazan bayiye, cevaptan önce
+        depo.ara_satir_yaz(j["id"], sahip, gelen["id"], W.kilavuz_satiri(gelen, settings, depo.KILAVUZ_SIRA))
     yazili = gelen.get("type") in W.GELEN_YAZILI and (bool((gelen.get("text") or "").strip()) or bool(gelen.get("reply_id")))
     cikarim = j.get("cikarim")
     muhendis_mu = (gelen.get("role") or "bayi") == "muhendis"      # İE-08 8b: mühendis kartının mesajı LLM'siz (kanal/muhendis.py)
@@ -243,16 +256,18 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
         if not depo.cikarim_kaydet(j["id"], sahip, cikarim):
             return {"durum": "atildi", "is_id": j["id"], "neden": "kira kaybedildi (ses kaydı)"}
     import menu as MN                                  # İE-53; burada: `kalici.py goc` ve eski paket düzenleri (Kapı M) menu.py'siz çalışır
-    komut = None if muhendis_mu or kayit_mu else MN.coz(gelen, settings)      # açılış sorusu, "/" komutu, "Planlarım": LLM'siz
-    if yazili and cikarim is None and not muhendis_mu and not kayit_mu and komut is None:
+    komut = None if muhendis_mu or kayit_mu or kapi_isi else MN.coz(gelen, settings)      # açılış sorusu, "/" komutu, "Planlarım": LLM'siz
+    if yazili and cikarim is None and not muhendis_mu and not kayit_mu and komut is None and (kapi_isi is None or duzeltme):
         if gelen.get("reply_id"):                    # İE-04: buton/liste cevabı; LLM çağrılmaz, kimlik kayıtla doğrulanır
-            etk = ET.coz(gelen, d, depo.giden_satiri)
+            etk = ET.coz(gelen, ks.d if duzeltme else d, depo.giden_satiri)
             cikarim = {"etkilesim": etk, "talep": etk.get("talep"), "meta": {"backend": "etkilesim", "kimlik": etk.get("kimlik"), "gecerli": etk.get("gecerli")}}
         elif W.nasil_calisir_mesaji(gelen):          # BK-29 tur 6 (D3): yazıyla "Nasıl çalışır?"; LLM çağrılmaz, `W.isle` düğmenin yolundan cevaplar
             cikarim = {"talep": None, "meta": {"backend": "kural", "kural": "nasil_calisir"}}
+        elif not duzeltme and (kisa := AD.llmsiz(gelen, d, settings)) is not None:      # beklenen not ya da ölçü, yalnız 👍: LLM çağrılmaz
+            cikarim = kisa
         else:
             try:
-                talep, meta = W.cikar(gelen, settings, k)
+                talep, meta = W.cikar(gelen, settings, ks)
                 cikarim = {"talep": talep.model_dump(mode="json"), "meta": meta}
             except Exception as e:                       # hata da kaydedilir: yeniden alınan iş LLM'i yeniden çağırmaz
                 cikarim = {"hata": f"{type(e).__name__}: {str(e)[:300]}"}
@@ -262,7 +277,10 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
     import konum as KO
     import muhendis as MH                              # İE-08 8b; burada: `kalici.py goc` ve eski paket düzenleri (Kapı M) muhendis.py'siz çalışır
     try:
-        if muhendis_mu:
+        if kapi_isi is not None and not duzeltme:            # İE-50: son kontrolün düğmeleri, mühendisin cevabı, "vazgeç" (LLM'siz)
+            cikti = OK.vazgecti_ciktisi(gelen, kapi) if kapi_isi["tur"] == "not" else \
+                OK.isle(depo, gelen, k, kapi_isi, settings, W.katalog_nesnesi(settings, kabul_edilmis=depo.kabul_edilmis_adaylar()))
+        elif muhendis_mu:
             cikti = MH.isle(depo, gelen)                 # İE-08 8b: mühendisin düğmesi, Excel'i ya da notu (LLM'siz)
         elif kayit_mu:
             import kayit as KY                           # İE-22: kart, talep ve karşılama işle aynı işlemde (depo._isi_bitir › kayit_karari)
@@ -276,11 +294,14 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
             def ek_kaydet(anahtar: str, deger: dict) -> None:  # İE-14: LLM-önce sonuçları çıkarımın yanına; yeniden denenen iş LLM'i yeniden çağırmaz
                 ekli[anahtar] = deger
                 depo.cikarim_kaydet(j["id"], sahip, ekli)
+
             def ara_gonder(metin: str) -> dict | None:    # İE-14 (inceleme C7): "hazırlıyorum" uzun üretimden önce, ayrılmış sırayla gider
                 s = W.giden_metin(gelen, metin, depo.ERKEN_SIRA)
                 return s if depo.ara_satir_yaz(j["id"], sahip, gelen["id"], s) else None
-            cikti = W.isle(gelen, settings, k=k, cikarim=cikarim if (yazili or gorsel or ses) else None, proje_koku=hazirlik, giden_bul=depo.giden_satiri, katalog=katalog,
-                           ek_kaydet=ek_kaydet, ara_gonder=ara_gonder)
+            cikti = W.isle(gelen, settings, k=ks, cikarim=cikarim if (yazili or gorsel or ses) else None, proje_koku=hazirlik, giden_bul=depo.giden_satiri, katalog=katalog,
+                           ek_kaydet=ek_kaydet, ara_gonder=None if duzeltme else ara_gonder, kapida=duzeltme)
+            if duzeltme:                                     # yeni plan ya da soru bayiye değil Lokman'a gider
+                cikti = OK.duzeltme_ciktisi(depo, gelen, kapi, k, ks, cikti, katalog, hazirlik)
             # Onay denetimi kuralın sonucuna bakar: hangi yoldan olursa olsun (ör. süresi dolan D-01 sorusundan sonra) bir onay
             # kaydedildiyse, onay bayinin gördüğü revizyona bağlanabiliyor mu diye sınanır; bağlanamıyorsa onay yazılmaz.
             gerekce = (cikti.get("sonuc") or {}).get("gerekce") or ""
@@ -304,12 +325,14 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
                 KO.istek_kancasi(gelen, k, cikti, settings)     # İE-52: arsanın konumu istenir (ayar `konum_isteme`; ev başına bir kez)
             elif gerekce == "teklif istendi":                   # İE-50 (standart_adimi.TEKLIF_ISTENDI): konum formdan ve özetten sonra istenir
                 KO.istek_kancasi(gelen, k, cikti, settings)
+            OK.teklif_kancasi(depo, gelen, k, cikti, settings, katalog, hazirlik)      # İE-50: "Teklif iste" → plan önce Lokman'a
             MH.plan_degisti_kancasi(depo, gelen, d, cikti)      # BK-10: onaydan sonra yeni revizyon → önceki kontroller kapanır (aynı işlemde)
     except Exception:
         hata = traceback.format_exc()[-2500:]
         k = BellekKonusma(gelen["sender"], d)       # yarım kalan durum değişikliği yazılmaz
         import sablonlar as S
-        cikti = {"satirlar": [W.giden_metin(gelen, HATA_BAYIYE, 1)]
+        cikti = {"satirlar": [W.giden_metin(gelen, OK.HATA, 1, "PATRON", "bildirim")] if kapi and not muhendis_mu else
+                 [W.giden_metin(gelen, HATA_BAYIYE, 1)]
                  + ([] if gelen.get("role") == "patron" else
                     [W.giden_metin(gelen, f"Portman: {maske(gelen['sender'])} mesajı işlenirken hata oluştu; günlüğe bakın.", 2, "PATRON", "bildirim"),
                      # İE-07 P4: Patron'un penceresi kapalıysa şablonla ulaşır (talep kimliği boş gitmez: T-<iz>)
@@ -318,6 +341,8 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
     if kapanis:                                     # hata yolunda da: kayıtlar kapanır, bayi neden yeni talep sayıldığını okur
         cikti["acik_is_kapanisi"] = kapanis; cikti["sonuc"]["acik_is_kapanisi"] = kapanis
         _on_not(cikti, gelen, ACIK_IS_NOTU)
+    if patron_yazdi and OK.acik(settings):
+        OK.gitmeyenler(depo, gelen, cikti)          # pencere kapalıyken gitmeyen kontrol mesajları Lokman yazınca yeniden gider
     cikti["sonuc"]["worker"] = "kalici"; cikti["sonuc"]["sure_s"] = round(time.time() - t0, 1)
     yer = None
     try:

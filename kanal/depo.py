@@ -328,13 +328,14 @@ class Depo:
                       "VALUES (%s, %s, %s, %s, %s, %s, 'template', %s, %s) ON CONFLICT (id) DO NOTHING",
                       (s["id"], j["id"], gelen["id"], 3, "PATRON", "bildirim", s["body"], Jsonb(s)))
 
+    KILAVUZ_SIRA = 98               # D-288: ilk kez yazan bayiye kılavuz düğmesi; cevaptan önce gider
     ERKEN_SIRA = 99                 # iş sürerken yazılan satır ("hazırlıyorum"); ajan satırları 1..n ile, hata yolunun 1–3'üyle çakışmaz
 
     def ara_satir_yaz(self, is_id: int, sahip: str, mesaj_id: str, s: dict) -> bool:
         """İş sürerken bir satır (İE-14: yeni plan üretiminden önce "hazırlıyorum"; inceleme C7; İE-50: çizim okunurken Standartlar formu). Sırası `ERKEN_SIRA`: yeniden
         denenen iş başka karar verse de ajan satırlarıyla çakışmaz (kayıt döngüsü yok). Kira bu işleyicideyse ayrı işlemde yazılır ve
         gönderici hemen alır (olusturuldu sırasıyla önce gider); yeniden denemede aynı kimlik (ON CONFLICT: bir kez). Dönen: kayıtta mı."""
-        assert s["seq"] == self.ERKEN_SIRA, "erken satır ayrılmış sırayla yazılır"
+        assert s["seq"] in (self.ERKEN_SIRA, self.KILAVUZ_SIRA), "erken satır ayrılmış sırayla yazılır"
         with self.baglan() as c, c.transaction():
             j = c.execute("SELECT id FROM isler WHERE id = %s AND sahip = %s AND durum = 'isleniyor' FOR UPDATE", (is_id, sahip)).fetchone()
             if j is None:
@@ -559,6 +560,12 @@ class Depo:
         with self.baglan() as c:
             r = c.execute("SELECT satir FROM giden WHERE dis_id = %s ORDER BY olusturuldu DESC LIMIT 1", (dis_id,)).fetchone()
         return r["satir"] if r else None
+
+    def baglanti_gitti(self, alici: str, dugme: str) -> bool:
+        """Bu numaraya bu düğmeli bağlantı satırı daha önce yazıldı mı (D-288: kılavuz ilk yazışta bir kez gider)."""
+        with self.baglan() as c:
+            return c.execute("SELECT 1 FROM giden WHERE alici = %s AND kind = 'interactive' AND durum <> 'gonderilmedi' "
+                             "AND satir->'interactive'->'action'->'parameters'->>'display_text' = %s LIMIT 1", (alici, dugme)).fetchone() is not None
 
     def kabul_edilmis_adaylar(self) -> set[str]:
         """K-A10: mühendis kabulü kayıtlı 'gecerli' adaylar; yalnız bunlar bayiye sunulur (test adayları ayarla, kalıcı modda yok)."""

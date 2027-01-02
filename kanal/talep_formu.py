@@ -350,17 +350,18 @@ def standart_disi(oz: dict) -> list[str]:
     return out + [EK[x] for x in a.get("ek") or []]
 
 
-def olcu_notu(oz: dict, olcu: bool = True) -> str:
+def olcu_notu(oz: dict, olcu: bool = True, secim: bool = True) -> str:
     """Prefabrik formun cevabından sonra bayiye gidecek ön not: pano katına yuvarlanan dış ölçü ve standart dışı seçimler. Ölçü ve
     seçim yoksa boş. `olcu` False ise ölçü cümlesi yazılmaz (yönlendirme metni ölçüyü kendisi söyler). Dış duvar 160 mm hazır planlarda
-    çizilmez (`beyin/form_ozellik`): bayiye açıkça söylenir. Sade Teknik Türkçe (D-70): bir cümle bir iş."""
+    çizilmez (`beyin/form_ozellik`): bayiye açıkça söylenir. Sade Teknik Türkçe (D-70): bir cümle bir iş. `secim` False (D-288): standart dışı
+    seçimler burada yinelenmez; Adım 5'in özeti hepsini yazar."""
     if oz.get("form") != "prefabrik":
         return ""
     o, p = prefabrik_olcusu(oz), []
     if o and olcu:
         ek = {"uzun": " Uzun kenarı m²'den hesapladım.", "kisa": " Kısa kenarı m²'den hesapladım."}.get(o["hesaplanan"], "")
         p.append(f"Ölçüyü pano katına yuvarladım: {olcu_yazisi(o)}.{ek}")
-    sd = standart_disi(oz)
+    sd = standart_disi(oz) if secim else []
     if sd:
         p.append("Standart dışı seçimleriniz talebe yazıldı: " + ", ".join(sd) + ".")
     if (oz.get("alanlar") or {}).get("dis_duvar") == "160":

@@ -243,7 +243,8 @@ def ozet_metni(d: dict, katalog) -> str:
     sd = standart_disi(ie, bo)
     satirlar = [OZET_BASI, f"Ev: {ev}"] + ([f"Çatı: {cati}"] if cati else [])
     if _plan_degisikligi(ie):
-        satirlar.append(f"Plan değişikliği: {_plan_degisikligi(ie)}")
+        import adim as AD
+        satirlar.append(f"Plan değişikliği: {AD.degisiklik_yazisi(_plan_degisikligi(ie))}")
     satirlar += [f"Standart dışı: {', '.join(sd)}", "Öteki özellikler standart."] if sd else ["Özellikler: standart"]
     ad, adres = mus.get("ad") or KR._musteri_adi(ie), mus.get("sevk_adresi") or (ie.get("kunye") or {}).get("sevk_adresi")
     satirlar += ([f"Müşteri: {ad}"] if ad else []) + ([f"Teslim yeri: {adres}"] if adres else [])       # formdan, karttan ya da planın kaydından

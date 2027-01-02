@@ -265,14 +265,14 @@ def katalog_nesnesi(settings: dict, kabul_edilmis: set | None = None):
 
 
 def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje_koku: Path | None = None, giden_bul=None,
-         katalog=None, ek_kaydet=None, ara_gonder=None) -> dict:
+         katalog=None, ek_kaydet=None, ara_gonder=None, kapida: bool = False) -> dict:
     """Bir gelen mesajı işler; giden satırlarını ve sonucu döndürür (kayda yazmaz — çağıran yazar: kanal/kalici.py).
     k verilirse konuşma o nesneden okunur (Postgres); verilmezse Beyin'in dosya tabanlı Konusma'sı (yalnız yerel koşum ve
     testler). cikarim verilirse ({"talep": …, "meta": …} ya da {"hata": …}) LLM çağrılmaz; proje_koku verilirse Motor çıktısı
     projects/ yerine oraya yazılır (kalıcı akış önce hazırlık klasörüne yazar, kayıtla birlikte yerine taşır).
     İE-04: gelen satırda reply_id varsa (buton ya da liste cevabı) LLM çağrılmaz; kimlik kanal/etkilesim.py ile çözülür
     (cikarim["etkilesim"] verilmişse o kullanılır). giden_bul(context_id) cevaplanan giden satırı verir (doğrulama için);
-    None ise bu doğrulama yapılmaz."""
+    None ise bu doğrulama yapılmaz. kapida: yazı Lokman'ın son kontroldeki düzeltmesidir (İE-50); bayinin adımları (başlık, form, özet) işlemez."""
     from beyin.konusma import Konusma
     from beyin.karar import karar_ver, plan_sonucu, PLAN_ONAYI, PLAN_URETIMI
     from motor import dxf_out
@@ -507,12 +507,12 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     k.llm_golge = None
     k.banka_germe = bool((settings.get("banka_germe") or {}).get("acik")) and okuma_modu(settings.get("llm_once_revizyon") or {}) == "acik"
     import standart_adimi as SA                      # İE-50 (D-277): onaydan sonra Standartlar formu, özet, teklif isteği
-    k.standart_adimi_acik = SA.acik(settings) and form_kimligi(settings, "standart") is not None      # kapalıysa bugünkü yol
+    k.standart_adimi_acik = not kapida and SA.acik(settings) and form_kimligi(settings, "standart") is not None      # kapalıysa bugünkü yol
     k.adim_durumu = SA.durum_cevabi(k.d)
     k.standart_yazi = SA.standart_yazisi()           # İE-50: "neler dahil" sorusunun cevabı (formun standartları)
     import menu as MN
     k.cizim_yazi = MN.CIZIM_IST if gorsel_acik(settings) else MN.CIZIM_KAPALI      # "elden çizim atsam okuyabiliyor musun"
-    k.adimli = AD.acik(settings)                     # D-288: altı adımlı akış (kanal/adim.py); kapalıysa hiçbir metin değişmez
+    k.adimli = AD.acik(settings) and not kapida      # D-288: altı adımlı akış (kanal/adim.py); kapalıysa hiçbir metin değişmez
     k.istek_notu = SA.acik(settings)                 # İE-50: yapılamayan istek akışı durdurmaz, not edilir (Lokman, 26 Aralık 2026 20:34:42)
     import ayarlar as AY
     import onay_kapisi as OK                         # İE-50: "Teklif iste"den sonra plan önce Lokman'a gider
@@ -558,7 +558,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
             adim = AD.cati_sonrasi(k, karar, katalog, SA.baslat(k, katalog, satir_id(gelen["id"], 0)[4:16]))
         else:
             yon = AD.yaz(k, karar, katalog, None if etk is not None or form is not None else gelen.get("text"), sk is not None,
-                         ozette=adim.get("sunum") == "ozet")
+                         ozette=adim.get("sunum") == "ozet", niyet=talep.niyet or "")
     if karar.gerekce == PLAN_URETIMI and k.d.get("plan_istegi"):
         # İE-14: bayiye önce "hazırlıyorum", sonra üretim (LLM, en çok 3 çağrı; sonuç iş satırına yazılır, yeniden denenen iş çağırmaz),
         # yeni planın kartı ve seçenek seti (`karar.plan_sonucu`). Üretim düşerse "uygulayamadım" + Patron.
@@ -629,7 +629,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
             return _cizim_hatasi(k, d0, karar, talep, meta, cizim, ie, settings, sonuc, satirlar, ekle, patrona, kim, patron_mu)
     if fc is not None and not medya and not form_on and (form or {}).get("form") == "prefabrik":
         import talep_formu as TF                  # İE-20 PR-6: ölçü ve standart dışı seçimler ön notta (yönlendirme ve plan metni ölçüyü kendisi söyler)
-        form_on = TF.olcu_notu(form, olcu=karar.eylem not in ("yonlendir", "is_emri"))
+        form_on = TF.olcu_notu(form, olcu=karar.eylem not in ("yonlendir", "is_emri"), secim=not (k.adimli and karar.eylem in ("is_emri", "secenek")))
     if fc is not None and not medya and (form or {}).get("form") == "celik":
         import talep_formu as TF                  # İE-20 PR-9: m²'den hesaplanan kenar ve standart dışı seçimler ön notta. Plan bu mesajda
         # çıktıysa (`is_emri`) dış 140'ın çizime işlenip işlenmediğini plan metni söyler (`karar._celik_is_emri_uret`); ön not söz vermez.
@@ -684,7 +684,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         sonuc["secenek_seti"] = {"id": karar.secenek_seti["id"], "adaylar": [a["kod"] for a in karar.secenek_seti["adaylar"]]}
     elif karar.gerekce == PLAN_YENIDEN_GEREKCE:
         # bayi deneyimi tur 3 (S19, S20): son planın görseli ve PDF'i yeniden; dosya bulunmazsa bayiye ve Patron'a söylenir
-        ys = plan_yeniden_satirlari(gelen, k, metin, proje_koku, katman)
+        ys = plan_yeniden_satirlari(gelen, k, metin, proje_koku, katman, AD.pdf_adi(k.d["son_is_emri"], katalog) if k.adimli else None)
         if ys:
             for r in ys:
                 ekle_satir(r)
@@ -708,7 +708,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
             ekle_satir(giden_etkilesim(gelen, ek_sozu(metin, gorsel_var=bool(gorsel)), 0,
                                        butonlar=butonlar if adim.get("sunum") == "ozet" else [(f"o:{no}:{rev}", "Onayla"), (f"r:{no}:{rev}", "Revize et")],
                                        gorsel=gorsel, altbilgi=f"{no} r{rev:02d}", is_emri_no=no, revizyon=rev))
-        ad = cizim.get("pdf_ad") or Path(cizim["pdf"]).name
+        ad = AD.pdf_adi(karar.is_emri, katalog) if k.adimli else cizim.get("pdf_ad") or Path(cizim["pdf"]).name
         ekle_satir(giden_belge(gelen, Path(cizim["pdf"]), ad, f"{no} r{rev:02d} · ÖN ONAYA SUNULAN TASLAK · {ozet_baslik}".strip(),
                                0, no, rev, cizim["pdf_sha256"]))
         if (eg := ekler.get("etiketli")):            # BK-88 (D-163): düzeltme için etiketli plan
@@ -2099,23 +2099,24 @@ def plan_dugmeleri(k) -> list[tuple[str, str]]:
     return [(f"o:{no}:{rev}", "Onayla"), (f"r:{no}:{rev}", "Revize et")] if onay_dugmesi_gerekir(k) else []
 
 
-def plan_yeniden_satirlari(gelen: dict, k, metin: str, proje_koku: str | Path | None, katman: bool) -> list[dict]:
+def plan_yeniden_satirlari(gelen: dict, k, metin: str, proje_koku: str | Path | None, katman: bool, ad: str | None = None) -> list[dict]:
     """Tur 3 (S19, S20): konuşmanın son planının dosyaları yeniden (`plan_dosyalari`), düğmeleriyle (`plan_dugmeleri`). Dosya yoksa boş
     liste (çağıran bayiye söyler)."""
     dosya = plan_dosyalari(k, proje_koku)
-    return _plan_satirlari(gelen, k.d["son_is_emri"], metin, dosya, katman, plan_dugmeleri(k)) if dosya else []
+    return _plan_satirlari(gelen, k.d["son_is_emri"], metin, dosya, katman, plan_dugmeleri(k), ad=ad) if dosya else []
 
 
-def plan_dosya_satirlari(gelen: dict, ie: dict, pdf: Path, metin: str, dugmeler: list[tuple[str, str]], taslak: bool) -> list[dict]:
+def plan_dosya_satirlari(gelen: dict, ie: dict, pdf: Path, metin: str, dugmeler: list[tuple[str, str]], taslak: bool, ad: str | None = None) -> list[dict]:
     """İE-53 ("Planlarım"): kayıttaki bir planın görseli ve PDF'i (`revizyonlar.pdf_yolu`). Dosya yoksa boş liste."""
     if not pdf.is_file():
         return []
     m = {**(oku(pdf.parent / "manifest.json", {}) or {}), "pdf": pdf.name}
-    return _plan_satirlari(gelen, ie, metin, _plan_dosyasi(ie, pdf.parent, m), True, dugmeler, taslak)
+    return _plan_satirlari(gelen, ie, metin, _plan_dosyasi(ie, pdf.parent, m), True, dugmeler, taslak, ad)
 
 
-def _plan_satirlari(gelen: dict, ie: dict, metin: str, dosya: dict, katman: bool, dugmeler: list[tuple[str, str]], taslak: bool = True) -> list[dict]:
-    """`taslak`: belgenin altına "ön onaya sunulan taslak" yazılır; onaylanmış ya da kapanmış planda yazılmaz."""
+def _plan_satirlari(gelen: dict, ie: dict, metin: str, dosya: dict, katman: bool, dugmeler: list[tuple[str, str]], taslak: bool = True,
+                    ad: str | None = None) -> list[dict]:
+    """`taslak`: belgenin altına "ön onaya sunulan taslak" yazılır; onaylanmış ya da kapanmış planda yazılmaz. `ad`: belgenin bayiye giden adı."""
     no, rev = ie.get("is_emri_no"), int(ie.get("revizyon") or 1)
     pdf, gorsel = dosya["pdf"], dosya["gorsel"]
     satirlar = []
@@ -2125,7 +2126,7 @@ def _plan_satirlari(gelen: dict, ie: dict, metin: str, dosya: dict, katman: bool
                         giden_gorsel(gelen, Path(gorsel["file"]), gorsel["filename"], metin, 0, gorsel["sha256"], no, rev))
     else:
         satirlar.append(giden_metin(gelen, metin.replace("plan görseli ve PDF aşağıda", "PDF aşağıda"), 0))
-    satirlar.append(giden_belge(gelen, pdf, dosya["ad"], f"{no} r{rev:02d}" + (" · ÖN ONAYA SUNULAN TASLAK" if taslak else ""), 0, no, rev, _sha(pdf)))
+    satirlar.append(giden_belge(gelen, pdf, ad or dosya["ad"], f"{no} r{rev:02d}" + (" · ÖN ONAYA SUNULAN TASLAK" if taslak else ""), 0, no, rev, _sha(pdf)))
     return satirlar
 
 
@@ -2147,12 +2148,12 @@ KILAVUZ_METNI = "*Portman Kullanım Kılavuzu*\nDört yolu adım adım gösterir
 KILAVUZ_DUGMESI = "Kılavuzu aç"
 
 
-def kilavuz_satiri(gelen: dict, settings: dict) -> dict | None:
+def kilavuz_satiri(gelen: dict, settings: dict, sira: int = 0) -> dict | None:
     """Kılavuzun bağlantı düğmesi; adres ayarda yoksa (`kilavuz.url`, yalnız https) None."""
     url = str((settings.get("kilavuz") or {}).get("url") or "")
     if not settings.get("mesaj_katmani") or not re.fullmatch(r"https://[^\s\"'<>]{4,500}", url):
         return None
-    return giden_etkilesim(gelen, KILAVUZ_METNI, 0, baglanti={"metin": KILAVUZ_DUGMESI, "url": url})
+    return giden_etkilesim(gelen, KILAVUZ_METNI, sira, baglanti={"metin": KILAVUZ_DUGMESI, "url": url})
 
 
 _NASIL_SOZU = re.compile(r"^(portman |bu |sistem |bu sistem |burasi |siz )?nasil (calisir|calisiyor|calisiyorsunuz|kullanilir|kullanirim|kullanacagim)$"

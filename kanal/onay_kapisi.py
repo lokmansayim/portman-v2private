@@ -143,11 +143,12 @@ def _kod(k: dict) -> str:
 
 def plan_bilgisi(d: dict, katalog) -> str:
     """Lokman'ın ve mühendisin mesajındaki ev satırları (`standart_adimi` özetiyle aynı kaynaktan)."""
+    import adim as AD
     import standart_adimi as SA
     ev, cati = SA._ev_ve_cati(d, katalog)
     ie, st = d.get("son_is_emri") or {}, d.get("standart_adimi") or {}
     sd, degisiklik = SA.standart_disi(ie, st.get("bo") or {}), SA._plan_degisikligi(ie)
-    p = [f"Ev: {ev}"] + ([f"Çatı: {cati}"] if cati else []) + ([f"Plan değişikliği: {degisiklik}"] if degisiklik else [])
+    p = [f"Ev: {ev}"] + ([f"Çatı: {cati}"] if cati else []) + ([f"Plan değişikliği: {AD.degisiklik_yazisi(degisiklik)}"] if degisiklik else [])
     p.append(f"Standart dışı: {', '.join(sd)}" if sd else "Özellikler: standart")
     notlar = [str(x.get("metin") or "") for x in d.get("yapilamayan") or []]
     return "\n".join(p + ([f"Botun yapamadığı istek: {'; '.join(notlar)}"] if notlar else []))
@@ -239,7 +240,7 @@ def _kapat(cikti: dict, kapi: dict, durum: str, **alan) -> None:
     cikti["kapi_guncelle"].append((kapi["id"], {"durum": durum, "karar_zamani": Depo.SIMDI, "bekleyen": None, "konusma": None, **alan}, ACIK))
 
 
-def isle(depo: Depo, gelen: dict, k, bulunan: dict, settings: dict) -> dict:
+def isle(depo: Depo, gelen: dict, k, bulunan: dict, settings: dict, katalog=None) -> dict:
     """Düğmeler ve mühendisin notu (LLM yok). `gelen`: Lokman'ın düğmesinde bayi adına, mühendiste kendi mesajı. `k`: o konuşma."""
     c, kapi, islem = _bos_cikti(), bulunan["kapi"], bulunan["islem"]
     rol = "MUHENDIS" if bulunan["tur"] == "muhendis" else "PATRON"
@@ -262,7 +263,7 @@ def isle(depo: Depo, gelen: dict, k, bulunan: dict, settings: dict) -> dict:
         _kapat(c, kapi, "degisti")
         return bitir("bayi planı değiştirdi", _satir(gelen, KAPANDI.format(e=e), rol))
     if islem == "dogru":
-        _dogru(depo, k, kapi, c)
+        _dogru(depo, k, kapi, c, katalog)
         return bitir("doğru", _satir(gelen, f"Kaydettim: {e} doğru. Bayiye yazdım. Teklif sizde.", rol))
     if islem == "duzelt":
         c["kapi_guncelle"].append((kapi["id"], {"bekleyen": "patron_notu", "bekleyen_zamani": Depo.SIMDI, "konusma": None}, ACIK))
@@ -277,7 +278,19 @@ def isle(depo: Depo, gelen: dict, k, bulunan: dict, settings: dict) -> dict:
     return bitir("mühendise", *_muhendis_satirlari(depo, gelen, kapi), sablon, _satir(gelen, f"{e} mühendise gitti. Cevabı size yazarım.", rol))
 
 
-def _dogru(depo: Depo, k, kapi: dict, c: dict) -> None:
+def sonuc_metni(d: dict, katalog, duzeltildi: bool) -> str:
+    """Bayiye giden sonuç (onaylı akış, r04): "PA-06, çatı kırma, iç duvar 100 mm." """
+    import adim as AD
+    import standart_adimi as SA
+    ie, (ev, cati) = d.get("son_is_emri") or {}, SA._ev_ve_cati(d, katalog)
+    sd = SA.standart_disi(ie, (d.get("standart_adimi") or {}).get("bo") or {})
+    ad = ev.split(", ")[0] if katalog.aday(str((ie.get("talep") or {}).get("kaynak") or "")) is not None else AD.plan_adi(ie, katalog, rev=False)
+    ne = ", ".join([ad] + ([f"çatı {cati}"] if cati else []) + sd)
+    return f"*Planınız kontrol edildi*\n{ne}.\n" + ("PortatifEv planınızı düzeltti. Son çizim ektedir. Uymayan yer varsa yazın.\n" if duzeltildi else "") \
+        + "Teklifiniz hazırlanıyor. PDF olarak bu sohbete gelir."
+
+
+def _dogru(depo: Depo, k, kapi: dict, c: dict, katalog) -> None:
     """Bayiye onay. Plan kontrolde düzeltildiyse yeni çizim ve PDF de gider; bayinin penceresi kapandıysa onaylı "bilgi hazır" şablonu."""
     no, rev = kapi["is_emri_no"], int(kapi["rev"])
     e, st = etiket(no, rev), k.d["standart_adimi"]
@@ -286,17 +299,15 @@ def _dogru(depo: Depo, k, kapi: dict, c: dict) -> None:
     k.d["onaylanan"] = [no, rev]
     k.not_dus("kural", f"onay kapısı: Lokman planı doğruladı ({e})")
     cipa = {"id": kapi["cipa_mesaj_id"], "sender": kapi["bayi"]}
-    if rev == int(kapi["bayi_rev"]):
-        satirlar = [W.giden_metin(cipa, f"Planınız onaylandı ({e}). Teklifiniz hazırlanıyor; PortatifEv bu sohbete gönderir.", 0)]
-    else:
-        satirlar = [W.giden_metin(cipa, f"PortatifEv planınızı kontrol etti ve düzeltti. Son çizim ektedir ({e}). Teklifiniz bu çizimle hazırlanıyor. "
-                                        "Uymayan yer varsa yazın.", 0)]
+    duzeltildi = rev != int(kapi["bayi_rev"])
+    satirlar = [W.giden_metin(cipa, sonuc_metni(k.d, katalog, duzeltildi), 0)]
+    if duzeltildi:
         dosya = W.plan_dosyalari(k, None)
         if dosya and dosya["gorsel"]:
             g = dosya["gorsel"]
             satirlar.append(W.giden_gorsel(cipa, Path(g["file"]), g["filename"], e, 0, g["sha256"], no, rev))
         if dosya:
-            satirlar.append(W.giden_belge(cipa, dosya["pdf"], dosya["ad"], e, 0, no, rev, W._sha(dosya["pdf"])))
+            satirlar.append(W.giden_belge(cipa, dosya["pdf"], AD.pdf_adi(k.d["son_is_emri"], katalog), e, 0, no, rev, W._sha(dosya["pdf"])))
     sablon = S.bayi_bilgi_hazir_satiri(cipa["id"], 0, kapi["bayi"], depo.gelen_bayisi(kapi["bayi"]), kaynak="sistem")
     sablon["pencere_kapaliysa"] = True
     c["cipa_satirlari"].append({"mesaj_id": cipa["id"], "satirlar": [{**s, "kaynak": "sistem"} for s in [satirlar[0], sablon, *satirlar[1:]]]})

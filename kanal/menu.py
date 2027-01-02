@@ -121,6 +121,10 @@ def _satir(p: dict, katalog, k) -> dict:
     from beyin import numara
     musteri = numara.maskele(" ".join(str((ie.get("talep") or {}).get("musteri_adi") or "").split()))[:28]
     kisa = no if len(no) <= 24 else no.removeprefix("PM-")
+    if getattr(k, "adimli", False):                    # D-288: satırın adı evin adıdır ("PA-06 r02" / "onay bekliyor · Ayşe Kaya · 2+1 · 87 m²")
+        import adim as AD
+        return {"id": f"p:{no}:{p['rev']}", "baslik": AD.plan_adi(ie, katalog)[:24],
+                "aciklama": " · ".join(x for x in (DURUM.get(_durum(p, k)), musteri, _plan_ozeti(ie, katalog)) if x)}
     return {"id": f"p:{no}:{p['rev']}", "baslik": kisa if len(kisa) <= 24 else "…" + kisa[-23:],
             "aciklama": " · ".join(x for x in (musteri, _plan_ozeti(ie, katalog), f"r{int(p['rev']):02d}", DURUM.get(_durum(p, k))) if x)}
 
@@ -134,19 +138,48 @@ def _planlar(depo, gelen: dict, settings: dict, k) -> dict:
     return W.giden_etkilesim(gelen, PLANLAR, 1, liste={"dugme": "Önceki planlarım", "bolumler": [{"baslik": "Planlarınız", "satirlar": satirlar}]})
 
 
-def _plan(depo, gelen: dict, k) -> list[dict]:
+def _plan(depo, gelen: dict, k, settings: dict) -> list[dict]:
     """Seçilen planın görseli ve PDF'i. Düğmeler yalnız konuşmanın onay bekleyen planında gelir; başka bayinin planı bulunamaz."""
     no, rev = PLAN_KIMLIGI.match(gelen["reply_id"]).groups()
     p = depo.planin_kaydi(gelen["sender"], no, int(rev))
     if p is None:
         return []
     durum = _durum(p, k)
+    if getattr(k, "adimli", False) and (p["is_emri"].get("yapi") or {}).get("sistem") != "celik":
+        return _plan_adimiyla(depo, gelen, k, settings, p, durum)
     metin = f"Planınız: {no} r{int(rev):02d}" + (f", {DURUM[durum]}." if durum in DURUM else ".")
     acik = _acik_plan(p, k)
     if not acik and _devam_edilir(p, durum, k):
         metin, acik = _devam(p, k), True
     return W.plan_dosya_satirlari(gelen, p["is_emri"], Path(p["pdf_yolu"]), metin, W.plan_dugmeleri(k) if acik else [],
                                   taslak=acik and W.onay_dugmesi_gerekir(k))
+
+
+def _plan_adimiyla(depo, gelen: dict, k, settings: dict, p: dict, durum: str) -> list[dict]:
+    """D-288 (onaylı akış r04, "Plan kaybolmaz"): seçilen plan kaldığı adımdan sürer. Plan onay bekliyorsa Adım 3, özet bekliyorsa Adım 5 gelir;
+    öteki adımda planın ardından o adımın düğmeleri ya da formu. Kapanmış plan yalnız görüntülenir."""
+    import adim as AD
+    import standart_adimi as SA
+    katalog = W.katalog_nesnesi(settings, kabul_edilmis=depo.kabul_edilmis_adaylar())
+    ad, acik, oteki = AD.plan_adi(p["is_emri"], katalog), _acik_plan(p, k), None
+    if not acik and _devam_edilir(p, durum, k):
+        eski = k.d.get("son_is_emri") or {}
+        oteki = AD.plan_adi(eski, katalog) if k.d.get("asama") == "onay_bekliyor" and eski.get("is_emri_no") else None
+        _devam(p, k)
+        acik = True
+    metin, du = f"{ad}, {DURUM[durum]}." if durum in DURUM else f"{ad}.", AD.durak(k, katalog) if acik else None
+    adim = AD.adim_no(k.d) if acik else ""
+    if adim == "plan":
+        metin, du = f"{AD.baslik(3)}\n{ad}\n{AD.PLAN_SONU}", None
+    elif adim == "ozet":
+        metin, du = SA.ozet_metni(k.d, katalog), None
+    elif du and not du.get("butonlar") and not du.get("form"):
+        metin, du = f"{metin}\n{du['metin']}", None
+    if oteki:
+        metin += f"\n\nÖteki planınız ({oteki}) \"Planlarım\" listesinde duruyor."
+    satirlar = W.plan_dosya_satirlari(gelen, p["is_emri"], Path(p["pdf_yolu"]), metin, W.plan_dugmeleri(k) if acik else [],
+                                      taslak=acik and W.onay_dugmesi_gerekir(k), ad=AD.pdf_adi(p["is_emri"], katalog))
+    return satirlar + ([W.adim_satiri(gelen, k, du["metin"], du.get("form"), du.get("butonlar"), gelen.get("bayi"), settings)] if satirlar and du else [])
 
 
 def _form_plani_no(k) -> list | None:
@@ -176,20 +209,22 @@ def _devam(p: dict, k) -> str:
 # ───────────────────────── iş ─────────────────────────
 def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
     """Menü isteğinin cevabı ({"satirlar", "sonuc"}). Konuşmanın durumunu yalnız "yeni" değiştirir (açık taslak kapanır)."""
+    import adim as AD                                 # D-288: altı adımlı akış açıksa metinler onun
     import standart_adimi as SA
     from beyin.karar import ORNEK_METNI
+    adimli = AD.acik(settings)
     if komut == "nasil":
         return W.isle({**gelen, "type": "text", "text": "Nasıl çalışır?", "reply_id": None}, settings, k=k)
     kim = f"{(gelen.get('bayi') or {}).get('ad') or gelen.get('name') or ''} ({W.maske(gelen['sender'])})"
     sonuc, yeniden = {"eylem": "cevapla", "gerekce": f"menü: {komut}"}, None
-    k.istek_notu = SA.acik(settings)
+    k.istek_notu, k.adimli = SA.acik(settings), adimli
     if komut == "menu":
         satirlar = [W.giden_etkilesim(gelen, MENU, 1, liste={"dugme": "Menüyü aç", "bolumler": [{"baslik": "Menü", "satirlar": [
             {"id": f"m:{ad}", "baslik": baslik, "aciklama": aciklama} for ad, baslik, aciklama in MENU_SATIRLARI]}]})]
     elif komut == "evler":
         if W.form_kimligi(settings, "album"):
             import talep_formu as TF
-            satirlar = [W.giden_form(gelen, album.DAVET, 1, "album", settings, TF.album_tokeni(W.satir_id(gelen["id"], 0)[4:16]), {})]
+            satirlar = [W.giden_form(gelen, AD.ALBUM_MESAJI if adimli else album.DAVET, 1, "album", settings, TF.album_tokeni(W.satir_id(gelen["id"], 0)[4:16]), {})]
         else:
             satirlar = [W.giden_metin(gelen, album.ALBUMSUZ, 1)]
     elif komut == "form" and not gelen.get("reply_id") and not gelen["text"].lstrip().startswith("/") and (SA.aktif(k.d) or {}).get("durum") == "form" \
@@ -200,14 +235,14 @@ def isle(depo, gelen: dict, k, settings: dict, komut: str) -> dict:
             k.sifirla(); k.not_dus("kural", "menü: yeni ev planı istendi, açık taslak kapandı")
         taslak = (k.d.get("taslak") if k.d.get("asama") == "topluyor" else None) or None
         fs = W.talep_formu_sunusu(gelen, gelen.get("bayi"), taslak, settings)
-        satirlar = [W.form_satiri(gelen, FORM_DAVETI, fs, settings) if fs is not None else W.giden_metin(gelen, FORMSUZ.format(ornek=ORNEK_METNI), 1)]
+        satirlar = [W.form_satiri(gelen, AD.ILK_MESAJ if adimli else FORM_DAVETI, fs, settings) if fs is not None else W.giden_metin(gelen, FORMSUZ.format(ornek=ORNEK_METNI), 1)]
     elif komut == "cizim":
         satirlar = [W.giden_metin(gelen, CIZIM_IST if W.gorsel_acik(settings) else CIZIM_KAPALI, 1)]
     elif komut == "planlarim":
         satirlar = [_planlar(depo, gelen, settings, k)]
     elif komut == "plan":
         onceki = _form_plani_no(k)
-        satirlar = _plan(depo, gelen, k) or [W.giden_metin(gelen, PLAN_BULUNAMADI, 1)]
+        satirlar = _plan(depo, gelen, k, settings) or [W.giden_metin(gelen, PLAN_BULUNAMADI, 1)]
         sonuc["buton"] = gelen["reply_id"]
         yeniden = _form_plani_no(k) if _form_plani_no(k) != onceki else None
     else:
