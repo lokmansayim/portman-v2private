@@ -27,6 +27,7 @@ from shapely.geometry import LineString, Point, box
 from shapely.prepared import prep
 
 from . import geometry as G
+from . import tefris as TF
 from . import veranda as VR
 from .katalog import Katalog, pencere_turu
 
@@ -179,6 +180,10 @@ class Cizici:
             doc.layers.add("VERANDA_PANEL", color=8, linetype="Continuous")
         if (plan.is_emri.get("cati") or {}).get("parapet") is not None:             # BK-152 (D-260): katman yalnız parapetli planda
             doc.layers.add("ON_PARAPET", color=7, linetype="Continuous")
+        self.tefris = []                                    # İE-54 (D-295): mobilya yalnız `cikti.tefris` yazan planda (katman da)
+        if (plan.is_emri.get("cikti") or {}).get("tefris") is not None:
+            self.tefris = TF.yerlestir(plan)
+            doc.layers.add(TF.KURAL["katman"], color=TF.KURAL["cad_rengi"], linetype="Continuous")
         doc.styles.add("PORTMAN", font=FONT)
         for style in doc.styles:
             style.dxf.font = FONT
@@ -631,6 +636,8 @@ class Cizici:
             msp.add_line((x0 + ox, y0 + oy), (x1 + ox, y1 + oy), dxfattribs={"layer": "ACIK_SINIR"})
         if not montaj:
             self._kiris_profilleri(ox, oy)
+        if aks:
+            self._tefris(ox, oy)
         # mahaller
         etiketler, yerlesecek, nis_yazilari, zincir_h = {}, [], {}, set()
         for ad, m in plan.mahaller.items():
@@ -788,6 +795,10 @@ class Cizici:
                     if g.dxftype() == "LINE": sert.append(self._cizgi_kutusu(g.dxf.start, g.dxf.end))
                     elif g.dxftype() == "MTEXT": sert.append(self._yazi_kutusu(g.text, g.dxf.insert, g.dxf.char_height, g.dxf.get("rotation", 0.0)))
             elif t == "INSERT":
+                if self.tefris and e.dxf.layer == TF.KURAL["katman"]:   # İE-54 (D-295): mobilya yazıya engel
+                    bb = ebbox.extents(e.virtual_entities())
+                    sert.append((bb.extmin.x, bb.extmin.y, bb.extmax.x, bb.extmax.y))
+                    continue
                 for g in e.virtual_entities():
                     if g.dxftype() != "INSERT": continue
                     if g.dxf.layer == "IC_KAPILAR":
@@ -795,13 +806,16 @@ class Cizici:
                         if k: yumusak.append(k)
                     elif g.dxf.layer == "PENCERE":              # pencere ölçü yazısı ("120/180") verandaya bakan duvarda mahalin içine düşer (hakem, 29 Ekim)
                         sert.extend(self._pencere_yazilari(g))
+        tefrisli = TF.banyolar(self.tefris) if aks else set()   # tek satır yazı yalnız banyoda; mutfağın odasında yazı iki satır (D-296)
+        kanatlar = [(k[0] + ox, k[1] + oy, k[2] + ox, k[3] + oy) for t_ad in sorted(tefrisli) for k in (p.bounds for p in TF.kapi_supurmeleri(self.plan, t_ad))]
         for ad, m, poly, cx, cy, h, rot in yerlesecek:
             alan = f"{m.alan_m2:.2f}".replace(".", ",") + " m²"
+            yan = ad in tefrisli                                # İE-54 (D-295): mobilyalı odada ad ve m² yan yana, tek satır (eskizdeki gibi)
             nis = None if aks else nis_yazilari.get(ad)
             ic = poly.buffer(-3.0)
             x0, y0, x1, y1 = poly.bounds
             sinir = (x0 + ox - 200, y0 + oy - 50, x1 + ox + 200, y1 + oy + 50)
-            s_yakin = [k for k in sert if self._kesisir(k, sinir)]
+            s_yakin = [k for k in sert + (kanatlar if yan else []) if self._kesisir(k, sinir)]
             y_yakin = [k for k in yumusak if self._kesisir(k, sinir)]
             adim = self.ETIKET_ADIM_CM
             adaylar = sorted(((x0 + i * adim, y0 + j * adim) for i in range(int((x1 - x0) / adim) + 1) for j in range(int((y1 - y0) / adim) + 1)),
@@ -810,7 +824,7 @@ class Cizici:
             ic = prep(ic)
             en_iyi = None
             for hh in sorted({max(14.0, h * f) for f in (1.0, 0.9, 0.8, 0.7, 0.0)}, reverse=True):
-                grup0 = self._etiket_grubu(ad, alan, nis, 0.0, 0.0, hh, rot)       # yazı enleri bir kez; adaylarda kaydırılır
+                grup0 = self._etiket_grubu(ad, alan, nis, 0.0, 0.0, hh, rot, yan)  # yazı enleri bir kez; adaylarda kaydırılır
                 for px, py_ in adaylar:
                     kutular = [(k[0] + px + ox, k[1] + py_ + oy, k[2] + px + ox, k[3] + py_ + oy) for k in grup0]
                     puan = (sum(self._ortusme(k, o) for k in kutular[:2] for o in s_yakin),
@@ -824,7 +838,7 @@ class Cizici:
                 u = f"{ad}: adı ve m²'si mahalin içine sığmadı; ortasına 14 boyla yazıldı, duvara taşabilir"
                 if u not in self.plan.uyarilar: self.plan.uyarilar.append(u)
             px, py_, hh = (en_iyi[1], en_iyi[2], en_iyi[3]) if en_iyi else (cx, cy, 14.0)
-            (ax, ay), (mx, my), np_ = self._etiket_yerleri(px, py_, hh, rot)
+            (ax, ay), (mx, my), np_ = self._etiket_yerleri(px, py_, hh, rot) if not yan else self._etiket_yan_yana(ad, alan, px, py_, hh, rot)
             self.text(ad, (ax + ox, ay + oy), hh, "ODA_ADLARI", rot=rot)
             self.text(alan, (mx + ox, my + oy), min(20, hh), "ODA_ADLARI", rot=rot)
             if nis: self.text(nis, (np_[0] + ox, np_[1] + oy), 13, "ODA_ADLARI", rot=rot)
@@ -864,8 +878,17 @@ class Cizici:
         return (cx, cy + 14), (cx, cy - 18), (cx, cy + 14 + h / 2 + 22)
 
     @classmethod
-    def _etiket_grubu(cls, ad, alan, nis, cx, cy, h, rot):
+    def _etiket_yan_yana(cls, ad, alan, cx, cy, h, rot):
+        """Ad ve m² tek satırda: ad solda, m² sağda (90°'de okuma yönünde). Yazılar iki ayrı varlık, m² yazısı aynen denetlenir."""
+        a, b, ara = cls.yazi_eni(ad, h), cls.yazi_eni(alan, min(20, h)), 0.8 * h
+        ka, kb = -(b + ara) / 2, (a + ara) / 2
+        return ((cx, cy + ka), (cx, cy + kb), None) if rot else ((cx + ka, cy), (cx + kb, cy), None)
+
+    @classmethod
+    def _etiket_grubu(cls, ad, alan, nis, cx, cy, h, rot, yan=False):
         (ax, ay), (mx, my), (nx, ny) = cls._etiket_yerleri(cx, cy, h, rot)
+        if yan:
+            (ax, ay), (mx, my), _ = cls._etiket_yan_yana(ad, alan, cx, cy, h, rot)
         grup = [cls._yazi_kutusu(ad, (ax, ay), h, 90.0 if rot else 0.0), cls._yazi_kutusu(alan, (mx, my), min(20, h), 90.0 if rot else 0.0)]
         if nis: grup.append(cls._yazi_kutusu(nis, (nx, ny), 13, 90.0 if rot else 0.0))
         return grup
@@ -1171,6 +1194,20 @@ class Cizici:
             ic = abs(y_n - fy1) < 1.0                       # gövdenin arka yüzünde: aks harfleri orada, ölçü verandanın içinde
             self.dim((ex0 + ox, y_n + oy), (ex1 + ox, y_n + oy), (0, y_n + 40 * (-yon if ic else yon) + oy), 0)
             self.dim((vx0 + ox, y_o + oy), (vx1 + ox, y_o + oy), (0, y_o - 40 * yon + oy), 0)
+
+    def _tefris(self, ox: float, oy: float) -> None:
+        """İE-54 (D-295): `cikti.tefris` odalarının mobilyası akslı kat planında (A4 ön onay çizimi), eşya başına bir blok. Blok malzeme
+        değildir (`BOM_` adı ve sayım bilgisi yok): yükleme listesine girmez. Yer `tefris.yerlestir`, biçim katalogdan."""
+        for e in self.tefris:
+            ad = "TEFRIS_" + TF.ADLAR[e["tur"]]
+            if ad not in self.doc.blocks:
+                b = self.doc.blocks.new(ad)
+                for q in TF.blok(e["tur"], e.get("en_cm"))["cizgiler"]:
+                    b.add_lwpolyline(q, dxfattribs={"layer": "0", "color": 256, "lineweight": 18})
+            self.msp.add_blockref(ad, (e["yer"][0] + ox, e["yer"][1] + oy),
+                                  dxfattribs={"layer": TF.KURAL["katman"], "rotation": e["rot"], "xscale": -1.0 if e["ayna"] else 1.0})
+        for _e, kisa, _acik, (x, y) in TF.makine_yazilari(self.tefris):       # İE-54 (D-296): tezgâhın altındaki iki makinenin kısa adı
+            self.text(kisa, (x + ox, y + oy), TF.MUTFAK["yazi_boyu_cm"], TF.KURAL["katman"])
 
     def _oda_olcu_zinciri(self, cepheler: list, ox: float, oy: float) -> None:
         """BK-145 (D-252; Lokman, 17 Aralık 2026 22:38:01 UTC: "gerçek mimari çizimlerdeki gibi oda ölçülerini dıştan verebilirsin"; 22:40:42
