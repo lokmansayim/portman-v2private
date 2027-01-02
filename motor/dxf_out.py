@@ -806,7 +806,7 @@ class Cizici:
                         if k: yumusak.append(k)
                     elif g.dxf.layer == "PENCERE":              # pencere ölçü yazısı ("120/180") verandaya bakan duvarda mahalin içine düşer (hakem, 29 Ekim)
                         sert.extend(self._pencere_yazilari(g))
-        tefrisli = {e["mahal"] for e in self.tefris} if aks else set()
+        tefrisli = TF.banyolar(self.tefris) if aks else set()   # tek satır yazı yalnız banyoda; mutfağın odasında yazı iki satır (D-296)
         kanatlar = [(k[0] + ox, k[1] + oy, k[2] + ox, k[3] + oy) for t_ad in sorted(tefrisli) for k in (p.bounds for p in TF.kapi_supurmeleri(self.plan, t_ad))]
         for ad, m, poly, cx, cy, h, rot in yerlesecek:
             alan = f"{m.alan_m2:.2f}".replace(".", ",") + " m²"
@@ -1202,10 +1202,12 @@ class Cizici:
             ad = "TEFRIS_" + TF.ADLAR[e["tur"]]
             if ad not in self.doc.blocks:
                 b = self.doc.blocks.new(ad)
-                for q in TF.BLOKLAR[e["tur"]]["cizgiler"]:
+                for q in TF.blok(e["tur"], e.get("en_cm"))["cizgiler"]:
                     b.add_lwpolyline(q, dxfattribs={"layer": "0", "color": 256, "lineweight": 18})
             self.msp.add_blockref(ad, (e["yer"][0] + ox, e["yer"][1] + oy),
                                   dxfattribs={"layer": TF.KURAL["katman"], "rotation": e["rot"], "xscale": -1.0 if e["ayna"] else 1.0})
+        for _e, kisa, _acik, (x, y) in TF.makine_yazilari(self.tefris):       # İE-54 (D-296): tezgâhın altındaki iki makinenin kısa adı
+            self.text(kisa, (x + ox, y + oy), TF.MUTFAK["yazi_boyu_cm"], TF.KURAL["katman"])
 
     def _oda_olcu_zinciri(self, cepheler: list, ox: float, oy: float) -> None:
         """BK-145 (D-252; Lokman, 17 Aralık 2026 22:38:01 UTC: "gerçek mimari çizimlerdeki gibi oda ölçülerini dıştan verebilirsin"; 22:40:42

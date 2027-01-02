@@ -59,7 +59,8 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
     ax.set_xlim(bx0 - pay, bx1 + pay); ax.set_ylim(by0 - pay - 60, by1 + pay + 30)
     # mahaller
     esyalar = TF.yerlestir(plan)                 # İE-54 (D-295): mobilya yalnız `cikti.tefris` yazan planda (yoksa boş liste)
-    tefrisli = {e["mahal"] for e in esyalar}
+    tefrisli = TF.banyolar(esyalar)              # yazısı tek satır, pencere ölçüsü dışarıda olan odalar
+    mutfak = [e for e in esyalar if e["tur"] in TF.ODA_ESYASI["mutfak"]]        # İE-54 (D-296)
     etiketler = []                               # (oda çokgeni, ad yazısı, m² yazısı, ad yazısının y'si): çizimden sonra sığdırılır
     tek_satir = []                               # İE-54: mobilyalı odanın tek satır yazısı ("BANYO · 3,4 m²"): yeri çizimden sonra seçilir
     for ad, m in plan.mahaller.items():
@@ -98,7 +99,7 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
                 x0, y0, x1, y1 = p.bosluk_dortgeni(ac_)
                 if ac_.tur == "pencere":
                     ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, facecolor="white", edgecolor=PENCERE, linewidth=1.2, zorder=4))
-                    disarida = ac_.mahal in tefrisli        # İE-54 (D-295): mobilyalı odada pencere ölçüsü duvarın dışında, eşyaya binmez
+                    disarida = ac_.mahal in tefrisli        # İE-54 (D-295): banyoda pencere ölçüsü duvarın dışında, eşyaya binmez
                     if d.yon == "x":
                         ust = (d.c < H / 2) != disarida
                         ax.plot([x0, x1], [(y0 + y1) / 2] * 2, color=PENCERE, linewidth=1.0, zorder=5)
@@ -142,6 +143,8 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
     for e in esyalar:                            # İE-54 (D-295): mobilya çizgileri (yer ve biçim A4 çizimiyle aynı kaynaktan)
         for q in TF.cizgiler(e):
             ax.plot([a for a, _ in q], [b for _, b in q], color=TF.KURAL["gorsel_rengi"], linewidth=1.0, zorder=6, solid_capstyle="round")
+    for _e, _kisa, acik, (x, y) in TF.makine_yazilari(esyalar):
+        ax.text(x, y, acik, ha="center", va="center", fontsize=YAZI_EN_KUCUK_PT, color=TF.KURAL["gorsel_rengi"], zorder=7)
     # dış ölçüler
     oy = by0 - pay * 0.55
     ax.annotate("", xy=(0, oy), xytext=(W, oy), arrowprops=dict(arrowstyle="|-|", color=OLCU, lw=1.0, mutation_scale=4), zorder=6)
@@ -157,7 +160,7 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
             fontsize=8, color="#666666", zorder=6)
     if G.yeni_anahtar_var(ie):                   # anahtarsız İş Emri (P6001, 6×8, Yan) bayt bayt eski yoldan (İE-11)
         try:
-            _mahal_yazilarini_sigdir(fig, ax, etiketler, _duvar_ve_pencereler(plan))
+            _mahal_yazilarini_sigdir(fig, ax, etiketler, _duvar_ve_pencereler(plan, mutfak))
         except Exception as e:                   # sığdırma hatası görseli düşürmez; görsel yine yazılır
             import warnings
             warnings.warn(f"plan görseli: mahal yazısı sığdırılamadı ({type(e).__name__}: {e})")
@@ -200,8 +203,9 @@ def _tefrisli_yazilar(fig, ax, tek_satir, duvar, esyalar, kanatlar) -> None:
 YAZI_EN_KUCUK_PT = 7.0                           # mahal yazısı en çok bu boya küçülür (pencere ölçüsü yazısının boyu)
 
 
-def _duvar_ve_pencereler(plan):
-    """Plan görselinde yazının binmemesi gereken koyu ve mavi yerler: duvar panoları, köşeler, kubbe bandı, dikmeler, pencere boşlukları."""
+def _duvar_ve_pencereler(plan, esyalar=()):
+    """Plan görselinde yazının binmemesi gereken koyu ve mavi yerler: duvar panoları, köşeler, kubbe bandı, dikmeler, pencere boşlukları;
+    verilirse mobilya (İE-54)."""
     from shapely.geometry import box, Polygon as SPolygon
     from shapely.ops import unary_union
     parcalar = []
@@ -210,7 +214,7 @@ def _duvar_ve_pencereler(plan):
             parcalar += [box(*r) for r in p.rects()]
             parcalar += [box(*p.bosluk_dortgeni(a)) for a in p.aciklar if a.tur == "pencere"]
     parcalar += [box(*k.rect) for k in plan.koseler] + [box(*r) for r in plan.dikmeler]
-    parcalar += [SPolygon(kb["bant"]) for kb in plan.kubbeler]
+    parcalar += [SPolygon(kb["bant"]) for kb in plan.kubbeler] + [box(*e["kutu"]) for e in esyalar]
     return unary_union(parcalar) if parcalar else None
 
 

@@ -85,8 +85,9 @@ def cizim(tmp_path_factory):
 
 
 def test_kural_satiri():
-    assert GIRDI == [EV] and TF.KURAL == DEGER and DEGER["odalar"] == ["banyo"]
-    assert set(TF.ADLAR) == set(TF.BLOKLAR) == {"klozet", "dus", "lavabo"}
+    """Kuralı olan odalar: banyo (D-295) ve mutfak (D-296, `test_d296_mutfak_tefrisi.py`)."""
+    assert GIRDI == [EV, "testler/motor/veri/D296_P6001_mutfak.json"] and TF.KURAL == DEGER and DEGER["odalar"] == ["banyo", "mutfak"]
+    assert set(TF.BLOKLAR) == {"klozet", "dus", "lavabo", "buzdolabi", "ocak", "evye"} and set(TF.ADLAR) == set(TF.BLOKLAR) | {"tezgah", "bulasik", "camasir"}
 
 
 def test_hedefle_ayni(cizim):
@@ -203,7 +204,8 @@ def test_bloklar_katalogdan():
     from araclar import tefris_bloklari as B
     assert json.loads(B.CIKTI.read_text(encoding="utf-8")) == json.loads(json.dumps(B.veri()))
     en = {ad: (b["en_cm"], b["derinlik_cm"]) for ad, b in TF.BLOKLAR.items()}
-    assert en == {"klozet": (44.0, 70.4), "dus": (80.0, 80.0), "lavabo": (60.0, 50.0)}
+    assert en == {"klozet": (44.0, 70.4), "dus": (80.0, 80.0), "lavabo": (60.0, 50.0), "buzdolabi": (70.0, 65.0), "ocak": (60.0, 61.5),
+                  "evye": (100.0, 50.0)}
 
 
 def _aynala(e):
@@ -239,16 +241,16 @@ def test_denetim_bozuk_esyayi_yakalar(cizim, ad, islem, hata):
 
 
 def test_depoda_baska_ev_tasimiyor():
-    """Yeni kural yalnız bu eve anahtarla girer: depodaki öteki İş Emri'lerinde anahtar yok."""
+    """Yeni kural yalnız bu eve anahtarla girer (banyo ve mutfak girdisi): depodaki öteki İş Emri'lerinde anahtar yok."""
     tasiyan = []
     for desen in TARANAN:
         for yol in sorted(KOK.glob(desen)):
             if '"tefris"' in yol.read_text(encoding="utf-8", errors="ignore"):
                 tasiyan.append(str(yol.relative_to(KOK)))
-    assert tasiyan == [EV]
+    assert tasiyan == GIRDI
 
 
-@pytest.mark.parametrize("deger", [["mutfak"], "banyo", ["banyo", "banyo"], [], ["Banyo"]])
+@pytest.mark.parametrize("deger", [["salon"], "banyo", ["banyo", "banyo"], [], ["Banyo"]])
 def test_yanlis_yazim_acik_hata(deger):
     """K21: onaysız oda, liste olmayan değer, tekrar ve boş liste sessizce yutulmaz."""
     ie = _ie(); ie["cikti"]["tefris"] = deger
