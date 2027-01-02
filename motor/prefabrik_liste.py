@@ -436,7 +436,8 @@ def yan_kenar_araliklari(poly, e: str, c: float, acik: list[tuple[float, float]]
 
 def ic_kiris_hatlari(plan) -> list[tuple]:
     """İki kapalı oda arasındaki duvarsız sınırın kirişleri (İş Emri `acik_sinirlar`; liste `ic_kirisler_cm`): (x0, y0, x1, y1) hat
-    parçaları, Motor çerçevesinde, aks arası. Liste boyu ve ön onay çizimi (D-140) bu işlevden okur (D-28 madde 1)."""
+    parçaları, Motor çerçevesinde, aks arası. Liste boyu ve ön onay çizimi (D-140) bu işlevden okur (D-28 madde 1). `"kiris": false` yazan
+    sınırda kiriş yoktur (D-298; `plan.kirissiz_sinirlar`)."""
     from . import geometry as G
     from shapely.geometry import Point
 
@@ -447,6 +448,8 @@ def ic_kiris_hatlari(plan) -> list[tuple]:
     acik_g = [m.poly for m in acik if m.poly is not None]
     hatlar = {}
     for x0, y0, x1, y1 in plan.acik_sinir_cizgileri:
+        if (x0, y0, x1, y1) in plan.kirissiz_sinirlar:
+            continue
         orta = Point((x0 + x1) / 2, (y0 + y1) / 2)
         if any(g_.distance(orta) < 0.5 for g_ in acik_g):
             continue

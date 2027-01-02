@@ -1,0 +1,74 @@
+{
+ "sema": "portman.proje_fiyat/1",
+ "kod": "TK-31",
+ "dayanak": "CRM'in fiyat vermediği 10 kalem Aralık 2026 bayi fiyat listesinden (D-194, `kurallar/fiyat/istisna/2026-12_bayi_listesi.json`), yalnız bu teklifte. Lokman, karar kartı 2 Ocak 2027 10:48:28 UTC: \"%25 kâr · 420.000 TL\" (soru: \"75 m² tam paket Eren Aykut'a hangi fiyatla gitsin? (Pencere ve vitrifiye Aralık fiyatıyla)\"; seçeneğin metni: \"Aralık fiyatları bu teklifte geçer.\").",
+ "kaynak": {
+  "kisa": "Aralık 2026 listesi (Lokman 2.1.2027)",
+  "tarih": "2027-01-02"
+ },
+ "fiyatlar": [
+  {
+   "anahtar": "Özel kutu profil (kolon) 100 × 100 | L 2500",
+   "fiyat": 1446.0,
+   "kdv": 0.1,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194); kutu profil çeyrek boy kuralıyla (D-119)"
+  },
+  {
+   "anahtar": "Kutu profil (kiriş) 100 × 100 | L 3187,5",
+   "fiyat": 2169.0,
+   "kdv": 0.1,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194); kutu profil çeyrek boy kuralıyla (D-119)",
+   "kdv_grubu": "Kutu profil"
+  },
+  {
+   "anahtar": "Kutu profil (kiriş) 100 × 100 | L 2650",
+   "fiyat": 1446.0,
+   "kdv": 0.1,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194); kutu profil çeyrek boy kuralıyla (D-119)",
+   "kdv_grubu": "Kutu profil"
+  },
+  {
+   "anahtar": "Kutu profil (kiriş) 100 × 100 | L 1395",
+   "fiyat": 723.0,
+   "kdv": 0.1,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194); kutu profil çeyrek boy kuralıyla (D-119)",
+   "kdv_grubu": "Kutu profil"
+  },
+  {
+   "anahtar": "Pencere kör kasası (120×120) | 1200 × 1200",
+   "fiyat": 237.08,
+   "kdv": 0.2,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194)"
+  },
+  {
+   "anahtar": "Pencere kör kasası (120×180) | 1200 × 1800",
+   "fiyat": 297.72,
+   "kdv": 0.2,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194)"
+  },
+  {
+   "anahtar": "PVC pencere | 120/120",
+   "fiyat": 6500.0,
+   "kdv": 0.2,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194)"
+  },
+  {
+   "anahtar": "PVC pencere | 120/180",
+   "fiyat": 8500.0,
+   "kdv": 0.2,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194)"
+  },
+  {
+   "anahtar": "PVC vasistas | 60/40",
+   "fiyat": 2000.0,
+   "kdv": 0.2,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194)"
+  },
+  {
+   "anahtar": "Vitrifiye ve batarya (duş teknesi, klozet, lavabo, batarya grubu) | takım",
+   "fiyat": 8599.7,
+   "kdv": 0.0,
+   "not": "Aralık 2026 bayi fiyat listesi (D-194)"
+  }
+ ]
+}

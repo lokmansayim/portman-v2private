@@ -1,0 +1,274 @@
+{
+ "is_emri_no": "PM-TK31-75M2",
+ "revizyon": 5,
+ "talep": {
+  "bayi": {
+   "kod": "AYKUT",
+   "ad": "Aykut Prefabrik - Eren Aykut"
+  },
+  "musteri_adi": "75 m² 2+1",
+  "metin": "Lokman, 2 Ocak 2027 09:59:14 UTC: \"sadece verandayı uzatıp 75 m² ye tamamlar mısın?\" (önce 09:58:56 \"Evet bu\": katalog sayfası PS-1074). 10:18:00 UTC, yaşam alanı ile hol arasındaki geçiş için: \"buraya profil koymana gerek yok mesafe kısa\" (D-298). 10:25:00 UTC, verandanın sağ kirişi için: \"şurada bir kayma var\"; 10:25:17, kirişsiz geçiş için: \"bu doğru\"."
+ },
+ "yapi": {
+  "sistem": "prefabrik",
+  "kat_sayisi": 1,
+  "duvar_yuksekligi_cm": 250,
+  "duvar_kalinligi_cm": {
+   "dis": 10,
+   "ic": 6
+  },
+  "olcu_kaynagi": "dis_olcu",
+  "dis_olcu_cm": {
+   "x": 1014,
+   "y": 647.5
+  },
+  "grid": {
+   "x_pano": 8,
+   "y_pano": 5
+  },
+  "kisa_kenar": "y",
+  "giris_cephesi": "on",
+  "dis_dusey_duvar": "aks_disinda",
+  "dizilim": {
+   "baslangic": "arka-sol",
+   "hiza": "izgara",
+   "dis_duvar_t_bolme": false,
+   "pencere": "oda_ortasi",
+   "kapi": "mantik",
+   "kose": "oda",
+   "dik_duvar_pencere": "tam_orta",
+   "dis_pano_dayanagi": [
+    {
+     "x": 444.25,
+     "aralik_cm": [
+      444.25,
+      632.5
+     ],
+     "cephe": "arka"
+    }
+   ]
+  },
+  "ek_akslar_cm": {
+   "x": [],
+   "y": [],
+   "x_yardimci": [
+    444.25
+   ],
+   "y_yardimci": [
+    198.25,
+    323.75
+   ]
+  }
+ },
+ "mahaller": [
+  {
+   "ad": "YAŞAM ALANI",
+   "tur": "salon",
+   "konum_cm": [
+    [
+     5,
+     10,
+     444.25,
+     512
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO",
+   "tur": "banyo",
+   "konum_cm": [
+    [
+     444.25,
+     10,
+     632.5,
+     198.25
+    ]
+   ]
+  },
+  {
+   "ad": "ANTRE + HOL",
+   "tur": "antre_hol",
+   "konum_cm": [
+    [
+     444.25,
+     198.25,
+     632.5,
+     512
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 1",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     632.5,
+     10,
+     1009,
+     323.75
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "tur": "yatak_odasi",
+   "konum_cm": [
+    [
+     632.5,
+     323.75,
+     1009,
+     637.5
+    ]
+   ]
+  },
+  {
+   "ad": "VERANDA",
+   "tur": "veranda",
+   "konum_cm": [
+    [
+     5,
+     512,
+     632.5,
+     637.5
+    ]
+   ]
+  }
+ ],
+ "acik_sinirlar": [
+  {
+   "arasi": [
+    "YAŞAM ALANI",
+    "ANTRE + HOL"
+   ],
+   "parca_cm": {
+    "x": 444.25,
+    "y": [
+     261,
+     512
+    ]
+   },
+   "kiris": false
+  }
+ ],
+ "acikliklar": [
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YAŞAM ALANI",
+   "duvar": "sol",
+   "pano": 1
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "YAŞAM ALANI",
+   "duvar": "on",
+   "pano": 2
+  },
+  {
+   "tur": "pencere",
+   "olcu": "60x40",
+   "mahal": "BANYO",
+   "duvar": "arka",
+   "pano": 0
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x120",
+   "mahal": "YATAK ODASI 1",
+   "duvar": "sag"
+  },
+  {
+   "tur": "pencere",
+   "olcu": "120x180",
+   "mahal": "YATAK ODASI 2",
+   "duvar": "on"
+  },
+  {
+   "tur": "dis_kapi",
+   "olcu": 90,
+   "arasi": [
+    "VERANDA",
+    "ANTRE + HOL"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "ANTRE + HOL",
+    "BANYO"
+   ],
+   "duvar_ucu": "sag"
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "ANTRE + HOL",
+    "YATAK ODASI 1"
+   ]
+  },
+  {
+   "tur": "ic_kapi",
+   "olcu": 82,
+   "arasi": [
+    "ANTRE + HOL",
+    "YATAK ODASI 2"
+   ]
+  }
+ ],
+ "verandalar": [
+  {
+   "cephe": "on",
+   "bas_cm": 0,
+   "bit_cm": 637.5,
+   "derinlik_cm": 149.5,
+   "nis": "VERANDA",
+   "cati": {
+    "tip": "cumba"
+   }
+  }
+ ],
+ "cati": {
+  "tip": "besik_cumba",
+  "egim_yuzde": 33,
+  "sacak_cm": 30,
+  "topuk_cm": 10,
+  "makas_yonu": "kisa_kenar",
+  "makas_ekseni": "y",
+  "makas_yeri": "pano_eki",
+  "cumbalar": [
+   {
+    "cephe": "on",
+    "veranda": "VERANDA"
+   }
+  ]
+ },
+ "cikti": {
+  "pdf": true,
+  "dxf": true,
+  "pafta": "A2",
+  "plan_olcusu": "en_boy",
+  "icerik": [
+   "aksli_plan",
+   "alanli_kopya",
+   "montaj_kopyasi",
+   "on_gorunus",
+   "cati_profili",
+   "ozellik_tablosu"
+  ]
+ },
+ "ozellikler": {
+  "Çatı Şekli": "Beşik + Cumba",
+  "Çatı Kaplaması": "Trapez"
+ },
+ "varsayimlar": [
+  "Yerleşim katalog sayfasından (PS-1074, 74 m² 2+1): dış 1014 × 648, sol gövde 522 derin, veranda 628 × 260, sağ odaların önünden 134 taşar. Motor: 1014 × 647,5; veranda 637,5 × 260, taşma 134,5 (sağ kiriş yatak odası 2 duvarının hattında: Lokman, 2 Ocak 2027 10:25:00 \"şurada bir kayma var\"; 55 m² ev PA-58 gibi).",
+  "Onaylı örnek: havuzdaki 52 m² ev (PA-57, D-109): gövde aynı 1014 × 647,5, köşe boşluğundan taşan veranda, çatısı ana çatının cumbası (D-244); burada sağ-sol aynası.",
+  "Veranda derinliği: 275 cm (katalog 260, +15 cm). Brüt 74,10 → 75,04 m²; sağ kiriş duvarın hattına alınınca (veranda eni 627,5 → 637,5) 75,19 m². Başka hiçbir ölçü değişmedi. 'Uzatmak' öne doğru okundu.",
+  "Verandanın önünde bir ara kolon var: kolon ekseni arası en çok 565 cm (D-109, Lokman kartı 16 Kasım 2026 08:42:16); katalog fotoğrafında ara kolon yok.",
+  "Yaşam alanının yan penceresi duvarın ortasında (D-121); katalogda 71 cm arkada. Banyonun 60/40'ı 444,25 aksından başlayan tam panoda (katalogla fark 20 cm).",
+  "Çatı katalog fotoğraflarından: ana beşik (mahya x boyunca), veranda üstünde öne bakan cumba. Eğim %33, saçak 30, topuk 10 (standart). Yükseklik 250, dış 100 / iç 60, trapez sac."
+ ]
+}

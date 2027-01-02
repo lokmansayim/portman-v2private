@@ -626,6 +626,7 @@ class Plan:
     dik_duvar_pencere: list = field(default_factory=list)  # D-121: makasa dik duvarda ortalanan pencereler ({duvar, once, sonra}; anahtarsız boş)
     ucu_bos_duvarlar: list = field(default_factory=list)   # D-167: ucu boşta iç duvarların duvar no'ları (`ucu_bos_duvarlar` girişi)
     ic_duvar_dis_ucu: list = field(default_factory=list)   # D-108: iç duvarın dış duvar ucunda yeniden dizilen aralıklar ({duvar, once, sonra})
+    kirissiz_sinirlar: list = field(default_factory=list)  # D-298: kirişsiz duvarsız sınırın çizgileri (`acik_sinir_cizgileri`'nden; anahtarsız boş)
 
     @property
     def panolar(self) -> list:
@@ -983,6 +984,7 @@ def _kur(is_emri: dict) -> Plan:
             raise IsEmriHatasi("Girintiler gövdeyi birden çok parçaya bölüyor: gövde tek parça olmalı")
 
     acik_ciftler, strip_sahibi, acik_parcalar = set(), {}, {}
+    kirissiz: dict = {}                                       # D-298: çift → [[None (bütün sınır) | acik_parcalar girdisi, çizgi sayısı]]
     for s in is_emri.get("acik_sinirlar", []):
         a, b = (s["arasi"] if isinstance(s, dict) else s)
         strip_sahibi[frozenset((a, b))] = (s.get("serit", a) if isinstance(s, dict) else a)
@@ -990,6 +992,14 @@ def _kur(is_emri: dict) -> Plan:
             if n not in mahaller:
                 raise IsEmriHatasi(f"Açık sınırda bilinmeyen mahal: {n}")
         parca = s.get("parca_cm") if isinstance(s, dict) else None
+        # D-298 (Lokman, 2 Ocak 2027 10:18 UTC, 75 m² ev: "buraya profil koymana gerek yok mesafe kısa"): `"kiris": false` yazan duvarsız
+        # sınıra kiriş gelmez (liste, omega, ön onay çizimi, rehber, tavan kirişinin desteği). Anahtarsız sınır eskisi gibi kirişli
+        if isinstance(s, dict) and "kiris" in s:
+            if s["kiris"] is not False:
+                raise IsEmriHatasi(f"Açık sınır {a}–{b}: kiris yalnız false olabilir ({s['kiris']!r}); kirişli sınıra anahtar yazılmaz")
+            if any(mahaller[n].acik or mahaller[n].tur in ACIK_MAHAL_TURLERI for n in (a, b)):
+                raise IsEmriHatasi(f"Açık sınır {a}–{b}: kiris: false yalnız iki kapalı oda arasında yazılır (açık mahalin kirişi ayrı kural)")
+            kirissiz.setdefault(frozenset((a, b)), []).append([None, 0])
         if not parca:
             acik_ciftler.add(frozenset((a, b)))
             continue
@@ -1001,6 +1011,8 @@ def _kur(is_emri: dict) -> Plan:
         hy = hat_yon[0]; by = "x" if hy == "y" else "y"
         lo, hi = sorted(aks_dizini(v, by) for v in parca[by])
         acik_parcalar.setdefault(frozenset((a, b)), []).append(["x" if hy == "y" else "y", aks_dizini(parca[hy], hy), lo, hi, 0])
+        if "kiris" in s:
+            kirissiz[frozenset((a, b))][-1][0] = acik_parcalar[frozenset((a, b))][-1]
 
     # İE-29 (AP-12 paftası, 4 Kasım 2026): açık mahalin duvarlı kenarı. Açık mahal (veranda) dışarıya ya da başka açık mahale duvarsız
     # açılır; paftada duvar varsa `duvarli_sinirlar` o sınırı dış duvar yapar: {"arasi": [açık mahal, öteki açık mahal | "__DIS__"],
@@ -1805,7 +1817,7 @@ def _kur(is_emri: dict) -> Plan:
     # arka-solda da aynalanmaz: dikmeler İş Emri'nde gerçek çerçevede (cm) ve yalnız çizimde kullanılır (alandan düşülmez)
 
     # ---------------- açık sınırlar ve net alanlar
-    acik_sinir_cizgileri = []
+    acik_sinir_cizgileri, kirissiz_sinirlar = [], []
     ekle, cikar = {ad: [] for ad in mahaller}, {ad: [] for ad in mahaller}
     runs_by = {}
     for yon, hat, k, a, b, s in acik_sinir_edges:
@@ -1826,6 +1838,18 @@ def _kur(is_emri: dict) -> Plan:
             h = hs[0] if hs else T_IC / 2
             for k, _a, _b in run:
                 _acik_strip(k, yon, hat, a, b, sahip, h, acik_sinir_cizgileri, ekle, cikar)
+                for w in kirissiz.get(pair, ()):              # D-298
+                    q = w[0]
+                    if q is not None and not ((q[0], q[1]) == (yon, hat) and q[2] <= k < q[3]):
+                        continue
+                    if (is_emri.get("cati") or {}).get("makas_ekseni", "x") != yon or (is_emri.get("cati") or {}).get("yontem") == "kenar":
+                        raise IsEmriHatasi(f"Açık sınır {a}–{b}: kiris: false yalnız makasa paralel geçişte yazılır; bu geçişin kirişine makas "
+                                           "oturabilir, sorulmalı (D-298, K21)")
+                    w[1] += 1
+                    kirissiz_sinirlar.append(acik_sinir_cizgileri[-1])
+    for pair, ws in kirissiz.items():
+        if len(ws) > 1 and any(w[0] is None for w in ws) or any(not w[1] for w in ws):
+            raise IsEmriHatasi(f"Açık sınır {'–'.join(sorted(pair))}: kiris: false karşılıksız ya da aynı sınır iki kez yazılmış (D-298)")
 
     wall_geoms = [box(*p.rect()) for d in duvarlar for p in d.panolar] + [box(*k.rect) for k in koseler]   # dikme izleri alandan düşülmez
     walls = unary_union(wall_geoms)
@@ -1875,6 +1899,7 @@ def _kur(is_emri: dict) -> Plan:
     plan = Plan(grid_nx, grid_ny, W, H, mahaller, duvarlar, koseler, h_bag, dikmeler, profil, acik_sinir_cizgileri, uyarilar, is_emri,
                 arti_birlesimler=arti_noktalari, girintili=bool(dis_hucreler))
     plan.ucu_bos_duvarlar = ucu_bos_duvar_idleri
+    plan.kirissiz_sinirlar = kirissiz_sinirlar
     if ayna_y:
         _aynala_y(plan, ny2)
     if kapi_kurali == "mantik":
@@ -2790,6 +2815,7 @@ def _aynala_y(plan: "Plan", ny2: int) -> None:
     plan.acik_kenarlar = [(x0, H - y0, x1, H - y1) for (x0, y0, x1, y1) in plan.acik_kenarlar]
     plan.arti_birlesimler = [(x, H - y) for (x, y) in plan.arti_birlesimler]
     plan.acik_sinir_cizgileri = [(x0, H - y0, x1, H - y1) for (x0, y0, x1, y1) in plan.acik_sinir_cizgileri]
+    plan.kirissiz_sinirlar = [(x0, H - y0, x1, H - y1) for (x0, y0, x1, y1) in plan.kirissiz_sinirlar]
     for m in plan.mahaller.values():
         if m.poly is not None and not m.poly.is_empty:
             m.poly = affinity.scale(m.poly, xfact=1.0, yfact=-1.0, origin=(0.0, H / 2.0))

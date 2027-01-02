@@ -85,12 +85,13 @@ def _engeller(plan: G.Plan, e: str):
     """(duvarlar, engeller, sınır kirişleri). Duvar: pano, açıklığın boşluğu (üstünde lento var) ve köşe direği. Engel: duvarlar ve
     dikmeler. Sınır kirişi: iki oda arasındaki duvarsız sınır, listedeki gibi (açık mahale değen sınır sayılmaz;
     `prefabrik_liste.model_motor › ic_kirisler`); makas ona oturur, makas yönündeki açıklığı sınır çizgisinde keser. Makasa paralel
-    sınır açıklığı kesmez. Tavan kirişinin ucu sınır kirişine değil duvara oturur (aday aynı odada kalır)."""
+    sınır ve kirişsiz sınır (`"kiris": false`, D-298) açıklığı kesmez. Tavan kirişinin ucu sınır kirişine değil duvara oturur (aday aynı odada kalır)."""
     duvar = unary_union([box(*r) for p in plan.panolar for r in p.rects()] + [box(*q) for p in plan.panolar for q in p.gaps()]
                         + [box(*k.rect) for k in plan.koseler])
     acik_g = [m.poly for m in plan.mahaller.values() if m.poly is not None and (m.acik or m.tur in G.ACIK_MAHAL_TURLERI)]
     sinir = [LineString([(x0, y0), (x1, y1)]) for x0, y0, x1, y1 in plan.acik_sinir_cizgileri
-             if not any(g_.distance(Point((x0 + x1) / 2, (y0 + y1) / 2)) < 0.5 for g_ in acik_g)
+             if (x0, y0, x1, y1) not in plan.kirissiz_sinirlar
+             and not any(g_.distance(Point((x0 + x1) / 2, (y0 + y1) / 2)) < 0.5 for g_ in acik_g)
              and ((abs(x1 - x0) < 1e-6) if e == "x" else (abs(y1 - y0) < 1e-6))]       # makasa dik olanlar
     return duvar, unary_union([duvar] + [box(*d) for d in plan.dikmeler]), (MultiLineString(sinir) if sinir else None)
 

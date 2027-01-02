@@ -1689,7 +1689,8 @@ def kur(ie: dict, kart: Path, kart_kodu: str, L: list[dict], kod: str) -> dict:
                              "bu": f"{kucuk(oda_adi(k_['oda'], []))} · tavan kirişi · L {fmtc(k_['liste_boyu_cm'])} cm: odanın ortasında, duvardan duvara "
                                    f"(yüzden yüze {fmtc(k_['yuzden_yuze_cm'])} cm, iki ucu duvarın içine 10 cm girer); makaslar üstüne oturur"})
         _hat = LU.ic_kiris_hatlari(plan)
-        _as = [s_.get("arasi", []) if isinstance(s_, dict) else s_ for s_ in (ie.get("acik_sinirlar") or [])]   # yeni biçim {"arasi": [...], "parca_cm": ...} (71 m²)
+        _as = [s_.get("arasi", []) if isinstance(s_, dict) else s_ for s_ in (ie.get("acik_sinirlar") or [])
+               if not (isinstance(s_, dict) and s_.get("kiris") is False)]   # D-298: kirişsiz sınır atlanır; yeni biçim {"arasi": [...], "parca_cm": ...} (71 m²)
         for i_, (x0_, y0_, x1_, y1_) in enumerate(_hat):
             _yer = " ile ".join(kucuk(oda_adi(a_, [])) for a_ in _as[i_]) + " arası" if len(_as) == len(_hat) else "iki oda arası"
             L_ = (x1_ - x0_) + (y1_ - y0_)
