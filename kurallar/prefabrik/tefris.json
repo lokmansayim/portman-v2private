@@ -6,7 +6,8 @@
   "tanim": "Bayiye giden kat planında tefriş (mobilya), birinci adım: banyo. İş Emri `cikti.tefris: [\"banyo\"]` yazarsa Motor banyoya üç eşya çizer: klozet, duş, lavabo. Klozet vasistasın duvarına dayanır ve ortası vasistasın ortasındadır. Duş klozetin yanında, aynı duvarın köşesindedir. Lavabo duşun dayandığı yan duvarda, duş ile karşı duvar arasındaki boşluğun ortasındadır. Banyonun kapısı banyoya açılan iç kapıdır; kanadı açılırken hiçbir eşyaya değmez. Duvar, kapı, pencere, yükleme listesi ve teklif değişmez. Anahtarı yazmayan İş Emri'nin çizimi aynen kalır.",
   "soz": [
     "Lokman, 2 Ocak 2027 07:54:35 UTC: \"… bayi iç planda tefrişatta istiyor … duş teknesi veya klozet yan yana gelecek ise vasistas penceresi Klozetin üstüne koyuluyor gibi …\"",
-    "Lokman, 2 Ocak 2027 08:11:42 UTC (kart: \"Onaylayın: 60 m² katalog evinde önce yalnız banyo mobilyasını çizdireyim mi?\"; eskizle): \"Evet, önce yalnız banyo\""
+    "Lokman, 2 Ocak 2027 08:11:42 UTC (kart: \"Onaylayın: 60 m² katalog evinde önce yalnız banyo mobilyasını çizdireyim mi?\"; eskizle): \"Evet, önce yalnız banyo\"",
+    "Lokman, 2 Ocak 2027 08:35:47 UTC (kart: \"Onaylayın: 60 m² evin banyosu bu çizimdeki gibi kalsın mı?\"; Motor'un çizimiyle): \"Evet, banyo böyle kalsın\""
   ],
   "deger": {
     "odalar": ["banyo"],
