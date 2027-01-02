@@ -201,9 +201,15 @@ def test_bayi_gorseli_ayni_yerden(tmp_path, monkeypatch):
     monkeypatch.undo(); plt.close(fig)
 
 
-def test_bloklar_katalogdan():
-    """Eşyanın biçimi elle yazılmadı: dosya, katalog DXF'inden yeniden okunanla aynı."""
+def test_bloklar_katalogdan(monkeypatch):
+    """Eşyanın biçimi elle yazılmadı: dosya, katalog DXF'inden yeniden okunanla aynı.
+    Katalogdaki yazı ("90*200") eşya değildir: çerçevesi bloğa girmez, yazı tipi hiç ölçülmez (makineye göre değişir)."""
+    from ezdxf import disassemble
     from araclar import tefris_bloklari as B
+
+    def olcme(*a, **k):
+        raise AssertionError("tefriş bloğu yazı tipine bağlı")
+    monkeypatch.setattr(disassemble.fonts, "make_font", olcme)
     assert json.loads(B.CIKTI.read_text(encoding="utf-8")) == json.loads(json.dumps(B.veri()))
     en = {ad: (b["en_cm"], b["derinlik_cm"]) for ad, b in TF.BLOKLAR.items()}
     assert en == {"klozet": (44.0, 70.4), "dus": (80.0, 80.0), "lavabo": (60.0, 50.0), "buzdolabi": (70.0, 65.0), "ocak": (60.0, 61.5),

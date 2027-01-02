@@ -39,17 +39,20 @@ DUVAR_Y = 4902.51                                            # "-y" eşyanın da
 
 
 def _cizgiler(doc) -> list:
-    """Tefriş katmanlarının çizgileri (bloklar açılarak), WCS cm."""
+    """Tefriş katmanlarının çizgileri (bloklar açılarak), WCS cm. Yazı ve ölçü eşya değildir: bloğun içinden çıkanı da alınmaz
+    (yazının çerçevesi makinedeki yazı tipine göre değişir)."""
     from ezdxf import disassemble
+    YAZI = ("MTEXT", "TEXT", "ATTRIB", "ATTDEF", "DIMENSION")
 
     def tefris(e):
         return e.dxf.layer.lower().startswith("tefri")
     x0 = min(k[0][0] for k in KUTULAR.values()) - 500; x1 = max(k[0][2] for k in KUTULAR.values()) + 500
     out = []
-    ents = [e for e in doc.modelspace() if tefris(e) and e.dxftype() not in ("MTEXT", "TEXT", "DIMENSION")]
+    ents = [e for e in doc.modelspace() if tefris(e) and e.dxftype() not in YAZI]
     bloktaki = [g for e in doc.modelspace().query("INSERT") if not tefris(e) for g in disassemble.recursive_decompose([e])
-                if tefris(g) and g.dxftype() not in ("MTEXT", "TEXT", "DIMENSION")]       # sehpa başka katmandaki bloğun içinde (D-297)
-    for p in disassemble.to_primitives([*disassemble.recursive_decompose(ents), *bloktaki], max_flattening_distance=0.05):
+                if tefris(g)]       # sehpa başka katmandaki bloğun içinde (D-297)
+    parcalar = [g for g in [*disassemble.recursive_decompose(ents), *bloktaki] if g.dxftype() not in YAZI]
+    for p in disassemble.to_primitives(parcalar, max_flattening_distance=0.05):
         v = [(a.x, a.y) for a in p.vertices()]
         if len(v) > 1 and x0 < v[0][0] < x1:
             out.append(v)
