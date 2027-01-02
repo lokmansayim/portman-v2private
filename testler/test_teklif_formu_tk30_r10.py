@@ -24,7 +24,7 @@ KOK = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(KOK), str(KOK / "testler")]
 from araclar import fiyatla, teklif, teklif_metraj  # noqa: E402
 from motor.genel import perspektif_golgeli as pg, uret  # noqa: E402
-from test_teklif_formu_tk26_r04 import BAYRAK, oku, piksel  # noqa: E402
+from test_teklif_formu_tk26_r04 import BAYRAK, formun_defteri, oku, piksel  # noqa: E402
 
 KLASOR = KOK / "testler" / "teklif_formu" / "TK30_r10"
 HEDEF = json.loads((KLASOR / "TK30_r10_beklenen.json").read_text(encoding="utf-8")) if (KLASOR / "TK30_r10_beklenen.json").exists() else {}
@@ -83,8 +83,7 @@ def test_formdaki_liste_motorun_listesi(C):
 
 def test_maliyet(C):
     """30 Aralık 2026 CRM görüntüsüyle maliyet (kâr ve KDV yok); bütün satırlar fiyatlı."""
-    L, D = teklif.proje_fiyat_uygula(C["liste"], fiyatla.istisnali_defter_sec(str(KOK / G["crm"]), str(KOK / G["istisna"])),
-                                     teklif.proje_fiyat_oku(KOK / G["proje_fiyat"]), "celik")
+    L, D = teklif.proje_fiyat_uygula(C["liste"], formun_defteri(G), teklif.proje_fiyat_oku(KOK / G["proje_fiyat"]), "celik")
     o = fiyatla.fiyatla(L, D, "celik", True)["ozet"]
     assert (o["toplam"], o["fiyatli"], o["satir"]) == (B["maliyet"], B["satir"], B["satir"])
     assert not o["fiyatsiz"] and o["gruplar"] == B["gruplar"]
