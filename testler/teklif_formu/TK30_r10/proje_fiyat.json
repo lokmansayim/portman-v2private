@@ -1,0 +1,135 @@
+{
+ "dayanak": "Lüksban 115 m² tek kat çelik (TK-30), TASLAK. Emsal Hüma Çelik 117 m² (TK-26) ve Eren Aykut 90 m² (TK-29). Çelik hattının eşlemesinde kaydı olmayan satırlar CRM 30.12.2026 06:16 görüntüsünün fiyatıyla.",
+ "kaynak": {
+  "kisa": "Lüksban 115 m² (TK-30) proje fiyatı TASLAK: CRM 30.12.2026",
+  "tarih": "2026-12-30"
+ },
+ "fiyatlar": [
+  {
+   "anahtar": "Dış cephe duvar panelleri | 140 × 45 × 1,2",
+   "fiyat": 5968.29,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 1174.09 kg ÷ 12 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Kirişler (kiriş paneli) | 80 × 45 × 1,2",
+   "fiyat": 1463.59,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 71.98 kg ÷ 3 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Ara paneller (kırma ucu) | 80 × 45 × 0,8",
+   "fiyat": 691.13,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 271.92 kg ÷ 24 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Tavan paneli (makas arası) | 80 × 45 × 0,8",
+   "fiyat": 879.71,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 475.91 kg ÷ 33 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Çatı paneli (makas üstü, sırt 80 mm) | 80 × 45 × 0,8",
+   "fiyat": 1384.53,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 749.01 kg ÷ 33 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Saçak sacı (30'luk) | L 2500",
+   "fiyat": 385,
+   "kdv": 0.2,
+   "not": "CRM MA50 antrasit saçak sacı L 2500"
+  },
+  {
+   "anahtar": "Saçak omegası | L 2500",
+   "fiyat": 240,
+   "kdv": 0.2,
+   "not": "CRM MA45 100'lük saçak omegası L 2500"
+  },
+  {
+   "anahtar": "Melamin kapı (80'lik kanat) | 90 × 214",
+   "fiyat": 4750,
+   "kdv": 0.2,
+   "not": "CRM PK10 melamin kapı (özel ölçü)"
+  },
+  {
+   "anahtar": "Sandviç panel kapaması | L 2500",
+   "fiyat": 89.29,
+   "kdv": 0.2,
+   "not": "CRM MA75 L 2800 uç kapaması, boyla orantılı (prefabrik hattındaki eşleme)"
+  },
+  {
+   "anahtar": "Trapez vida (5,5 × 110; sandviç panel) | adet",
+   "fiyat": 4.25,
+   "kdv": 0.2,
+   "not": "CRM V13 5,5 × 110 sandviç panel vidası"
+  },
+  {
+   "anahtar": "Sandviç panel (sacı kalın) | L 4710 · 100 cm kapatır",
+   "fiyat": 3179.25,
+   "kdv": 0.2,
+   "not": "CRM CG2 sandviç panel (antrasit) 525 TL m² fiyatı + kalın panel farkı 150 TL (CRM'de kalın panel yok; Lokman 30 Aralık 2026 12:08:36 UTC: \"m² si şuan 150 tl fazla standart olandan\") × 4.71 m (D-67)"
+  },
+  {
+   "anahtar": "Sandviç panel (sacı kalın) | L 4390 · 100 cm kapatır",
+   "fiyat": 2963.25,
+   "kdv": 0.2,
+   "not": "CRM CG2 sandviç panel (antrasit) 525 TL m² fiyatı + kalın panel farkı 150 TL (CRM'de kalın panel yok; Lokman 30 Aralık 2026 12:08:36 UTC: \"m² si şuan 150 tl fazla standart olandan\") × 4.39 m (D-67)"
+  },
+  {
+   "anahtar": "Sandviç panel (sacı kalın) | L 3270 · 100 cm kapatır",
+   "fiyat": 2207.25,
+   "kdv": 0.2,
+   "not": "CRM CG2 sandviç panel (antrasit) 525 TL m² fiyatı + kalın panel farkı 150 TL (CRM'de kalın panel yok; Lokman 30 Aralık 2026 12:08:36 UTC: \"m² si şuan 150 tl fazla standart olandan\") × 3.27 m (D-67)"
+  },
+  {
+   "anahtar": "Geniş saçak omegası (180 × 2500) | L 2500",
+   "fiyat": 300,
+   "kdv": 0.2,
+   "not": "CRM MA46 180'lük saçak omegası L 2500"
+  },
+  {
+   "anahtar": "PVC pencere | 120/180",
+   "fiyat": 11000,
+   "kdv": 0.2,
+   "not": "Lokman'ın pencere teklifi (Mac, 40_Katalog_Ham/S604809_1_1-1.pdf), renkli; Lokman 31 Aralık 2026 12:40:27 UTC: pencere rengi altın meşe"
+  },
+  {
+   "anahtar": "PVC pencere | 200/180",
+   "fiyat": 15000,
+   "kdv": 0.2,
+   "not": "Lokman 26 Aralık 2026 05:58:07 UTC: 180'lik geniş pencereler renkli 15.000 TL"
+  },
+  {
+   "anahtar": "PVC pencere | 50/50",
+   "fiyat": 2750,
+   "kdv": 0.2,
+   "not": "VARSAYIM: 50/50'nin renkli fiyatı kayıtta yok; vasistas 60/40 renkli 2.750 TL yazıldı (Lokman'ın pencere teklifi (Mac, 40_Katalog_Ham/S604809_1_1-1.pdf), renkli; Lokman 31 Aralık 2026 12:40:27 UTC: pencere rengi altın meşe)"
+  },
+  {
+   "anahtar": "Duvar alçıpan beyaz (ikinci kat) | 1200 × 2500",
+   "fiyat": 252,
+   "kdv": 0.2,
+   "not": "CRM HM38 beyaz alçıpan"
+  },
+  {
+   "anahtar": "Duvar alçıpan yeşil (ikinci kat) | 1200 × 2500",
+   "fiyat": 321,
+   "kdv": 0.2,
+   "not": "CRM HM39 yeşil alçıpan"
+  },
+  {
+   "anahtar": "Alçıpan vidası (ikinci kat) | 3,5 × 35",
+   "fiyat": 0.85,
+   "kdv": 0.2,
+   "not": "CRM V5 alçıpan vidası 3,5 × 35"
+  },
+  {
+   "anahtar": "Yalıpan (8 mm) | 200 × 2500",
+   "fiyat": 127,
+   "kdv": 0.2,
+   "not": "CRM KG1 Yalıpan 8 mm"
+  }
+ ]
+}

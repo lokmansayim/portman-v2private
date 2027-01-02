@@ -171,3 +171,41 @@ def test_makas_paftasi_ara_panelleri_cizer(tmp_path, monkeypatch):
     (tmp_path / "eski").mkdir()
     r0 = makas_pafta.ciz(t, tmp_path / "eski", "CP19", kural_k=ONCEKI)
     assert "ara_paneli" not in r0
+
+
+TK30 = "../../teklif_formu/TK30_r10/TK30_r10.json"
+
+
+@pytest.mark.parametrize("kod, beklenen", [("TK30", 4), ("CP07", None), ("CP17", None), ("CP19", None)])
+def test_makas_arasi_prefabrikin_sayimi(kod, beklenen):
+    """`cati.ara_paneli: "makas_arasi"` (BK-171): aşıklı çatıda sayı prefabriğin kuralı (D-66, `prefabrik_liste._iki_uclu_kirma_catilari`): iki ana
+    makasın arasındaki göz, ortası mahya ucunun dışındaysa bir panel. Uç şeridi, köşe ve mahya ucundaki yarım göz kurulmaz ve uyarı yazar;
+    makaslar aynı, kalan paneller anahtarsız sonucun parçalarıdır."""
+    t = json.loads((PROJELER / {**TANIMLAR, "TK30": TK30}[kod]).read_text(encoding="utf-8"))
+    c, y = cati_genel.cati_kur(t["cati"]), yapi.kur(t)
+    hepsi = makas.kur(t, y, KURAL, "omega_asik")
+    az = makas.kur({**t, "cati": {**t["cati"], "ara_paneli": "makas_arasi"}}, y, KURAL, "omega_asik")
+    adli, _, aile, _ = makas.aileler(c)
+    konum = {f["aile"]: sorted(f["konumlar"]) for f in hepsi["aileler"]}
+    d66 = {}
+    for (ad, H), sr in makas.kirma_seritleri(adli, aile, hepsi["aileler"]).items():
+        ie = 0 if sr["ee"] == "x" else 1
+        lo, hi = adli[H]["cokgen"].bounds[ie], adli[H]["cokgen"].bounds[ie + 2]
+        d66[H] = sum(1 for a, b in zip(konum[ad], konum[ad][1:]) if lo < (a + b) / 2 < hi)
+    assert Counter(p["duzlem"] for p in az["ara_panelleri"]) == {H: n for H, n in d66.items() if n} and sum(d66.values()) > 0
+    assert beklenen is None or (len(hepsi["ara_panelleri"]), len(az["ara_panelleri"])) == (24, beklenen)
+    assert all(p in hepsi["ara_panelleri"] and p["bolge"] == "kirma_yuzu" for p in az["ara_panelleri"])
+    assert az["makaslar"] == hepsi["makaslar"] and sum("prefabrikteki gibi" in u for u in az["uyarilar"]) >= len(d66)
+
+
+def test_makas_arasi_yanlis_yazilirsa_durur():
+    """Yanlış değer, panel yöntemi, `ara_paneli` satırı olmayan kural kopyası ve karkas kuralı istemeyen tanım sessiz geçmez (K21)."""
+    t = json.loads((PROJELER / TK30).read_text(encoding="utf-8")); y = yapi.kur(t)
+    for deger, k, yontem in (("yok", KURAL, "omega_asik"), ("makas_arasi", KURAL, "panel"), ("makas_arasi", ONCEKI, "omega_asik")):
+        with pytest.raises(SystemExit, match="cati.ara_paneli"):
+            makas.kur({**t, "cati": {**t["cati"], "ara_paneli": deger}}, y, k, yontem)
+    t2 = {a: v for a, v in t.items() if a != "karkas"}
+    t2["cati"] = {**t["cati"], "yontem": "omega_asik", "ara_paneli": "makas_arasi"}
+    kur = kurallar_oku.oku(); y2, c2 = yapi.kur(t2), cati_genel.cati_kur(t2["cati"], kur)
+    with pytest.raises(SystemExit, match="karkas kuralı ister"):
+        girdi_genel.girdi(y2, c2, girdi_genel.metraj(y2, c2, kur), kur, "")

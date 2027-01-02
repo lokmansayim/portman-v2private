@@ -120,6 +120,38 @@ def test_cizim_sayfalari(kosu, tmp_path, monkeypatch):
     assert yazilan == [False, True]
 
 
+def test_perspektif_sayfasi(kosu, tmp_path, monkeypatch):
+    """`cizim.perspektif`: 3. sayfa tanımdan (perspektif, çatı planı, dört görünüş); kuraldan önceki tarihte Motor'un görünüş PNG'si olduğu gibi (BK-171)."""
+    import shutil
+
+    import pymupdf
+
+    from motor.genel import perspektif_golgeli as pg
+    d, G = kosu
+    sayfa, cagri = pg.sayfa, []
+    monkeypatch.setattr(pg, "sayfa", lambda t, yol, **k: (cagri.append(t["kod"]), sayfa(t, yol, dpi=50, en=300, kat=1, gok=6, gunes=1))[1])
+    form = lambda cizim, ad, klasor=d: tm.pdf_yaz(tm.hazirla({**copy.deepcopy(G), "cizim": cizim}), tmp_path / ad, tm.form_oku(), "29.12.2026", klasor)      # noqa: E731
+    with pymupdf.open(form({**G["cizim"], "perspektif": True}, "p.pdf")) as doc:
+        assert cagri == ["Ç8801"] and doc[2].rect.width > doc[2].rect.height and len(doc[2].get_images()) == 1
+        assert doc[2].get_images()[0][2:4] == (800, 554)
+    form(G["cizim"], "g.pdf")                                                                                     # 29 Aralık: kuraldan önce
+    assert len(cagri) == 1
+    with pytest.raises(ValueError, match="perspektif"):
+        tm.hazirla({**copy.deepcopy(G), "cizim": {**G["cizim"], "perspektif": "evet"}})
+    kopya = tmp_path / "kosu"                                                                                     # koşunun IFC'si okunmaz: eskiyse sayfa iki ayrı ev göstermez
+    shutil.copytree(d, kopya); (kopya / "C8801.ifc").write_text("eski")
+    with pymupdf.open(form({**G["cizim"], "perspektif": True}, "y.pdf", kopya)) as a, pymupdf.open(tmp_path / "p.pdf") as b:
+        assert a[2].get_pixmap().samples == b[2].get_pixmap().samples
+
+
+@pytest.mark.parametrize("tarih, cizim, beklenen", [
+    ("30.12.2026", {}, False), ("31.12.2026", {}, True), ("02.01.2027", {}, True),                                    # kural tarihle başlar, girdiye yazılmaz
+    ("02.01.2027", {"perspektif": False}, False), ("30.12.2026", {"perspektif": True}, True)])                         # Lokman o ev için başka isterse
+def test_perspektif_sayfasi_kurali(tarih, cizim, beklenen):
+    """D-293 (Lokman, 31 Aralık 2026 12:54:49 UTC: "bu formatı kural haline gedir"): çelik formun 3. sayfası perspektif, çatı planı ve dört görünüş."""
+    assert tm.perspektif_kurali(cizim, tarih) is beklenen
+
+
 def test_cizim_ve_liste_ayni_motor_kosusundan(kosu, tmp_path):
     """K23 ve D-28 madde 1: koşu geçmemişse, tanım, alan ya da liste o koşununki değilse form durur."""
     import json

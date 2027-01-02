@@ -1,0 +1,65 @@
+{
+ "sema": "portman.teklif_formu_hedef/1",
+ "aciklama": "D-294 · Lüksban 115 m² tek kat çelik ev (TK-30 r10): dört omuz kırma çatı, 900.000 TL; 3. sayfa perspektif, çatı planı ve dört görünüş (D-293). Beklenen değerler onaylı PDF'ten ve onaylı fiyatlı listeden okundu.",
+ "karar": "D-294",
+ "onay": {
+  "zaman": "2026-12-31T13:08:25Z",
+  "soz": "Onaylıyorum, 900.000 TL",
+  "soru": "Onaylayın: 115 m2 plan ve 900.000 TL'lik teklif formu bayiye gitsin mi?",
+  "bicim": "karttan seçim (r10, 3 sayfa)",
+  "onceki": "31 Aralık 2026 UTC: kat planı 12:31:25 'planı onaylıyorum'; kırma çatı ve dört görünüş kart 12:33:58; 3. sayfa 12:54:49 ve 12:55:07; 115 m² 13:00:46 'tüm binayı eşit arttırsan nasıl olur'"
+ },
+ "set": {
+  "yer": "Teklif_Calisma/TK-30/SON_HALI_r10/ (proje dosyaları; depo dışı)",
+  "izler": {
+   "testler/teklif_formu/TK29_r15/crm_20261230-061606.json": "07946e96776eee14fb3d016131e198a9844eda79b86392e71d3c93843b39ae1c",
+   "testler/teklif_formu/TK30_r10/TK30_r10.json": "663394cad083e08283d230f7d71840ce726a0ac86e69613abfb15ac102cd5d92",
+   "testler/teklif_formu/TK30_r10/teklif/girdi.json": "4438a896f0be4ca3f0c5f735fd5bfe49f4f76fc0171b7fef4fb8adf29a867dc8",
+   "testler/teklif_formu/TK30_r10/proje_fiyat.json": "b50e32d7160921690e686f835d203e4d6e570935fbd5bc50271eadd6cbffe902"
+  }
+ },
+ "girdi": {
+  "crm": "testler/teklif_formu/TK29_r15/crm_20261230-061606.json",
+  "istisna": "kurallar/fiyat/istisna/2026-12_bayi_listesi.json",
+  "tarih": "31.12.2026",
+  "tanim": "testler/teklif_formu/TK30_r10/TK30_r10.json",
+  "form_girdisi": "testler/teklif_formu/TK30_r10/teklif/girdi.json",
+  "proje_fiyat": "testler/teklif_formu/TK30_r10/proje_fiyat.json"
+ },
+ "beklenen": {
+  "form_pdf": {
+   "ad": "TK30_r10_teklif_formu.pdf",
+   "sha256": "9f1f231639135926278b42ac2d73f9ab8832eb7fde18af056fec127d7aed25b9"
+  },
+  "tutar": 900000.0,
+  "maliyet": 689262.47,
+  "satir": 89,
+  "gruplar": {
+   "Çelik panel": 249770.38,
+   "Metal aksam": 19371.0,
+   "Dış cephe kaplama": 35033.0,
+   "İç cephe kaplama": 75411.0,
+   "Çatı kaplamaları": 130069.09,
+   "Dere": 11173.0,
+   "Kapı ve pencere": 113000.0,
+   "Elektrik": 22023.4,
+   "Vida": 24598.6,
+   "Sıhhi tesisat": 7332.0,
+   "Boya": 1481.0
+  },
+  "celik_kg": 4094.6,
+  "sayfa": 3,
+  "sayfa_metni": [
+   "PORTATİF EV www.portatifev.com Tarih: 31.12.2026 TEKLİF VE SATIŞ ONAY FORMU TK-30 r10 01 BAYİ / FİRMA BİLGİLERİ Bayi Lüksban - Yunus Müşteri / proje 115 m² tek kat çelik ev, 2+1 İletişim (GSM) Adres 02 ÜRÜN DETAYI No Ürün Tanımı Alan Mkt Birim Fiyatı Tutar Kdv Toplam 1 Tek Kat Hafif Çelik Yapı 115 m² 1 900.000,00 TL 900.000,00 TL %0 900.000,00 TL Verandanın İçi Yalıpan Kaplama Gen. Toplam 900.000,00 TL Fiyat; 04'teki teknik özelliklerle paketin toplam satış fiyatıdır, teslim ve ödeme koşulları 03'tedir. Alan, yapının brüt alanıdır. 03 ÖDEME Teslim süresi 15 gün Teslim şekli Fabrika Teslim Ödeme şekli Nakit: sözleşme anında 450.000 TL, sevkiyat gününde 450.000 TL 04 PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLERİ Kat Yüksekliği 2700 mm Yapı Çeliği Yüksek mukavemetli galvanizli sacdan imal edilmiş, özel büküm roll-form taşıyıcı çelik profiller. Dış Cephe Panelleri Kalınlık 177,5 mm, dıştan içe (Boardex + 140 mm Çelik Karkas + Çift Kat Alçıpan) İç Cephe Panelleri Kalınlık 130 mm (Çift Kat Alçıpan + 80 mm Çelik Karkas + Çift Kat Alçıpan) Duvar İzolasyonu Knauf Mineral PLUS IPB037 Çatı Dört Omuz Kırma + Veranda - 4 cm Poliüretan Sandviç Panel (sacı kalın olan) - Antrasit Gri Çatı İzolasyonu Knauf Earthwool (80 mm) Dış Kapı Kompozit Çelik Kapı İç Kapı Melamin Panel Kapı Pencereler 70 mm profil genişliğinde ve 5 odacıklı yalıtım sistemine sahip, TS EN 12608 standartlarında üretilmiş, iç- dış çift contalı PVC doğrama ve 4+12+4 mm Çift Isıcam. - Altın Meşe Elektrik Tesisatı Öznur marka Antigron sıva altı elektrik tesisatı, VİKO marka prizler ve anahtarlar, Siemens sigorta Su Tesisatı Sıva altı su tesisatı Yağmur İniş Sistemi Metal yağmur oluğu ve metal inişleri Saçaklar Sac - Antrasit Gri 05 KAPSAM DIŞI İŞLER (BAYİ/SAHA SORUMLULUKLARI) • Zemin betonu, hafriyat ve çevre düzenlemesi işleri. • Şap atılması ve ıslak/kuru zemin kaplamaları (parke, fayans, seramik). • Ürünlerin şantiye alanına nakliyesi, nakliye sigortası ve araçtan indirilmesi (vinç/forklift vb.). • Montaj, kurulum ve saha işçilikleri. • Mutfak Dolabı • Statik rapor ücretlidir. TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR • Vitrifiye • Boya Grubu TK-30 r10 · teklif ve satış onay formu · sayfa 1 / 3",
+   "TK-30 r10 · teklif ve satış onay formu · sayfa 2 / 3",
+   "TK-30 r10 · teklif ve satış onay formu · sayfa 3 / 3"
+  ],
+  "plan": {
+   "boyut": [
+    1816,
+    1731
+   ],
+   "piksel_sha256": "334ec7cb573a58f1f0e9cfb1f88599bab55633ecef31b16d3f1ddf801c6483a7"
+  }
+ }
+}
