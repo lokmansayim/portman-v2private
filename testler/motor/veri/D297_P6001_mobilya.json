@@ -220,8 +220,19 @@
   "plan_olcusu": "en_boy",
   "tefris": [
    "banyo",
-   "mutfak",
-   "salon"
+   "mutfak"
+  ],
+  "mobilya": [
+   {"tur": "masa", "mahal": "YASAM ALANI", "yer_cm": [638, 469], "bakar": "sol"},
+   {"tur": "televizyon", "mahal": "YASAM ALANI", "yer_cm": [733, 314], "bakar": "sol"},
+   {"tur": "koltuk", "mahal": "YASAM ALANI", "yer_cm": [473, 326], "bakar": "sag"},
+   {"tur": "koltuk", "mahal": "YASAM ALANI", "yer_cm": [579.75, 272], "bakar": "arka"},
+   {"tur": "sehpa", "mahal": "YASAM ALANI", "yer_cm": [581, 387], "bakar": "sag"},
+   {"tur": "cift_yatak", "mahal": "YATAK ODASI 1", "yer_cm": [35.25, 550], "bakar": "on"},
+   {"tur": "gardirop", "mahal": "YATAK ODASI 1", "yer_cm": [10, 447.25], "bakar": "arka"},
+   {"tur": "tek_yatak", "mahal": "YATAK ODASI 2", "yer_cm": [10, 53], "bakar": "on"},
+   {"tur": "komodin", "mahal": "YATAK ODASI 2", "yer_cm": [107.5, 211], "bakar": "on"},
+   {"tur": "gardirop", "mahal": "YATAK ODASI 2", "yer_cm": [273.75, 10], "bakar": "sol"}
   ],
   "mutfak": {
    "mahal": "YASAM ALANI",

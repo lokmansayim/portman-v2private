@@ -85,11 +85,11 @@ def cizim(tmp_path_factory):
 
 
 def test_kural_satiri():
-    """Kuralı olan odalar: banyo (D-295), mutfak (D-296, `test_d296_mutfak_tefrisi.py`), salon (D-297, `test_d297_salon_tefrisi.py`)."""
-    assert GIRDI == [EV, "testler/motor/veri/D296_P6001_mutfak.json", "testler/motor/veri/D297_P6001_salon.json"]
-    assert TF.KURAL == DEGER and DEGER["odalar"] == ["banyo", "mutfak", "salon"]
-    assert set(TF.BLOKLAR) == {"klozet", "dus", "lavabo", "buzdolabi", "ocak", "evye", "masa", "televizyon", "koltuk", "sehpa"}
-    assert set(TF.ADLAR) == set(TF.BLOKLAR) - {"koltuk"} | {"koltuk_tv", "koltuk_pencere", "tezgah", "bulasik", "camasir"}
+    """Kuralı olan odalar: banyo (D-295), mutfak (D-296, `test_d296_mutfak_tefrisi.py`). Taşınabilir eşya D-297 (`test_d297_mobilya.py`)."""
+    assert GIRDI == [EV, "testler/motor/veri/D296_P6001_mutfak.json", "testler/motor/veri/D297_P6001_mobilya.json"]
+    assert TF.KURAL == DEGER and DEGER["odalar"] == ["banyo", "mutfak"]
+    assert set(TF.BLOKLAR) == {"klozet", "dus", "lavabo", "buzdolabi", "ocak", "evye", *TF.TASINIR}
+    assert set(TF.ADLAR) == set(TF.BLOKLAR) | {"tezgah", "bulasik", "camasir"}
 
 
 def test_hedefle_ayni(cizim):
@@ -207,7 +207,8 @@ def test_bloklar_katalogdan():
     assert json.loads(B.CIKTI.read_text(encoding="utf-8")) == json.loads(json.dumps(B.veri()))
     en = {ad: (b["en_cm"], b["derinlik_cm"]) for ad, b in TF.BLOKLAR.items()}
     assert en == {"klozet": (44.0, 70.4), "dus": (80.0, 80.0), "lavabo": (60.0, 50.0), "buzdolabi": (70.0, 65.0), "ocak": (60.0, 61.5),
-                  "evye": (100.0, 50.0), "masa": (130.0, 125.0), "televizyon": (150.0, 30.0), "koltuk": (147.5, 75.0), "sehpa": (70.0, 70.0)}
+                  "evye": (100.0, 50.0), "masa": (130.0, 125.0), "televizyon": (150.0, 30.0), "koltuk": (147.5, 75.0), "sehpa": (70.0, 70.0),
+                  "cift_yatak": (260.0, 203.0), "tek_yatak": (90.0, 200.0), "komodin": (40.0, 42.0), "gardirop": (150.0, 50.0)}
 
 
 def _aynala(e):
@@ -243,7 +244,7 @@ def test_denetim_bozuk_esyayi_yakalar(cizim, ad, islem, hata):
 
 
 def test_depoda_baska_ev_tasimiyor():
-    """Yeni kural yalnız bu eve anahtarla girer (banyo, mutfak ve salon girdisi): depodaki öteki İş Emri'lerinde anahtar yok."""
+    """Yeni kural yalnız bu eve anahtarla girer (banyo, mutfak ve mobilya girdisi): depodaki öteki İş Emri'lerinde anahtar yok."""
     tasiyan = []
     for desen in TARANAN:
         for yol in sorted(KOK.glob(desen)):

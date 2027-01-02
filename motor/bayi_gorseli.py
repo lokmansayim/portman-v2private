@@ -60,7 +60,7 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
     # mahaller
     esyalar = TF.yerlestir(plan)                 # İE-54 (D-295): mobilya yalnız `cikti.tefris` yazan planda (yoksa boş liste)
     tefrisli = TF.banyolar(esyalar)              # yazısı tek satır, pencere ölçüsü dışarıda olan odalar
-    salonlar = {e["mahal"] for e in esyalar if e["tur"] in TF.ODA_ESYASI["salon"]}      # İE-54 (D-297): yazısı iki satır, yeri eşyaların arasında; pencere ölçüsü dışarıda
+    mobilyali = {e["mahal"] for e in esyalar if e["tur"] in TF.TASINIR} - tefrisli      # İE-54 (D-297): yazısı iki satır, yeri eşyaların arasında; pencere ölçüsü dışarıda
     mutfak = [e for e in esyalar if e["tur"] in TF.ODA_ESYASI["mutfak"]]        # İE-54 (D-296)
     etiketler = []                               # (oda çokgeni, ad yazısı, m² yazısı, ad yazısının y'si): çizimden sonra sığdırılır
     tek_satir = []                               # İE-54: mobilyalı odanın tek satır yazısı ("BANYO · 3,4 m²"): yeri çizimden sonra seçilir
@@ -85,7 +85,7 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
             continue
         t_ad = ax.text(c.x, c.y + 14, ad, ha="center", va="center", fontsize=10, color="#1f1f1f", zorder=5, fontweight="bold")
         t_alan = ax.text(c.x, c.y - 16, f"{float(alan):.1f} m²".replace(".", ","), ha="center", va="center", fontsize=9.5, color="#333333", zorder=5)
-        if ad in salonlar:
+        if ad in mobilyali:
             tek_satir.append((poly, [t_ad, t_alan]))
             continue
         etiketler.append((poly, t_ad, t_alan, c.y + 14))
@@ -103,7 +103,7 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
                 x0, y0, x1, y1 = p.bosluk_dortgeni(ac_)
                 if ac_.tur == "pencere":
                     ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, facecolor="white", edgecolor=PENCERE, linewidth=1.2, zorder=4))
-                    disarida = ac_.mahal in tefrisli | salonlar        # İE-54 (D-295): banyoda pencere ölçüsü duvarın dışında, eşyaya binmez
+                    disarida = ac_.mahal in tefrisli | mobilyali        # İE-54 (D-295): banyoda pencere ölçüsü duvarın dışında, eşyaya binmez
                     if d.yon == "x":
                         ust = (d.c < H / 2) != disarida
                         ax.plot([x0, x1], [(y0 + y1) / 2] * 2, color=PENCERE, linewidth=1.0, zorder=5)
@@ -162,6 +162,8 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
             color="#1f1f1f", fontweight="bold", zorder=6)
     ax.text(W / 2, by0 - pay - 42, "Şematik kat planı · net alanlar m² · ölçüler cm · üretim çizimi değildir; ölçülü plan PDF'te", ha="center", va="center",
             fontsize=8, color="#666666", zorder=6)
+    if mobilyali:                                # İE-54 (D-297)
+        ax.text(W / 2, by0 - pay - 18, TF.MOBILYA["not"], ha="center", va="center", fontsize=10, color=TF.KURAL["gorsel_rengi"], zorder=6)
     if G.yeni_anahtar_var(ie):                   # anahtarsız İş Emri (P6001, 6×8, Yan) bayt bayt eski yoldan (İE-11)
         try:
             _mahal_yazilarini_sigdir(fig, ax, etiketler, _duvar_ve_pencereler(plan, mutfak))
@@ -176,7 +178,7 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
 
 
 def _tefrisli_yazilar(fig, ax, tek_satir, duvar, esyalar, kanatlar) -> None:
-    """İE-54 (D-295; salonda ad ve m² alt alta, birlikte kayar, D-297): mobilyalı odanın yazısı odanın içinde; duvara, pencere ölçüsüne, mobilyaya ve kapı kanadının yoluna binmeyen, oda
+    """İE-54 (D-295; taşınabilir eşyalı odada ad ve m² alt alta, birlikte kayar, D-297): mobilyalı odanın yazısı odanın içinde; duvara, pencere ölçüsüne, mobilyaya ve kapı kanadının yoluna binmeyen, oda
     ortasına en yakın yere konur. Öyle yer yoksa yazı 0,5 pt adımla küçülür (en az `YAZI_EN_KUCUK_PT`); hiç sığmazsa en az bineni kalır."""
     from shapely.geometry import box
     from shapely.ops import unary_union
@@ -209,7 +211,7 @@ def _tefrisli_yazilar(fig, ax, tek_satir, duvar, esyalar, kanatlar) -> None:
 
 
 def _iki_satir_yaz(grup, bos, poly, alan) -> None:
-    """İE-54 (D-297): salonun adı ve altındaki m², aralarındaki uzaklık aynı kalarak, oda ortasına en yakın boş yere birlikte kayar. Boş yer
+    """İE-54 (D-297): odanın adı ve altındaki m², aralarındaki uzaklık aynı kalarak, oda ortasına en yakın boş yere birlikte kayar. Boş yer
     yoksa iki yazı 0,5 pt adımla birlikte küçülür (en az `YAZI_EN_KUCUK_PT`); hiç sığmazsa en az bineni kalır."""
     from shapely.geometry import box
     boylar, yerler = [t.get_fontsize() for t in grup], [t.get_position() for t in grup]
@@ -223,7 +225,7 @@ def _iki_satir_yaz(grup, bos, poly, alan) -> None:
         for t, fs in zip(grup, boylar):
             t.set_fontsize(fs - kucuk)
         K = [alan(t) for t in grup]
-        n = TF.SALON["yazi_payi_cm"]                                          # yazının çevresinde boş kalan pay
+        n = TF.MOBILYA["yazi_payi_cm"]                                          # yazının çevresinde boş kalan pay
         g = (min(k[0] for k in K) - yerler[0][0] - n, min(k[1] for k in K) - orta - n, max(k[2] for k in K) - yerler[0][0] + n, max(k[3] for k in K) - orta + n)
         for x, y in adaylar:
             tasma = box(x + g[0], y + g[1], x + g[2], y + g[3]).difference(bos).area
