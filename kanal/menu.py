@@ -51,7 +51,7 @@ YETKILI_PATRONA = "Portman: {kim} sizinle görüşmek istiyor. Panelden yazabili
 MENU = "Ne yapmak istersiniz? Listeden seçin."
 MENU_SATIRLARI = (("evler", "Hazır evler", "Resimli ev albümü"), ("form", "Talep formu", "Yeni ev planı için"),
                   ("planlarim", "Planlarım", "Son planlarınız"), ("yetkili", "Yetkili", "Lokman Bey'e haber verin"),
-                  ("nasil", "Nasıl çalışır?", "Tek sayfalık anlatım"))
+                  ("nasil", "Nasıl çalışır?", "Kullanım kılavuzu"))
 DEVAM = "{no} r{rev:02d} planından devam ediyoruz. Değişikliğinizi yazın ya da planı onaylayın."
 OTEKI_DURUYOR = " Öteki planınız ({no} r{rev:02d}) \"Planlarım\" listesinde duruyor."
 PLANLAR = "Son planlarınız. Açmak istediğinizi seçin."

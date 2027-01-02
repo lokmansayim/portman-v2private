@@ -68,6 +68,7 @@ def isleme_ayari(ayar: dict) -> dict:
             "standart_adimi": dict(ayar.get("standart_adimi") or {}),              # İE-50 (D-277): onaydan sonra Standartlar formu ve özet (kapalı)
             "konum_isteme": dict(ayar.get("konum_isteme") or {}),                  # İE-52: onaydan sonra arsanın konumu istenir (kapalıyken istenmez)
             "menu": dict(ayar.get("menu") or {}),                                  # İE-53: açılış soruları ve kısa menü (kapalıyken bugünkü yol)
+            "kilavuz": dict(ayar.get("kilavuz") or {}),                            # D-288: kılavuzun adresi (yoksa düğme gitmez)
             "kayan_kart": dict(ayar.get("kayan_kart") or {}),                      # İE-51: kayan resim kartları (kapalıyken bugünkü görsel)
             "kira_sn": KIRA_SN, "en_cok_deneme": EN_COK_DENEME}
 

@@ -16,7 +16,7 @@ import re
 
 BUTON_ID = re.compile(r"^(s|o|r|q|c|y|t|d|g):([^:]{1,120}):([^:]{1,60})$")
 YAPI_TIPI = {"prefabrik": "prefabrik", "celik": "çelik"}       # y:<iz>:<deger> → bayinin sözü gibi okunan metin
-ADIMLAR = {"plan": "plan", "cati": "çatı", "ozellik": "özellikler", "standart": "standart kalsın"}      # g:<plan>:<adım> (İE-50)
+ADIMLAR = {"cati": "çatı", "ozellik": "özellikler"}      # g:<plan>:<adım> (İE-50)
 KISA_CEVAP = {  # q:<alan>:<deger> → kural katmanının okuyacağı metin
     "pencere_islem": {"degistir": "değiştir", "ekle": "ekle"},
     "yeni_mi_degisiklik": {"yeni": "yeni", "degisiklik": "değişiklik"},
@@ -110,7 +110,12 @@ def coz(gelen: dict, d: dict | None, giden_bul=None) -> dict:
                 "talep": _talep("red", f"{a} r{rev:02d} için değişiklik istendi (buton)"), "not": f"revizyon butonu: {a} r{rev:02d}"}
     if tur in ("t", "d", "g"):                       # İE-50 (D-277): özetin düğmeleri ve geri dönülen adım
         import standart_adimi as SA
+        import adim as AD
         st = SA.aktif(d)
+        if tur == "g" and a == f"{guncel[0]}-r{guncel[1]:02d}" and AD.SECIM.match(b) and SA.prefabrik_mi(d) \
+                and (b != "cati" and (b != "ozellik" or st is None)) and d.get("asama") in ("onay_bekliyor", "revizyon", "onaylandi"):
+            return {"gecerli": True, "tur": "adim", "secim": b, "kimlik": kimlik, "metin": "değişiklik listesi",      # D-288: "Neyi değiştirelim?"
+                    "talep": _talep("diger", f"listeden seçim: {b}"), "not": f"liste seçimi: {b}"}
         eski = (a != f"{guncel[0]}-r{guncel[1]:02d}") if tur == "g" else (a, b) != (guncel[0], str(guncel[1]))
         if st is None or eski or (tur != "g" and st.get("durum") == "form") or (tur == "g" and b not in ADIMLAR):
             return {"gecerli": False, "kimlik": kimlik, "neden": "eski adım düğmesi",

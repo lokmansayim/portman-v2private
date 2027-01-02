@@ -7,7 +7,7 @@ Bayi planı (çatı seçenekli evde çatıyı, M-08) onaylayınca `karar.PLAN_ON
   2. Form cevabı ya da "standart kalsın": seçimler İş Emri'ne işlenir (`beyin/form_ozellik`, Motor aynı yoldan çizer). İş Emri değişirse
      aynı plan yeni revizyon olur; değişmezse plan aynı kalır. İkisinde de özet gider: [Teklif iste] [Değiştir].
   3. "Teklif iste": özetteki revizyonun onayıdır (yeniden çizildiyse `PLAN_ONAYI` o revizyona yazılır); Patron'a "teklif istiyor".
-     "Değiştir": Plan (bugünkü "Neyi değiştirelim?"), Çatı (bugünkü çatı seti), Özellikler (form yeniden).
+     "Değiştir": tek liste (`adim.py`): pencere, çatı (bugünkü çatı seti), başka ev, özellikler (form yeniden), yeni çizim, not.
 Durum konuşmada `standart_adimi` = {no, rev, iz, durum: form | ozet | teklif, bo, mus}; plan değişince (`rev` ayrılır) adım uyur, yeni plan
 onaylanınca seçimler durduğu için doğrudan özet gider. Ayar `standart_adimi.acik` yalnız `baslat`'ı açar; kapalıyken durum hiç yazılmaz ve
 davranış bugünküyle aynıdır. Kurallar bayinin kendi sözünü okur (K18); "tamam", "ok teşekkürler" teklif isteği sayılmaz (Ö-11).
@@ -21,17 +21,17 @@ import re
 import talep_formu as TF
 
 TEKLIF_ISTENDI = "teklif istendi"                                    # zaten onaylı revizyonda "Teklif iste" (yeni onay kaydı yok)
-FORM_METNI = ("Fiyattan önce özellikleri kontrol edin. Standartlar formda seçili:\n\nDış duvar: 100 mm\nİç duvar: 60 mm\n"
-              "Çatı: trapez sac, antrasit\nPano yüksekliği: 2,50 m\nTavan: asma\nPencere: beyaz\n\n"
-              "Değişiklik varsa formda seçin. Yoksa \"standart kalsın\" yazın.")     # `TF.STANDART` ile aynı (test denetler)
+FORM_METNI = ("*Adım 5 / 6 · Özellikler ve özet*\nStandartlar formda seçili gelir. Değişiklik varsa seçin ve gönderin. "
+              "Sonra özetinizi göstereceğim.")                        # D-288: başlıklar `adim.BASLIKLAR` ile aynı (test denetler)
+OZET_BASI = "*Adım 5 / 6 · Özet*"
+TEKLIF_BASI = "*Adım 6 / 6 · Kontrol ve teklif*"
 YENIDEN_METNI = "Özellikleri formda seçin. Form standartlarla açılır."
 FORMDA_METNI = "Bu seçim Standart özellikler formunda. Formu açın, seçin ve gönderin."
-KALSIN_SORUSU = "Özellikler standart kalsın mı? Değişiklik varsa formu açın."
-OZET_SONU = "Özet doğruysa \"Teklif iste\" düğmesine basın."
+FORM_BEKLIYOR = "Adım 5 / 6: Standartlar formu sizi bekliyor."
+OZET_BEKLIYOR = "Adım 5 / 6: özetiniz sizi bekliyor."
+OZET_SONU = "Özet doğruysa \"Teklif iste\"ye basın."
 TEKLIF_HAZIRLANIR = "PortatifEv fiyatı hazırlar ve size gönderir."
-KONTROLDE = "Planınız PortatifEv'de kontrol ediliyor. Sonucu bu sohbete yazacağız."
-DUGMEYE_BASIN = "Teklif için \"Teklif iste\" düğmesine basın. Değişiklik varsa \"Değiştir\" düğmesine basın."
-NEYI_SORUSU = "Neyi değiştirelim?"
+KONTROLDE = "Planınız PortatifEv'de kontrol ediliyor. Sonucu bu sohbete yazacağım."
 DIS_160 = "Dış duvar 160 mm çizimde gösterilmez; çizim 100 mm duvarla hazırlanır."
 CATI_TIPI = {"besik": "beşik", "besik_cumba": "beşik + cumba", "kirma": "kırma", "tek_egim": "tek eğimli"}
 STANDART_BO = {anahtar: izinli[TF.STANDART[ad]] for ad, (izinli, anahtar) in TF.OZELLIKLER.items()}
@@ -86,16 +86,11 @@ def ozet_dugmeleri(d: dict) -> list[dict]:
     return [{"id": f"t:{no}:{rev}", "baslik": "Teklif iste"}, {"id": f"d:{no}:{rev}", "baslik": "Değiştir"}]
 
 
-def _adim_dugmesi(d: dict, adim: str, baslik: str) -> dict:
-    no, rev = _plan(d)
-    return {"id": f"g:{no}-r{rev:02d}:{adim}", "baslik": baslik}
-
-
 def durum_cevabi(d: dict) -> str:
     """Fiyat, süre ya da teklif sorusunun cevabı bu adımda (`karar._plan_durumu_cevabi`); adım açık değilse boş."""
     st = aktif(d)
     if st and st.get("durum") == "form":
-        return (f"Planınız ({etiket(d)}) onaylandı. Önce özellikleri seçin: formu açın ya da \"standart kalsın\" yazın. "
+        return (f"Planınız ({etiket(d)}) hazır. Önce Standartlar formunu gönderin. "
                 "Fiyat ve teslim süresi teklifte yazar.")
     if st and st.get("durum") == "ozet":
         return f"Özetiniz ({etiket(d)}) hazır. {OZET_SONU} Fiyat ve teslim süresi teklifte yazar."
@@ -246,7 +241,7 @@ def ozet_metni(d: dict, katalog) -> str:
     ie, bo, mus = d.get("son_is_emri") or {}, st.get("bo") or {}, st.get("mus") or {}
     ev, cati = _ev_ve_cati(d, katalog)
     sd = standart_disi(ie, bo)
-    satirlar = ["*Özet*", f"Ev: {ev}"] + ([f"Çatı: {cati}"] if cati else [])
+    satirlar = [OZET_BASI, f"Ev: {ev}"] + ([f"Çatı: {cati}"] if cati else [])
     if _plan_degisikligi(ie):
         satirlar.append(f"Plan değişikliği: {_plan_degisikligi(ie)}")
     satirlar += [f"Standart dışı: {', '.join(sd)}", "Öteki özellikler standart."] if sd else ["Özellikler: standart"]
@@ -376,7 +371,7 @@ def _teklif_iste(k, katalog) -> tuple:
     k.not_dus("kural", f"bayi teklif istedi: {e}" + ("; özetteki revizyon onaylandı" if yeni_onay else ""))
     if getattr(k, "onay_kapisi_acik", False):                 # sondaki onay kapısı: plan önce Lokman'a gider (kanal/onay_kapisi.py)
         st["kontrolde"] = True
-    karar = _cevap(k, f"Teklif isteğinizi aldım ({e}). " + (KONTROLDE if st.get("kontrolde") else TEKLIF_HAZIRLANIR),
+    karar = _cevap(k, f"{TEKLIF_BASI}\nTeklif isteğinizi aldım. " + (KONTROLDE if st.get("kontrolde") else TEKLIF_HAZIRLANIR),
                    KR.PLAN_ONAYI if yeni_onay else TEKLIF_ISTENDI)
     karar.revizyon = rev
     return karar, {"teklif": True}
@@ -388,12 +383,6 @@ def _cati_secenekleri(k, katalog) -> list[dict]:
     taban = katalog.aday(katalog.taban_kod(a["kod"])) if a else None
     uygun = [taban] + [v for v in (katalog.aday(x) for x in taban.get("varyantlar") or []) if v is not None] if taban else []
     return uygun if len(uygun) >= 2 else []
-
-
-def _degistir(k, katalog) -> tuple:
-    b = [_adim_dugmesi(k.d, "plan", "Plan")] + ([_adim_dugmesi(k.d, "cati", "Çatı")] if _cati_secenekleri(k, katalog) else []) \
-        + [_adim_dugmesi(k.d, "ozellik", "Özellikler")]
-    return _cevap(k, NEYI_SORUSU, "özet: neyi değiştirelim", b), {}
 
 
 def _form_yeniden(k, metin: str = YENIDEN_METNI) -> tuple:
@@ -443,19 +432,11 @@ def karar(gelen: dict, k, talep, etk: dict | None, metin: str | None, katalog, b
         tur, secim = etk.get("tur"), etk.get("secim")
         if tur == "teklif" or (tur == "onay" and st["durum"] != "form"):
             return _teklif_iste(k, katalog)
-        if tur == "degistir":
-            return _degistir(k, katalog)
-        if tur == "adim" and secim == "standart":
-            return secimi_isle(k, katalog, bayi, dict(STANDART_BO), {}, cizim_plani)
         if tur == "adim" and secim == "ozellik":
             return _form_yeniden(k)
         if tur == "adim" and secim == "cati" and _cati_secenekleri(k, katalog):
             return _cati_yeniden(k, katalog)
-        if tur == "adim":                                     # plan: bugünkü "Neyi değiştirelim?" sorusu ve revizyon formu
-            k.d["asama"] = "revizyon"
-            return KR._bitir(k, KR.Karar(eylem="sor", soru_alani="revizyon_ne", gerekce="plan reddedildi",
-                                         mesaj="Anladım. " + KR._neyi_degistirelim(k, katalog))), {}
-        return None
+        return None                                           # "Değiştir" ve listesi: `adim.karar`
     if not (metin or "").strip() or KR._iptal_sozu(metin):
         return None
     k_not = {"niyet": talep.niyet, "guven": talep.guven}
@@ -474,11 +455,10 @@ def karar(gelen: dict, k, talep, etk: dict | None, metin: str | None, katalog, b
     zayif = zayif_soz(metin) or aynen_sozu(metin)
     if st["durum"] == "form" and (zayif or teklif_sozu(metin) or (talep.niyet == "onay" and not degisiklik)):
         k.not_dus("gelen", talep.ozet, k_not)
-        return _cevap(k, KALSIN_SORUSU, "standart formu: kalsın mı", [_adim_dugmesi(k.d, "standart", "Standart kalsın"),
-                                                                       _adim_dugmesi(k.d, "ozellik", "Formu aç")]), {}
+        return _cevap(k, FORM_BEKLIYOR, "standart formu: kalsın mı"), {"sunum": "form"}
     if st["durum"] == "ozet" and zayif:
         k.not_dus("gelen", talep.ozet, k_not)
-        return _cevap(k, DUGMEYE_BASIN, "özet: teklif düğmesi", ozet_dugmeleri(k.d)), {}
+        return _cevap(k, OZET_BEKLIYOR, "özet: teklif düğmesi", ozet_dugmeleri(k.d)), {}
     if st["durum"] == "ozet" and (teklif_sozu(metin) or (talep.niyet == "onay" and not degisiklik)):
         k.not_dus("gelen", talep.ozet, k_not)
         return _teklif_iste(k, katalog)
@@ -487,5 +467,6 @@ def karar(gelen: dict, k, talep, etk: dict | None, metin: str | None, katalog, b
         return _form_yeniden(k, FORMDA_METNI)
     if talep.niyet == "red":                                  # "hayır", "yanlış": onaylı plan iptal sayılmaz, neyin değişeceği sorulur
         k.not_dus("gelen", talep.ozet, k_not)
-        return _degistir(k, katalog)
+        import adim as AD
+        return AD.revize_listesi(k, katalog, ozette=True)
     return None

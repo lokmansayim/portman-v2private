@@ -229,7 +229,7 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
         if gelen.get("bayi"):
             dosya = medya_bekle(depo, gelen, settings)
             erken = W.erken_standart_formu(gelen, d, settings, dosya, depo.ERKEN_SIRA)      # İE-50: bot okurken bayi özellikleri seçer
-            if erken is not None and depo.ara_satir_yaz(j["id"], sahip, gelen["id"], erken):
+            if erken is not None and depo.ara_satir_yaz(j["id"], sahip, gelen["id"], erken) and erken.get("kind") == "interactive":
                 cikarim = {**(cikarim or {}), "erken_form": True}
             cikarim = {**(cikarim or {}), "gorsel": W.gorsel_oku(gelen, settings, dosya)}
         else:

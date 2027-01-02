@@ -86,6 +86,9 @@ VARSAYILAN = {
     # İE-53: sohbet açılış soruları, "/" komutları ve aynı işlerin düz yazısı ("planlarım") LLM'siz cevaplanır (kanal/menu.py). Kapalıyken
     # bugünkü yoldan gider. Meta'daki metinleri `vps/menu_kur.py` yazar.
     "menu": {"acik": False},
+    # D-288: "Portman Kullanım Kılavuzu"nun adresi (`vps/rehber_yayinla.sh` yazdırır). "Nasıl çalışır?" diyen ve ilk kez yazan bayiye
+    # [Kılavuzu aç] düğmesi gider (bayi başına bir kez). Adres yokken kılavuz gitmez.
+    "kilavuz": {"url": None},
 }
 ANAHTARLAR = tuple(VARSAYILAN)
 SABLON_ANAHTARLARI = ("sablon_patron_bildirim", "sablon_bayi_dosyalar_hazir", "sablon_muhendis_kontrol", "sablon_muhendis_hatirlatma",
@@ -106,7 +109,8 @@ def oku(veri) -> dict:
     if isinstance(d, dict):
         for k, v in d.items():
             if k in ("llm", "plan_uretimi", "llm_once_revizyon", "banka_germe", "gorsel_okuma", "talep_formu", "bayi_kaydi",
-                     "yarim_pano", "standart_adimi", "okundu_yaziyor", "alintili_cevap", "kayan_kart", "konum_isteme", "menu") and isinstance(v, dict):
+                     "yarim_pano", "standart_adimi", "okundu_yaziyor", "alintili_cevap", "kayan_kart", "konum_isteme", "menu",
+                     "kilavuz") and isinstance(v, dict):
                 a[k] = {**a[k], **v}
             else:
                 a[k] = v
