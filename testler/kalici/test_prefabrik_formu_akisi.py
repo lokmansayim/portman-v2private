@@ -57,7 +57,7 @@ def yapi_dugmeleri(depo, wa, s) -> tuple[list[str], str]:
 
 
 def prefabrik_formu(depo, wa, s) -> tuple[dict, str]:
-    """Selamdan prefabrik talep formuna. Altı adımlı akışta (D-288) yapı tipi sorulmaz, form selamın cevabıdır."""
+    """Selamdan prefabrik talep formuna. Altı adımlı akışta (D-297) yapı tipi sorulmaz, form selamın cevabıdır."""
     if (s.get("standart_adimi") or {}).get("acik"):
         assert depo.mesaj_kaydet(mesaj("merhaba", talep("selam", "selam"), bayi=BAYI_KART))
         [r] = isle_hepsi(depo, s)

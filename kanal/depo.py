@@ -328,7 +328,7 @@ class Depo:
                       "VALUES (%s, %s, %s, %s, %s, %s, 'template', %s, %s) ON CONFLICT (id) DO NOTHING",
                       (s["id"], j["id"], gelen["id"], 3, "PATRON", "bildirim", s["body"], Jsonb(s)))
 
-    KILAVUZ_SIRA = 98               # D-288: ilk kez yazan bayiye kılavuz düğmesi; cevaptan önce gider
+    KILAVUZ_SIRA = 98               # D-297: ilk kez yazan bayiye kılavuz düğmesi; cevaptan önce gider
     ERKEN_SIRA = 99                 # iş sürerken yazılan satır ("hazırlıyorum"); ajan satırları 1..n ile, hata yolunun 1–3'üyle çakışmaz
 
     def ara_satir_yaz(self, is_id: int, sahip: str, mesaj_id: str, s: dict) -> bool:
@@ -562,7 +562,7 @@ class Depo:
         return r["satir"] if r else None
 
     def baglanti_gitti(self, alici: str, dugme: str) -> bool:
-        """Bu numaraya bu düğmeli bağlantı satırı daha önce yazıldı mı (D-288: kılavuz ilk yazışta bir kez gider)."""
+        """Bu numaraya bu düğmeli bağlantı satırı daha önce yazıldı mı (D-297: kılavuz ilk yazışta bir kez gider)."""
         with self.baglan() as c:
             return c.execute("SELECT 1 FROM giden WHERE alici = %s AND kind = 'interactive' AND durum <> 'gonderilmedi' "
                              "AND satir->'interactive'->'action'->'parameters'->>'display_text' = %s LIMIT 1", (alici, dugme)).fetchone() is not None

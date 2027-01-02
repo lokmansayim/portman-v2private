@@ -304,7 +304,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     import adim as AD
 
     def adimda_dur(on: str) -> dict | None:
-        """İE-50 (D-288): okunamayan mesajın cevabı: ne olduğu ve bulunulan adımın düğmesi. Altı adımlı akış kapalıysa None (bugünkü yol)."""
+        """İE-50 (D-297): okunamayan mesajın cevabı: ne olduğu ve bulunulan adımın düğmesi. Altı adımlı akış kapalıysa None (bugünkü yol)."""
         du = AD.durak(k, katalog or katalog_nesnesi(settings)) if k is not None and AD.acik(settings) else None
         return adim_satiri(gelen, k, f"{on}\n\n{du['metin']}", du.get("form"), du.get("butonlar"), bayi, settings) if du else None
 
@@ -328,7 +328,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     if gelen.get("type") in GELEN_YAZILI and reply_id in (S0.BILGI_NASIL, S0.BILGI_HAZIR):
         # İE-08 8b M4: karşılama şablonunun "Nasıl çalışır?" düğmesi → kılavuz ve Talep formu; "bilgi hazır" şablonunun "Bilgiyi gönder" düğmesi →
         # sabit cevap + Patron'a bildirim (pencere açıldı, Patron panelden yazar). LLM çağrılmaz, konuşma durumu değişmez.
-        if reply_id == S0.BILGI_NASIL:             # D-288: PDF yerine kılavuzun düğmesi (ayar `kilavuz.url`), sonra Talep formu
+        if reply_id == S0.BILGI_NASIL:             # D-297: PDF yerine kılavuzun düğmesi (ayar `kilavuz.url`), sonra Talep formu
             if (ks := kilavuz_satiri(gelen, settings)) is not None:
                 ekle_satir(ks)
             fs = talep_formu_sunusu(gelen, bayi, None, settings)   # İE-20 PR-2: aynı satır [Talep formu] düğmeli; PR-6: yapı tipine göre
@@ -512,7 +512,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     k.standart_yazi = SA.standart_yazisi()           # İE-50: "neler dahil" sorusunun cevabı (formun standartları)
     import menu as MN
     k.cizim_yazi = MN.CIZIM_IST if gorsel_acik(settings) else MN.CIZIM_KAPALI      # "elden çizim atsam okuyabiliyor musun"
-    k.adimli = AD.acik(settings) and not kapida      # D-288: altı adımlı akış (kanal/adim.py); kapalıysa hiçbir metin değişmez
+    k.adimli = AD.acik(settings) and not kapida      # D-297: altı adımlı akış (kanal/adim.py); kapalıysa hiçbir metin değişmez
     k.istek_notu = SA.acik(settings)                 # İE-50: yapılamayan istek akışı durdurmaz, not edilir (Lokman, 26 Aralık 2026 20:34:42)
     import ayarlar as AY
     import onay_kapisi as OK                         # İE-50: "Teklif iste"den sonra plan önce Lokman'a gider
@@ -552,7 +552,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     adim = (sk[1] if sk is not None else {})          # {"sunum": form | ozet, "teklif": True, "ilk": …}
     if sk is None and karar.gerekce == PLAN_ONAYI and k.standart_adimi_acik and SA.prefabrik_mi(k.d):
         adim = {**SA.baslat(k, katalog, satir_id(gelen["id"], 0)[4:16]), "ardindan": True}     # önce onayın cevabı, sonra form ya da özet
-    yon: dict = {}                                    # D-288: adımın başlığı ve cevapla giden form
+    yon: dict = {}                                    # D-297: adımın başlığı ve cevapla giden form
     if k.adimli:
         if AD.cati_degisti(k, karar, son0, bool(d0.get("cati_adimi"))):      # Adım 4: çatı seçildi; plan yeniden onaya gitmez, özet gelir
             adim = AD.cati_sonrasi(k, karar, katalog, SA.baslat(k, katalog, satir_id(gelen["id"], 0)[4:16]))
@@ -701,7 +701,7 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
         ekler = cizim.get("ekler") or {}
         no, rev = sonuc["is_emri_no"], sonuc["revizyon"]
         gorsel = ekler.get("gorsel")
-        if adim.get("onaysiz"):                         # D-288: çatı seçildi; planın onayı özetteki "Teklif iste"dir
+        if adim.get("onaysiz"):                         # D-297: çatı seçildi; planın onayı özetteki "Teklif iste"dir
             ekle_satir(giden_gorsel(gelen, Path(gorsel["file"]), gorsel["filename"], metin, 0, gorsel["sha256"], no, rev) if gorsel
                        else giden_metin(gelen, metin, 0))
         else:
@@ -724,16 +724,16 @@ def isle(gelen: dict, settings: dict, k=None, cikarim: dict | None = None, proje
     elif adim.get("sunum") == "form" and not adim.get("ardindan") and k.standart_adimi_acik:     # İE-50: "Özellikler" düğmesi
         ekle_satir(standartlar_satiri(gelen, k, metin, settings))
         sonuc["form_sunuldu"] = "standart"
-    elif adim.get("liste") and katman:                          # D-288: "Neyi değiştirelim?" ve pencere listesi
+    elif adim.get("liste") and katman:                          # D-297: "Neyi değiştirelim?" ve pencere listesi
         ekle_satir(giden_etkilesim(gelen, metin, 0, liste=adim["liste"]))
-    elif adim.get("standart_iz"):                               # D-288: plan onay beklerken özellikler
+    elif adim.get("standart_iz"):                               # D-297: plan onay beklerken özellikler
         import talep_formu as TF
         no, rev = _form_plani(k.d)
         ekle_satir(giden_form(gelen, metin, 0, "standart", settings, TF.standart_tokeni(adim["standart_iz"]), {}, is_emri_no=no, revizyon=rev))
         sonuc["form_sunuldu"] = "standart"
-    elif yon.get("form_gider") or adim.get("form_gider"):       # D-288: okunamayan söz; bulunulan adımın formu
+    elif yon.get("form_gider") or adim.get("form_gider"):       # D-297: okunamayan söz; bulunulan adımın formu
         ekle_satir(adim_satiri(gelen, k, metin, yon.get("form_gider") or adim["form_gider"], None, bayi, settings))
-    elif k.adimli and adim.get("ardindan") and not cizim:       # D-288: onayın ayrı cevabı yok; form ya da özet hemen gelir (aşağıda)
+    elif k.adimli and adim.get("ardindan") and not cizim:       # D-297: onayın ayrı cevabı yok; form ya da özet hemen gelir (aşağıda)
         if (ek_soz := AD.onay_eki(karar.mesaj)):
             ekle(ek_soz)
     elif cizim and not metin:                                   # BK-80: plan geçmedi, karar metninde "hazır" sözünden başka bir şey yok
@@ -824,7 +824,7 @@ def standartlar_satiri(gelen: dict, k, metin: str, settings: dict) -> dict:
 
 
 def adim_satiri(gelen: dict, k, metin: str, form: str | None, butonlar: list[dict] | None, bayi: dict | None, settings: dict) -> dict:
-    """D-288: bulunulan adımın satırı (`adim.durak`): formu, düğmeleri ya da yalnız metni."""
+    """D-297: bulunulan adımın satırı (`adim.durak`): formu, düğmeleri ya da yalnız metni."""
     if form == "standart" and form_kimligi(settings, "standart"):
         return standartlar_satiri(gelen, k, metin, settings)
     if form == "talep":
@@ -1101,7 +1101,7 @@ def talep_formu_sunusu(gelen: dict, bayi: dict | None, taslak: dict | None, sett
     if not form_kimligi(settings, "prefabrik"):
         return v1
     import adim as AD
-    if yapi is None and AD.acik(settings):        # D-288: yapı tipi sorulmaz; "çelik" yazan ya da kartı çelik olan bayi çelik formunu alır
+    if yapi is None and AD.acik(settings):        # D-297: yapı tipi sorulmaz; "çelik" yazan ya da kartı çelik olan bayi çelik formunu alır
         yapi = "prefabrik"
     if yapi == "prefabrik":
         return "prefabrik", TF.prefabrik_tokeni(iz, taslaktan=taslak is not None), TF.prefabrik_ekran_verisi(bayi, taslak), None, None
@@ -2143,7 +2143,7 @@ def maske_numaralar(metin: str) -> str:
     return numara.maskele(metin, son_dort=True)
 
 
-# D-288 (Lokman, 2 Ocak 2027 08:15:33 UTC: "Portman nasıl çalışır PDF'ni kaldır … bu akışı paylaş"): kılavuz bir sayfadır, bağlantı düğmesiyle gider.
+# D-297 (Lokman, 2 Ocak 2027 08:15:33 UTC: "Portman nasıl çalışır PDF'ni kaldır … bu akışı paylaş"): kılavuz bir sayfadır, bağlantı düğmesiyle gider.
 KILAVUZ_METNI = "*Portman Kullanım Kılavuzu*\nDört yolu adım adım gösterir. Açmak için düğmeye basın."
 KILAVUZ_DUGMESI = "Kılavuzu aç"
 

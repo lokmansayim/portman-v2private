@@ -1,4 +1,4 @@
-"""İE-50 (D-277, D-285, D-288) · sondaki onay kapısı, kalıcı akış (gerçek Postgres, sahte WhatsApp, kayıtlı okuma; LLM yok).
+"""İE-50 (D-277, D-285, D-297) · sondaki onay kapısı, kalıcı akış (gerçek Postgres, sahte WhatsApp, kayıtlı okuma; LLM yok).
 
 Lokman, 26 Aralık 2026 20:34:42 UTC: "bayi yine en sona kadar gitsin … en son bana veya mühendise gider"; 2 Ocak 2027 08:14:04 UTC kartı "Evet,
 taslaktaki gibi" (Adım 6: Doğru, Düzelt, Mühendise gönder). Denenen: kararların yolu ve bayiye ne zaman ne gittiği.

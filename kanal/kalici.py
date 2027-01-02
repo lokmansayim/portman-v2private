@@ -203,7 +203,7 @@ def bir_is(depo: Depo, settings: dict, sahip: str | None = None) -> dict | None:
         return None
     j, gelen = alinan["is"], alinan["gelen"]
     t0 = time.time()
-    import adim as AD                                 # D-288; burada: `kalici.py goc` ve eski paket düzenleri (Kapı M) bu modüllersiz çalışır
+    import adim as AD                                 # D-297; burada: `kalici.py goc` ve eski paket düzenleri (Kapı M) bu modüllersiz çalışır
     import onay_kapisi as OK
     kapi_isi = OK.bul(depo, gelen) if OK.acik(settings) else None      # Lokman'ın ya da mühendisin son kontrol cevabı
     kapi = (kapi_isi or {}).get("kapi")

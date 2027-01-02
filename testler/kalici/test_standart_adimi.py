@@ -2,7 +2,7 @@
 kayıtlı okuma; LLM yok, hızlı Motor).
 
 Lokman, 25 Aralık 2026 07:17:41 UTC karar kartı: "Çatı seçiminden sonra, fiyattan önce"; 07:17:43 UTC: "tamam bu akışı oluştur".
-Metinler onaylı taslaktan (D-288, 2 Ocak 2027 08:14:04 UTC kartı): `testler/standart_adimi/hedef.json`. Ayar `standart_adimi.acik` kapalıyken bugünkü davranış
+Metinler onaylı taslaktan (D-297, 2 Ocak 2027 08:14:04 UTC kartı): `testler/standart_adimi/hedef.json`. Ayar `standart_adimi.acik` kapalıyken bugünkü davranış
 (`test_cati_onaydan_sonra.py` mühürlü M-08 yoluyla aynı) `test_ayar_kapaliyken_bugunku_cevap`'ta denetlenir.
 
 Koşum: PORTMAN_TEST_PG="host=127.0.0.1 port=55432 user=postgres" python -m pytest testler/kalici/test_standart_adimi.py -q

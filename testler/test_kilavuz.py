@@ -1,4 +1,4 @@
-"""BK-92 (D-169), D-288 · "Portman Kullanım Kılavuzu" (araclar/kilavuz): kılavuzdaki Portman mesajları main'deki akış kodunun bugünkü
+"""BK-92 (D-169), D-297 · "Portman Kullanım Kılavuzu" (araclar/kilavuz): kılavuzdaki Portman mesajları main'deki akış kodunun bugünkü
 cevaplarıyla aynı (hedef örnek testler/kilavuz/hedef.json, D-28 madde 3); sayfa kurulur ve Portman'ın /rehber/ yayın denetiminden geçer
 (kanal/rehber_yayin.py); kılavuz imi montaj rehberinin denetimini gevşetmez. LLM, WhatsApp, Postgres ve canlı yok.
 

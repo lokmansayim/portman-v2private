@@ -1,4 +1,4 @@
-"""İE-50 (D-286, D-288) · onaylı altı adımlı görüşme akışı, kalıcı akış (gerçek Postgres, sahte WhatsApp, kayıtlı okuma; LLM yok).
+"""İE-50 (D-286, D-297) · onaylı altı adımlı görüşme akışı, kalıcı akış (gerçek Postgres, sahte WhatsApp, kayıtlı okuma; LLM yok).
 
 Lokman, 2 Ocak 2027 08:14:04 UTC kartı "Evet, taslaktaki gibi"; 08:15:33 UTC "… 'Portman Kullanım Klavuzu' olarak değiştir ve bu akışı paylaş".
 Mesajların metni `testler/test_kilavuz.py`'de onaylı taslakla kıyaslanır (gerçek Motor). Burada denenen: adımların sırası, geri dönüşler ve

@@ -1,4 +1,4 @@
-"""BK-92 (D-169), D-288 · Kılavuzdaki Portman mesajlarını main'deki akış koduyla üretir (D-28).
+"""BK-92 (D-169), D-297 · Kılavuzdaki Portman mesajlarını main'deki akış koduyla üretir (D-28).
 
 Kılavuzun dört yolu (Talep formu, çizim, hazır ev, değiştirmek) `kanal/worker.isle` ve `kanal/menu.isle` ile yürür: canlıdaki gibi aynı kod,
 aynı Motor; LLM yok, Postgres yok, WhatsApp yok. Bayinin düz sözü elle kurulmuş `Talep`tir, çizimin okuması kayıtlıdır. Katalog canlının kabul

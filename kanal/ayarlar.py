@@ -86,7 +86,7 @@ VARSAYILAN = {
     # İE-53: sohbet açılış soruları, "/" komutları ve aynı işlerin düz yazısı ("planlarım") LLM'siz cevaplanır (kanal/menu.py). Kapalıyken
     # bugünkü yoldan gider. Meta'daki metinleri `vps/menu_kur.py` yazar.
     "menu": {"acik": False},
-    # D-288: "Portman Kullanım Kılavuzu"nun adresi (`vps/rehber_yayinla.sh` yazdırır). "Nasıl çalışır?" diyen ve ilk kez yazan bayiye
+    # D-297: "Portman Kullanım Kılavuzu"nun adresi (`vps/rehber_yayinla.sh` yazdırır). "Nasıl çalışır?" diyen ve ilk kez yazan bayiye
     # [Kılavuzu aç] düğmesi gider (bayi başına bir kez). Adres yokken kılavuz gitmez.
     "kilavuz": {"url": None},
 }

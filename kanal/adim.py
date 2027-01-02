@@ -1,4 +1,4 @@
-"""İE-50 (D-286, D-288) · Bayiyle görüşmenin altı adımı (LLM yok; tek kat prefabrik).
+"""İE-50 (D-286, D-297) · Bayiyle görüşmenin altı adımı (LLM yok; tek kat prefabrik).
 
 Lokman, 2 Ocak 2027 08:14:04 UTC kartı "Evet, taslaktaki gibi" (onaylı akış: "Portman Kullanım Kılavuzu", dört yol):
   1 Talep formu · 2 Evi seçin · 3 Planı kontrol edin · 4 Çatıyı seçin · 5 Özet · 6 Kontrol ve teklif
