@@ -1,12 +1,12 @@
 {
- "is_emri_no": "PM-TK31-KATALOG-74M2",
- "revizyon": 4,
+ "is_emri_no": "PM-TK31-75M2",
+ "revizyon": 5,
  "talep": {
   "bayi": {
-   "kod": "KATALOG",
-   "ad": "Katalog PS-1074"
+   "kod": "AYKUT",
+   "ad": "Aykut Prefabrik - Eren Aykut"
   },
-  "musteri_adi": "74 m² 2+1, veranda 75 m²'ye uzatıldı",
+  "musteri_adi": "75 m² 2+1",
   "metin": "Lokman, 2 Ocak 2027 09:59:14 UTC: \"sadece verandayı uzatıp 75 m² ye tamamlar mısın?\" (önce 09:58:56 \"Evet bu\": katalog sayfası PS-1074). 10:18:00 UTC, yaşam alanı ile hol arasındaki geçiş için: \"buraya profil koymana gerek yok mesafe kısa\" (D-298). 10:25:00 UTC, verandanın sağ kirişi için: \"şurada bir kayma var\"; 10:25:17, kirişsiz geçiş için: \"bu doğru\"."
  },
  "yapi": {
@@ -22,7 +22,6 @@
    "x": 1014,
    "y": 647.5
   },
-  "referans_model": "P7401",
   "grid": {
    "x_pano": 8,
    "y_pano": 5
@@ -259,6 +258,10 @@
    "cati_profili",
    "ozellik_tablosu"
   ]
+ },
+ "ozellikler": {
+  "Çatı Şekli": "Beşik + Cumba",
+  "Çatı Kaplaması": "Trapez"
  },
  "varsayimlar": [
   "Yerleşim katalog sayfasından (PS-1074, 74 m² 2+1): dış 1014 × 648, sol gövde 522 derin, veranda 628 × 260, sağ odaların önünden 134 taşar. Motor: 1014 × 647,5; veranda 637,5 × 260, taşma 134,5 (sağ kiriş yatak odası 2 duvarının hattında: Lokman, 2 Ocak 2027 10:25:00 \"şurada bir kayma var\"; 55 m² ev PA-58 gibi).",

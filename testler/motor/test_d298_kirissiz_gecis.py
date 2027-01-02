@@ -15,7 +15,7 @@ import pytest
 from motor import dxf_out, geometry as G, prefabrik_liste as PL, tavan_kirisi as TK
 
 KOK = Path(__file__).resolve().parents[2]
-EV = KOK / "testler" / "motor" / "veri" / "D298_TK31_75m2_is_emri.json"
+EV = KOK / "testler" / "teklif_formu" / "TK31_r05" / "is_emri.json"                     # onaylı hedef örnek (D-300)
 KURAL = json.loads((KOK / "kurallar" / "prefabrik" / "kirissiz_gecis.json").read_text(encoding="utf-8"))
 SOZ = "buraya profil koymana gerek yok mesafe kısa"
 
@@ -144,6 +144,6 @@ def test_anahtar_yalniz_bu_evde():
             ie = json.loads(m)
             ie = ie if isinstance(ie, dict) else {}
             if any(isinstance(s, dict) and "kiris" in s for s in ie.get("acik_sinirlar") or []):
-                bulunan.append(y.name)
+                bulunan.append(y)
                 assert str(ie.get("is_emri_no", "")).startswith(izinli), f"{y}: D-298 yalnız {', '.join(KURAL['anahtari_yazabilen_evler'])}"
-    assert EV.name in bulunan
+    assert EV in bulunan

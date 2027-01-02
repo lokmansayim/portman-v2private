@@ -1,0 +1,18 @@
+{
+ "sema": "portman.bayi_formu_girdi/1",
+ "aciklama": "TK-31 bayi teklif formu girdisi (katalogdaki 74 m² 2+1 ev, veranda uzatılmış 75 m²). İş Emri r05: kat planı + çatı Lokman kart 2 Ocak 2027 10:47:37 UTC \"Onaylıyorum\". Bayi: Lokman 10:47:47 UTC \"teklifi Eren Aykut'a vereceğiz\". Tutar: 10:47:58 UTC \"%25 ile ver\", 10:48:09 UTC \"420.000 TL olarak ver\", kart 10:48:28 UTC \"%25 kâr · 420.000 TL\" (kârsız taslak maliyet 334.436,95 TL × 1,2558). KDV yazılmaz (D-136). Teslim 15 gün: pencere var. Bayi satırı, teslim ve ödeme şekli aynı bayinin mühürlü prefabrik formundan (TK-22 r11).",
+ "pazar": "yurt_ici",
+ "bilgi": {
+  "Bayi": "Aykut Prefabrik - Eren Aykut",
+  "Müşteri / proje": "75 m² 2+1 tek kat prefabrik ev"
+ },
+ "kosullar": {
+  "Teslim süresi": "15 gün",
+  "Teslim şekli": "Fabrika Teslim",
+  "Ödeme şekli": "Nakit"
+ },
+ "sabit_fiyat": {
+  "birim": 420000,
+  "kdv_orani": 0
+ }
+}
