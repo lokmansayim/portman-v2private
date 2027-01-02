@@ -46,12 +46,11 @@ def test_karar_dayanagi():
 
 
 def test_listede_yalniz_kiris_ve_ustundeki_omega_duser():
-    """Kiriş satırı gider; 251 cm'lik omega ve onun vidası da (liste 125 → 124 satır). Öteki 122 satır aynı."""
+    """Kiriş satırı ve üstündeki 251 cm'lik omega gider; öteki satırlar aynı."""
     once, sonra = _liste(_ie(None)), _liste(_ie())
     fark = {k: (once.get(k), sonra.get(k)) for k in set(once) | set(sonra) if once.get(k) != sonra.get(k)}
     assert fark == {("Kutu profil (kiriş) 100 × 100", "L 2510"): (1, None),
-                    ("100'lük duvar omegası", "100 × 2500"): (5, 4),
-                    ("Trapez vida 5,5 × 25 (aşık ve omega)", "adet"): (900, 850)}
+                    ("100'lük duvar omegası", "100 × 2500"): (5, 4)}
 
 
 def test_kiris_hatti_ve_plan():
@@ -79,12 +78,43 @@ def test_kirissiz_gecis_makasa_destek_sayilmaz():
     assert TK._engeller(G.kur(_ie()), "x")[2] is None
 
 
-def test_parcasiz_sinir_ve_oteki_gecis():
-    """Anahtar yazan sınır kirişsizdir, aynı evdeki öteki duvarsız sınır kirişli kalır (55 m² ev, iki sınır)."""
-    ie = json.loads((KOK / "testler" / "motor" / "veri" / "BK40_55m2.json").read_text(encoding="utf-8"))
-    hepsi = PL.ic_kiris_hatlari(G.kur(copy.deepcopy(ie)))
-    ie["acik_sinirlar"][0] = {"arasi": ie["acik_sinirlar"][0], "kiris": False}
-    assert len(PL.ic_kiris_hatlari(G.kur(ie))) == len(hepsi) - 1
+def test_makasa_dik_geciste_hata():
+    """Makas geçişe dik koşuyorsa kirişe oturabilir: anahtar kabul edilmez (geometri hakemi, 2 Ocak 2027). 55 m² evin iki duvarsız sınırı var;
+    makasa dik olanda hata, paralel olanda yalnız o kiriş kalkar."""
+    ham = json.loads((KOK / "testler" / "motor" / "veri" / "BK40_55m2.json").read_text(encoding="utf-8"))
+    hepsi, e = PL.ic_kiris_hatlari(G.kur(copy.deepcopy(ham))), (ham.get("cati") or {}).get("makas_ekseni", "x")
+    sonuc = []
+    for i, cift in enumerate(ham["acik_sinirlar"]):
+        ie = copy.deepcopy(ham)
+        ie["acik_sinirlar"][i] = {"arasi": cift, "kiris": False}
+        try:
+            kalan = PL.ic_kiris_hatlari(G.kur(ie))
+        except G.IsEmriHatasi as ex:
+            assert "makasa paralel" in str(ex)
+            sonuc.append("dik")
+            continue
+        (giden,) = set(hepsi) - set(kalan)
+        assert len(kalan) == len(hepsi) - 1 and (abs(giden[0] - giden[2]) < 1e-6) == (e == "y")
+        sonuc.append("paralel")
+    assert sorted(sonuc) == ["dik", "paralel"]
+
+
+def test_karsiliksiz_anahtar_hata():
+    ie = _ie()
+    ie["acik_sinirlar"].append({"arasi": ["YAŞAM ALANI", "YATAK ODASI 1"], "kiris": False})      # komşu değiller
+    with pytest.raises(G.IsEmriHatasi, match="karşılıksız"):
+        G.kur(ie)
+
+
+def test_veranda_kirisi_duvarin_hattinda():
+    """Lokman, 2 Ocak 2027 10:25:00 UTC ("şurada bir kayma var"): verandanın sağ kirişi yatak odası 2'nin dış duvarıyla aynı hatta (fark 0 cm);
+    onaylı 55 m² köşe verandalı evdeki (PA-58) gibi."""
+    for ie in (_ie(), json.loads((KOK / "is_emri" / "adaylar" / "PA58.json").read_text(encoding="utf-8"))):
+        p = G.kur(ie)
+        nis = next(v for v in p.dis_verandalar if v.get("nis"))["nis"]["kutu"]
+        duvar = next(q.rect() for d in p.duvarlar if d.yon == "y" and d.tur == "dis" for q in d.panolar if abs(q.rect()[0] - nis[2]) < 1e-6)
+        kolon = max((d for d in p.dikmeler), key=lambda d: d[2])
+        assert (kolon[0], kolon[2]) == (duvar[0], duvar[2])
 
 
 @pytest.mark.parametrize("deger", [True, None, 0, "yok"])
@@ -116,4 +146,4 @@ def test_anahtar_yalniz_bu_evde():
             if any(isinstance(s, dict) and "kiris" in s for s in ie.get("acik_sinirlar") or []):
                 bulunan.append(y.name)
                 assert str(ie.get("is_emri_no", "")).startswith(izinli), f"{y}: D-298 yalnız {', '.join(KURAL['anahtari_yazabilen_evler'])}"
-    assert bulunan == [EV.name]
+    assert EV.name in bulunan

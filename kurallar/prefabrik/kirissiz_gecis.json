@@ -2,11 +2,12 @@
   "sema": "portman.prefabrik_kirissiz_gecis/1",
   "kural": "D-298",
   "is": "BK-172",
-  "durum": "Lokman'ın sözü, yalnız bir evde",
+  "durum": "Lokman'ın sözü bu evin geçişi için; başka eve yayılmadı",
   "anahtar": "İş Emri `acik_sinirlar` girdisinde `\"kiris\": false`. Anahtarı yazmayan evin listesi, çizimi ve rehberi aynen: iki kapalı oda arasındaki duvarsız geçişe kiriş gelir (D-140).",
-  "tanim": "Anahtarı yazan duvarsız geçişe 100 × 100 kutu profil gelmez. Yükleme listesinde kirişin satırı ve üstündeki 100'lük omega sayılmaz; ön onay çiziminde geçişte hiçbir çizgi yoktur. Geçiş çatı makasına destek sayılmaz: tavan kirişi kuralı (7 m, D-107) o açıklığı duvardan duvara ölçer.",
+  "tanim": "Anahtarı yazan duvarsız geçişe 100 × 100 kutu profil gelmez. Yükleme listesinde kirişin satırı ve üstündeki 100'lük omega sayılmaz; ön onay çiziminde geçişte hiçbir çizgi yoktur. Geçiş çatı makasına destek sayılmaz: tavan kirişi kuralı (7 m, D-107) o açıklığı duvardan duvara ölçer. Anahtar yalnız makasa paralel geçişte yazılır; makasa dik geçişte, açık mahalde ya da karşılığı olmayan sınırda İş Emri hatasıdır.",
   "soz": [
-    "Lokman, 2 Ocak 2027 10:18:00 UTC (75 m² evin önce/sonra görselinde yaşam alanı ile hol arasındaki geçişe iğneli yorum): \"buraya profil koymana gerek yok mesafe kısa\""
+    "Lokman, 2 Ocak 2027 10:18:00 UTC (75 m² evin önce/sonra görselinde yaşam alanı ile hol arasındaki geçişe iğneli yorum): \"buraya profil koymana gerek yok mesafe kısa\"",
+    "Lokman, 2 Ocak 2027 10:25:17 UTC (profilin ve sınır çizgisinin kalktığı çizimde aynı geçişe iğneli yorum): \"bu doğru\""
   ],
   "deger": {"gecis_cm": 251.0, "makasa_gore": "paralel"},
   "anahtari_yazabilen_evler": {
