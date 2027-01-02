@@ -26,7 +26,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 from beyin import llm, numara
-from motor.geometry import MOD, PANO_YUKSEKLIKLERI_CM as PANO_YUKSEKLIKLERI, T_DIS    # Pano Motor'unun ölçüleri (kopya yok)
+from motor.geometry import KUBBE, MOD, PANO_YUKSEKLIKLERI_CM as PANO_YUKSEKLIKLERI, T_DIS    # Pano Motor'unun ölçüleri (kopya yok)
 
 KAYNAK = "cizim-okuma"                  # İş Emri `talep.kaynak`: plan bayinin çiziminden okundu (revizyon da okumadan sürer)
 ARAC_ADI = "cizim_oku"
@@ -54,6 +54,7 @@ OLCU_YAKIN_CM = 3.0                     # BK-70: oda sınırı çizimde yazılı
 OLCUSUZ_ESIT_CM = 5.0                   # BK-70: ölçüsüz sınırda iki pano aksına uzaklık farkı bundan azsa hangisi olduğu sorulur
 KISA_PANO_CM = 20.0                     # Pano Motor'u bundan kısa panoyu uyarıyla, duvar kalınlığından kısasını hatayla çizer (motor/geometry,
                                         # motor/validate): ızgaranın kesilmiş ucu bundan kısaysa dış ölçü sorulur
+KUBBE_YAN_CM = 26.375                   # BK-173: kubbenin yanında duvarda en az bu kadar kalır (onaylı evlerin en kısası: PA-69, PA-73)
 KAPI_CM = {"dis": 90, "ic": 82}         # TK-01 teklif çalışmasının çalışma kabulü (dış 90, iç 82)
 PENCERE_VARSAYILAN = {"banyo": "60x40", "wc": "60x40"}     # ölçüsü yazmayan pencere; başka odalarda 120x120 (bayiye yazılır)
 TUR = {"salon": "salon", "mutfak": "mutfak", "yatak_odasi": "yatak_odasi", "banyo": "banyo", "wc": "wc", "hol": "antre_hol",
@@ -87,6 +88,9 @@ Kurallar:
   `genislik_cm`. `pencereler`: oda, çizimin hangi kenarında, yazılıysa ölçü ("ENxBOY", cm; ör. 120x180). Dış duvardaki her pencerenin
   (adet 1 iken) ve giriş kapısının ortasının kenar boyunca yerini `konum_cm`e yaz (üst/alt kenarda gövdenin sol dış yüzünden, sol/sağ
   kenarda üst dış yüzünden, cm; zincirden ya da çizimdeki yerinden).
+- `kubbeler`: dış duvardan dışarı taşan, iki yanı eğik (45°) pencereli çıkma; bayi yanına "kubbe" yazabilir. Odası, çizimin hangi
+  kenarında ve ortasının kenar boyunca yeri (`konum_cm`, pencere gibi). Kubbenin pencerelerini `pencereler`e, taşmasını `dis_olcu`ye ve
+  `verandalar`a yazma.
 - `verandalar`: gövdenin dışındaki açık veranda: gövdenin hangi kenarında, kenar boyunca nerede başlayıp bittiği (üst/alt kenarda gövdenin
   sol dış yüzünden, sol/sağ kenarda üst dış yüzünden, cm) ve derinliği.
 - `cati`: görünüş varsa çatı tipi; giriş cephesinin görünüşünde üçgen alın görünüyorsa mahya girişten arkaya ("giristen_arkaya"),
@@ -143,6 +147,13 @@ class PencereOkuma(BaseModel):
                                                         "yüzünden, sol/sağ kenarda üst dış yüzünden)")
 
 
+class KubbeOkuma(BaseModel):
+    oda: str
+    kenar: Literal["ust", "alt", "sol", "sag"]
+    konum_cm: Optional[float] = Field(None, description="Kubbenin ortasının kenar boyunca yeri, cm (üst/alt kenarda gövdenin sol dış yüzünden, "
+                                                        "sol/sağ kenarda üst dış yüzünden)")
+
+
 class VerandaOkuma(BaseModel):
     kenar: Literal["ust", "alt", "sol", "sag"]
     bas_cm: float = Field(..., description="Kenar boyunca başlangıç (üst/alt: gövdenin sol dış yüzünden; sol/sağ: üst dış yüzünden)")
@@ -168,6 +179,7 @@ class CizimOkumasi(BaseModel):
     odalar: list[Oda] = Field(default_factory=list)
     kapilar: list[KapiOkuma] = Field(default_factory=list)
     pencereler: list[PencereOkuma] = Field(default_factory=list)
+    kubbeler: list[KubbeOkuma] = Field(default_factory=list, description="Dış duvardan taşan, iki yanı eğik pencereli çıkma (kubbe)")
     verandalar: list[VerandaOkuma] = Field(default_factory=list)
     cati: CatiOkuma = Field(default_factory=CatiOkuma)
     duvar_yuksekligi_cm: Optional[float] = None
@@ -321,7 +333,7 @@ def okuma_imzasi(okuma: dict) -> tuple:
     W, H, _ = _govde_olcusu(o)
     yuv = lambda v: None if v is None else int(round(float(v) / 5.0))
     return (o.tur, yuv(W), yuv(H), o.giris_kenari, tuple(sorted((_norm(x.ad), x.islev) for x in o.odalar)),
-            sum(p.adet for p in o.pencereler), len(o.kapilar))
+            sum(p.adet for p in o.pencereler if not _kubbenin_penceresi(p, o)), len(o.kapilar)) + ((len(o.kubbeler),) if o.kubbeler else ())
 
 
 def cogunluk_sec(okumalar: list[dict], ayar: dict | None = None) -> tuple[dict | None, dict]:
@@ -457,6 +469,19 @@ def _govde_olcusu(o: CizimOkumasi) -> tuple[float | None, float | None, str | No
     return (float(W) if W else None), (float(H) if H else None), nereden
 
 
+def _kubbenin_penceresi(p: PencereOkuma, o: CizimOkumasi) -> bool:
+    """BK-173: okuyucu kubbenin üç camını ayrıca pencere diye yazdıysa o pencere kubbenindir, duvara ikinci kez konmaz. Kubbe 251 cm'dir
+    (Motor'un `KUBBE`'si); ortası kubbenin içinde kalan ya da yeri yazmayan çoklu pencere kubbenin sayılır."""
+    for k in o.kubbeler:
+        if _norm(k.oda) == _norm(p.oda) and k.kenar == p.kenar:
+            if p.konum_cm is None or k.konum_cm is None:
+                if p.adet > 1:
+                    return True
+            elif abs(p.konum_cm - k.konum_cm) < MOD:
+                return True
+    return False
+
+
 def kanonik(okuma: dict | CizimOkumasi) -> dict:
     """Okuma → kanonik çerçeve (giriş altta, yan duvardaki giriş çizimdeki gibi (D-149); Pano Motor'unun arka-sol çerçevesi): {W, H, giris, odalar[{ad, islev, alan_m2, rects}],
     pencereler[{oda, cephe, olcu, adet}], kapilar[{arasinda, dis, cephe}], verandalar[{cephe, bas, bit, derinlik, alan_m2, rect}], notlar}.
@@ -522,10 +547,14 @@ def kanonik(okuma: dict | CizimOkumasi) -> dict:
             kolon.append({"cephe": cephe[z.kenar], "konum": round(xk if cephe[z.kenar] in ("on", "arka") else yk, 2)})
     kan = {"W": W, "H": H, "giris": giris, "yan_giris": kapi_kenari in ("sol", "sag"), "odalar": odalar, "kolon_adaylari": kolon,
            "pencereler": [{"oda": p.oda, "cephe": cephe[p.kenar], "olcu": p.olcu, "adet": p.adet}
-                          | ({"konum": konum(p.kenar, p.konum_cm)} if p.konum_cm is not None and p.adet == 1 else {}) for p in o.pencereler],
+                          | ({"konum": konum(p.kenar, p.konum_cm)} if p.konum_cm is not None and p.adet == 1 else {})
+                          for p in o.pencereler if not _kubbenin_penceresi(p, o)],
            "kapilar": [kapi(k) | ({"konum": konum(k.kenar, k.konum_cm)} if k.konum_cm is not None and k.kenar else {}) for k in o.kapilar],
            "verandalar": ver, "notlar": notlar, "olculu": _olculu_noktalar(o, Wc, Hc, giris),
            "veranda_dahil": _veranda_dahil_toplamlari(o, giris)}
+    if o.kubbeler:                              # BK-173: kubbe (yeri pencere gibi; yazılmadıysa duvarın ortası)
+        kan["kubbeler"] = [{"oda": k.oda, "cephe": cephe[k.kenar]} | ({"konum": konum(k.kenar, k.konum_cm)} if k.konum_cm is not None else {})
+                           for k in o.kubbeler]
     _gomme_veranda(kan)
     return kan
 
@@ -656,7 +685,7 @@ def _gomme_veranda(kan: dict) -> None:
             x["rects"] = [kaydir(r) for r in x["rects"]]
         for v in yeni_ver:
             v["rect"] = kaydir(v["rect"])
-        for a in kan["pencereler"] + kan["kapilar"]:      # BK-167: açıklığın okunan yeri de kökenle kayar
+        for a in kan["pencereler"] + kan["kapilar"] + (kan.get("kubbeler") or []):      # BK-167: açıklığın okunan yeri de kökenle kayar
             if "konum" in a:
                 a["konum"] = round(a["konum"] + (dx if a["cephe"] in ("on", "arka") else dy), 2)
         for g in gommeler:
@@ -898,6 +927,9 @@ def cizilmemisleri_tamamla(okuma: dict) -> tuple[dict, list[str], dict]:
         for p in o.pencereler:
             if _norm(p.oda) in (_norm(s.ad), _norm(m.ad)):
                 p.oda = yeni.ad
+        for k in o.kubbeler:
+            if _norm(k.oda) in (_norm(s.ad), _norm(m.ad)):
+                k.oda = yeni.ad
         odalar = [yeni if x is s else x for x in odalar if x is not m]
         yap["acik_mutfak"].append(m.ad)
         nt.append(f"kapısı çizilmeyen {_oda_adi(m.ad)} {_oda_adi(s.ad)} ile tek bölüm çizildi (açık mutfak)")
@@ -1070,6 +1102,9 @@ def _denetle(okuma: dict, ayar: dict | None = None, bk14: bool | None = None) ->
     for p in kan["pencereler"]:
         if _norm(p["oda"]) not in bilinen:
             sor.append(f"\"{p['oda']}\" penceresinin hangi odaya ait olduğunu bulamadım.")
+    for k in kan.get("kubbeler") or []:
+        if _norm(k["oda"]) not in bilinen:
+            sor.append(f"\"{k['oda']}\" kubbesinin hangi odaya ait olduğunu bulamadım.")
     for k in kan["kapilar"]:
         for a in k["arasinda"]:
             if _norm(a) not in bilinen and not _disari(a, bilinen):
@@ -1111,7 +1146,15 @@ def _denetle(okuma: dict, ayar: dict | None = None, bk14: bool | None = None) ->
     ie, sr, cz, nt = is_emri_prefabrik(kan, o, bk14=bk14, esik=e)
     sor.extend(sr); sonuc["cizilemez"].extend(cz); notlar.extend(nt)
     if not sr and not cz:
-        motor_sorusu, yerlesim_notu = _motor_denemesi(ie)
+        # BK-173: Motor'un geri çevireceği kısa pano kalıyorsa öteki mahya yönü ve kesilmiş dış ölçü denenir (açıklıklar aranmadan önce bakılır)
+        secim = _kisa_panosuz(kan, o, bk14, e) if _kisa_panolu({**ie, "acikliklar": []}, gecmez=True) else None
+        if secim is None:
+            motor_sorusu, yerlesim_notu = _motor_denemesi(ie)
+            if not motor_sorusu and _kisa_panolu(ie, gecmez=True):
+                secim = _kisa_panosuz(kan, o, bk14, e)
+        if secim:
+            motor_sorusu, (ie, nt2, yerlesim_notu) = None, secim
+            notlar[len(notlar) - len(nt):] = nt2
         if motor_sorusu:
             sor.append(motor_sorusu)
         else:
@@ -1143,7 +1186,8 @@ def _aciklik_merkezleri(plan) -> list[tuple[dict, float, str]]:
     for pn in plan.panolar:
         for a in [pn.acilim] + list(pn.ek_acilimlar or []):
             if a is not None and a.tur in ("pencere", "dis_kapi"):
-                out.append(({"tur": a.tur, "mahal": a.mahal, "arasi": tuple(a.arasi) if a.arasi else None, "olcu": str(a.olcu)},
+                out.append(({"tur": a.tur, "mahal": a.mahal, "arasi": tuple(a.arasi) if a.arasi else None, "olcu": str(a.olcu),
+                             "normal": a.disari_normal if a.tur == "pencere" else None},
                             (pn.a0 + pn.a1) / 2 + (a.kayma or 0.0), pn.duvar.yon))
     return out
 
@@ -1152,6 +1196,17 @@ def _ayni_aciklik(ac: dict, anahtar: dict) -> bool:
     if ac["tur"] != anahtar["tur"] or str(ac["olcu"]) != anahtar["olcu"]:
         return False
     return ac.get("mahal") == anahtar["mahal"] if ac["tur"] == "pencere" else tuple(ac.get("arasi") or ()) == anahtar["arasi"]
+
+
+def _cephesinde(ac: dict, anahtar: dict, yon: str) -> bool:
+    """Kurulan açıklık İş Emri'nin yazdığı cephede mi? Bir odanın iki cephesinde eş pencere olabilir (63 m²: salonun sağ ve ön
+    penceresi 120/180); yeri öteki cephedeki eşinden ölçülmez."""
+    cephe = ac.get("duvar") or ac.get(GIRIS)
+    if cephe is None:
+        return True
+    if anahtar.get("normal"):
+        return anahtar["normal"] == {"sol": "-x", "sag": "+x", "on": "-y", "arka": "+y"}[cephe]
+    return yon == ("x" if cephe in ("on", "arka") else "y")
 
 
 def _dayanak_adaylari(ie: dict, acs: list[dict], akslar: dict[str, list[float]] | None = None) -> list[dict]:
@@ -1188,6 +1243,26 @@ def _dayanak_adaylari(ie: dict, acs: list[dict], akslar: dict[str, list[float]] 
     return out
 
 
+def _bolunmus_dayanaklar(ie: dict, acs: list[dict]) -> list[list[dict]]:
+    """BK-173: açıklıkların duvar parçası bir yarım aksta ikiye bölünür; iki parçanın panoları 125,5'in yarısı kadar kaymış akslara
+    dayanır. Ekler tam ya da yarım aksta kalır (D-121), yeni kısa pano çıkmaz: bölme noktası parçanın iki ucundan en az bir pano uzaktadır."""
+    dis = ie["yapi"]["dis_olcu_cm"]
+    _, xs, _, ys, _ = _izgara(float(dis["x"]), float(dis["y"]), ie["yapi"]["kisa_kenar"])
+    out, parcalar = [], {}
+    for d in _dayanak_adaylari(ie, acs, {"x": xs[:-1], "y": ys[:-1]}):
+        yon = "x" if "x" in d else "y"
+        parcalar.setdefault((yon, tuple(d["aralik_cm"]), d["duvar_cm"]), []).append(d[yon])
+    for (yon, (lo, hi), hat), akslar in parcalar.items():
+        for c in akslar:
+            if c - lo < MOD - 1e-6 or hi - c < MOD - 1e-6:
+                continue
+            for bas in (c, c + MOD / 2):                     # sol parçanın eki bölme noktasında ya da yarım pano ötesinde
+                sol, sag = bas - MOD, bas + MOD / 2 if bas == c else c
+                if lo - 1e-6 <= sol and sag <= hi + 1e-6:
+                    out.append([{yon: round(sol, 2), "aralik_cm": [lo, c], "duvar_cm": hat}, {yon: round(sag, 2), "aralik_cm": [c, hi], "duvar_cm": hat}])
+    return out
+
+
 def _yerlesim_ara(ie: dict, hata: str, G) -> tuple[dict | None, list[str]]:
     """BK-72 (D-150): Motor açıklığı panoya yerleştiremezse (aynı panoya iki açıklık, geniş pencerenin yanında pano yok) kod, aynı duvardaki
     açıklıkların pano sırasını dener. Motor'un kurduğu yerleşimler aynı yerleri veriyorsa onu alır; farklıysa yalnız duvardaki her açıklığın
@@ -1195,12 +1270,16 @@ def _yerlesim_ara(ie: dict, hata: str, G) -> tuple[dict | None, list[str]]:
     Dönüş: (İş Emri | None, bayiye notlar)."""
     import ast
     import copy
-    m = re.search(r"(\{.*\})", hata)
-    try:
-        hatali = ast.literal_eval(m.group(1)) if m else None
-    except (ValueError, SyntaxError):
-        hatali = None
-    if not isinstance(hatali, dict):
+
+    def hatadaki(h: str) -> dict | None:
+        m = re.search(r"(\{.*\})", h)
+        try:
+            x = ast.literal_eval(m.group(1)) if m else None
+        except (ValueError, SyntaxError):
+            return None
+        return x if isinstance(x, dict) else None
+    hatali = hatadaki(hata)
+    if hatali is None:
         return None, []
     acs = ie["acikliklar"]
     ayni = lambda a, b: a["tur"] == b["tur"] and str(a["olcu"]) == str(b["olcu"]) and a.get("mahal") == b.get("mahal") \
@@ -1223,7 +1302,7 @@ def _yerlesim_ara(ie: dict, hata: str, G) -> tuple[dict | None, list[str]]:
         merkez = _aciklik_merkezleri(plan)
         uzak, yerler, en_uzak = 0.0, [], 0.0
         for a in (x["acikliklar"][k] for k in komsu):
-            yer = next((c for anahtar, c, _ in merkez if _ayni_aciklik(a, anahtar)), None)
+            yer = next((c for anahtar, c, yon in merkez if _ayni_aciklik(a, anahtar) and _cephesinde(a, anahtar, yon)), None)
             yerler.append(None if yer is None else round(yer, 1))
             if KONUM in a and yer is not None:
                 uzak += abs(yer - float(a[KONUM]))
@@ -1244,14 +1323,29 @@ def _yerlesim_ara(ie: dict, hata: str, G) -> tuple[dict | None, list[str]]:
         # daha yakın düşüyorsa o da denenir. Seçim yine okunan yerlere en yakın olandır.
         import itertools
         secenekler = [[]] + [[d] for d in _dayanak_adaylari(ie, [acs[k] for k in komsu])]
-        for n, ek in enumerate(secenekler):
+        def birlikte(ek: list[dict], n: int) -> None:
+            sinir = [8] * len(komsu)            # duvarda olmayan pano sırası bir kez denenir (sonucu değiştirmez, süreyi kısaltır)
             for pp in itertools.islice(itertools.product(range(8), repeat=min(len(komsu), YERLESIM_DENEME)), BIRLIKTE_DENEME):
+                if any(p >= u for p, u in zip(pp, sinir)):
+                    continue
                 x = copy.deepcopy(ie)
                 if ek:
                     x["yapi"]["dizilim"]["dis_pano_dayanagi"] = list(x["yapi"]["dizilim"].get("dis_pano_dayanagi") or []) + ek
                 for k, p in zip(komsu, pp):
                     x["acikliklar"][k]["pano"] = p
-                dene(x, komsu[0], n)
+                h = dene(x, komsu[0], n)
+                if h and "aralık dışı" in h and (b := hatadaki(h)):
+                    for q, k in enumerate(komsu[:len(pp)]):
+                        if ayni(acs[k], b) and pp[q] == b.get("pano"):
+                            sinir[q] = pp[q]
+
+        for n, ek in enumerate(secenekler):
+            birlikte(ek, n)
+        if not sonuclar or min(t[5] for t in sonuclar) > GIRIS_YERI_CM + 1e-6:
+            # BK-173 (63 m² ev): hiçbir dizilimde bütün açıklıklar yerinde değil. Duvar iki açıklığın arasında yarım panoyla bölünür; her
+            # parça kendi aksına dayanır (onaylı örnek PA-20, verandanın duvarı: pencere panosu, 62,75, kapı panosu).
+            for n, ek in enumerate(_bolunmus_dayanaklar(ie, [acs[k] for k in komsu]), len(secenekler)):
+                birlikte(ek, n)
     if not sonuclar:
         return None, []
     sonuclar.sort(key=lambda t: (t[0], t[1]))
@@ -1272,10 +1366,111 @@ def _yerlesim_ara(ie: dict, hata: str, G) -> tuple[dict | None, list[str]]:
     ad = _oda_adi(a["mahal"]) + " penceresi" if a["tur"] == "pencere" else "giriş kapısı"
     notlar = [f"{ad} panoya sığmadığı için bir yan panoya alındı; yeri plandaki gibi"]
     eski = (ie["yapi"].get("dizilim") or {}).get("dis_pano_dayanagi") or []
-    for d in ((sec["yapi"].get("dizilim") or {}).get("dis_pano_dayanagi") or [])[len(eski):]:
+    yeni = ((sec["yapi"].get("dizilim") or {}).get("dis_pano_dayanagi") or [])[len(eski):]
+    if len(yeni) > 1:                           # BK-173: duvar yarım panoyla bölündü; iki dayanak bayiye tek cümledir
+        notlar = [f"pencere ve kapı çizimdeki yerine gelsin diye {_oda_adi(a.get('mahal') or '')} {CEPHE_ADI.get(a.get('duvar'), '')}ki "
+                  "duvarın arasına yarım pano koydum"]
+        yeni = []
+    for d in yeni:
         notlar.append(f"pencerenin çizimdeki yerine gelmesi için {_oda_adi(a.get('mahal') or '')} {CEPHE_ADI.get(a.get('duvar'), '')}ki "
                       f"duvarın panolarını iç duvarın aksına ({_tr(d.get('x', d.get('y')), 2)} cm) dayadım")
     return sec, notlar
+
+
+def _yer_olc(acikliklar: list[dict], plan) -> tuple[list[float | None], float]:
+    """Açıklıkların ortaları (İş Emri sırasıyla) ve en kısa dış pano. Aynı odada aynı duvarda eş iki pencere yerlerine göre eşlenir."""
+    merkez = sorted(_aciklik_merkezleri(plan), key=lambda t: t[1])
+    yer: list[float | None] = [None] * len(acikliklar)
+    for i in sorted(range(len(yer)), key=lambda i: acikliklar[i].get(KONUM, 0.0)):
+        a = acikliklar[i]
+        j = next((j for j, (k, _, yon) in enumerate(merkez) if _ayni_aciklik(a, k) and _cephesinde(a, k, yon)), None)
+        if j is not None:
+            yer[i] = merkez.pop(j)[1]
+    return yer, min(p.boy for d in plan.duvarlar if d.tur == "dis" for p in d.panolar)
+
+
+def _oda_duvari(plan, ad: str, cephe: str, c: float) -> tuple[float, float] | None:
+    """Kurulan planda odanın o cepheye bakan duvarının net aralığı (içten içe; `c`'yi içeren parça)."""
+    m = plan.mahaller.get(ad)
+    if m is None or m.poly is None or m.poly.is_empty:
+        return None
+    i = 0 if cephe in ("on", "arka") else 1                 # duvar boyunca koordinat
+    nokta = list(m.poly.exterior.coords)
+    kenar: dict[float, list[tuple[float, float]]] = {}
+    for p, q in zip(nokta, nokta[1:]):
+        if abs(p[1 - i] - q[1 - i]) < 1e-6:
+            kenar.setdefault(round(p[1 - i], 2), []).append((min(p[i], q[i]), max(p[i], q[i])))
+    for hat in sorted(kenar, reverse=cephe in ("arka", "sag")):
+        lo = hi = None
+        for a, b in sorted(kenar[hat]):
+            if hi is None or a > hi + 1e-6:
+                if lo is not None and lo - 1e-6 <= c <= hi + 1e-6:
+                    return lo, hi
+                lo, hi = a, b
+            else:
+                hi = max(hi, b)
+        if lo is not None and lo - 1e-6 <= c <= hi + 1e-6:
+            return lo, hi
+    return None
+
+
+def _yarim_aks_dayanaklari(ie: dict, oda: str, cephe: str) -> list[dict]:
+    """Odanın o cephedeki dış duvarının panolarını tam ve yarım aksa dayayan farklı dizilimler."""
+    dis = ie["yapi"]["dis_olcu_cm"]
+    _, xs, _, ys, _ = _izgara(float(dis["x"]), float(dis["y"]), ie["yapi"]["kisa_kenar"])
+    fazlar, out = set(), []
+    for d in _dayanak_adaylari(ie, [{"mahal": oda, "duvar": cephe}], {"x": xs[:-1], "y": ys[:-1]}):   # son aks kesilmiş uçtur, dayanak olmaz
+        faz = (tuple(d["aralik_cm"]), round(d.get("x", d.get("y")) % MOD, 2) % MOD)
+        if faz not in fazlar:                               # dayanaktan 125,5'in katı uzaktaki aks aynı dizilimi verir
+            fazlar.add(faz)
+            out.append(d)
+    return out
+
+
+def _pencereleri_yerlestir(ie: dict, G) -> None:
+    """BK-173 (63 m² ev): saçak duvarındaki pencere. Kural değişmez (D-15, D-121): pencere odanın ortasına en yakın tam ya da yarım aksta
+    durur, aks kaymaz. Odanın ortası iki yarım aksın arasındaysa iki yer de ortaya eşit uzaktır (fark en çok `OLCUSUZ_ESIT_CM`); o zaman
+    bayinin çizdiği yere yakın olan seçilir. Onaylı örnek PA-20: yatak odalarında 130,5, salonun arkasında 507. Makasa dik duvarda
+    pencere tam ortada kalır (D-121). Öteki açıklıklar oynamaz, kısa pano çıkmaz. İş Emri yerinde güncellenir."""
+    import copy
+    makas = ie["cati"].get("makas_ekseni")
+    sacak = ("sol", "sag") if makas == "x" else ("on", "arka")
+    for i, a in enumerate(ie["acikliklar"]):
+        if a["tur"] != "pencere" or GIRIS in a or KONUM not in a or a.get("duvar") not in sacak:
+            continue
+        okunan = float(a[KONUM])
+        plan = G.kur(_gecicisiz(ie))
+        bugun, kisa = _yer_olc(ie["acikliklar"], plan)
+        if bugun[i] is None or abs(bugun[i] - okunan) <= GIRIS_YERI_CM - OLCUSUZ_ESIT_CM / 2:
+            continue
+        net = _oda_duvari(plan, a["mahal"], a["duvar"], bugun[i])
+        if net is None:
+            continue
+        orta, kacik = (net[0] + net[1]) / 2, len(G.makas_aksi_denetimi(plan, makas))
+        en_iyi = (abs(bugun[i] - okunan) - 1.0, None)
+        var = ie["yapi"]["dizilim"].get("dis_pano_dayanagi") or []
+        ekler = [None] + [e for e in _yarim_aks_dayanaklari(ie, a["mahal"], a["duvar"])
+                          if not any(v.get("duvar_cm") == e["duvar_cm"] and ("x" in v) == ("x" in e) for v in var)]   # dayanağı olan duvar bölünmez
+        for e, p in ((e, p) for e in ekler for p in range(8)):
+            x = copy.deepcopy(ie)
+            if e is not None:
+                x["yapi"]["dizilim"]["dis_pano_dayanagi"] = [*var, e]
+            x["acikliklar"][i]["pano"] = p
+            try:
+                plan = G.kur(_gecicisiz(x))
+            except G.IsEmriHatasi:
+                continue
+            yer, k = _yer_olc(x["acikliklar"], plan)
+            if yer[i] is None or abs(yer[i] - orta) > GIRIS_YERI_CM + OLCUSUZ_ESIT_CM / 2 or k < min(kisa, KISA_PANO_CM) - 1e-6 \
+                    or len(G.makas_aksi_denetimi(plan, makas)) > kacik:
+                continue
+            if any(j != i and (y is None) != (b is None) or j != i and y is not None and abs(y - b) > 1.0
+                   for j, (y, b) in enumerate(zip(yer, bugun))):
+                continue
+            if abs(yer[i] - okunan) < en_iyi[0] - 1e-6:
+                en_iyi = (abs(yer[i] - okunan), x)
+        if en_iyi[1] is not None:
+            ie["yapi"], ie["acikliklar"] = en_iyi[1]["yapi"], en_iyi[1]["acikliklar"]
 
 
 def _girisi_yerlestir(ie: dict, G) -> list[str]:
@@ -1287,20 +1482,7 @@ def _girisi_yerlestir(ie: dict, G) -> list[str]:
     yakın olandır. İş Emri yerinde güncellenir.
     Dönüş: yine de uzakta kalan giriş için bayiye not."""
     import copy
-
-    def olc(plan) -> tuple[list[float | None], float]:
-        """Açıklıkların ortaları (İş Emri sırasıyla) ve en kısa dış pano. Aynı odada aynı duvarda eş iki pencere yerlerine göre eşlenir."""
-        merkez = sorted(_aciklik_merkezleri(plan), key=lambda t: t[1])
-        yer: list[float | None] = [None] * len(ie["acikliklar"])
-        for i in sorted(range(len(yer)), key=lambda i: ie["acikliklar"][i].get(KONUM, 0.0)):
-            a = ie["acikliklar"][i]
-            cephe = a.get("duvar") or a.get(GIRIS)
-            j = next((j for j, (k, _, yon) in enumerate(merkez) if _ayni_aciklik(a, k)
-                      and (cephe is None or yon == ("x" if cephe in ("on", "arka") else "y"))), None)
-            if j is not None:
-                yer[i] = merkez.pop(j)[1]
-        return yer, min(p.boy for d in plan.duvarlar if d.tur == "dis" for p in d.panolar)
-
+    olc = lambda plan: _yer_olc(ie["acikliklar"], plan)     # noqa: E731
     notlar: list[str] = []
     for i, a in enumerate(ie["acikliklar"]):
         if not a.get(GIRIS) or KONUM not in a:
@@ -1309,18 +1491,9 @@ def _girisi_yerlestir(ie: dict, G) -> list[str]:
         bugun, kisa = olc(G.kur(_gecicisiz(ie)))
         if bugun[i] is None or abs(bugun[i] - okunan) <= GIRIS_YERI_CM + 1e-6:
             continue
-        dizilim = ie["yapi"]["dizilim"]
         dayanaklar: list[dict | None] = [None]
-        if not dizilim.get("dis_pano_dayanagi"):
-            ic = a.get("mahal") or a["arasi"][1]            # kapının iç odası (öteki yan dışarısı ya da veranda)
-            dis = ie["yapi"]["dis_olcu_cm"]
-            _, xs, _, ys, _ = _izgara(float(dis["x"]), float(dis["y"]), ie["yapi"]["kisa_kenar"])
-            fazlar = set()
-            for d in _dayanak_adaylari(ie, [{"mahal": ic, "duvar": a[GIRIS]}], {"x": xs[:-1], "y": ys[:-1]}):   # son aks kesilmiş uçtur, dayanak olmaz
-                faz = (tuple(d["aralik_cm"]), round(d.get("x", d.get("y")) % MOD, 2) % MOD)
-                if faz not in fazlar:                       # dayanaktan 125,5'in katı uzaktaki aks aynı dizilimi verir
-                    fazlar.add(faz)
-                    dayanaklar.append(d)
+        if not ie["yapi"]["dizilim"].get("dis_pano_dayanagi"):
+            dayanaklar += _yarim_aks_dayanaklari(ie, a.get("mahal") or a["arasi"][1], a[GIRIS])     # kapının iç odası (öteki yan dışarısı ya da veranda)
         komsu = [j for j, b in enumerate(ie["acikliklar"]) if j != i and KONUM in b and (b.get("duvar") or b.get(GIRIS)) == a[GIRIS]]
         ters = lambda yer: sum((yer[i] > yer[j]) != (okunan > ie["acikliklar"][j][KONUM]) for j in komsu if yer[j] is not None)   # noqa: E731
         en_iyi = (abs(bugun[i] - okunan) - 1.0, None)
@@ -1380,6 +1553,7 @@ def _motor_denemesi(ie: dict) -> tuple[str | None, list[str]]:
         else:
             G.kur(copy.deepcopy(temiz))
         notlar.extend(_girisi_yerlestir(ie, G))
+        _pencereleri_yerlestir(ie, G)
     except G.IsEmriHatasi as hata:
         m = re.search(r"'mahal': '([^']+)'.*?'duvar': '([^']+)'", str(hata)) or re.search(r"'arasi': \['([^']+)', '([^']+)'\]", str(hata))
         if m and "mahal" in m.re.pattern:
@@ -1398,6 +1572,40 @@ def _motor_denemesi(ie: dict) -> tuple[str | None, list[str]]:
             for k in (KONUM, GIRIS):
                 a.pop(k, None)
     return None, notlar
+
+
+def _kisa_panolu(ie: dict, gecmez: bool = False) -> bool:
+    """Kurulan planda 20 cm'den kısa pano var mı (D-150)? `gecmez`: duvarın kalınlığından (dış 10, iç 6 cm) kısa pano var mı? Onu Motor'un
+    doğrulaması geri çevirir, bayiye plan gitmez."""
+    import copy
+    from motor import geometry as G
+    try:
+        return any(p.boy < ((G.T_DIS if d.tur == "dis" else G.T_IC) if gecmez else KISA_PANO_CM) - 1e-9
+                   for d in G.kur(copy.deepcopy(ie)).duvarlar for p in d.panolar)
+    except Exception:                           # kurulamayan plan plan adımında bugünkü gibi raporlanır
+        return False
+
+
+def _kisa_panosuz(kan: dict, o: CizimOkumasi, bk14: bool | None, esik: dict) -> tuple[dict, list[str], list[str]] | None:
+    """BK-173 (63 m² ev, Lokman kartı 2 Ocak 2027 10:19:51 UTC): seçilen mahya yönünde Motor'un geri çevireceği kısa pano kalıyorsa öteki yön ve kısa ucu
+    kesilmiş dış ölçü denenir (D-150'nin kuralı). Mahya çizimde yazılıysa yön değişmez. Dış ölçüden en az kesen, eşitse ilk yön kazanır;
+    sorusu olan ya da kısa panosu kalan seçenek alınmaz. Dönüş: (İş Emri, çizim notları, yerleşim notları) ya da None (bugünkü sonuç kalır)."""
+    W, H = float(kan["W"]), float(kan["H"])
+    adaylar = []
+    for sira, m in enumerate(("x", "y") if W <= H + 50 else ("y", "x")):
+        adaylar.append((0.0, sira, m, W, H, []))
+        if (y := izgaraya_oturt(W, H, m, tam=True)):
+            adaylar.append(((W - y[0]) + (H - y[1]), sira, m, y[0], y[1], ["dış ölçüyü pano ızgarasına oturttum: " + "; ".join(y[2])]))
+    for _, _, m, W2, H2, on in sorted(adaylar, key=lambda t: t[:2]):
+        ie, sr, cz, nt = is_emri_prefabrik({**kan, "W": W2, "H": H2}, o, bk14, esik, makas=m, oturt=False)
+        if ie is None or sr or cz:
+            continue
+        if _kisa_panolu({**ie, "acikliklar": []}):
+            continue
+        soru, yerlesim = _motor_denemesi(ie)
+        if not soru and not _kisa_panolu(ie):
+            return ie, on + nt, yerlesim
+    return None
 
 
 KENAR_YERI = {"ust": "üstte", "alt": "altta", "sol": "solda", "sag": "sağda"}
@@ -1494,10 +1702,11 @@ def _izgara(W: float, H: float, makas: str) -> tuple[float, list[float], float, 
     return nx, xs, ny, ys, sor
 
 
-def izgaraya_oturt(W: float, H: float, makas: str) -> tuple[float, float, list[str]] | None:
+def izgaraya_oturt(W: float, H: float, makas: str, tam: bool = False) -> tuple[float, float, list[str]] | None:
     """BK-72 (D-150; Lokman, kart 23 Kasım 2026 12:40:09 UTC "Dördü de, sırayla"): ızgaranın sonunda 20 cm'den kısa pano kalan dış ölçü
     sorulmaz; kısa uç kesilir, gövde en yakın oturan ölçüyle çizilir, bayiye notla yazılır. Onaylı planlar böyle: TK-04 kroki 9,00 → 8,885,
     TK-09 6,50 → 6,475. Kısa uç 20 cm'den kısa, bir sonraki ölçü 42,75 cm'den uzak olduğu için en yakını her zaman kesilmiş ölçüdür.
+    `tam` (BK-173): son pano tam panonun parçasıysa da kesilir (63 m² ev: 836 → 835,75; yarım aksta başlayan duvarda 0,25 cm kalıyordu).
     Dönüş: (W, H, notlar) ya da kısa uç yoksa None."""
     bx, by = (T_DIS, T_DIS / 2) if makas == "x" else (T_DIS / 2, T_DIS)
     nx, xs = pano_akslari(W, bx)
@@ -1507,7 +1716,7 @@ def izgaraya_oturt(W: float, H: float, makas: str) -> tuple[float, float, list[s
     yeni, notlar = [W, H], []
     for i, (cephe, n, eks, uc) in enumerate((("ön cephesi", nx, xs, bx), ("yan cephesi", ny, ys, by))):
         kalan = eks[-1] - eks[-2]
-        if n % 1 and kalan < KISA_PANO_CM - 1e-9:
+        if (n % 1 or tam) and kalan < KISA_PANO_CM - 1e-9:
             yeni[i] = round(eks[-2] + uc, 2)
             notlar.append(f"gövdenin {cephe} {_m(eks[-1] + uc)} m yerine {_tr(yeni[i] / 100, 3)} m (pano ızgarasında sonda "
                           f"{_tr(kalan, 1)} cm'lik pano kalıyordu, prefabrikte olmuyor)")
@@ -1751,6 +1960,14 @@ def is_emri_prefabrik(kan: dict, o: CizimOkumasi, bk14: bool | None = None, esik
         for _ in range(int(p.get("adet") or 1)):
             acik.append({"tur": "pencere", "olcu": olcu, "mahal": ad, "duvar": p["cephe"]}
                         | yeri(p))
+    kubbeler = []
+    for k in kan.get("kubbeler") or []:
+        ad = ad_haritasi.get(_norm(k["oda"]))
+        bas, soru = _kubbe_yeri(k, ad, mahaller, kenar_degeri, W, H)
+        if soru:
+            sor.append(soru)
+        else:
+            kubbeler.append({"cephe": k["cephe"], "mahal": ad, "bas_cm": bas})
     if varsayilan:                              # ölçüye göre gruplu: "120x120 (Salon 2, Mutfak), 60x40 (Banyo)"
         gruplar: dict[str, list[str]] = {}
         for olcu, ad in varsayilan:
@@ -1809,6 +2026,10 @@ def is_emri_prefabrik(kan: dict, o: CizimOkumasi, bk14: bool | None = None, esik
     elif not any(abs(hy - h) < 0.5 for h in PANO_YUKSEKLIKLERI):
         sor.append(f"Duvar yüksekliğini {_m(hy)} m okudum; prefabrikte 2,50 / 2,80 / 3,00 m var, hangisi olsun?")
         return None, sor, cz, nt
+    if kubbeler:
+        if abs(hy - 250) > 0.5:
+            cz.append(f"{_m(hy)} m duvarda kubbe (kubbe yalnız 2,50 m duvarda yapılıyor)")
+        nt.append(f"kubbeyi standart ölçüyle çizdim: eni {_m(KUBBE['taban_cm'])} m, dışarı {_m(KUBBE['cikma_cm'])} m")
     tip = o.cati.tip or "besik"
     if o.cati.tip is None:
         nt.append("çatı tipi görünmüyordu, beşik aldım")
@@ -1871,7 +2092,42 @@ def is_emri_prefabrik(kan: dict, o: CizimOkumasi, bk14: bool | None = None, esik
     }
     if verandalar:
         ie["verandalar"] = verandalar
+    if kubbeler:
+        ie["kubbeler"] = kubbeler
     return ie, sor, cz, nt
+
+
+def _kubbe_yeri(k: dict, ad: str, mahaller: list[dict], kenar_degeri: dict, W: float, H: float) -> tuple[float | None, str | None]:
+    """BK-173: kubbenin duvardaki başı (`kubbeler[].bas_cm`: ön/arka x soldan, sol/sağ y önden, dış yüzde). Onaylı evlerdeki gibi: kubbe
+    odanın o duvardaki parçasının ortasında (PA-20, PA-09, AP-23: dış köşede 10 cm duvar, iç uçta duvarın aksı; 72,61–72,75 cm). Çizimdeki
+    yeri ortadan çeyrek panodan (31,375 cm) uzaksa çizimdeki yerinde kalır (PA-62, PA-68), iki ucunda en az `KUBBE_YAN_CM`. Dönüş: (baş, soru)."""
+    cephe = k["cephe"]
+    yon, deger = kenar_degeri[cephe]
+    i = 1 if yon == "x" else 0                  # duvar boyunca koordinatın konum_cm'deki yeri (sol/sağ: y, ön/arka: x)
+    L = H if yon == "x" else W
+    ilk, son = (kenar_degeri["arka"][1], kenar_degeri["on"][1]) if yon == "x" else (kenar_degeri["sol"][1], kenar_degeri["sag"][1])
+    parca = sorted((q[i], q[i + 2]) for m in mahaller if m["ad"] == ad for q in m["konum_cm"]
+                   if q[{"sol": 0, "sag": 2, "arka": 1, "on": 3}[cephe]] == deger)
+    bir: list[list[float]] = []
+    for a, b in parca:
+        if bir and a <= bir[-1][1] + 1e-6:
+            bir[-1][1] = max(bir[-1][1], b)
+        else:
+            bir.append([a, b])
+    yer = f"{_oda_adi(ad)} {CEPHE_ADI[cephe]}ki duvarı"
+    if not bir:
+        return None, f"Kubbeyi {_oda_adi(ad)} için {CEPHE_ADI[cephe]} okudum ama oda o cepheye değmiyor; kubbe hangi duvarda?"
+    aralik = [(T_DIS if a == ilk else a, L - T_DIS if b == son else b) for a, b in bir]
+    c = k.get("konum")
+    a, b = max(aralik, key=lambda r: r[1] - r[0]) if c is None else min(aralik, key=lambda r: max(r[0] - c, c - r[1], 0.0))
+    yari = KUBBE["taban_cm"] / 2
+    if b - a < 2 * (yari + KUBBE_YAN_CM) - 1e-6:
+        return None, (f"Kubbenin eni {_m(KUBBE['taban_cm'])} m; {yer} {_m(b - a)} m ve kubbe sığmıyor. Kubbe hangi duvarda olsun?")
+    orta = (a + b) / 2
+    if c is not None and abs(c - orta) > MOD / 4 + 1e-6:
+        orta = min(max(c, a + yari + KUBBE_YAN_CM), b - yari - KUBBE_YAN_CM)
+    bas = orta - yari
+    return round(bas if yon == "y" else H - bas - KUBBE["taban_cm"], 3), None
 
 
 KOLON_YAKIN_CM = 15                     # BK-73: zincir noktası bir oda sınırına bu kadar yakınsa duvarın ölçüsüdür, kolon değil
@@ -2009,6 +2265,8 @@ def plan_celik(kan: dict, o: CizimOkumasi) -> tuple[dict | None, list[str], list
     nt, cz, sor = [], [], []
     if any(x["islev"] == "giris" for x in kan["odalar"]):
         return None, sor, ["gövdedeki önü açık giriş nişi (çelikte bugün otomatik çizemiyorum)"], nt
+    if kan.get("kubbeler"):
+        return None, sor, ["kubbe (çelikte bugün otomatik çizemiyorum)"], nt
     W, H = kan["W"], kan["H"]
     vy = list(kan["verandalar"])
     xmin = min([0.0] + [v["rect"][0] for v in vy]); xmax = max([W] + [v["rect"][2] for v in vy])
@@ -2109,6 +2367,8 @@ def _ozet(okuma: dict, den: dict) -> tuple[list[str], list[str]]:
     if kan.get("verandalar"):
         s.append("Veranda: " + ", ".join(f"{CEPHE_ADI[v['cephe']]} {_m(v['bit'] - v['bas'])} × {_m(v['derinlik'])} m"
                                          for v in kan["verandalar"]) + ".")
+    if kan.get("kubbeler"):
+        s.append("Kubbe: " + ", ".join(f"{_oda_adi(k['oda'])}, {CEPHE_ADI[k['cephe']]}" for k in kan["kubbeler"]) + ".")
     pencere = sum(int(p.get("adet") or 1) for p in kan.get("pencereler") or [])
     giris = next((k for k in kan.get("kapilar") or [] if k["dis"]), None)
     kp = [f"{pencere} pencere"] if pencere else []
@@ -2268,6 +2528,8 @@ def degisenler(eski: dict, yeni: dict) -> list[str]:
         out.append("kapılar değişti")
     if [v.model_dump() for v in a.verandalar] != [v.model_dump() for v in b.verandalar]:
         out.append("veranda değişti")
+    if [(_norm(k.oda), k.kenar, k.konum_cm) for k in a.kubbeler] != [(_norm(k.oda), k.kenar, k.konum_cm) for k in b.kubbeler]:
+        out.append("kubbe " + ("eklendi" if not a.kubbeler else "çıkarıldı" if not b.kubbeler else "değişti"))
     za = {z.kenar: z for z in a.zincirler}
     for z in b.zincirler:
         x = za.get(z.kenar)
@@ -2299,6 +2561,9 @@ def yerlesim_gorseli(okuma: dict, den: dict, hedef: Path) -> Path:
     yaz = {x["ad"]: x for x in den.get("odalar") or []}
     xs = [0, W] + [v["rect"][0] for v in kan["verandalar"]] + [v["rect"][2] for v in kan["verandalar"]]
     ys = [0, H] + [v["rect"][1] for v in kan["verandalar"]] + [v["rect"][3] for v in kan["verandalar"]]
+    for k in kan.get("kubbeler") or []:
+        (ys if k["cephe"] in ("on", "arka") else xs).append({"on": H, "arka": 0, "sol": 0, "sag": W}[k["cephe"]]
+                                                            + (1 if k["cephe"] in ("on", "sag") else -1) * KUBBE["cikma_cm"])
     x0, x1, y0, y1 = min(xs) - 80, max(xs) + 80, min(ys) - 110, max(ys) + 80
     oran = (x1 - x0) / (y1 - y0)
     fig = plt.figure(figsize=(8, 8 / oran) if oran >= 1 else (8 * oran, 8), dpi=130)
@@ -2339,10 +2604,23 @@ def yerlesim_gorseli(okuma: dict, den: dict, hedef: Path) -> Path:
         oda = next((x for x in kan["odalar"] if _norm(x["ad"]) == _norm(p["oda"])), None)
         if not oda:
             continue
-        r = _cephe_parcasi(oda["rects"], p["cephe"], W, H)
+        r = _ic_cephe_parcasi(oda["rects"], p, W, H) or _cephe_parcasi(oda["rects"], p["cephe"], W, H)
         if r:
             (a0, b0), (a1, b1) = r
             ax.plot([a0, a1], [b0, b1], color="#1f6fb2", lw=4, solid_capstyle="butt")
+    for k in kan.get("kubbeler") or []:         # BK-173: kubbenin dış çizgisi (taban 251, dışarı 58,61)
+        oda = next((x for x in kan["odalar"] if _norm(x["ad"]) == _norm(k["oda"])), None)
+        r = _cephe_parcasi(oda["rects"], k["cephe"], W, H) if oda else None
+        if not r:
+            continue
+        boyuna = k["cephe"] in ("on", "arka")
+        m = k.get("konum", (r[0][0] + r[1][0]) / 2 if boyuna else (r[0][1] + r[1][1]) / 2)
+        y, c = KUBBE["taban_cm"] / 2, KUBBE["cikma_cm"]
+        uc = [(m - y, 0), (m - y + c, c), (m + y - c, c), (m + y, 0)]
+        nokta = [{"on": (t, H + d), "arka": (t, -d), "sol": (-d, t), "sag": (W + d, t)}[k["cephe"]] for t, d in uc]
+        ax.add_patch(Cokgen(nokta, closed=True, fc=renk.get(oda["islev"], "#f7f7f7"), ec="#222", lw=2.0))
+        mx, my = sum(p[0] for p in nokta) / 4, sum(p[1] for p in nokta) / 4
+        ax.text(mx, my, "KUBBE", ha="center", va="center", fontsize=6.5, rotation=0 if boyuna else 90)
     giris = next((k for k in kan["kapilar"] if k["dis"] and k.get("cephe")), None)
     if giris:
         ad = giris.get("nis")                  # D-125: ok nişin ağzına
@@ -2372,6 +2650,22 @@ def _sar(ad: str, en_cm: float, boy: float) -> str:
         return ad
     p = ad.split(" ")
     return " ".join(p[:len(p) // 2]) + "\n" + " ".join(p[len(p) // 2:])
+
+
+def _ic_cephe_parcasi(rects: list[list[float]], p: dict, W: float, H: float):
+    """BK-173: okunan yeri odanın verandaya bakan iç duvarına düşen pencerenin parçası (63 m²: salonun veranda penceresi görselde kubbenin
+    üstüne çiziliyordu). Pencere gövdenin dış kenarındaysa None (bugünkü yer: duvarın ortası)."""
+    c, cephe = p.get("konum"), p["cephe"]
+    if c is None:
+        return None
+    i, k, buyuk = {"sol": (1, 0, False), "sag": (1, 2, True), "arka": (0, 1, False), "on": (0, 3, True)}[cephe]
+    kenarlar = [r[k] for r in rects if r[i] - 1e-6 <= c <= r[i + 2] + 1e-6]
+    if not kenarlar:
+        return None
+    hat = max(kenarlar) if buyuk else min(kenarlar)
+    if abs(hat - {"sol": 0.0, "arka": 0.0, "sag": W, "on": H}[cephe]) < 15:
+        return None
+    return ((hat, c - 60), (hat, c + 60)) if i == 1 else ((c - 60, hat), (c + 60, hat))
 
 
 def _cephe_parcasi(rects: list[list[float]], cephe: str, W: float, H: float):

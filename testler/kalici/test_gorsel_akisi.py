@@ -249,6 +249,23 @@ def test_g4_tk01_bk14_ile_teklif_r04_geometrisi(depo, wa, tmp_path, monkeypatch,
                           "dizilim": {**beklenen["yapi"]["dizilim"], "dik_duvar_pencere": "tam_orta"}}
 
 
+def test_g4_63m2_kubbeli_ev_gercek_motorla(depo, wa, tmp_path):
+    """BK-173 (D-299): 63 m² evin çizimi → [Doğru] → plan ve onay düğmesi; Motor ve doğrulaması gerçek. Önce "otomatik doğrulamadan
+    geçmedi" yazıyordu. Kubbe İş Emri'nde ve mesajda."""
+    s = ayar(tmp_path, okuma("BK173_63m2_okuma.json"))
+    satir, dis = teyit_al(depo, wa, tmp_path, s)
+    assert "Kubbe: Yaşama Alanı, sağda." in satir["govde"] and len(satir["govde"]) <= 1024
+    d, _ = depo.konusma_oku(NUMARA_A)
+    assert depo.mesaj_kaydet(buton(f"c:{d['cizim_okuma']['iz']}:d", context_id=dis))
+    [r] = isle_hepsi(depo, s)
+    assert r["eylem"] == "is_emri", r
+    rev = sorgu(depo, "SELECT is_emri_no, rev, is_emri, durum FROM revizyonlar")[0]
+    assert rev["durum"] == "onay_bekliyor" and [k["mahal"] for k in rev["is_emri"]["kubbeler"]] == ["YAŞAMA ALANI"]
+    m = [x for x in bayiye(depo) if x["kind"] == "interactive"][0]
+    assert "Çiziminizdeki plan (7,63 × 8,36 m, 2+1)." in m["govde"] and "doğrulamadan geçmedi" not in m["govde"]
+    assert f"o:{rev['is_emri_no']}:1" in dugmeler(m) and Path(m["satir"]["file"]).is_file()
+
+
 # ─── G3 ───
 def test_g3_duzelt_dugmesi_sonra_yazi_yeniden_teyit_eski_dugme_gecersiz(depo, wa, tmp_path, hizli_motor):
     s = ayar(tmp_path, BASIT)
