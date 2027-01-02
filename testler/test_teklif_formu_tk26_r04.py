@@ -7,6 +7,7 @@ Kod, kural kitabı, eşleme ya da Motor bu teklifi değiştirirse test kırmız�
 Kural satırı ve mühür (M-NN) eklenmedi: Lokman "mühürle" ve "kurala girsin" demedi."""
 from __future__ import annotations
 
+import datetime
 import hashlib
 import io
 import json
@@ -33,6 +34,13 @@ def piksel(ham: bytes) -> dict:
     with Image.open(io.BytesIO(ham)) as r:
         r = r.convert("RGB")
         return {"boyut": list(r.size), "piksel_sha256": hashlib.sha256(r.tobytes()).hexdigest()}
+
+
+def formun_defteri(g: dict) -> dict:
+    """CRM görüntüsü + ayın istisnası, formun kendi tarihinde. Tarih verilmezse bugün sayılır; istisna ay bitince durur (D-120, D-194)
+    ve kapanmış formun maliyeti yeni yılda hesaplanamaz."""
+    gun = datetime.datetime.strptime(g["tarih"], "%d.%m.%Y").date()
+    return fiyatla.istisnali_defter_sec(str(KOK / g["crm"]), str(KOK / g["istisna"]), gun)
 
 
 @pytest.fixture(scope="module", params=("sandvic", "kiremit"))
@@ -69,8 +77,7 @@ def test_formdaki_liste_motorun_listesi(C):
 def test_maliyet(C):
     """29 Aralık 2026 CRM görüntüsüyle maliyet (kâr ve KDV yok); bütün satırlar fiyatlı."""
     G = HEDEF["girdi"]
-    L, D = teklif.proje_fiyat_uygula(C["liste"], fiyatla.istisnali_defter_sec(str(KOK / G["crm"]), str(KOK / G["istisna"])),
-                                     teklif.proje_fiyat_oku(KOK / C["g"]["proje_fiyat"]), "celik")
+    L, D = teklif.proje_fiyat_uygula(C["liste"], formun_defteri(G), teklif.proje_fiyat_oku(KOK / C["g"]["proje_fiyat"]), "celik")
     o = fiyatla.fiyatla(L, D, "celik", True)["ozet"]
     assert (o["toplam"], o["fiyatli"], o["satir"]) == (C["B"]["maliyet"], C["B"]["satir"], C["B"]["satir"])
     assert not o["fiyatsiz"] and o["gruplar"] == C["B"]["gruplar"]
