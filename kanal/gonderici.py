@@ -143,7 +143,7 @@ class GonderenMeta:
                 gercek, mime = M.dosya_denetle(r.get("dosya"), izinli, self.veri, r.get("sha256"))
                 medya = str(r.get("medya_id") or "")
                 if not re.fullmatch(r"[0-9]{1,40}", medya):
-                    medya = self.istemci.medya_yukle(gercek, mime, str(satir.get("filename") or gercek.name))
+                    medya = self.istemci.medya_yukle(gercek, mime, ad if (ad := str(satir.get("filename") or "")).isascii() and ad else gercek.name)
                     self.depo.medya_id_kaydet(r["id"], medya)
                 if r["kind"] == "interactive":
                     baslik_medya = medya

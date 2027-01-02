@@ -25,6 +25,9 @@ GOC_DIR = Path(__file__).resolve().parent / "goc"
 KIRA_SN = 600                 # worker.STALE_S ile aynı: bu süre ilerlemeyen iş sahipsiz sayılır
 EN_COK_DENEME = 3             # D-03: kirası dolan iş en çok bu kadar kez alınır
 GONDERIM_ZAMAN_ASIMI_SN = 600 # 'gonderiliyor' bu süreden eskiyse 'belirsiz' (feature.php PM_KANAL_STALE ile aynı yaklaşım)
+# Planı üreten konuşmanın planla birlikte saklanan alanları (İE-50, göç 014): bayi eski planı açınca konuşma buradan sürer.
+KONUSMA_ALANLARI = ("taslak", "plan_taslagi", "plan_kaynagi", "revizyon", "uretilen_plan", "uretilen_planlar", "cati_secilen", "yapilamayan", "talebe_yazilan",
+                    "musteri_karti", "cizim_okuma")
 ESKI_TASLAK_SORUSU = "yeni_mi_degisiklik"   # beyin/karar.py ile aynı ad
 ESKI_SORU_SN = 24 * 3600                    # beyin/karar.py ile aynı süre
 HATA_BAYIYE = "Mesajınızı şu an işleyemedim; Lokman Bey'e iletiyorum, en kısa sürede dönüş yapılacak."
@@ -43,8 +46,6 @@ def _cevap_mi(alan: str, d_eski: dict, d_yeni: dict, sonuc: dict, ozet: dict) ->
         return bool(ozet.get("d01_cevap"))
     if alan == "pencere_islem":
         return bool(ozet.get("pencere_cevap"))
-    if alan == "oncelik":
-        return bool(ozet.get("oncelik_cevap"))     # İE-04: cevap olmayan mesaj öncelik sorusunu düşürür ("yok"), cevap saymaz
     if alan in ("okuma", "okuma_olcu"):
         return bool(ozet.get("okuma_cevap"))       # İE-08 PR-2b: "1 / 2 / Hiçbiri" ya da ölçü cevabı kural notundan
     if sonuc.get("gerekce") == "iptal":
@@ -327,20 +328,21 @@ class Depo:
                       "VALUES (%s, %s, %s, %s, %s, %s, 'template', %s, %s) ON CONFLICT (id) DO NOTHING",
                       (s["id"], j["id"], gelen["id"], 3, "PATRON", "bildirim", s["body"], Jsonb(s)))
 
+    KILAVUZ_SIRA = 98               # D-301: ilk kez yazan bayiye kılavuz düğmesi; cevaptan önce gider
     ERKEN_SIRA = 99                 # iş sürerken yazılan satır ("hazırlıyorum"); ajan satırları 1..n ile, hata yolunun 1–3'üyle çakışmaz
 
     def ara_satir_yaz(self, is_id: int, sahip: str, mesaj_id: str, s: dict) -> bool:
-        """İş sürerken bir metin satırı (İE-14: yeni plan üretiminden önce "hazırlıyorum"; inceleme C7). Sırası `ERKEN_SIRA`: yeniden
+        """İş sürerken bir satır (İE-14: yeni plan üretiminden önce "hazırlıyorum"; inceleme C7; İE-50: çizim okunurken Standartlar formu). Sırası `ERKEN_SIRA`: yeniden
         denenen iş başka karar verse de ajan satırlarıyla çakışmaz (kayıt döngüsü yok). Kira bu işleyicideyse ayrı işlemde yazılır ve
         gönderici hemen alır (olusturuldu sırasıyla önce gider); yeniden denemede aynı kimlik (ON CONFLICT: bir kez). Dönen: kayıtta mı."""
-        assert s["seq"] == self.ERKEN_SIRA, "erken satır ayrılmış sırayla yazılır"
+        assert s["seq"] in (self.ERKEN_SIRA, self.KILAVUZ_SIRA), "erken satır ayrılmış sırayla yazılır"
         with self.baglan() as c, c.transaction():
             j = c.execute("SELECT id FROM isler WHERE id = %s AND sahip = %s AND durum = 'isleniyor' FOR UPDATE", (is_id, sahip)).fetchone()
             if j is None:
                 return False
             c.execute("INSERT INTO giden (id, is_id, mesaj_id, sira, alici, tur, kind, govde, satir, kaynak) "
-                      "VALUES (%s, %s, %s, %s, %s, %s, 'text', %s, %s, 'ajan') ON CONFLICT (id) DO NOTHING",
-                      (s["id"], is_id, mesaj_id, s["seq"], s["to"], s.get("tur") or "cevap", s.get("body") or "", Jsonb(s)))
+                      "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'ajan') ON CONFLICT (id) DO NOTHING",
+                      (s["id"], is_id, mesaj_id, s["seq"], s["to"], s.get("tur") or "cevap", s.get("kind") or "text", s.get("body") or "", Jsonb(s)))
             return True
 
     def cikarim_kaydet(self, is_id: int, sahip: str, cikarim: dict) -> bool:
@@ -399,11 +401,12 @@ class Depo:
                 c.execute("UPDATE secenek_setleri SET durum = 'dustu', kapandi = now() WHERE gonderen = %s AND durum = 'acik'", (gelen["sender"],))
                 if ak.get("proje_id"):
                     c.execute("UPDATE revizyonlar SET durum = 'zaman_asimi' WHERE proje_id = %s AND durum = 'onay_bekliyor'", (ak["proje_id"],))
-            # proje ve revizyon
-            proje_id = d_yeni.get("proje_id")          # konusma sıfırlandıysa (yeni talep) yok: yeni proje açılır
+            # proje ve revizyon; Lokman'ın son kontrolde düzelttiği plan (İE-50) bayinin konuşmasına yazılmaz, kaydı kendi konuşmasındandır
+            plan = cikti.get("plan_konusmasi") or d_yeni
+            proje_id = plan.get("proje_id")            # konusma sıfırlandıysa (yeni talep) yok: yeni proje açılır
             revizyon_id = None
             if sonuc.get("eylem") == "is_emri" and sonuc.get("is_emri_no"):
-                ie = d_yeni.get("son_is_emri") or {}
+                ie = plan.get("son_is_emri") or {}
                 rev = int(sonuc.get("revizyon") or ie.get("revizyon") or 1)
                 if rev == 1 or not proje_id:
                     proje_id = c.execute("INSERT INTO projeler (gonderen, bayi_kod, ilk_is_emri_no) VALUES (%s, %s, %s) RETURNING id",
@@ -412,22 +415,28 @@ class Depo:
                 gecti = bool(cizim.get("passed"))
                 c.execute("UPDATE revizyonlar SET durum = 'yerini_aldi' WHERE proje_id = %s AND durum = 'onay_bekliyor'", (proje_id,))
                 ekler = {k: v for k, v in (cizim.get("ekler") or {}).items()}          # İE-04: aynı İş Emri'nden görsel, IFC, 3D (yol + özet)
+                konusma = {a: plan[a] for a in KONUSMA_ALANLARI if plan.get(a) is not None}       # İE-50: "Planlarım"dan devam
                 revizyon_id = c.execute(
                     "INSERT INTO revizyonlar (proje_id, rev, is_emri_no, gonderen, bayi_kod, kaynak_mesaj_id, is_emri, pdf_yolu, pdf_sha256, "
-                    "dxf_sha256, dogrulandi, durum, ekler) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                    "dxf_sha256, dogrulandi, durum, ekler, konusma) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
                     (proje_id, rev, sonuc["is_emri_no"], gelen["sender"], bayi_kod, gelen["id"], Jsonb(ie), cizim.get("pdf"),
-                     cizim.get("pdf_sha256"), cizim.get("dxf_sha256"), gecti, "onay_bekliyor" if gecti else "dogrulanmadi", Jsonb(ekler))).fetchone()["id"]
+                     cizim.get("pdf_sha256"), cizim.get("dxf_sha256"), gecti, "onay_bekliyor" if gecti else "dogrulanmadi", Jsonb(ekler), Jsonb(konusma))).fetchone()["id"]
+            if cikti.get("yeniden_acilan"):             # İE-50: bayi eski planı açtı, o plandan devam ediyor (menu._plan)
+                c.execute("UPDATE revizyonlar SET durum = 'onay_bekliyor' WHERE gonderen = %s AND is_emri_no = %s AND rev = %s AND durum = 'zaman_asimi'",
+                          (gelen["sender"], *cikti["yeniden_acilan"]))
             if karar_ozeti.get("onaylanan_is_emri_no"):
                 c.execute("UPDATE revizyonlar SET durum = 'onaylandi', onay_mesaj_id = %s, onaylandi = now() "
                           "WHERE is_emri_no = %s AND rev = %s AND gonderen = %s AND durum = 'onay_bekliyor'",
                           (gelen["id"], karar_ozeti["onaylanan_is_emri_no"], karar_ozeti.get("onaylanan_rev"), gelen["sender"]))
-            if d_yeni.get("son_is_emri") or proje_id:
+            if plan is not d_yeni:
+                pass                                    # bayinin konuşması kendi projesinde kalır
+            elif d_yeni.get("son_is_emri") or proje_id:
                 d_yeni["proje_id"] = proje_id
             else:
                 d_yeni.pop("proje_id", None)
             self.konusma_yaz(c, gelen["sender"], bayi_kod, d_yeni, surum)
             self._soru_kaydi(c, gelen, d_eski or {}, d_yeni, sonuc, karar_ozeti)
-            self._set_kaydi(c, gelen, d_eski or {}, d_yeni, proje_id)
+            self._set_kaydi(c, gelen, d_eski or {}, d_yeni, d_yeni.get("proje_id") if plan is not d_yeni else proje_id)
             for s in cikti.get("satirlar") or []:
                 if s.get("erken"):                       # iş sürerken yazıldı (`ara_satir_yaz`); yinelenmez
                     continue
@@ -476,6 +485,10 @@ class Depo:
                 r = self._kayit_karari(c, int(kk["id"]), kk["islem"], "whatsapp", gelen["id"])
                 if r["sonuc"] in ("zaten", "yok") or r["kart_var"] != bool(kk.get("kart_var")) or r["kart_acildi"] != (kk["islem"] == "onay" and not kk.get("kart_var")):
                     raise Cakisma(f"kayıt talebi {kk['id']}: karar yazılırken durum değişti ({r['sonuc']})")
+            for kid, alanlar, beklenen in cikti.get("kapi_guncelle") or []:     # İE-50 (göç 014): sondaki onay kapısı (kanal/onay_kapisi.py)
+                self._kapi_guncelle(c, kid, alanlar, beklenen)
+            if cikti.get("onay_kapisi"):
+                self._kapi_ac(c, cikti["onay_kapisi"])
             for cs in cikti.get("cipa_satirlari") or []:
                 self._cipa_satir_yaz(c, cs["mesaj_id"], cs["satirlar"])
             c.execute("UPDATE isler SET durum = %s, sonuc = %s, hata = %s, bitti = now(), sahip = NULL, kira_bitis = NULL WHERE id = %s",
@@ -551,6 +564,12 @@ class Depo:
             r = c.execute("SELECT satir FROM giden WHERE dis_id = %s ORDER BY olusturuldu DESC LIMIT 1", (dis_id,)).fetchone()
         return r["satir"] if r else None
 
+    def baglanti_gitti(self, alici: str, dugme: str) -> bool:
+        """Bu numaraya bu düğmeli bağlantı satırı daha önce yazıldı mı (D-301: kılavuz ilk yazışta bir kez gider)."""
+        with self.baglan() as c:
+            return c.execute("SELECT 1 FROM giden WHERE alici = %s AND kind = 'interactive' AND durum <> 'gonderilmedi' "
+                             "AND satir->'interactive'->'action'->'parameters'->>'display_text' = %s LIMIT 1", (alici, dugme)).fetchone() is not None
+
     def kabul_edilmis_adaylar(self) -> set[str]:
         """K-A10: mühendis kabulü kayıtlı 'gecerli' adaylar; yalnız bunlar bayiye sunulur (test adayları ayarla, kalıcı modda yok)."""
         with self.baglan() as c:
@@ -607,17 +626,22 @@ class Depo:
                              "WHERE gonderen = %s AND is_emri_no = %s AND (%s::int IS NULL OR rev = %s) ORDER BY rev DESC LIMIT 1",
                              (gonderen, is_emri_no, rev, rev)).fetchone()
 
+    # İE-50: Lokman'ın son kontrolde düzelttiği plan "Doğru"ya kadar bayiye görünmez (r: revizyonlar)
+    GORUNUR = ("NOT EXISTS (SELECT 1 FROM onay_kapisi o WHERE o.is_emri_no = {r}.is_emri_no AND o.rev = {r}.rev AND o.duzeltme AND o.durum <> 'onaylandi')")
+
     def son_planlar(self, gonderen: str, en_cok: int) -> list[dict]:
         """İE-53 ("Planlarım"): bayinin projelerinin son sürümü (doğrulanmış, dosyalı), yeniden eskiye."""
         with self.baglan() as c:
-            return c.execute("SELECT * FROM (SELECT DISTINCT ON (proje_id) id, proje_id, rev, is_emri_no, durum, is_emri, pdf_yolu, uretildi FROM revizyonlar "
-                             "WHERE gonderen = %s AND dogrulandi AND pdf_yolu IS NOT NULL ORDER BY proje_id, rev DESC) x "
+            return c.execute("SELECT * FROM (SELECT DISTINCT ON (proje_id) id, proje_id, rev, is_emri_no, durum, is_emri, pdf_yolu, uretildi FROM revizyonlar r "
+                             f"WHERE gonderen = %s AND dogrulandi AND pdf_yolu IS NOT NULL AND {self.GORUNUR.format(r='r')} ORDER BY proje_id, rev DESC, id DESC) x "
                              "ORDER BY uretildi DESC, id DESC LIMIT %s", (gonderen, en_cok)).fetchall()
 
     def planin_kaydi(self, gonderen: str, is_emri_no: str, rev: int) -> dict | None:
         """Bayinin kendi planı (İş Emri'yle); başka bayinin planı için None."""
         with self.baglan() as c:
-            return c.execute("SELECT proje_id, rev, is_emri_no, durum, is_emri, pdf_yolu FROM revizyonlar WHERE gonderen = %s AND is_emri_no = %s AND rev = %s "
+            return c.execute("SELECT proje_id, rev, is_emri_no, durum, is_emri, pdf_yolu, konusma, rev = (SELECT max(s.rev) FROM revizyonlar s "
+                             f"WHERE s.proje_id = r.proje_id AND {self.GORUNUR.format(r='s')}) AS son_surum FROM revizyonlar r "
+                             f"WHERE gonderen = %s AND is_emri_no = %s AND rev = %s AND {self.GORUNUR.format(r='r')} "
                              "AND dogrulandi AND pdf_yolu IS NOT NULL ORDER BY id DESC LIMIT 1", (gonderen, is_emri_no, rev)).fetchone()
 
     def cikti_yolu(self, gonderen: str, is_emri_no: str, rev: int | None = None) -> str | None:
@@ -1393,6 +1417,66 @@ class Depo:
         with self.baglan() as c, c.transaction():
             return len(c.execute("UPDATE muhendis_kontrolleri SET patron_durum = 'durdu' WHERE bayi = %s AND patron_durum = 'bekliyor' RETURNING id",
                                  (str(bayi),)).fetchall())
+
+    # ───────────────────────── İE-50: sondaki onay kapısı (göç 014; kanal/onay_kapisi.py) ─────────────────────────
+    _KAPI_ALANLARI = {"durum", "satir_id", "bekleyen", "bekleyen_zamani", "konusma", "muhendis", "muhendis_cevabi", "karar_zamani", "ozet", "plan_durumu"}
+
+    def _kapi_ac(self, c, k: dict) -> None:
+        """Lokman'ın kararını bekleyen kayıt. Aynı planın önceki açık kayıtları kapanır (bayinin öteki evinin kontrolü sürer); aynı
+        revizyon için yeniden teklif istendiyse kayıt yeniden açılır."""
+        c.execute("UPDATE onay_kapisi SET durum = 'degisti', karar_zamani = now(), bekleyen = NULL, konusma = NULL "
+                  "WHERE bayi = %s AND durum IN ('lokmanda', 'muhendiste') AND is_emri_no = %s AND rev <> %s", (k["bayi"], k["is_emri_no"], int(k["rev"])))
+        c.execute("INSERT INTO onay_kapisi (is_emri_no, rev, bayi, bayi_kod, bayi_rev, duzeltme, cipa_mesaj_id, plan_durumu, ozet, satir_id) "
+                  "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                  "ON CONFLICT (is_emri_no, rev) DO UPDATE SET durum = 'lokmanda', cipa_mesaj_id = EXCLUDED.cipa_mesaj_id, bayi_rev = EXCLUDED.bayi_rev, "
+                  "duzeltme = EXCLUDED.duzeltme, plan_durumu = EXCLUDED.plan_durumu, "
+                  "ozet = EXCLUDED.ozet, satir_id = EXCLUDED.satir_id, bekleyen = NULL, konusma = NULL, muhendis_cevabi = NULL, karar_zamani = NULL",
+                  (k["is_emri_no"], int(k["rev"]), k["bayi"], k.get("bayi_kod"), int(k["bayi_rev"]), bool(k.get("duzeltme")), k["cipa_mesaj_id"],
+                   Jsonb(k["plan_durumu"]), k["ozet"], k["satir_id"]))
+
+    def _kapi_guncelle(self, c, kid: int, alanlar: dict, beklenen) -> None:
+        r = c.execute("SELECT durum FROM onay_kapisi WHERE id = %s FOR UPDATE", (int(kid),)).fetchone()
+        if r is None or r["durum"] not in beklenen:
+            raise Cakisma(f"onay kapısı {kid}: kayıt bu arada değişti ({(r or {}).get('durum')})")
+        parca, deger = [], []
+        for a, v in alanlar.items():
+            if a not in self._KAPI_ALANLARI:
+                raise ValueError(f"onay kapısı alanı: {a!r}")
+            if v == self.SIMDI:
+                parca.append(f"{a} = now()")
+            else:
+                parca.append(f"{a} = %s"); deger.append(Jsonb(v) if a in ("konusma", "plan_durumu") and v is not None else v)
+        c.execute(f"UPDATE onay_kapisi SET {', '.join(parca)} WHERE id = %s", (*deger, int(kid)))
+        if alanlar.get("bekleyen") == "patron_notu":    # Lokman'ın sıradaki yazısı tek planın düzeltmesidir: en son "Düzelt" dediği
+            c.execute("UPDATE onay_kapisi SET bekleyen = NULL, konusma = NULL WHERE bekleyen = 'patron_notu' AND id <> %s", (int(kid),))
+
+    def kapi(self, is_emri_no: str, rev: int) -> dict | None:
+        with self.baglan() as c:
+            return c.execute("SELECT * FROM onay_kapisi WHERE is_emri_no = %s AND rev = %s", (str(is_emri_no), int(rev))).fetchone()
+
+    def acik_kapilar(self, bayi: str) -> list[dict]:
+        """Bayinin son kontrolde bekleyen planları."""
+        with self.baglan() as c:
+            return c.execute("SELECT * FROM onay_kapisi WHERE bayi = %s AND durum IN ('lokmanda', 'muhendiste') ORDER BY id", (bayi,)).fetchall()
+
+    def kapi_bekleyen(self, bekleyen: str, en_cok_sn: float, muhendis: str | None = None) -> dict | None:
+        """Not beklenen en son kayıt ('patron_notu' | 'muhendis_notu'); süresi geçen sayılmaz."""
+        with self.baglan() as c:
+            return c.execute("SELECT * FROM onay_kapisi WHERE bekleyen = %s AND durum IN ('lokmanda', 'muhendiste') "
+                             "AND bekleyen_zamani > now() - make_interval(secs => %s) AND (%s::text IS NULL OR muhendis = %s) "
+                             "ORDER BY bekleyen_zamani DESC, id DESC LIMIT 1", (bekleyen, float(en_cok_sn), muhendis, muhendis)).fetchone()
+
+    def gitmeyen_kapilar(self) -> list[dict]:
+        """Lokman'ın kararını bekleyen ama düğmeli mesajı 24 saat penceresi kapalı olduğu için gitmeyen kayıtlar (satırıyla)."""
+        with self.baglan() as c:
+            return c.execute("SELECT k.id, g.satir FROM onay_kapisi k JOIN giden g ON g.id = k.satir_id WHERE k.durum = 'lokmanda' "
+                             "AND g.durum = 'gonderilmedi' AND g.hata LIKE '%%reply_window_closed%%' ORDER BY k.id").fetchall()
+
+    def giden_kaydi(self, satir_id: str | None) -> dict | None:
+        """Giden satırın hosting biçimi, kendi kimliğiyle (`giden.id`)."""
+        with self.baglan() as c:
+            r = c.execute("SELECT satir FROM giden WHERE id = %s", (str(satir_id or ""),)).fetchone()
+        return r["satir"] if r else None
 
     def revizyon_kaydi(self, is_emri_no: str, rev: int) -> dict | None:
         with self.baglan() as c:

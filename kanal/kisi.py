@@ -16,6 +16,7 @@ ACIK_ASAMALAR = ("topluyor", "is_emri_hazir", "uretildi", "onay_bekliyor", "revi
 KAYDEDILDI = "Müşteri adını kaydettim: {ad}."
 PLANDA, YENI_PLANDA = "Planınızda bu ad yazacak.", "Yeni planınızda bu ad yazacak."
 SONRAKI_SURUMDE = "Planın sonraki sürümünde bu ad yazacak."
+OZETTE = "Özetinizde bu ad yazacak."                  # İE-50: Standartlar formu cevap bekliyor
 ADSIZ = "Kişi kartındaki adı okuyamadım. Müşterinizin adını yazın."
 COK_KART = "Birden çok kişi kartı aldım. Yalnız müşterinizin kartını gönderin."
 PATRONA = "Portman: {kim} müşterisinin kişi kartını gönderdi: {ad}. Telefon panelde."
@@ -56,6 +57,10 @@ def isle(k, kisi: dict) -> tuple[str, str | None]:
         return ADSIZ, None
     d = k.d
     kayit = KAYDEDILDI.format(ad=ad)
+    import standart_adimi as SA
+    adim = SA.musteri_yaz(d, ad)                       # İE-50: onaylı planın formu ya da özeti cevap bekliyor; kart bu planındır
+    if adim:
+        return f"{kayit} {OZETTE if adim == 'form' else SONRAKI_SURUMDE}", ad
     co = d.get("cizim_okuma") or {}
     yeni_cizim = co.get("durum") in ("teyit", "soru", "duzeltme") and not co.get("revizyon")      # kart, planı henüz çizilmemiş çizime ait
     if d.get("asama") in ACIK_ASAMALAR and d.get("taslak") and not yeni_cizim:

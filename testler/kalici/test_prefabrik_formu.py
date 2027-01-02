@@ -33,7 +33,7 @@ GELEN = {"id": "wamid.TEST000001", "sender": "905550000001"}
 
 
 def _cevap(**alan) -> dict:
-    return TF.cevap_ozeti(json.dumps({"flow_token": "pf:abc123", "kat": "1", "oda": "2+1", "oncelik": "butce", **STD, **alan}, ensure_ascii=False))
+    return TF.cevap_ozeti(json.dumps({"flow_token": "pf:abc123", "kat": "1", "oda": "2+1", **STD, **alan}, ensure_ascii=False))
 
 
 # ─── form tanımı ───
@@ -149,8 +149,10 @@ def test_form_secenekleri_cozumleyiciyle_ayni_ve_standartlar_secili():
     c1 = {c["name"]: c for c in e1["layout"]["children"] if "name" in c}
     c2 = {c["name"]: c for c in e2["layout"]["children"] if "name" in c}
     ids = lambda c: [x["id"] for x in c["data-source"]]                      # noqa: E731
-    assert ids(c1["kat"]) == list(TF.KAT) and ids(c1["oda"]) == list(TF.ODA) and ids(c1["oncelik"]) == list(TF.ONCELIK)
-    assert c1["oncelik"]["required"] is True and c1["oda"]["required"] is True
+    assert ids(c1["kat"]) == list(TF.KAT) and ids(c1["oda"]) == list(TF.ODA)
+    assert c1["oda"]["required"] is True
+    # `prefabrik.json` Meta'da yayımlanmış eski sürümün kaydıdır; bayiye sunulan resimli sürümde "Önceliğiniz" yok (D-286)
+    assert "oncelik" not in [c.get("name") for c in TF.tanim("prefabrik_resimli")["screens"][0]["layout"]["children"]]
     assert not c1["alan"].get("required") and not c1["en"].get("required") and not c1["boy"].get("required")
     for alan, (izinli, _anahtar) in TF.OZELLIKLER.items():
         assert ids(c2[alan]) == list(izinli), alan
@@ -229,20 +231,18 @@ def test_cevap_ozeti_ve_talep():
     assert len(t["ozel_istekler"]) == 1 and "111 22 33" not in t["ozel_istekler"][0]            # not: numara maskeli
     assert t["ozet"] == TF.set_basligi(oz) == "Prefabrik, tek kat, 2+1, 72 m²"
     assert "veranda" not in t and "cati" not in t                                              # formda yok; v1'deki sabit beşik + ön veranda yazılmaz
-    assert TF.oncelik(oz) == "butce" and TF.oncelik({"tur": "talep", "alanlar": {"oncelik": "butce"}}) is None
     assert TF.metin(oz).startswith("Talep formu: prefabrik, tek kat, 2+1, istenen dış ölçü 7,10 × 10,14 m (5,5 × 8 pano), 72 m², "
                                    "çatı kaplaması kiremit desen sac + OSB + nem bariyeri, pano yüksekliği 280 cm, dış duvar 160 mm")
     assert TF.metin(oz).endswith("Dosya eklendi.")
 
 
 def test_talep_yalniz_m2_ve_standartlar():
-    oz = _cevap(alan="70", oda="3+1", kat="2", oncelik="yok")
+    oz = _cevap(alan="70", oda="3+1", kat="2")
     t = TF.talep(oz)
     Talep.model_validate(t)
     assert t["alan_m2"] == 70.0 and "pano" not in t and t["kat_sayisi"] == 2 and t["oda_programi"] == "3+1"
     assert t["bina_ozellikleri"]["Pano Yüksekliği"] == "250 cm"
     assert TF.standart_disi(oz) == [] and TF.olcu_notu(oz) == "" and TF.set_basligi(oz) == "Prefabrik, iki kat, 3+1, 70 m²"
-    assert TF.oncelik(oz) == "yok"
     # ölçü hiç yok: talep ölçüsüz; eksik bilgi sohbette sorulur
     t = TF.talep(_cevap())
     assert "alan_m2" not in t and "pano" not in t and TF.set_basligi(_cevap()) == "Prefabrik, tek kat, 2+1"

@@ -585,9 +585,10 @@ try:
     ok(say.get("kabul_edildi") >= 2, "Meta: yeni planın bayi görseli + düğmeler ve PDF gitti")
 
     print("13) İE-22 WhatsApp'tan bayi kaydı: kayıtsız numara → ad → firma → Patron'a [Onayla] [Reddet]; Patron penceresi kapalıyken ücretli şablon "
-          "→ panelden Onayla → kart + karşılama şablonu → 'Nasıl çalışır?' → PDF; pencere açıkken düğmeli mesaj → Reddet (ajan, LLM'siz)")
+          "→ panelden Onayla → kart + karşılama şablonu → 'Nasıl çalışır?' → kılavuz; pencere açıkken düğmeli mesaj → Reddet (ajan, LLM'siz)")
     YENI, YENI2 = "900000000333", "900000000444"           # kartı olmayan numaralar (gerçek olmayan)
     AY.yaz(VERI, "bayi_kaydi", {"acik": True, "gunluk_en_cok": 10}); AY.yaz(VERI, "sablon_bayi_karsilama", "portman_karsilama_v1")
+    AY.yaz(VERI, "kilavuz", {"url": "https://portman.ornek.invalid/rehber/x/"})
 
     def kayit_adimlari(numara: str, ad: str, firma: str) -> bool:
         adimlar = [("merhaba, bayilik için yazıyorum", "kayit:ad+cevap"), (ad, "kayit:firma+cevap"), (firma, "kayit:onay_bekliyor+cevap")]
@@ -629,7 +630,8 @@ try:
     ok(c.get("mesaj") == {"sahiplenildi": 1} and ajan() == 0, "bayinin 'Nasıl çalışır?' düğmesi sahiplenildi (kart aktif, mod kayıtlı) ve işlendi")
     once = len(sahte.gidenler())
     gonder()
-    ok([y.get("type") for y in sahte.gidenler()[once:] if y["to"] == YENI][:1] == ["document"], "Meta: bayiye 'Nasıl çalışır?' PDF'i")
+    ok([(y.get("type"), (y.get("interactive") or {}).get("type")) for y in sahte.gidenler()[once:] if y["to"] == YENI][:1] == [("interactive", "cta_url")],
+       "Meta: bayiye kılavuzun bağlantı düğmesi")
     kod, body, _ = istek(app_pn, "GET", f"/panel/konusma/{YENI}", cerez=cerez)
     ok(kod == 200 and "Bayi: <b>Ayşe Kaya</b>".encode() in body and b"kayit_onay" not in body, "panel: kart görünür, karar düğmesi yok")
     with depo.baglan() as c, c.transaction():

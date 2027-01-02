@@ -46,9 +46,16 @@ def tamamla(d: dict, no: str) -> None:
 
 
 def istek_kancasi(gelen: dict, k, cikti: dict, settings: dict) -> None:
-    """kalici.bir_is: planın onayı kaydedildiyse (onay denetimi kabul) bayiye konum isteği satırı (yerinde), öteki satırlardan sonra."""
+    """kalici.bir_is: planın onayı kaydedildiyse (onay denetimi kabul) bayiye konum isteği satırı (yerinde), öteki satırlardan sonra.
+    İE-50 (D-277) adımı açıksa onaydan sonra önce Standartlar formu ve özet gider; konum "Teklif iste"den sonra istenir (bir seferde tek soru)."""
     import worker as W
-    onay = (cikti.get("sonuc") or {}).get("onay") or {}
+    sonuc = cikti.get("sonuc") or {}
+    onay = sonuc.get("onay") or {}
+    if sonuc.get("standart_adimi"):
+        if sonuc["standart_adimi"] != "teklif":
+            return                                                      # form ya da özet cevap bekliyor
+        if not onay and k.d.get("onaylanan"):                           # plan önceden onaylı: "Teklif iste" yeni onay yazmaz
+            onay = {"kabul": True, "is_emri_no": k.d["onaylanan"][0], "rev": k.d["onaylanan"][1]}
     no = str(onay.get("is_emri_no") or "")
     if not AY.acik_mi(settings, "konum_isteme") or settings.get("mesaj_katmani") is False or not onay.get("kabul") or not no \
             or no in (k.d.get("konum_tamam") or []):

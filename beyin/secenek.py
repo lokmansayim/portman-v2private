@@ -11,8 +11,7 @@ ALAN_TOLERANS = 0.10          # K-A1 bekliyor: bayinin m²'si katalog m²'siyle 
 EN_COK_SUNUM = 10             # WhatsApp liste mesajı en çok 10 satır
 EN_COK_GORSEL = 3             # bileşik görselde ve butonlarda en çok 3 aday
 GEREKEN_ADAY = 3              # A2: üç geçerli aday yoksa sayı tamamlanmaz, sistem durumu söyler
-AGIRLIKLAR = {"alan_puan_basi_yuzde": 2.0, "alan_en_cok_kesinti": 40.0, "veranda_yok": 15.0, "oncelik_ikramiyesi": 10.0}
-ONCELIKLER = {"butce": "bütçe", "yasam": "yaşam alanı", "montaj": "kısa montaj"}
+AGIRLIKLAR = {"alan_puan_basi_yuzde": 2.0, "alan_en_cok_kesinti": 40.0, "veranda_yok": 15.0}
 
 
 def set_id(kaynak_mesaj_id: str) -> str:
@@ -77,25 +76,13 @@ def yakin_adaylar(katalog, ts: dict, n: int = EN_COK_GORSEL) -> list[dict]:
     return tek_plan(genis)[:n]
 
 
-def puanla(adaylar: list[dict], ts: dict) -> list[dict]:
-    """Sabit ağırlıkla puan; her adayda hesap satırı. Sıralama puana, eşitlikte alan yakınlığına göre."""
+def puanla(adaylar: list[dict], ts: dict, gercek_veranda: bool = False) -> list[dict]:
+    """Sabit ağırlıkla puan; her adayda hesap satırı. Bayiye sıralama sorusu sorulmaz (D-286, 27 Aralık 2026: "bu formu komple
+    kaldıracaktın"). Sıralama puana, eşitlikte alan yakınlığına göre. `gercek_veranda` (İE-50): "verandalı"
+    istenince 1,8 m² sundurmalı ev verandalı sayılmaz (canlı, 27 Aralık 2026 02:24: ilk kart sundurmalı evdi)."""
     alan = _f(ts.get("alan_m2"))
-    oncelik = ts.get("oncelik")
     veranda_ist = bool((ts.get("veranda") or {}).get("istiyor"))
     W = AGIRLIKLAR
-    if oncelik == "butce":
-        hedef = min((_f(a.get("kapali_m2")) for a in adaylar if _f(a.get("kapali_m2")) is not None), default=None)
-        ikramiye = lambda a: _f(a.get("kapali_m2")) == hedef
-    elif oncelik == "yasam":
-        salon = lambda a: max((_f(v) or 0) for k, v in ((a.get("ozet") or {}).get("odalar") or {}).items()
-                              if any(x in k.upper() for x in ("SALON", "YASAM", "YAŞAM", "OTURMA"))) if (a.get("ozet") or {}).get("odalar") else 0
-        hedef = max((salon(a) for a in adaylar), default=None)
-        ikramiye = lambda a: salon(a) == hedef
-    elif oncelik == "montaj":
-        hedef = min((int((a.get("ozet") or {}).get("pano") or 10**6) for a in adaylar), default=None)
-        ikramiye = lambda a: int((a.get("ozet") or {}).get("pano") or 10**6) == hedef
-    else:
-        ikramiye = lambda a: False
     sonuc = []
     for a in adaylar:
         puan, hesap = 100.0, []
@@ -107,10 +94,8 @@ def puanla(adaylar: list[dict], ts: dict) -> list[dict]:
             if round(kes) > 0:                                  # BK-09 M3: sıfır kesinti bayiye yazılmaz ("%0 → −0"); puan aynı
                 fs = f"{fark:.0f}" if round(fark) >= 1 else f"{fark:.1f}".replace(".", ",")      # %0,3 → −1 (yuvarlanmış "%0" değil)
                 hesap.append(f"alan farkı %{fs} → −{kes:.0f}")
-        if veranda_ist and not (_f(a.get("veranda_m2")) or 0) > 0:
+        if veranda_ist and (not (_f(a.get("veranda_m2")) or 0) > 0 or (gercek_veranda and acik_alan_adi(a) != "veranda")):
             puan -= W["veranda_yok"]; hesap.append(f"veranda yok → −{W['veranda_yok']:.0f}")
-        if oncelik in ONCELIKLER and ikramiye(a):
-            puan += W["oncelik_ikramiyesi"]; hesap.append(f"{ONCELIKLER[oncelik]} önceliği → +{W['oncelik_ikramiyesi']:.0f}")
         sonuc.append({**a, "puan": int(round(max(0.0, min(100.0, puan)))), "hesap": "; ".join(hesap) or "kesinti yok"})
     sonuc.sort(key=lambda a: (-a["puan"], abs((_f(a.get("katalog_m2")) or 0) - (alan or 0)), str(a["kod"])))
     for i, a in enumerate(sonuc, 1):
@@ -119,7 +104,7 @@ def puanla(adaylar: list[dict], ts: dict) -> list[dict]:
 
 
 def celik_seti_mi(adaylar: list[dict]) -> bool:
-    """Adayların hepsi çelik mi (İE-08: çelikte öncelik sorusu hiç sorulmaz — Lokman, 12 Ekim 2026)."""
+    """Adayların hepsi çelik mi."""
     return bool(adaylar) and all(a.get("yapi_turu") == "celik" for a in adaylar)
 
 
@@ -142,7 +127,7 @@ def cati_seti(adaylar: list[dict]) -> list[dict]:
 def set_kaydi(kaynak_mesaj_id: str, siralanmis: list[dict], ts: dict, tur: str = "alan") -> dict:
     """Konuşma durumuna ve secenek_setleri tablosuna yazılan set (şablon yolu ve büyük alanlar hariç). tur: alan | cati_varyanti."""
     return {"id": set_id(kaynak_mesaj_id), "durum": "acik", "kaynak_mesaj_id": kaynak_mesaj_id, "tur": tur,
-            "oncelik": ts.get("oncelik"), "agirliklar": dict(AGIRLIKLAR),
+            "agirliklar": dict(AGIRLIKLAR),
             "adaylar": [{**{k: a.get(k) for k in ("kod", "sira", "puan", "hesap", "referans_model", "oda_programi", "katalog_m2",
                                                     "kapali_m2", "veranda_m2", "durum", "gorsel", "motor", "tanim", "gosterim", "sunum", "yapi_turu", "kat")
                             if k in a},
@@ -225,10 +210,10 @@ def _m2_yazi(x) -> str:
     return f"{round(v, 1):g}".replace(".", ",")
 
 
-def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY, yakin: bool = False) -> str:
+def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY, yakin: bool = False, ilk: str = "") -> str:
     """Seçenek mesajının gövdesi: ilk üç plan alanıyla. D-172 (bayi deneyimi tur 2; Lokman, kart 28 Kasım 2026 21:12:17 UTC "Altısı da
     olsun"): puan, hesap satırı, "katalog", "Kurallardan geçen" ve "doğrulanmış aday … (hedef 3)" bayiye yazılmaz; sıra ve puan
-    kayıtta aynı (`puanla`). `yakin`: talebin m²'sine ±%10 içinde plan yok, aynı oda programının en yakın planları sunuluyor."""
+    kayıtta aynı (`puanla`). `ilk`: çağıranın yazdığı ilk cümle. `yakin`: talebin m²'sine ±%10 içinde plan yok, aynı oda programının en yakın planları sunuluyor."""
     n = len(siralanmis)
     satirlar = []
     for a in siralanmis[:EN_COK_GORSEL]:
@@ -245,14 +230,15 @@ def mesaj_metni(siralanmis: list[dict], ts: dict, gerekli: int = GEREKEN_ADAY, y
     else:
         bas = (f"{ts.get('alan_m2'):g} m² civarı {oda}{celik}".strip() if _f(ts.get("alan_m2")) is not None
                else (f"{oda}{celik}".strip() or "talebiniz"))
-    onc = f" Öncelik: {ONCELIKLER.get(ts.get('oncelik'), 'belirtilmedi')}." if ts.get("oncelik") in ONCELIKLER else ""
-    if yakin:
+    if ilk:                                    # İE-50: "Daha küçük 2+1 evler aşağıda." gibi hazır ilk cümle (`karar._baska_evler`)
+        govde = ilk
+    elif yakin:
         k = min(n, EN_COK_GORSEL)          # tek plan: "En yakın 4+1 plan aşağıda."; birden çok: "En yakın 1+1 planlar aşağıda."
         govde = f"{bas} için tam uyan plan yok. " + (f"En yakın {oda} plan aşağıda." if k == 1 else f"En yakın {oda} planlar aşağıda.")
     elif not n:
         govde = f"{bas} için bugün plan yok."
     else:
-        govde = f"{bas} için {n} plan var.{onc}" + (f" İlk {EN_COK_GORSEL} plan:" if n > EN_COK_GORSEL else "")
+        govde = f"{bas} için {n} plan var." + (f" İlk {EN_COK_GORSEL} plan:" if n > EN_COK_GORSEL else "")
     if satirlar:
         ornek = gosterim(siralanmis[0])      # BK-09 M2: örnek listedeki ilk aday; İE-36: prefabrikte de (sabit "P9401" setin dışındaydı)
         govde += "\n\n" + "\n".join(satirlar) + f"\n\nPlanın düğmesine basın ya da kodunu yazın (örn. \"{ornek}\")."

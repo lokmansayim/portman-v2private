@@ -1,62 +1,657 @@
 {
- "aciklama": "BK-92 (D-169) · Portman WhatsApp kullanma kılavuzunun (etkileşimli ekran) metni. Açıklama, ipucu ve bayinin yazdıkları burada; Portman'ın her mesajı, düğmesi, resmi ve PDF adı 'kaynak' anahtarıyla `senaryo.py`'nin main'deki karar koduyla yürüttüğü sohbetten gelir (D-28). Saatler örnek. Lokman, 28 Kasım 2026 14:23:42 UTC \"sadece portman whatsapp kulavuzunu canlıya alalım çünkü bazı eklemeler yapabiliriz klavuz ve videoya gerek yok\"; kart 14:25:25 UTC \"Önce yeni sürüm, sonra kılavuz\".",
+ "aciklama": "BK-92 (D-169), D-301 · \"Portman Kullanım Kılavuzu\"nun metni. Yandaki anlatım, ipucu ve bayinin yazdıkları burada; Portman'ın her mesajı, düğmesi, kartı, listesi, resmi ve PDF adı 'kaynak' anahtarıyla `senaryo.py`'nin main'deki akış koduyla yürüttüğü sohbetten, form ekranları `kanal/formlar`'daki formdan gelir (D-28). 'ilk_paragraf': mesajın yalnız ilk paragrafı gösterilir; 'ornek': Portman'ın üretmediği örnek dosya adı. Saatler örnektir. Onay: Lokman, 2 Ocak 2027 08:14:04 UTC kartı \"Evet, taslaktaki gibi\"; 08:15:33 UTC \"… 'Yeni bayi akışı taslağı' adını 'Portman Kullanım Klavuzu' olarak değiştir ve bu akışı paylaş\".",
+ "yol": [
+  "Talep formu",
+  "Ev",
+  "Plan",
+  "Çatı",
+  "Özet",
+  "Kontrol ve teklif"
+ ],
  "bolumler": [
-  {"baslik": "Portman'la WhatsApp'ta ilk plan", "adimlar": [
-   {"baslik": "Talebi tek mesajda yazın", "metin": "Yapı tipini, oda sayısını ve alanı aynı mesaja yazın. Eksik bilgi varsa Portman sorar.",
-    "ipucu": ["İpucu", "Ölçüyle de yazabilirsiniz: \"Tek kat prefabrik, 2+1, 8x10\"."],
-    "ogeler": [{"tur": "out", "metin": "Tek kat prefabrik, 2+1, 85 m²", "saat": "09:30"}]},
-   {"baslik": "Portman önceliği sorar", "metin": "Birden çok plan uyuyorsa Portman sıralamayı sorar. Düğmeye basın.",
-    "ogeler": [{"tur": "in", "kaynak": "b1.talep", "saat": "09:30"}, {"tur": "btns", "kaynak": "b1.talep"}]},
-   {"baslik": "Düğmeye basın", "metin": "Düğme yazmaktan daha az hata verir. Bu örnekte bayi \"Yaşam alanı önce\"ye bastı.",
-    "ogeler": [{"tur": "sec", "kaynak": "b1.talep", "dugme": "q:oncelik:yasam"}, {"tur": "out", "dugme_metni": "b1.talep", "dugme": "q:oncelik:yasam", "saat": "09:31"}, {"tur": "yaziyor"}]},
-   {"baslik": "En çok 3 plan gelir", "metin": "Her planın resmi ve alanı vardır. Alanınızdan en çok %10 küçük ya da büyük planlar gelir. Tam uyan plan yoksa Portman en yakın planları gönderir.",
-    "ogeler": [{"tur": "in", "kaynak": "b1.set", "img": "set", "saat": "09:31"}, {"tur": "btns", "kaynak": "b1.set"}]},
-   {"baslik": "Planı seçin", "metin": "Planın düğmesine basın ya da kodunu yazın. Portman plan resmini ve TASLAK yazılı PDF'i gönderir.",
-    "ogeler": [{"tur": "sec", "kaynak": "b1.set", "sira": 0}, {"tur": "out", "dugme_metni": "b1.set", "sira": 0, "saat": "09:32"},
-               {"tur": "in", "kaynak": "b1.plan", "img": "plan", "saat": "09:32"}, {"tur": "doc", "kaynak": "b1.plan", "saat": "09:32"}, {"tur": "btns", "kaynak": "b1.plan"}]},
-   {"baslik": "\"Tamam\" onay değildir", "metin": "\"Tamam\", \"olur\", \"ok\" anladım demektir. Portman bunu onay saymaz ve düğmeyle sorar.",
-    "ogeler": [{"tur": "out", "metin": "tamam", "saat": "09:34"}, {"tur": "in", "kaynak": "b1.tamam", "saat": "09:34"}, {"tur": "btns", "kaynak": "b1.tamam"}]},
-   {"baslik": "Onaylayın, sonra çatıyı seçin", "metin": "\"Onayla\"ya basın ya da \"onaylıyorum\" yazın. Evin birden çok çatısı varsa Portman çatıyı sorar. Plan aynı kalır; yalnız çatı değişir.",
-    "ogeler": [{"tur": "sec", "kaynak": "b1.tamam", "sira": 0}, {"tur": "out", "dugme_metni": "b1.tamam", "sira": 0, "saat": "09:35"},
-               {"tur": "in", "kaynak": "b1.onayla", "img": "cati", "saat": "09:35"}, {"tur": "btns", "kaynak": "b1.onayla"}]},
-   {"baslik": "Onayınız kaydedildi", "metin": "Evin kendi çatısını seçince onay kaydedilir. Teklifi PortatifEv hazırlar ve bu sohbete gönderir.",
-    "ipucu": ["Unutmayın", "Onay planı onaylar, siparişi değil. Fiyat, süre ve teslim bilgisi teklifle gelir."],
-    "ogeler": [{"tur": "sec", "kaynak": "b1.onayla", "sira": 0}, {"tur": "out", "dugme_metni": "b1.onayla", "sira": 0, "saat": "09:36"},
-               {"tur": "in", "kaynak": "b1.cati", "saat": "09:36"}]}
-  ]},
-  {"baslik": "Planı düzeltmek", "adimlar": [
-   {"baslik": "Planınız elinizde", "metin": "Bu bölüm planın geldiği andan başlar. Bayi kodu yazdı: \"PA-06\". Plan resmi, PDF ve iki düğme geldi.",
-    "ipucu": ["İpucu", "Katalogdaki bir modeli istiyorsanız yalnız kodunu yazın."],
-    "ogeler": [{"tur": "out", "metin": "PA-06", "saat": "10:02"}, {"tur": "in", "kaynak": "b2.kod", "img": "plan", "saat": "10:02"},
-               {"tur": "doc", "kaynak": "b2.kod", "saat": "10:02"}, {"tur": "btns", "kaynak": "b2.kod"}]},
-   {"baslik": "\"Revize et\"e basın", "metin": "Portman neyi değiştireceğinizi sorar ve bugün yapabildiği işin örneğini verir.",
-    "ogeler": [{"tur": "sec", "kaynak": "b2.kod", "sira": 1}, {"tur": "out", "dugme_metni": "b2.kod", "sira": 1, "saat": "10:03"},
-               {"tur": "in", "kaynak": "b2.revize", "saat": "10:03"}]},
-   {"baslik": "Odayı ve ölçüyü yazın", "metin": "Odayı plandaki adıyla, ölçüyü \"en x yükseklik\" sırasıyla yazın. Odada iki pencere varsa Portman hangisi olduğunu düğmeyle sorar.",
-    "ogeler": [{"tur": "out", "metin": "mutfak penceresi 120x120 olsun", "saat": "10:04"}, {"tur": "in", "kaynak": "b2.pencere", "saat": "10:04"}, {"tur": "btns", "kaynak": "b2.pencere"}]},
-   {"baslik": "Yeni revizyon gelir (r02)", "metin": "Portman değişikliği uygular ve planı yeniden çizer. Mesaj neyin değiştiğini yazar. Dört revizyon hakkınız vardır.",
-    "ipucu": ["Bir mesaj, bir değişiklik", "İkinci değişikliği yeni plan geldikten sonra yazın."],
-    "ogeler": [{"tur": "sec", "kaynak": "b2.pencere", "sira": 0}, {"tur": "out", "dugme_metni": "b2.pencere", "sira": 0, "saat": "10:04"},
-               {"tur": "in", "kaynak": "b2.r02", "img": "r02", "saat": "10:05"}, {"tur": "doc", "kaynak": "b2.r02", "saat": "10:05"}, {"tur": "btns", "kaynak": "b2.r02"}]},
-   {"baslik": "Otomatik yapılamayan istek", "metin": "Veranda kaldırma ve oda büyütme bugün otomatik yapılmaz. Portman isteği PortatifEv'e iletir; planınız değişmez ve onaylanabilir kalır.",
-    "ogeler": [{"tur": "out", "metin": "verandayı kaldır", "saat": "10:07"}, {"tur": "in", "kaynak": "b2.veranda", "saat": "10:07"}, {"tur": "btns", "kaynak": "b2.veranda"}]},
-   {"baslik": "Teşekkür edince", "metin": "Portman nezaketle cevap verir ve planınızın durumunu hatırlatır. Yeni talep açılmaz.",
-    "ogeler": [{"tur": "out", "metin": "teşekkürler", "saat": "10:09"}, {"tur": "in", "kaynak": "b2.tesekkur", "saat": "10:09"}]},
-   {"baslik": "Hazır olunca onaylayın", "metin": "\"onaylıyorum\" yazın ya da \"Onayla\"ya basın. Çatısı seçenekli evde çatı sorulur; sonrası bölüm 1'deki gibidir.",
-    "ogeler": [{"tur": "out", "metin": "onaylıyorum", "saat": "10:15"}, {"tur": "in", "kaynak": "b2.onay", "img": "cati", "saat": "10:15"}, {"tur": "btns", "kaynak": "b2.onay"}]}
-  ]},
-  {"baslik": "Çizimden plan", "adimlar": [
-   {"baslik": "Çizimin resmini gönderin", "metin": "Müşterinin çizimini fotoğraf ya da PDF olarak gönderin. Yazı eklemeniz gerekmez.",
-    "ipucu": ["İyi bir çizimde", "Her duvarın ölçüsü cm ile yazılı, dış ölçü zinciri toplamla tutuyor, her odanın adı içinde yazılı. Fotoğrafı yukarıdan, gölgesiz çekin."],
-    "ogeler": [{"tur": "out", "img": "kaynak", "metin": "", "saat": "11:10"}, {"tur": "yaziyor"}]},
-   {"baslik": "Portman okuduğunu gösterir", "metin": "Portman çizimi okur, okuduğu yerleşimi resimle gösterir ve ölçüleri yazar. Okuma 1–2 dakika sürer.",
-    "ipucu": ["Yanlış okunduysa", "\"Düzelt\"e basın ve yanlışı yazın; örneğin \"salon 20 m²\" ya da \"veranda solda\"."],
-    "ogeler": [{"tur": "in", "kaynak": "b3.okuma", "img": "yerlesim", "saat": "11:12"}, {"tur": "btns", "kaynak": "b3.okuma"}]},
-   {"baslik": "Standartlar formda seçili gelir", "metin": "Çizimde yazmayan özellikleri Portman standarttan alır. Değiştirmek isterseniz \"Standartlar\" düğmesiyle formu açın.",
-    "ogeler": [{"tur": "in", "kaynak": "b3.form", "saat": "11:12"}, {"tur": "btns", "kaynak": "b3.form"}]},
-   {"baslik": "\"Doğru\"ya basın, plan gelir", "metin": "Okuma doğruysa \"Doğru\"ya basın. Portman planı çizer ve plan resmini, PDF'i gönderir. Sonrası bölüm 1 ve 2'deki gibidir: düzeltme, onay, çatı.",
-    "ogeler": [{"tur": "sec", "kaynak": "b3.okuma", "sira": 0}, {"tur": "out", "dugme_metni": "b3.okuma", "sira": 0, "saat": "11:14"},
-               {"tur": "in", "kaynak": "b3.plan", "img": "plan3", "saat": "11:15"}, {"tur": "doc", "kaynak": "b3.plan", "saat": "11:15"}, {"tur": "btns", "kaynak": "b3.plan"}]}
-  ]}
+  {
+   "tab": "1 · Talep formuyla",
+   "baslik": "Talep formuyla başlayın",
+   "alt": "En kısa yol budur. Yazı yazmanız gerekmez; form, kart ve düğme kullanırsınız.",
+   "adimlar": [
+    {
+     "yol": 1,
+     "baslik": "Hazır soruya basın",
+     "metin": "Sohbeti ilk açtığınızda dört hazır soru görürsünüz. \"Yeni ev planı istiyorum\"a basın.",
+     "ogeler": [
+      {
+       "tur": "sorular",
+       "on": 0
+      }
+     ],
+     "ipucu": [
+      "İpucu",
+      "\"Merhaba\" yazarsanız aynı mesaj gelir."
+     ]
+    },
+    {
+     "yol": 1,
+     "baslik": "Talep formunu açın",
+     "metin": "Portman formu hemen gönderir. \"Talep formu\" düğmesine basın.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "Yeni ev planı istiyorum",
+       "saat": "09:30"
+      },
+      {
+       "tur": "in",
+       "kaynak": "form.ilk",
+       "saat": "09:30"
+      },
+      {
+       "tur": "cta",
+       "kaynak": "form.ilk"
+      }
+     ]
+    },
+    {
+     "yol": 1,
+     "baslik": "Formda evi seçin",
+     "metin": "Oda sayıları gerçek planlarla görünür. Uyan resme basın ve metrekareyi yazın.",
+     "ogeler": [
+      {
+       "tur": "sec",
+       "sira": 0
+      },
+      {
+       "tur": "form",
+       "kaynak": "prefabrik_resimli",
+       "ekran": "TALEP_P",
+       "alanlar": [
+        {
+         "alan": "kat",
+         "goster": [
+          "1",
+          "2"
+         ],
+         "deger": "1"
+        },
+        {
+         "alan": "oda",
+         "goster": [
+          "1+1",
+          "2+1",
+          "3+1",
+          "4+1"
+         ],
+         "deger": "2+1"
+        },
+        {
+         "alan": "alan",
+         "yazi": "85"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "yol": 1,
+     "baslik": "Özellikleri aynı formda seçin",
+     "metin": "Standartlar seçili gelir. Değiştirmek istediğiniz resme basın ve formu gönderin. Portman özellikleri bir daha sormaz.",
+     "ogeler": [
+      {
+       "tur": "form",
+       "kaynak": "prefabrik_resimli",
+       "ekran": "OZELLIK_P",
+       "alanlar": [
+        {
+         "alan": "kaplama",
+         "goster": [
+          "trapez",
+          "kiremit",
+          "sandvic"
+         ],
+         "deger": "trapez"
+        },
+        {
+         "alan": "ic_duvar",
+         "goster": [
+          "60",
+          "100"
+         ],
+         "deger": "100"
+        },
+        {
+         "alan": "tavan",
+         "goster": [
+          "asma",
+          "ters"
+         ],
+         "deger": "asma"
+        }
+       ]
+      }
+     ],
+     "ipucu": [
+      "Örnek",
+      "Burada iç duvar 100 mm seçildi. Müşterinin adı ve teslim ili formun altındadır."
+     ]
+    },
+    {
+     "yol": 2,
+     "baslik": "Evi kartlardan seçin",
+     "metin": "Talebinize uyan evler yana kayan kartlarla gelir. Kartları kaydırın ve beğendiğiniz evin düğmesine basın.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "✓ Talep formu gönderildi",
+       "saat": "09:32"
+      },
+      {
+       "tur": "in",
+       "kaynak": "form.evler",
+       "saat": "09:32"
+      },
+      {
+       "tur": "kart",
+       "kaynak": "form.evler"
+      }
+     ]
+    },
+    {
+     "yol": 3,
+     "baslik": "Planı kontrol edin",
+     "metin": "Plan resmi ve PDF gelir. Plan doğruysa \"Onayla\"ya basın. Değişiklik varsa \"Revize et\"e basın.",
+     "ogeler": [
+      {
+       "tur": "seckart",
+       "sira": 0
+      },
+      {
+       "tur": "out",
+       "metin": "Seç: PA-06",
+       "saat": "09:33"
+      },
+      {
+       "tur": "in",
+       "kaynak": "form.plan",
+       "saat": "09:33",
+       "img": "plan"
+      },
+      {
+       "tur": "doc",
+       "kaynak": "form.plan",
+       "saat": "09:33"
+      },
+      {
+       "tur": "btns",
+       "kaynak": "form.plan"
+      }
+     ],
+     "ipucu": [
+      "Değişiklik varsa",
+      "\"Revize et\" bir liste açar. 4. bölüm bunu anlatır."
+     ]
+    },
+    {
+     "yol": 4,
+     "baslik": "Çatıyı kartlardan seçin",
+     "metin": "Çatılar da kayan kartlarla gelir. Plan aynı kalır; yalnız çatı değişir.",
+     "ogeler": [
+      {
+       "tur": "sec",
+       "sira": 0
+      },
+      {
+       "tur": "out",
+       "metin": "Onayla",
+       "saat": "09:35"
+      },
+      {
+       "tur": "in",
+       "kaynak": "form.cati",
+       "saat": "09:35"
+      },
+      {
+       "tur": "kart",
+       "kaynak": "form.cati"
+      }
+     ],
+     "ipucu": [
+      "Not",
+      "Evin tek çatısı varsa bu adım gelmez."
+     ]
+    },
+    {
+     "yol": 5,
+     "baslik": "Özeti kontrol edin",
+     "metin": "Seçtiğiniz her şey tek mesajdadır. Doğruysa \"Teklif iste\"ye basın.",
+     "ogeler": [
+      {
+       "tur": "seckart",
+       "sira": 1
+      },
+      {
+       "tur": "out",
+       "metin": "Seç: PA-06-K",
+       "saat": "09:36"
+      },
+      {
+       "tur": "in",
+       "kaynak": "form.ozet",
+       "saat": "09:36"
+      },
+      {
+       "tur": "btns",
+       "kaynak": "form.ozet"
+      }
+     ],
+     "ipucu": [
+      "Unutmayın",
+      "Onayınız planı onaylar, siparişi değil."
+     ]
+    },
+    {
+     "yol": 6,
+     "baslik": "Arsanın yerini gönderin",
+     "metin": "Portman arsanın konumunu ister. \"Konum gönder\"e basın ve yeri haritadan seçin. Zorunlu değildir.",
+     "ogeler": [
+      {
+       "tur": "sec",
+       "sira": 0
+      },
+      {
+       "tur": "out",
+       "metin": "Teklif iste",
+       "saat": "09:37"
+      },
+      {
+       "tur": "in",
+       "kaynak": "form.teklif",
+       "saat": "09:37"
+      },
+      {
+       "tur": "in",
+       "kaynak": "form.konum",
+       "saat": "09:37"
+      },
+      {
+       "tur": "cta",
+       "kaynak": "form.konum"
+      },
+      {
+       "tur": "sec",
+       "sira": 0
+      },
+      {
+       "tur": "konum",
+       "saat": "09:38"
+      }
+     ]
+    },
+    {
+     "yol": 6,
+     "baslik": "Teklifinizi alın",
+     "metin": "PortatifEv planınızı kontrol eder. Portman sonucu ve teklif PDF'ini bu sohbete gönderir.",
+     "ekran": "bayi_son",
+     "ogeler": [
+      {
+       "tur": "in",
+       "kaynak": "form.sonuc",
+       "saat": "10:05"
+      },
+      {
+       "tur": "doc",
+       "ornek": "PA-06 teklif.pdf",
+       "saat": "11:20"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tab": "2 · Çizimle",
+   "baslik": "Çizimle başlayın",
+   "alt": "Müşterinizin çizimi varsa fotoğrafını ya da PDF'ini gönderin.",
+   "adimlar": [
+    {
+     "yol": 1,
+     "baslik": "Çizimin fotoğrafını gönderin",
+     "metin": "Portman çizimi okumaya başlar ve Standartlar formunu hemen gönderir.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "img": "kaynak",
+       "saat": "11:10"
+      },
+      {
+       "tur": "in",
+       "kaynak": "cizim.form",
+       "saat": "11:10"
+      },
+      {
+       "tur": "cta",
+       "kaynak": "cizim.form"
+      },
+      {
+       "tur": "yaziyor"
+      }
+     ],
+     "ipucu": [
+      "İyi bir çizimde",
+      "Her duvarın ölçüsü cm ile yazılıdır. Her odanın adı içinde yazar. Fotoğrafı yukarıdan ve gölgesiz çekin."
+     ]
+    },
+    {
+     "yol": 1,
+     "baslik": "Beklerken formu doldurun",
+     "metin": "Form resimlidir ve standartlar seçilidir. Değişiklik yoksa yalnız \"Gönder\"e basın.",
+     "ogeler": [
+      {
+       "tur": "form",
+       "kaynak": "standart_resimli",
+       "ekran": "STANDART_P",
+       "alanlar": [
+        {
+         "alan": "kaplama",
+         "goster": [
+          "trapez",
+          "kiremit",
+          "sandvic"
+         ],
+         "deger": "trapez"
+        },
+        {
+         "alan": "yukseklik",
+         "goster": [
+          "250",
+          "280",
+          "300"
+         ],
+         "deger": "250"
+        },
+        {
+         "alan": "dis_duvar",
+         "goster": [
+          "100",
+          "160"
+         ],
+         "deger": "100"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "yol": 2,
+     "baslik": "Okumayı kontrol edin",
+     "metin": "Portman okuduğu yerleşimi resimle gösterir. Doğruysa \"Doğru\"ya, yanlışsa \"Düzelt\"e basın.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "✓ Standart özellikler gönderildi",
+       "saat": "11:11"
+      },
+      {
+       "tur": "in",
+       "kaynak": "cizim.okuma",
+       "saat": "11:12",
+       "img": "yerlesim",
+       "ilk_paragraf": true
+      },
+      {
+       "tur": "btns",
+       "kaynak": "cizim.okuma"
+      }
+     ]
+    },
+    {
+     "yol": 3,
+     "baslik": "Planınız gelir",
+     "metin": "Buradan sonrası 1. bölümle aynıdır: çatı, özet, kontrol, teklif. Form yeniden gelmez.",
+     "ogeler": [
+      {
+       "tur": "sec",
+       "sira": 0
+      },
+      {
+       "tur": "out",
+       "metin": "Doğru",
+       "saat": "11:14"
+      },
+      {
+       "tur": "in",
+       "kaynak": "cizim.plan",
+       "saat": "11:15",
+       "img": "plan3"
+      },
+      {
+       "tur": "doc",
+       "kaynak": "cizim.plan",
+       "saat": "11:15"
+      },
+      {
+       "tur": "btns",
+       "kaynak": "cizim.plan"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tab": "3 · Hazır evden",
+   "baslik": "Hazır evden başlayın",
+   "alt": "Albümden bir ev seçin. Talep formu doldurmanız gerekmez.",
+   "adimlar": [
+    {
+     "yol": 1,
+     "baslik": "\"Hazır evler\"i açın",
+     "metin": "Hazır soruya basın ya da \"/\" menüsünden \"evler\"i seçin.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "Hazır evleri görmek istiyorum",
+       "saat": "14:02"
+      },
+      {
+       "tur": "in",
+       "kaynak": "album.ilk",
+       "saat": "14:02"
+      },
+      {
+       "tur": "cta",
+       "kaynak": "album.ilk"
+      }
+     ],
+     "ipucu": [
+      "\"/\" menüsü",
+      "evler, form, planlarim, yetkili, nasil. Menü sohbetin her yerinde açılır."
+     ]
+    },
+    {
+     "yol": 2,
+     "baslik": "Albümden ev seçin",
+     "metin": "{ev_sayisi} ev, oda sayısına göre gruplu durur. Evin satırına basın, sonra \"Planını gönder\"e basın.",
+     "ogeler": [
+      {
+       "tur": "form",
+       "kaynak": "album",
+       "ekran": "EVLER_C",
+       "liste": "evler_2",
+       "goster": [
+        "PA06",
+        "PA05",
+        "PA64",
+        "PA19"
+       ],
+       "deger": "PA06"
+      }
+     ]
+    },
+    {
+     "yol": 3,
+     "baslik": "Plan hemen gelir",
+     "metin": "Plan, onay ve çatı kartları 1. bölümle aynıdır.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "✓ PA-06 seçildi",
+       "saat": "14:04"
+      },
+      {
+       "tur": "in",
+       "kaynak": "album.plan",
+       "saat": "14:04",
+       "img": "plan"
+      },
+      {
+       "tur": "btns",
+       "kaynak": "album.plan"
+      }
+     ]
+    },
+    {
+     "yol": 5,
+     "baslik": "Özellikleri çatıdan sonra seçin",
+     "metin": "Bu yolda Talep formu yoktur. Standartlar formu özetten önce bir kez gelir.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "Seç: PA-06",
+       "saat": "14:06"
+      },
+      {
+       "tur": "in",
+       "kaynak": "album.ozellik",
+       "saat": "14:06"
+      },
+      {
+       "tur": "cta",
+       "kaynak": "album.ozellik"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tab": "4 · Değiştirmek",
+   "baslik": "Planı değiştirin",
+   "alt": "Yapabileceğiniz değişiklikler listede durur. Listeden seçin.",
+   "adimlar": [
+    {
+     "yol": 3,
+     "baslik": "\"Revize et\"e basın",
+     "metin": "Liste açılır. Değiştirmek istediğiniz satırı seçin.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "Revize et",
+       "saat": "10:03"
+      },
+      {
+       "tur": "liste",
+       "kaynak": "revize.liste",
+       "sec": "Pencere ölçüsü"
+      }
+     ]
+    },
+    {
+     "yol": 3,
+     "baslik": "Pencereyi listeden seçin",
+     "metin": "Oda adı ya da ölçü yazmanız gerekmez. Evinizin kendi pencereleri listededir.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "Pencere ölçüsü",
+       "saat": "10:03"
+      },
+      {
+       "tur": "liste",
+       "kaynak": "revize.pencere",
+       "sec": "Mutfak · sol duvar"
+      }
+     ]
+    },
+    {
+     "yol": 3,
+     "baslik": "Ölçüye basın, yeni plan gelir",
+     "metin": "Portman planı yeniden çizer ve neyin değiştiğini yazar.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "Mutfak · sol duvar",
+       "saat": "10:04"
+      },
+      {
+       "tur": "in",
+       "kaynak": "revize.olcu",
+       "saat": "10:04"
+      },
+      {
+       "tur": "btns",
+       "kaynak": "revize.olcu"
+      },
+      {
+       "tur": "sec",
+       "sira": 0
+      },
+      {
+       "tur": "out",
+       "metin": "120x120",
+       "saat": "10:04"
+      },
+      {
+       "tur": "in",
+       "kaynak": "revize.r02",
+       "saat": "10:05",
+       "img": "r02"
+      },
+      {
+       "tur": "btns",
+       "kaynak": "revize.r02"
+      }
+     ]
+    },
+    {
+     "yol": 3,
+     "baslik": "Listede olmayan istek",
+     "metin": "İsteğinizi yazın. Portman yapamadığı isteği Lokman Bey'e not eder ve sizi kaldığınız adıma döndürür.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "şu girişi biraz ferahlatsak mı",
+       "saat": "10:07"
+      },
+      {
+       "tur": "in",
+       "kaynak": "revize.anlasilmadi",
+       "saat": "10:07",
+       "alinti": "şu girişi biraz ferahlatsak mı"
+      },
+      {
+       "tur": "btns",
+       "kaynak": "revize.anlasilmadi"
+      }
+     ],
+     "ipucu": [
+      "Onay düğmeyle verilir",
+      "Sesli mesaj, 👍 ve \"tamam\" onay sayılmaz. Portman düğmeyi yeniden gösterir."
+     ]
+    },
+    {
+     "yol": 3,
+     "baslik": "Planınız kaybolmaz",
+     "metin": "\"/planlarim\" yazın ya da menüden seçin. Seçtiğiniz plan kaldığı adımdan sürer.",
+     "ogeler": [
+      {
+       "tur": "out",
+       "metin": "/planlarim",
+       "saat": "16:40"
+      },
+      {
+       "tur": "liste",
+       "kaynak": "planlarim",
+       "sec": "PA-06 r02"
+      }
+     ]
+    }
+   ]
+  }
  ]
 }

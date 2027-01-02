@@ -1,0 +1,217 @@
+{
+ "tur": "plan",
+ "yapi_turu": null,
+ "kat_sayisi": null,
+ "giris_kenari": "sag",
+ "dis_olcu": {
+  "yatay_cm": 763.0,
+  "dusey_cm": 836.0
+ },
+ "zincirler": [
+  {
+   "kenar": "ust",
+   "olculer_cm": [
+    633,
+    130
+   ],
+   "toplam_cm": 763.0,
+   "kapsam": "veranda_dahil"
+  },
+  {
+   "kenar": "sag",
+   "olculer_cm": [
+    449,
+    387
+   ],
+   "toplam_cm": 836.0,
+   "kapsam": "govde"
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "YATAK ODASI 1",
+   "islev": "yatak_odasi",
+   "alan_m2": 9.5,
+   "dikdortgenler": [
+    [
+     0,
+     0,
+     319,
+     324
+    ]
+   ]
+  },
+  {
+   "ad": "HOL",
+   "islev": "hol",
+   "alan_m2": 1.5,
+   "dikdortgenler": [
+    [
+     193,
+     324,
+     319,
+     446
+    ]
+   ]
+  },
+  {
+   "ad": "BANYO",
+   "islev": "banyo",
+   "alan_m2": 4.4,
+   "dikdortgenler": [
+    [
+     0,
+     324,
+     193,
+     575
+    ]
+   ]
+  },
+  {
+   "ad": "YATAK ODASI 2",
+   "islev": "yatak_odasi",
+   "alan_m2": 9.1,
+   "dikdortgenler": [
+    [
+     0,
+     575,
+     319,
+     836
+    ],
+    [
+     193,
+     446,
+     319,
+     575
+    ]
+   ]
+  },
+  {
+   "ad": "YAŞAMA ALANI",
+   "islev": "salon",
+   "alan_m2": 30.7,
+   "dikdortgenler": [
+    [
+     319,
+     0,
+     633,
+     449
+    ],
+    [
+     319,
+     449,
+     763,
+     836
+    ]
+   ]
+  }
+ ],
+ "kapilar": [
+  {
+   "arasinda": [
+    "DIŞ",
+    "YAŞAMA ALANI"
+   ],
+   "kenar": "sag",
+   "genislik_cm": null,
+   "konum_cm": 390.0
+  },
+  {
+   "arasinda": [
+    "YATAK ODASI 1",
+    "HOL"
+   ],
+   "kenar": null,
+   "genislik_cm": null,
+   "konum_cm": null
+  },
+  {
+   "arasinda": [
+    "BANYO",
+    "HOL"
+   ],
+   "kenar": null,
+   "genislik_cm": null,
+   "konum_cm": null
+  },
+  {
+   "arasinda": [
+    "YATAK ODASI 2",
+    "HOL"
+   ],
+   "kenar": null,
+   "genislik_cm": null,
+   "konum_cm": null
+  }
+ ],
+ "pencereler": [
+  {
+   "oda": "YATAK ODASI 1",
+   "kenar": "ust",
+   "olcu": "120x120",
+   "adet": 1,
+   "konum_cm": 130.0
+  },
+  {
+   "oda": "YAŞAMA ALANI",
+   "kenar": "ust",
+   "olcu": "120x120",
+   "adet": 1,
+   "konum_cm": 506.0
+  },
+  {
+   "oda": "YAŞAMA ALANI",
+   "kenar": "sag",
+   "olcu": "120x180",
+   "adet": 1,
+   "konum_cm": 190.0
+  },
+  {
+   "oda": "YAŞAMA ALANI",
+   "kenar": "alt",
+   "olcu": "120x180",
+   "adet": 1,
+   "konum_cm": 506.0
+  },
+  {
+   "oda": "BANYO",
+   "kenar": "sol",
+   "olcu": "60x40",
+   "adet": 1,
+   "konum_cm": 527.0
+  },
+  {
+   "oda": "YATAK ODASI 2",
+   "kenar": "alt",
+   "olcu": "120x120",
+   "adet": 1,
+   "konum_cm": 130.0
+  }
+ ],
+ "verandalar": [
+  {
+   "kenar": "sag",
+   "bas_cm": 0,
+   "bit_cm": 449,
+   "derinlik_cm": 130,
+   "alan_m2": 5.6
+  }
+ ],
+ "cati": {
+  "tip": null,
+  "mahya": null,
+  "egim_yuzde": null,
+  "sacak_cm": null
+ },
+ "duvar_yuksekligi_cm": null,
+ "tahminler": [],
+ "emin_olunamayanlar": [],
+ "ozet": "Sağ üst köşesinde girintili verandası ve sağ cephesinde üç pencereli cumbası olan, 2 yatak odalı, banyolu, holü ve yaşama alanı olan 763x835,75 cm tek katlı ev planı.",
+ "kubbeler": [
+  {
+   "oda": "YAŞAMA ALANI",
+   "kenar": "sag",
+   "konum_cm": 638
+  }
+ ]
+}

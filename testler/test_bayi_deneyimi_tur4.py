@@ -1,6 +1,6 @@
 """WhatsApp bayi deneyimi tur 4 (BK-94, D-185): müşteri adı plan mesajında ve PDF başlığında.
 
-Canlı deneme 29 Kasım 2026 (v2026.11.29, S06): "Ahmet Yılmaz için 2+1 80 m2 prefabrik" → öncelik → plan; ad İş Emri'ne ve PDF'in
+Canlı deneme 29 Kasım 2026 (v2026.11.29, S06): "Ahmet Yılmaz için 2+1 80 m2 prefabrik" → plan; ad İş Emri'ne ve PDF'in
 içine giriyordu, WhatsApp mesajında ve PDF'in altındaki başlıkta yoktu. Lokman kartı 29 Kasım 11:58:36 UTC "Müşteri adı plan
 mesajında"; biçim "PA-16 seçildi (müşteri: Ahmet Yılmaz)". Ad yoksa metin bugünkü gibi. LLM yok, Postgres yok.
 """

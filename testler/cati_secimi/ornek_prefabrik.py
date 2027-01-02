@@ -101,12 +101,9 @@ def uret(cikti: Path, ciz: str | None = None) -> dict:
         return K.Karar(eylem="is_emri", is_emri=ie, revizyon=ie["revizyon"], gerekce=s["sonuc"].get("gerekce") or "",
                        mesaj=next(x["interactive"]["body"]["text"] for x in s["satirlar"] if x.get("kind") == "interactive"))
 
-    # 1) talep → öncelik sorusu → "fark etmez" → alan seti (her plan bir kez) ve görseli (worker'ın üreticisi)
-    k.son_mesaj_id = KIMLIK[0]
-    r = K.karar_ver(Talep.model_validate(TALEP), k, BAYI, kat, MESAJ)
-    assert r.eylem == "sor" and r.soru_alani == "oncelik", r
+    # 1) talep → alan seti (her plan bir kez; D-286: sıralama sorusu kalktı, hedefteki "fark etmez" sonucu aynı) ve görseli (worker'ın üreticisi)
     k.son_mesaj_id = KIMLIK[1]
-    r = K.karar_ver(Talep.model_validate({"niyet": "yeni_talep", "guven": "yuksek", "ozet": ONCELIK}), k, BAYI, kat, ONCELIK)
+    r = K.karar_ver(Talep.model_validate(TALEP), k, BAYI, kat, MESAJ)
     assert r.eylem == "secenek" and k.d["secenek_seti"]["tur"] == "alan", r
     st1 = k.d["secenek_seti"]
     [s1] = [x for x in W.secenek_satirlari(_gelen(KIMLIK[1], ONCELIK), r, kat, r.mesaj, hazirlik) if x.get("kind") == "interactive"

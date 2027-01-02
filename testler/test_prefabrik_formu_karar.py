@@ -1,5 +1,4 @@
-"""İE-20 PR-6 (D-88) · prefabrik talep formunun karar katmanındaki izi (`karar._form_izi`): formdan gelen ölçüde hazır planlar m²'ye göre,
-öncelik formdan (plan başka mesajda çıksa da sorulmaz), sohbette yazılan ölçü bugünkü yoldan, formdaki seçimler yalnız form talebinde
+"""İE-20 PR-6 (D-88) · prefabrik talep formunun karar katmanındaki izi (`karar._form_izi`): formdan gelen ölçüde hazır planlar m²'ye göre, sohbette yazılan ölçü bugünkü yoldan, formdaki seçimler yalnız form talebinde
 İş Emri'ne işlenir. LLM yok, Postgres yok, çizim yok: `karar_ver` elle kurulmuş `Talep`lerle sürülür.
 """
 from __future__ import annotations
@@ -17,7 +16,7 @@ from test_bk29_revizyon_reddi import KABUL  # noqa: E402
 import talep_formu as TF  # noqa: E402
 from beyin import karar as K  # noqa: E402
 
-STD = {"kat": "1", "oda": "2+1", "oncelik": "butce", **TF.STANDART}
+STD = {"kat": "1", "oda": "2+1", **TF.STANDART}
 
 
 @pytest.fixture
@@ -47,7 +46,7 @@ def form(s: Sohbet, **alanlar):
     import json
     oz = TF.cevap_ozeti(json.dumps({"flow_token": "pf:abc123", **STD, **alanlar}, ensure_ascii=False))
     t = TF.talep(oz)
-    s.k.prefabrik_formu = {"oncelik": TF.oncelik(oz)}
+    s.k.prefabrik_formu = {}
     k = s.yaz(TF.metin(oz), **{a: b for a, b in t.items() if a not in ("guven",)})
     assert s.k.prefabrik_formu is None            # iz yalnız o mesaj için
     return k
@@ -57,15 +56,23 @@ def kodlar(s: Sohbet) -> list[str]:
     return [a["kod"] for a in s.k.d["secenek_seti"]["adaylar"]]
 
 
-def test_formdan_gelen_olcu_m2_ye_gore_set_oncelik_sorulmaz(s):
+def test_formdan_gelen_olcu_m2_ye_gore_set(s):
     k = form(s, alan="70", en="7")                                             # Lokman'ın örneği: 5,5 × 8 pano, 72 m²
     assert k.eylem == "secenek", k.mesaj
     ts = s.k.d["taslak"]
-    assert ts["form"] == "prefabrik" and ts["olcu_formdan"] is True and ts["oncelik"] == "butce"
+    assert ts["form"] == "prefabrik" and ts["olcu_formdan"] is True
     assert ts["pano"] == {"nx": 5.5, "ny": 8.0} and ts["alan_m2"] == 72.0
-    assert "PA03" in kodlar(s) and "Öncelik: bütçe." in k.mesaj               # 70 m² plan 72 m² ± %10 içinde
+    assert "PA03" in kodlar(s) and "ncelik" not in k.mesaj               # 70 m² plan 72 m² ± %10 içinde
     k = s.dugme("s:{set}:PA03")
     assert k.eylem == "is_emri" and s.plan["talep"]["kaynak"] == "PA03"
+
+
+def test_eski_yayindaki_formun_onceligi_okunmaz():
+    """D-286: "Önceliğiniz" sorusu kalktı. Meta'daki eski form sürümü alanı göndermeye devam eder; cevap bozulmaz, alan atılır."""
+    import json
+    oz = TF.cevap_ozeti(json.dumps({"flow_token": "pf:abc123", **STD, "oncelik": "butce", "alan": "70"}, ensure_ascii=False))
+    assert oz["alanlar"]["oda"] == "2+1" and oz["alanlar"]["alan"] == 70 and "oncelik" not in oz["alanlar"]
+    assert not any("oncelik" in json.dumps(TF.tanim(f)) for f in ("prefabrik_resimli", "celik_resimli"))      # sunulan formlar
 
 
 def test_sohbette_yazilan_pano_olcusu_bugunku_yoldan(s, tmp_path, sabit_saat):
@@ -76,11 +83,11 @@ def test_sohbette_yazilan_pano_olcusu_bugunku_yoldan(s, tmp_path, sabit_saat):
     assert (k1.eylem, k1.gerekce) == (k2.eylem, k2.gerekce) and "olcu_formdan" not in s.k.d["taslak"] and "form" not in s.k.d["taslak"]
 
 
-def test_oncelik_plan_baska_mesajda_ciksa_da_sorulmaz(s):
+def test_plan_baska_mesajda_cikar_siralama_sorulmaz(s):
     k = form(s)                                                                # ölçü yazılmadı
     assert k.eylem == "sor" and k.gerekce == "eksik: dis_olcu", k.mesaj
     k = s.yaz("70 m² olsun", niyet="yeni_talep", alan_m2=70)
-    assert k.eylem == "secenek" and "Öncelik: bütçe." in k.mesaj, k.mesaj       # öncelik formda seçilmişti
+    assert k.eylem == "secenek" and "ncelik" not in k.mesaj, k.mesaj       # D-286: sıralama sorusu yok
     assert "olcu_formdan" not in s.k.d["taslak"] and s.k.d["taslak"]["form"] == "prefabrik"
 
 

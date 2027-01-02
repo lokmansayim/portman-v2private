@@ -78,11 +78,9 @@ def uret(cikti: Path, ciz: bool = False) -> dict:
             ie = k.d["son_is_emri"]
             return {"metin": g["text"], "kaynak": ie["talep"]["kaynak"], "revizyon": ie["revizyon"], "cati": ie["cati"]}
         satirlar: list[dict] = []
-        # 1) talep → öncelik → plan kartları
-        k.son_mesaj_id = KIMLIK[0]
-        K.karar_ver(Talep.model_validate(TALEP), k, BAYI, kat, MESAJ)
+        # 1) talep → plan kartları (D-286: sıralama sorusu kalktı, hedefteki "fark etmez" sonucu aynı)
         k.son_mesaj_id = KIMLIK[1]
-        r = K.karar_ver(Talep.model_validate({"niyet": "yeni_talep", "guven": "yuksek", "ozet": ONCELIK}), k, BAYI, kat, ONCELIK)
+        r = K.karar_ver(Talep.model_validate(TALEP), k, BAYI, kat, MESAJ)
         [s1] = W.secenek_satirlari(_gelen(KIMLIK[1], ONCELIK), r, kat, r.mesaj, hazirlik, AYAR_KART)
         satirlar.append(s1)
         ozet = {"talep": MESAJ, "oncelik": ONCELIK, "plan_kartlari": _set_ozeti(s1, k.d["secenek_seti"], yayin)}

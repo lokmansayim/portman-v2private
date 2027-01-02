@@ -25,6 +25,7 @@ from test_celik_akisi import hizli_genel  # noqa: F401
 from test_panel import DOGRU, Istemci, pn  # noqa: F401
 
 MENU = {**KATMAN, "menu": {"acik": True}}
+KILAVUZ = {"kilavuz": {"url": "https://portman.ornek.invalid/rehber/x/"}}
 ALBUM = {**MENU, "talep_formu": {"acik": True, "talep2_flow_id": "111", "prefabrik_flow_id": "222", "celik2_flow_id": "333", "album_flow_id": "444",
                                  "taslak": False}}
 KART = [{"name": {"formatted_name": "Ayşe Örnek", "first_name": "Ayşe"}, "phones": [{"phone": "+90 555 000 11 22", "wa_id": "905550001122"}]}]
@@ -85,8 +86,8 @@ def test_menu_cevaplari_llmsiz_ve_acik_isi_degistirmez(depo, bayi, gonderici, hi
         assert r["eylem"] == "cevapla" and gidenler(depo)[-1]["govde"] == beklenen
     yaz(depo, "Yeni ev planı istiyorum", ALBUM)
     assert gidenler(depo)[-1]["govde"].startswith(HEDEF["menu_form"])
-    yaz(depo, "/nasil", MENU)
-    assert any("interactive" not in r["satir"] and str(r["satir"].get("filename") or "").startswith("Portman_Nasil_calisir") for r in gidenler(depo)[-2:])
+    yaz(depo, "/nasil", {**MENU, **KILAVUZ})
+    assert any(r["govde"] == HEDEF["kilavuz"]["govde"] for r in gidenler(depo)[-2:])
     assert tek(depo, "SELECT durum FROM konusmalar WHERE gonderen = %s", NUMARA_A)["durum"]["asama"] == once["asama"] == "onay_bekliyor"
 
 
@@ -143,12 +144,11 @@ def test_yalniz_bolu_isareti_komut_listesini_getirir(depo, bayi, gonderici, meta
     satirlar = i["action"]["sections"][0]["rows"]
     assert {"govde": s["govde"], "dugme": i["action"]["button"], "satirlar": [[x["title"], x["description"]] for x in satirlar]} == HEDEF["menu_listesi"]
     assert i["type"] == "list" and tuple(x["id"].removeprefix("m:") for x in satirlar) == MN.KOMUTLAR
-    for x, beklenen in zip(satirlar, (HEDEF["album_daveti"], HEDEF["menu_form"], HEDEF["planlarim"], HEDEF["menu_yetkili"], None)):
+    for x, beklenen in zip(satirlar, (HEDEF["album_daveti"], HEDEF["menu_form"], HEDEF["planlarim"], HEDEF["menu_yetkili"], HEDEF["kilavuz"]["govde"])):
         n = len(gidenler(depo))
-        assert sec(depo, s, x["id"], ALBUM)["eylem"] == "cevapla"
+        assert sec(depo, s, x["id"], {**ALBUM, **KILAVUZ})["eylem"] == "cevapla"
         yeni = gidenler(depo)[n:]
-        assert any((r["govde"] or "").startswith(beklenen) for r in yeni) if beklenen else \
-            any(str(r["satir"].get("filename") or "").startswith("Portman_Nasil_calisir") for r in yeni), x
+        assert any((r["govde"] or "").startswith(beklenen) for r in yeni), x
     assert durum(depo)["asama"] == once["asama"] and durum(depo)["son_is_emri"] == once["son_is_emri"]
     assert MN.coz({"reply_id": "m:bilinmeyen", "bayi": BAYI}, MENU) is None
 

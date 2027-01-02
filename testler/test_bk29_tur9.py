@@ -88,7 +88,6 @@ def test_bayi_kendi_adini_musteri_diye_yazarsa_kalir(s):
 
 def test_acik_sette_kod_ve_musteri_adi_secimdir(s):
     k = s.yaz("Tek kat prefabrik, 2+1, 85 m²", yapi_turu="prefabrik", kat_sayisi=1, oda_programi="2+1", alan_m2=85)
-    k = s.yaz("bütçe", niyet="yeni_talep", oncelik="butce")
     assert k.eylem == "secenek" and "PA04" in [a["kod"] for a in s.k.d["secenek_seti"]["adaylar"]], k.mesaj
     _plan(s.yaz("PA-04 olsun, müşteri Ayşe Kaya", niyet="onay"))
 

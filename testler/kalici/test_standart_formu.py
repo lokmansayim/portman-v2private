@@ -14,6 +14,7 @@ from conftest import AYAR, NUMARA_A, mesaj, sorgu
 
 import kalici
 import talep_formu as TF
+import worker as W
 from test_gorsel_akisi import BASIT, BAYI_KART, bayiye, buton, cizim_gonder, isle_hepsi
 
 FORM_AYARI = {"acik": True, "talep_flow_id": "1111111111", "revizyon_flow_id": "2222222222", "taslak": False,
@@ -108,15 +109,38 @@ def test_plandan_once_cevap_plan_bu_secimle(depo, wa, tmp_path, hizli_motor):
     standart_gonder(depo, token, yukseklik="280", kaplama="sandvic")
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "cevapla" and r["gerekce"] == "standart formu: plan öncesi kaydedildi", r
-    assert bayiye(depo)[0]["govde"] == ("Standart dışı seçimleriniz: çatı kaplaması sandviç panel, pano yüksekliği 280 cm. "
-                                        "Plan bu seçimlerle çizilecek.")
+    # İE-50 (canlı, 25 Aralık 2026 10:38: form cevabından sonra bot sustu, bayi planı bekledi): bekleyen teyit düğmeleriyle yinelenir
+    cevap = bayiye(depo)[0]
+    assert cevap["govde"] == ("Standart dışı seçimleriniz: çatı kaplaması sandviç panel, pano yüksekliği 280 cm. " + W.OKUMA_TEYIDI)
+    assert [b["reply"]["id"] for b in cevap["satir"]["interactive"]["action"]["buttons"]] == [f"c:{iz}:d", f"c:{iz}:z"]
     d, _ = depo.konusma_oku(NUMARA_A)
-    assert d["cizim_okuma"]["durum"] == "teyit"                    # teyit sorusu açık kalır
+    assert d["cizim_okuma"]["durum"] == "teyit" and d["son_soru_alani"] == "cizim_okuma"       # teyit sorusu açık kalır
     assert depo.mesaj_kaydet(buton(f"c:{iz}:d"))
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "is_emri", r
     ie = sorgu(depo, "SELECT is_emri FROM revizyonlar")[0]["is_emri"]
     assert ie["yapi"]["duvar_yuksekligi_cm"] == 280 and ie["bina_ozellikleri"]["Çatı Kaplaması"] == "sandviç panel"
+
+
+def test_soru_beklerken_form_cevabi_soruyu_yineler(depo, wa, tmp_path, hizli_motor):
+    """Canlı, 25 Aralık 2026 10:26–10:38: bot krokiyi 1 açık soruyla okudu, form cevabından sonra "Plan bu seçimlerle çizilecek." deyip
+    sustu. Şimdi açık soruyu yineler; düzeltme adımı da beklediğini söyler."""
+    s = ayar(tmp_path)
+    token, _ = cizim_ve_form(depo, tmp_path, s)
+    soru = "Giriş, pencerenin sağdaki sürgülü kanadından mı olacak?"
+    for durum, sorular, son in (("soru", [soru], "Planı çizmem için bu sorunun cevabı lazım: " + soru),
+                                ("duzeltme", [], "Çizimde neyi düzelteyim? Yazın; plan ondan sonra çizilir.")):
+        with depo.baglan() as c, c.transaction():
+            d = c.execute("SELECT durum FROM konusmalar WHERE gonderen = %s", (NUMARA_A,)).fetchone()["durum"]
+            d["cizim_okuma"].update(durum=durum, sorular=sorular); d["son_soru_alani"] = "cizim_okuma"
+            c.execute("UPDATE konusmalar SET durum = %s WHERE gonderen = %s", (json.dumps(d), NUMARA_A))
+        standart_gonder(depo, token)
+        [r] = isle_hepsi(depo, s)
+        assert r["gerekce"] == "standart formu: plan öncesi kaydedildi", r
+        govde = bayiye(depo)[0]["govde"]
+        assert govde.startswith("Standart özellikler aynen kaldı. Seçimlerinizi kaydettim.") and govde.endswith(son), govde
+        d, _ = depo.konusma_oku(NUMARA_A)
+        assert d["cizim_okuma"]["durum"] == durum and d["son_soru_alani"] == "cizim_okuma"
 
 
 def test_plandan_sonra_standart_disi_r02_standart_ayni_kalir(depo, wa, tmp_path, hizli_motor):

@@ -38,11 +38,9 @@ CATI = {   # D-83 tablosu "Çatılar": kararla yazılan iki çatı (eğim, saça
 
 
 def _plan(tmp_path: Path, kabul=PA | CATILAR, m2: float = 85):
-    """85 m² 2+1 → öncelik "fark etmez" → alan seti → PA-06 düğmesi → r01 evin kendi çatısıyla (İE-42: çatı sorulmaz)."""
+    """85 m² 2+1 → alan seti → PA-06 düğmesi → r01 evin kendi çatısıyla (İE-42: çatı sorulmaz)."""
     s = Sohbet(tmp_path, kabul=set(kabul))
     k = s.yaz(f"{m2:g} m2 2+1 prefabrik ev", alan_m2=m2, oda_programi="2+1", yapi_turu="prefabrik")
-    if k.eylem == "sor" and "öne çıksın" in (k.mesaj or ""):
-        k = s.yaz("fark etmez", niyet="yeni_talep")
     assert k.eylem == "secenek" and s.k.d["secenek_seti"]["tur"] == "alan", k.mesaj
     k = s.dugme("s:{set}:PA06")
     assert k.eylem == "is_emri" and k.revizyon == 1 and k.is_emri["talep"]["kaynak"] == "PA06", k.mesaj
@@ -149,7 +147,6 @@ def test_kod_normalize(girdi, kod):
 def test_alan_setinde_her_plan_bir_kez(tmp_path):
     s = Sohbet(tmp_path, kabul=PA | CATILAR)
     k = s.yaz("85 m2 2+1 prefabrik ev", alan_m2=85, oda_programi="2+1", yapi_turu="prefabrik")
-    k = s.yaz("fark etmez", niyet="yeni_talep")
     assert [a["kod"] for a in s.k.d["secenek_seti"]["adaylar"]] == ["PA06", "PA05", "PA04"], k.mesaj
 
 
@@ -557,16 +554,14 @@ def test_cati_seti_acikken_olcu_degisirse_set_eskir(tmp_path):
     yolda da kaydedilmez."""
     s, _ = _cati_seti(tmp_path)
     k = s.yaz("80 m2 2+1 olsun", alan_m2=80, oda_programi="2+1", niyet="yeni_talep")
-    assert k.eylem == "sor" and "öne çıksın" in k.mesaj and not s.k.d.get("cati_adimi") and K.PLAN_ONAYI not in k.gerekce, k.mesaj
-    k = s.yaz("fark etmez", niyet="yeni_talep")
-    assert k.eylem == "secenek" and s.k.d["secenek_seti"]["tur"] == "alan", k.mesaj
+    assert k.eylem == "secenek" and not s.k.d.get("cati_adimi") and K.PLAN_ONAYI not in k.gerekce, k.mesaj
+    assert s.k.d["secenek_seti"]["tur"] == "alan", k.mesaj
     assert [a["kod"] for a in s.k.d["secenek_seti"]["adaylar"]] == ["PA04", "PA05", "PA06"]
     s, _ = _cati_seti(tmp_path / "b")
     k = s.yaz("80 m2 olsun", alan_m2=80)
-    assert k.eylem == "sor" and "öne çıksın" in k.mesaj and not s.k.d.get("cati_adimi") and K.PLAN_ONAYI not in k.gerekce, k.mesaj
+    assert k.eylem == "secenek" and not s.k.d.get("cati_adimi") and K.PLAN_ONAYI not in k.gerekce, k.mesaj
     assert "değişmedi" not in k.mesaj and s.k.d["taslak"]["alan_m2"] == 80 and s.k.d["taslak"]["oda_programi"] == "2+1"
-    k = s.yaz("fark etmez", niyet="yeni_talep")
-    assert k.eylem == "secenek" and [a["kod"] for a in s.k.d["secenek_seti"]["adaylar"]] == ["PA04", "PA05", "PA06"], k.mesaj
+    assert [a["kod"] for a in s.k.d["secenek_seti"]["adaylar"]] == ["PA04", "PA05", "PA06"], k.mesaj
     s, _ = _cati_seti(tmp_path / "c")
     k = s.yaz("85 m2 2+1 olsun", alan_m2=85, oda_programi="2+1")             # LLM'in yinelediği aynı m² ve oda: istek değil, çatı sorulur
     assert k.eylem == "sor" and k.mesaj.startswith("Hangi çatı olsun?") and s.k.d.get("cati_adimi"), k.mesaj
@@ -793,8 +788,6 @@ def test_hakem2_talep_degisince_onceki_bilgi_kalir(tmp_path):
     s = Sohbet(tmp_path, kabul=PA | CATILAR)
     k = s.yaz("85 m2 2+1 prefabrik ev, müşteri Ayşe Deneme, mutfak dolapları beyaz olsun", alan_m2=85, oda_programi="2+1",
               yapi_turu="prefabrik", musteri={"ad": "Ayşe Deneme"}, ozel_istekler=["mutfak dolapları beyaz olsun"])
-    if k.eylem == "sor" and "öne çıksın" in (k.mesaj or ""):
-        k = s.yaz("fark etmez", niyet="yeni_talep")
     k = s.dugme("s:{set}:PA06")
     assert k.eylem == "is_emri", k.mesaj
     assert _onayla(s).eylem == "secenek"
@@ -856,8 +849,6 @@ def _ayse_seti(tmp_path: Path) -> Sohbet:
     s = Sohbet(tmp_path, kabul=PA | CATILAR)
     k = s.yaz("85 m2 2+1 prefabrik ev, müşteri Ayşe Deneme, mutfak dolapları beyaz olsun", alan_m2=85, oda_programi="2+1",
               yapi_turu="prefabrik", musteri={"ad": "Ayşe Deneme"}, ozel_istekler=["mutfak dolapları beyaz olsun"])
-    if k.eylem == "sor" and "öne çıksın" in (k.mesaj or ""):
-        k = s.yaz("fark etmez", niyet="yeni_talep")
     assert s.dugme("s:{set}:PA06").eylem == "is_emri"
     assert _onayla(s).eylem == "secenek"
     return s

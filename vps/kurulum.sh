@@ -625,11 +625,13 @@ if [ ! -f "$KOK/data/settings.json" ]; then
  "talep_formu": {"acik": false, "talep_flow_id": null, "revizyon_flow_id": null, "taslak": true},
  "bayi_kaydi": {"acik": false, "gunluk_en_cok": 10},
  "yarim_pano": {"acik": false},
+ "standart_adimi": {"acik": false},
  "okundu_yaziyor": {"acik": false},
  "alintili_cevap": {"acik": false},
  "kayan_kart": {"acik": false, "taban_url": null},
  "konum_isteme": {"acik": false},
- "menu": {"acik": false}
+ "menu": {"acik": false},
+ "kilavuz": {"url": null}
 }
 EOF
   chmod 640 "$KOK/data/settings.json"

@@ -50,7 +50,7 @@ def test_iki_kat_dis_olcuyle_tek_katli_sablona_dusmez(s):
 
 def test_tek_kat_ve_celik_bugunku_gibi(s):
     k = s.yaz("Tek kat prefabrik, 2+1, 85 m²", yapi_turu="prefabrik", kat_sayisi=1, oda_programi="2+1", alan_m2=85)
-    assert (k.eylem, k.soru_alani) == ("sor", "oncelik")
+    assert (k.eylem, k.soru_alani) == ("secenek", "secenek")
     c = Sohbet(s.k.kok / "celik", kabul=KABUL) if hasattr(s.k, "kok") else s
     k = c.yaz("İki katlı çelik, 4+1, 150 m²", yapi_turu="celik", kat_sayisi=2, oda_programi="4+1", alan_m2=150)
     assert k.eylem == "sor" and "çelik çift kat" in k.mesaj               # çelikte katalog önerisi bugünkü gibi

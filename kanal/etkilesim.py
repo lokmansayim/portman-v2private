@@ -3,7 +3,8 @@
 Kimlik dilbilgisi (docs/is_emirleri/IE-04-mesaj-katmani.md): s:<set>:<kod> seçim · o:<is_emri_no>:<rev> onay ·
 r:<is_emri_no>:<rev> revizyon isteği · q:<alan>:<deger> bekleyen sorunun kısa cevabı · c:<iz>:d|z çizim okumasının teyidi (İE-20:
 Doğru / Düzelt; <iz> konuşmadaki `cizim_okuma.iz`) · y:<iz>:prefabrik|celik yapı tipi (İE-20 PR-6: talep formundan önce iki düğme;
-<iz> sorunun gittiği mesajın izi, durum tutmaz).
+<iz> sorunun gittiği mesajın izi, durum tutmaz) · t:<is_emri_no>:<rev> teklif iste · d:<is_emri_no>:<rev> değiştir ·
+g:<is_emri_no>-r<rev>:plan|cati|ozellik|standart onaydan sonraki adım (İE-50, D-277; kanal/standart_adimi.py).
 
 Kural: görünen başlık metni tek başına seçim kimliği sayılmaz. Kimlik çözülür; cevabın verildiği giden mesaj (context_id →
 giden satırı) bulunabiliyorsa kimliğin o mesajın butonları arasında olduğu doğrulanır; sonra güncellik denetlenir. Güncel
@@ -13,12 +14,12 @@ deterministik bir Talep'e çevrilir. Serbest metin bu dosyaya girmez (LLM yolu d
 from __future__ import annotations
 import re
 
-BUTON_ID = re.compile(r"^(s|o|r|q|c|y):([^:]{1,120}):([^:]{1,60})$")
+BUTON_ID = re.compile(r"^(s|o|r|q|c|y|t|d|g):([^:]{1,120}):([^:]{1,60})$")
 YAPI_TIPI = {"prefabrik": "prefabrik", "celik": "çelik"}       # y:<iz>:<deger> → bayinin sözü gibi okunan metin
+ADIMLAR = {"cati": "çatı", "ozellik": "özellikler"}      # g:<plan>:<adım> (İE-50)
 KISA_CEVAP = {  # q:<alan>:<deger> → kural katmanının okuyacağı metin
     "pencere_islem": {"degistir": "değiştir", "ekle": "ekle"},
     "yeni_mi_degisiklik": {"yeni": "yeni", "degisiklik": "değişiklik"},
-    "oncelik": {"butce": "bütçe", "yasam": "yaşam alanı", "montaj": "kısa montaj", "yok": "fark etmez"},
     "okuma": {"1": "1", "2": "2", "0": "hiçbiri"},        # İE-08 PR-2b: çelik pencere okuması "1 / 2 / Hiçbiri"
     # BK-29 PR-2 (pano 201, 210): prefabrik oda sorusu ("seçenek <n>"; yalnız numara oda adındaki numarayla karışır) ve pencere sorusu
     "pencere_mahal": {str(i): f"seçenek {i}" for i in range(1, 11)},
@@ -107,11 +108,34 @@ def coz(gelen: dict, d: dict | None, giden_bul=None) -> dict:
                     "talep": _talep("onay", f"{a} r{rev:02d} onaylandı (buton)"), "not": f"onay butonu: {a} r{rev:02d}"}
         return {"gecerli": True, "tur": "revize", "kimlik": kimlik, "metin": "revize et",
                 "talep": _talep("red", f"{a} r{rev:02d} için değişiklik istendi (buton)"), "not": f"revizyon butonu: {a} r{rev:02d}"}
+    if tur in ("t", "d", "g"):                       # İE-50 (D-277): özetin düğmeleri ve geri dönülen adım
+        import standart_adimi as SA
+        import adim as AD
+        st = SA.aktif(d)
+        if tur == "g" and a == f"{guncel[0]}-r{guncel[1]:02d}" and AD.SECIM.match(b) and SA.prefabrik_mi(d) \
+                and (b != "cati" and (b != "ozellik" or st is None)) and d.get("asama") in ("onay_bekliyor", "revizyon", "onaylandi"):
+            return {"gecerli": True, "tur": "adim", "secim": b, "kimlik": kimlik, "metin": "değişiklik listesi",      # D-301: "Neyi değiştirelim?"
+                    "talep": _talep("diger", f"listeden seçim: {b}"), "not": f"liste seçimi: {b}"}
+        eski = (a != f"{guncel[0]}-r{guncel[1]:02d}") if tur == "g" else (a, b) != (guncel[0], str(guncel[1]))
+        if st is None or eski or (tur != "g" and st.get("durum") == "form") or (tur == "g" and b not in ADIMLAR):
+            return {"gecerli": False, "kimlik": kimlik, "neden": "eski adım düğmesi",
+                    "mesaj": "Bu düğme eski bir mesaja ait. " + (f"Güncel plan {guncel[0]} r{guncel[1]:02d}. " if guncel[0] else "")
+                             + "Son mesajdaki düğmeleri kullanın ya da isteğinizi yazın."}
+        if tur == "t":
+            return {"gecerli": True, "tur": "teklif", "kimlik": kimlik, "metin": "teklif istiyorum",
+                    "talep": _talep("onay", f"{a} r{guncel[1]:02d} için teklif istendi (buton)"), "not": f"teklif iste butonu: {a} r{guncel[1]:02d}"}
+        if tur == "d":
+            return {"gecerli": True, "tur": "degistir", "kimlik": kimlik, "metin": "değiştir",
+                    "talep": _talep("diger", "özette değişiklik istendi (buton)"), "not": "özet butonu: değiştir"}
+        return {"gecerli": True, "tur": "adim", "secim": b, "kimlik": kimlik, "metin": ADIMLAR[b],
+                "talep": _talep("diger", f"özette değişecek adım: {ADIMLAR[b]} (buton)"), "not": f"adım butonu: {b}"}
     if tur == "y":                                   # İE-20 PR-6: yapı tipi düğmesi; bayi "prefabrik" ya da "çelik" yazmış gibi yeni talep
         if b not in YAPI_TIPI:
             return {"gecerli": False, "kimlik": kimlik, "neden": "bilinmeyen yapı tipi", "mesaj": "Bu cevabı tanıyamadım; lütfen yazarak cevaplayın."}
-        if guncel[0] and d.get("asama") in ("onay_bekliyor", "revizyon"):       # İE-53 (Lokman'ın denemesi, 26 Aralık 2026): açık plan
-            # düğmeyle kapanmaz; yalnız seçilen tipin formu gider (`worker.isle`), yeni talebi formun kendisi açar
+        import standart_adimi as SA
+        adimda = (SA.aktif(d) or {}).get("durum") in ("form", "ozet")            # İE-50: Standartlar formu ya da özet beklerken plan açık sayılır
+        if guncel[0] and (adimda or d.get("asama") in ("onay_bekliyor", "revizyon")):       # İE-53 (Lokman'ın denemesi, 26 Aralık 2026): açık
+            # plan düğmeyle kapanmaz; yalnız seçilen tipin formu gider (`worker.isle`), yeni talebi formun kendisi açar
             return {"gecerli": True, "tur": "yapi_form", "secim": b, "kimlik": kimlik, "metin": YAPI_TIPI[b], "talep": None,
                     "not": f"yapı tipi düğmesi: {b} (açık plan durur)"}
         return {"gecerli": True, "tur": "yapi", "secim": b, "kimlik": kimlik, "metin": YAPI_TIPI[b],
@@ -135,6 +159,9 @@ def coz(gelen: dict, d: dict | None, giden_bul=None) -> dict:
     if d.get("son_soru_alani") != a:
         return {"gecerli": False, "kimlik": kimlik, "neden": "soru artık askıda değil",
                 "mesaj": "Bu buton cevaplanmış ya da kapanmış bir soruya ait; güncel isteğinizi yazın."}
+    if a == "oda_programi" and re.fullmatch(r"[1-5]\+[01]", b):                # İE-50: "Kaç odalı ev gerekiyor?" düğmesi
+        return {"gecerli": True, "tur": "soru", "kimlik": kimlik, "metin": b, "talep": _talep("yeni_talep", f"{b} ev", oda_programi=b),
+                "not": f"soru butonu: {a} = {b}"}
     metin = KISA_CEVAP.get(a, {}).get(b)
     if metin is None:
         return {"gecerli": False, "kimlik": kimlik, "neden": "bilinmeyen kısa cevap", "mesaj": "Bu cevabı tanıyamadım; lütfen yazarak cevaplayın."}

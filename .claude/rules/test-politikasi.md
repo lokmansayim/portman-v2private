@@ -10,3 +10,12 @@
 - `denetim/kos.py` depo kökünde doğrudan koşulmaz; `dogrula.py` üzerinden koşulur (`deneme/` ve `testler/` olmadan geçici kopyada).
 - Bilinen fark yok (İE-08, 12.10.2026'dan beri): sır taramasının `vps/kapi_d_dogrula.sh:25` yanlış pozitifi `kos.py`'de beklenen bulgudur, telefon deseni ondalıkları numara sanmaz (`testler/test_sir_taramasi.py`). `dogrula.py` "fark yok" demeli; herhangi bir FARKLI varsa iş kapanmaz.
 - Testi geçirmek için test gevşetilmez; bir vaka değişecekse gerekçesi iş emri belgesine yazılır ve incelemede ayrıca gösterilir.
+
+## Bayi sohbeti: akış önce, kelime avı yok (D-286; Lokman, 27 Aralık 2026)
+
+Lokman, 05:29:33 UTC: "yine 7,8 tur döngüye girmiştin günlerce sürmüştü biz her kelimenin varyasyonunu bulamayız". 05:28:46: "biz bayi ne isteyebilirden ziyade biz bayiye nasıl kullanacağını göstermemiz lazım".
+
+- Bir bayi cümlesi okunamadı diye yeni kelime kuralı (regex, söz listesi) yazılmaz ve tur açılmaz. Bot okuyamadığını söyler, bulunulan adımın düğmesini, formunu ya da kartını gösterir.
+- Canlı WhatsApp denemesi akışın adımlarını sınar (form, kart, düğme, resim; adım başına bir geçiş), cümle çeşitlerini değil. Sonuç adım tablosuyla yazılır, mesaj sayısıyla değil.
+- Kelime kuralı yalnız iki yerde düzeltilir: yanlış onay ya da iptal sayılan söz, yanlış çizdiren söz. İkisinde de önce Lokman'a tek satırla yazılır.
+- Aynı konuda 2. tur ilerleme getirmediyse durulur (D-183 madde 3): akış daraltılır, yeni söz eklenmez.

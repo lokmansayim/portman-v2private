@@ -65,6 +65,12 @@ VARSAYILAN = {
     # İE-39 PR-2 (D-90): havuz evinin açık planında bayinin "sağa yarım pano uzat" sözü koddan okunur (LLM ve ek çağrı yok); dış duvar
     # yarım pano (62,75 cm) kayar, "1 pano" 125,5 cm. Bugün sağ ve ön duvar; kural tutmazsa bayiye gerekçe gider. Kapalıyken bugünkü yol.
     "yarim_pano": {"acik": False},
+    # İE-50 (D-277; Lokman, 25 Aralık 2026 07:17:41 UTC "Çatı seçiminden sonra, fiyattan önce"): prefabrik plan (ve çatı) onaylanınca
+    # Standartlar formu, sonra özet, sonra teklif isteği (kanal/standart_adimi.py; LLM yok). Formun kimliği (`talep_formu.standart_flow_id`)
+    # ve mesaj katmanı gerekir. Kapalıyken onaydan sonra bugünkü "Teklif aşamasına geçiliyor." cevabı.
+    # `onay_kapisi` (Lokman, 26 Aralık 2026 20:34:42 UTC "en son bana veya mühendise gider"): "Teklif iste"den sonra plan önce Lokman'a gider
+    # (kanal/onay_kapisi.py). Yalnız `true` yazılırsa açıktır; kapalıyken "teklif istiyor" bildirimi gider.
+    "standart_adimi": {"acik": False},
     # İE-49 (D-276): gönderici cevap verilecek mesajı "okundu" yapar (mavi tik), iş sürerken "yazıyor" gösterir. Mesaj değildir, ücreti yoktur.
     "okundu_yaziyor": {"acik": False},
     # İE-49 (D-276): bayi arka arkaya yazdıysa her cevabın ilk satırı kendi mesajını alıntılar; tek mesajda alıntı yok.
@@ -75,10 +81,14 @@ VARSAYILAN = {
     "kayan_kart": {"acik": False, "taban_url": None},
     # İE-52 (D-280): plan onaylanınca bayiden arsanın konumu WhatsApp'ın kendi "Konum gönder" düğmesiyle istenir (kanal/konum.py); ev başına
     # bir ek mesaj. Kapalıyken istenmez; bayinin kendiliğinden gönderdiği konum yine kaydedilir.
+    # `standart_adimi` (İE-50) açıksa konum onayda değil, "Teklif iste"den sonra istenir.
     "konum_isteme": {"acik": False},
     # İE-53: sohbet açılış soruları, "/" komutları ve aynı işlerin düz yazısı ("planlarım") LLM'siz cevaplanır (kanal/menu.py). Kapalıyken
     # bugünkü yoldan gider. Meta'daki metinleri `vps/menu_kur.py` yazar.
     "menu": {"acik": False},
+    # D-301: "Portman Kullanım Kılavuzu"nun adresi (`vps/rehber_yayinla.sh` yazdırır). "Nasıl çalışır?" diyen ve ilk kez yazan bayiye
+    # [Kılavuzu aç] düğmesi gider (bayi başına bir kez). Adres yokken kılavuz gitmez.
+    "kilavuz": {"url": None},
 }
 ANAHTARLAR = tuple(VARSAYILAN)
 SABLON_ANAHTARLARI = ("sablon_patron_bildirim", "sablon_bayi_dosyalar_hazir", "sablon_muhendis_kontrol", "sablon_muhendis_hatirlatma",
@@ -99,7 +109,8 @@ def oku(veri) -> dict:
     if isinstance(d, dict):
         for k, v in d.items():
             if k in ("llm", "plan_uretimi", "llm_once_revizyon", "banka_germe", "gorsel_okuma", "talep_formu", "bayi_kaydi",
-                     "yarim_pano", "okundu_yaziyor", "alintili_cevap", "kayan_kart", "konum_isteme", "menu") and isinstance(v, dict):
+                     "yarim_pano", "standart_adimi", "okundu_yaziyor", "alintili_cevap", "kayan_kart", "konum_isteme", "menu",
+                     "kilavuz") and isinstance(v, dict):
                 a[k] = {**a[k], **v}
             else:
                 a[k] = v

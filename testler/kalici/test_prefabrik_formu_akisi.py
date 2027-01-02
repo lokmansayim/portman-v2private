@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from conftest import BAYI_A, NUMARA_A, mesaj, sorgu, talep, tek
 
+import adim as AD
 import kalici
 import meta_api as M
 import talep_formu as TF
@@ -18,7 +19,7 @@ from test_gorsel_akisi import buton
 from test_talep_formu_akisi import BAYI_KART, FORM_AYARI, ayar, bayiye, form_cevabi, form_satiri, isle_hepsi, parametreler, patrona, son_sonuc
 
 HAVUZ = ("PA01", "PA02", "PA03", "PA04", "PA05", "PA06", "PA07", "PA08")
-STD = {"kat": "1", "oda": "2+1", "oncelik": "butce", **TF.STANDART}
+STD = {"kat": "1", "oda": "2+1", **TF.STANDART}
 
 
 def pf_ayar(tmp_path) -> dict:
@@ -56,6 +57,14 @@ def yapi_dugmeleri(depo, wa, s) -> tuple[list[str], str]:
 
 
 def prefabrik_formu(depo, wa, s) -> tuple[dict, str]:
+    """Selamdan prefabrik talep formuna. Altı adımlı akışta (D-301) yapı tipi sorulmaz, form selamın cevabıdır."""
+    if (s.get("standart_adimi") or {}).get("acik"):
+        assert depo.mesaj_kaydet(mesaj("merhaba", talep("selam", "selam"), bayi=BAYI_KART))
+        [r] = isle_hepsi(depo, s)
+        assert son_sonuc(depo)["form_sunuldu"] == "prefabrik", r
+        satir, dis_form = form_satiri(depo, wa)
+        assert satir["body"] == AD.ILK_MESAJ and parametreler(satir)["flow_token"].startswith("pf:")
+        return satir, dis_form
     ids, dis = yapi_dugmeleri(depo, wa, s)
     assert depo.mesaj_kaydet(buton(ids[0], dis))
     [r] = isle_hepsi(depo, s)
@@ -93,11 +102,11 @@ def test_selam_iki_dugme_prefabrik_form_set_plan(depo, wa, tmp_path, hizli_motor
     assert j["cikarim"]["form"]["durum"] == "talep" and "talep" not in j["cikarim"] and j["sonuc"]["llm"]["backend"] == "form"   # LLM yok
     govde = x["satir"]["body"]
     assert govde.startswith("Ölçüyü pano katına yuvarladım: 7,10 × 10,14 m (5,5 × 8 pano), 72 m². Uzun kenarı m²'den hesapladım.")
-    assert "Öncelik: bütçe." in govde                                            # öncelik formda soruldu; sohbette yeniden sorulmaz
+    assert "ncelik" not in govde                                                 # D-286: sıralama sorusu formda da sohbette de yok
     kodlar = [b["reply"]["id"].rsplit(":", 1)[1] for b in x["satir"]["interactive"]["action"]["buttons"]]
     assert "PA03" in kodlar and len(kodlar) <= 3 and set(kodlar) <= set(HAVUZ)   # 72 m² ± %10: 70 m² plan sette
     d = tek(depo, "SELECT durum FROM konusmalar WHERE gonderen = %s", NUMARA_A)["durum"]
-    assert d["taslak"]["oncelik"] == "butce" and d["taslak"]["pano"] == {"nx": 5.5, "ny": 8.0} and d["taslak"]["alan_m2"] == 72.0
+    assert d["taslak"]["pano"] == {"nx": 5.5, "ny": 8.0} and d["taslak"]["alan_m2"] == 72.0
     ie = sec(depo, wa, s, x, dis, "PA03")
     assert ie["yapi"]["sistem"] == "prefabrik" and ie["yapi"]["duvar_yuksekligi_cm"] == 250         # standart seçim planı değiştirmez
     assert ie["yapi"]["duvar_kalinligi_cm"] == {"dis": 10, "ic": 6}
@@ -143,7 +152,7 @@ def test_katalog_onerisi_tasiyan_soru_davetle_ezilmez(depo, wa, tmp_path):
     assert depo.mesaj_kaydet(buton(ids[0], dis))
     isle_hepsi(depo, s)
     satir, dis_form = form_satiri(depo, wa)
-    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "oncelik": "yok", "alan": "70"}, dis_form)
+    form_cevabi(depo, tmp_path, parametreler(satir)["flow_token"], {**STD, "alan": "70"}, dis_form)
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "secenek", r
     assert depo.mesaj_kaydet(buton(ids[1], dis))

@@ -13,8 +13,8 @@ Denetim (biri düşerse yayın yok):
 - telefon numarasına benzeyen dizge yok (`beyin/numara.py`'nin deseni; gömülü görseller ve ondalık sayılar denetimden önce çıkarılır,
   çünkü base64 ve 0.8791666… ya da 0,8791666… gibi uzun ondalıklar numara sanılır).
 BK-92 (D-169): aynı yoldan Portman'ın WhatsApp kullanma kılavuzu da yayımlanır (`python -m araclar.kilavuz`, main'deki koddan). Kılavuz
-`<meta name="portman-belge" content="whatsapp-kilavuzu">` imini taşır; rehber imleri yerine başlığı "Portman WhatsApp Kılavuzu" ve telefon
-ayarı aranır; dış adres, yer tutucu ve telefon denetimi aynıdır.
+`<meta name="portman-belge" content="whatsapp-kilavuzu">` imini taşır; rehber imleri yerine başlığı "Portman Kullanım Kılavuzu" (D-301) ve
+telefon ayarı aranır; dış adres, yer tutucu ve telefon denetimi aynıdır.
 Ayar yok: her yayın Lokman'ın kendi komutudur; bağlantıyı bayiye Lokman panelden yollar.
 
     python kanal/rehber_yayin.py --veri /opt/portman/data --taban https://<alan>/rehber < rehber.html
@@ -46,7 +46,7 @@ IMLER = {
 }
 YER_TUTUCU = ("__DATA__", "__SCRIPT__", "__GORSELLER__", "__KAGIT__", "__CHIP__", "__SPEC__", "__NOTE__", "__KISA__", "__PROJE__")
 KILAVUZ_IMI = '<meta name="portman-belge" content="whatsapp-kilavuzu">'
-KILAVUZ_BASLIGI = "<title>Portman WhatsApp Kılavuzu</title>"
+KILAVUZ_BASLIGI = "<title>Portman Kullanım Kılavuzu</title>"
 _BASLIK = re.compile(r"<title>([^<]{1,200}) Montaj Rehberi</title>")
 _ADRES = re.compile(r"(?:https?:)?//([A-Za-z0-9.-]+\.[A-Za-z]{2,})(?=[/:?\"'\s)>]|$)")
 _GOMULU = re.compile(r"data:[a-z0-9/+.-]+;base64,[A-Za-z0-9+/=]+", re.I)
@@ -67,9 +67,9 @@ def denetle(veri: bytes) -> tuple[list[str], dict]:
     sorun = []
     if KILAVUZ_IMI in s:
         if KILAVUZ_BASLIGI in s:
-            bilgi["baslik"] = "Portman WhatsApp Kılavuzu"
+            bilgi["baslik"] = "Portman Kullanım Kılavuzu"
         else:
-            sorun.append("başlık \"Portman WhatsApp Kılavuzu\" yok")
+            sorun.append("başlık \"Portman Kullanım Kılavuzu\" yok")
         if IMLER["telefon ayarı"] not in s:
             sorun.append("kılavuz imi yok: telefon ayarı")
     else:
