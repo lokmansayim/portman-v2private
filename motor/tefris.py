@@ -1,7 +1,8 @@
 """Kat planında tefriş (İE-54, D-295; Lokman, 2 Ocak 2027 07:54:35 UTC: "bayi iç planda tefrişatta istiyor … vasistas penceresi Klozetin
 üstüne koyuluyor"; kart 08:11:42 UTC: "Evet, önce yalnız banyo"). Mutfak (İE-54, D-296): kart 08:50:22 UTC "Tezgâh uzasın, iki makine";
 08:46:09 UTC: "her tezgah arasına pencere koyulur diye bir kural yok bu durum opsiyonel"; 08:56:31 UTC: "pencereyi kaldır kör cephelerde
-genelde pencere olmaz" (Motor pencere eklemez; mutfak penceresiz duvara gelir).
+genelde pencere olmaz" (Motor pencere eklemez; mutfak penceresiz duvara gelir). Salon (İE-54, D-297): 07:54:35 UTC "koltuklarda öyle
+pencerelerin açılış yönüne göre koyuluyor"; kart 09:11:13 UTC "2. resim: kanadın önü boş".
 
 Yalnız İş Emri `cikti.tefris` yazarsa çalışır. Kural `kurallar/prefabrik/tefris.json`, eşyanın biçimi katalogdan (`tefris_bloklari.json`).
 Plan okunur, değiştirilmez: duvar, kapı, pencere, liste aynı. Onaylı örneği olmayan odada yer uydurulmaz, açık hata verilir (K21).
@@ -20,10 +21,14 @@ from . import geometry as G
 _KURALLAR = Path(__file__).resolve().parents[1] / "kurallar" / "prefabrik"
 KURAL = json.loads((_KURALLAR / "tefris.json").read_text(encoding="utf-8"))["deger"]
 BLOKLAR = json.loads((_KURALLAR / "tefris_bloklari.json").read_text(encoding="utf-8"))["bloklar"]
-MUTFAK = KURAL["mutfak"]
+MUTFAK, SALON = KURAL["mutfak"], KURAL["salon"]
 ADLAR = {"klozet": "KLOZET", "dus": "DUS_TEKNESI", "lavabo": "LAVABO",       # DXF blok adının sonu (ASCII)
-         "buzdolabi": "BUZDOLABI", "tezgah": "TEZGAH", "ocak": "OCAK", "evye": "EVYE", "bulasik": "BULASIK_MAKINESI", "camasir": "CAMASIR_MAKINESI"}
-ODA_ESYASI = {"banyo": ("klozet", "dus", "lavabo"), "mutfak": ("buzdolabi", "tezgah", "ocak", "evye", "bulasik", "camasir")}
+         "buzdolabi": "BUZDOLABI", "tezgah": "TEZGAH", "ocak": "OCAK", "evye": "EVYE", "bulasik": "BULASIK_MAKINESI", "camasir": "CAMASIR_MAKINESI",
+         "masa": "YEMEK_MASASI", "televizyon": "TV_UNITESI", "koltuk_tv": "KOLTUK_TV", "koltuk_pencere": "KOLTUK_PENCERE", "sehpa": "SEHPA"}
+ODA_ESYASI = {"banyo": ("klozet", "dus", "lavabo"), "mutfak": ("buzdolabi", "tezgah", "ocak", "evye", "bulasik", "camasir"),
+              "salon": ("masa", "televizyon", "koltuk_tv", "koltuk_pencere", "sehpa")}
+SALON_ADLARI = frozenset(ADLAR[t] for t in ODA_ESYASI["salon"])
+_BICIM = {"koltuk_tv": "koltuk", "koltuk_pencere": "koltuk"}                  # iki koltuk katalogda aynı biçim
 _DUVAR_IC = {"on": "+y", "arka": "-y", "sol": "+x", "sag": "-x"}             # mutfak duvarı → oda içine bakan yön
 _DUVAR_UCLARI = {"on": ("sol", "sag"), "arka": ("sol", "sag"), "sol": ("on", "arka"), "sag": ("on", "arka")}     # duvarın küçük ve büyük koordinatlı ucu
 _ROT = {"+y": 0.0, "-x": 90.0, "-y": 180.0, "+x": 270.0}                     # oda içine bakan yön → blok dönüşü (blok: sırt v = 0, içeri +v)
@@ -44,6 +49,8 @@ def istenen(is_emri: dict) -> list:
         raise G.IsEmriHatasi(f"cikti.tefris yalnız cikti.plan_olcusu: {KURAL['plan_olcusu']} ile onaylı (kurallar/prefabrik/tefris.json)")
     if ("mutfak" in t) != (mutfak is not None):
         raise G.IsEmriHatasi("cikti.tefris'te mutfak ile cikti.mutfak birlikte yazılır (mutfağın odasını ve duvarını İş Emri söyler)")
+    if "salon" in t and "mutfak" not in t:
+        raise G.IsEmriHatasi("cikti.tefris'te salon yalnız mutfakla birlikte yazılır: onaylı örnekte ikisi aynı odada (kurallar/prefabrik/tefris.json)")
     if mutfak is not None:
         if (not isinstance(mutfak, dict) or set(mutfak) != {"mahal", "duvar", "buzdolabi"} or not all(isinstance(v, str) for v in mutfak.values())
                 or mutfak["duvar"] not in _DUVAR_IC
@@ -60,8 +67,8 @@ def banyolar(esyalar: list) -> set:
 
 def blok(tur: str, en: float | None = None) -> dict:
     """Eşyanın biçimi: katalogdan; tezgâh ve makineler dikdörtgendir (ölçüleri kural satırından; tezgâhın eni duvardan)."""
-    if tur in BLOKLAR:
-        return BLOKLAR[tur]
+    if _BICIM.get(tur, tur) in BLOKLAR:
+        return BLOKLAR[_BICIM.get(tur, tur)]
     en, der = (en, MUTFAK["tezgah_derinlik_cm"]) if tur == "tezgah" else (MUTFAK["makine_cm"], MUTFAK["makine_cm"])
     return {"en_cm": en, "derinlik_cm": der, "cizgiler": [[[-en / 2, 0.0], [en / 2, 0.0], [en / 2, der], [-en / 2, der], [-en / 2, 0.0]]]}
 
@@ -169,9 +176,10 @@ def _banyo(plan, ad: str, m) -> list:
     return [klozet, dus, lavabo]
 
 
-def _mutfak_duvari(plan, ad: str, duvar: str) -> tuple:
-    """Mutfağın duvarı: (ic, duvar yüzü, s0, s1). Tezgâhın arkası boydan boya duvar; iki ucu da duvara dayanır (onaylı örnekte böyle)."""
-    hata = lambda s: G.IsEmriHatasi(f"cikti.mutfak: {ad}: {s}; bu durum için {_KURAL_YOK}")
+def _mutfak_duvari(plan, ad: str, duvar: str, oda: str = "mutfak") -> tuple:
+    """Mutfağın duvarı: (ic, duvar yüzü, s0, s1). Tezgâhın arkası boydan boya duvar; iki ucu da duvara dayanır (onaylı örnekte böyle).
+    `oda: salon`: masanın ve televizyonun duvarı için aynı ölçü (D-297)."""
+    hata = lambda s: G.IsEmriHatasi(f"{'cikti.mutfak' if oda == 'mutfak' else 'cikti.tefris salon'}: {ad}: {s}; bu durum için {_KURAL_YOK}")
     m = plan.mahaller.get(ad)
     if m is None or m.acik:
         raise G.IsEmriHatasi(f"cikti.mutfak: planda {ad} adında kapalı mahal yok")
@@ -179,7 +187,7 @@ def _mutfak_duvari(plan, ad: str, duvar: str) -> tuple:
     dikey = ic[1] == "x"
     x0, y0, x1, y1 = m.poly.bounds
     yuz = {"+x": x0, "-x": x1, "+y": y0, "-y": y1}[ic]
-    der = max(blok(t, 1.0)["derinlik_cm"] + blok(t, 1.0).get("duvardan_cm", 0.0) for t in ODA_ESYASI["mutfak"])
+    der = max(blok(t, 1.0)["derinlik_cm"] + blok(t, 1.0).get("duvardan_cm", 0.0) for t in (ODA_ESYASI["mutfak"] if oda == "mutfak" else ("masa", "televizyon")))
     d0, d1 = sorted((yuz, yuz + (der if ic[0] == "+" else -der)))
     serit = m.poly.intersection(box(d0, y0, d1, y1) if dikey else box(x0, d0, x1, d1))      # duvarın önünde en derin eşya kadar şerit
     a0, b0, a1, b1 = serit.bounds
@@ -258,6 +266,123 @@ def _mutfak(plan) -> list:
     return out
 
 
+class _SalonCercevesi:
+    """Salonun ölçü çerçevesi (D-297): u = buzdolabının ucundan tezgâh boyunca, v = mutfak duvarından oda içine. Masa ve televizyon tezgâhın
+    bittiği yan duvarda (`yan`, u = en), pencere önündeki koltuk mutfağın karşısındaki duvarda (v = boy)."""
+
+    def __init__(self, plan):
+        istek = plan.is_emri["cikti"]["mutfak"]
+        self.ad, duvar = istek["mahal"], istek["duvar"]
+        self.ic, self.yuz, s0, s1 = _mutfak_duvari(plan, self.ad, duvar)
+        uclar = _DUVAR_UCLARI[duvar]
+        self.yan = uclar[1] if istek["buzdolabi"] == uclar[0] else uclar[0]
+        self.bas, self.son = (s0, s1) if istek["buzdolabi"] == uclar[0] else (s1, s0)
+        self.karsi = {v: k for k, v in _DUVAR_IC.items()}[_TERS[self.ic]]
+        self.yan_ic, _, k0, k1 = _mutfak_duvari(plan, self.ad, self.yan, "salon")
+        self.dikey = self.ic[1] == "x"
+        self.en, self.boy = s1 - s0, k1 - k0
+        self.yon, self.iceri = (1.0 if self.son > self.bas else -1.0), (1.0 if self.ic[0] == "+" else -1.0)
+
+    def uv(self, q) -> tuple:
+        s, d = (q[1], q[0]) if self.dikey else (q[0], q[1])
+        return (s - self.bas) * self.yon, (d - self.yuz) * self.iceri
+
+    def u(self, u: float) -> float:
+        """Tezgâh boyunca uzaklık → plan koordinatı."""
+        return self.bas + self.yon * u
+
+    def v(self, v: float) -> float:
+        return self.yuz + self.iceri * v
+
+    def kutu(self, u0: float, v0: float, u1: float, v1: float) -> Polygon:
+        a, b, c, d = self.u(u0), self.v(v0), self.u(u1), self.v(v1)
+        return box(min(b, d), min(a, c), max(b, d), max(a, c)) if self.dikey else box(min(a, c), min(b, d), max(a, c), max(b, d))
+
+
+def pencere_kanadi(pano, ac):
+    """Salonun penceresinin odaya açılan kanadının süpürdüğü dikdörtgen (cm; kanadın eni kadar derin). Onaylı örnekte pencere iki bölmelidir
+    (`SALON["pencere"]`) ve dışarıdan bakınca sol yarısı açılır (ön onay çiziminin görünüş bloğu). Başka pencerede None: kural yok."""
+    if ac.olcu != SALON["pencere"] or ac.acilis or ac.bolmeler or G.PENCERE_BOLMELERI.get(ac.olcu):
+        return None
+    d = pano.duvar
+    b0, b1 = pano.bosluk(ac)
+    kanat = (b1 - b0) / 2
+    solda_kucuk = ac.disari_normal in ("-y", "+x")                             # dışarıdan bakanın solu duvar ekseninin küçük ucu mu
+    a0, a1 = (b0, b0 + kanat) if solda_kucuk else (b1 - kanat, b1)
+    c0, c1 = sorted((d.c, d.c + (d.h + kanat) * (1 if _TERS[ac.disari_normal][0] == "+" else -1)))
+    return box(a0, c0, a1, c1) if d.yon == "x" else box(c0, a0, c1, a1)
+
+
+def _salon_penceresi(plan, c: _SalonCercevesi, hata):
+    """Mutfağın karşısındaki duvarın tek penceresinin kanat alanı: (u0, v0, u1, v1, kutu)."""
+    P = [(p, a) for p in plan.panolar for a in p.aciklar if a.tur == "pencere" and a.mahal == c.ad and a.disari_normal == c.ic]
+    if len(P) != 1:
+        raise hata(f"{c.karsi} duvarda {len(P)} pencere var, onaylı örnekte bir pencere")
+    k = pencere_kanadi(*P[0])
+    if k is None:
+        raise hata(f"{c.karsi} duvarın penceresi {P[0][1].olcu}, onaylı örnekte iki bölmeli {SALON['pencere']}")
+    (ua, va), (ub, vb) = c.uv(k.bounds[:2]), c.uv(k.bounds[2:])
+    return min(ua, ub), max(min(va, vb), 0.0), max(ua, ub), c.boy, k
+
+
+def _salon_engelleri(plan, c: _SalonCercevesi, kanat) -> list:
+    """Salonda boş kalan yerler: [(eşyalar, neden, alan)]. Masa, yerden `masa_pencere_esigi_cm` ve yukarıda başlayan pencerenin önünde durur."""
+    hepsi = ODA_ESYASI["salon"]
+    out = [(hepsi, "kapının önüne", k) for k in kapi_onleri(plan, c.ad)] + [(hepsi, "pencerenin açılan kanadının önüne", kanat)]
+    for p in plan.panolar:
+        for a in p.aciklar:
+            if a.tur == "pencere" and a.mahal == c.ad and a.disari_normal == _TERS[c.yan_ic]:
+                k = box(*p.bosluk_dortgeni(a)).buffer(1.0)
+                out.append((("televizyon",) if G.pencere_kurali(a.olcu).esik >= SALON["masa_pencere_esigi_cm"] else ("masa", "televizyon"), "pencerenin önüne", k))
+    return out
+
+
+def _salon(plan, mutfak: list) -> list:
+    """Masa ve televizyon tezgâhın bittiği yan duvarda; bir koltuk pencerenin yanında, açılan kanadın önü boş; öteki koltuk televizyonun
+    karşısında; sehpa ikisinin önünde. Aralıklar kural satırından; sığmazsa yer uydurulmaz."""
+    hata = lambda s: G.IsEmriHatasi(f"cikti.tefris salon: {plan.is_emri['cikti']['mutfak']['mahal']}: {s}; bu durum için {_KURAL_YOK}")
+    c = _SalonCercevesi(plan)
+    ku0, kv0, ku1, _, kanat = _salon_penceresi(plan, c, hata)
+    masa, tv, koltuk, sehpa = (BLOKLAR[t] for t in ("masa", "televizyon", "koltuk", "sehpa"))
+    masa_v = MUTFAK["tezgah_derinlik_cm"] + SALON["tezgah_onu_cm"] + masa["en_cm"] / 2
+    tv_v = masa_v + masa["en_cm"] / 2 + SALON["masa_televizyon_arasi_cm"] + tv["en_cm"] / 2
+    sirt_u = c.en - tv["derinlik_cm"] - SALON["koltuk_televizyon_arasi_cm"] - koltuk["derinlik_cm"]           # televizyonun karşısındaki koltuğun sırtı
+    on_v = c.boy - SALON["koltuk_duvar_arasi_cm"] - koltuk["derinlik_cm"]                                      # pencere yanındaki koltuğun önü
+    yan, karsi = c.yan_ic, _TERS[c.yan_ic]
+    out = [_esya("masa", c.ad, yan, c.son, c.v(masa_v)), _esya("televizyon", c.ad, yan, c.son, c.v(tv_v)),
+           _esya("koltuk_tv", c.ad, karsi, c.u(sirt_u), c.v(kv0 - SALON["kanat_payi_cm"] - koltuk["en_cm"] / 2)),
+           _esya("koltuk_pencere", c.ad, _TERS[c.ic], c.v(c.boy - SALON["koltuk_duvar_arasi_cm"]), c.u(ku1 + SALON["kanat_payi_cm"] + koltuk["en_cm"] / 2)),
+           _esya("sehpa", c.ad, karsi, c.u(sirt_u + koltuk["derinlik_cm"] + SALON["sehpa_koltuk_tv_arasi_cm"]),
+                 c.v(on_v - SALON["sehpa_koltuk_pencere_arasi_cm"] - sehpa["en_cm"] / 2))]
+    out[4]["ayna"] = not _yani_uca_bakar(out[4], +1, c.yuz, not c.dikey)       # sehpanın üstündeki kitaplar katalogdaki gibi tezgâh yanında
+    oda, K = plan.mahaller[c.ad].poly.buffer(1e-3), {e["tur"]: box(*e["kutu"]) for e in out}
+    for t, k in K.items():
+        if k.difference(oda).area > 1e-6:
+            raise hata(f"{ADLAR[t]} odaya sığmıyor")
+        if any(k.intersection(k2).area > 1e-6 for k2 in [box(*e["kutu"]) for e in mutfak] + [K[t2] for t2 in K if t2 != t]):
+            raise hata(f"{ADLAR[t]} başka bir eşyanın üstüne geliyor")
+        for esyalar, ne, alan in _salon_engelleri(plan, c, kanat):
+            if t in esyalar and k.intersection(alan).area > 1e-6:
+                raise hata(f"{ADLAR[t]} {ne} geliyor")
+    if _gecis_kapali(plan, c, K["koltuk_tv"]):
+        raise hata(f"koltuğun arkasında {SALON['gecis_cm']:g} cm geçiş kalmıyor")
+    if _koltuk_arkasi_acik(plan, c, K["koltuk_pencere"]):
+        raise hata(f"koltuğun arkası {c.karsi} duvara ya da pencereye gelmiyor")
+    return out
+
+
+def _gecis_kapali(plan, c: _SalonCercevesi, koltuk) -> bool:
+    """Televizyonun karşısındaki koltuğun arkasında, giriş kapısından mutfağa giden yol: koltuk boyunca `gecis_cm` oda içinde mi."""
+    U, V = zip(c.uv(koltuk.bounds[:2]), c.uv(koltuk.bounds[2:]))
+    return c.kutu(min(U) - SALON["gecis_cm"], min(V), min(U), max(V)).difference(plan.mahaller[c.ad].poly.buffer(1e-3)).area > 1e-6
+
+
+def _koltuk_arkasi_acik(plan, c: _SalonCercevesi, koltuk) -> bool:
+    """Pencere yanındaki koltuğun arkası boydan boya duvar ya da pencere mi (kapı ve geçiş boşluğu değil)."""
+    U, _ = zip(c.uv(koltuk.bounds[:2]), c.uv(koltuk.bounds[2:]))
+    return c.kutu(min(U), c.boy, max(U), c.boy + 1.0).difference(unary_union([box(*d) for d in _duvarlar(plan)])).area > 1e-6
+
+
 def makine_yazilari(esyalar: list) -> list:
     """Makinelerin adı: [(eşya, kısa yazı, açık yazı, orta nokta)]. Ön onay çiziminde kısa (A4'te 60 cm'lik kutuya açık ad sığmaz), plan
     görselinde açık yazılır (onaylı eskizdeki gibi)."""
@@ -273,23 +398,24 @@ def _yani_uca_bakar(e: dict, u_isaret: int, uc: float, dikey: bool) -> bool:
 def yerlestir(plan) -> list:
     """`cikti.tefris`'teki odaların eşyaları: [{"tur", "mahal", "yer": [x, y] (sırtın ortası), "rot", "ayna", "kutu": [x0, y0, x1, y1]}] (cm)."""
     out = []
-    for oda in istenen(plan.is_emri):
-        if oda == "mutfak":
-            out += _mutfak(plan)
+    isten = istenen(plan.is_emri)
+    for oda in isten:
+        if oda in ("mutfak", "salon"):
             continue
         odalar = [(ad, m) for ad, m in plan.mahaller.items() if m.tur == oda]
         if not odalar:
             raise G.IsEmriHatasi(f"cikti.tefris: planda {oda} yok")
         for ad, m in odalar:
             out += _banyo(plan, ad, m)
-    return out
+    mutfak = _mutfak(plan) if "mutfak" in isten else []
+    return out + mutfak + (_salon(plan, mutfak) if "salon" in isten else [])
 
 
 def denetle(doc, plan, limit: float) -> list:
     """Kaydedilmiş DXF'ten mobilya denetimi (K23). Banyo: her odada üç eşya, katalog boyunda; oda içinde; birbirine ve kapı kanadına değmiyor;
     klozet ve duşun sırtı vasistasın duvarında, lavabonun sırtı duşun yaslandığı yan duvarda; klozetin ortası vasistasın ortasında; duşun
     süzgeci odanın köşesinde. Kutu dosyadaki çizgilerden, sırt ve yön dosyadaki bloğun dönüşümünden ölçülür; yerleşim hesabı okunmaz.
-    Mutfak: `_mutfak_denetle`."""
+    Mutfak: `_mutfak_denetle`. Salon: `_salon_denetle`."""
     from ezdxf import bbox as ebbox
     hatalar, dosyada = [], []
     isten = istenen(plan.is_emri)
@@ -309,6 +435,11 @@ def denetle(doc, plan, limit: float) -> list:
         hatalar += _mutfak_denetle(doc, plan, mutfakta, limit)
     elif mutfakta:
         hatalar.append(f"Tefriş: istenmeyen {len(mutfakta)} mutfak eşyası çizilmiş")
+    salonda = [(ters[t], k, M) for t, k, M in dosyada if ters[t] in ODA_ESYASI["salon"]]
+    if "salon" in isten:
+        hatalar += _salon_denetle(plan, salonda, [(ters[t], k) for t, k, _ in dosyada if ters[t] not in ODA_ESYASI["salon"]])
+    elif salonda:
+        hatalar.append(f"Tefriş: istenmeyen {len(salonda)} salon eşyası çizilmiş")
     dosyada = [(t, k, M) for t, k, M in dosyada if t in banyo_adlari]
     odalar = [(ad, m) for ad, m in plan.mahaller.items() if "banyo" in isten and m.tur == "banyo"]
     if len(dosyada) != len(banyo_adlari) * len(odalar):
@@ -415,4 +546,56 @@ def _mutfak_denetle(doc, plan, odada: list, limit: float) -> list:
         yazilar = [e for e in doc.modelspace().query(f'TEXT[layer=="{KURAL["katman"]}"]') if e.dxf.text == kisa and e.dxf.align_point.x <= limit]
         if len(yazilar) != 1 or not K[t].contains(box(*(c + d for c, d in zip((yazilar[0].dxf.align_point.x, yazilar[0].dxf.align_point.y) * 2, (-5, -5, 5, 5))))):
             yaz(f"{ADLAR[t]} adı ({kisa}) kendi kutusunda bir kez yazılı değil")
+    return hatalar
+
+
+def _salon_denetle(plan, odada: list, otekiler: list) -> list:
+    """Dosyadaki salon (D-297): beş eşya birer tane, katalog boyunda, oda içinde, birbirine ve mutfağa girmiyor; masanın ve televizyonun sırtı yan
+    duvarda; koltukların yönü; aralıklar kural satırındaki gibi; açılan kanadın, kapının ve televizyonun arkasındaki pencerenin önü boş;
+    koltuğun arkasında geçiş. Ölçü dosyadan, `_SalonCercevesi`'nde."""
+    c = _SalonCercevesi(plan)
+    pay, hatalar = KURAL["duvara_dayanma_cm"], []
+    yaz = lambda s: hatalar.append(f"Tefriş {c.ad}: {s}")
+    if sorted(t for t, _, _ in odada) != sorted(ODA_ESYASI["salon"]):
+        yaz(f"salon eşyası {sorted(ADLAR[t] for t, _, _ in odada)} / beklenen {sorted(ADLAR[t] for t in ODA_ESYASI['salon'])}")
+        return hatalar
+    try:
+        ku0, kv0, ku1, _, kanat = _salon_penceresi(plan, c, lambda s: G.IsEmriHatasi(s))
+    except G.IsEmriHatasi as e:
+        yaz(str(e))
+        return hatalar
+    K, U, V = {t: k for t, k, _ in odada}, {}, {}
+    onler = {"masa": (-1, 0), "televizyon": (-1, 0), "koltuk_tv": (1, 0), "sehpa": (1, 0), "koltuk_pencere": (0, -1)}     # eşyanın önü hangi yana (u, v)
+    for t, k, M in odada:
+        (ua, va), (ub, vb) = c.uv(k.bounds[:2]), c.uv(k.bounds[2:])
+        U[t], V[t] = sorted((ua, ub)), sorted((va, vb))
+        b = blok(t)
+        (su, sv), (ou, ov) = (c.uv(tuple(M.transform((0.0, v, 0.0)))[:2]) for v in (0.0, b["derinlik_cm"]))
+        yon = tuple(round(d / b["derinlik_cm"], 3) + 0.0 for d in (ou - su, ov - sv))
+        boylar = (b["derinlik_cm"], b["en_cm"]) if onler[t][0] else (b["en_cm"], b["derinlik_cm"])
+        if any(abs(x[1] - x[0] - y) > 0.1 for x, y in zip((U[t], V[t]), boylar)):
+            yaz(f"{ADLAR[t]} katalog boyunda değil")
+        if yon != onler[t]:
+            yaz(f"{ADLAR[t]} yönü yanlış")
+        if k.difference(plan.mahaller[c.ad].poly.buffer(1e-3)).area > 1e-6:
+            yaz(f"{ADLAR[t]} odanın dışına taşıyor")
+        hatalar += [f"Tefriş {c.ad}: {ADLAR[t]} ile {ADLAR[t2]} çakışıyor" for t2, k2 in otekiler + [(t2, k2) for t2, k2, _ in odada if t2 > t]
+                    if k.intersection(k2).area > 1e-6]
+        hatalar += [f"Tefriş {c.ad}: {ADLAR[t]} {ne} geliyor" for esyalar, ne, alan in _salon_engelleri(plan, c, kanat) if t in esyalar and k.intersection(alan).area > 1e-6]
+    for ne, olculen, beklenen in (
+            ("YEMEK_MASASI ile yan duvar arası", c.en - U["masa"][1], 0.0), ("TV_UNITESI ile yan duvar arası", c.en - U["televizyon"][1], 0.0),
+            ("tezgâhın önündeki geçiş", V["masa"][0] - MUTFAK["tezgah_derinlik_cm"], SALON["tezgah_onu_cm"]),
+            ("YEMEK_MASASI ile TV_UNITESI arası", V["televizyon"][0] - V["masa"][1], SALON["masa_televizyon_arasi_cm"]),
+            ("KOLTUK_TV ile TV_UNITESI arası", U["televizyon"][0] - U["koltuk_tv"][1], SALON["koltuk_televizyon_arasi_cm"]),
+            ("KOLTUK_TV ile pencere kanadı arası", kv0 - V["koltuk_tv"][1], SALON["kanat_payi_cm"]),
+            ("KOLTUK_PENCERE ile pencere kanadı arası", U["koltuk_pencere"][0] - ku1, SALON["kanat_payi_cm"]),
+            ("KOLTUK_PENCERE ile duvar arası", c.boy - V["koltuk_pencere"][1], SALON["koltuk_duvar_arasi_cm"]),
+            ("SEHPA ile KOLTUK_TV arası", U["sehpa"][0] - U["koltuk_tv"][1], SALON["sehpa_koltuk_tv_arasi_cm"]),
+            ("SEHPA ile KOLTUK_PENCERE arası", V["koltuk_pencere"][0] - V["sehpa"][1], SALON["sehpa_koltuk_pencere_arasi_cm"])):
+        if abs(olculen - beklenen) > pay:
+            yaz(f"{ne} {olculen:.2f} cm / beklenen {beklenen:g} cm")
+    if _gecis_kapali(plan, c, K["koltuk_tv"]):
+        yaz(f"koltuğun arkasında {SALON['gecis_cm']:g} cm geçiş kalmıyor")
+    if _koltuk_arkasi_acik(plan, c, K["koltuk_pencere"]):
+        yaz("KOLTUK_PENCERE arkası duvara ya da pencereye gelmiyor")
     return hatalar

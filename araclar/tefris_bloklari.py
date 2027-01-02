@@ -1,4 +1,4 @@
-"""İE-54 (D-295, D-296): tefriş bloklarını katalog planından okur → `kurallar/prefabrik/tefris_bloklari.json`.
+"""İE-54 (D-295, D-296, D-297): tefriş bloklarını katalog planından okur → `kurallar/prefabrik/tefris_bloklari.json`.
 
 Kaynak `ref_katalog/TEK_KAT_PREFABRIK_PLANLARI.dxf`'in mobilyalı 60 m² planı (Lokman'ın onayladığı eskizin mobilyası). Mobilya orada
 patlatılmış çizgidir; her blok kendi kutusundan (`KUTULAR`, katalog koordinatı, cm) alınır. Blok çerçevesi: sırt duvarda (v = 0),
@@ -24,6 +24,10 @@ KUTULAR = {
     "buzdolabi": ((4353.0, 4836.0, 4425.0, 4903.0), "-y"),
     "ocak": ((4273.0, 4838.0, 4335.0, 4902.3), "-y"),
     "evye": ((4148.0, 4846.0, 4250.0, 4898.5), "-y"),
+    "masa": ((3987.0, 4673.5, 4114.0, 4804.5), "+x"),        # dört sandalyesiyle
+    "televizyon": ((3987.0, 4483.5, 4019.0, 4636.0), "+x"),
+    "koltuk": ((4039.0, 4420.5, 4189.0, 4497.5), "+y"),
+    "sehpa": ((4099.0, 4547.0, 4171.5, 4619.5), "-x"),
 }
 DUVAR_Y = 4902.51                                            # "-y" eşyanın dayandığı arka duvarın iç yüzü (buzdolabının ve tezgâhın sırtı)
 
@@ -37,7 +41,9 @@ def _cizgiler(doc) -> list:
     x0 = min(k[0][0] for k in KUTULAR.values()) - 500; x1 = max(k[0][2] for k in KUTULAR.values()) + 500
     out = []
     ents = [e for e in doc.modelspace() if tefris(e) and e.dxftype() not in ("MTEXT", "TEXT", "DIMENSION")]
-    for p in disassemble.to_primitives(disassemble.recursive_decompose(ents), max_flattening_distance=0.05):
+    bloktaki = [g for e in doc.modelspace().query("INSERT") if not tefris(e) for g in disassemble.recursive_decompose([e])
+                if tefris(g) and g.dxftype() not in ("MTEXT", "TEXT", "DIMENSION")]       # sehpa başka katmandaki bloğun içinde (D-297)
+    for p in disassemble.to_primitives([*disassemble.recursive_decompose(ents), *bloktaki], max_flattening_distance=0.05):
         v = [(a.x, a.y) for a in p.vertices()]
         if len(v) > 1 and x0 < v[0][0] < x1:
             out.append(v)
@@ -66,6 +72,9 @@ def bloklar(doc) -> dict:
         elif ic == "-y":                                     # sırt üst duvarda: v aşağı, u sağdan sola
             sirt, orta = DUVAR_Y, (min(xs) + max(xs)) / 2
             donustur = lambda a, b: (orta - a, sirt - b)
+        elif ic == "+x":                                     # sırt sol duvarda: v sağa, u yukarıdan aşağı
+            sirt, orta = min(xs), (min(ys) + max(ys)) / 2
+            donustur = lambda a, b: (orta - b, a - sirt)
         else:                                                # "+y": sırt alt duvarda
             sirt, orta = min(ys), (min(xs) + max(xs)) / 2
             donustur = lambda a, b: (a - orta, b - sirt)
@@ -80,7 +89,7 @@ def bloklar(doc) -> dict:
 
 def veri() -> dict:
     import ezdxf
-    return {"sema": "portman.prefabrik_tefris_bloklari/1", "kural": "D-295, D-296", "kaynak": KAYNAK + " › mobilyalı 60 m² plan",
+    return {"sema": "portman.prefabrik_tefris_bloklari/1", "kural": "D-295, D-296, D-297", "kaynak": KAYNAK + " › mobilyalı 60 m² plan",
             "cerceve": "cm; sırt duvarda (v = 0), ortası u = 0, oda içi +v. Yazan: python -m araclar.tefris_bloklari (elle değiştirilmez).",
             "bloklar": bloklar(ezdxf.readfile(KOK / KAYNAK))}
 

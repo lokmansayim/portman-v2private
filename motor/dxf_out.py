@@ -797,7 +797,8 @@ class Cizici:
             elif t == "INSERT":
                 if self.tefris and e.dxf.layer == TF.KURAL["katman"]:   # İE-54 (D-295): mobilya yazıya engel
                     bb = ebbox.extents(e.virtual_entities())
-                    sert.append((bb.extmin.x, bb.extmin.y, bb.extmax.x, bb.extmax.y))
+                    n = TF.SALON["yazi_payi_cm"] if e.dxf.name.removeprefix("TEFRIS_") in TF.SALON_ADLARI else 0.0       # D-297: salonun yazısı eşyaya değmez
+                    sert.append((bb.extmin.x - n, bb.extmin.y - n, bb.extmax.x + n, bb.extmax.y + n))
                     continue
                 for g in e.virtual_entities():
                     if g.dxftype() != "INSERT": continue
