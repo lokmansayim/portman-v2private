@@ -2,7 +2,7 @@
 kayıtlı okuma; LLM yok, hızlı Motor).
 
 Lokman, 25 Aralık 2026 07:17:41 UTC karar kartı: "Çatı seçiminden sonra, fiyattan önce"; 07:17:43 UTC: "tamam bu akışı oluştur".
-Hedef metinler `testler/standart_adimi/hedef.json` (Lokman'a giden eskiz). Ayar `standart_adimi.acik` kapalıyken bugünkü davranış
+Metinler onaylı taslaktan (D-288, 2 Ocak 2027 08:14:04 UTC kartı): `testler/standart_adimi/hedef.json`. Ayar `standart_adimi.acik` kapalıyken bugünkü davranış
 (`test_cati_onaydan_sonra.py` mühürlü M-08 yoluyla aynı) `test_ayar_kapaliyken_bugunku_cevap`'ta denetlenir.
 
 Koşum: PORTMAN_TEST_PG="host=127.0.0.1 port=55432 user=postgres" python -m pytest testler/kalici/test_standart_adimi.py -q
@@ -71,6 +71,12 @@ def dugmeler(satir: dict) -> dict[str, str]:
     return {b["reply"]["title"]: b["reply"]["id"] for b in (satir.get("interactive") or {}).get("action", {}).get("buttons", [])}
 
 
+def secimler(satir: dict) -> dict[str, str]:
+    """Düğmelerin ya da liste satırlarının {başlık: kimlik}'i."""
+    a = (satir.get("interactive") or {}).get("action") or {}
+    return dugmeler(satir) or {r["title"]: r["id"] for x in a.get("sections", []) for r in x["rows"]}
+
+
 def altbilgi(satir: dict) -> str:
     return ((satir.get("interactive") or {}).get("footer") or {}).get("text") or ""
 
@@ -101,7 +107,7 @@ def no_yaz(metin: str, no: str) -> str:
 
 
 def forma_kadar(depo, wa, s: dict = ACIK) -> tuple[dict, str, dict]:
-    """PA-06 → r01 → Onayla → çatı seti → evin çatısı → onay + Standartlar formu. Dönen: (r01, form belirteci, son gelen mesaj)."""
+    """PA-06 → r01 → Onayla → çatı seti → evin çatısı → Standartlar formu. Dönen: (r01, form belirteci, son gelen mesaj)."""
     _pf_kabul(depo)
     r, _ = yaz(depo, "PA-06 olsun", PA06, s)
     assert r["eylem"] == "is_emri", r
@@ -114,8 +120,8 @@ def forma_kadar(depo, wa, s: dict = ACIK) -> tuple[dict, str, dict]:
     r, g = bas(depo, f"s:{st['id']}:PA06", s)
     assert r["gerekce"] == "plan onaylandı", r
     kalici.gonder(depo, wa)
-    ss = bayi(depo, g)
-    return rev(depo), form_token(ss[1]) if len(ss) > 1 else "", g
+    son = bayi(depo, g)[-1]
+    return rev(depo), form_token(son) if (son.get("interactive") or {}).get("type") == "flow" else "", g
 
 
 def ozete_kadar(depo, wa, **alan) -> tuple[dict, dict]:
@@ -131,8 +137,7 @@ def test_eskizdeki_gorusme(depo, wa, hizli_motor):
     """Çatı seçimi → form → standart dışı iki seçim → özet (r02) → Teklif iste → Patron. Metinler hedefle birebir."""
     r01, token, g = forma_kadar(depo, wa)
     no = r01["is_emri_no"]
-    onay, form = bayi(depo, g)
-    assert onay["body"] == no_yaz(HEDEF["cati_onayi"], no)
+    [form] = bayi(depo, g)                                                                         # "onayınız kaydedildi" yazılmaz, sıradaki adım gelir
     assert form["body"] == HEDEF["form"] and token == f"sf:{durum(depo)['standart_adimi']['iz']}"
     assert r01["durum"] == "onaylandi"
     assert [p["body"] for p in patron(depo, g)] == [no_yaz(HEDEF["patron_onay"], no)]             # tek bildirim, ücretli şablon yok
@@ -166,16 +171,13 @@ def test_eskizdeki_gorusme(depo, wa, hizli_motor):
     assert bayi(depo, g)[0]["body"].startswith(f"Teklif isteğiniz kayıtlı ({no2} r02).") and not patron(depo, g), r
 
 
-def test_form_metni_standartlarla_ayni():
-    """Mesajdaki standartlar formun kaynağıyla (`talep_formu.STANDART`) aynı kalır: biri değişirse bu test kırılır."""
-    o = {ad: TF.OZELLIKLER[ad][0][deger] for ad, deger in TF.STANDART.items() if ad in TF.OZELLIKLER}
-    yuk = f"{int(o['yukseklik'].split()[0]) / 100:.2f}".replace(".", ",")
-    beklenen = [f"Dış duvar: {o['dis_duvar']}", f"İç duvar: {o['ic_duvar']}", f"Çatı: {o['kaplama']}, {o['cati_rengi'].split()[0]}",
-                f"Pano yüksekliği: {yuk} m"]
-    assert SA.FORM_METNI == HEDEF["form"]
-    for satir in beklenen:
-        assert satir in SA.FORM_METNI.split("\n"), satir
-    assert "asma" in o["tavan"] and "Tavan: asma" in SA.FORM_METNI and o["pencere_rengi"] == "beyaz"
+def test_adim_metinleri_hedefle_ayni():
+    """Adımın sabit cümleleri onaylı taslaktaki gibi; başlıklar akışın başlıklarıyla (`adim.BASLIKLAR`) aynı. Standart değerler mesajda
+    yazılmaz, formda seçili gelir."""
+    import adim as AD
+    assert SA.FORM_METNI == HEDEF["form"] and SA.FORM_BEKLIYOR == HEDEF["form_bekliyor"] and SA.OZET_BEKLIYOR == HEDEF["ozet_bekliyor"]
+    assert AD.LISTE_SORUSU == HEDEF["degistir"]
+    assert SA.FORM_METNI.startswith(AD.baslik(5, "Özellikler ve özet")) and SA.OZET_BASI == AD.baslik(5) and HEDEF["teklif"].startswith(AD.baslik(6)) and SA.TEKLIF_BASI == AD.baslik(6)
 
 
 # ───────────────────────── standart kalsın ─────────────────────────
@@ -190,7 +192,7 @@ def test_standart_kalsin_sozle(depo, wa, hizli_motor, soz):
     son = rev(depo)
     assert set(dugmeler(ozet).values()) == {f"t:{son['is_emri_no']}:{son['rev']}", f"d:{son['is_emri_no']}:{son['rev']}"}
     r, g = bas(depo, f"t:{son['is_emri_no']}:{son['rev']}")
-    assert bayi(depo, g)[0]["body"].startswith("Teklif isteğinizi aldım"), r
+    assert bayi(depo, g)[0]["body"] == HEDEF["teklif"], r
     assert rev(depo)["durum"] == "onaylandi"
     assert "Özellikler standart. Teklif sizde." in patron(depo, g)[0]["body"]
 
@@ -212,20 +214,13 @@ def test_ayni_secim_yeni_revizyon_cizmez(depo, wa, hizli_motor):
 
 # ───────────────────────── "tamam" ve "teşekkürler" teklif isteği değildir ─────────────────────────
 @pytest.mark.parametrize("soz", ["ok teşekkürler", "tamam", "evet", "çok güzel olmuş", "olur hocam"])
-def test_zayif_soz_form_beklerken_sorulur(depo, wa, hizli_motor, soz):
+def test_zayif_soz_form_beklerken_secim_sayilmaz(depo, wa, hizli_motor, soz):
     forma_kadar(depo, wa)
     onceki = revler(depo)
     r, g = yaz(depo, soz, talep("onay", soz))
     [c] = bayi(depo, g)
-    assert c["body"] == HEDEF["kalsin_mi"] and list(dugmeler(c)) == HEDEF["kalsin_mi_dugmeleri"], r
+    assert c["body"] == HEDEF["form_bekliyor"] and form_token(c).startswith("sf:"), r              # soru değil: sıradaki işin formu yeniden gelir
     assert revler(depo) == onceki and not patron(depo, g)
-    kalici.gonder(depo, wa)
-    if soz == "tamam":                                                                             # iki düğme de çalışır
-        r, g = bas(depo, dugmeler(c)["Formu aç"])
-        assert form_token(bayi(depo, g)[0]).startswith("sf:"), r
-        kalici.gonder(depo, wa)
-        r, g = bas(depo, dugmeler(c)["Standart kalsın"])
-        assert bayi(depo, g)[0]["body"] == HEDEF["ozet_standart"], r
 
 
 @pytest.mark.parametrize("soz", ["ok teşekkürler", "tamam", "evet", "aynen kalsın"])
@@ -233,7 +228,7 @@ def test_zayif_soz_ozette_teklif_sayilmaz(depo, wa, hizli_motor, soz):
     son, _ = ozete_kadar(depo, wa, kaplama="sandvic")
     r, g = yaz(depo, soz, talep("onay", soz))
     [c] = bayi(depo, g)
-    assert c["body"] == HEDEF["dugmeye_basin"] and list(dugmeler(c)) == HEDEF["ozet_dugmeleri"], r
+    assert c["body"] == HEDEF["ozet_bekliyor"] and list(dugmeler(c)) == HEDEF["ozet_dugmeleri"], r
     assert rev(depo)["durum"] == "onay_bekliyor" and not patron(depo, g)
 
 
@@ -248,7 +243,8 @@ def test_acik_sozle_teklif(depo, wa, hizli_motor, soz):
 def test_fiyat_sorusu_adimi_bilir(depo, wa, hizli_motor):
     forma_kadar(depo, wa)
     r, g = yaz(depo, "fiyatı ne kadar", talep("soru", "fiyat soruyor"))
-    assert "Önce özellikleri seçin" in bayi(depo, g)[0]["body"], r
+    [c] = bayi(depo, g)
+    assert "Fiyat ve teslim süresi teklifte yazar." in c["body"] and c["body"].endswith(HEDEF["form_bekliyor"]) and form_token(c), r
     assert durum(depo)["asama"] == "onaylandi" and rev(depo)["durum"] == "onaylandi"
 
 
@@ -257,9 +253,9 @@ def test_degistir_ozellikler(depo, wa, hizli_motor):
     son, ozet = ozete_kadar(depo, wa, kaplama="sandvic", ic_duvar="100")
     r, g = bas(depo, dugmeler(ozet)["Değiştir"])
     [c] = bayi(depo, g)
-    assert c["body"] == HEDEF["degistir"] and list(dugmeler(c)) == HEDEF["degistir_dugmeleri"], r
+    assert c["body"] == HEDEF["degistir"] and list(secimler(c)) == HEDEF["degistir_listesi"], r
     kalici.gonder(depo, wa)
-    r, g = bas(depo, dugmeler(c)["Özellikler"])
+    r, g = bas(depo, secimler(c)["Özellikler"])
     [f] = bayi(depo, g)
     token = form_token(f)
     assert "Önceki seçimlerinizi de yeniden seçin: çatı kaplaması sandviç panel, iç duvar 100 mm." in f["body"], r
@@ -272,32 +268,30 @@ def test_degistir_ozellikler(depo, wa, hizli_motor):
 
 
 def test_degistir_cati(depo, wa, hizli_motor):
-    """Değiştir › Çatı: bugünkü çatı seti. Başka çatı yeni revizyondur; onu onaylayınca özellikler durduğu için doğrudan özet gelir."""
+    """Değiştir › Çatı: bugünkü çatı seti. Başka çatı yeni revizyondur; plan yeniden onaya gitmez, özellikler durduğu için
+    doğrudan özet gelir. Yeni revizyonun onayı özetteki "Teklif iste"dir."""
     son, ozet = ozete_kadar(depo, wa, kaplama="sandvic")
     r, g = bas(depo, dugmeler(ozet)["Değiştir"])
     kalici.gonder(depo, wa)
-    r, g = bas(depo, dugmeler(bayi(depo, g)[0])["Çatı"])
+    r, g = bas(depo, secimler(bayi(depo, g)[0])["Çatı"])
     assert r["eylem"] == "secenek", r
     st = tek(depo, "SELECT id, adaylar FROM secenek_setleri WHERE durum = 'acik'")
     assert [a["kod"] for a in st["adaylar"]] == ["PA06", "PA06K", "PA06C"]
-    assert bayi(depo, g)[0]["body"].startswith("Çatıyı yeniden seçin. Bu eve 3 çatı uygulanır.")
+    assert bayi(depo, g)[0]["body"].startswith("*Adım 4 / 6 · Çatıyı seçin*\nÇatıyı yeniden seçin. Bu eve 3 çatı uygulanır.")
     kalici.gonder(depo, wa)
     r, g = bas(depo, f"s:{st['id']}:PA06C")
     assert r["eylem"] == "is_emri", r
     yeni = rev(depo)
     assert yeni["rev"] == son["rev"] + 1 and yeni["is_emri"]["talep"]["kaynak"] == "PA06C"
     assert yeni["is_emri"]["bina_ozellikleri"]["Çatı Kaplaması"] == "sandviç panel"                # özellik seçimi düşmedi
-    kalici.gonder(depo, wa)
-    r, g = bas(depo, f"o:{yeni['is_emri_no']}:{yeni['rev']}")
-    assert r["gerekce"] == "plan onaylandı", r
-    onay, oz = bayi(depo, g)
+    oz = bayi(depo, g)[0]
     assert "Çatı: beşik + salonda cumba" in oz["body"] and "sandviç panel" in oz["body"], oz["body"]
-    assert list(dugmeler(oz)) == HEDEF["ozet_dugmeleri"] and not patron(depo, g)                   # onay bildirimi bir kez gider
+    assert list(dugmeler(oz)) == HEDEF["ozet_dugmeleri"] and not patron(depo, g) and yeni["durum"] == "onay_bekliyor"
     kalici.gonder(depo, wa)
     # çatı seti planın bugünkü çatısını (PA06C) bilir: aynı çatı seçilirse plan çizilmez
     r, g = bas(depo, dugmeler(oz)["Değiştir"])
     kalici.gonder(depo, wa)
-    r, g = bas(depo, dugmeler(bayi(depo, g)[0])["Çatı"])
+    r, g = bas(depo, secimler(bayi(depo, g)[0])["Çatı"])
     kalici.gonder(depo, wa)
     st = tek(depo, "SELECT id FROM secenek_setleri WHERE durum = 'acik'")
     r, g = bas(depo, f"s:{st['id']}:PA06C")
@@ -306,13 +300,8 @@ def test_degistir_cati(depo, wa, hizli_motor):
 
 
 def test_degistir_plan_sonra_ozet(depo, wa, hizli_motor):
-    """Değiştir › Plan: "Neyi değiştirelim?"; pencere isteği yeni revizyon çizer (seçimler durur); onaydan sonra form değil özet gelir."""
+    """Özetteyken yazılan pencere isteği yeni revizyon çizer (seçimler durur); onaydan sonra çatı ve form yeniden sorulmaz, özet gelir."""
     son, ozet = ozete_kadar(depo, wa, kaplama="sandvic")
-    r, g = bas(depo, dugmeler(ozet)["Değiştir"])
-    kalici.gonder(depo, wa)
-    r, g = bas(depo, dugmeler(bayi(depo, g)[0])["Plan"])
-    assert "değiştirelim" in bayi(depo, g)[0]["body"], (r, bayi(depo, g)[0]["body"])
-    kalici.gonder(depo, wa)
     r, g = yaz(depo, "yatak odası 1 penceresi 120x180 olsun", talep(
         "revizyon", "pencere", pencereler=[{"mahal": "yatak odası 1", "islem": "degistir", "olcu": "120x180"}]))
     assert r["eylem"] == "is_emri", r
@@ -322,12 +311,9 @@ def test_degistir_plan_sonra_ozet(depo, wa, hizli_motor):
     kalici.gonder(depo, wa)
     r, g = bas(depo, f"o:{yeni['is_emri_no']}:{yeni['rev']}")
     kalici.gonder(depo, wa)
-    if r["eylem"] == "secenek":                                                                    # çatı seti (M-08): evin çatısı
-        st = tek(depo, "SELECT id FROM secenek_setleri WHERE durum = 'acik'")
-        r, g = bas(depo, f"s:{st['id']}:PA06")
     assert r["gerekce"] == "plan onaylandı", r
     oz = bayi(depo, g)[-1]
-    assert oz["body"].startswith("*Özet*") and "sandviç panel" in oz["body"] and "pencere" in oz["body"].lower(), oz["body"]
+    assert oz["body"].startswith("*Adım 5 / 6 · Özet*") and "sandviç panel" in oz["body"] and "pencere" in oz["body"].lower(), oz["body"]
     assert (oz.get("interactive") or {}).get("type") == "button"
 
 
@@ -369,7 +355,7 @@ def test_musteri_ve_teslim_yeri_ozette(depo, wa, hizli_motor):
 def test_ayar_kapaliyken_bugunku_cevap(depo, wa, hizli_motor, s):
     r01, _, g = forma_kadar(depo, wa, s)
     [c] = bayi(depo, g)
-    assert c["body"] == no_yaz(HEDEF["cati_onayi"], r01["is_emri_no"]) + " Teklif aşamasına geçiliyor."
+    assert c["body"] == no_yaz(HEDEF["cati_onayi_ayar_kapali"], r01["is_emri_no"]) + " Teklif aşamasına geçiliyor."
     p, sablon = patron(depo, g)
     assert "prefabrik planını onayladı" in p["body"] and sablon["kind"] == "template"
     assert "standart_adimi" not in durum(depo)

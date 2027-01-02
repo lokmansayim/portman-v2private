@@ -15,7 +15,7 @@ import kalici
 import worker as W
 from test_celik_akisi import BAYI_KART, hizli_genel, isle_hepsi  # noqa: F401  (hizli_genel: fixture)
 from test_cati_onaydan_sonra import _pf_kabul
-from test_standart_adimi import ACIK, DIGER, PA06, bas, bayi, dugmeler, durum, form_token, formu_gonder, patron, rev, revler, yaz
+from test_standart_adimi import ACIK, DIGER, PA06, bas, bayi, dugmeler, durum, form_token, formu_gonder, patron, rev, revler, secimler, yaz
 
 AKIS = {**ACIK, "menu": {"acik": True}, "konum_isteme": {"acik": True}}
 KILAVUZ = {**AKIS, "kilavuz": {"url": "https://portman.ornek.invalid/rehber/x/"}}
@@ -48,12 +48,6 @@ class Gorusme:
         assert self.depo.mesaj_kaydet(g)
         [r] = isle_hepsi(self.depo, self.ayar)
         return self._son(r, g)
-
-
-def secimler(satir: dict) -> dict[str, str]:
-    """Düğmelerin ya da liste satırlarının {başlık: kimlik}'i."""
-    a = (satir.get("interactive") or {}).get("action") or {}
-    return dugmeler(satir) or {r["title"]: r["id"] for x in a.get("sections", []) for r in x["rows"]}
 
 
 def goru(satirlar: list[dict]) -> list[tuple[str, list[str]]]:

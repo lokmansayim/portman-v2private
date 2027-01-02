@@ -1,7 +1,7 @@
 """İE-50 (D-277) · Standartlar adımı planın geldiği yola göre, kalıcı akış (gerçek Postgres, sahte WhatsApp, kayıtlı okuma; LLM yok).
 
 Bayi özellikleri daha önce seçtiyse (prefabrik talep formu; çizimle giden standart formu, D-148) onaydan sonra form yeniden gitmez, özet
-gider. Seçmediyse form gider. Çatı seçeneği olmayan evde "Değiştir" iki düğmelidir. Kendi ölçüsü standart dışı olan ev (PA-13: 280 cm,
+gider. Seçmediyse form gider. Çatı seçeneği olmayan evde "Değiştir" listesinde Çatı satırı yoktur. Kendi ölçüsü standart dışı olan ev (PA-13: 280 cm,
 100 mm iç duvar) "standart kalsın" sözüyle de kendi ölçüsüyle çizilir ve bu özette yazar.
 
 Koşum: PORTMAN_TEST_PG="host=127.0.0.1 port=55432 user=postgres" python -m pytest testler/kalici/test_standart_adimi_kaynak.py -q
@@ -18,7 +18,7 @@ from test_celik_akisi import buton as dugme
 from test_cati_onaydan_sonra import _pf_kabul
 from test_prefabrik_formu_akisi import kabul as havuz_kabul
 from test_prefabrik_formu_akisi import pf_ayar, sec, set_al
-from test_standart_adimi import ACIK, HEDEF, altbilgi, bas, bayi, dugmeler, durum, form_token, formu_gonder, patron, rev, yaz
+from test_standart_adimi import ACIK, HEDEF, altbilgi, bas, bayi, dugmeler, durum, form_token, formu_gonder, patron, rev, secimler, yaz
 from test_standart_formu import cizim_ve_form, standart_gonder
 from test_standart_formu import ayar as cizim_ayar
 from test_gorsel_akisi import isle_hepsi
@@ -43,10 +43,9 @@ def test_talep_formunda_secen_bayiye_form_gitmez(depo, wa, tmp_path, hizli_motor
     x, dis, _ = set_al(depo, wa, tmp_path, s, alan="70", en="7", kaplama="sandvic")
     sec(depo, wa, s, x, dis, "PA03")
     g = onayla(depo, wa, s)
-    onay, ozet = bayi(depo, g)
+    [ozet] = bayi(depo, g)
     no = rev(depo)["is_emri_no"]
-    assert onay["body"] == f"Onayınız kaydedildi ({no}, revizyon 1)."
-    assert ozet["body"].startswith("*Özet*\nEv: PA-03, 2+1, 70 m²\n") and "Standart dışı: çatı kaplaması sandviç panel\n" in ozet["body"]
+    assert ozet["body"].startswith("*Adım 5 / 6 · Özet*\nEv: PA-03, 2+1, 70 m²\n") and "Standart dışı: çatı kaplaması sandviç panel\n" in ozet["body"]
     assert altbilgi(ozet) == f"{no} r01" and list(dugmeler(ozet)) == HEDEF["ozet_dugmeleri"]
     assert len(patron(depo, g)) == 1                                      # "onayladı" bildirimi; teklif istenince ikincisi
     kalici.gonder(depo, wa)
@@ -65,8 +64,8 @@ def test_cizimle_giden_form_cevaplandiysa_ozet(depo, wa, tmp_path, hizli_motor):
     [r] = isle_hepsi(depo, s)
     assert r["eylem"] == "is_emri", r
     g = onayla(depo, wa, s)
-    onay, ozet = bayi(depo, g)
-    assert ozet["body"].startswith("*Özet*\nEv: ") and "Standart dışı: çatı kaplaması sandviç panel" in ozet["body"], ozet["body"]
+    [ozet] = bayi(depo, g)
+    assert ozet["body"].startswith("*Adım 5 / 6 · Özet*\nEv: ") and "Standart dışı: çatı kaplaması sandviç panel" in ozet["body"], ozet["body"]
     assert "None" not in ozet["body"] and "Çatı: " in ozet["body"]
 
 
@@ -77,7 +76,7 @@ def test_cizimle_giden_form_cevaplanmadiysa_yeniden_gider(depo, wa, tmp_path, hi
     assert depo.mesaj_kaydet(dugme(f"c:{iz}:d"))
     isle_hepsi(depo, s)
     g = onayla(depo, wa, s)
-    _, form = bayi(depo, g)
+    [form] = bayi(depo, g)
     assert form["body"] == HEDEF["form"] and form_token(form) != eski
     son = rev(depo)
     kalici.gonder(depo, wa)
@@ -90,19 +89,19 @@ def test_cizimle_giden_form_cevaplanmadiysa_yeniden_gider(depo, wa, tmp_path, hi
 
 
 def test_cati_secenegi_olmayan_ev(depo, wa, hizli_motor):
-    """PA-04: çatı seti yok; "Onayla" doğrudan onaydır ve form ardından gelir. "Değiştir"de Çatı düğmesi yok."""
+    """PA-04: çatı seti yok; "Onayla" doğrudan onaydır ve form ardından gelir. "Değiştir" listesinde Çatı yok."""
     _pf_kabul(depo, ("PA04",))
     r, _ = yaz(depo, "PA-04 olsun", talep(ozet="PA-04", katalog_kodu="PA-04", yapi_turu="prefabrik"))
     assert r["eylem"] == "is_emri", r
     g = onayla(depo, wa, ACIK)
-    assert form_token(bayi(depo, g)[1])
+    assert form_token(bayi(depo, g)[0])
     kalici.gonder(depo, wa)
     r, g = yaz(depo, "standart kalsın", talep("onay", ""))
     ozet = bayi(depo, g)[0]
-    assert ozet["body"].startswith("*Özet*\nEv: PA-04, 2+1, 78 m²\nÇatı: ") and "Özellikler: standart" in ozet["body"], ozet["body"]
+    assert ozet["body"].startswith("*Adım 5 / 6 · Özet*\nEv: PA-04, 2+1, 78 m²\nÇatı: ") and "Özellikler: standart" in ozet["body"], ozet["body"]
     kalici.gonder(depo, wa)
     r, g = bas(depo, dugmeler(ozet)["Değiştir"])
-    assert list(dugmeler(bayi(depo, g)[0])) == ["Plan", "Özellikler"], r
+    assert list(secimler(bayi(depo, g)[0])) == [x for x in HEDEF["degistir_listesi"] if x != "Çatı"], r
 
 
 def test_kendi_olcusu_standart_disi_ev(depo, wa, hizli_motor):
@@ -130,7 +129,7 @@ def test_baska_projenin_formu_gecmez(depo, wa, hizli_motor):
     _pf_kabul(depo, ("PA04", "PA03"))
     yaz(depo, "PA-04 olsun", talep(ozet="PA-04", katalog_kodu="PA-04", yapi_turu="prefabrik"))
     g = onayla(depo, wa, ACIK)
-    eski = form_token(bayi(depo, g)[1])
+    eski = form_token(bayi(depo, g)[0])
     kalici.gonder(depo, wa)
     yaz(depo, "iptal", talep("red", "iptal"))
     yaz(depo, "PA-03 olsun", talep(ozet="PA-03", katalog_kodu="PA-03", yapi_turu="prefabrik"))
@@ -147,14 +146,14 @@ def test_yeni_ev_eski_secimi_tasimaz(depo, wa, hizli_motor):
     yaz(depo, "PA-04 olsun", talep(ozet="PA-04", katalog_kodu="PA-04", yapi_turu="prefabrik"))
     g = onayla(depo, wa, ACIK)
     kalici.gonder(depo, wa)
-    _, g = formu_gonder(depo, form_token(bayi(depo, g)[1]), kaplama="sandvic")
+    _, g = formu_gonder(depo, form_token(bayi(depo, g)[0]), kaplama="sandvic")
     kalici.gonder(depo, wa)
     bas(depo, dugmeler(bayi(depo, g)[0])["Teklif iste"])
     kalici.gonder(depo, wa)
     r, _ = yaz(depo, "PA-03 olsun", talep(ozet="PA-03", katalog_kodu="PA-03", yapi_turu="prefabrik"))
     assert r["eylem"] == "is_emri" and not rev(depo)["is_emri"].get("bina_ozellikleri"), r
     g = onayla(depo, wa, ACIK)
-    assert form_token(bayi(depo, g)[1]) and len(patron(depo, g)) == 1
+    assert form_token(bayi(depo, g)[0]) and len(patron(depo, g)) == 1
 
 
 def test_motor_gecmezse_ozet_gitmez(depo, wa, hizli_motor, monkeypatch):
@@ -163,7 +162,7 @@ def test_motor_gecmezse_ozet_gitmez(depo, wa, hizli_motor, monkeypatch):
     _pf_kabul(depo, ("PA04",))
     yaz(depo, "PA-04 olsun", talep(ozet="PA-04", katalog_kodu="PA-04", yapi_turu="prefabrik"))
     g = onayla(depo, wa, ACIK)
-    token = form_token(bayi(depo, g)[1])
+    token = form_token(bayi(depo, g)[0])
     kalici.gonder(depo, wa)
     iyi = dxf_out.uret
 

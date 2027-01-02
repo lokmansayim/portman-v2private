@@ -8,7 +8,6 @@ from __future__ import annotations
 import pytest
 from conftest import NUMARA_A, mesaj, sorgu, talep, tek
 
-import menu as MN
 from test_cati_onaydan_sonra import _pf_kabul
 from test_celik_akisi import buton, isle_hepsi
 from test_standart_adimi import ACIK, KAPALI, bayi, dugmeler, durum, rev, yaz
@@ -40,7 +39,8 @@ def iki_plan(depo, wa, hizli_motor):
 def test_eski_plan_acilinca_istek_o_plana_islenir(depo, iki_plan):
     eski, yeni = iki_plan
     ilk = ac(depo, eski["is_emri_no"], 1)[0]
-    assert ilk["body"] == MN.DEVAM.format(no=eski["is_emri_no"], rev=1) + MN.OTEKI_DURUYOR.format(no=yeni["is_emri_no"], rev=1)
+    assert ilk["body"] == ("*Adım 3 / 6 · Planı kontrol edin*\nPA-04 r01\nPlan doğruysa \"Onayla\"ya basın.\n\n"
+                           "Öteki planınız (PA-19 r01) \"Planlarım\" listesinde duruyor.")
     assert dugmeler(ilk) == {"Onayla": f"o:{eski['is_emri_no']}:1", "Revize et": f"r:{eski['is_emri_no']}:1"}
     d = durum(depo)
     assert d["son_is_emri"]["is_emri_no"] == eski["is_emri_no"] and d["proje_id"] == eski["proje_id"] and d["asama"] == "onay_bekliyor"
@@ -83,5 +83,5 @@ def test_yalniz_goruntulenir(depo, iki_plan, neden):
         with depo.baglan() as c:
             c.execute(sql, (no,))
     ilk = ac(depo, no, 1, s)[0]
-    assert ilk["body"].startswith(f"Planınız: {no} r01") and not dugmeler(ilk)
+    assert ilk["body"].startswith(f"Planınız: {no} r01" if neden == "ayar kapalı" else "PA-04 r01, ") and not dugmeler(ilk)
     assert durum(depo)["son_is_emri"]["is_emri_no"] == yeni["is_emri_no"]

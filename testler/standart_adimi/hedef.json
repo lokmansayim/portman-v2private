@@ -1,20 +1,29 @@
 {
- "kaynak": "Lokman'a 25 Aralık 2026'da gönderilen eskiz (Form_ozet_teklif_mesajlari_eskiz_r01.png); karar D-277. PM-NO: İş Emri numarası.",
- "onay": "Lokman'ın eskiz kartı bekliyor; metin değişirse bu dosya onun sözüyle değişir",
+ "kaynak": "Onaylı taslak (Portman Kullanım Kılavuzu, r04; testler/kilavuz/hedef.json), karar D-288. 25 Aralık 2026 eskizinin (D-277) metinleri onunla değişti. PM-NO: İş Emri numarası.",
+ "onay": "Lokman, 2 Ocak 2027 08:14:04 UTC kartı: \"Evet, taslaktaki gibi\". Taslakta olmayan metinler: onay kapısı kapalıyken \"teklif\", \"patron_onay\", \"patron_teklif\".",
  "ev": "PA-06",
- "cati_onayi": "Çatı: Beşik, kalkan önde (PA-06). Plan r01 aynen kalır. Onayınız kaydedildi (PM-NO, revizyon 1).",
- "form": "Fiyattan önce özellikleri kontrol edin. Standartlar formda seçili:\n\nDış duvar: 100 mm\nİç duvar: 60 mm\nÇatı: trapez sac, antrasit\nPano yüksekliği: 2,50 m\nTavan: asma\nPencere: beyaz\n\nDeğişiklik varsa formda seçin. Yoksa \"standart kalsın\" yazın.",
+ "form": "*Adım 5 / 6 · Özellikler ve özet*\nStandartlar formda seçili gelir. Değişiklik varsa seçin ve gönderin. Sonra özetinizi göstereceğim.",
  "form_dugmesi": "Standartlar",
- "ozet": "*Özet*\nEv: PA-06, 2+1, 87 m²\nÇatı: beşik, kalkan önde\nStandart dışı: çatı kaplaması sandviç panel, iç duvar 100 mm\nÖteki özellikler standart.\n\nÖzet doğruysa \"Teklif iste\" düğmesine basın.",
+ "ozet": "*Adım 5 / 6 · Özet*\nEv: PA-06, 2+1, 87 m²\nÇatı: beşik, kalkan önde\nStandart dışı: çatı kaplaması sandviç panel, iç duvar 100 mm\nÖteki özellikler standart.\n\nÖzet doğruysa \"Teklif iste\"ye basın.",
  "ozet_altbilgi": "PM-NO r02",
- "ozet_dugmeleri": ["Teklif iste", "Değiştir"],
- "ozet_standart": "*Özet*\nEv: PA-06, 2+1, 87 m²\nÇatı: beşik, kalkan önde\nÖzellikler: standart\n\nÖzet doğruysa \"Teklif iste\" düğmesine basın.",
- "teklif": "Teklif isteğinizi aldım (PM-NO r02). PortatifEv fiyatı hazırlar ve size gönderir.",
+ "ozet_dugmeleri": [
+  "Teklif iste",
+  "Değiştir"
+ ],
+ "ozet_standart": "*Adım 5 / 6 · Özet*\nEv: PA-06, 2+1, 87 m²\nÇatı: beşik, kalkan önde\nÖzellikler: standart\n\nÖzet doğruysa \"Teklif iste\"ye basın.",
+ "teklif": "*Adım 6 / 6 · Kontrol ve teklif*\nTeklif isteğinizi aldım. PortatifEv fiyatı hazırlar ve size gönderir.",
  "patron_onay": "Portman: KOD kodlu bayi PM-NO r01 prefabrik planını onayladı. Standart özellikleri seçiyor; teklif isteyince ayrıca bildirilir.",
  "patron_teklif": "Portman: KOD kodlu bayi teklif istiyor (PM-NO r02). Ev PA-06, çatı beşik. Standart dışı: sandviç panel, iç duvar 100 mm. Teklif sizde.",
- "degistir": "Neyi değiştirelim?",
- "degistir_dugmeleri": ["Plan", "Çatı", "Özellikler"],
- "kalsin_mi": "Özellikler standart kalsın mı? Değişiklik varsa formu açın.",
- "kalsin_mi_dugmeleri": ["Standart kalsın", "Formu aç"],
- "dugmeye_basin": "Teklif için \"Teklif iste\" düğmesine basın. Değişiklik varsa \"Değiştir\" düğmesine basın."
+ "degistir": "Neyi değiştirelim? Listeden seçin.",
+ "cati_onayi_ayar_kapali": "Çatı: Beşik, kalkan önde (PA-06). Plan r01 aynen kalır. Onayınız kaydedildi (PM-NO, revizyon 1).",
+ "degistir_listesi": [
+  "Pencere ölçüsü",
+  "Çatı",
+  "Başka ev",
+  "Özellikler",
+  "Yeni çizim",
+  "Lokman Bey'e not"
+ ],
+ "form_bekliyor": "Adım 5 / 6: Standartlar formu sizi bekliyor.",
+ "ozet_bekliyor": "Adım 5 / 6: özetiniz sizi bekliyor."
 }

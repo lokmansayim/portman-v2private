@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from conftest import BAYI_A, NUMARA_A, mesaj, sorgu, talep, tek
 
+import adim as AD
 import kalici
 import meta_api as M
 import talep_formu as TF
@@ -56,6 +57,14 @@ def yapi_dugmeleri(depo, wa, s) -> tuple[list[str], str]:
 
 
 def prefabrik_formu(depo, wa, s) -> tuple[dict, str]:
+    """Selamdan prefabrik talep formuna. Altı adımlı akışta (D-288) yapı tipi sorulmaz, form selamın cevabıdır."""
+    if (s.get("standart_adimi") or {}).get("acik"):
+        assert depo.mesaj_kaydet(mesaj("merhaba", talep("selam", "selam"), bayi=BAYI_KART))
+        [r] = isle_hepsi(depo, s)
+        assert son_sonuc(depo)["form_sunuldu"] == "prefabrik", r
+        satir, dis_form = form_satiri(depo, wa)
+        assert satir["body"] == AD.ILK_MESAJ and parametreler(satir)["flow_token"].startswith("pf:")
+        return satir, dis_form
     ids, dis = yapi_dugmeleri(depo, wa, s)
     assert depo.mesaj_kaydet(buton(ids[0], dis))
     [r] = isle_hepsi(depo, s)

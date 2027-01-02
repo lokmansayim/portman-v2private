@@ -18,7 +18,7 @@ from test_cati_onaydan_sonra import _pf_kabul
 from test_celik_akisi import BAYI_KART, isle_hepsi
 from test_prefabrik_formu_akisi import kabul as havuz_kabul
 from test_prefabrik_formu_akisi import pf_ayar, sec, set_al
-from test_standart_adimi import ACIK, HEDEF, bas, bayi, dugmeler, durum, form_token, forma_kadar, formu_gonder, ozete_kadar, rev, yaz
+from test_standart_adimi import ACIK, HEDEF, bas, bayi, dugmeler, durum, form_token, forma_kadar, formu_gonder, ozete_kadar, rev, secimler, yaz
 from test_standart_adimi_kaynak import onayla
 
 METIN = json.loads((KOK / "testler" / "bayi_metinleri" / "hedef.json").read_text(encoding="utf-8"))
@@ -42,7 +42,7 @@ def konum_gonder(depo, s: dict) -> tuple[dict, dict]:
 def teklif_ve_konum(depo, g: dict) -> None:
     """"Teklif iste"nin cevabından sonra tek konum isteği; onaylanan plana bağlı ve bir daha istenmez."""
     ss, d = bayi(depo, g), durum(depo)
-    assert len(ss) == 2 and ss[0]["body"].startswith("Teklif isteğinizi aldım (") and ss[1]["body"] == METIN["konum_istegi"]
+    assert len(ss) == 2 and ss[0]["body"] == HEDEF["teklif"] and ss[1]["body"] == METIN["konum_istegi"]
     assert ss[1]["interactive"]["type"] == "location_request_message" and ss[1]["seq"] > ss[0]["seq"]
     assert (ss[1]["is_emri_no"], ss[1]["revizyon"]) == tuple(d["onaylanan"]) and d["konum_tamam"] == [d["onaylanan"][0]]
 
@@ -109,10 +109,10 @@ def test_ozetten_cati_degisikligi_kayan_kartla(depo, wa, hizli_motor, kanal_dizi
     _, ozet = ozete_kadar(depo, wa, kaplama="sandvic")
     _, g = bas(depo, dugmeler(ozet)["Değiştir"], s)
     kalici.gonder(depo, wa)
-    r, g = bas(depo, dugmeler(bayi(depo, g)[0])["Çatı"], s)
+    r, g = bas(depo, secimler(bayi(depo, g)[0])["Çatı"], s)
     [m] = bayi(depo, g)
     assert m["interactive"]["type"] == "carousel" and len(m["interactive"]["action"]["cards"]) == 3
-    assert m["body"].startswith("Çatıyı yeniden seçin. Bu eve 3 çatı uygulanır. Plan aynı kalır; yalnız çatı değişir."), m["body"]
+    assert m["body"].startswith("*Adım 4 / 6 · Çatıyı seçin*\nÇatıyı yeniden seçin. Bu eve 3 çatı uygulanır. Plan aynı kalır; yalnız çatı değişir."), m["body"]
     kalici.gonder(depo, wa)
     dugme = m["interactive"]["action"]["cards"][1]["action"]["buttons"][0]["quick_reply"]["id"]
     assert dugme.endswith(":PA06K")
@@ -170,19 +170,20 @@ def test_kisi_karti_ozet_beklerken(depo, wa, hizli_motor):
 
 
 def test_planlarim_adimin_dugmeleriyle_gelir(depo, wa, hizli_motor):
-    """"Planlarım" adımı bozmaz. Form beklerken onaylı plan düğmesiz gelir; özet beklerken [Teklif iste] [Değiştir] ile gelir."""
+    """"Planlarım" adımı bozmaz. Form beklerken onaylı plan düğmesiz gelir; özet beklerken özetin kendisi gelir."""
     r01, token, _ = forma_kadar(depo, wa, HEPSI)
     kalici.gonder(depo, wa)
     soz(depo, "planlarım")
     _, g = bas(depo, f"p:{r01['is_emri_no']}:1", HEPSI)
     ss = bayi(depo, g)
-    assert ss[0]["body"] == f"Planınız: {r01['is_emri_no']} r01, onaylandı." and not dugmeler(ss[0]) and "TASLAK" not in ss[1]["body"], ss
+    assert ss[0]["body"] == "PA-06 r01, onaylandı." and not dugmeler(ss[0]) and "TASLAK" not in ss[1]["body"], ss
+    assert ss[2]["body"] == HEDEF["form_bekliyor"] and form_token(ss[2]) == token                 # cevap bulunulan adımla biter
     assert durum(depo)["standart_adimi"]["durum"] == "form"
     formu_gonder(depo, token, HEPSI, kaplama="sandvic")
     kalici.gonder(depo, wa)
     _, g = bas(depo, f"p:{r01['is_emri_no']}:2", HEPSI)
     s = bayi(depo, g)[0]
-    assert list(dugmeler(s)) == HEDEF["ozet_dugmeleri"] and s["body"].endswith("r02, onay bekliyor."), s
+    assert list(dugmeler(s)) == HEDEF["ozet_dugmeleri"] and s["body"].startswith("*Adım 5 / 6 · Özet*\nEv: PA-06"), s
     kalici.gonder(depo, wa)
     r, g = bas(depo, dugmeler(s)["Teklif iste"], HEPSI)
     assert r["gerekce"] == "plan onaylandı", r
@@ -221,7 +222,8 @@ def test_albumden_baska_ev_secilince_adim_yeni_eve_gecer(depo, wa, hizli_motor):
     assert (r["eylem"], r["gerekce"]) == ("is_emri", "şablon PA04"), r
     assert (rev(depo)["is_emri"].get("bina_ozellikleri") or {}).get("Çatı Kaplaması") != "sandviç panel"
     g = onayla(depo, wa, HEPSI)
-    assert bayi(depo, g)[1]["body"] == HEDEF["form"] and form_token(bayi(depo, g)[1]) == f"sf:{durum(depo)['standart_adimi']['iz']}"
+    [f] = bayi(depo, g)
+    assert f["body"] == HEDEF["form"] and form_token(f) == f"sf:{durum(depo)['standart_adimi']['iz']}"
 
 
 def test_talepteki_musteri_adi_ozette(depo, wa, hizli_motor):
@@ -238,8 +240,7 @@ def test_talepteki_musteri_adi_ozette(depo, wa, hizli_motor):
 
 @pytest.mark.parametrize("adim", ["form", "ozet"])
 def test_menu_listesi_ve_yapi_dugmesi_adimi_bozmaz(depo, wa, hizli_motor, adim):
-    """D-282 adımla birlikte: "/" ve "menü" listeyi getirir, listedeki "Talep formu" ile eski yapı tipi düğmesi yeni talebin formudur.
-    Üçü de planı kapatmaz; form ya da özet beklemeye devam eder."""
+    """D-282 adımla birlikte: "/" ve "menü" listeyi getirir, listedeki "Talep formu" yeni talebin formudur (yapı tipi sorulmaz). Hiçbiri planı kapatmaz; form ya da özet beklemeye devam eder."""
     _, token, _ = forma_kadar(depo, wa, HEPSI)
     if adim == "ozet":
         formu_gonder(depo, token, HEPSI, kaplama="sandvic")
@@ -249,13 +250,9 @@ def test_menu_listesi_ve_yapi_dugmesi_adimi_bozmaz(depo, wa, hizli_motor, adim):
         _, g = soz(depo, s)
         assert [x["id"] for x in bayi(depo, g)[0]["interactive"]["action"]["sections"][0]["rows"]][:2] == ["m:evler", "m:form"]
     kalici.gonder(depo, wa)
-    _, g = bas(depo, "m:form", HEPSI)                                                             # yapı tipi sorulur; Standartlar formu gelmez
-    tip = dugmeler(bayi(depo, g)[0])
-    assert list(tip) == ["Prefabrik", "Çelik"], tip
-    kalici.gonder(depo, wa)
-    r, g = bas(depo, tip["Prefabrik"], HEPSI)
+    r, g = bas(depo, "m:form", HEPSI)                                                             # Standartlar formu değil, talep formu
     [m] = bayi(depo, g)
-    assert r["gerekce"] == "açık plan varken talep formu" and m["interactive"]["type"] == "flow" and "sf:" not in json.dumps(m["interactive"]), r
+    assert m["interactive"]["type"] == "flow" and "sf:" not in json.dumps(m["interactive"]), r
     kalici.gonder(depo, wa)
     d = durum(depo)
     assert all(d.get(a) == once.get(a) for a in ("standart_adimi", "onaylanan", "asama", "son_is_emri")), d
@@ -265,13 +262,13 @@ def test_menu_listesi_ve_yapi_dugmesi_adimi_bozmaz(depo, wa, hizli_motor, adim):
 
 
 def test_kartlar_reddedilirse_yedek_cati_mesaji_adima_gelir(depo, wa, hizli_motor, kanal_dizini):
-    """İE-51'in yedeği adımla birlikte: Meta çatı kartlarını almazsa eski çatı mesajı gider; düğmesi çatıyı seçer, onaydan sonra adım sürer."""
+    """İE-51'in yedeği adımla birlikte: Meta çatı kartlarını almazsa eski çatı mesajı gider; düğmesi çatıyı seçer, özet gelir, adım sürer."""
     (kanal_dizini / "yayin" / "kart").mkdir(parents=True)
     s = {**ACIK, "kayan_kart": {"acik": True, "taban_url": "https://portman.ornek.invalid/kart"}}
     _, ozet = ozete_kadar(depo, wa, kaplama="sandvic")
     _, g = bas(depo, dugmeler(ozet)["Değiştir"], s)
     kalici.gonder(depo, wa)
-    bas(depo, dugmeler(bayi(depo, g)[0])["Çatı"], s)
+    bas(depo, secimler(bayi(depo, g)[0])["Çatı"], s)
 
     def reddeden(satir):
         if (satir["satir"].get("interactive") or {}).get("type") == "carousel":
@@ -282,4 +279,4 @@ def test_kartlar_reddedilirse_yedek_cati_mesaji_adima_gelir(depo, wa, hizli_moto
     y = tek(depo, "SELECT satir FROM giden WHERE satir ? 'yedegi'")["satir"]
     dugme = next(v for ad, v in dugmeler(y).items() if v.endswith(":PA06K"))
     r, g = bas(depo, dugme, s)
-    assert r["eylem"] == "is_emri" and durum(depo)["asama"] == "onay_bekliyor", r
+    assert r["eylem"] == "is_emri" and durum(depo)["standart_adimi"]["durum"] == "ozet", r
