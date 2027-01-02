@@ -1,0 +1,91 @@
+"""İE-54 (D-295): tefriş bloklarını katalog planından okur → `kurallar/prefabrik/tefris_bloklari.json`.
+
+Kaynak `ref_katalog/TEK_KAT_PREFABRIK_PLANLARI.dxf`'in mobilyalı 60 m² planı (Lokman'ın onayladığı eskizin mobilyası). Mobilya orada
+patlatılmış çizgidir; her blok kendi kutusundan (`KUTULAR`, katalog koordinatı, cm) alınır. Blok çerçevesi: sırt duvarda (v = 0),
+ortası u = 0, oda içi +v. Kaynak dosya değişmez, yalnız okunur.
+
+Kullanım: python -m araclar.tefris_bloklari          (dosyayı yazar)
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[1]
+KAYNAK = "ref_katalog/TEK_KAT_PREFABRIK_PLANLARI.dxf"
+CIKTI = KOK / "kurallar" / "prefabrik" / "tefris_bloklari.json"
+# blok → (kutu x0, y0, x1, y1; oda içine bakan yön katalog planında)
+KUTULAR = {
+    "klozet": ((4668.0, 4447.0, 4743.0, 4497.0), "-x"),
+    "dus": ((4659.0, 4511.0, 4743.0, 4595.0), "-x"),
+    "lavabo": ((4589.0, 4409.0, 4653.0, 4463.0), "+y"),
+}
+
+
+def _cizgiler(doc) -> list:
+    """Tefriş katmanlarının çizgileri (bloklar açılarak), WCS cm."""
+    from ezdxf import disassemble
+
+    def tefris(e):
+        return e.dxf.layer.lower().startswith("tefri")
+    x0 = min(k[0][0] for k in KUTULAR.values()) - 500; x1 = max(k[0][2] for k in KUTULAR.values()) + 500
+    out = []
+    ents = [e for e in doc.modelspace() if tefris(e) and e.dxftype() not in ("MTEXT", "TEXT", "DIMENSION")]
+    for p in disassemble.to_primitives(disassemble.recursive_decompose(ents), max_flattening_distance=0.05):
+        v = [(a.x, a.y) for a in p.vertices()]
+        if len(v) > 1 and x0 < v[0][0] < x1:
+            out.append(v)
+    return out
+
+
+def _sade(P: list) -> list:
+    """Yuvarlanmış noktalar; art arda aynı nokta bir kez."""
+    out = []
+    for u, v in P:
+        q = [round(u, 2) + 0.0, round(v, 2) + 0.0]
+        if not out or out[-1] != q:
+            out.append(q)
+    return out
+
+
+def bloklar(doc) -> dict:
+    C = _cizgiler(doc)
+    out = {}
+    for ad, ((x0, y0, x1, y1), ic) in KUTULAR.items():
+        S = [v for v in C if all(x0 <= a <= x1 and y0 <= b <= y1 for a, b in v)]
+        xs = [a for v in S for a, _ in v]; ys = [b for v in S for _, b in v]
+        if ic == "-x":                                       # sırt sağ duvarda: v sola, u aşağıdan yukarı
+            sirt, orta = max(xs), (min(ys) + max(ys)) / 2
+            donustur = lambda a, b: (b - orta, sirt - a)
+        else:                                                # "+y": sırt alt duvarda
+            sirt, orta = min(ys), (min(xs) + max(xs)) / 2
+            donustur = lambda a, b: (a - orta, b - sirt)
+        L = [q for q in (_sade([donustur(a, b) for a, b in v]) for v in S) if len(q) > 1]
+        us = [u for q in L for u, _ in q]; vs = [v for q in L for _, v in q]
+        out[ad] = {"en_cm": round(max(us) - min(us), 1), "derinlik_cm": round(max(vs) - min(vs), 1), "cizgiler": sorted(L)}
+    return out
+
+
+def veri() -> dict:
+    import ezdxf
+    return {"sema": "portman.prefabrik_tefris_bloklari/1", "kural": "D-295", "kaynak": KAYNAK + " › mobilyalı 60 m² plan",
+            "cerceve": "cm; sırt duvarda (v = 0), ortası u = 0, oda içi +v. Yazan: python -m araclar.tefris_bloklari (elle değiştirilmez).",
+            "bloklar": bloklar(ezdxf.readfile(KOK / KAYNAK))}
+
+
+def main() -> int:
+    d = veri()
+    bas = {k: v for k, v in d.items() if k != "bloklar"}
+    s = json.dumps(bas, ensure_ascii=False, indent=1)[:-2] + ',\n "bloklar": {\n'
+    s += ",\n".join(f'  "{ad}": {{"en_cm": {b["en_cm"]}, "derinlik_cm": {b["derinlik_cm"]}, "cizgiler": [\n   '
+                    + ",\n   ".join(json.dumps(q) for q in b["cizgiler"]) + "]}" for ad, b in d["bloklar"].items())
+    CIKTI.write_text(s + "\n }\n}\n", encoding="utf-8")
+    assert json.loads(CIKTI.read_text(encoding="utf-8")) == json.loads(json.dumps(d))
+    for ad, b in d["bloklar"].items():
+        print(ad, b["en_cm"], "×", b["derinlik_cm"], len(b["cizgiler"]), "çizgi")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

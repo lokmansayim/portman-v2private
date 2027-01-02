@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Arc, Polygon as MPolygon
 
 from . import geometry as G
+from . import tefris as TF
 
 RENK = {"salon": "#f3e7d3", "mutfak": "#f3e7d3", "hol": "#efefef", "yatak_odasi": "#dbe7f3", "banyo": "#d5ecec", "depo": "#e9e9e9",
         "teknik": "#e9e9e9", "calisma": "#dbe7f3", "giyinme": "#dbe7f3", "veranda": "#f7f1e6", "balkon": "#f7f1e6", "teras": "#f7f1e6",
@@ -57,7 +58,10 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_xlim(bx0 - pay, bx1 + pay); ax.set_ylim(by0 - pay - 60, by1 + pay + 30)
     # mahaller
+    esyalar = TF.yerlestir(plan)                 # İE-54 (D-295): mobilya yalnız `cikti.tefris` yazan planda (yoksa boş liste)
+    tefrisli = {e["mahal"] for e in esyalar}
     etiketler = []                               # (oda çokgeni, ad yazısı, m² yazısı, ad yazısının y'si): çizimden sonra sığdırılır
+    tek_satir = []                               # İE-54: mobilyalı odanın tek satır yazısı ("BANYO · 3,4 m²"): yeri çizimden sonra seçilir
     for ad, m in plan.mahaller.items():
         poly = m.poly
         if poly is None or poly.is_empty:
@@ -72,6 +76,11 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
                     hatch="//" if m.acik else None, edgecolor="#c9b99b" if m.acik else "none", linewidth=0)
         c = poly.representative_point()
         alan = rooms.get(ad, m.alan_m2)
+        if ad in tefrisli:
+            t = ax.text(c.x, c.y, f"{ad} · {float(alan):.1f} m²".replace(".", ","), ha="center", va="center", fontsize=10, color="#1f1f1f",
+                        zorder=7, fontweight="bold")
+            tek_satir.append((poly, t))
+            continue
         t_ad = ax.text(c.x, c.y + 14, ad, ha="center", va="center", fontsize=10, color="#1f1f1f", zorder=5, fontweight="bold")
         t_alan = ax.text(c.x, c.y - 16, f"{float(alan):.1f} m²".replace(".", ","), ha="center", va="center", fontsize=9.5, color="#333333", zorder=5)
         etiketler.append((poly, t_ad, t_alan, c.y + 14))
@@ -89,13 +98,16 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
                 x0, y0, x1, y1 = p.bosluk_dortgeni(ac_)
                 if ac_.tur == "pencere":
                     ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, facecolor="white", edgecolor=PENCERE, linewidth=1.2, zorder=4))
+                    disarida = ac_.mahal in tefrisli        # İE-54 (D-295): mobilyalı odada pencere ölçüsü duvarın dışında, eşyaya binmez
                     if d.yon == "x":
+                        ust = (d.c < H / 2) != disarida
                         ax.plot([x0, x1], [(y0 + y1) / 2] * 2, color=PENCERE, linewidth=1.0, zorder=5)
-                        ax.text((x0 + x1) / 2, y1 + 9 if d.c < H / 2 else y0 - 9, ac_.olcu, ha="center", va="bottom" if d.c < H / 2 else "top",
+                        ax.text((x0 + x1) / 2, y1 + 9 if ust else y0 - 9, ac_.olcu, ha="center", va="bottom" if ust else "top",
                                 fontsize=7, color=PENCERE, zorder=5)
                     else:
+                        sagda = (d.c < W / 2) != disarida
                         ax.plot([(x0 + x1) / 2] * 2, [y0, y1], color=PENCERE, linewidth=1.0, zorder=5)
-                        ax.text(x1 + 9 if d.c < W / 2 else x0 - 9, (y0 + y1) / 2, ac_.olcu, ha="left" if d.c < W / 2 else "right", va="center",
+                        ax.text(x1 + 9 if sagda else x0 - 9, (y0 + y1) / 2, ac_.olcu, ha="left" if sagda else "right", va="center",
                                 fontsize=7, color=PENCERE, rotation=90, zorder=5)
                 else:
                     ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, facecolor="white", edgecolor="white", linewidth=0.5, zorder=4))
@@ -127,6 +139,9 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
             ax.text(mx + nx * 22, my + ny * 22, q["pencere"], ha="center", va="center", fontsize=7, color=PENCERE, zorder=5)
     for (x0, y0, x1, y1) in plan.dikmeler:
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, facecolor="#6b5b45", edgecolor="#6b5b45", zorder=4))
+    for e in esyalar:                            # İE-54 (D-295): mobilya çizgileri (yer ve biçim A4 çizimiyle aynı kaynaktan)
+        for q in TF.cizgiler(e):
+            ax.plot([a for a, _ in q], [b for _, b in q], color=TF.KURAL["gorsel_rengi"], linewidth=1.0, zorder=6, solid_capstyle="round")
     # dış ölçüler
     oy = by0 - pay * 0.55
     ax.annotate("", xy=(0, oy), xytext=(W, oy), arrowprops=dict(arrowstyle="|-|", color=OLCU, lw=1.0, mutation_scale=4), zorder=6)
@@ -146,9 +161,40 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
         except Exception as e:                   # sığdırma hatası görseli düşürmez; görsel yine yazılır
             import warnings
             warnings.warn(f"plan görseli: mahal yazısı sığdırılamadı ({type(e).__name__}: {e})")
+    if tek_satir:
+        _tefrisli_yazilar(fig, ax, tek_satir, _duvar_ve_pencereler(plan), esyalar, TF.kapi_supurmeleri(plan))
     yol = Path(yol); yol.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(yol, dpi=100, facecolor="white"); plt.close(fig)
     return yol
+
+
+def _tefrisli_yazilar(fig, ax, tek_satir, duvar, esyalar, kanatlar) -> None:
+    """İE-54 (D-295): mobilyalı odanın yazısı odanın içinde; duvara, pencere ölçüsüne, mobilyaya ve kapı kanadının yoluna binmeyen, oda
+    ortasına en yakın yere konur. Öyle yer yoksa yazı 0,5 pt adımla küçülür (en az `YAZI_EN_KUCUK_PT`); hiç sığmazsa en az bineni kalır."""
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+    rnd = fig.canvas.get_renderer(); ters = ax.transData.inverted()
+
+    def alan(t):
+        bb = t.get_window_extent(rnd)
+        (x0, y0), (x1, y1) = ters.transform([(bb.x0, bb.y0), (bb.x1, bb.y1)])
+        return min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)
+    engel = unary_union([duvar] + [box(*e["kutu"]) for e in esyalar] + list(kanatlar) + [box(*alan(t)) for t in ax.texts if t.get_color() == PENCERE])
+    for poly, t in tek_satir:
+        bos = poly.difference(engel); x0, y0, x1, y1 = poly.bounds; c = poly.centroid
+        en_iyi = None
+        for fs in [t.get_fontsize() - 0.5 * i for i in range(int((t.get_fontsize() - YAZI_EN_KUCUK_PT) * 2) + 1)]:
+            t.set_fontsize(fs); k = alan(t); w, h = (k[2] - k[0]) / 2 + 2, (k[3] - k[1]) / 2 + 2      # 2 cm nefes payı
+            n, m = int((x1 - x0) / 3) + 1, int((y1 - y0) / 3) + 1
+            for x, y in sorted(((x0 + 3 * i, y0 + 3 * j) for i in range(n) for j in range(m)), key=lambda p: ((p[0] - c.x) ** 2 + (p[1] - c.y) ** 2, p)):
+                tasma = box(x - w, y - h, x + w, y + h).difference(bos).area
+                if en_iyi is None or tasma < en_iyi[0] - 1e-6:
+                    en_iyi = (tasma, x, y, fs)
+                if tasma <= 1e-6:
+                    break
+            if en_iyi[0] <= 1e-6:
+                break
+        t.set_fontsize(en_iyi[3]); t.set_position((en_iyi[1], en_iyi[2]))
 
 
 YAZI_EN_KUCUK_PT = 7.0                           # mahal yazısı en çok bu boya küçülür (pencere ölçüsü yazısının boyu)
