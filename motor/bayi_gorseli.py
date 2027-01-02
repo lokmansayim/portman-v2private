@@ -162,7 +162,7 @@ def plan_gorseli(ie: dict, yol: Path, v: dict | None = None, genislik_px: int = 
             import warnings
             warnings.warn(f"plan görseli: mahal yazısı sığdırılamadı ({type(e).__name__}: {e})")
     if tek_satir:
-        _tefrisli_yazilar(fig, ax, tek_satir, _duvar_ve_pencereler(plan), esyalar, TF.kapi_supurmeleri(plan))
+        _tefrisli_yazilar(fig, ax, tek_satir, _duvar_ve_pencereler(plan), esyalar, [k for ad in sorted(tefrisli) for k in TF.kapi_supurmeleri(plan, ad)])
     yol = Path(yol); yol.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(yol, dpi=100, facecolor="white"); plt.close(fig)
     return yol

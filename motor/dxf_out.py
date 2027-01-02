@@ -807,7 +807,7 @@ class Cizici:
                     elif g.dxf.layer == "PENCERE":              # pencere ölçü yazısı ("120/180") verandaya bakan duvarda mahalin içine düşer (hakem, 29 Ekim)
                         sert.extend(self._pencere_yazilari(g))
         tefrisli = {e["mahal"] for e in self.tefris} if aks else set()
-        kanatlar = [(k[0] + ox, k[1] + oy, k[2] + ox, k[3] + oy) for k in (p.bounds for p in TF.kapi_supurmeleri(self.plan))] if tefrisli else []
+        kanatlar = [(k[0] + ox, k[1] + oy, k[2] + ox, k[3] + oy) for t_ad in sorted(tefrisli) for k in (p.bounds for p in TF.kapi_supurmeleri(self.plan, t_ad))]
         for ad, m, poly, cx, cy, h, rot in yerlesecek:
             alan = f"{m.alan_m2:.2f}".replace(".", ",") + " m²"
             yan = ad in tefrisli                                # İE-54 (D-295): mobilyalı odada ad ve m² yan yana, tek satır (eskizdeki gibi)

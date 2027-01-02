@@ -13,7 +13,7 @@ from pathlib import Path
 
 import ezdxf
 import pytest
-from ezdxf import bbox as ebbox
+from ezdxf import bbox as ebbox, disassemble
 from shapely.geometry import box
 
 from motor import bayi_gorseli as BG, dxf_out, geometry as G, tefris as TF
@@ -51,6 +51,17 @@ def _esyalar(doc) -> dict:
     return out
 
 
+def _yonler(doc) -> dict:
+    """Eşyanın yönü dosyadaki bloktan: sırtının ortası, önünün ortası ve blokta u > 0 yanındaki sırt köşesi (duşta süzgeç köşesi)."""
+    out = {}
+    for e in doc.modelspace().query(f'INSERT[layer=="{DEGER["katman"]}"]'):
+        ad = e.dxf.name.removeprefix("TEFRIS_"); M = e.matrix44()
+        b = TF.BLOKLAR[{v: k for k, v in TF.ADLAR.items()}[ad]]
+        out[ad] = {k: [round(c, 2) + 0.0 for c in tuple(M.transform((u, v, 0)))[:2]]
+                   for k, (u, v) in {"sirt": (0, 0), "on": (0, b["derinlik_cm"]), "sag_sirt": (b["en_cm"] / 2, 0)}.items()}
+    return out
+
+
 def _tum_varliklar(doc) -> list:
     """Mobilya, tarih damgası ve banyonun yazısı dışındaki her varlık (tür, katman, yer, yazı)."""
     al = lambda e, k: e.dxf.get(k) if e.dxf.is_supported(k) else None
@@ -79,9 +90,9 @@ def test_kural_satiri():
 
 
 def test_hedefle_ayni(cizim):
-    """Dosyadan ölçülen üç eşyanın yeri hedefle aynı; fark 0."""
+    """Dosyadan ölçülen üç eşyanın yeri ve yönü hedefle aynı; fark 0."""
     beklenen = json.loads(BEKLENEN.read_text(encoding="utf-8"))
-    assert {EV: {"esyalar": _esyalar(cizim["tefrisli"])}} == beklenen
+    assert {EV: {"esyalar": _esyalar(cizim["tefrisli"]), "yonler": _yonler(cizim["tefrisli"])}} == beklenen
 
 
 def test_onayli_eskizle_ayni_yer(cizim):
@@ -90,6 +101,19 @@ def test_onayli_eskizle_ayni_yer(cizim):
     for ad, k in ESKIZ.items():
         pay = 1.0 if ad == "LAVABO" else 0.35
         assert all(abs(a - b) <= pay for a, b in zip(e[ad], k)), (ad, e[ad], k)
+
+
+def test_onayli_eskizle_ayni_yon(cizim):
+    """Eskizde klozetin ve duşun sırtı vasistasın duvarında, süzgeç sol üst köşede, lavabonun sırtı üst duvarda; klozetin sifon kolu alt
+    yanda (duştan uzakta)."""
+    y = _yonler(cizim["tefrisli"])
+    assert y["KLOZET"]["sirt"][0] == 10.0 < y["KLOZET"]["on"][0] and y["KLOZET"]["sag_sirt"][1] > y["KLOZET"]["sirt"][1]
+    assert y["DUS_TEKNESI"]["sag_sirt"] == [10.0, 441.25] and y["DUS_TEKNESI"]["on"][0] == 90.0
+    assert y["LAVABO"]["sirt"][1] == 441.25 > y["LAVABO"]["on"][1]
+    kol = min(u for q in TF.BLOKLAR["klozet"]["cizgiler"] for u, v in q if v > 18)      # kol, rezervuarın önünde u < 0 yanında
+    assert kol == min(u for q in TF.BLOKLAR["klozet"]["cizgiler"] for u, v in q if 18 < v < 25)
+    suzgec = TF.BLOKLAR["dus"]["cizgiler"][6]                                           # küçük daire
+    assert all(u > 20 and v < 20 for u, v in suzgec)
 
 
 def test_klozet_vasistasin_ortasinda(cizim):
@@ -102,11 +126,20 @@ def test_klozet_vasistasin_ortasinda(cizim):
 
 
 def test_kapi_kanadi_ve_esyalar_degmiyor(cizim):
-    """Bütün kapıların süpürdüğü çeyrek daire ile eşya arasında alan yok; eşyalar birbirine girmiyor, odanın içinde."""
+    """Banyonun kapısının süpürdüğü çeyrek daire ile eşya arasında alan yok; eşyalar birbirine girmiyor, odanın içinde. Hesaplanan
+    kanat, DXF'teki kapı bloğunun kanadıyla aynı yerde (menteşe ve açılış yönü)."""
     plan = G.kur(_ie())
     K = {ad: box(*k) for ad, k in _esyalar(cizim["tefrisli"]).items()}
-    supurme = TF.kapi_supurmeleri(plan)
-    assert len(supurme) == 4
+    supurme = TF.kapi_supurmeleri(plan, "BANYO")
+    assert len(supurme) == 1
+    (kapi,) = [g for e in cizim["tefrisli"].modelspace().query("INSERT") if e.dxf.insert.x < plan.W + 10 for g in e.virtual_entities()
+               if g.dxftype() == "INSERT" and g.dxf.layer == "IC_KAPILAR" and ebbox.extents([g]).extmin.y > 270 and ebbox.extents([g]).extmax.y < 375
+               and ebbox.extents([g]).extmin.x < 180]
+    k = ebbox.extents([kapi]); x0, y0, x1, y1 = supurme[0].bounds
+    assert x0 <= k.extmin.x < x0 + 10 and abs(k.extmin.y - y0) < 5 and abs(k.extmax.y - y1) < 5     # çizilen kanat hesaplananın içinde
+    boylar = [ebbox.extents([g]) for g in disassemble.recursive_decompose([kapi])]
+    kanat = [b for b in boylar if b.has_data and b.size.x > 60 and b.size.y < 10]                    # açık kanadın uzun çizgileri
+    assert kanat and all(y1 - 10 < b.center.y < y1 + 1 for b in kanat)                              # kanat üst uçta: menteşe orada
     for ad, k in K.items():
         assert all(k.intersection(s).area < 1e-6 for s in supurme), ad
         assert k.difference(plan.mahaller["BANYO"].poly.buffer(0.01)).area < 1e-6, ad
@@ -135,7 +168,7 @@ def test_oda_yazisi_esyaya_ve_kapiya_binmiyor(cizim):
     yazilar = [t for t in doc.modelspace().query('TEXT[layer=="ODA_ADLARI"]') if t.dxf.text in ("BANYO", "3,38 m²") and oda.contains(box(
         t.dxf.align_point.x - .1, t.dxf.align_point.y - .1, t.dxf.align_point.x + .1, t.dxf.align_point.y + .1))]
     assert len(yazilar) == 2 and abs(yazilar[0].dxf.align_point.y - yazilar[1].dxf.align_point.y) < 1e-6
-    engel = [box(*k) for k in _esyalar(doc).values()] + TF.kapi_supurmeleri(plan)
+    engel = [box(*k) for k in _esyalar(doc).values()] + TF.kapi_supurmeleri(plan, "BANYO")
     for t in yazilar:
         k = box(*dxf_out.Cizici._yazi_kutusu(t.dxf.text, t.dxf.align_point, t.dxf.height, 0.0))
         assert oda.contains(k) and all(k.intersection(e).area < 1e-6 for e in engel), t.dxf.text
@@ -156,7 +189,7 @@ def test_bayi_gorseli_ayni_yerden(tmp_path, monkeypatch):
     plan = G.kur(_ie()); E = TF.yerlestir(plan)
     (t,) = [t for t in ax.texts if t.get_text().startswith("BANYO")]
     assert t.get_text() == "BANYO · 3,4 m²" and t.get_fontsize() >= BG.YAZI_EN_KUCUK_PT
-    engel = [box(*e["kutu"]) for e in E] + TF.kapi_supurmeleri(plan) + [BG._duvar_ve_pencereler(plan)]
+    engel = [box(*e["kutu"]) for e in E] + TF.kapi_supurmeleri(plan, "BANYO") + [BG._duvar_ve_pencereler(plan)]
     yazilar = [t] + [w for w in ax.texts if w.get_text() == "60x40"]
     assert len(yazilar) == 2
     assert all(kutu(w).intersection(e).area < 1e-6 for w in yazilar for e in engel)
@@ -173,19 +206,36 @@ def test_bloklar_katalogdan():
     assert en == {"klozet": (44.0, 70.4), "dus": (80.0, 80.0), "lavabo": (60.0, 50.0)}
 
 
-def test_denetim_kaymis_esyayi_yakalar(cizim, tmp_path):
-    """Motor'un kaydedilmiş DXF denetimi: klozet 5 cm kaydırılınca, lavabo kapı yoluna konunca, eşya silinince hata."""
-    plan = G.kur(_ie()); limit = plan.W + 150.0
+def _aynala(e):
+    e.dxf.xscale = -e.dxf.xscale
 
-    def boz(ad, islem):
-        doc = ezdxf.readfile(cizim["klasor"] / "a" / "cizim.dxf")
-        (e,) = [e for e in doc.modelspace().query("INSERT") if e.dxf.name == "TEFRIS_" + ad]
-        islem(doc, e)
-        return " ".join(TF.denetle(doc, plan, limit))
+
+def _cevir(e):
+    """Eşyayı kendi kutusunun içinde 180° çevirir: kutu aynı, sırt odaya bakar."""
+    b = ebbox.extents(e.virtual_entities()); ox, oy = b.extmin.x + b.extmax.x, b.extmin.y + b.extmax.y
+    e.dxf.insert = (ox - e.dxf.insert.x, oy - e.dxf.insert.y); e.dxf.rotation = (e.dxf.rotation + 180) % 360
+
+
+@pytest.mark.parametrize("ad, islem, hata", [
+    ("KLOZET", lambda e: e.translate(0, -5, 0), "ortasından 5.00 cm"),
+    ("KLOZET", _cevir, "KLOZET sırtı vasistasın duvarında değil"),
+    ("KLOZET", lambda e: e.translate(4, 0, 0), "KLOZET sırtı vasistasın duvarında değil"),
+    ("DUS_TEKNESI", _aynala, "süzgeci odanın köşesinde değil"),
+    ("DUS_TEKNESI", lambda e: e.translate(8, 0, 0), "DUS_TEKNESI sırtı vasistasın duvarında değil"),
+    ("LAVABO", lambda e: e.translate(0, -60, 0), "kapı kanadı LAVABO"),
+    ("LAVABO", _cevir, "LAVABO sırtı duşun yaslandığı yan duvarda değil"),
+    ("LAVABO", lambda e: e.translate(12, 0, 0), "LAVABO duş ile karşı duvarın ortasında değil"),
+    ("LAVABO", lambda e: (setattr(e.dxf, "xscale", 0.5), setattr(e.dxf, "yscale", 0.5)), "LAVABO katalog boyunda değil"),
+    ("DUS_TEKNESI", lambda e: e.doc.modelspace().delete_entity(e), "Tefriş adedi"),
+])
+def test_denetim_bozuk_esyayi_yakalar(cizim, ad, islem, hata):
+    """Motor'un kaydedilmiş DXF denetimi yeri, yönü, boyu ve adedi ölçer (geometri hakemi, 2 Ocak 2027: yalnız kutu ölçülüyordu)."""
+    plan = G.kur(_ie()); limit = plan.W + 150.0
     assert TF.denetle(cizim["tefrisli"], plan, limit) == []
-    assert "ortasından 5.00 cm" in boz("KLOZET", lambda d, e: e.translate(0, -5, 0))
-    assert "kapı kanadı LAVABO" in boz("LAVABO", lambda d, e: e.translate(0, -60, 0))
-    assert "Tefriş adedi" in boz("DUS_TEKNESI", lambda d, e: d.modelspace().delete_entity(e))
+    doc = ezdxf.readfile(cizim["klasor"] / "a" / "cizim.dxf")
+    (e,) = [e for e in doc.modelspace().query("INSERT") if e.dxf.name == "TEFRIS_" + ad]
+    islem(e)
+    assert hata in " ".join(TF.denetle(doc, plan, limit))
 
 
 def test_depoda_baska_ev_tasimiyor():
@@ -222,3 +272,13 @@ def test_kurali_olmayan_banyo_acik_hata(tmp_path):
         with pytest.raises(G.IsEmriHatasi, match="kural yok"):
             dxf_out.uret(ie, k, ad_govde="cizim")
         assert not list(k.glob("*.pdf")) and not list(k.glob("*.dxf"))
+
+
+def test_disari_acilan_kapida_acik_hata(tmp_path):
+    """Banyo kapısı hole açılırsa önünde bırakılacak boşluk için ölçü yok: kural yok, dosya yazılmaz (geometri hakemi, 2 Ocak 2027)."""
+    ie = _ie()
+    (k,) = [a for a in ie["acikliklar"] if a["tur"] == "ic_kapi" and "BANYO" in a["arasi"]]
+    k["arasi"] = k["arasi"][::-1]
+    with pytest.raises(G.IsEmriHatasi, match="odaya açılan iç kapı değil.*kural yok"):
+        dxf_out.uret(ie, tmp_path, ad_govde="cizim")
+    assert not list(tmp_path.glob("*.pdf")) and not list(tmp_path.glob("*.dxf"))

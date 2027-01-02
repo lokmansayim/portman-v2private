@@ -67,8 +67,21 @@ def kanat_alani(pano, ac) -> Polygon:
     return Polygon(P if d.yon == "x" else [(b, a) for a, b in P])
 
 
-def kapi_supurmeleri(plan) -> list:
-    return [kanat_alani(p, a) for p in plan.panolar for a in p.aciklar if a.tur in ("ic_kapi", "dis_kapi") and a.icine_normal]
+def oda_kapilari(plan, ad: str) -> list:
+    """Odanın duvarındaki kapı ve geçişler: [(pano, açıklık)]."""
+    return [(p, a) for p in plan.panolar for a in p.aciklar if a.tur != "pencere" and ad in (a.arasi or (a.mahal,))]
+
+
+def kapi_supurmeleri(plan, ad: str) -> list:
+    """Odaya açılan iç kapıların kanat alanları (tefrişli odanın her kapısı böyledir, `_kapilar_uygun`)."""
+    return [kanat_alani(p, a) for p, a in oda_kapilari(plan, ad) if a.tur == "ic_kapi" and a.icine_normal]
+
+
+def _kapilar_uygun(plan, ad: str, m) -> bool:
+    """Onaylı örnekte banyonun kapıları iç kapıdır ve odaya açılır. Dışarı açılan kapının, geçişin ve dış kapının önünde bırakılacak boşluk
+    için ölçü yok: kural yok (geometri hakemi, 2 Ocak 2027: dışarı açılan kapıda lavabo boşluğun önüne geliyordu)."""
+    K = oda_kapilari(plan, ad)
+    return bool(K) and all(a.tur == "ic_kapi" and a.icine_normal and m.poly.buffer(1e-3).contains(kanat_alani(p, a)) for p, a in K)
 
 
 def _banyo(plan, ad: str, m) -> list:
@@ -88,7 +101,9 @@ def _banyo(plan, ad: str, m) -> list:
     dikey = ic[1] == "x"                                                       # vasistasın duvarı düşey mi
     duvar = {"+x": x0, "-x": x1, "+y": y0, "-y": y1}[ic]
     s0, s1 = (y0, y1) if dikey else (x0, x1)                                   # vasistasın duvarı boyunca odanın iki ucu
-    supurme = kapi_supurmeleri(plan)
+    if not _kapilar_uygun(plan, ad, m):
+        raise hata("kapılardan biri odaya açılan iç kapı değil")
+    supurme = kapi_supurmeleri(plan, ad)
     oda = box(x0, y0, x1, y1).buffer(1e-6)
 
     def uygun(e, konan):
@@ -139,35 +154,60 @@ def yerlestir(plan) -> list:
 
 
 def denetle(doc, plan, limit: float) -> list:
-    """Kaydedilmiş DXF'ten mobilya denetimi (K23): her odada üç eşya; oda içinde, duvarına dayalı; klozetin ortası vasistasın ortasında;
-    eşyalar birbirine ve kapı kanadına değmiyor. Eşyanın kutusu dosyadaki çizgilerinden ölçülür, yerleşim hesabından okunmaz."""
+    """Kaydedilmiş DXF'ten mobilya denetimi (K23): her odada üç eşya, katalog boyunda; oda içinde; birbirine ve kapı kanadına değmiyor;
+    klozet ve duşun sırtı vasistasın duvarında, lavabonun sırtı duşun yaslandığı yan duvarda; klozetin ortası vasistasın ortasında; duşun
+    süzgeci odanın köşesinde. Kutu dosyadaki çizgilerden, sırt ve yön dosyadaki bloğun dönüşümünden ölçülür; yerleşim hesabı okunmaz."""
     from ezdxf import bbox as ebbox
     hatalar, dosyada = [], []
+    ters = {v: k for k, v in ADLAR.items()}
+    pay = KURAL["duvara_dayanma_cm"]
     for e in doc.modelspace().query(f'INSERT[layer=="{KURAL["katman"]}"]'):
         b = ebbox.extents(e.virtual_entities())
         if b.extmin.x <= limit:
-            dosyada.append((e.dxf.name.removeprefix("TEFRIS_"), box(b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y)))
-    supurme = kapi_supurmeleri(plan)
+            dosyada.append((e.dxf.name.removeprefix("TEFRIS_"), box(b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y), e.matrix44()))
     odalar = [(ad, m) for ad, m in plan.mahaller.items() if m.tur in istenen(plan.is_emri)]
     if len(dosyada) != len(ADLAR) * len(odalar):
         hatalar.append(f"Tefriş adedi dosyada {len(dosyada)} / beklenen {len(ADLAR) * len(odalar)}")
     for ad, m in odalar:
-        odada = [(t, k) for t, k in dosyada if k.centroid.within(m.poly)]
-        if sorted(t for t, _ in odada) != sorted(ADLAR.values()):
-            hatalar.append(f"Tefriş {ad}: odadaki eşya {sorted(t for t, _ in odada)} / beklenen {sorted(ADLAR.values())}")
-        for i, (t, k) in enumerate(odada):
+        odada = [(t, k, M) for t, k, M in dosyada if k.centroid.within(m.poly)]
+        if sorted(t for t, _, _ in odada) != sorted(ADLAR.values()):
+            hatalar.append(f"Tefriş {ad}: odadaki eşya {sorted(t for t, _, _ in odada)} / beklenen {sorted(ADLAR.values())}")
+            continue
+        if not _kapilar_uygun(plan, ad, m):
+            hatalar.append(f"Tefriş {ad}: kapılardan biri odaya açılan iç kapı değil")
+        supurme = kapi_supurmeleri(plan, ad)
+        for i, (t, k, M) in enumerate(odada):
             if k.difference(m.poly.buffer(1e-3)).area > 1e-6:
                 hatalar.append(f"Tefriş {ad}: {t} odanın dışına taşıyor")
-            if k.distance(m.poly.exterior) > KURAL["duvara_dayanma_cm"]:
-                hatalar.append(f"Tefriş {ad}: {t} duvara dayanmıyor")
+            blok = BLOKLAR[ters[t]]
+            if any(abs(a - b) > 0.1 for a, b in zip(sorted((k.bounds[2] - k.bounds[0], k.bounds[3] - k.bounds[1])), sorted((blok["en_cm"], blok["derinlik_cm"])))):
+                hatalar.append(f"Tefriş {ad}: {t} katalog boyunda değil")
             if any(k.intersection(s).area > 1e-6 for s in supurme):
                 hatalar.append(f"Tefriş {ad}: kapı kanadı {t} eşyasına değiyor")
-            hatalar += [f"Tefriş {ad}: {t} ile {t2} çakışıyor" for t2, k2 in odada[i + 1:] if k.intersection(k2).area > 1e-6]
-        for t, k in odada:
-            if t != ADLAR["klozet"]:
-                continue
-            for p, a in ((p, a) for p in plan.panolar for a in p.aciklar if a.tur == "pencere" and a.mahal == ad):
-                fark = abs((k.centroid.y if p.duvar.yon == "y" else k.centroid.x) - sum(p.bosluk(a)) / 2)
-                if fark > KURAL["klozet_vasistas_kacma_cm"]:
-                    hatalar.append(f"Tefriş {ad}: klozetin ortası vasistasın ortasından {fark:.2f} cm kaçık")
+            hatalar += [f"Tefriş {ad}: {t} ile {t2} çakışıyor" for t2, k2, _ in odada[i + 1:] if k.intersection(k2).area > 1e-6]
+        (p, a), = [(p, a) for p in plan.panolar for a in p.aciklar if a.tur == "pencere" and a.mahal == ad]
+        x0, y0, x1, y1 = m.poly.bounds
+        ic = _TERS[a.disari_normal]
+        M = {ters[t]: M for t, _, M in odada}
+        nokta = lambda tur, u, v: tuple(M[tur].transform((u, v, 0.0)))[:2]
+        # odanın çerçevesi: d = vasistasın duvarından uzaklık, s = o duvar boyunca yer; u0…u1 = duvarın odadaki iki ucu
+        cerceve = {"+x": lambda q: (q[0] - x0, q[1]), "-x": lambda q: (x1 - q[0], q[1]), "+y": lambda q: (q[1] - y0, q[0]), "-y": lambda q: (y1 - q[1], q[0])}[ic]
+        uclar, boy = ((y0, y1), x1 - x0) if ic[1] == "x" else ((x0, x1), y1 - y0)
+        en, der = BLOKLAR["dus"]["en_cm"], BLOKLAR["dus"]["derinlik_cm"]
+        for tur in ("klozet", "dus"):
+            (d0, _), (d1, _) = cerceve(nokta(tur, 0, 0)), cerceve(nokta(tur, 0, BLOKLAR[tur]["derinlik_cm"]))
+            if abs(d0) > pay or d1 < d0:
+                hatalar.append(f"Tefriş {ad}: {ADLAR[tur]} sırtı vasistasın duvarında değil")
+        fark = abs(cerceve(nokta("klozet", 0, 0))[1] - sum(p.bosluk(a)) / 2)
+        if fark > KURAL["klozet_vasistas_kacma_cm"]:
+            hatalar.append(f"Tefriş {ad}: klozetin ortası vasistasın ortasından {fark:.2f} cm kaçık")
+        suzgec = cerceve(nokta("dus", en / 2, 0))                              # süzgeç blokta u > 0 yanında, sırtta
+        uc = min(uclar, key=lambda u: abs(u - suzgec[1]))
+        if abs(suzgec[0]) > pay or abs(suzgec[1] - uc) > pay:
+            hatalar.append(f"Tefriş {ad}: duşun süzgeci odanın köşesinde değil")
+        (d0, s0), (_, s1) = cerceve(nokta("lavabo", 0, 0)), cerceve(nokta("lavabo", 0, 1))
+        if abs(s0 - uc) > pay or (s1 - s0) * (sum(uclar) / 2 - uc) <= 0:
+            hatalar.append(f"Tefriş {ad}: LAVABO sırtı duşun yaslandığı yan duvarda değil")
+        if abs(d0 - (der + boy) / 2) > pay:
+            hatalar.append(f"Tefriş {ad}: LAVABO duş ile karşı duvarın ortasında değil")
     return hatalar
