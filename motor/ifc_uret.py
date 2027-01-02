@@ -408,19 +408,24 @@ def _kirma_girdisi(plan, ie: dict) -> dict:
             km = None
             uyari.append(f"makas yeri: yükleme listesi yazılmıyor ({e.neden}); 3D'de makas yok")
         if km is not None:
+            # BK-169 (D-289): mahya y boyuncayken listenin planı 90° dönmüştür (BK-45, `kirma_makas › mahya`); makas da döner. Bugün yalnız
+            # `genis_pencere_makasi` yazan evde: işareti 3D hiç okumuyordu, anahtarsız evlerin 3D'si bu işte değişmez (ayrı iş; BK-169 › Kapsam dışı)
+            donuk = km.get("mahya") == "y" and CP.genis_pencere_makasi(ie)
+            m0, n0, m1, n1 = (gy0, gx0, gy1, gx1) if donuk else (gx0, gy0, gx1, gy1)     # m: mahya boyunca, n: mahyaya dik
+            P = (lambda m, n: (n, m)) if donuk else (lambda m, n: (m, n))                # noqa: E731
+            ilk, uc_adi = ("ön", ("ön uç", "arka uç")) if donuk else ("sol", ("sol uç", "sağ uç"))
             ax = km["ana_x_cm"]
             for x in ax:
                 makaslar.append({"rol": "ana", "kalem": "Makas (ana, mahyaya dik)", "konum": x,
-                                 "ust": [(x, gy0 - s), (x, gy1 + s)], "alt": [(x, gy0), (x, gy1)]})
+                                 "ust": [P(x, n0 - s), P(x, n1 + s)], "alt": [P(x, n0), P(x, n1)]})
             for u in km["uclar"]:
-                sol = u["uc"] == "sol"
-                kx, xf, yon, uc = (gx0, ax[0], -1.0, "sol uç") if sol else (gx1, ax[-1], 1.0, "sağ uç")
+                kx, xf, yon, uc = (m0, ax[0], -1.0, uc_adi[0]) if u["uc"] == ilk else (m1, ax[-1], 1.0, uc_adi[1])
                 for y in u["kisa_y_cm"]:
                     makaslar.append({"rol": "kisa", "kalem": f"Makas (kısa, {uc})", "konum": y,
-                                     "ust": [(kx + yon * s, y), (xf, y)], "alt": [(kx, y), (xf, y)]})
-                for ky, yk, yd in ((gy0, u["kisa_y_cm"][0], -1.0), (gy1, u["kisa_y_cm"][-1], 1.0)):
+                                     "ust": [P(kx + yon * s, y), P(xf, y)], "alt": [P(kx, y), P(xf, y)]})
+                for ky, yk, yd in ((n0, u["kisa_y_cm"][0], -1.0), (n1, u["kisa_y_cm"][-1], 1.0)):
                     makaslar.append({"rol": "capraz", "kalem": f"Makas (çapraz, kırma, {uc})", "konum": yk,
-                                     "ust": [(kx + yon * s, ky + yd * s), (xf, yk)], "alt": [(kx, ky), (xf, yk)]})
+                                     "ust": [P(kx + yon * s, ky + yd * s), P(xf, yk)], "alt": [P(kx, ky), P(xf, yk)]})
     return {"tanim": t, "tip": "tek_uclu" if t["kalkanlar"] else "iki_uclu", "makaslar": makaslar, "uyari": uyari}
 
 

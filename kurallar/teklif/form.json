@@ -95,6 +95,17 @@
   "ek_basligi": "EK-1 · MALZEME LİSTESİ",
   "alt_yazi": "teklif ve satış onay formu"
  },
+ "ek1_verilmez": {
+  "aciklama": "Bayiye malzeme listesi (Ek-1) verilmez: form 2 sayfadır, 1. sayfa teklif, 2. sayfa Motor'un ön onay paftası. Ürün tanımı `urun_basi` ile başlayan ve tarihi `baslangic` ya da sonrası olan bayi formunda, girdinin yazmadığı `ekler` bu değerlerle dolar; girdinin yazdığı ek aynen durur (ör. Lokman bir eve listeyi isterse `malzeme_listesi: true`). Eski tarihli formlar aynen. Tek kat çeliğin eşi form_celik.json › ek1_verilmez (D-291).",
+  "urun_basi": "Tek Kat",
+  "baslangic": "2026-12-30",
+  "ekler": {"on_onay_paftasi": true, "malzeme_listesi": false},
+  "kaynak": "Lokman, 30 Aralık 2026 12:46:35 UTC (cmsg_01UAFvcnfVuTR1wfFux5fQPPHzikdVznZ8zqwfQVhyJ82E): \"Tek Kat Prefabrik'tede ilk 2 Sayfa\"; 12:45:44 UTC: \"malzeme listesini vermeyelim sağdan soldan fiyat almasınlar\"; mühür kartı 12:49:23 UTC: \"Evet, mührü aç ve işle\"",
+  "durum": "Lokman'ın sözü",
+  "karar": "D-292",
+  "kod": "araclar/teklif_pdf.py › ek1_varsayilani",
+  "test": "testler/test_teklif_bayi_formu_ekler.py › test_tek_kat_prefabrikte_iki_sayfa"
+ },
  "alici_ait_satiri": {
   "aciklama": "Alıcıya ait kalem (İş Emri'nin alici_ait.kalemler'i) 04'te hangi standart satırı kapatır (araclar/teklif_pdf.py › alici_satiri, teknik_kapsam_cikan). Kalemin adı (küçük harfle) bir satırın sözcüklerinden birini taşıyorsa o satır 04'ten çıkar, kalem 05'in kırmızı bölümüne satırın adıyla girer; adı bir satırın adının başı olan kalem de o satırı kapatır (eski kural). 'cati_kaplamasi' sözcüklerinden birini taşıyan kalemde 'Çatı Şekli' satırı kalır, yalnız şekli yazar (kaplama ve rengi yazılmaz). Hiçbirini taşımayan kalem (mastik, tavan alçıpanı) satır kapatmaz, 05'e yazıldığı gibi girer. 04'te değeri 'Alıcıya ait' olan satırı kapatan kalem yoksa form durur. Son denetim: 05'teki kalem 04'te bir satırın adı ya da yazısı olarak yazıyorsa form durur (kapsam_disi_denetle).",
   "dayanak": "Lokman, 11 Aralık 2026 14:43:56 UTC: \"lakin PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığı altındaki Alıcıya ait yazan satırlarıda kardırman gerekiyor yoksa mükerrer işlem yaparız\"; 20 Aralık 2026 06:17:06 UTC: \"bak devamlı mükerrer iş yapıyorsun bunu koda almıştık kaç sefer uyardım KAPSAM DIŞI İŞLERE KALEMLERİ EKLEDİSYSEK kafa karışıklığı olmasın PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLER başlığından bu satırları çıkar\" (D-234).",

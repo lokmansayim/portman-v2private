@@ -1,0 +1,25 @@
+{
+ "kaynak": "D-289 (BK-169): Lokman kartı 30 Aralık 2026 10:02:03 UTC \"Evet, yalnız bu iki evde\"; onaylı eskiz PF Portman_Proje_Dosyalari/Motor_Bakim/2026-12-30_kirma_kisa_kenar_180/kisa_makas_ESKIZ_r01.png",
+ "evler": {
+  "D289_TK27_134m2_is_emri.json": {
+   "ana_x_cm": [133.5, 259.0, 384.5, 510.0, 635.5, 761.0, 886.5, 1012.0, 1137.5],
+   "kisa_y_cm": {"sol": [133.5, 267.0, 392.5, 518.0, 643.5, 769.0, 902.5], "sağ": [133.5, 267.0, 392.5, 518.0, 643.5, 769.0, 902.5]},
+   "pencere_ortasi_cm": {"sağ": [392.5]},
+   "yeni_makas_3b_cm": [[1271.0, 392.5], [1137.5, 392.5]],
+   "makas": {"ana": 9, "kisa": 14, "capraz": 4},
+   "anahtarsiz_hata": "sağ uçta bant ya da kısa makas arası 251 cm"
+  },
+  "D289_TK28_100m2_is_emri.json": {
+   "ana_x_cm": [133.5, 259.0, 321.75, 447.25, 510.0, 635.5, 698.25],
+   "kisa_y_cm": {"ön": [133.5, 267.0, 392.5, 518.0, 643.5, 777.0], "arka": [321.75, 392.5, 518.0, 588.75]},
+   "pencere_ortasi_cm": {"ön": [267.0]},
+   "yeni_makas_3b_cm": [[267.0, 0.0], [267.0, 133.5]],
+   "makas": {"ana": 7, "kisa": 10, "capraz": 4},
+   "anahtarsiz_hata": "ön uçta bant ya da kısa makas arası 259 cm"
+  }
+ },
+ "onayli_ornekler": {
+  "is_emri/adaylar/PA24.json": {"olcu": "180x210", "pano_cm": [135.5, 386.5], "makas_cm": 261.0},
+  "araclar/paket/girdi/TK22_r02_rehber.json": {"olcu": "200x150", "pano_cm": [135.5, 386.5], "makas_cm": 261.0}
+ }
+}

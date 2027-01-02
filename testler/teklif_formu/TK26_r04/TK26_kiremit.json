@@ -1,0 +1,1052 @@
+{
+ "sema": "portman.yapi_tanimi/0.5-taslak",
+ "kod": "TK-26",
+ "ad": "Tek kat çelik, 3+1, köşe verandalı, dış duvar 140, 117 m² (Hüma Çelik Prefabrik)",
+ "musteri_adi": "Hüma Çelik Prefabrik",
+ "aile": "tek_kat_celik",
+ "paket": "proje",
+ "birim": "cm",
+ "kat": "zemin",
+ "kaynak": {
+  "cizim": "Bayinin 29 Aralık 2026'da gelen kat planı görseli (Hüma Çelik Prefabrik, 'SATILMIŞ DURUMLU / 117 m²', tek JPEG). Ölçüler görseldeki yazılardan: dış 1087 × 1077; üst zincir 324 + 126 + 126 + 188 + 324; sol 382 + 444 + 251; sağ 382 + 314 + 382; alt 632 (verandanın boyu), 183 (holün eni), 454 (salon). Zincirler dış yüzden aksa ve akstan aksadır (toplamları dış ölçüyü verir). Karkas kaplamalı ölçüden iki yanda 3 cm düşülerek 1081 × 1071.",
+  "koordinat": "Köken: x = 0 batı duvarının, y = 0 güney duvarının karkas dış yüzü; +x doğu, +y kuzey (görselin üstü kuzey alındı).",
+  "okunmayanlar": "Ölçü yazısı olmayan yerler görselin piksellerinden: ıslak hacim sırasının derinliği (aks 256), yatak odası 3'ün kapı duvarı (hol duvarından 63), açıklıkların yeri, baca (50 × 50). Mutfağın veranda camında ölçü yazısı yok; ölçüyü Lokman verdi (120/120 sürgülü). Salonun kapısında kanat çizili değil. Çatı, kaplama, malzeme ve renk bilgisi yok."
+ },
+ "kat_yuksekligi": 280,
+ "teknik_ozellikler": {
+  "Bina yüksekliği": "2800 mm",
+  "Dış duvarlar": "140 mm",
+  "İç duvarlar": "80 mm",
+  "İç cephe kaplaması": "OSB + alçıpan",
+  "Pencere detay": "alıcıya ait",
+  "Vitrifiye": "alıcıya ait",
+  "Dış cephe boya": "alıcıya ait",
+  "İç cephe boya": "alıcıya ait"
+ },
+ "aciklama_notlari": [
+  "Vitrifiye alıcıya ait.",
+  "Pencereler alıcıya ait.",
+  "Boya grubu alıcıya ait."
+ ],
+ "kapsam": {
+  "pencere": false,
+  "boya": false,
+  "vitrifiye": false,
+  "kaynak": "Lokman, 29 Aralık 2026 08:14:33 UTC: Bayi Talebi İle Paketten Çıkarılanlar: Vitrifiye, Pencereler, Boya Grubu"
+ },
+ "yuz_kaplamalari": {
+  "dis": {
+   "kalinlik": 3.0,
+   "malzeme": [
+    "boardex"
+   ],
+   "not": "Rüstem Bey 98 m² ve Tatar Grup 92,5 m² çelik evlerindeki gibi"
+  },
+  "ic": {
+   "kalinlik": 2.35,
+   "malzeme": [
+    "osb",
+    "alcipan"
+   ],
+   "not": "OSB 11 mm + alçıpan 12,5 mm; aynı iki evdeki gibi"
+  }
+ },
+ "duvar_siniflari": {
+  "dis": {
+   "ad": "bina dış duvarı",
+   "profil": "140x45x1,2",
+   "yalitim": true,
+   "yuz": {
+    "ic": "ic",
+    "dis": "dis",
+    "veranda": "dis"
+   },
+   "not": "Lokman, 29 Aralık 2026 08:14:33 UTC: Dış duvarlar: 140 lık; et kalınlığı yazılmadı (1,2: kitabın varsayılanı)"
+  },
+  "ic": {
+   "ad": "iç duvar",
+   "profil": "80x45x1,2",
+   "yalitim": true,
+   "yuz": {
+    "ic": "ic"
+   },
+   "not": "80 mm (kitabın varsayılanı); Lokman, 29 Aralık 2026 08:14:33 UTC: İç duvarlar OSB"
+  },
+  "kolon": {
+   "ad": "veranda kolonu",
+   "profil": "100x100",
+   "yalitim": false,
+   "yuz": {
+    "veranda": "dis",
+    "dis": "dis"
+   },
+   "not": "görselde 100/100, 2800"
+  },
+  "baca": {
+   "ad": "baca",
+   "profil": "80x45x0,8",
+   "yalitim": false,
+   "yuz": {
+    "ic": "ic"
+   },
+   "not": "KT-01'deki gibi: dış karkas"
+  }
+ },
+ "duvarlar": [
+  {
+   "ad": "W01",
+   "sinif": "dis",
+   "kutu": [
+    0,
+    1057,
+    1081,
+    1071
+   ],
+   "yukseklik": 280,
+   "not": "kuzey"
+  },
+  {
+   "ad": "W02",
+   "sinif": "dis",
+   "kutu": [
+    0,
+    255,
+    14,
+    1057
+   ],
+   "yukseklik": 280,
+   "not": "batı"
+  },
+  {
+   "ad": "W03",
+   "sinif": "dis",
+   "kutu": [
+    1067,
+    14,
+    1081,
+    1057
+   ],
+   "yukseklik": 280,
+   "not": "doğu"
+  },
+  {
+   "ad": "W04",
+   "sinif": "dis",
+   "kutu": [
+    0,
+    241,
+    622.5,
+    255
+   ],
+   "yukseklik": 280,
+   "not": "güney: mutfak ve hol, verandaya bakar"
+  },
+  {
+   "ad": "W05",
+   "sinif": "dis",
+   "kutu": [
+    622.5,
+    0,
+    1081,
+    14
+   ],
+   "yukseklik": 280,
+   "not": "güney: salon"
+  },
+  {
+   "ad": "W06",
+   "sinif": "dis",
+   "kutu": [
+    622.5,
+    14,
+    636.5,
+    255
+   ],
+   "yukseklik": 280,
+   "not": "salonun verandaya bakan batı duvarı"
+  },
+  {
+   "ad": "W07",
+   "sinif": "ic",
+   "kutu": [
+    625.5,
+    255,
+    633.5,
+    688.5
+   ],
+   "yukseklik": 280,
+   "not": "hol ile salon ve yatak odası 2 arası"
+  },
+  {
+   "ad": "W08",
+   "sinif": "ic",
+   "kutu": [
+    625.5,
+    688.5,
+    1067,
+    696.5
+   ],
+   "yukseklik": 280,
+   "not": "yatak odası 2 ile 3 arası"
+  },
+  {
+   "ad": "W09",
+   "sinif": "ic",
+   "kutu": [
+    14,
+    688.5,
+    450.5,
+    696.5
+   ],
+   "yukseklik": 280,
+   "not": "mutfak ile yatak odası 1 ve hol arası"
+  },
+  {
+   "ad": "W10",
+   "sinif": "ic",
+   "kutu": [
+    442.5,
+    255,
+    450.5,
+    688.5
+   ],
+   "yukseklik": 280,
+   "not": "mutfak ile hol arası"
+  },
+  {
+   "ad": "W11",
+   "sinif": "ic",
+   "kutu": [
+    317,
+    696.5,
+    325,
+    1057
+   ],
+   "yukseklik": 280,
+   "not": "yatak odası 1'in doğu duvarı"
+  },
+  {
+   "ad": "W12",
+   "sinif": "ic",
+   "kutu": [
+    325,
+    814,
+    764,
+    822
+   ],
+   "yukseklik": 280,
+   "not": "kiler, WC ve banyo ile hol arası"
+  },
+  {
+   "ad": "W13",
+   "sinif": "ic",
+   "kutu": [
+    442.5,
+    822,
+    450.5,
+    1057
+   ],
+   "yukseklik": 280,
+   "not": "kiler ile WC arası"
+  },
+  {
+   "ad": "W14",
+   "sinif": "ic",
+   "kutu": [
+    568,
+    822,
+    576,
+    1057
+   ],
+   "yukseklik": 280,
+   "not": "WC ile banyo arası"
+  },
+  {
+   "ad": "W15",
+   "sinif": "ic",
+   "kutu": [
+    756,
+    822,
+    764,
+    1057
+   ],
+   "yukseklik": 280,
+   "not": "banyo ile yatak odası 3 arası"
+  },
+  {
+   "ad": "W16",
+   "sinif": "ic",
+   "kutu": [
+    688.5,
+    696.5,
+    696.5,
+    814
+   ],
+   "yukseklik": 280,
+   "not": "hol ile yatak odası 3 arası"
+  },
+  {
+   "ad": "W17",
+   "sinif": "ic",
+   "kutu": [
+    633.5,
+    375,
+    1067,
+    383
+   ],
+   "yukseklik": 280,
+   "not": "yatak odası 2 ile salon arası"
+  },
+  {
+   "ad": "BACA",
+   "sinif": "baca",
+   "kutu": [
+    821,
+    325,
+    871,
+    375
+   ],
+   "yukseklik": 280,
+   "ust_kot": 530.0,
+   "not": "görselde 'Baca', yaklaşık 50 × 50; üst kotu çatı aşamasında"
+  },
+  {
+   "ad": "KLN1",
+   "sinif": "kolon",
+   "kutu": [
+    0,
+    0,
+    10,
+    10
+   ],
+   "yukseklik": 270,
+   "kaplama_yuksekligi": 270,
+   "not": "verandanın güneybatı köşe kolonu (görselde 100/100, 2800)"
+  },
+  {
+   "ad": "KLN2",
+   "sinif": "kolon",
+   "kutu": [
+    379,
+    0,
+    389,
+    10
+   ],
+   "yukseklik": 270,
+   "kaplama_yuksekligi": 270,
+   "not": "verandanın ara kolonu (görselde 100/100, 2800; kirişler 3720 ve 2410)"
+  }
+ ],
+ "mahaller": [
+  {
+   "ad": "Yatak Odası 1",
+   "nokta": [
+    160,
+    900
+   ],
+   "sinif": "ic",
+   "islev": [
+    "yatak_odasi"
+   ],
+   "etiket_m2": 12.0
+  },
+  {
+   "ad": "KİLER",
+   "nokta": [
+    384,
+    950
+   ],
+   "sinif": "ic",
+   "islev": [
+    "depo"
+   ],
+   "etiket_m2": 2.0
+  },
+  {
+   "ad": "WC",
+   "nokta": [
+    509,
+    950
+   ],
+   "sinif": "ic",
+   "islev": [
+    "banyo"
+   ],
+   "etiket_m2": 2.0,
+   "islak": true
+  },
+  {
+   "ad": "Banyo",
+   "nokta": [
+    666,
+    950
+   ],
+   "sinif": "ic",
+   "islev": [
+    "banyo"
+   ],
+   "etiket_m2": 3.0,
+   "islak": true
+  },
+  {
+   "ad": "Yatak Odası 3",
+   "nokta": [
+    900,
+    860
+   ],
+   "sinif": "ic",
+   "islev": [
+    "yatak_odasi"
+   ],
+   "etiket_m2": 13.0
+  },
+  {
+   "ad": "Hol",
+   "nokta": [
+    540,
+    560
+   ],
+   "sinif": "ic",
+   "islev": [
+    "hol"
+   ],
+   "etiket_m2": 6.0
+  },
+  {
+   "ad": "Mutfak",
+   "nokta": [
+    220,
+    480
+   ],
+   "sinif": "ic",
+   "islev": [
+    "mutfak"
+   ],
+   "etiket_m2": 20.0
+  },
+  {
+   "ad": "Yatak Odası 2",
+   "nokta": [
+    850,
+    535
+   ],
+   "sinif": "ic",
+   "islev": [
+    "yatak_odasi"
+   ],
+   "etiket_m2": 14.0
+  },
+  {
+   "ad": "Salon",
+   "nokta": [
+    850,
+    190
+   ],
+   "sinif": "ic",
+   "islev": [
+    "salon"
+   ],
+   "etiket_m2": 17.0
+  },
+  {
+   "ad": "Veranda",
+   "poligon": [
+    [
+     0,
+     0
+    ],
+    [
+     622.5,
+     0
+    ],
+    [
+     622.5,
+     241
+    ],
+    [
+     0,
+     241
+    ]
+   ],
+   "sinif": "veranda",
+   "islev": [
+    "veranda"
+   ],
+   "etiket_m2": 16.0,
+   "not": "güneybatı köşesinde, gövdenin içinde; 632 × 251"
+  }
+ ],
+ "acikliklar": [
+  {
+   "ad": "P1",
+   "tur": "pencere",
+   "duvar": "W01",
+   "bas": 358.5,
+   "en": 50,
+   "yuk": 50,
+   "alt": 160,
+   "mahal": "KİLER",
+   "etiket": "50/50",
+   "not": ""
+  },
+  {
+   "ad": "P2",
+   "tur": "pencere",
+   "duvar": "W01",
+   "bas": 484,
+   "en": 50,
+   "yuk": 50,
+   "alt": 160,
+   "mahal": "WC",
+   "etiket": "50/50",
+   "not": ""
+  },
+  {
+   "ad": "P3",
+   "tur": "pencere",
+   "duvar": "W01",
+   "bas": 609.5,
+   "en": 50,
+   "yuk": 50,
+   "alt": 160,
+   "mahal": "Banyo",
+   "etiket": "50/50",
+   "not": ""
+  },
+  {
+   "ad": "P4",
+   "tur": "pencere",
+   "duvar": "W02",
+   "bas": 820,
+   "en": 120,
+   "yuk": 120,
+   "alt": 90,
+   "mahal": "Yatak Odası 1",
+   "etiket": "120/120",
+   "not": ""
+  },
+  {
+   "ad": "P5",
+   "tur": "pencere",
+   "duvar": "W02",
+   "bas": 376.5,
+   "en": 120,
+   "yuk": 120,
+   "alt": 90,
+   "mahal": "Mutfak",
+   "etiket": "120/120",
+   "not": ""
+  },
+  {
+   "ad": "P6",
+   "tur": "pencere",
+   "duvar": "W03",
+   "bas": 820,
+   "en": 120,
+   "yuk": 120,
+   "alt": 90,
+   "mahal": "Yatak Odası 3",
+   "etiket": "120/120",
+   "not": ""
+  },
+  {
+   "ad": "P7",
+   "tur": "pencere",
+   "duvar": "W03",
+   "bas": 488,
+   "en": 120,
+   "yuk": 120,
+   "alt": 90,
+   "mahal": "Yatak Odası 2",
+   "etiket": "120/120",
+   "not": ""
+  },
+  {
+   "ad": "P8",
+   "tur": "pencere",
+   "duvar": "W03",
+   "bas": 130.5,
+   "en": 120,
+   "yuk": 120,
+   "alt": 90,
+   "mahal": "Salon",
+   "etiket": "120/120",
+   "not": ""
+  },
+  {
+   "ad": "P9",
+   "tur": "pencere",
+   "duvar": "W05",
+   "bas": 791.75,
+   "en": 120,
+   "yuk": 120,
+   "alt": 90,
+   "mahal": "Salon",
+   "etiket": "120/120",
+   "not": "Lokman, 29 Aralık 2026 08:50:52 UTC: müşteri tüm pencereleri 120/120 istemiş; tam ortada (08:19:45)"
+  },
+  {
+   "ad": "P10",
+   "tur": "pencere",
+   "duvar": "W04",
+   "bas": 168.25,
+   "en": 120,
+   "yuk": 120,
+   "alt": 90,
+   "mahal": "Mutfak",
+   "etiket": "120/120",
+   "not": "Lokman, 29 Aralık 2026 08:50:52 UTC: müşteri tüm pencereleri 120/120 istemiş; verandaya açılan, tam ortada, sürgülü (08:19:21)",
+   "acilis": "surgulu"
+  },
+  {
+   "ad": "K1",
+   "tur": "dis_kapi",
+   "duvar": "W04",
+   "bas": 459,
+   "en": 100,
+   "yuk": 210,
+   "mentese": "bas",
+   "acilim": "ust",
+   "mahal": "Hol",
+   "not": "giriş kapısı; görselde 'Çelik'"
+  },
+  {
+   "ad": "K2",
+   "tur": "ic_kapi",
+   "duvar": "W12",
+   "bas": 338.5,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "bas",
+   "acilim": "ust",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "KİLER",
+   "not": ""
+  },
+  {
+   "ad": "K3",
+   "tur": "ic_kapi",
+   "duvar": "W12",
+   "bas": 464,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "bas",
+   "acilim": "ust",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "WC",
+   "not": ""
+  },
+  {
+   "ad": "K4",
+   "tur": "ic_kapi",
+   "duvar": "W12",
+   "bas": 585,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "bas",
+   "acilim": "ust",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Banyo",
+   "not": ""
+  },
+  {
+   "ad": "K5",
+   "tur": "ic_kapi",
+   "duvar": "W11",
+   "bas": 710,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "bas",
+   "acilim": "sol",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Yatak Odası 1",
+   "not": ""
+  },
+  {
+   "ad": "K6",
+   "tur": "ic_kapi",
+   "duvar": "W16",
+   "bas": 710,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "bas",
+   "acilim": "sag",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Yatak Odası 3",
+   "not": ""
+  },
+  {
+   "ad": "K7",
+   "tur": "ic_kapi",
+   "duvar": "W10",
+   "bas": 498.5,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "son",
+   "acilim": "sol",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Mutfak",
+   "not": "Lokman, 29 Aralık 2026 08:20:58 UTC: bu kapıyı yukarıya kaydır; 08:21:12 UTC: mutfak kapısı menteşesini 1 metreye koy (menteşe kenarı mutfak ile yatak odası 1 arasındaki duvardan 100 cm; işaretlediği nokta da orası)"
+  },
+  {
+   "ad": "K8",
+   "tur": "ic_kapi",
+   "duvar": "W07",
+   "bas": 403,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "bas",
+   "acilim": "sag",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Yatak Odası 2",
+   "not": ""
+  },
+  {
+   "ad": "K9",
+   "tur": "ic_kapi",
+   "duvar": "W07",
+   "bas": 270,
+   "en": 90,
+   "yuk": 214,
+   "mentese": "son",
+   "acilim": "sag",
+   "kanat": [
+    80,
+    200
+   ],
+   "mahal": "Salon",
+   "not": "görselde açıklık var, kanat çizili değil: kapı sayıldı; Lokman, 29 Aralık 2026 08:20:18 UTC: bu kapıyı sola aç (oturumun okuması: menteşe holden girince solda, kanat salona açılır)"
+  }
+ ],
+ "kirisler": [
+  {
+   "ad": "KRS1",
+   "kutu": [
+    0,
+    0,
+    622.5,
+    10
+   ],
+   "alt": 270,
+   "ust": 280,
+   "acik": [
+    [
+     10,
+     379
+    ],
+    [
+     389,
+     622.5
+    ]
+   ],
+   "bolge": "Veranda",
+   "not": "verandanın güney kirişi (görselde 100/100/3720 ve 100/100/2410)"
+  },
+  {
+   "ad": "KRS2",
+   "kutu": [
+    0,
+    0,
+    10,
+    255
+   ],
+   "alt": 270,
+   "ust": 280,
+   "acik": [
+    [
+     10,
+     241
+    ]
+   ],
+   "bolge": "Veranda",
+   "not": "verandanın batı kirişi (görselde kesik çizgi)"
+  }
+ ],
+ "lento": 70,
+ "cati": {
+  "sacak": 30,
+  "topuk": 10,
+  "duvar_ustu": 280,
+  "panel_kalinligi": 8,
+  "yontem": "panel",
+  "yontem_kaynak": "Lokman, 29 Aralık 2026 08:51:24 UTC: saçak sacı ve alın sacı değil, çatı paneli ve tavan paneli, kaplamalı; çelik standardı (Lokman, 7 Ekim 2026)",
+  "kaplama": "osb_kiremit",
+  "kaplama_kaynak": "Lokman, 29 Aralık 2026 08:14:33 UTC: Sandviç veya OSB + Nem Bariyeri + Metal Kiremit",
+  "tip": "besik_cumba",
+  "tip_adi": "beşik + cumba, veranda alçak çatılı",
+  "tip_kaynak": "Lokman, 29 Aralık 2026 08:31:32 UTC: buna bizim 63 m² yada kampanyalı 90 m² nin çatısını uygular mısın kubbe yok sadece çatı kısmını",
+  "egim_kaynak": "ana çatı ve cumba %33 (63 m² evde %32,88); veranda %20 (63 m² evde %20)",
+  "duzlemler": [
+   {
+    "ad": "batı",
+    "plan": [
+     [
+      -30.0,
+      -30.0
+     ],
+     [
+      116.061,
+      211.0
+     ],
+     [
+      540.5,
+      211.0
+     ],
+     [
+      540.5,
+      1101.0
+     ],
+     [
+      -30.0,
+      1101.0
+     ]
+    ],
+    "yukari": [
+     1,
+     0
+    ],
+    "egim": 0.33,
+    "sacak_kotu": 290.0,
+    "sacak": {
+     "x": -30.0
+    },
+    "ust_pay": 8.424,
+    "not": "ana çatının batı yüzü; verandayla kırma yapar"
+   },
+   {
+    "ad": "doğu",
+    "plan": [
+     [
+      540.5,
+      211.0
+     ],
+     [
+      851.75,
+      211.0
+     ],
+     [
+      851.75,
+      -30.0
+     ],
+     [
+      1111.0,
+      -30.0
+     ],
+     [
+      1111.0,
+      1101.0
+     ],
+     [
+      540.5,
+      1101.0
+     ]
+    ],
+    "yukari": [
+     -1,
+     0
+    ],
+    "egim": 0.33,
+    "sacak_kotu": 290.0,
+    "sacak": {
+     "x": 1111.0
+    },
+    "ust_pay": 8.424,
+    "not": "ana çatının doğu yüzü; cumbanın doğu yüzüyle aynı düzlem"
+   },
+   {
+    "ad": "cumba batı",
+    "plan": [
+     [
+      592.5,
+      -30.0
+     ],
+     [
+      851.75,
+      -30.0
+     ],
+     [
+      851.75,
+      241.0
+     ],
+     [
+      756.742,
+      241.0
+     ]
+    ],
+    "yukari": [
+     1,
+     0
+    ],
+    "egim": 0.33,
+    "sacak_kotu": 290.0,
+    "sacak": {
+     "x": 592.5
+    },
+    "ust_pay": 8.424,
+    "not": "cumbanın batı yüzü; verandayla vadi yapar"
+   },
+   {
+    "ad": "veranda",
+    "plan": [
+     [
+      -30.0,
+      -30.0
+     ],
+     [
+      592.5,
+      -30.0
+     ],
+     [
+      756.742,
+      241.0
+     ],
+     [
+      134.242,
+      241.0
+     ]
+    ],
+    "yukari": [
+     0,
+     1
+    ],
+    "egim": 0.2,
+    "sacak_kotu": 290.0,
+    "sacak": {
+     "y": -30.0
+    },
+    "ust_pay": 8.158,
+    "not": "verandanın alçak yüzü; ana çatının ön kalkan duvarına dayanır"
+   }
+  ],
+  "kalkanlar": [
+   {
+    "ad": "kuzey kalkanı",
+    "eksen": "y",
+    "konum": 1071.0,
+    "aralik": [
+     0.0,
+     1081.0
+    ],
+    "ic": "guney",
+    "ust": [
+     "batı",
+     "doğu"
+    ],
+    "not": "arka alın"
+   },
+   {
+    "ad": "cumba kalkanı",
+    "eksen": "y",
+    "konum": 0.0,
+    "aralik": [
+     622.5,
+     1081.0
+    ],
+    "ic": "kuzey",
+    "ust": [
+     "cumba batı",
+     "doğu"
+    ],
+    "not": "salonun ön alnı"
+   },
+   {
+    "ad": "güney kalkanı (alçak çatıların üstü)",
+    "eksen": "y",
+    "konum": 241.0,
+    "aralik": [
+     0.0,
+     1081.0
+    ],
+    "ic": "kuzey",
+    "ust": [
+     "batı",
+     "doğu"
+    ],
+    "not": "ana çatının ön kalkanı; verandanın ve cumbanın üstünde kalan kısmı",
+    "alt": [
+     "veranda",
+     "cumba batı"
+    ]
+   }
+  ],
+  "kenar_ozel": [
+   {
+    "duzlem": "veranda",
+    "p": [
+     756.742,
+     241.0
+    ],
+    "q": [
+     134.242,
+     241.0
+    ],
+    "tur": "duvar_dibi",
+    "not": "ana çatının ön kalkan duvarı"
+   },
+   {
+    "duzlem": "cumba batı",
+    "p": [
+     851.75,
+     241.0
+    ],
+    "q": [
+     756.742,
+     241.0
+    ],
+    "tur": "duvar_dibi",
+    "not": "ana çatının ön kalkan duvarı"
+   },
+   {
+    "duzlem": "veranda",
+    "p": [
+     134.242,
+     241.0
+    ],
+    "q": [
+     116.061,
+     211.0
+    ],
+    "tur": "gizli",
+    "not": "kırmanın, ana çatının ön saçağının altında kalan kısmı"
+   },
+   {
+    "duzlem": "cumba batı",
+    "p": [
+     851.75,
+     211.0
+    ],
+    "q": [
+     851.75,
+     241.0
+    ],
+    "tur": "gizli",
+    "not": "cumba mahyasının, ana çatının ön saçağının altında kalan kısmı"
+   }
+  ]
+ },
+ "bilinen_sinirlar": [
+  "Çatı: 63 m² evin çatısı, kubbesiz (Lokman, kart 29 Aralık 2026 08:35:26 UTC: \"63 m² evin çatısı\")."
+ ],
+ "karkas": "kural"
+}

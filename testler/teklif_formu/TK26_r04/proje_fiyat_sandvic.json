@@ -1,0 +1,81 @@
+{
+ "dayanak": "Hüma Çelik 117 m² çelik (TK-26), TASLAK. Emsal Rüstem Bey 98 m² (TK-15) ve Tatar Grup 92,5 m² (TK-16). Çelik hattının eşlemesinde kaydı olmayan satırlar CRM 29.12.2026 06:16 görüntüsünün fiyatıyla.",
+ "kaynak": {
+  "kisa": "Hüma 117 m² (TK-26) proje fiyatı TASLAK: CRM 29.12.2026",
+  "tarih": "2026-12-29"
+ },
+ "fiyatlar": [
+  {
+   "anahtar": "Dış cephe duvar panelleri | 140 × 45 × 1,2",
+   "fiyat": 5671.21,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 1301.59 kg ÷ 14 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Baca karkası | 80 × 45 × 0,8",
+   "fiyat": 888.31,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 58.25 kg ÷ 4 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Kirişler (kiriş paneli) | 80 × 45 × 1,2",
+   "fiyat": 1635.41,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 53.62 kg ÷ 2 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Tavan paneli (makas arası) | 80 × 45 × 0,8",
+   "fiyat": 890.6,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 481.8 kg ÷ 33 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "Çatı paneli (makas üstü, sırt 80 mm) | 80 × 45 × 0,8",
+   "fiyat": 2028.89,
+   "kdv": 0.2,
+   "not": "rulo çelik HM16 61 TL/kg × 731.73 kg ÷ 22 adet (Lokman 2 Aralık 2026 09:33:18 UTC: \"tüm çeliklerin kg fiyatı aynı\")"
+  },
+  {
+   "anahtar": "İç duvar OSB 11 mm | 1220 × 2440",
+   "fiyat": 645,
+   "kdv": 0.2,
+   "not": "CRM HM41 Osb TAM 11 × 1220 × 2440"
+  },
+  {
+   "anahtar": "Özel mahya (geniş) | L 2800",
+   "fiyat": 362,
+   "kdv": 0.2,
+   "not": "VARSAYIM: CRM'de geniş mahya yok; MA68 antrasit mahya sacı L 2800 fiyatı"
+  },
+  {
+   "anahtar": "Melamin kapı (80'lik kanat) | 90 × 214",
+   "fiyat": 4750,
+   "kdv": 0.2,
+   "not": "CRM PK10 melamin kapı (özel ölçü)"
+  },
+  {
+   "anahtar": "Sandviç panel kapaması | L 2500",
+   "fiyat": 89.29,
+   "kdv": 0.2,
+   "not": "CRM MA75 L 2800 uç kapaması, boyla orantılı (prefabrik hattındaki eşleme)"
+  },
+  {
+   "anahtar": "Trapez vida (5,5 × 110; sandviç panel) | adet",
+   "fiyat": 4.25,
+   "kdv": 0.2,
+   "not": "CRM V13 5,5 × 110 sandviç panel vidası"
+  },
+  {
+   "anahtar": "Sandviç panel | L 6060 · 100 cm kapatır",
+   "fiyat": 3181.5,
+   "kdv": 0.2,
+   "not": "CRM CG2 sandviç panel (antrasit) 525 TL m² fiyatı × 6.06 m (D-67)"
+  },
+  {
+   "anahtar": "Sandviç panel | L 2820 · 100 cm kapatır",
+   "fiyat": 1480.5,
+   "kdv": 0.2,
+   "not": "CRM CG2 sandviç panel (antrasit) 525 TL m² fiyatı × 2.82 m (D-67)"
+  }
+ ]
+}

@@ -129,6 +129,47 @@ def inis_sayisi(c: dict, k: dict) -> tuple[int | None, str]:
     return kose * kr["kose_basina"] + orta, f"{kose} köşe + {orta} orta ({tr(kr['orta_inis_esigi_m'], 0)} m ve üzeri cepheler)"
 
 
+def celik_toplami_uygula(S: list[dict], toplam: dict) -> None:
+    """Çelik ağırlığının toplamı siparişte yazılıysa (BK-170; tanımda `celik_toplam_kg`: {"kg", "kaynak"}) çelik satırları o toplama
+    getirilir: her satır motorun hesabındaki payını alır, yuvarlama farkı en ağır satıra yazılır; satırın formülü bunu söyler. Metal aksam
+    (aşık, omega, sac) dışarıdadır."""
+    cs = [s for s in S if s["grup"] == "Çelik panel"]
+    satirlar, top = cs[:-1], cs[-1]
+    if not satirlar or any(s["kg"] is None for s in satirlar) or not top["kalem"].startswith("Toplam") or toplam["kg"] <= 0:
+        raise SystemExit("Çelik toplamı uygulanamadı: ağırlığı bilinmeyen çelik satırı var ya da toplam sıfır.")
+    hesap = top["kg"]
+    for s in satirlar:
+        s["kg"] = round(s["kg"] * toplam["kg"] / hesap, 2)
+        s["formul"] = "; ".join(x for x in (s.get("formul"), "sipariş toplamına oranlandı") if x)
+    en_agir = max(satirlar, key=lambda s: s["kg"])
+    en_agir["kg"] = round(en_agir["kg"] + toplam["kg"] - sum(s["kg"] for s in satirlar), 2)
+    top.update(kg=float(toplam["kg"]), durum="lokman", formul=f"toplam siparişte yazılı ({toplam['kaynak']}); satırlar motorun payıyla",
+               **{"not": f"motorun hesabı {tr(hesap, 0)} kg"})
+
+
+def panel_notu_yaz(S: list[dict], notu: str) -> None:
+    """Standart dışı çatı paneli (BK-170; tanımda `cati.panel_notu`, ör. "sacı kalın") satırın adında yazar. En sonda koşar: vida ve kapama
+    hesabı satırı adıyla bulur. Panel satırı yoksa durur (yazı sessizce düşmesin)."""
+    paneller = [s for s in S if s["kalem"] in ("Sandviç panel", "Tek kat panel")]
+    if not paneller:
+        raise SystemExit(f"Panel notu ({notu!r}) yalnız panel kaplamalı çatıya yazılır; listede çatı paneli yok.")
+    for s in paneller:
+        s["kalem"] += f" ({notu})"
+        if s.get("liste_adi"):                          # Excel ve yazı listesi renkli adı basar ("Antrasit gri sandviç panel")
+            s["liste_adi"] += f" ({notu})"
+
+
+def haric_kalemler(S: list[dict], adlar: list[str]) -> None:
+    """Listeden tek tek çıkan kalemler (BK-170; tanımda `kapsam.haric_kalemler`): grubun yalnız bir kısmı alıcıya aitse. Öteki satırların
+    hesabı değişmez. Listede olmayan ad durdurur (yazım hatası sessizce geçmez); çelik satırı da: grubun toplamı bozulurdu."""
+    for ad in adlar:
+        if any(s["kalem"] == ad and s["grup"] == "Çelik panel" for s in S):
+            raise SystemExit(f"Hariç kalem çelik grubundan olamaz: {ad!r}.")
+        if not any(s["kalem"] == ad for s in S):
+            raise SystemExit(f"Hariç kalem listede yok: {ad!r}.")
+    S[:] = [s for s in S if s["kalem"] not in adlar]
+
+
 def elektrik_kurali(odalar: list[dict] | None, k: dict) -> tuple[dict | None, dict]:
     """Oda başına elektrik kuralı (Ubeydullah, 3 Ekim 2026; doğruluk payı yaklaşık %75). Salon ile mutfak aynı mahaldeyse ikisi de uygulanır.
     Dönen: (sayım, kalem → döküm metni). Odaların işlevi bilinmiyorsa (None, {})."""
@@ -340,6 +381,8 @@ def _hesapla(g: dict, k: dict) -> dict:
         panel_eksik = any(s["kalem"].startswith(("Tavan paneli", "Çatı paneli")) and s["kg"] is None for s in cs)
         ekle("Çelik panel", "Toplam (adedi ve kg'ı bilinenler)", "", celik_toplam_adet or None, birim="", kg=sum(s["kg"] or 0 for s in cs),
              formul="tavan ve çatı panelleri hariç" if panel_eksik else ("tavan ve çatı panelleri dahil" if yontem == "panel" else ""), durum="motor")
+        if g.get("celik_toplam_kg"):
+            celik_toplami_uygula(S, g["celik_toplam_kg"])
 
     # ── Dış cephe ────────────────────────────────────────────────────────────
     dis_duvar = d.get("duvar_m2", d["cevre_m"] * h)       # genel modelde yüz yüz: her duvar kendi yüksekliğiyle
@@ -374,7 +417,7 @@ def _hesapla(g: dict, k: dict) -> dict:
              not_="ek yapının kalemleri ayrı satırda (gerçek listedeki gibi); duvarlar kendi yüksekliğiyle (gerçek listede 2,70 m ile çarpılmış)")
     if d.get("dis_osb"):
         zdo = deg(k, "zayiat", "dis_osb")                  # listedeki formül: Boardex ile aynı alan × 1,15 (Boardex zayiatından ayrı)
-        ekle("Dış cephe kaplama", "Dış duvar OSB 9 mm", "1220 × 2440", tavan(dis_net * (1 + zdo) / deg(k, "levha_m2", "osb")), dis_net,
+        ekle("Dış cephe kaplama", f"Dış duvar OSB {d.get('dis_osb_kalinlik_mm') or 9} mm", "1220 × 2440", tavan(dis_net * (1 + zdo) / deg(k, "levha_m2", "osb")), dis_net,
              formul=f"Boardex ile aynı alan (× {tr(1 + zdo)}) ÷ 2,98; üst paket", durum="excel")
     # Eylül 2026 şablonu: veranda tavanı Boardex (Lokman'ın kuralında yeşil alçıpan)
     # Kural (Lokman, 7 Ekim 2026 07:45): çelik konstrüksiyon binalarda veranda tavanı her zaman Boardex; prefabrikte yeşil alçıpan.
@@ -456,6 +499,11 @@ def _hesapla(g: dict, k: dict) -> dict:
              not_="ek yapının kalemleri ayrı satırda (gerçek listedeki gibi)")
     ic_net = ozet["beyaz"][0] + ozet["yesil"][0]
     zo = deg(k, "zayiat", "osb")
+    if g.get("ic_nem_bariyeri"):                           # BK-170 (Lokman, 30 Aralık 2026 12:41:46 UTC, kart: "Bütün iç yüzler (OSB'li her yer)")
+        nk = deg(k, "nem_bariyeri_dis_cephe")
+        for ad, alan in (("iç yüzler", ic_net), *((f"iç yüzler, {yp.lower()}", enet) for yp, enet in ek_net.items())):
+            ekle("İç cephe kaplama", f"Nem bariyeri ({ad})", "m²", tavan(alan * (1 + nk["zayiat"])), alan,
+                 formul=f"bütün iç yüzler (beyaz + yeşil net); × {tr(1 + nk['zayiat'])}", durum="lokman", not_="fire oranı dış cephenin nem bariyerindeki gibi")
     if g.get("ic_osb_tum_duvarlar"):
         # kalınlık girdide yazıyorsa (genel model: kuraldaki 11 mm) o; yazmıyorsa 2025 listelerindeki ad
         osb_adi = f"İç duvar OSB {g['ic_osb_kalinlik_mm']} mm" if g.get("ic_osb_kalinlik_mm") else "İç duvar OSB 9 mm"
@@ -1070,7 +1118,7 @@ def _hesapla(g: dict, k: dict) -> dict:
     # ── Kapı ve pencere (modelden doğrudan) ─────────────────────────────────
     for x in g.get("kapi_pencere", []):
         ekle("Kapı ve pencere", x["kalem"], x["boyut"], x["adet"], birim="", formul=x.get("formul", "modeldeki açıklıklardan"), durum=x.get("durum", "model"))
-    pencere = sum(x["adet"] for x in d["bosluklar"] if "kapı" not in x["ad"])
+    pencere = sum(x["adet"] for x in d["bosluklar"] if "kapı" not in x["ad"] and not x.get("ust_pencere")) + g.get("ust_pencere_adet", 0)      # üst pencere (BK-170) duvara inse de inmese de bir kez
 
     # ── Elektrik ────────────────────────────────────────────────────────────
     # Sayılar: pafta sayımı varsa o (kesin); yoksa oda başına kural (Ubeydullah, 3 Ekim 2026; doğruluk payı yaklaşık %75).
@@ -1307,7 +1355,14 @@ def _hesapla(g: dict, k: dict) -> dict:
     # ── bayi kuralı: gruplar ────────────────────────────────────────────────
     gruplar = {**deg(k, "bayi_kurali")["varsayilan_gruplar"], **(g.get("bayi") or {}).get("gruplar", {})}
     kapali = [ad for ad, acik in gruplar.items() if not acik]
+    for x in g.get("ek_kalemler") or []:              # tanımda yazılı parça (BK-170; ör. yüksek tavanın kutu profil kirişi): kaynağı satırda
+        if x["grup"] not in GRUP_SIRASI or x["grup"] in kapali or x["grup"] == "Çelik panel":      # sessizce düşmesin; çeliğin toplamı bozulmasın
+            raise SystemExit(f"Ek kalem yazılamadı: {x['kalem']!r}, grubu {x['grup']!r} bilinmiyor, paket dışında ya da çelik panel.")
+        ekle(x["grup"], x["kalem"], x["boyut"], x["adet"], birim="", formul=f"tanımda yazılı: {x['kaynak']}", durum="liste")
     S[:] = [s for s in S if s["grup"] not in kapali]
+    haric_kalemler(S, g.get("haric_kalemler") or [])
+    if g["cati"].get("panel_notu"):
+        panel_notu_yaz(S, g["cati"]["panel_notu"])
     S.sort(key=lambda s: GRUP_SIRASI.index(s["grup"]))
     kaplama_adi = KAPLAMA_ADI.get(kaplama, kaplama) + (" (baz paket)" if kaplama == deg(k, "baz_paket_cati_kaplamasi") else "")
     return {"yontem": yontem, "yontem_adi": YONTEM_ADI[yontem], "cati_kaplamasi": kaplama_adi, "cati_kaplamasi_anahtar": kaplama, "kapali_gruplar": kapali,

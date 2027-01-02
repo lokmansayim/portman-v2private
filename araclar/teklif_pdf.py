@@ -466,6 +466,21 @@ def ekleri_denetle(girdi: dict) -> dict:
     return ek
 
 
+def ek1_kurali(urun: str, tarih: str | None, form: dict | None = None) -> dict | None:
+    """Bu bayi formunda malzeme listesi (Ek-1) verilmiyorsa kural satırı, veriliyorsa None (D-292; `form.json › ek1_verilmez`).
+    `tarih`: formun tarihi, GG.AA.YYYY; verilmezse bugün."""
+    k = (form or form_oku())["ek1_verilmez"]
+    gun = dt.datetime.strptime(tarih, "%d.%m.%Y").date() if tarih else dt.date.today()
+    return k if urun.startswith(k["urun_basi"]) and gun >= dt.date.fromisoformat(k["baslangic"]) else None
+
+
+def ek1_varsayilani(bayi: dict, tarih: str | None, form: dict | None = None) -> dict:
+    """Formun ekleri (`bayi_hazirla`'nın sonucundan): kural geçerliyse girdinin yazmadığı `malzeme_listesi` false, `on_onay_paftasi` true
+    olur ve form 2 sayfa çıkar (Lokman, 30 Aralık 2026 12:46:35 "Tek Kat Prefabrik'tede ilk 2 Sayfa"). Girdinin yazdığı ek aynen durur."""
+    k = ek1_kurali(bayi["urun"], tarih, form)
+    return {**bayi["ekler"], **{a: v for a, v in k["ekler"].items() if a not in bayi["ekler"]}} if k else bayi["ekler"]
+
+
 def sabit_fiyatla(hesap: dict, sabit: dict) -> dict:
     """Lokman'ın verdiği fiyat (D-77): birim ve KDV oranı girdiden; taban ve pazarın hesabı (`hesaplanan`) kayıtta kalır. Girdi tutar
     yerine kâr oranı verirse (D-154) birim = taban × (1 + kâr), kuruşa yuvarlı (`bayi_fiyati`'nin yuvarlaması)."""
@@ -620,7 +635,8 @@ def ek_sayfalari(baslik: str, bas: str, satir: list[tuple[str, str, str]], son: 
 
 def pdf_yaz(T: dict, ie: dict, sec: dict, yol: Path, form: dict | None = None, tarih: str | None = None,
             bayi: dict | None = None) -> Path:
-    """Bir seçeneğin teklif PDF'i: ilk sayfa form (sığmazsa küçülür, yarıdan küçükse durur), arkasında Ek-1 (gerektiği kadar sayfa).
+    """Bir seçeneğin teklif PDF'i: ilk sayfa form (sığmazsa küçülür, yarıdan küçükse durur), arkasında Ek-1 (gerektiği kadar sayfa);
+    tek kat prefabrik bayi formunda Ek-1 yok, 2. sayfa ön onay paftası (`ek1_varsayilani`, D-292).
     `bayi` (`bayi_hazirla`'nın sonucu) verilirse bayi formu (D-64)."""
     import pymupdf
     form = form or form_oku()

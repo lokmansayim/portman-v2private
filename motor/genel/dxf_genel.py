@@ -133,7 +133,7 @@ class _Cizer:
 
 # ───────────────────────── plan ─────────────────────────
 def plan_ciz(C: _Cizer, y: dict, baslik: list[str]) -> tuple[float, float, float, float]:
-    from .ciz_genel import aciklik_kutusu, dis_hat, sade, tr, zincirler
+    from .ciz_genel import aciklik_kutusu, dis_hat, pencere_etiketi, sade, tr, ust_pencereler, zincirler
     t = y["tanim"]
     kap = t.get("yuz_kaplamalari") or {}
     pay = max((kap.get(k) or {}).get("kalinlik", 0.0) for k in ("dis", "ic")) + 0.05
@@ -163,7 +163,15 @@ def plan_ciz(C: _Cizer, y: dict, baslik: list[str]) -> tuple[float, float, float
         yatay = (x1 - x0) >= (y1 - y0)
         for lo, hi in kr["acik"]:
             C.cizgi([(lo, (y0 + y1) / 2), (hi, (y0 + y1) / 2)] if yatay else [((x0 + x1) / 2, lo), ((x0 + x1) / 2, hi)], "duvar", linetype="DASHED")
-    # açıklıklar
+    # açıklıklar; üst pencere (BK-170) kesitin üstünde: kesik çizgili kutu
+    ustler = ust_pencereler(y)
+    for u in ustler:
+        x1, y1, x2, y2 = u["kutu"]
+        C.cizgi([(x1, y1), (x2, y1), (x2, y2), (x1, y2)], "aciklik", True, linetype="DASHED")
+        if not u["alti"]:
+            dik = u["kenar"] in ("sol", "sag")
+            C.yazi(u["etiket"], (x1 - 4 if u["kenar"] == "sol" else x2 + 4, (y1 + y2) / 2) if dik else ((x1 + x2) / 2, y1 - 4 if u["kenar"] == "alt" else y2 + 4),
+                   H_ETIKET, hiza="TOP_CENTER" if u["kenar"] in ("alt", "sag") else "BOTTOM_CENTER", **({"aci": 90.0} if dik else {}))
     for a in y["acikliklar"]:
         d = y["adli"][a["duvar"]]
         x1, y1, x2, y2 = kutular[a["ad"]].bounds
@@ -177,9 +185,11 @@ def plan_ciz(C: _Cizer, y: dict, baslik: list[str]) -> tuple[float, float, float
                 m = (d["kutu"][0] + d["kutu"][2]) / 2
                 for e in (-1.5, 1.5):
                     C.cizgi([(m + e, y1), (m + e, y2)], "aciklik")
-            et = a.get("etiket") or f"{a['en']}/{a['yuk']}"
+            et = pencere_etiketi(a, ustler)
             yuz = next((f for f in y["yuzler"] if f["duvar"] == d["ad"] and f["uzun"] and f["bolge_sinifi"] in ("dis", "veranda")), None)
             kn = yuz["kenar"] if yuz else ("alt" if d["yon"] == "x" else "sol")
+            if any(u["alti"] == a["ad"] for u in ustler):            # yazı kesik çizginin dışında başlar
+                x1, y1, x2, y2 = x1 - 3, y1 - 3, x2 + 3, y2 + 3
             if kn == "alt":
                 C.yazi(et, ((x1 + x2) / 2, y1 - 9), H_ETIKET, hiza="TOP_CENTER")
             elif kn == "ust":

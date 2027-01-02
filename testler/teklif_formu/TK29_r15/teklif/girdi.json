@@ -1,0 +1,665 @@
+{
+ "sema": "portman.metraj_formu_girdi/1",
+ "aciklama": "TK-29 r15. Kaba paket: Lokman 30 Aralık 2026 10:53–10:54 UTC. Çelik: Lokman'ın kartı, 30 Aralık 2026 12:05:23 UTC: '2.220 kg olsun' (önce 10:49:42 UTC: 2100 kg, aksesuarlar hariç). Dış 140, iç dış OSB, nem bariyeri 11:25:16, sandviç panel 11:25:22; kalın panel 12:08:36 ve 12:10:00, m² farkı 150 TL, panel yazısı 12:35:17'deki söz. Soba bacası 02'de (12:35:41: 'Soba Bacasını Ürün Detayına yaz'). İç cephede 127 mm kalın (12:36:57: 'İç Cephe Panelleri satırındaki 127 mm de Bold olacak çünkü ondada ekstra kalınlık oluyor'). Nem bariyeri içte de var (12:38:47: 'Nem Bariyeri içte de var hesapladın mı?'; kart 12:41:46 'Bütün iç yüzler (OSB'li her yer)'). Tutar 12:41:55: 'fiyatı 625.000 TL yap' (önce kart 12:10:20 'Kalın panel, 615.000 TL (kâr %30)'). Standartlar kendi satırlarında, ayrı satır yok (12:27:38: 'Eren Aykut Standartları diye bir satır açma'). Liste satırlarında kg yok (12:28:13: 'Satırlarda KG yazma sana bulup getireyim'); 04'te toplam kg de yok (12:33:59: '2. satırda Toplam KG yazmana gerek yok'). Form kartı 12:44:21 'Onaylıyorum' (r14, 5 sayfa); r15 aynı formun ilk 3 sayfası (12:45:44: 'malzeme listesini vermeyelim … ilk 3 sayfayı verelim Tek Kat Çelik Yapılarda'). Kat planı kartı 11:35:47, çatı ve 240'lık ön pencere kartı 11:59:33. Taban 482114.99 TL, kâr %29.64. Koşullar Hüma Çelik 117 m² formundan (TK-26 r05). Depoya girmez.",
+ "kod": "TK-29 r15",
+ "bilgi": {
+  "Bayi": "Aykut Prefabrik - Eren Aykut",
+  "Müşteri / proje": "90 m² tek kat çelik ev, yüksek tavan"
+ },
+ "urun": "Tek Kat Hafif Çelik Yapı",
+ "urun_ek_satirlari": [
+  "Soba Bacası (36 × 36 cm, Boardex kaplı; boru ve şapka dahil)"
+ ],
+ "alan_m2": 91,
+ "fiyat": {
+  "tutar": 625000.0,
+  "kdv_orani": 0
+ },
+ "kosullar": {
+  "Teslim süresi": "10 gün",
+  "Teslim şekli": "Fabrika Teslim",
+  "Ödeme şekli": "Nakit: sözleşme anında 312.500 TL, sevkiyat gününde 312.500 TL"
+ },
+ "teknik": [
+  [
+   "Kat Yüksekliği",
+   "2700 mm, yaşam alanında yüksek tavan"
+  ],
+  [
+   "Yapı Çeliği",
+   "Yüksek mukavemetli galvanizli sacdan imal edilmiş, özel büküm roll-form taşıyıcı çelik profiller."
+  ],
+  [
+   "Dış Cephe Panelleri",
+   "Kalınlık 187 mm, dıştan içe (Boardex + Nem Bariyeri + 11 mm OSB + 140 mm Çelik Karkas + 11 mm OSB + Nem Bariyeri + Alçıpan)"
+  ],
+  [
+   "İç Cephe Panelleri",
+   "Kalınlık 127 mm (Alçıpan + Nem Bariyeri + 11 mm OSB + 80 mm Çelik Karkas + 11 mm OSB + Nem Bariyeri + Alçıpan)"
+  ],
+  [
+   "Duvar İzolasyonu",
+   "Knauf Mineral PLUS IPB037"
+  ],
+  [
+   "Çatı",
+   "İkili Beşik + Veranda - 4 cm Poliüretan Sandviç Panel Sacı Kalın olan - Antrasit Gri"
+  ],
+  [
+   "Çatı İzolasyonu",
+   "Knauf Earthwool (80 mm)"
+  ],
+  [
+   "Elektrik Tesisatı",
+   "Öznur marka Antigron kablo, Siemens sigorta, sigorta kutusu, spiral boru ve buat"
+  ],
+  [
+   "Yağmur İniş Sistemi",
+   "Metal yağmur oluğu ve metal inişleri"
+  ],
+  [
+   "Saçaklar",
+   "Saçak sacı ve alın sacı - Antrasit Gri"
+  ]
+ ],
+ "kalin": {
+  "Kat Yüksekliği": [
+   "2700 mm",
+   "yüksek tavan"
+  ],
+  "Dış Cephe Panelleri": [
+   "187 mm",
+   "Nem Bariyeri + 11 mm OSB + 140 mm Çelik Karkas + 11 mm OSB + Nem Bariyeri"
+  ],
+  "İç Cephe Panelleri": [
+   "127 mm",
+   "Nem Bariyeri + 11 mm OSB",
+   "+ 11 mm OSB + Nem Bariyeri"
+  ],
+  "Çatı": [
+   "4 cm Poliüretan Sandviç Panel Sacı Kalın olan - Antrasit Gri"
+  ],
+  "Elektrik Tesisatı": [
+   "Öznur marka Antigron kablo, Siemens sigorta, sigorta kutusu, spiral boru ve buat"
+  ],
+  "Saçaklar": [
+   "Saçak sacı ve alın sacı - Antrasit Gri"
+  ]
+ },
+ "kapsam_disi": [
+  "Zemin betonu, hafriyat ve çevre düzenlemesi işleri.",
+  "Şap atılması ve ıslak/kuru zemin kaplamaları (parke, fayans, seramik).",
+  "Ürünlerin şantiye alanına nakliyesi, nakliye sigortası ve araçtan indirilmesi (vinç/forklift vb.).",
+  "Montaj, kurulum ve saha işçilikleri.",
+  "Mutfak Dolabı"
+ ],
+ "paketten_cikarilanlar": [
+  "Pencereler",
+  "Dış Kapı",
+  "İç Kapılar",
+  "Boya Grubu",
+  "Vitrifiye",
+  "Su Tesisatı Grubu",
+  "Elektrik Armatürleri (duy, glop, ampul, anahtar, priz, zil)"
+ ],
+ "cizim": {
+  "tanim": "../TK29_r15.json",
+  "gorunusler": "../motor/TK29_gorunusler.png"
+ },
+ "satir_kg": false,
+ "liste": [
+  {
+   "grup": "Çelik panel",
+   "kalem": "Dış cephe duvar panelleri",
+   "olcu": "140 × 45 × 1,2",
+   "birim": "adet",
+   "adet": 11
+  },
+  {
+   "grup": "Çelik panel",
+   "kalem": "İç cephe duvar panelleri",
+   "olcu": "80 × 45 × 1,2",
+   "birim": "adet",
+   "adet": 9
+  },
+  {
+   "grup": "Çelik panel",
+   "kalem": "Baca karkası",
+   "olcu": "80 × 45 × 0,8",
+   "birim": "adet",
+   "adet": 4
+  },
+  {
+   "grup": "Çelik panel",
+   "kalem": "Veranda dikmeleri (kolon paneli)",
+   "olcu": "80 × 45 × 1,2",
+   "birim": "adet",
+   "adet": 2
+  },
+  {
+   "grup": "Çelik panel",
+   "kalem": "Kirişler (kiriş paneli)",
+   "olcu": "80 × 45 × 1,2",
+   "birim": "adet",
+   "adet": 2
+  },
+  {
+   "grup": "Çelik panel",
+   "kalem": "Çatı makas panelleri",
+   "olcu": "80 × 45 × 0,8",
+   "birim": "adet",
+   "adet": 14
+  },
+  {
+   "grup": "Çelik panel",
+   "kalem": "Çatı makas panelleri (1,2 mm)",
+   "olcu": "80 × 45 × 1,2",
+   "birim": "adet",
+   "adet": 3
+  },
+  {
+   "grup": "Çelik panel",
+   "kalem": "Boy C profil",
+   "olcu": "80 × 45 × 0,8",
+   "birim": "adet",
+   "adet": 3
+  },
+  {
+   "grup": "Çelik panel",
+   "kalem": "Boy C profil",
+   "olcu": "80 × 45 × 1,2",
+   "birim": "adet",
+   "adet": 3
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Saçak sacı (30'luk)",
+   "olcu": "L 2500",
+   "birim": "adet",
+   "adet": 12
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Geniş saçak omegası (180 × 2500)",
+   "olcu": "L 2500",
+   "birim": "adet",
+   "adet": 12
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Alın sacı (30'luk)",
+   "olcu": "300 × 2500",
+   "birim": "adet",
+   "adet": 10
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Baş makas Z'si",
+   "olcu": "L 2800",
+   "birim": "adet",
+   "adet": 9
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Tavan omegası (60'lık)",
+   "olcu": "L 3750",
+   "birim": "adet",
+   "adet": 27
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Aşık",
+   "olcu": "L 4200",
+   "birim": "adet",
+   "adet": 54
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Köşebent",
+   "olcu": "L 2500",
+   "birim": "adet",
+   "adet": 61
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Kutu profil (kiriş) 100 × 100",
+   "olcu": "L 5580",
+   "birim": "adet",
+   "adet": 2
+  },
+  {
+   "grup": "Metal aksam",
+   "kalem": "Kutu profil vidalama aparatı",
+   "olcu": "90 × 90",
+   "birim": "adet",
+   "adet": 4
+  },
+  {
+   "grup": "Dış cephe kaplama",
+   "kalem": "Dış cephe Boardex",
+   "olcu": "12,5 × 1200 × 2400",
+   "birim": "adet",
+   "adet": 42
+  },
+  {
+   "grup": "Dış cephe kaplama",
+   "kalem": "Dış duvar OSB 11 mm",
+   "olcu": "1220 × 2440",
+   "birim": "adet",
+   "adet": 44
+  },
+  {
+   "grup": "Dış cephe kaplama",
+   "kalem": "Veranda tavanı (Boardex)",
+   "olcu": "12,5 × 1200 × 2400",
+   "birim": "adet",
+   "adet": 4
+  },
+  {
+   "grup": "Dış cephe kaplama",
+   "kalem": "Nem bariyeri (bina dış cephesi)",
+   "olcu": "",
+   "birim": "m²",
+   "adet": 94
+  },
+  {
+   "grup": "İç cephe kaplama",
+   "kalem": "Duvar alçıpan beyaz",
+   "olcu": "1200 × 2500",
+   "birim": "adet",
+   "adet": 53
+  },
+  {
+   "grup": "İç cephe kaplama",
+   "kalem": "Duvar alçıpan yeşil",
+   "olcu": "1200 × 2500",
+   "birim": "adet",
+   "adet": 8
+  },
+  {
+   "grup": "İç cephe kaplama",
+   "kalem": "Tavan alçıpan beyaz",
+   "olcu": "1200 × 2500",
+   "birim": "adet",
+   "adet": 25
+  },
+  {
+   "grup": "İç cephe kaplama",
+   "kalem": "Tavan alçıpan yeşil",
+   "olcu": "1200 × 2500",
+   "birim": "adet",
+   "adet": 2
+  },
+  {
+   "grup": "İç cephe kaplama",
+   "kalem": "Nem bariyeri (iç yüzler)",
+   "olcu": "",
+   "birim": "m²",
+   "adet": 186
+  },
+  {
+   "grup": "İç cephe kaplama",
+   "kalem": "İç duvar OSB 11 mm",
+   "olcu": "1220 × 2440",
+   "birim": "adet",
+   "adet": 61
+  },
+  {
+   "grup": "İç cephe kaplama",
+   "kalem": "Duvar izolasyonu",
+   "olcu": "paket 8,64 m²",
+   "birim": "adet",
+   "adet": 28
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Sandviç panel (sacı kalın)",
+   "olcu": "L 5210 · 100 cm kapatır",
+   "birim": "adet",
+   "adet": 19
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Sandviç panel (sacı kalın)",
+   "olcu": "L 2620 · 100 cm kapatır",
+   "birim": "adet",
+   "adet": 3
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Sandviç panel (sacı kalın)",
+   "olcu": "L 2240 · 100 cm kapatır",
+   "birim": "adet",
+   "adet": 7
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Metal kiremit mahyası",
+   "olcu": "L 2800",
+   "birim": "adet",
+   "adet": 5
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Sandviç panel kapaması",
+   "olcu": "L 2500",
+   "birim": "adet",
+   "adet": 12
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Özel mahya (geniş)",
+   "olcu": "L 2800",
+   "birim": "adet",
+   "adet": 3
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Ters mahya",
+   "olcu": "L 2800",
+   "birim": "adet",
+   "adet": 2
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Metal tahta",
+   "olcu": "L 21 × 40 × 21 × 2800",
+   "birim": "adet",
+   "adet": 4
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Mahya bandı",
+   "olcu": "rulo / 10 m",
+   "birim": "adet",
+   "adet": 3
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Acil müdahale kapağı",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 1
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Çatı şiltesi 80 mm",
+   "olcu": "9,0 m²/adet",
+   "birim": "adet",
+   "adet": 11
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca borusu",
+   "olcu": "",
+   "birim": "metre",
+   "adet": 5
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca T'si",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 1
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca kör tapası",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 1
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca maşonu",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 1
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Baca şapkası",
+   "olcu": "40 × 40",
+   "birim": "adet",
+   "adet": 1
+  },
+  {
+   "grup": "Çatı kaplamaları",
+   "kalem": "Damlalık",
+   "olcu": "L 2800",
+   "birim": "adet",
+   "adet": 3
+  },
+  {
+   "grup": "Dere",
+   "kalem": "Metal dere",
+   "olcu": "L 4000",
+   "birim": "adet",
+   "adet": 7
+  },
+  {
+   "grup": "Dere",
+   "kalem": "Dere iniş borusu",
+   "olcu": "L 3000",
+   "birim": "adet",
+   "adet": 7
+  },
+  {
+   "grup": "Dere",
+   "kalem": "Dere iniş aparatı",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 7
+  },
+  {
+   "grup": "Dere",
+   "kalem": "Açık dirsek",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 14
+  },
+  {
+   "grup": "Dere",
+   "kalem": "Kapalı dirsek",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 7
+  },
+  {
+   "grup": "Dere",
+   "kalem": "İniş kelepçesi",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 14
+  },
+  {
+   "grup": "Dere",
+   "kalem": "Dere kapağı",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 4
+  },
+  {
+   "grup": "Dere",
+   "kalem": "Dere kelepçesi",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 56
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "W otomat (sigorta)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 9
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "NYM kablo (3 × 2,5)",
+   "olcu": "",
+   "birim": "metre",
+   "adet": 127
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "NYM kablo (2 × 1,5)",
+   "olcu": "",
+   "birim": "metre",
+   "adet": 103
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "Buat kasa",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 30
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "Uydu kablo",
+   "olcu": "",
+   "birim": "metre",
+   "adet": 25
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "Besleme kablosu (sigorta kutuları arası)",
+   "olcu": "",
+   "birim": "metre",
+   "adet": 5
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "Besleme kablo borusu",
+   "olcu": "",
+   "birim": "metre",
+   "adet": 5
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "Sigorta kutusu (12'li)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 1
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "İzole bant",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 6
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "Kaçak akım rölesi",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 1
+  },
+  {
+   "grup": "Elektrik",
+   "kalem": "Spiral boru (25'lik)",
+   "olcu": "",
+   "birim": "metre",
+   "adet": 290
+  },
+  {
+   "grup": "Vida",
+   "kalem": "RYSB pul başlı (3,9 × 32)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 683
+  },
+  {
+   "grup": "Vida",
+   "kalem": "Alçıpan vidası (3,5 × 35)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 5500
+  },
+  {
+   "grup": "Vida",
+   "kalem": "OSB ve yalıpan vidası (3,9 × 32)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 4500
+  },
+  {
+   "grup": "Vida",
+   "kalem": "Trapez vida (5,5 × 25)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 1000
+  },
+  {
+   "grup": "Vida",
+   "kalem": "Trapez vida (5,5 × 60)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 250
+  },
+  {
+   "grup": "Vida",
+   "kalem": "Trapez vida (5,5 × 110; sandviç panel)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 750
+  },
+  {
+   "grup": "Vida",
+   "kalem": "Çelik dübel (klipsli)",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 40
+  },
+  {
+   "grup": "Vida",
+   "kalem": "8'lik trapez uç",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 7
+  },
+  {
+   "grup": "Vida",
+   "kalem": "PH2 uç",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 7
+  },
+  {
+   "grup": "Vida",
+   "kalem": "230'luk kesme taşı",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 7
+  },
+  {
+   "grup": "Vida",
+   "kalem": "İnox taş",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 10
+  },
+  {
+   "grup": "Vida",
+   "kalem": "Çırpı ipi",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 1
+  },
+  {
+   "grup": "Mastik ve köpük",
+   "kalem": "Dayson",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 6
+  },
+  {
+   "grup": "Mastik ve köpük",
+   "kalem": "Poliüretan köpük",
+   "olcu": "",
+   "birim": "adet",
+   "adet": 2
+  }
+ ]
+}

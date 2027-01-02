@@ -1,0 +1,144 @@
+{
+ "sema": "portman.teklif_formu_hedef/1",
+ "aciklama": "D-287 · Hüma Çelik 117 m² tek kat çelik ev (TK-26 r04): iki teklif formu, sandviç panel 825.000 TL ve metal kiremit 840.000 TL. Girdiler onaylı setin (proje dosyaları Teklif_Calisma/TK-26/) bayt bayt kopyasıdır; sayfa metinleri ve görünüş sayfasının pikselleri onaylı PDF'lerden okundu. Kat planı sayfasının pikselleri komuttan: çizim onaylı PDF'tekiyle aynı, yazı tipi Motor'un kat planı resmininki (onaylı PDF'te ortamın yazı tipi Inter'di; D-287 › Bilinen fark; Lokman 29 Aralık 2026 13:13:43 UTC kart \"Evet, 2 numara\"). Yalnız Lokman'ın onayıyla ve yeni kararla değişir (D-02).",
+ "karar": "D-287",
+ "onay": {
+  "zaman": "2026-12-29T09:06:01Z",
+  "soz": "Onaylıyorum",
+  "soru": "Hüma 117 m² için iki teklif formunu onaylıyor musunuz?",
+  "bicim": "karttan seçim",
+  "onceki": "kat planı 08:31:30 UTC kart \"Onaylıyorum\"; çatı 08:35:26 UTC kart \"63 m2 evin çatısı\"; fiyat 08:56:37 UTC \"825.000 TL Sandviç Pale için 840.000 TL metal kiremit için fiyat verelim bayiye\""
+ },
+ "set": {
+  "yer": "Teklif_Calisma/TK-26/SON_HALI_r04/ (proje dosyaları; depo dışı)",
+  "ana_kod": "da93678c + PR #407 (1a6e2f24) + bu PR'ın form kodu",
+  "izler": {
+   "testler/teklif_formu/TK26_r04/crm_20261229-061616.json": "1d4235991f9809b3970d59f98528b68d759af1411cf2a611a123bd7863086232",
+   "testler/teklif_formu/TK26_r04/TK26_sandvic.json": "95b2e46f19894aa012dd347860283218b37f060150d47944ae00e2b0977b48b7",
+   "testler/teklif_formu/TK26_r04/teklif/girdi_sandvic.json": "90b4a5e07baa83ca0e75e3dd8f99f93ce3718bc6fb36c3972630f3a96d7c8d94",
+   "testler/teklif_formu/TK26_r04/proje_fiyat_sandvic.json": "630bce8f9cb78c17abf5e0b5553c2053df846dc1aa687aef48b340fc3a892fd6",
+   "testler/teklif_formu/TK26_r04/TK26_kiremit.json": "0ea53eb61cc0b2fb71e69c4ee2f0d03f8ac60cb2bb81b76ddad13aec83c2d1be",
+   "testler/teklif_formu/TK26_r04/teklif/girdi_kiremit.json": "4666228df72c5eb7c0eda61fbe215dbadee3692bad68cf4c8aeb219570a5f7ae",
+   "testler/teklif_formu/TK26_r04/proje_fiyat_kiremit.json": "618d767fd013ffd720e10a6caf2647f976af8876fe73f1a3afb709a299f61af1"
+  }
+ },
+ "girdi": {
+  "crm": "testler/teklif_formu/TK26_r04/crm_20261229-061616.json",
+  "istisna": "kurallar/fiyat/istisna/2026-12_bayi_listesi.json",
+  "tarih": "29.12.2026",
+  "sandvic": {
+   "tanim": "testler/teklif_formu/TK26_r04/TK26_sandvic.json",
+   "form_girdisi": "testler/teklif_formu/TK26_r04/teklif/girdi_sandvic.json",
+   "proje_fiyat": "testler/teklif_formu/TK26_r04/proje_fiyat_sandvic.json"
+  },
+  "kiremit": {
+   "tanim": "testler/teklif_formu/TK26_r04/TK26_kiremit.json",
+   "form_girdisi": "testler/teklif_formu/TK26_r04/teklif/girdi_kiremit.json",
+   "proje_fiyat": "testler/teklif_formu/TK26_r04/proje_fiyat_kiremit.json"
+  }
+ },
+ "beklenen": {
+  "sandvic": {
+   "form_pdf": {
+    "ad": "Huma_117m2_Teklif_Sandvic_Panel_825000.pdf",
+    "sha256": "19122b2c7ff1b8d03c33ca4ca34b421abe7a9d11562ea4569cecc93bd2f429b2"
+   },
+   "tutar": 825000,
+   "maliyet": 651512.58,
+   "satir": 83,
+   "gruplar": {
+    "Çelik panel": 259852.67,
+    "Metal aksam": 12636.19,
+    "Dış cephe kaplama": 36480.0,
+    "İç cephe kaplama": 125429.0,
+    "Çatı kaplamaları": 96300.27,
+    "Dere": 8460.0,
+    "Kapı ve pencere": 58000.0,
+    "Elektrik": 22739.85,
+    "Vida": 23012.6,
+    "Sıhhi tesisat": 7332.0,
+    "Boya": 1270.0
+   },
+   "sayfa": 5,
+   "sayfa_metni": [
+    "PORTATİF EV www.portatifev.com Tarih: 29.12.2026 TEKLİF VE SATIŞ ONAY FORMU TK-26 r04-S 01 BAYİ / FİRMA BİLGİLERİ Bayi Hüma Çelik - Yakup Bey Müşteri / proje 117 m² tek kat çelik ev İletişim (GSM) Adres 02 ÜRÜN DETAYI No Ürün Tanımı Alan Mkt Birim Fiyatı Tutar Kdv Toplam 1 Tek Kat Hafif Çelik Yapı 117 m² 1 825.000,00 TL 825.000,00 TL %0 825.000,00 TL Gen. Toplam 825.000,00 TL Fiyat; 04'teki teknik özellikler ve Ek-1'deki malzeme listesiyle paketin toplam satış fiyatıdır, teslim ve ödeme koşulları 03'tedir. Ek-1'de birim fiyat yoktur. Alan, yapının brüt alanıdır. 03 ÖDEME Teslim süresi 10 gün Teslim şekli Fabrika Teslim Ödeme şekli Nakit: sözleşme anında 412.500 TL, sevkiyat gününde 412.500 TL 04 PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLERİ Kat Yüksekliği 2800 mm Yapı Çeliği Yüksek mukavemetli galvanizli sacdan imal edilmiş, özel büküm roll-form taşıyıcı çelik profiller. Dış Cephe Panelleri Kalınlık 176 mm, dıştan içe (Boardex + 140 mm Çelik Karkas + 11 mm OSB + Alçıpan) İç Cephe Panelleri Kalınlık 127 mm (Alçıpan + 11 mm OSB + 80 mm Çelik Karkas + 11 mm OSB + Alçıpan) Duvar İzolasyonu Knauf Mineral PLUS IPB037 Çatı Beşik + Cumba - 4 cm Poliüretan Sandviç Panel - Antrasit Gri Çatı İzolasyonu Knauf Earthwool (80 mm) Dış Kapı Kompozit Çelik Kapı İç Kapı Melamin Panel Kapı Elektrik Tesisatı Öznur marka Antigron sıva altı elektrik tesisatı, VİKO marka prizler ve anahtarlar, Siemens sigorta Su Tesisatı Sıva altı su tesisatı Yağmur İniş Sistemi Metal yağmur oluğu ve metal inişleri Saçaklar Boardex Kaplama 05 KAPSAM DIŞI İŞLER (BAYİ/SAHA SORUMLULUKLARI) • Zemin betonu, hafriyat ve çevre düzenlemesi işleri. • Şap atılması ve ıslak/kuru zemin kaplamaları (parke, fayans, seramik). • Ürünlerin şantiye alanına nakliyesi, nakliye sigortası ve araçtan indirilmesi (vinç/forklift vb.). • Montaj, kurulum ve saha işçilikleri. • Mutfak Dolabı • Statik rapor ücretlidir. TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR • Pencereler • Boya Grubu • Vitrifiye TK-26 r04-S · teklif ve satış onay formu · sayfa 1 / 5",
+    "TK-26 r04-S · teklif ve satış onay formu · sayfa 2 / 5",
+    "TK-26 r04-S · teklif ve satış onay formu · sayfa 3 / 5",
+    "EK-1 · MALZEME LİSTESİ Kalem Ölçü Birim Adet ÇELİK PANEL Dış cephe duvar panelleri 140 × 45 × 1,2 · 1.301,59 kg adet 14 İç cephe duvar panelleri 80 × 45 × 1,2 · 885,67 kg adet 18 Baca karkası 80 × 45 × 0,8 · 58,25 kg adet 4 Veranda dikmeleri (kolon paneli) 80 × 45 × 1,2 · 33,35 kg adet 2 Kirişler (kiriş paneli) 80 × 45 × 1,2 · 53,62 kg adet 2 Çatı makas panelleri 80 × 45 × 0,8 · 683,87 kg adet 18 Tavan paneli (makas arası) 80 × 45 × 0,8 · 481,80 kg adet 33 Çatı paneli (makas üstü, sırt 80 mm) 80 × 45 × 0,8 · 731,73 kg adet 22 Boy C profil 80 × 45 × 0,8 · 15,00 kg adet 3 Boy C profil 80 × 45 × 1,2 · 15,00 kg adet 3 METAL AKSAM Saçaklar için Boardex 12,5 × 1200 × 2400 adet 4 Saçak yüzü için Boardex 12,5 × 1200 × 2400 adet 2 Alın (kalkan kenarı) için Boardex 12,5 × 1200 × 2400 adet 2 Alın kapama L 2500 adet 11 Köşebent L 2500 adet 99 DIŞ CEPHE KAPLAMA Dış cephe Boardex 12,5 × 1200 × 2400 adet 51 Veranda tavanı (Boardex) 12,5 × 1200 × 2400 adet 6 İÇ CEPHE KAPLAMA Duvar alçıpan beyaz 1200 × 2500 adet 86 Duvar alçıpan yeşil 1200 × 2500 adet 14 Tavan alçıpan beyaz 1200 × 2500 adet 29 Tavan alçıpan yeşil 1200 × 2500 adet 3 İç duvar OSB 11 mm 1220 × 2440 adet 100 Duvar izolasyonu paket 8,64 m² adet 37 ÇATI KAPLAMALARI Sandviç panel L 6060 · 100 cm kapatır adet 19 Sandviç panel L 2820 · 100 cm kapatır adet 12 Metal kiremit mahyası L 2800 adet 6 Sandviç panel kapaması L 2500 adet 13 Özel mahya (geniş) L 2800 adet 3 Ters mahya L 2800 adet 2 Metal tahta L 21 × 40 × 21 × 2800 adet 4 Mahya bandı rulo / 10 m adet 3 Acil müdahale kapağı adet 1 Çatı şiltesi 80 mm 9,0 m²/adet adet 14 DERE Metal dere L 4000 adet 8 Dere iniş borusu L 3000 adet 7 Dere iniş aparatı adet 7 Açık dirsek adet 14 Kapalı dirsek adet 7 İniş kelepçesi adet 14 Dere kapağı adet 4 Dere kelepçesi adet 64 KAPI Melamin kapı (80'lik kanat) 90 × 214 adet 8 Kompozit çelik kapı 90 × 210 adet 1 TK-26 r04-S · teklif ve satış onay formu · sayfa 4 / 5",
+    "Kalem Ölçü Birim Adet ELEKTRİK Tijli duy adet 7 Yuvarlak glop adet 6 Ampul adet 13 Tekli anahtar adet 7 Çiftli anahtar adet 3 Tekli priz adet 21 Çiftli priz adet 2 Uydu prizi adet 1 W otomat (sigorta) adet 9 NYM kablo (3 × 2,5) metre 143 NYM kablo (2 × 1,5) metre 117 Buat kasa adet 43 Uydu kablo metre 25 Besleme kablosu (sigorta kutuları arası) metre 5 Besleme kablo borusu metre 5 Zil adet 1 Sigorta kutusu (12'li) adet 1 İzole bant adet 8 Kaçak akım rölesi adet 1 VİDA RYSB pul başlı (3,9 × 32) adet 878 Alçıpan vidası (3,5 × 35) adet 8.000 OSB ve yalıpan vidası (3,9 × 32) adet 4.500 Trapez vida (5,5 × 25) adet 1.750 Trapez vida (5,5 × 60) adet 500 Trapez vida (5,5 × 110; sandviç panel) adet 750 Çelik dübel (klipsli) adet 64 8'lik trapez uç adet 8 PH2 uç adet 8 230'luk kesme taşı adet 8 İnox taş adet 12 Çırpı ipi adet 1 SIHHİ TESİSAT Temiz su borusu L 4000 adet 12 Normal dirsek 20 mm adet 30 Kulaklı dirsek 20 mm adet 24 Düz T 20 mm adet 12 Maşon 20 mm adet 30 İç dişli T 20 mm adet 12 Atlama parçası (yarım parmak) adet 6 MASTİK VE KÖPÜK Dayson adet 8 Poliüretan köpük adet 2 TK-26 r04-S · teklif ve satış onay formu · sayfa 5 / 5"
+   ],
+   "plan": {
+    "boyut": [
+     1654,
+     1731
+    ],
+    "piksel_sha256": "99fcf1966c958409ef3bf3aef5725503a0a646c6624c9be76095f2154cb5934a"
+   },
+   "gorunus": {
+    "boyut": [
+     2380,
+     1330
+    ],
+    "piksel_sha256": "877d7156a22cb5b230a6ea8bc4d822998ca4a4105feee9406b5d744a3d48f735"
+   },
+   "onayli_pdf_plani": {
+    "boyut": [
+     1658,
+     1735
+    ],
+    "piksel_sha256": "f5480e061560e8081aa07e3e977c35de6ea8857b84ec303a1c51e6e2aee778b0"
+   }
+  },
+  "kiremit": {
+   "form_pdf": {
+    "ad": "Huma_117m2_Teklif_Metal_Kiremit_840000.pdf",
+    "sha256": "9336a96516c6c3550fe3483e1a69d60f5e9ce2d37faa0a64a846dbd1ead0eabd"
+   },
+   "tutar": 840000,
+   "maliyet": 672000.81,
+   "satir": 84,
+   "gruplar": {
+    "Çelik panel": 259852.67,
+    "Metal aksam": 12636.19,
+    "Dış cephe kaplama": 36480.0,
+    "İç cephe kaplama": 125429.0,
+    "Çatı kaplamaları": 116396.0,
+    "Dere": 8460.0,
+    "Kapı ve pencere": 58000.0,
+    "Elektrik": 22739.85,
+    "Vida": 23405.1,
+    "Sıhhi tesisat": 7332.0,
+    "Boya": 1270.0
+   },
+   "sayfa": 5,
+   "sayfa_metni": [
+    "PORTATİF EV www.portatifev.com Tarih: 29.12.2026 TEKLİF VE SATIŞ ONAY FORMU TK-26 r04-K 01 BAYİ / FİRMA BİLGİLERİ Bayi Hüma Çelik - Yakup Bey Müşteri / proje 117 m² tek kat çelik ev İletişim (GSM) Adres 02 ÜRÜN DETAYI No Ürün Tanımı Alan Mkt Birim Fiyatı Tutar Kdv Toplam 1 Tek Kat Hafif Çelik Yapı 117 m² 1 840.000,00 TL 840.000,00 TL %0 840.000,00 TL Gen. Toplam 840.000,00 TL Fiyat; 04'teki teknik özellikler ve Ek-1'deki malzeme listesiyle paketin toplam satış fiyatıdır, teslim ve ödeme koşulları 03'tedir. Ek-1'de birim fiyat yoktur. Alan, yapının brüt alanıdır. 03 ÖDEME Teslim süresi 10 gün Teslim şekli Fabrika Teslim Ödeme şekli Nakit: sözleşme anında 420.000 TL, sevkiyat gününde 420.000 TL 04 PAKET İÇERİĞİ VE TEKNİK ÖZELLİKLERİ Kat Yüksekliği 2800 mm Yapı Çeliği Yüksek mukavemetli galvanizli sacdan imal edilmiş, özel büküm roll-form taşıyıcı çelik profiller. Dış Cephe Panelleri Kalınlık 176 mm, dıştan içe (Boardex + 140 mm Çelik Karkas + 11 mm OSB + Alçıpan) İç Cephe Panelleri Kalınlık 127 mm (Alçıpan + 11 mm OSB + 80 mm Çelik Karkas + 11 mm OSB + Alçıpan) Duvar İzolasyonu Knauf Mineral PLUS IPB037 Çatı Beşik + Cumba - 11 mm OSB + Nem Bariyeri + Metal Kiremit - Antrasit Gri Çatı İzolasyonu Knauf Earthwool (80 mm) Dış Kapı Kompozit Çelik Kapı İç Kapı Melamin Panel Kapı Elektrik Tesisatı Öznur marka Antigron sıva altı elektrik tesisatı, VİKO marka prizler ve anahtarlar, Siemens sigorta Su Tesisatı Sıva altı su tesisatı Yağmur İniş Sistemi Metal yağmur oluğu ve metal inişleri Saçaklar Boardex Kaplama 05 KAPSAM DIŞI İŞLER (BAYİ/SAHA SORUMLULUKLARI) • Zemin betonu, hafriyat ve çevre düzenlemesi işleri. • Şap atılması ve ıslak/kuru zemin kaplamaları (parke, fayans, seramik). • Ürünlerin şantiye alanına nakliyesi, nakliye sigortası ve araçtan indirilmesi (vinç/forklift vb.). • Montaj, kurulum ve saha işçilikleri. • Mutfak Dolabı • Statik rapor ücretlidir. TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR • Pencereler • Boya Grubu • Vitrifiye TK-26 r04-K · teklif ve satış onay formu · sayfa 1 / 5",
+    "TK-26 r04-K · teklif ve satış onay formu · sayfa 2 / 5",
+    "TK-26 r04-K · teklif ve satış onay formu · sayfa 3 / 5",
+    "EK-1 · MALZEME LİSTESİ Kalem Ölçü Birim Adet ÇELİK PANEL Dış cephe duvar panelleri 140 × 45 × 1,2 · 1.301,59 kg adet 14 İç cephe duvar panelleri 80 × 45 × 1,2 · 885,67 kg adet 18 Baca karkası 80 × 45 × 0,8 · 58,25 kg adet 4 Veranda dikmeleri (kolon paneli) 80 × 45 × 1,2 · 33,35 kg adet 2 Kirişler (kiriş paneli) 80 × 45 × 1,2 · 53,62 kg adet 2 Çatı makas panelleri 80 × 45 × 0,8 · 683,87 kg adet 18 Tavan paneli (makas arası) 80 × 45 × 0,8 · 481,80 kg adet 33 Çatı paneli (makas üstü, sırt 80 mm) 80 × 45 × 0,8 · 731,73 kg adet 22 Boy C profil 80 × 45 × 0,8 · 15,00 kg adet 3 Boy C profil 80 × 45 × 1,2 · 15,00 kg adet 3 METAL AKSAM Saçaklar için Boardex 12,5 × 1200 × 2400 adet 4 Saçak yüzü için Boardex 12,5 × 1200 × 2400 adet 2 Alın (kalkan kenarı) için Boardex 12,5 × 1200 × 2400 adet 2 Alın kapama L 2500 adet 11 Köşebent L 2500 adet 99 DIŞ CEPHE KAPLAMA Dış cephe Boardex 12,5 × 1200 × 2400 adet 51 Veranda tavanı (Boardex) 12,5 × 1200 × 2400 adet 6 İÇ CEPHE KAPLAMA Duvar alçıpan beyaz 1200 × 2500 adet 86 Duvar alçıpan yeşil 1200 × 2500 adet 14 Tavan alçıpan beyaz 1200 × 2500 adet 29 Tavan alçıpan yeşil 1200 × 2500 adet 3 İç duvar OSB 11 mm 1220 × 2440 adet 100 Duvar izolasyonu paket 8,64 m² adet 37 ÇATI KAPLAMALARI Çatı OSB 11 × 1220 × 2440 adet 56 Nem bariyeri m² 138 Kiremit desen sac L 6060 · 100 cm kapatır adet 19 Kiremit desen sac L 2820 · 100 cm kapatır adet 14 Metal kiremit mahyası L 2800 adet 6 OSB mahyası L 2800 adet 6 Özel mahya (geniş) L 2800 adet 3 Ters mahya L 2800 adet 2 Metal tahta L 21 × 40 × 21 × 2800 adet 4 Mahya bandı rulo / 10 m adet 3 Acil müdahale kapağı adet 1 Çatı şiltesi 80 mm 9,0 m²/adet adet 14 DERE Metal dere L 4000 adet 8 Dere iniş borusu L 3000 adet 7 Dere iniş aparatı adet 7 Açık dirsek adet 14 Kapalı dirsek adet 7 İniş kelepçesi adet 14 Dere kapağı adet 4 Dere kelepçesi adet 64 KAPI Melamin kapı (80'lik kanat) 90 × 214 adet 8 TK-26 r04-K · teklif ve satış onay formu · sayfa 4 / 5",
+    "Kalem Ölçü Birim Adet KAPI (devam) Kompozit çelik kapı 90 × 210 adet 1 ELEKTRİK Tijli duy adet 7 Yuvarlak glop adet 6 Ampul adet 13 Tekli anahtar adet 7 Çiftli anahtar adet 3 Tekli priz adet 21 Çiftli priz adet 2 Uydu prizi adet 1 W otomat (sigorta) adet 9 NYM kablo (3 × 2,5) metre 143 NYM kablo (2 × 1,5) metre 117 Buat kasa adet 43 Uydu kablo metre 25 Besleme kablosu (sigorta kutuları arası) metre 5 Besleme kablo borusu metre 5 Zil adet 1 Sigorta kutusu (12'li) adet 1 İzole bant adet 8 Kaçak akım rölesi adet 1 VİDA RYSB pul başlı (3,9 × 32) adet 878 Alçıpan vidası (3,5 × 35) adet 8.000 OSB ve yalıpan vidası (3,9 × 32) adet 7.000 Trapez vida (5,5 × 25) adet 1.750 Trapez vida (5,5 × 60) adet 1.250 Çelik dübel (klipsli) adet 64 8'lik trapez uç adet 8 PH2 uç adet 8 230'luk kesme taşı adet 8 İnox taş adet 12 Çırpı ipi adet 1 SIHHİ TESİSAT Temiz su borusu L 4000 adet 12 Normal dirsek 20 mm adet 30 Kulaklı dirsek 20 mm adet 24 Düz T 20 mm adet 12 Maşon 20 mm adet 30 İç dişli T 20 mm adet 12 Atlama parçası (yarım parmak) adet 6 MASTİK VE KÖPÜK Dayson adet 8 Poliüretan köpük adet 2 TK-26 r04-K · teklif ve satış onay formu · sayfa 5 / 5"
+   ],
+   "plan": {
+    "boyut": [
+     1654,
+     1731
+    ],
+    "piksel_sha256": "99fcf1966c958409ef3bf3aef5725503a0a646c6624c9be76095f2154cb5934a"
+   },
+   "gorunus": {
+    "boyut": [
+     2380,
+     1330
+    ],
+    "piksel_sha256": "877d7156a22cb5b230a6ea8bc4d822998ca4a4105feee9406b5d744a3d48f735"
+   },
+   "onayli_pdf_plani": {
+    "boyut": [
+     1658,
+     1735
+    ],
+    "piksel_sha256": "f5480e061560e8081aa07e3e977c35de6ea8857b84ec303a1c51e6e2aee778b0"
+   }
+  }
+ }
+}

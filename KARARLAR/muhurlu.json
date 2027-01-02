@@ -985,11 +985,12 @@
   {
    "kod": "M-14",
    "konu": "Bayiye giden teklif ve satış onay formu",
-   "kural": "Bayiye giden teklif ve satış onay formu (araclar/teklif.py --bayi <girdi>, <kod>_teklif_formu.pdf) bugünkü hâliyle. Fiyat: birim = taban × (1 + kâr oranı + KDV oranı × fiyata katılan KDV payı), formdaki KDV = birim × faturada KDV oranı (araclar/teklif_pdf.py › bayi_fiyati); yurt dışı pazarı kâr 0,20, KDV 0,20, pay 0,5, faturada 0 → taban × 1,30, KDV %0, toplam = birim (kurallar/teklif/fiyatlandirma.json › pazarlar.yurt_disi); oranı tanımlı olmayan pazarla form üretilmez. Yüz: TASLAK, kırmızı uyarı satırı, Motor, defter ve fiyatsız satır yazısı yok; 01 bayinin bilgileri girdiden, bayinin kendi telefonu açık (D-33 istisnası; numara depoya ve teklifin JSON'una girmez); 02 ürün \"Tek Kat Prefabrik Yapı\" (tavan yazısı yok), açıklama bayinin anlayacağı dille; 03 teslim süresi, teslim şekli, ödeme şekli girdiden, boş satırla form üretilmez (kurallar/teklif/form.json › bayi_formu). 04'te standart dışı değer kalın, yalnız ayrılan kısım; standart kat 2500 mm, dış cephe 100 mm, iç cephe 60 mm, çatı trapez sac; iki formda da (form.json › standart). 05'te alıcıya ait kalemler bölümün sonunda, kırmızı \"TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR\" başlığının altında, kırmızı; kaynak İş Emri'nin alici_ait.kalemler'i, sonra girdinin paketten_cikarilanlar'ı; kalem yoksa başlık yok (form.json › paketten_cikarilanlar). Kapsam dışı kalem 04'te yazılmaz, yalnız 05'te yazılır: kalemin kapattığı standart satır 04'ten çıkar (form.json › alici_ait_satiri), değeri \"Alıcıya ait\" ile başlayan satır basılmaz, onu kapatan kalem yoksa ya da kalem 04'te de yazıyorsa form durur; çatı kaplaması alıcıya aitse Çatı Şekli yalnız şekli yazar (D-234). Ek-1 malzeme listesi: birim fiyat ve tutar boş, ara ve genel toplam yok, adedi 0 olan satır yok. Davranışı testler/test_teklif_bayi_formu.py sabitler; onaylı hedef örnek dosyası yok (TK-05 önizlemesi bayinin bilgisini taşır, depoya girmez). Yurt içi pazarın oranları ve bayiye ek notlar bu mühürde değil: yeni pazar eklemek serbest, ek not bayi_formu'nu değiştirir (Lokman'ın sözüyle açılır).",
+   "kural": "Bayiye giden teklif ve satış onay formu (araclar/teklif.py --bayi <girdi>, <kod>_teklif_formu.pdf) bugünkü hâliyle. Fiyat: birim = taban × (1 + kâr oranı + KDV oranı × fiyata katılan KDV payı), formdaki KDV = birim × faturada KDV oranı (araclar/teklif_pdf.py › bayi_fiyati); yurt dışı pazarı kâr 0,20, KDV 0,20, pay 0,5, faturada 0 → taban × 1,30, KDV %0, toplam = birim (kurallar/teklif/fiyatlandirma.json › pazarlar.yurt_disi); oranı tanımlı olmayan pazarla form üretilmez. Yüz: TASLAK, kırmızı uyarı satırı, Motor, defter ve fiyatsız satır yazısı yok; 01 bayinin bilgileri girdiden, bayinin kendi telefonu açık (D-33 istisnası; numara depoya ve teklifin JSON'una girmez); 02 ürün \"Tek Kat Prefabrik Yapı\" (tavan yazısı yok), açıklama bayinin anlayacağı dille; 03 teslim süresi, teslim şekli, ödeme şekli girdiden, boş satırla form üretilmez (kurallar/teklif/form.json › bayi_formu). 04'te standart dışı değer kalın, yalnız ayrılan kısım; standart kat 2500 mm, dış cephe 100 mm, iç cephe 60 mm, çatı trapez sac; iki formda da (form.json › standart). 05'te alıcıya ait kalemler bölümün sonunda, kırmızı \"TALEBİNİZ ÜZERİNE PAKETTEN ÇIKARILANLAR\" başlığının altında, kırmızı; kaynak İş Emri'nin alici_ait.kalemler'i, sonra girdinin paketten_cikarilanlar'ı; kalem yoksa başlık yok (form.json › paketten_cikarilanlar). Kapsam dışı kalem 04'te yazılmaz, yalnız 05'te yazılır: kalemin kapattığı standart satır 04'ten çıkar (form.json › alici_ait_satiri), değeri \"Alıcıya ait\" ile başlayan satır basılmaz, onu kapatan kalem yoksa ya da kalem 04'te de yazıyorsa form durur; çatı kaplaması alıcıya aitse Çatı Şekli yalnız şekli yazar (D-234). Tek kat prefabrikte malzeme listesi (Ek-1) bayiye verilmez: 30 Aralık 2026 tarihli formdan başlayarak form 2 sayfadır, 1. sayfa teklif, 2. sayfa ön onay paftası (form.json › ek1_verilmez, D-292). Eski tarihli formda ve girdinin listeyi açıkça istediği formda Ek-1: birim fiyat ve tutar boş, ara ve genel toplam yok, adedi 0 olan satır yok. Davranışı testler/test_teklif_bayi_formu.py sabitler; onaylı hedef örnek dosyası yok (TK-05 önizlemesi bayinin bilgisini taşır, depoya girmez). Yurt içi pazarın oranları ve bayiye ek notlar bu mühürde değil: yeni pazar eklemek serbest, ek not bayi_formu'nu değiştirir (Lokman'ın sözüyle açılır).",
    "kararlar": [
     "D-64",
     "İE-13",
-    "D-234"
+    "D-234",
+    "D-292"
    ],
    "pr": [
     132
@@ -1040,6 +1041,16 @@
     {
      "tarih": "2026-12-20 06:40",
      "soz": "Karar kartı \"46 m2 ofis formunda kapsam dışı kalemler böyle tek yerde kalsın mı?\" → \"Onaylıyorum\" (gösterilen: 46 m² ofis formunun 04 ve 05 bölümü, önce r09, sonra dal kodu)"
+    },
+    {
+     "tarih": "2026-12-30 12:46",
+     "soz": "Tek Kat Prefabrik'tede ilk 2 Sayfa",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPHzikdVznZ8zqwfQVhyJ82E"
+    },
+    {
+     "tarih": "2026-12-30 12:49",
+     "soz": "Karar kartı \"Prefabrik teklif formunun mührünü bu kural için açayım mı?\" → \"Evet, mührü aç ve işle\"",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP2zPJFwd8keeh5P28Qmor3b"
     }
    ],
    "kilitler": [
@@ -1094,6 +1105,14 @@
     {
      "yer": "testler/test_teklif_form_standardi.py::test_kapsam_disi_04te_yazilmaz",
      "iz": "6f41d353d92370b2"
+    },
+    {
+     "yer": "kurallar/teklif/form.json#ek1_verilmez",
+     "iz": "f3d6f49002fdc91e"
+    },
+    {
+     "yer": "testler/test_teklif_bayi_formu_ekler.py::test_tek_kat_prefabrikte_iki_sayfa",
+     "iz": "07b750d60fca92f8"
     }
    ],
    "durum": "mühürlü",
@@ -1118,6 +1137,13 @@
      "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPPTrkyrJDi8LsuMeZdYdXGA7",
      "kapanis": "2026-12-20T06:31Z",
      "karar": "D-234"
+    },
+    {
+     "tarih": "2026-12-30T12:51Z",
+     "soz": "Karar kartı \"Prefabrik teklif formunun mührünü bu kural için açayım mı?\" → \"Evet, mührü aç ve işle\" (istek, 30 Aralık 2026 12:46:35 UTC: \"Tek Kat Prefabrik'tede ilk 2 Sayfa\")",
+     "mesaj": "cmsg_01UAFvcnfVuTR1wfFux5fQPP2zPJFwd8keeh5P28Qmor3b",
+     "kapanis": "2026-12-30T12:53Z",
+     "karar": "D-292"
     }
    ]
   },
